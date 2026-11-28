@@ -120,6 +120,7 @@ jobs:
             ONTBibleApp/pipeline
 
       - name: Le corpus
+        id: corpus
         working-directory: ONTBibleApp
         env:
           ONT_VAULT: ${{ github.workspace }}/ONTBibleTranslation
@@ -137,10 +138,39 @@ jobs:
       # laissé une ouverte, on ne fait qu'y ajouter un commentaire. Sans ça,
       # quatre issues par jour tant que personne ne répare — et un signal noyé
       # dans son propre bruit ne signale plus rien.
+      #
+      # ## Cette étape n'a jamais tiré, et elle est restée muette dix semaines
+      #
+      # Elle était gardée par `steps.compiler.outcome == 'failure'`. Du
+      # 22 septembre au 28 novembre 2026, la veille a échoué à chaque passage —
+      # toutes les six heures — et **aucune issue n'a été ouverte**. Vérifié : le
+      # label `contrat-pipeline` n'existait ni en ouvert ni en fermé.
+      #
+      # La cause est que l'échec s'est produit **une étape plus tôt**, à « Le
+      # corpus » : le pipeline refusait d'émettre, le site n'était jamais
+      # compilé, donc `compiler` valait `skipped` et non `'failure'`. La
+      # condition était fausse.
+      #
+      # ==Une garde écrite pour un mode de panne devient muette dès qu'il en
+      # existe un second, et son silence est indiscernable du bon
+      # fonctionnement.== Ce fichier a été écrit en août pour le contrat de
+      # types ; le pipeline a appris depuis à refuser *avant* ça.
+      #
+      # ## Donc `failure()` nu, et la cause nommée dans le corps
+      #
+      # Elle couvre les deux mesures **et** le reste — un `checkout` qui tombe,
+      # un `rustup` qui ne s'installe pas. C'est délibéré : une veille qui
+      # échoue pour une raison d'outillage **cesse de veiller**, et c'est le même
+      # silence. Ce qui rend ce filtre large payable est la déduplication qui
+      # suit : une seule issue à la fois, refermée dès que ça repasse.
+      #
+      # ==Mieux vaut une issue de trop qu'un filtre qui ne peut pas rougir.==
       - name: Dire l'échec, une seule fois
-        if: failure() && steps.compiler.outcome == 'failure'
+        if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          CORPUS: ${{ steps.corpus.outcome }}
+          COMPILER: ${{ steps.compiler.outcome }}
           SHA: ${{ steps.pipeline.outputs.sha }}
           TITRE: ${{ steps.pipeline.outputs.titre }}
           DATE: ${{ steps.pipeline.outputs.date }}
@@ -150,8 +180,21 @@ jobs:
           EXISTANTE=$(gh issue list --state open --label contrat-pipeline \
                         --json number --jq '.[0].number // empty')
 
+          # Les deux pannes ne se réparent pas de la même façon, et le
+          # titre d'une issue est ce qu'on lit sans l'ouvrir.
+          if [ "$CORPUS" = "failure" ]; then
+            CAUSE="le pipeline de \`dev\` refuse d'émettre le corpus"
+            SUJET="Le pipeline refuse d'émettre — $SHA"
+          elif [ "$COMPILER" = "failure" ]; then
+            CAUSE="\`main\` du site ne compile plus contre le pipeline de \`dev\`"
+            SUJET="Le contrat avec le pipeline est rompu — $SHA"
+          else
+            CAUSE="la veille elle-même n'a pas pu s'exécuter — donc elle ne veille plus"
+            SUJET="La veille du contrat est en panne — $SHA"
+          fi
+
           CORPS=$(cat <<TEXTE
-          \`main\` du site ne compile plus contre le pipeline de \`dev\`.
+          $CAUSE.
 
           | | |
           |---|---|
@@ -174,7 +217,7 @@ jobs:
             gh issue comment "$EXISTANTE" --body "$CORPS"
           else
             gh issue create \
-              --title "Le contrat avec le pipeline est rompu — $SHA" \
+              --title "$SUJET" \
               --label contrat-pipeline \
               --body "$CORPS"
           fi

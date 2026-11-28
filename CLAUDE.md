@@ -4599,21 +4599,48 @@ erreur et aucune navigation morte.**
 
 #158 a été fusionnée et déployée ce jour-là, après deux mois d'attente. Les deux
 arbres répondent en production, et **l'étape du corpus est repassée** : c'est
-`prononciation.json` qui bloquait le redéploiement depuis le 22 septembre.
+`prononciation.json` qui bloquait le redéploiement.
 
-Le mot juste pour cette période n'était pas « `main` est rouge », et je l'avais
-d'abord écrit ainsi. Le contrôle qui échouait vit dans
-`ONTBibleApp/pipeline/src/emissions.rs`, et `deployer.yml` lance ce même binaire
-à son étape « Le corpus » :
+**Deux affirmations de la première version de ce § étaient fausses**, et la
+session du vault a pris la première en défaut avant que l'entrée ne fusionne.
+Elles sont gardées ici parce qu'elles disent chacune une manière de se tromper
+en croyant mesurer.
+
+**Faux une fois : « depuis le 22 septembre ».** C'est la date du *dernier commit
+de `main`*, et je l'avais prise pour le début des échecs sans la mesurer. Relevé
+depuis, sur les 298 exécutions de `veiller.yml` :
+
+```text
+dernier déploiement réussi      28 septembre  12:48
+dernière veille au vert         29 septembre  12:58
+première veille en échec        29 septembre  22:19
+                                              186 échecs d'affilée, 60 jours
+```
+
+Le blocage a commencé **le soir du 29 septembre**, à l'arrivée de la fusion du
+pipeline sur `dev`. La production portait donc un build **postérieur** au dernier
+commit du site.
+
+> ==Une date déduite d'un commit n'est pas une date d'incident.== Les deux
+> nombres étaient vrais ; c'est le lien entre eux qui était inventé, et une
+> invention de ce genre ne se relit pas comme telle.
+
+Le mot juste pour la période n'était pas non plus « `main` est rouge ». Le
+contrôle qui échouait vit dans `ONTBibleApp/pipeline/src/emissions.rs`, et
+`deployer.yml` lance ce même binaire à son étape « Le corpus » :
 
 > ==Le site servait sans pouvoir être redéployé.== S3, CloudFront et la Lambda
 > n'ont besoin d'aucun déploiement pour continuer de répondre — un site qui sert
 > n'est pas un site qu'on peut mettre à jour, et rien ne distingue les deux vu
 > du dehors.
 
-Deux défauts de la même famille ont été corrigés dans la foulée. Tous deux
-**faussent une mesure par code HTTP**, qui est le premier instrument qu'on sort
-pour savoir ce qu'un site sert.
+**Faux deux fois : « un garde-fou qui prévient dans le vide ».** C'était le
+second énoncé, et il était plus intéressant que vrai — le vrai défaut est plus
+bas, à « L'alerte existait et n'a jamais tiré ».
+
+Trois défauts ont été corrigés dans la foulée. Les deux premiers **faussent une
+mesure par code HTTP**, qui est le premier instrument qu'on sort pour savoir ce
+qu'un site sert ; le troisième rendait une alerte muette.
 
 ### Le renvoi posait un point d'interrogation seul
 
@@ -4687,6 +4714,72 @@ ne peut pas dire non ne dit rien :
 /fr/liseuse/bible            200     /fr/liseuse/bible/chanokh      200
 /fr/liseuse/bible/bereshit   200     /fr/webapp/bible               200
 ```
+
+### L'alerte existait et n'a jamais tiré
+
+`veiller.yml` **ouvre une issue** quand le contrat se rompt : le mécanisme est
+là, avec déduplication et refermeture automatique, et son commentaire argumente
+déjà pourquoi une issue plutôt qu'un courriel — « il ne s'adresse qu'à une
+personne, alors que ces poussées viennent de plusieurs sessions ».
+
+Il n'a donc pas manqué de destinataire. Il est resté **muet**, 186 fois.
+
+Sa garde était `if: failure() && steps.compiler.outcome == 'failure'`. L'échec se
+produisait **une étape plus tôt**, à « Le corpus » : le pipeline refusait
+d'émettre, le site n'était jamais compilé, `compiler` valait `skipped` et non
+`'failure'`, et la condition était fausse à chaque passage. Vérifié : le label
+`contrat-pipeline` n'existait **ni en ouvert ni en fermé**.
+
+> ==Une garde écrite pour un mode de panne devient muette dès qu'il en existe un
+> second, et son silence est indiscernable du bon fonctionnement.==
+
+Le fichier a été écrit en août pour le contrat de types — le défaut du 25 août,
+deux champs passés de `String` à `Option<String>`. Le pipeline a appris depuis à
+refuser *avant* ça, et l'alerte ne surveillait plus la bonne porte.
+
+**La comparaison est dans le même dépôt, à un fichier près.** `deployer.yml`
+porte le même mécanisme sous un `if: failure()` nu — il fonctionne, et l'issue
+#162 était ouverte le jour même pour le déploiement tombé de #158. Un contrôle
+parle, l'autre se taisait, et toute la différence tenait dans une condition.
+
+La correction est `failure()` nu, avec la cause **nommée dans le corps** selon
+l'étape tombée — les trois ne se réparent pas de la même façon :
+
+| l'étape tombée | ce que l'issue dit |
+|---|---|
+| `corpus` | le pipeline de `dev` refuse d'émettre le corpus |
+| `compiler` | `main` du site ne compile plus contre le pipeline |
+| ni l'une ni l'autre | la veille n'a pas pu s'exécuter — donc elle ne veille plus |
+
+Le troisième cas est délibéré, et c'est le plus facile à oublier : une veille qui
+tombe sur un `checkout` ou un `rustup` **cesse de veiller**, et c'est exactement
+le même silence. Ce qui rend ce filtre large payable est la déduplication qui
+suit — une seule issue à la fois, refermée dès que ça repasse.
+
+> ==Mieux vaut une issue de trop qu'un filtre qui ne peut pas rougir.==
+
+### Détecter et prévenir sont deux manques distincts
+
+La session iOS a mesuré la même forme chez elle, et **pire d'un cran** : aucun
+`schedule:` dans ses workflows, donc zéro exécution entre le 2 octobre et le
+28 novembre. Pas un échec caché — pas une mesure. Sa dérive à elle : 141 commits
+jamais soumis à Apple depuis le 11 septembre.
+
+```text
+le site    détecte OUI   dit NON    → une garde muette, 186 fois
+l'app      détecte NON   dit NON    → rien à lire, et rien à abonner
+```
+
+C'est sa distinction, et elle vaut mieux que l'énoncé qu'elle corrige : on peut
+avoir l'un sans l'autre, et **ajouter un destinataire à un contrôle qui ne
+s'exécute pas ne sert à rien**.
+
+> ==Un déploiement qui n'a pas lieu ne produit aucun symptôme : c'est la seule
+> panne dont la manifestation est l'absence de manifestation.==
+
+Côté site, il ne reste donc **aucune décision** — c'était un bug, il est
+réparé. Côté app, la décision appartient à l'auteur, et la session iOS la lui
+porte avec la sienne.
 
 ### Et ce que la production sert pour un livre sans verset
 
