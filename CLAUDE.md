@@ -4595,6 +4595,114 @@ erreur et aucune navigation morte.**
 > Après chaque étape, `/fr/webapp/bible` doit rendre exactement ce qu'il rendait
 > — la webapp est la référence demandée le 21 septembre, et elle ne bouge pas.
 
+## 8 terdecies. Deux mesures par code HTTP qui ne mesuraient pas — le 28 novembre 2026
+
+#158 a été fusionnée et déployée ce jour-là, après deux mois d'attente. Les deux
+arbres répondent en production, et **l'étape du corpus est repassée** : c'est
+`prononciation.json` qui bloquait le redéploiement depuis le 22 septembre.
+
+Le mot juste pour cette période n'était pas « `main` est rouge », et je l'avais
+d'abord écrit ainsi. Le contrôle qui échouait vit dans
+`ONTBibleApp/pipeline/src/emissions.rs`, et `deployer.yml` lance ce même binaire
+à son étape « Le corpus » :
+
+> ==Le site servait sans pouvoir être redéployé.== S3, CloudFront et la Lambda
+> n'ont besoin d'aucun déploiement pour continuer de répondre — un site qui sert
+> n'est pas un site qu'on peut mettre à jour, et rien ne distingue les deux vu
+> du dehors.
+
+Deux défauts de la même famille ont été corrigés dans la foulée. Tous deux
+**faussent une mesure par code HTTP**, qui est le premier instrument qu'on sort
+pour savoir ce qu'un site sert.
+
+### Le renvoi posait un point d'interrogation seul
+
+Le déploiement s'est marqué en échec sur la garde « Vérifier », et sur un
+caractère :
+
+```text
+/fr/lire   308  location: /fr/liseuse/bible?
+                attendu :          /fr/liseuse/bible
+```
+
+Le code visait juste — il écrivait `None => cible`. Il ratait un troisième cas
+qu'**aucun serveur local ne peut produire** : `Some("")`. En production la
+requête traverse API Gateway, la Lambda reconstruit son URI depuis l'événement,
+et une requête sans `?` arrive avec une chaîne de requête **vide mais
+présente**. Mesuré : en local, les mêmes adresses rendent un `location` propre.
+
+> ==Un cas que l'environnement de développement ne peut pas produire est un cas
+> qu'aucune épreuve locale ne couvre, et qu'aucun œil ne cherche.==
+
+C'est le §7 bis pris par les en-têtes plutôt que par les empreintes : ce qui est
+servi n'est pas ce qui est compilé.
+
+**Corrigé côté app, pas côté garde**, et c'était l'arbitrage :
+
+- `…/bible?` est licite, et un navigateur l'ouvre. Mais c'est la cible de **tous
+  les liens partagés depuis l'app** depuis août : elle entre dans une barre
+  d'adresse, dans un signet, dans la canonicalisation d'un moteur — où `…/bible?`
+  et `…/bible` sont deux adresses pour un seul texte. Le site porte un
+  `canonical` pour éviter ce doublon ; il n'a pas à le fabriquer lui-même dans un
+  `location` ;
+- la garde accepte déjà deux formes d'écriture, relative et absolue. Elle n'est
+  pas dogmatique : elle refusait une forme que nous ne voulons pas émettre. Et
+  elle est la **seule** chose qui l'a vue. ==Desserrer le seul témoin pour taire
+  ce qu'il a trouvé, c'est le contrôle qui ne peut plus rougir.==
+
+La jointure est désormais une **fonction pure**, `avec_la_chaine_de_requete`, et
+ses trois cas sont éprouvés — dont `Some("")`, celui qui manquait. C'est la seule
+façon de mesurer ici : ==ce qu'un environnement ne peut pas produire se mesure en
+appelant le décideur, jamais en servant une page.==
+
+### Une page introuvable répondait « tout va bien »
+
+`/fr/lire/henoch` et `/fr/lire/bereshit/bereshit-99` rendaient **200** avec
+« Livre introuvable » et « Passage introuvable ».
+
+Le dépôt connaissait déjà la leçon, et à un seul endroit. `fiche.rs` pose un 404
+et son commentaire dit ce que son absence avait coûté : dix jours à ne pas voir
+que 2 878 liens de *Shem* menaient tous à des fiches vides, « parce qu'un relevé
+par code voyait `200` sur chaque fiche et concluait qu'elles existaient toutes ».
+Il avait fallu comparer les **octets**.
+
+`livre.rs`, `partie.rs` et `passage.rs` ne l'avaient jamais reçue.
+
+> ==Une règle qu'on énonce à un endroit ne vaut pas aux trois autres, et c'est
+> celui qu'on n'a pas corrigé qui sera mesuré.==
+
+Le référencement était couvert — une seconde balise `noindex` l'emporte sur
+l'`index, follow` de `Tete`. La **mesure**, non, et c'est elle qui compte ici : le
+code de statut est le seul instrument que personne ne pense à vérifier.
+
+Mesuré en local après correction, et dans les deux sens, parce qu'une garde qui
+ne peut pas dire non ne dit rien :
+
+```text
+/fr/liseuse/bible/henoch                404  Livre introuvable
+/fr/liseuse/bible/bereshit/bereshit-99  404  Passage introuvable
+/fr/liseuse/bible/partie/nimportequoi   404  Partie introuvable
+/fr/liseuse/lexique/nimportequoi        404  Fiche introuvable
+
+/fr/liseuse/bible            200     /fr/liseuse/bible/chanokh      200
+/fr/liseuse/bible/bereshit   200     /fr/webapp/bible               200
+```
+
+### Et ce que la production sert pour un livre sans verset
+
+Relevé à cette occasion, parce qu'une session voisine avait eu trois 404 sur la
+page de *Chanokh* et avait eu la prudence de ne pas conclure qu'elle avait
+disparu.
+
+Elle répond. Un livre dont aucune unité ne porte de verset sert **sa page de
+livre et son introduction**, rien d'autre — pour *Chanokh*, la seule unité est
+`chanokh-0-intro`. Il n'y a donc **aucune adresse `?v=`** vers lui, et un lien de
+passage vers ce livre ne peut pas exister aujourd'hui.
+
+Ses trois 404 venaient des deux arbres neufs, qui n'existaient alors que dans
+#158. ==Les adresses de la documentation d'une branche ne sont pas celles du site
+servi== — et c'est encore la même famille, prise par le bout des URL.
+
 ## 9. Ce qui reste à trancher
 
 - Le **texte de la page auteur** — le jet est écrit, il attend sa relecture.
