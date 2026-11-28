@@ -169,6 +169,49 @@ jobs:
         if: failure()
         env:
           GH_TOKEN: ${{ github.token }}
+          # `gh` devine le dépôt depuis le **dossier courant**. Ce workflow
+          # clone trois dépôts dans des sous-dossiers, et cette étape tourne à
+          # la racine de l'espace de travail, qui n'est pas un dépôt git.
+          #
+          # ## Sans lui, l'alerte ne pouvait pas aboutir — et elle ne l'a
+          # ## jamais fait depuis août 2026
+          #
+          # `deployer.yml` porte ce même `GH_REPO` **avec le commentaire qui
+          # l'explique**, posé en août après l'avoir payé. Il n'a jamais été
+          # porté ici, et c'est la seconde moitié du silence de ce fichier :
+          #
+          # ```text
+          # 30 août → 16 sept   19 échecs, garde VRAIE → l'étape s'exécute
+          #                     et meurt : « not a git repository »
+          # 29 sept → 28 nov    167 échecs, garde FAUSSE → l'étape est sautée
+          # ```
+          #
+          # Reproduit en extrayant le script du YAML et en le lançant hors d'un
+          # dépôt git : il échoue à la première ligne, sur les trois cas. Les
+          # journaux d'août sont expirés — c'est la reproduction qui tranche,
+          # pas la lecture.
+          #
+          # ==Corriger la garde seule aurait rendu l'étape exécutée, et muette
+          # pour la seconde raison.== Un défaut réparé devant un second défaut
+          # du même chemin ne change rien d'observable, et l'on croit avoir
+          # réparé.
+          #
+          # ## Et le même manque avait deux formes, dont une silencieuse
+          #
+          # Dans « Refermer », l'appel vit dans la liste d'un `for`, où `set -e`
+          # ne sort pas : la boucle faisait zéro tour et l'étape **réussissait**.
+          # Mesuré :
+          #
+          # ```text
+          # X=$(false)              set -e sort, code 1
+          # for n in $(false)       set -e ne sort pas, code 0, zéro tour
+          # ```
+          #
+          # Donc le chemin d'ouverture mourait bruyamment — dans un job déjà en
+          # échec, donc invisible — et le chemin de refermeture se taisait sur
+          # les 112 passages au vert. ==La forme silencieuse du même défaut est
+          # la plus coûteuse : elle rend un succès.==
+          GH_REPO: ${{ github.repository }}
           CORPUS: ${{ steps.corpus.outcome }}
           COMPILER: ${{ steps.compiler.outcome }}
           SHA: ${{ steps.pipeline.outputs.sha }}
@@ -228,6 +271,12 @@ jobs:
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
+          # Voir le récit sur l'étape précédente : sans `GH_REPO`, `gh` cherche
+          # un dépôt dans le dossier courant, qui n'en est pas un. Ici l'appel
+          # vit dans la liste d'un `for`, où `set -e` ne sort pas — la boucle
+          # faisait zéro tour et l'étape **réussissait**, sur les 112 passages
+          # au vert. C'est la moitié silencieuse du même défaut.
+          GH_REPO: ${{ github.repository }}
           LIEN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set -euo pipefail

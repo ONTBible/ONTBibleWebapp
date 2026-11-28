@@ -4611,15 +4611,39 @@ de `main`*, et je l'avais prise pour le début des échecs sans la mesurer. Rele
 depuis, sur les 298 exécutions de `veiller.yml` :
 
 ```text
-dernier déploiement réussi      28 septembre  12:48
-dernière veille au vert         29 septembre  12:58
-première veille en échec        29 septembre  22:19
-                                              186 échecs d'affilée, 60 jours
+#128 fusionnée au vault         2026-09-28T12:47:54Z
+dernier déploiement réussi      2026-09-28T12:48:07Z   ← treize secondes après
+dernière veille au vert         2026-09-29T12:58:13Z
+première veille de la série     2026-09-29T22:19:06Z
+dernière veille en échec        2026-11-28T07:55:22Z
+                                167 échecs consécutifs, 59 jours
 ```
+
+**Toutes ces heures sont en UTC**, et il faut l'écrire. La session du vault a
+dépensé une mesure à écarter la lecture « heure de Paris » : à Paris, « 12:48 »
+tomberait **avant** la fusion de #128, et toute la chronologie s'effondrait.
+L'API GitHub rend de l'UTC, et un journal se relit dans deux ans.
+
+> ==Une heure sans son fuseau n'est pas une heure== — même famille qu'un compte
+> sans son outil et sa référence.
 
 Le blocage a commencé **le soir du 29 septembre**, à l'arrivée de la fusion du
 pipeline sur `dev`. La production portait donc un build **postérieur** au dernier
-commit du site.
+commit du site : le déploiement du 28 a été déclenché par la fusion du vault
+treize secondes plus tôt, et c'est lui qui a emporté *shalom* — d'où les 161
+entrées de lexique servies, compte impossible avant cette date. Les deux chemins
+de mesure ne font pas que converger, ils se touchent.
+
+**Et deux de mes chiffres étaient encore faux**, relevés par la même session :
+
+- « 186 d'affilée » : 186 est le **total** des échecs sur 298 exécutions. La
+  série **consécutive** fait **167**. Les 19 autres sont antérieurs, du 30 août
+  au 16 septembre, séparés du reste par des succès ;
+- « 60 jours » : il y en a **59**.
+
+> ==« D'affilée » appliqué à un total est le même glissement qu'une date déduite
+> d'un commit== : deux nombres vrais, un lien inventé entre eux. Deux fois la
+> même faute dans la même entrée, et la seconde après l'avoir énoncée.
 
 > ==Une date déduite d'un commit n'est pas une date d'incident.== Les deux
 > nombres étaient vrais ; c'est le lien entre eux qui était inventé, et une
@@ -4727,8 +4751,100 @@ Il n'a donc pas manqué de destinataire. Il est resté **muet**, 186 fois.
 Sa garde était `if: failure() && steps.compiler.outcome == 'failure'`. L'échec se
 produisait **une étape plus tôt**, à « Le corpus » : le pipeline refusait
 d'émettre, le site n'était jamais compilé, `compiler` valait `skipped` et non
-`'failure'`, et la condition était fausse à chaque passage. Vérifié : le label
-`contrat-pipeline` n'existait **ni en ouvert ni en fermé**.
+`'failure'`, et la condition était fausse 167 fois de suite.
+
+Vérifié, et il faut le dire ainsi : **le label `contrat-pipeline` existe depuis
+août** — « Le site ne compile plus contre le pipeline de dev », `#B60205` — et
+**aucune issue ne l'a jamais porté.** Écrire « le label n'existait ni en ouvert
+ni en fermé » se relit comme « le label n'existe pas », ce qui est faux et
+affaiblit la démonstration : le destinataire était câblé, étiquette comprise.
+
+#### Et il y avait un second défaut, qui explique les 19 d'août
+
+C'est la découverte que la question d'iOS a fini par produire, et elle **annule
+la valeur du correctif précédent pris seul.**
+
+Sur les 19 échecs antérieurs, la garde était **vraie** — c'était bien `compiler`
+qui tombait. L'étape s'est donc exécutée. Relevé sur les trois runs encore
+listés : « Dire l'échec, une seule fois » y est en **`failure`**.
+
+Les journaux d'août sont expirés — 90 jours. La cause a donc été trouvée par
+**reproduction** : en extrayant le script du YAML et en le lançant hors d'un
+dépôt git, il échoue à sa première ligne.
+
+```text
+failed to run git: fatal: not a git repository
+```
+
+C'est le défaut que `deployer.yml` **documente et corrige depuis août**. Son
+commentaire le dit mot pour mot : « `gh` devine le dépôt depuis le dossier
+courant. Ce workflow clone trois dépôts dans des sous-dossiers, et cette étape
+tourne à la racine de l'espace de travail, qui n'est pas un dépôt git ».
+`veiller.yml` clone **aussi** ses trois dépôts dans des sous-dossiers, et ses
+deux étapes `gh` n'avaient **pas** de `GH_REPO`.
+
+Donc l'alerte n'a **jamais** produit une issue, pas une seule fois depuis août :
+
+```text
+30 août → 16 sept    19 échecs    garde VRAIE   → l'étape meurt sur `gh`
+29 sept → 28 nov     167 échecs   garde FAUSSE  → l'étape est sautée
+```
+
+> ==Corriger la garde seule aurait rendu l'étape exécutée, et muette pour la
+> seconde raison.== Un défaut réparé devant un second défaut du même chemin ne
+> change rien d'observable — et l'on croit avoir réparé.
+
+C'est `fiche.rs` et ses trois sœurs rejoué le même jour, un étage plus haut :
+une correction écrite une fois, avec son récit, et jamais portée au fichier
+voisin qui en avait le même besoin.
+
+#### Le même manque avait deux formes, et la silencieuse est la pire
+
+« Refermer si c'est réparé » n'avait pas `GH_REPO` non plus. Elle a pourtant
+**réussi** sur les 112 passages au vert, et la raison est une asymétrie de
+`set -e` qu'il vaut de mesurer plutôt que de croire :
+
+```text
+X=$(false)           set -e sort — code 1
+for n in $(false)    set -e ne sort pas — code 0, zéro tour
+```
+
+L'ouverture appelait `gh` dans une **affectation** : elle mourait, bruyamment,
+mais dans un job déjà en échec — donc invisible. La refermeture l'appelle dans
+la **liste d'un `for`** : la boucle faisait zéro tour et l'étape rendait un
+succès.
+
+> ==La forme silencieuse du même défaut est la plus coûteuse : elle rend un
+> succès.==
+
+#### Le correctif est éprouvé par reproduction, pas par relecture
+
+Les deux étapes reçoivent `GH_REPO`. Le script extrait du YAML et lancé **hors
+d'un dépôt git** — la condition exacte de la CI — rend maintenant code 0 sur les
+trois cas, avec le bon titre pour chacun :
+
+```text
+CORPUS=failure  COMPILER=skipped  →  Le pipeline refuse d'émettre
+CORPUS=success  COMPILER=failure  →  Le contrat avec le pipeline est rompu
+CORPUS=success  COMPILER=success  →  La veille du contrat est en panne
+```
+
+**Et le banc a menti deux fois avant de dire vrai**, ce qui est la leçon de la
+soirée appliquée à l'instrument du soir :
+
+- le premier stub remplaçait `gh issue create` par `echo … #`. Le `#` ne
+  commente **qu'une ligne** : les continuations `--title "$SUJET" \` devenaient
+  une commande à elles seules, et le banc rendait « `--title: command not
+  found` » — un échec du banc, lu comme un échec du script. Remplacé par une
+  **fonction `gh`** qui relaie les lectures et neutralise les écritures, donc
+  qui ne déforme pas la forme du script ;
+- puis `set -- $cas` ne découpait pas : **zsh ne fait pas d'éclatement de mots**
+  sur une expansion non quotée, à l'inverse de bash. Les trois cas recevaient
+  `CORPUS="failure skipped"` et `COMPILER=""`, donc tombaient tous les trois
+  dans la branche par défaut — et le banc annonçait « les trois cas rendent le
+  même titre », ce qui ressemblait à un bug du script.
+
+> ==Un banc qui déforme ce qu'il mesure accuse le mesuré.==
 
 > ==Une garde écrite pour un mode de panne devient muette dès qu'il en existe un
 > second, et son silence est indiscernable du bon fonctionnement.==
