@@ -4921,6 +4921,108 @@ Ses trois 404 venaient des deux arbres neufs, qui n'existaient alors que dans
 #158. ==Les adresses de la documentation d'une branche ne sont pas celles du site
 servi== — et c'est encore la même famille, prise par le bout des URL.
 
+## 8 quaterdecies. Trois instruments qui désignaient mal leur cible — le 1er décembre 2026
+
+#163 est fusionnée et déployée. Trois textes des sessions voisines sont entrés
+au journal, et trois défauts d'**instruments** ont été corrigés. Ils forment une
+famille, nommée par la session macOS après une vitrine qui dépendait de l'écran
+que l'auteur regardait :
+
+> ==La panne est dans l'instrument qui cherche, pas dans celui qui fait.==
+
+### `sim.sh` visait l'app, et sa capture avait l'air bonne
+
+Il choisissait par nom — « Web » — puis **retombait sur le premier simulateur
+démarré, quel qu'il soit**. Son propre commentaire, trois lignes plus haut,
+disait pourquoi c'est interdit : les autres portent l'app ONT, et y ouvrir
+Safari les sort de leur état.
+
+Mesuré le 28 novembre, et c'était vivant : un seul simulateur démarré,
+« ONT Pro Max ». Donc `./scripts/sim.sh /fr` sortait Safari dans l'appareil de
+l'app et rendait une capture d'une autre taille d'écran, **parfaitement
+présentable**.
+
+Toutes les captures « mobile » du chantier de septembre et d'octobre passaient
+par là. Elles étaient justes parce qu'un simulateur « Web » était démarré — par
+chance, pas par construction.
+
+**Deux remèdes, et le second est celui qu'on oublie :**
+
+- ==un repli silencieux est pire qu'une absence de repli== : il choisit à notre
+  place et ne le dit pas. Le script échoue maintenant en nommant ce qui manque
+  **et ce qui est là**, ce qui épargne un `simctl list` à qui lit l'erreur ;
+- **la trace imprime le nom de l'appareil retenu.** ==Une épreuve qui regarde le
+  produit ne peut pas voir une erreur de désignation== — une capture ne dit pas
+  d'où elle vient, et c'est la seule ligne qui puisse démentir un mauvais
+  ciblage. La session macOS a corrigé le même manque de son côté : son script
+  imprimait `basename`, qui vaut toujours « La Bible ONT.app ».
+
+Éprouvé sur quatre cas par injection du relevé — nominal, homonymes, nom
+inconnu, aucun démarré — et non en lançant le script sur un appareil qui
+appartient à quelqu'un d'autre.
+
+### `grep -r` mesure ce que le compilateur a laissé
+
+En vérifiant qu'aucun script du site ne repère de fenêtre, un `grep -r` sur
+`scripts/` a rendu trois fichiers contenant « frontmost » : des **modules
+AppKit précompilés** et un fichier de symboles, dans `scripts/jetons-de-l-app/
+.build/`. Zéro fichier de `.build` sous suivi git.
+
+> ==Un `grep -r` dans un arbre de travail mesure ce que le compilateur y a
+> laissé ; `git grep` mesure ce que le dépôt dit.==
+
+Je l'avais lu comme du bruit sans le vérifier, et c'est la session du vault qui
+m'a fait y revenir. Sa formule :
+
+> ==Vérifier une affirmation, c'est chercher ce qu'elle aurait pu rater, pas
+> réexécuter sa commande.==
+
+### Et un extracteur qui n'encodait qu'une forme
+
+Pour coller les trois textes **sans les retaper** — une transcription est un
+second original qui dérive à la première retouche —, il a fallu un extracteur
+de section Markdown. Il a menti deux fois, et les deux fois en accusant le
+texte :
+
+- sa borne était `^#{1,3} `, donc il sortait au **premier sous-titre** d'un bloc
+  `##`. Le bloc de macOS rendait **une** ligne au lieu de 62. ==Une borne écrite
+  pour une forme ne vaut pas pour l'autre== : le niveau du titre se **déduit** du
+  titre trouvé, il ne se suppose pas ;
+- puis, la structure du collage décidait de ce que l'empreinte mesurait. Posées
+  après le bloc de macOS, mes deux sous-sections `####` étaient **absorbées** par
+  les sections au-dessus : son bloc rendait 137 lignes, la section du vault 74 au
+  lieu de 23. ==Une empreinte de section mesure aussi ce qui la suit, donc la
+  place d'un texte dans le document fait partie de sa mesure.==
+
+Corrigé en posant les sous-sections dans l'entrée à laquelle elles appartiennent,
+et le bloc de macOS **en dernier**, clos par la section de contrôle du vault.
+Les deux empreintes du vault concordent alors : `c5720229c4360df3` sur 23 lignes
+et `aa424211551a55ee` sur 35.
+
+### Le renversement sur l'enveloppe
+
+Trois sessions ont reporté une passe d'alignement des enveloppes à 80 colonnes,
+sur « les 54 lignes de macOS ». **Mesuré au moment de coller, c'était l'inverse :**
+
+| | lignes | de plus de 100 car. | max |
+|---|---|---|---|
+| le bloc de macOS, son commit `4c8c528` | 63 | **0** | 78 |
+| la **transcription** du vault, `680cd9b` | 30 | 9 | 538 |
+| la section de contrôle du vault | 24 | 8 | 460 |
+| « Un filtre après une troncature » | 36 | **0** | 80 |
+
+macOS avait écrit un texte conforme. Le vault l'avait reçu **dans un message**
+et commité — le message l'avait remis au fil —, puis avait mesuré sa propre
+transcription et attribué la non-conformité à l'auteur.
+
+> ==Une transcription devient un second original, et c'est elle qu'on mesure
+> ensuite en croyant mesurer la source.==
+
+D'où la règle du collage, qui n'est pas une précaution mais la seule méthode :
+**extraire du commit de l'auteur**, jamais du message. Et la conséquence
+pratique : il n'y a pas d'enveloppe à aligner chez nous — il y a une
+transcription à remplacer par son original, chez le vault.
+
 ## 9. Ce qui reste à trancher
 
 - Le **texte de la page auteur** — le jet est écrit, il attend sa relecture.
