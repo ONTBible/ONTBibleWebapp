@@ -401,20 +401,14 @@ async fn main() {
                     // précédent. C'est l'inverse exact de la règle des
                     // anciennes adresses, dont la cible ne dépend de personne.
                     if let Some(cible) = alignement(chemin, entetes) {
-                        let cible = match requete.uri().query() {
-                            Some(q) => format!("{cible}?{q}"),
-                            None => cible,
-                        };
+                        let cible = avec_la_chaine_de_requete(cible, requete.uri().query());
                         return axum::response::IntoResponse::into_response(
                             axum::response::Redirect::temporary(&cible),
                         );
                     }
 
                     if let Some(cible) = ancienne_adresse(chemin) {
-                        let cible = match requete.uri().query() {
-                            Some(q) => format!("{cible}?{q}"),
-                            None => cible,
-                        };
+                        let cible = avec_la_chaine_de_requete(cible, requete.uri().query());
                         return axum::response::IntoResponse::into_response(
                             axum::response::Redirect::permanent(&cible),
                         );
@@ -526,6 +520,52 @@ async fn main() {
 /// ==Une adresse corrigée sans que le rendu suive est le mensonge qu'on
 /// voulait éviter, dans l'autre sens.== Le serveur, lui, tranche avant de
 /// composer : un seul chrome, et il correspond.
+/// **La chaîne de requête repart avec le renvoi — et rien de plus.**
+///
+/// `?v=1-3` désigne des versets : la perdre rendrait le passage entier là où
+/// le lien désignait trois lignes. C'est la raison d'être de cette fonction,
+/// et elle était déjà tenue.
+///
+/// ## Pourquoi elle existe quand même, et c'est encore la même famille
+///
+/// Le code d'avant écrivait `None => cible`, donc il *visait* juste. Il ratait
+/// un troisième cas qu'aucun serveur local ne produit : **`Some("")`**.
+///
+/// En production, la requête traverse API Gateway, et la Lambda reconstruit
+/// son URI depuis l'événement. Une requête sans `?` arrive alors avec une
+/// chaîne de requête **vide mais présente**, là où un `cargo leptos watch`
+/// rend `None`. Le `format!` posait donc un point d'interrogation seul :
+///
+/// ```text
+/// /fr/lire   308  location: /fr/liseuse/bible?
+/// ```
+///
+/// ==Un cas que l'environnement de développement ne peut pas produire est un
+/// cas qu'aucune épreuve locale ne couvre, et qu'aucun œil ne cherche.== C'est
+/// le §7 bis pris par les en-têtes au lieu des empreintes : ce qui est servi
+/// n'est pas ce qui est compilé.
+///
+/// ## Pourquoi le corriger ici, et non desserrer la garde
+///
+/// `…/bible?` est licite, et un navigateur l'ouvre. Mais c'est la cible de
+/// **tous les liens partagés depuis l'app** depuis août : elle entre dans une
+/// barre d'adresse, dans un signet, dans la canonicalisation d'un moteur — où
+/// `…/bible?` et `…/bible` sont deux adresses pour un seul texte. Le site
+/// porte un `canonical` pour éviter ce doublon ; il n'a pas à le fabriquer
+/// lui-même dans un `location`.
+///
+/// Et la garde de `deployer.yml` est la **seule** chose qui l'a vu. Elle
+/// accepte déjà deux formes d'écriture, relative et absolue : elle n'est pas
+/// dogmatique, elle refusait une forme que nous ne voulons pas émettre.
+/// Desserrer le seul témoin pour taire ce qu'il a trouvé, c'est le contrôle
+/// qui ne peut plus rougir.
+fn avec_la_chaine_de_requete(cible: String, requete: Option<&str>) -> String {
+    match requete.filter(|q| !q.is_empty()) {
+        Some(q) => format!("{cible}?{q}"),
+        None => cible,
+    }
+}
+
 fn alignement(chemin: &str, entetes: &axum::http::HeaderMap) -> Option<String> {
     use ontbible::domaine::chemins as adresses;
     use ontbible::domaine::lecture::Arbre;
@@ -723,8 +763,35 @@ async fn sans_cache(mut reponse: axum::response::Response) -> axum::response::Re
 #[cfg(all(test, feature = "ssr"))]
 mod epreuves_des_renvois {
     use super::ancienne_adresse;
+    use super::avec_la_chaine_de_requete;
     use ontbible::domaine::chemins as adresses;
     use ontbible::domaine::lecture::Arbre;
+
+    /// **Une chaîne de requête vide ne pose pas de point d'interrogation.**
+    ///
+    /// Le défaut mesuré en production le 28 novembre 2026 : `/fr/lire` rendait
+    /// `location: /fr/liseuse/bible?`. Aucune épreuve ne pouvait le voir, et
+    /// aucun serveur local ne pouvait le produire — derrière API Gateway, une
+    /// requête sans `?` arrive avec une chaîne de requête **vide mais
+    /// présente**, quand un serveur local rend `None`.
+    ///
+    /// D'où une fonction pure plutôt qu'un `match` en ligne dans le
+    /// middleware : ==ce qu'un environnement ne peut pas produire se mesure
+    /// en appelant le décideur, jamais en servant une page.==
+    ///
+    /// Les trois cas sont là, et le second est celui qui manquait.
+    #[test]
+    fn une_chaine_de_requete_vide_ne_pose_pas_de_point_d_interrogation() {
+        let cible = || "/fr/liseuse/bible/bereshit/bereshit-1".to_string();
+
+        assert_eq!(avec_la_chaine_de_requete(cible(), None), cible());
+        assert_eq!(avec_la_chaine_de_requete(cible(), Some("")), cible());
+        assert_eq!(
+            avec_la_chaine_de_requete(cible(), Some("v=1-3")),
+            format!("{}?v=1-3", cible()),
+            "les versets désignés doivent repartir avec le renvoi"
+        );
+    }
 
     /// **Les trois routes du compte ne se renvoient nulle part.**
     ///

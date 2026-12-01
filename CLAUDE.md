@@ -4595,6 +4595,332 @@ erreur et aucune navigation morte.**
 > Après chaque étape, `/fr/webapp/bible` doit rendre exactement ce qu'il rendait
 > — la webapp est la référence demandée le 21 septembre, et elle ne bouge pas.
 
+## 8 terdecies. Deux mesures par code HTTP qui ne mesuraient pas — le 28 novembre 2026
+
+#158 a été fusionnée et déployée ce jour-là, après deux mois d'attente. Les deux
+arbres répondent en production, et **l'étape du corpus est repassée** : c'est
+`prononciation.json` qui bloquait le redéploiement.
+
+**Deux affirmations de la première version de ce § étaient fausses**, et la
+session du vault a pris la première en défaut avant que l'entrée ne fusionne.
+Elles sont gardées ici parce qu'elles disent chacune une manière de se tromper
+en croyant mesurer.
+
+**Faux une fois : « depuis le 22 septembre ».** C'est la date du *dernier commit
+de `main`*, et je l'avais prise pour le début des échecs sans la mesurer. Relevé
+depuis, sur les 298 exécutions de `veiller.yml` :
+
+```text
+#128 fusionnée au vault         2026-09-28T12:47:54Z
+dernier déploiement réussi      2026-09-28T12:48:07Z   ← treize secondes après
+dernière veille au vert         2026-09-29T12:58:13Z
+première veille de la série     2026-09-29T22:19:06Z
+dernière veille en échec        2026-11-28T07:55:22Z
+                                167 échecs consécutifs, 59 jours
+```
+
+**Toutes ces heures sont en UTC**, et il faut l'écrire. La session du vault a
+dépensé une mesure à écarter la lecture « heure de Paris » : à Paris, « 12:48 »
+tomberait **avant** la fusion de #128, et toute la chronologie s'effondrait.
+L'API GitHub rend de l'UTC, et un journal se relit dans deux ans.
+
+> ==Une heure sans son fuseau n'est pas une heure== — même famille qu'un compte
+> sans son outil et sa référence.
+
+Le blocage a commencé **le soir du 29 septembre**, à l'arrivée de la fusion du
+pipeline sur `dev`. La production portait donc un build **postérieur** au dernier
+commit du site : le déploiement du 28 a été déclenché par la fusion du vault
+treize secondes plus tôt, et c'est lui qui a emporté *shalom* — d'où les 161
+entrées de lexique servies, compte impossible avant cette date. Les deux chemins
+de mesure ne font pas que converger, ils se touchent.
+
+**Et deux de mes chiffres étaient encore faux**, relevés par la même session :
+
+- « 186 d'affilée » : 186 est le **total** des échecs sur 298 exécutions. La
+  série **consécutive** fait **167**. Les 19 autres sont antérieurs, du 30 août
+  au 16 septembre, séparés du reste par des succès ;
+- « 60 jours » : il y en a **59**.
+
+> ==« D'affilée » appliqué à un total est le même glissement qu'une date déduite
+> d'un commit== : deux nombres vrais, un lien inventé entre eux. Deux fois la
+> même faute dans la même entrée, et la seconde après l'avoir énoncée.
+
+> ==Une date déduite d'un commit n'est pas une date d'incident.== Les deux
+> nombres étaient vrais ; c'est le lien entre eux qui était inventé, et une
+> invention de ce genre ne se relit pas comme telle.
+
+Le mot juste pour la période n'était pas non plus « `main` est rouge ». Le
+contrôle qui échouait vit dans `ONTBibleApp/pipeline/src/emissions.rs`, et
+`deployer.yml` lance ce même binaire à son étape « Le corpus » :
+
+> ==Le site servait sans pouvoir être redéployé.== S3, CloudFront et la Lambda
+> n'ont besoin d'aucun déploiement pour continuer de répondre — un site qui sert
+> n'est pas un site qu'on peut mettre à jour, et rien ne distingue les deux vu
+> du dehors.
+
+**Faux deux fois : « un garde-fou qui prévient dans le vide ».** C'était le
+second énoncé, et il était plus intéressant que vrai — le vrai défaut est plus
+bas, à « L'alerte existait et n'a jamais tiré ».
+
+Trois défauts ont été corrigés dans la foulée. Les deux premiers **faussent une
+mesure par code HTTP**, qui est le premier instrument qu'on sort pour savoir ce
+qu'un site sert ; le troisième rendait une alerte muette.
+
+### Le renvoi posait un point d'interrogation seul
+
+Le déploiement s'est marqué en échec sur la garde « Vérifier », et sur un
+caractère :
+
+```text
+/fr/lire   308  location: /fr/liseuse/bible?
+                attendu :          /fr/liseuse/bible
+```
+
+Le code visait juste — il écrivait `None => cible`. Il ratait un troisième cas
+qu'**aucun serveur local ne peut produire** : `Some("")`. En production la
+requête traverse API Gateway, la Lambda reconstruit son URI depuis l'événement,
+et une requête sans `?` arrive avec une chaîne de requête **vide mais
+présente**. Mesuré : en local, les mêmes adresses rendent un `location` propre.
+
+> ==Un cas que l'environnement de développement ne peut pas produire est un cas
+> qu'aucune épreuve locale ne couvre, et qu'aucun œil ne cherche.==
+
+C'est le §7 bis pris par les en-têtes plutôt que par les empreintes : ce qui est
+servi n'est pas ce qui est compilé.
+
+**Corrigé côté app, pas côté garde**, et c'était l'arbitrage :
+
+- `…/bible?` est licite, et un navigateur l'ouvre. Mais c'est la cible de **tous
+  les liens partagés depuis l'app** depuis août : elle entre dans une barre
+  d'adresse, dans un signet, dans la canonicalisation d'un moteur — où `…/bible?`
+  et `…/bible` sont deux adresses pour un seul texte. Le site porte un
+  `canonical` pour éviter ce doublon ; il n'a pas à le fabriquer lui-même dans un
+  `location` ;
+- la garde accepte déjà deux formes d'écriture, relative et absolue. Elle n'est
+  pas dogmatique : elle refusait une forme que nous ne voulons pas émettre. Et
+  elle est la **seule** chose qui l'a vue. ==Desserrer le seul témoin pour taire
+  ce qu'il a trouvé, c'est le contrôle qui ne peut plus rougir.==
+
+La jointure est désormais une **fonction pure**, `avec_la_chaine_de_requete`, et
+ses trois cas sont éprouvés — dont `Some("")`, celui qui manquait. C'est la seule
+façon de mesurer ici : ==ce qu'un environnement ne peut pas produire se mesure en
+appelant le décideur, jamais en servant une page.==
+
+### Une page introuvable répondait « tout va bien »
+
+`/fr/lire/henoch` et `/fr/lire/bereshit/bereshit-99` rendaient **200** avec
+« Livre introuvable » et « Passage introuvable ».
+
+Le dépôt connaissait déjà la leçon, et à un seul endroit. `fiche.rs` pose un 404
+et son commentaire dit ce que son absence avait coûté : dix jours à ne pas voir
+que 2 878 liens de *Shem* menaient tous à des fiches vides, « parce qu'un relevé
+par code voyait `200` sur chaque fiche et concluait qu'elles existaient toutes ».
+Il avait fallu comparer les **octets**.
+
+`livre.rs`, `partie.rs` et `passage.rs` ne l'avaient jamais reçue.
+
+> ==Une règle qu'on énonce à un endroit ne vaut pas aux trois autres, et c'est
+> celui qu'on n'a pas corrigé qui sera mesuré.==
+
+Le référencement était couvert — une seconde balise `noindex` l'emporte sur
+l'`index, follow` de `Tete`. La **mesure**, non, et c'est elle qui compte ici : le
+code de statut est le seul instrument que personne ne pense à vérifier.
+
+Mesuré en local après correction, et dans les deux sens, parce qu'une garde qui
+ne peut pas dire non ne dit rien :
+
+```text
+/fr/liseuse/bible/henoch                404  Livre introuvable
+/fr/liseuse/bible/bereshit/bereshit-99  404  Passage introuvable
+/fr/liseuse/bible/partie/nimportequoi   404  Partie introuvable
+/fr/liseuse/lexique/nimportequoi        404  Fiche introuvable
+
+/fr/liseuse/bible            200     /fr/liseuse/bible/chanokh      200
+/fr/liseuse/bible/bereshit   200     /fr/webapp/bible               200
+```
+
+### L'alerte existait et n'a jamais tiré
+
+`veiller.yml` **ouvre une issue** quand le contrat se rompt : le mécanisme est
+là, avec déduplication et refermeture automatique, et son commentaire argumente
+déjà pourquoi une issue plutôt qu'un courriel — « il ne s'adresse qu'à une
+personne, alors que ces poussées viennent de plusieurs sessions ».
+
+Il n'a donc pas manqué de destinataire. Il est resté **muet**, 186 fois.
+
+Sa garde était `if: failure() && steps.compiler.outcome == 'failure'`. L'échec se
+produisait **une étape plus tôt**, à « Le corpus » : le pipeline refusait
+d'émettre, le site n'était jamais compilé, `compiler` valait `skipped` et non
+`'failure'`, et la condition était fausse 167 fois de suite.
+
+Vérifié, et il faut le dire ainsi : **le label `contrat-pipeline` existe depuis
+août** — « Le site ne compile plus contre le pipeline de dev », `#B60205` — et
+**aucune issue ne l'a jamais porté.** Écrire « le label n'existait ni en ouvert
+ni en fermé » se relit comme « le label n'existe pas », ce qui est faux et
+affaiblit la démonstration : le destinataire était câblé, étiquette comprise.
+
+#### Et il y avait un second défaut, qui explique les 19 d'août
+
+C'est la découverte que la question d'iOS a fini par produire, et elle **annule
+la valeur du correctif précédent pris seul.**
+
+Sur les 19 échecs antérieurs, la garde était **vraie** — c'était bien `compiler`
+qui tombait. L'étape s'est donc exécutée. Relevé sur les trois runs encore
+listés : « Dire l'échec, une seule fois » y est en **`failure`**.
+
+Les journaux d'août sont expirés — 90 jours. La cause a donc été trouvée par
+**reproduction** : en extrayant le script du YAML et en le lançant hors d'un
+dépôt git, il échoue à sa première ligne.
+
+```text
+failed to run git: fatal: not a git repository
+```
+
+C'est le défaut que `deployer.yml` **documente et corrige depuis août**. Son
+commentaire le dit mot pour mot : « `gh` devine le dépôt depuis le dossier
+courant. Ce workflow clone trois dépôts dans des sous-dossiers, et cette étape
+tourne à la racine de l'espace de travail, qui n'est pas un dépôt git ».
+`veiller.yml` clone **aussi** ses trois dépôts dans des sous-dossiers, et ses
+deux étapes `gh` n'avaient **pas** de `GH_REPO`.
+
+Donc l'alerte n'a **jamais** produit une issue, pas une seule fois depuis août :
+
+```text
+30 août → 16 sept    19 échecs    garde VRAIE   → l'étape meurt sur `gh`
+29 sept → 28 nov     167 échecs   garde FAUSSE  → l'étape est sautée
+```
+
+> ==Corriger la garde seule aurait rendu l'étape exécutée, et muette pour la
+> seconde raison.== Un défaut réparé devant un second défaut du même chemin ne
+> change rien d'observable — et l'on croit avoir réparé.
+
+C'est `fiche.rs` et ses trois sœurs rejoué le même jour, un étage plus haut :
+une correction écrite une fois, avec son récit, et jamais portée au fichier
+voisin qui en avait le même besoin.
+
+#### Le même manque avait deux formes, et la silencieuse est la pire
+
+« Refermer si c'est réparé » n'avait pas `GH_REPO` non plus. Elle a pourtant
+**réussi** sur les 112 passages au vert, et la raison est une asymétrie de
+`set -e` qu'il vaut de mesurer plutôt que de croire :
+
+```text
+X=$(false)           set -e sort — code 1
+for n in $(false)    set -e ne sort pas — code 0, zéro tour
+```
+
+L'ouverture appelait `gh` dans une **affectation** : elle mourait, bruyamment,
+mais dans un job déjà en échec — donc invisible. La refermeture l'appelle dans
+la **liste d'un `for`** : la boucle faisait zéro tour et l'étape rendait un
+succès.
+
+> ==La forme silencieuse du même défaut est la plus coûteuse : elle rend un
+> succès.==
+
+#### Le correctif est éprouvé par reproduction, pas par relecture
+
+Les deux étapes reçoivent `GH_REPO`. Le script extrait du YAML et lancé **hors
+d'un dépôt git** — la condition exacte de la CI — rend maintenant code 0 sur les
+trois cas, avec le bon titre pour chacun :
+
+```text
+CORPUS=failure  COMPILER=skipped  →  Le pipeline refuse d'émettre
+CORPUS=success  COMPILER=failure  →  Le contrat avec le pipeline est rompu
+CORPUS=success  COMPILER=success  →  La veille du contrat est en panne
+```
+
+**Et le banc a menti deux fois avant de dire vrai**, ce qui est la leçon de la
+soirée appliquée à l'instrument du soir :
+
+- le premier stub remplaçait `gh issue create` par `echo … #`. Le `#` ne
+  commente **qu'une ligne** : les continuations `--title "$SUJET" \` devenaient
+  une commande à elles seules, et le banc rendait « `--title: command not
+  found` » — un échec du banc, lu comme un échec du script. Remplacé par une
+  **fonction `gh`** qui relaie les lectures et neutralise les écritures, donc
+  qui ne déforme pas la forme du script ;
+- puis `set -- $cas` ne découpait pas : **zsh ne fait pas d'éclatement de mots**
+  sur une expansion non quotée, à l'inverse de bash. Les trois cas recevaient
+  `CORPUS="failure skipped"` et `COMPILER=""`, donc tombaient tous les trois
+  dans la branche par défaut — et le banc annonçait « les trois cas rendent le
+  même titre », ce qui ressemblait à un bug du script.
+
+> ==Un banc qui déforme ce qu'il mesure accuse le mesuré.==
+
+> ==Une garde écrite pour un mode de panne devient muette dès qu'il en existe un
+> second, et son silence est indiscernable du bon fonctionnement.==
+
+Le fichier a été écrit en août pour le contrat de types — le défaut du 25 août,
+deux champs passés de `String` à `Option<String>`. Le pipeline a appris depuis à
+refuser *avant* ça, et l'alerte ne surveillait plus la bonne porte.
+
+**La comparaison est dans le même dépôt, à un fichier près.** `deployer.yml`
+porte le même mécanisme sous un `if: failure()` nu — il fonctionne, et l'issue
+#162 était ouverte le jour même pour le déploiement tombé de #158. Un contrôle
+parle, l'autre se taisait, et toute la différence tenait dans une condition.
+
+La correction est `failure()` nu, avec la cause **nommée dans le corps** selon
+l'étape tombée — les trois ne se réparent pas de la même façon :
+
+| l'étape tombée | ce que l'issue dit |
+|---|---|
+| `corpus` | le pipeline de `dev` refuse d'émettre le corpus |
+| `compiler` | `main` du site ne compile plus contre le pipeline |
+| ni l'une ni l'autre | la veille n'a pas pu s'exécuter — donc elle ne veille plus |
+
+Le troisième cas est délibéré, et c'est le plus facile à oublier : une veille qui
+tombe sur un `checkout` ou un `rustup` **cesse de veiller**, et c'est exactement
+le même silence. Ce qui rend ce filtre large payable est la déduplication qui
+suit — une seule issue à la fois, refermée dès que ça repasse.
+
+> ==Mieux vaut une issue de trop qu'un filtre qui ne peut pas rougir.==
+
+### Détecter et prévenir sont deux manques distincts
+
+La session iOS a mesuré la même forme chez elle, et **pire d'un cran** : aucun
+`schedule:` dans ses workflows, donc zéro exécution entre le 2 octobre et le
+28 novembre. Pas un échec caché — pas une mesure. Sa dérive à elle : 141 commits
+jamais soumis à Apple depuis le 11 septembre.
+
+```text
+le site    détecte OUI   dit NON    → une alerte muette, 186 fois — deux causes
+l'app      détecte NON   dit NON    → rien à lire, et rien à abonner
+```
+
+**Et « une garde muette » serait le mot faux**, relevé par la session du vault :
+la garde n'a été muette que **167** fois. Sur les 19 autres elle a parlé — c'est
+l'étape qui est morte. Ce qui vaut 186 fois est l'**alerte**, pas la garde.
+
+Le mot porte tout le second défaut : si la garde avait été muette 186 fois, la
+corriger aurait suffi. C'est précisément parce qu'elle était *vraie* sur 19 que
+le premier correctif seul aurait été cosmétique.
+
+
+C'est sa distinction, et elle vaut mieux que l'énoncé qu'elle corrige : on peut
+avoir l'un sans l'autre, et **ajouter un destinataire à un contrôle qui ne
+s'exécute pas ne sert à rien**.
+
+> ==Un déploiement qui n'a pas lieu ne produit aucun symptôme : c'est la seule
+> panne dont la manifestation est l'absence de manifestation.==
+
+Côté site, il ne reste donc **aucune décision** — c'était un bug, il est
+réparé. Côté app, la décision appartient à l'auteur, et la session iOS la lui
+porte avec la sienne.
+
+### Et ce que la production sert pour un livre sans verset
+
+Relevé à cette occasion, parce qu'une session voisine avait eu trois 404 sur la
+page de *Chanokh* et avait eu la prudence de ne pas conclure qu'elle avait
+disparu.
+
+Elle répond. Un livre dont aucune unité ne porte de verset sert **sa page de
+livre et son introduction**, rien d'autre — pour *Chanokh*, la seule unité est
+`chanokh-0-intro`. Il n'y a donc **aucune adresse `?v=`** vers lui, et un lien de
+passage vers ce livre ne peut pas exister aujourd'hui.
+
+Ses trois 404 venaient des deux arbres neufs, qui n'existaient alors que dans
+#158. ==Les adresses de la documentation d'une branche ne sont pas celles du site
+servi== — et c'est encore la même famille, prise par le bout des URL.
+
 ## 9. Ce qui reste à trancher
 
 - Le **texte de la page auteur** — le jet est écrit, il attend sa relecture.

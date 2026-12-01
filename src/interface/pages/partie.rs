@@ -136,6 +136,29 @@ fn Vue(ensemble: Ensemble, section: Section) -> impl IntoView {
 /// partagé d'il y a six mois peut nommer une partie qui a changé de nom.
 #[component]
 fn Introuvable() -> impl IntoView {
+    // **Et elle répond 404.**
+    //
+    // C'est la correction de `fiche.rs`, portée à ses trois sœurs le
+    // 28 novembre 2026. Là-bas le commentaire dit ce que son absence a coûté :
+    // dix jours à ne pas voir que 2 878 liens menaient à des fiches vides,
+    // « parce qu'un relevé par code voyait `200` sur chaque fiche et concluait
+    // qu'elles existaient toutes ». Il a fallu comparer les **octets**.
+    //
+    // Le `noindex` ci-dessous suffit au référencement. Il ne suffit pas à la
+    // **mesure** : un relevé par code HTTP est le premier instrument qu'on sort
+    // pour savoir ce qu'un site sert, et c'est le seul que personne ne pense à
+    // vérifier.
+    //
+    // Mesuré en production le 28 novembre : `/fr/lire/henoch` et
+    // `/fr/lire/bereshit/bereshit-99` rendaient `200`.
+    //
+    // ==Une page introuvable qui répond « tout va bien » est une garde
+    // retournée contre celui qui mesure.==
+    #[cfg(feature = "ssr")]
+    if let Some(reponse) = use_context::<leptos_axum::ResponseOptions>() {
+        reponse.set_status(axum::http::StatusCode::NOT_FOUND);
+    }
+
     view! {
         <Tete
             titre="Partie introuvable"
