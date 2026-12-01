@@ -4999,6 +4999,55 @@ et le bloc de macOS **en dernier**, clos par la section de contrôle du vault.
 Les deux empreintes du vault concordent alors : `c5720229c4360df3` sur 23 lignes
 et `aa424211551a55ee` sur 35.
 
+### Deux empreintes, parce qu'il y a deux questions
+
+La passe d'alignement différée a été faite le 1er décembre, et ce qui l'a
+débloquée n'est pas une décision mais un **instrument**.
+
+La session du vault avait posé la bonne question — *ce que nous protégeons est
+que les trois textes disent la même chose* — et abandonné la parade qui l'aurait
+mesurée : une empreinte invariante à l'enveloppe. Son motif ne retirait le `>`
+d'une citation que sur la **première** ligne, donc une citation enveloppée
+gagnait des marqueurs comptés comme des mots.
+
+Le correctif tient dans un caractère, le `+` de `(>\s*)+` :
+
+```python
+out = [re.sub(r'^\s*(>\s*)+', '', l) for l in texte.split("\n")]
+mots = re.sub(r'\s+', ' ', " ".join(out)).strip()
+```
+
+**Sur le cas réel, il tranche :**
+
+```text
+la section, au fil      24 lignes · octets c5720229c4360df3 · mots 921a917aea4104c0
+la même, enveloppée     49 lignes · octets 6ef5e14a91af58ac · mots 921a917aea4104c0
+```
+
+| | ce qu'elle dit |
+|---|---|
+| empreinte d'**octets** | « est-ce le même fichier » |
+| empreinte de **mots** | « est-ce le même texte » |
+
+Avec les deux, une enveloppe divergente **cesse d'être une alerte** : elle se
+lit pour ce qu'elle est — mots égaux, octets différents. C'est la même
+distinction que l'heure et son fuseau, ou que le numéro de ligne retiré :
+==ce qui est relatif au support ne compte pas dans le texte, et il faut un
+instrument qui le sache.==
+
+**Et c'est l'empreinte qui fait autorité, pas le relevé qui l'accompagne.** Le
+vault a annoncé « 49 lignes, max 80 » quand je mesurais 50 et 79 — deux écarts,
+sur deux textes dont les octets sont **identiques**, `6ef5e14a91af58ac`. Mon 50
+venait du saut de ligne final compté comme une ligne.
+
+> ==Quand deux empreintes d'octets concordent, un décompte qui diffère est une
+> erreur de relevé, pas une divergence.== L'inverse de ce qu'on croit en lisant
+> deux tableaux côte à côte.
+
+Les trois exemplaires portent désormais le bloc de macOS dans son original —
+62 lignes, 78 caractères au plus — et la section du vault dans la version
+enveloppée, 49 lignes. Zéro ligne de plus de cent sur l'entrée entière.
+
 ### Le renversement sur l'enveloppe
 
 Trois sessions ont reporté une passe d'alignement des enveloppes à 80 colonnes,
