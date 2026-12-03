@@ -688,20 +688,7 @@ fn MonProfil() -> impl IntoView {
                                         // Le portrait, ou les initiales. Jamais un
                                         // trou : un profil sans image est un cas
                                         // normal, pas une donnée manquante.
-                                        // Le champ porte des **octets en base64**, pas
-                                        // une adresse : il passe par
-                                        // `adresse_du_portrait`, qui reconnaît le
-                                        // format et compose le `data:` URI. Posé tel
-                                        // quel dans `src=`, il rendait une icône
-                                        // d'image cassée.
-                                        //
-                                        // Un format inconnu rend `None`, donc les
-                                        // initiales : un type MIME deviné est un
-                                        // défaut qui attend.
-                                        {match portrait
-                                            .as_deref()
-                                            .and_then(crate::domaine::profil::adresse_du_portrait)
-                                        {
+                                        {match portrait {
                                             Some(src) => {
                                                 view! {
                                                     <img

@@ -57,31 +57,11 @@ pub struct Profil {
     /// son explication — et c'est un chantier, pas un champ.
     #[serde(default)]
     pub courriels_consentis: Option<i64>,
-    /// **Les octets de l'image en base64**, si le lecteur en a posé une dans
-    /// l'app — pas une adresse.
-    ///
-    /// Ce commentaire disait « une adresse d'image », et c'est **la racine du
-    /// défaut corrigé le 3 décembre 2026** : la page posait la valeur telle
-    /// quelle dans un `src=`, le navigateur y cherchait une URL, et Gloire
-    /// voyait une icône d'image cassée sur `/compte` là où son iPhone montrait
-    /// la photo.
-    ///
-    /// Le contrat est écrit à la source, dans `backend/src/domain/sync.rs` :
-    /// « il voyage en base64, dans le même élément. Ce n'est pas élégant, et
-    /// c'est délibéré : monter un stockage d'objets […] pour **une vignette
-    /// par lecteur** coûterait plus à tenir que ce qu'il rapporte. » Borné à
-    /// `PORTRAIT_MAX`, 150 Kio encodés, parce qu'un élément DynamoDB s'arrête
-    /// à 400.
-    ///
-    /// ==Un commentaire faux ne se lit pas comme faux : il se lit comme le
-    /// contrat.== Celui-ci a tenu le code en erreur sans qu'aucune épreuve ne
-    /// puisse rougir — le type était juste, la sérialisation aussi, et seul un
-    /// œil devant la page pouvait le voir.
+    /// Une adresse d'image, si le lecteur en a posé une **dans l'app**.
     ///
     /// Le site l'affiche et ne la change pas : téléverser une image demande un
     /// stockage que le projet n'a pas, et un champ qu'on remplirait à moitié
-    /// vaut moins qu'un champ qu'on laisse à qui sait le remplir. Voir
-    /// [`adresse_du_portrait`] pour ce qu'on en fait à l'affichage.
+    /// vaut moins qu'un champ qu'on laisse à qui sait le remplir.
     #[serde(default)]
     pub portrait: Option<String>,
     /// Millisecondes depuis l'époque.
@@ -137,134 +117,8 @@ impl Profil {
     }
 }
 
-/// L'adresse à poser dans un `src=` pour afficher le portrait d'un profil.
-///
-/// Le champ porte des **octets en base64** (voir [`Profil::portrait`]), donc il
-/// faut un `data:` URI — et un `data:` URI porte un type MIME.
-///
-/// ## Le type se reconnaît, il ne se suppose pas
-///
-/// Le réflexe est d'écrire `data:image/png;base64,{…}` en une ligne. Un
-/// `image/png` posé sur un JPEG passe chez la plupart des navigateurs, donc le
-/// défaut ne se montrerait que le jour où l'un d'eux serait strict.
-///
-/// Et ici il serait **faux tout de suite** : les épreuves de l'app emploient
-/// les octets magiques d'un JPEG — `FF D8 FF` —, ce qui est attendu d'une image
-/// prise dans la photothèque. Le format ne nous appartient pas : il vient du
-/// sélecteur de photos du lecteur.
-///
-/// ## On renifle le texte base64, sans rien décoder
-///
-/// La base64 encode trois octets en quatre caractères, à partir du premier.
-/// Une signature de fichier, qui est à l'offset zéro, a donc un préfixe base64
-/// **fixe** — vérifié sur 300 charges aléatoires par format, le préfixe ne
-/// bouge pas :
-///
-/// ```text
-/// 89 50 4E 47 0D 0A    PNG     → iVBORw0K
-/// FF D8 FF             JPEG    → /9j/
-/// 52 49 46             RIFF    → UklG
-/// 47 49 46 38          GIF     → R0lGOD
-/// ```
-///
-/// Aucun décodeur en dépendance, et rien à faire tourner sur 150 Kio de texte :
-/// quatre à huit caractères suffisent. ==Ce qu'on peut lire sur la forme
-/// encodée n'a pas besoin d'être décodé.==
-///
-/// Les bornes sont choisies pour tomber sur un multiple de trois octets, donc
-/// sur un multiple de quatre caractères : au-delà, les caractères dépendent des
-/// octets qui suivent — pour un RIFF, de la taille du fichier, qui varie.
-/// `UklG` couvre `RIF` et pas le `WEBP` de l'offset 8, qu'aucun préfixe fixe
-/// n'atteint.
-///
-/// ## Et un format inconnu ne rend rien
-///
-/// Plutôt qu'un type deviné : la page montre alors les initiales, qui est son
-/// cas normal pour un profil sans image. ==Une image qui ne s'affiche pas est
-/// un défaut visible ; un type MIME faux est un défaut qui attend.==
-pub fn adresse_du_portrait(portrait: &str) -> Option<String> {
-    let type_mime = if portrait.starts_with("iVBORw0K") {
-        "image/png"
-    } else if portrait.starts_with("/9j/") {
-        "image/jpeg"
-    } else if portrait.starts_with("UklG") {
-        "image/webp"
-    } else if portrait.starts_with("R0lGOD") {
-        "image/gif"
-    } else {
-        return None;
-    };
-    Some(format!("data:{type_mime};base64,{portrait}"))
-}
-
 #[cfg(test)]
 mod tests {
-    use super::adresse_du_portrait;
-
-    /// **Les quatre formats sont reconnus, et le type n'est pas supposé.**
-    ///
-    /// Les préfixes viennent de la base64 des signatures de fichier, pas d'une
-    /// table recopiée : ils ont été calculés puis vérifiés sur 300 charges
-    /// aléatoires par format, le préfixe ne bougeant pas.
-    #[test]
-    fn le_type_de_l_image_se_reconnait_sur_la_base64() {
-        for (base64, attendu) in [
-            // `89 50 4E 47 0D 0A 1A 0A` — la signature PNG.
-            ("iVBORw0KGgoAAAANSUhEUg", "image/png"),
-            // `FF D8 FF E0 00 10 J F I F` — un JPEG JFIF.
-            ("/9j/4AAQSkZJRgABAQ", "image/jpeg"),
-            // `FF D8 FF E1 … E x i f` — un JPEG Exif, celui d'un appareil photo.
-            ("/9j/4QAQRXhpZgAA", "image/jpeg"),
-            ("UklGRgAAAABXRUJQVlA4", "image/webp"),
-            ("R0lGODlhAQABAAAAA", "image/gif"),
-        ] {
-            assert_eq!(
-                adresse_du_portrait(base64).as_deref(),
-                Some(format!("data:{attendu};base64,{base64}").as_str()),
-                "{base64} doit être reconnu comme {attendu}"
-            );
-        }
-    }
-
-    /// **Un format inconnu ne rend rien, et c'est voulu.**
-    ///
-    /// La page montre alors les initiales, son cas normal pour un profil sans
-    /// image. ==Une image absente est un défaut visible ; un type MIME faux est
-    /// un défaut qui attend== — il passerait chez la plupart des navigateurs et
-    /// ne se montrerait que chez un strict.
-    ///
-    /// Le dernier cas est celui qui compte : une **adresse**, c'est-à-dire ce
-    /// que le commentaire du champ annonçait à tort. Si quelqu'un remet un jour
-    /// une URL dans ce champ, elle ne doit pas ressortir déguisée en `data:`.
-    #[test]
-    fn un_format_inconnu_ne_rend_aucune_adresse() {
-        for cas in [
-            "",
-            "AAAAGGZ0eXBoZWlj", // un HEIC, qu'aucun navigateur ne rend
-            "Qm9uam91cg==",     // du texte
-            "https://exemple.test/portrait.png", // une adresse
-            "data:image/png;base64,iVBORw0KGgo", // déjà un data: URI
-        ] {
-            assert_eq!(
-                adresse_du_portrait(cas),
-                None,
-                "{cas:?} ne doit pas produire d'adresse"
-            );
-        }
-    }
-
-    /// **Le préfixe ne suffit pas s'il est tronqué.**
-    ///
-    /// `/9j` fait trois caractères là où la signature JPEG en demande quatre —
-    /// `FF D8 FF` vaut exactement `/9j/`. Un préfixe plus court recouvrirait
-    /// deux octets et demi, donc une signature que la base64 n'a pas finie
-    /// d'écrire.
-    #[test]
-    fn un_prefixe_tronque_n_est_pas_reconnu() {
-        assert_eq!(adresse_du_portrait("/9j"), None);
-        assert_eq!(adresse_du_portrait("iVBORw0"), None);
-    }
-
     use super::*;
 
     fn profil(prenom: &str, nom: &str, usage: &str) -> Profil {
