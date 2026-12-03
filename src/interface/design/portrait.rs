@@ -33,7 +33,22 @@ pub fn Portrait(
     /// Ce que le navigateur doit réserver comme largeur d'affichage.
     #[prop(into, default = "22rem".to_string())]
     largeur_rendue: String,
+    /// Un portrait **rond**, pour une image carrée.
+    ///
+    /// Le découpé sur fond transparent se fond par le bas — c'est ce que
+    /// `fondu-bas` fait, et il suppose une image plus haute que large. Un
+    /// dessin carré ne se fond pas : il se cadre. Les deux ne peuvent donc pas
+    /// partager la même mise en forme, et un booléen vaut mieux ici qu'un
+    /// second composant qui redirait le halo et le `srcset`.
+    #[prop(default = false)]
+    cercle: bool,
 ) -> impl IntoView {
+    let cote = if cercle { "640" } else { "892" };
+    let forme = if cercle {
+        "block aspect-square w-full rounded-full object-cover"
+    } else {
+        "fondu-bas block h-auto w-full"
+    };
     view! {
         <figure class="relative isolate m-0">
             // La lueur, pas un cadre. Elle déborde le sujet de tous côtés et
@@ -49,8 +64,8 @@ pub fn Portrait(
                 sizes=largeur_rendue
                 alt=texte
                 width="640"
-                height="892"
-                class="fondu-bas block h-auto w-full"
+                height=cote
+                class=forme
             />
         </figure>
     }
