@@ -607,6 +607,25 @@ fn MonProfil() -> impl IntoView {
         }
     });
 
+    // **Et on relit aussi sans qu'on ait rien fait ici.**
+    //
+    // Le lecteur a deux appareils, parfois trois. Un profil modifié sur son
+    // iPhone n'atteint ce site que si quelqu'un redemande — HTTP ne laisse pas
+    // le serveur parler le premier. `veille::veiller` redemande.
+    //
+    // On n'y touche pas pendant qu'il édite : écraser un champ en cours de
+    // frappe serait pire que l'attente qu'on cherche à supprimer.
+    //
+    //   Rafraîchir ce que quelqu'un est en train d'écrire, c'est lui prendre
+    //   son travail des mains.
+    Effect::new(move |_| {
+        crate::interface::veille::veiller(move || {
+            if !edite.get_untracked() {
+                profil.refetch();
+            }
+        });
+    });
+
     view! {
         <div class="mt-14 border-t border-filet pt-10">
             <h2 class="text-2xl">"Vous"</h2>

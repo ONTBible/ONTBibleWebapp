@@ -18,4 +18,5 @@ pub mod design;
 pub mod echantillon;
 pub mod pages;
 pub mod position;
+pub mod veille;
 pub mod tete;
