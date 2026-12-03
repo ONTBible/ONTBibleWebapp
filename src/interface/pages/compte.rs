@@ -125,6 +125,13 @@ fn Ouvert() -> impl IntoView {
     // elle n'a de sens qu'ici, où l'on ne lit pas encore.
     let position = Resource::new_blocking(|| (), |_| async { crate::api::ma_position().await });
 
+    // **Reprendre sa lecture là où l'autre appareil l'a laissée.** C'est sans
+    // doute le plus utile des trois : on ferme l'app sur l'iPhone à un verset,
+    // on ouvre le site, et la reprise pointe déjà au bon endroit.
+    Effect::new(move |_| {
+        crate::interface::veille::veiller(move || position.refetch());
+    });
+
     view! {
         <p class="mb-6">
             "Votre compte est ouvert. Vos surlignages suivent entre ce site et l'application."
@@ -331,6 +338,13 @@ fn Ferme() -> impl IntoView {
 #[component]
 fn MesVersets() -> impl IntoView {
     let versets = Resource::new_blocking(|| (), |_| async { crate::api::mes_versets().await });
+
+    // Un surlignage posé sur le téléphone paraît ici sans qu'on recharge.
+    // C'est le même mécanisme que pour le profil, et sans la réserve de
+    // l'édition : on ne modifie pas cette liste en place, on la regarde.
+    Effect::new(move |_| {
+        crate::interface::veille::veiller(move || versets.refetch());
+    });
     // `None` = toutes. Le filtre vit ici et non dans l'adresse : c'est un
     // regard qu'on porte sur sa propre liste, pas un endroit qu'on partage.
     let (filtre, poser_filtre) = signal(None::<String>);
