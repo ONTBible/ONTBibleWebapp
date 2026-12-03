@@ -39,21 +39,67 @@ CHEMIN="${1:-/fr}"
 SORTIE="${2:-/tmp/ont-sim/$(echo "${CHEMIN#/}" | tr '/' '-' | sed 's/^$/accueil/').png}"
 SERVEUR="http://127.0.0.1:3000"
 
-# On prend le simulateur que `SIM` nomme — « Web » par défaut —, sinon le
-# premier démarré : les autres portent l'app ONT, et y ouvrir Safari les
-# sortirait de leur état.
-APPAREIL=$(SIM="${SIM:-Web}" xcrun simctl list devices booted -j \
-  | python3 -c '
+# On prend le simulateur que `SIM` nomme — « Web » par défaut. **Et seulement
+# celui-là.**
+#
+# ## Le repli silencieux visait l'app, et sa capture avait l'air bonne
+#
+# Ce bloc écrivait `choisi = nomme or appareils` : faute de simulateur nommé
+# « Web », il retombait sur **le premier démarré, quel qu'il soit**. Or son
+# propre commentaire, trois lignes plus haut, disait pourquoi c'est interdit —
+# les autres portent l'app ONT, et y ouvrir Safari les sort de leur état.
+#
+# Mesuré le 28 novembre 2026, et c'était vivant : un seul simulateur démarré,
+# « ONT Pro Max ». `./scripts/sim.sh /fr` sortait donc Safari dans l'appareil
+# qui porte l'app, et rendait une capture d'une autre taille d'écran **qui a
+# l'air parfaitement bonne**.
+#
+# `simctl openurl` et `simctl io screenshot` adressent un UDID et font
+# exactement ce qu'on leur demande. ==La panne était dans l'instrument qui
+# cherche, pas dans celui qui fait== — l'énoncé est de la session macOS, qui
+# l'a payé sur `.optionOnScreenOnly` : son repéreur ne voyait que l'espace
+# courant quand sa capture atteignait la fenêtre sans rien demander.
+#
+# ## Ce que le remède doit faire, et qui n'est pas « viser mieux »
+#
+# ==Un repli silencieux est pire qu'une absence de repli== : il choisit à notre
+# place et ne le dit pas. On échoue donc en **nommant ce qui manque et ce qui
+# est là** — la liste des démarrés épargne un `simctl list` à qui lit l'erreur.
+#
+# Et la trace imprime le **nom retenu**. Une capture ne dit pas de quel appareil
+# elle vient : ==une épreuve qui regarde le produit ne peut pas voir une erreur
+# de désignation==, seule la trace peut la démentir.
+#
+# Le JSON passe par l'environnement et non par un tube : le script Python vient
+# de l'entrée standard, qui ne peut pas porter les deux.
+APPAREILS_JSON=$(xcrun simctl list devices booted -j)
+APPAREIL=$(SIM="${SIM:-Web}" APPAREILS_JSON="$APPAREILS_JSON" python3 - <<'FIN'
 import json, os, sys
-appareils = [a for liste in json.load(sys.stdin)["devices"].values() for a in liste]
+
+appareils = [a for liste in json.loads(os.environ["APPAREILS_JSON"])["devices"].values()
+             for a in liste]
 voulu = os.environ.get("SIM", "Web")
 nomme = [a for a in appareils if a["name"] == voulu]
-if not nomme and voulu != "Web":
-    raise SystemExit(f"aucun simulateur démarré nommé « {voulu} »")
-choisi = nomme or appareils
-if not choisi:
-    raise SystemExit("aucun simulateur démarré")
-print(choisi[0]["udid"])')
+
+if not nomme:
+    if not appareils:
+        raise SystemExit(f"aucun simulateur démarré — en démarrer un nommé « {voulu} »")
+    noms = ", ".join(sorted({a["name"] for a in appareils}))
+    raise SystemExit(
+        f"aucun simulateur démarré nommé « {voulu} ».\n"
+        f"Démarrés : {noms}.\n"
+        "On ne vise pas l'un d'eux au hasard : ceux qui portent l'app ONT "
+        "sortent de leur état si Safari s'y ouvre."
+    )
+
+if len(nomme) > 1:
+    sys.stderr.write(f"⚠ {len(nomme)} simulateurs nommés « {voulu} » — on prend le premier\n")
+
+print(nomme[0]["udid"], nomme[0]["name"], sep="\t")
+FIN
+)
+NOM=${APPAREIL#*	}
+APPAREIL=${APPAREIL%%	*}
 
 mkdir -p "$(dirname "$SORTIE")"
 
@@ -82,4 +128,7 @@ if a.mean() < 8:
     print("  ⚠ capture quasi noire — la page n'avait pas fini de charger", file=sys.stderr)
 PY
 
-printf '%s → %s\n' "$CHEMIN" "$SORTIE"
+# Le **nom de l'appareil** est dans la trace, et ce n'est pas décoratif : une
+# capture ne dit pas d'où elle vient, donc c'est la seule ligne qui puisse
+# démentir un mauvais ciblage. Voir le long commentaire de la sélection.
+printf '%s → %s  (%s)\n' "$CHEMIN" "$SORTIE" "$NOM"
