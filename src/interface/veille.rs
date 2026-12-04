@@ -106,3 +106,88 @@ pub fn veiller(action: impl Fn() + Clone + 'static) {
 /// Sur le serveur, il n'y a personne à prévenir et rien à rafraîchir.
 #[cfg(not(feature = "hydrate"))]
 pub fn veiller(_action: impl Fn() + Clone + 'static) {}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    /// ## L'intervalle est un arbitrage, pas une valeur libre
+    ///
+    /// Il décide à lui seul du coût et de la vivacité, et les deux tirent en
+    /// sens contraire :
+    ///
+    /// | intervalle | appels / h / onglet | ressenti |
+    /// |---|---|---|
+    /// | 1 s | 3 600 | instantané, et coûteux |
+    /// | **4 s** | **900** | on ne voit pas le délai |
+    /// | 30 s | 120 | on voit le délai |
+    ///
+    /// Le coût est réel : chaque appel réveille une Lambda et lit DynamoDB.
+    /// Passer à 1 s le quadruple sans que personne ne le remarque ; passer à
+    /// 30 s rend le site moins réactif qu'une SPA, qui était la demande.
+    ///
+    /// Cette épreuve ne vérifie pas que 4 est le bon chiffre — elle empêche
+    /// qu'il change **sans qu'on s'en aperçoive**. Une borne qui se fait
+    /// franchir est une décision qu'on reprend ; une constante qu'on retouche
+    /// est une facture qu'on découvre.
+    #[test]
+    fn l_intervalle_reste_dans_sa_bande() {
+        let s = INTERVALLE.as_secs();
+        assert!(
+            (2..=10).contains(&s),
+            "l'intervalle est à {s} s — hors de la bande 2..10. \
+             Si c'est voulu, relire le tableau de coût au-dessus et déplacer \
+             la borne en connaissance de cause."
+        );
+    }
+
+    /// Le nombre d'appels par heure et par onglet, pour que le chiffre soit
+    /// écrit quelque part plutôt que recalculé de mémoire.
+    ///
+    /// La veille **s'arrête quand l'onglet est caché** — c'est ce qui sépare
+    /// ce chiffre d'un plafond réel. Un lecteur qui laisse le site ouvert
+    /// dans un onglet de fond ne coûte rien.
+    #[test]
+    fn le_compte_horaire_est_celui_qu_on_croit() {
+        let par_heure = 3600 / INTERVALLE.as_secs();
+        assert_eq!(
+            par_heure, 900,
+            "l'intervalle donne {par_heure} appels/h/onglet au lieu de 900"
+        );
+    }
+
+    /// ## Sur le serveur, la veille ne fait rien — et il faut le prouver
+    ///
+    /// `veiller` existe en deux versions : celle du navigateur, qui replante
+    /// un `set_timeout`, et celle-ci, vide. La séparation tient à un seul
+    /// `#[cfg(feature = "hydrate")]`.
+    ///
+    /// **Si ce garde-fou disparaissait**, le rendu serveur exécuterait la
+    /// fermeture de rafraîchissement à chaque page servie : chaque visite
+    /// déclencherait un appel au backend depuis le serveur lui-même, et le
+    /// site se mettrait à se marteler sans qu'aucune page ne change
+    /// d'apparence.
+    ///
+    ///   Un no-op qui n'est pas éprouvé n'est pas un no-op, c'est une
+    ///   intention.
+    ///
+    /// Le défaut serait invisible : la page s'afficherait normalement.
+    #[test]
+    fn la_veille_du_serveur_n_appelle_rien() {
+        // `Rc` et non un `Cell` emprunté : la signature de `veiller` exige
+        // `'static`, parce que la version du navigateur confie sa fermeture à
+        // `set_timeout` et qu'elle doit survivre à l'appel. Le témoin doit
+        // donc être possédé des deux côtés.
+        let appele = Rc::new(Cell::new(false));
+        let temoin = Rc::clone(&appele);
+        veiller(move || temoin.set(true));
+        assert!(
+            !appele.get(),
+            "la veille a appelé son action hors du navigateur — le garde \
+             #[cfg(feature = \"hydrate\")] a sauté, et chaque page servie \
+             déclenchera un appel au backend"
+        );
+    }
+}
