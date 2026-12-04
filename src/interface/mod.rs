@@ -19,3 +19,4 @@ pub mod echantillon;
 pub mod pages;
 pub mod position;
 pub mod tete;
+pub mod veille;
