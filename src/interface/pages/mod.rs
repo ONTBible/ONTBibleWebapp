@@ -8,6 +8,7 @@
 //! écrit en balises ordinaires, et exiger un composant par paragraphe le
 //! rendrait illisible à écrire comme à relire. `PageLegale` porte leur forme.
 
+mod accessibilite;
 mod accueil;
 mod assistance;
 // Compilé mais non routé : sa page attend une relecture. Voir `app.rs`.
@@ -31,6 +32,7 @@ mod qahal;
 pub mod recherche;
 mod reglages;
 
+pub use accessibilite::Accessibilite;
 pub use accueil::Accueil;
 pub use application::Application;
 pub use assistance::Assistance;

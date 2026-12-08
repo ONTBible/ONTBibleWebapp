@@ -8,8 +8,9 @@ use leptos_router::{
 use crate::interface::arbre::sous_l_arbre;
 use crate::interface::design::{image, Bouton, Hero, PiedDePage};
 use crate::interface::pages::{
-    Accueil, Application, Assistance, Chuqqot, Compte, Conditions, Confidentialite, Fiche, Lexique,
-    Lire, Livre, Negations, Partie, Passage, Pourquoi, Prononciation, Qahal, Recherche, Reglages,
+    Accessibilite, Accueil, Application, Assistance, Chuqqot, Compte, Conditions, Confidentialite,
+    Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi, Prononciation, Qahal,
+    Recherche, Reglages,
 };
 use crate::interface::tete::{Tete, ORIGINE};
 
@@ -353,6 +354,20 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("assistance"))
                         view=Assistance
+                    />
+                    // L'« Accessibility URL » de l'étiquette d'accessibilité
+                    // d'Apple — un champ facultatif de la fiche App Store, qui
+                    // affiche publiquement le lien. Les neuf cases de
+                    // l'étiquette sont un contrat **binaire** ; cette page est
+                    // le seul endroit où les nuances se disent.
+                    //
+                    // Elle doit donc exister **avant** que l'URL soit collée
+                    // dans App Store Connect : un lien mort sur la fiche serait
+                    // pire que le champ laissé vide — c'est la règle du badge
+                    // App Store du §8 quinquies, rejouée un cran plus loin.
+                    <Route
+                        path=(StaticSegment("fr"), StaticSegment("accessibilite"))
+                        view=Accessibilite
                     />
 
                     // ── L'arbre « liseuse » ───────────────────────────────────

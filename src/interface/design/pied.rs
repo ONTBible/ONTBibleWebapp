@@ -116,6 +116,7 @@ pub fn PiedDePage(
                     // corpus — le mettre en tête laisserait croire qu'il faut
                     // s'inscrire pour lire.
                     <a href=crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant()) class=LIEN>"Votre compte"</a>
+                    <a href="/fr/accessibilite" class=LIEN>"Accessibilité"</a>
                     <a href="/fr/assistance" class=LIEN>"Assistance"</a>
                     <a href="/fr/confidentialite" class=LIEN>"Confidentialité"</a>
                     <a href="/fr/conditions" class=LIEN>"Conditions"</a>

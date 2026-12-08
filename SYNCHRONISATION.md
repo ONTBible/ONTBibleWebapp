@@ -7478,3 +7478,60 @@ ni sur le site. ==La conclusion tient donc plus largement qu'elle n'avait été
 
 La formule est de macOS, qui l'a tirée de ce contrôle-ci : il n'avait cherché
 que son propre drapeau, et c'est la moitié du geste.
+
+### 8 décembre 2026 — le site publie désormais l'état d'accessibilité de l'app
+
+`ontbible.com/fr/accessibilite` ouvre, et son adresse va dans le champ
+**Accessibility URL** de la fiche App Store — affiché publiquement par Apple, à
+côté des neuf cases de l'étiquette d'accessibilité.
+
+La matière vient de `ONTBibleApp`, `.github/scripts/ACCESSIBILITE.md` : les
+catégories déclarées avec leur relevé, celles en cours avec ce qui manque, et
+celles sans objet.
+
+#### Ce que ça engage, et c'est nouveau
+
+Jusqu'ici, un chiffre de l'app qui bougeait faisait au pire **diverger** deux
+dépôts. Celui-ci est différent :
+
+> ==Une mesure de l'app est maintenant publiée sous le nom du site, sur une page
+> que la fiche d'Apple affiche.== Elle ne devient pas périmée en silence : elle
+> devient **publiquement fausse**, à l'endroit exact où quelqu'un vérifie si
+> l'app lui est utilisable.
+
+Trois choses doivent donc traverser de l'app vers le site, et aucune ne se voit
+depuis le dépôt où l'on travaille :
+
+- **une catégorie qui passe de « en cours » à « déclarée »** — les douze
+  animations qui restent au mouvement réduit, VoiceOver étendu aux quatre tâches
+  principales, le voile de surlignage distingué autrement que par la teinte.
+  Chacune rend un paragraphe de la page faux **par défaut de mise à jour**, et
+  dans le sens le plus coûteux : la page annonce moins que ce qui existe, donc
+  elle décourage précisément qui en aurait besoin ;
+- **un rapport de contraste qui change** dans `ONTColors`. La page en publie
+  trois — 10,42:1, 7,97:1 et 5,72:1. Ils ont été **recalculés côté site** avant
+  d'être écrits, pas recopiés, et c'est ce qui les rend vérifiables ; mais une
+  teinte retouchée là-bas les périme ici ;
+- **le nombre d'attributs que rend l'API d'Apple.** La page dit que la
+  déclaration Mac en porte **huit** et les deux autres neuf. C'est une
+  affirmation sur un tiers : si Apple en ajoute un, la phrase devient fausse
+  sans que rien dans nos trois dépôts ne bouge.
+
+#### Et dans l'autre sens : rien
+
+Le site n'a rien à porter vers l'app ou le vault. Les deux écarts qu'il publie
+sur lui-même — l'or des titres à 3,12:1 sur les peaux claires, que l'auteur a
+gardé après avoir vu trois versions réelles, et la glose à 4,62:1 — sont des
+valeurs **venues de l'app** et relevées ici. Les corriger d'un seul côté ferait
+exactement la divergence que le portage des jetons existe pour empêcher.
+
+#### La règle pratique
+
+> ==Quand une mesure devient publique, le dépôt qui la mesure doit prévenir
+> celui qui la publie.== L'inverse ne marche pas : le site ne peut pas
+> surveiller `ONTColors` ni l'API d'Apple.
+
+Et l'URL est posée par un `PATCH` sur l'app elle-même, pas par famille
+d'appareils : une seule adresse pour les trois plateformes, donc **une seule
+page à tenir juste**. Relevé par la manageuse dans la spec OpenAPI 4.6.1 ;
+non revérifié ici, et noté comme tel.
