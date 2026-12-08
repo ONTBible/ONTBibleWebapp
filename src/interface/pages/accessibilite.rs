@@ -32,6 +32,43 @@ use crate::interface::tete::Tete;
 /// glose, avec leurs chiffres et la raison pour laquelle ils n'ont pas été
 /// corrigés d'office.
 ///
+/// ## Les huit attributs du Mac — mesurés, pas relayés
+///
+/// La page affirme que la déclaration Mac porte **huit** attributs là où
+/// l'iPhone et l'iPad en portent neuf. C'est une affirmation **sur Apple**, sur
+/// une page que sa fiche affiche : elle se tient par une mesure ou ne se tient
+/// pas.
+///
+/// Une session voisine l'a d'abord donnée de mémoire, et elle a été **refusée**
+/// à ce titre. Elle est revenue avec sa trace, et celle-ci a été relue à la
+/// source plutôt que crue :
+///
+/// ```text
+/// run 48161628672 · fiche.yml · device · 2026-12-08T21:07Z · success
+///   déclaration IPHONE (PUBLISHED)   déjà conforme
+///   déclaration MAC (PUBLISHED)
+///     « largertext » n'a pas d'équivalent parmi 8 attributs rendus
+/// ```
+///
+/// Et ce que « 8 » compte a été vérifié dans le script, pas supposé —
+/// `.github/scripts/accessibilite.py` de `ONTBibleApp` :
+///
+/// ```python
+/// decls = c.get(f"apps/{app}/accessibilityDeclarations")["data"]   # l. 83
+/// drapeaux = {k: v for k, v in attributs.items()
+///             if isinstance(v, bool)}                              # l. 104
+/// ```
+///
+/// Donc huit **champs booléens rendus par le serveur d'Apple**, et non huit
+/// cases vues sur un écran. ==Un fait qu'on publie sur un tiers se lit à sa
+/// source, ou ne se publie pas.==
+///
+/// Et la nuance à ne pas perdre, qui vient de la session macOS : le drapeau
+/// absent est **Dynamic Type**, le réglage *système* d'iOS. L'application a
+/// néanmoins son propre réglage d'échelle d'interface sur Mac. Les deux ne sont
+/// pas la même chose, et les confondre ferait passer une absence d'Apple pour
+/// un manque de l'app.
+///
 /// ==On ne déclare que ce qui est mesuré, et l'on écrit ce qui ne l'est pas.==
 ///
 /// La matière vient de `ONTBibleApp`, `.github/scripts/ACCESSIBILITE.md`, et
@@ -103,7 +140,16 @@ pub fn Accessibilite() -> impl IntoView {
             <p>
                 "Sur Mac, le réglage système de taille de texte d'iOS n'existe pas — "
                 "c'est le curseur de l'application qui s'en charge, et il fonctionne des "
-                "deux côtés."
+                "deux côtés. L'application y ajoute son propre réglage d'échelle "
+                "d'interface, au clavier."
+            </p>
+            <p>
+                "C'est pourquoi la fiche Mac porte "<strong>"une case de moins"</strong>
+                "\u{a0}: le serveur d'Apple rend huit attributs pour le Mac et neuf pour "
+                "l'iPhone et l'iPad. La case du texte agrandi n'y existe pas. "
+                <strong>"Ce n'est pas un manque de l'application"</strong>", et ce n'est "
+                "pas nous qui le disons\u{a0}: c'est ce que répond son interface de "
+                "publication."
             </p>
 
             <h3>"Contraste suffisant"</h3>
