@@ -260,6 +260,50 @@ pub fn Tete(
 /// cents signes ; c'est leur garde à elles, et elle vit dans leur code.
 #[cfg(all(test, feature = "ssr"))]
 mod tests {
+    /// **`/fr/accessibilite` ne peut plus être renommée.**
+    ///
+    /// Son adresse est écrite **hors de ce dépôt** : la chaîne de publication de
+    /// l'app la porte en constante — `ADRESSE` dans
+    /// `.github/scripts/accessibilite.py` — et la pose dans le champ
+    /// *Accessibility URL* de la fiche App Store, qu'Apple affiche
+    /// publiquement.
+    ///
+    /// ## Pourquoi une épreuve et pas une ligne de journal
+    ///
+    /// Parce que cette rupture **ne casse rien ici**. Renommer la route
+    /// laisserait la CI verte, le site servir, les gardes passer — et la fiche
+    /// d'Apple pointer une page qui n'existe plus. Le seul à le voir serait un
+    /// visiteur de la fiche, c'est-à-dire exactement quelqu'un qui cherche à
+    /// savoir si l'app lui est utilisable.
+    ///
+    /// ==Une adresse publiée hors du dépôt qui la sert devient un contrat :
+    /// la renommer est un changement d'API, pas de routage.==
+    ///
+    /// La formule est de la manageuse, qui a vu l'obligation naître en câblant
+    /// la pose de l'URL (PR #406 de `ONTBibleApp`, branche
+    /// `dire-les-noms-des-attributs`, où la constante a été relue avant d'être
+    /// citée ici — elle n'est pas encore sur `dev`).
+    ///
+    /// ## Ce que cette épreuve peut, et ce qu'elle ne peut pas
+    ///
+    /// Elle **ne vérifie pas** qu'Apple pointe la bonne adresse : le site ne
+    /// peut pas interroger la fiche. Elle fait la seule chose qui soit de son
+    /// côté — rendre le renommage **bruyant**. Qui déplacera cette page devra
+    /// supprimer cette épreuve, et son commentaire lui dira alors quoi prévenir.
+    ///
+    /// C'est la réciproque de l'entrée du 8 décembre au journal commun : l'app
+    /// doit prévenir le site quand une mesure publiée change, et le site doit
+    /// prévenir l'app quand l'adresse publiée change. ==Les deux dépôts se
+    /// tiennent par une promesse que ni l'un ni l'autre ne peut vérifier seul.==
+    #[test]
+    fn l_adresse_d_accessibilite_est_un_contrat_public() {
+        assert!(
+            super::PAGES.contains(&"/fr/accessibilite"),
+            "la fiche App Store pointe cette adresse : la renommer casse un lien \
+             chez Apple, et rien ici ne le dirait"
+        );
+    }
+
     /// Ce qu'un moteur affiche d'un titre, suffixe du site compris.
     const TITRE_MAX: usize = 60;
     /// Ce qu'un moteur affiche d'une description.
