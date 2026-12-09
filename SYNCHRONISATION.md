@@ -7082,3 +7082,128 @@ L'écart de forme reste, et il vaut d'être dit : l'app a posé la règle **sur 
 type**, le site la pose **au seul appelant**. Tant qu'il n'y en a qu'un, les
 deux se valent ; le jour où le chantier du consentement par courriel ouvre un
 second chemin d'écriture, il n'héritera de rien.
+
+## 9 décembre 2026, le soir — le compte du site finissait dans l'app
+
+Gloire s'est connecté avec Apple depuis Safari sur son Mac. **La connexion a
+abouti** — le cookie de session était posé — et **l'app macOS s'est ouverte à
+sa place**. Il est resté devant un site où, de ce qu'il voyait, rien ne
+s'était passé.
+
+La chaîne, mesurée en production :
+
+```text
+appleid.apple.com  →  302  /fr/compte/retour?code=…   non réclamé
+                   →  302  /fr/compte                 non réclamé
+                   →  308  /fr/liseuse/compte         RÉCLAMÉ par /fr/liseuse/*
+```
+
+Le parcours du compte **finit dans la liseuse**, et le fichier d'association
+réclame la liseuse en entier. Le dernier saut de la connexion web était donc
+un lien universel.
+
+> ==Une autorisation donnée à un préfixe est donnée à tout ce qui finira
+> dessous.== `/fr/liseuse/*` a été écrit le 29 septembre pour des liens de
+> lecture ; il a avalé une route d'authentification qui n'existait pas à cet
+> endroit quand on l'a écrit.
+
+### Trois exclusions, et l'ordre est le mécanisme
+
+`/fr/liseuse/compte*`, `/fr/webapp/compte*`, `/fr/compte*`, émises **en tête**
+des composants. Apple les évalue dans l'ordre et s'arrête au premier qui
+accroche : une exclusion posée après le motif qu'elle retire ne serait jamais
+lue — elle aurait l'air d'une correction sans en être une.
+
+Déplacer l'adresse de retour n'aurait rien réglé : `/fr/compte/retour` est
+**déjà** hors de la liseuse, et c'est la page d'arrivée qui est prise. Il
+aurait fallu sortir la page de compte des deux arbres, c'est-à-dire défaire
+l'habillage pour un défaut qui est dans le fichier.
+
+Et c'est la bonne borne de toute façon. ==Ce fichier existe pour que *le
+passage que quelqu'un m'a envoyé* s'ouvre dans l'app, pas pour que mon écran
+de connexion le fasse.==
+
+### La garde rejoue la règle d'Apple, elle ne relit pas la liste
+
+Les deux tables peuvent être justes chacune et rendre le mauvais verdict par
+leur seul ordre — c'est exactement ce défaut-ci : rien n'était faux, tout
+était dans le mauvais rang.
+
+`apple_ouvre_la_lecture_et_laisse_le_compte_au_navigateur` pose donc des
+adresses et demande ce qu'Apple en ferait, premier composant qui accroche.
+
+> ==Une liste de motifs ne se vérifie pas en la lisant, mais en lui posant des
+> adresses dont on connaît la réponse.==
+
+Avec son **témoin positif** : quatre liens de lecture qui doivent continuer
+d'ouvrir l'app. Sans lui, une exclusion trop large éteindrait les liens
+partagés et l'épreuve passerait quand même, ne mesurant plus que sa moitié.
+
+### Ce que la correction ne fait pas
+
+**Elle ne dépanne personne aujourd'hui.** iOS ne relit ce fichier qu'à
+l'installation ou à la mise à jour de l'app, derrière le CDN d'Apple. Les
+appareils déjà installés gardent le mauvais cache — le Mac de Gloire compris.
+
+Et **elle ne vaut pas pour Android**, qui n'a pas de champ de chemins :
+`handle_all_urls` accorde le domaine entier, et la borne vit dans le filtre
+d'intention de l'app. Le même enlèvement y est possible, et il se corrige
+là-bas.
+
+### Et l'app ne peut pas s'en défendre — mesuré chez le voisin
+
+On s'était dit, dans les deux sens, qu'une borne posée côté app protégerait
+tout de suite là où le fichier ne protège que les installations à venir. C'est
+ma formule, la session iOS l'a reprise, et **elle est fausse sur iOS** — ce
+qu'elle a trouvé en allant poser la borne.
+
+| plateforme | qui décide d'ouvrir l'app |
+|---|---|
+| Android | le filtre d'intention — l'app **peut** refuser |
+| iOS | `apple-app-site-association` seul |
+
+`com.apple.developer.associated-domains` accepte un domaine, **jamais un motif
+de chemin**, et le code de l'app ne s'exécute qu'une fois l'app passée au
+premier plan.
+
+> ==Refuser la navigation n'empêche pas l'interruption.== Ce que l'app peut
+> encore faire, c'est ne pas *naviguer* vers un écran faux — pas ne pas
+> s'ouvrir.
+
+Ce correctif-ci est donc le seul qui répare, et le cache d'Apple est le vrai
+calendrier. La borne de navigation existait d'ailleurs déjà côté app —
+`openWeb` exige `lire` en second segment ; ce qui manquait était l'épreuve qui
+la garde, posée depuis.
+
+### Un second défaut, qui n'est pas celui-ci et qu'il ne faut pas confondre
+
+La session web ouverte rend un profil **vide** et zéro surlignage, quand
+l'iPhone du même lecteur porte son nom, son arobase et sa bio. Les deux
+sessions disent « Apple ».
+
+Ce n'est pas un arbitrage d'horodatage perdu — le site date ses écritures, et
+deux épreuves le tiennent. ==Un profil vide rendu à une session neuve n'est
+pas un arbitrage perdu, c'est un autre lecteur.== Le backend range le lecteur
+sous le `sub` du fournisseur ; l'app signe sous l'App ID, le site sous le
+Services ID. La question appartient au backend, et elle y est portée.
+
+### Et la rupture de l'atelier est arrivée par l'arbre partagé
+
+L'entrée de ce matin disait que le `match` de `corpus.rs` cesserait d'être
+exhaustif à la promotion `device → dev`. Il a cessé **avant**, et autrement :
+l'arbre de travail partagé d'`ONTBibleApp` est passé sur `device`, et le site
+lit le pipeline par un chemin relatif vers cet arbre.
+
+```text
+error[E0004]: non-exhaustive patterns: `Status::Atelier` not covered
+```
+
+La CI reste verte — elle clone `dev`. Rien n'est donc cassé pour personne,
+mais **toute session qui compile le site dans l'arbre principal le voit**.
+L'épreuve de cette entrée a été faite par `cargo test --config paths=[…]` sur
+un worktree d'`origin/dev`, plutôt qu'en déplaçant l'arbre d'un voisin.
+
+> ==Une dépendance par chemin relatif suit la branche de l'arbre d'à côté, pas
+> celle que la CI clone.== Les deux répondent à la même commande et ne disent
+> pas la même chose — c'est la leçon du 1er décembre, prise par le
+> compilateur.

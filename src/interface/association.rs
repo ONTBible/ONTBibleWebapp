@@ -147,6 +147,68 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 /// donc que sur une décision explicite, jamais par ménage.
 pub const CHEMINS: [&str; 3] = ["/fr/liseuse/*", "/fr/webapp/*", "/fr/lire/*"];
 
+/// Les chemins que l'app ne doit **pas** ouvrir, bien qu'ils soient dans la
+/// liseuse.
+///
+/// ## Ce que ça a coûté, le 9 décembre 2026
+///
+/// Gloire s'est connecté avec Apple depuis Safari sur son Mac. La connexion a
+/// abouti — le cookie de session était posé —, et **l'app macOS s'est ouverte à
+/// sa place**. Il est resté devant un site où rien ne s'était passé.
+///
+/// La chaîne, mesurée en production :
+///
+/// ```text
+/// appleid.apple.com   →  302  /fr/compte/retour?code=…   non réclamé
+///                     →  302  /fr/compte                 non réclamé
+///                     →  308  /fr/liseuse/compte         RÉCLAMÉ par /fr/liseuse/*
+/// ```
+///
+/// Le parcours du compte **finit dans la liseuse**, et la liseuse est réclamée
+/// en entier. Le dernier saut de la connexion web est donc un lien universel.
+///
+/// ==Une autorisation donnée à un préfixe est donnée à tout ce qui finira
+/// dessous.== `/fr/liseuse/*` a été écrit pour des liens de lecture ; il a
+/// avalé une route d'authentification qui n'existait pas encore à cet endroit
+/// quand on l'a écrit.
+///
+/// ## Pourquoi une exclusion plutôt qu'une adresse de retour déplacée
+///
+/// Déplacer le retour hors de la liseuse ne suffirait pas : `/fr/compte/retour`
+/// **est déjà** hors de la liseuse, et c'est la page d'arrivée qui est prise.
+/// Il faudrait donc aussi sortir la page de compte des deux arbres — c'est-à-
+/// dire défaire l'habillage, pour un défaut qui est dans le fichier.
+///
+/// Et c'est la bonne borne de toute façon : une page de compte n'est pas un
+/// lien qu'on partage. Ce fichier existe pour que *le passage que quelqu'un
+/// m'a envoyé* s'ouvre dans l'app, pas pour que mon écran de connexion le
+/// fasse.
+///
+/// ## L'ordre est le mécanisme, pas une présentation
+///
+/// Apple évalue les composants **dans l'ordre et s'arrête au premier qui
+/// accroche**. Une exclusion posée après `/fr/liseuse/*` ne serait jamais lue :
+/// elle aurait l'air d'une correction et n'en serait pas une. Elles sont donc
+/// émises en tête, et une épreuve tient ce rang.
+///
+/// ## Et ça ne te dépannera pas aujourd'hui
+///
+/// iOS ne relit ce fichier **qu'à l'installation ou à la mise à jour de
+/// l'app**, derrière le CDN d'Apple. La correction vaut pour les installations
+/// à venir ; l'appareil qui a déjà le mauvais cache le garde.
+pub const EXCLUS: [&str; 3] = [
+    // Les deux arbres, parce que l'habillage décide lequel sert — et qu'un
+    // lecteur qui a choisi « l'application » arrive sur le second.
+    "/fr/liseuse/compte*",
+    "/fr/webapp/compte*",
+    // Hors des arbres : les trois routes qui *agissent* — `aller`, `retour`,
+    // `partir`. Aucun motif inclus ne les attrape aujourd'hui ; celui-ci est
+    // écrit pour le jour où l'un d'eux s'élargira. ==Une route qui porte un
+    // code d'autorisation ne doit jamais pouvoir devenir un lien universel :
+    // l'app recevrait le code, et le navigateur qui l'attend n'aurait rien.==
+    "/fr/compte*",
+];
+
 /// Le corps du fichier.
 ///
 /// Écrit à la main plutôt que sérialisé : c'est un document figé de trois
@@ -154,12 +216,17 @@ pub const CHEMINS: [&str; 3] = ["/fr/liseuse/*", "/fr/webapp/*", "/fr/lire/*"];
 /// ajouterait un étage d'indirection sans rien garantir de plus — le test, lui,
 /// garantit quelque chose.
 pub fn corps() -> String {
-    // Un composant par chemin. Apple les évalue dans l'ordre et s'arrête au
-    // premier qui accroche — l'ordre n'a donc pas d'importance ici, les deux
-    // motifs étant disjoints.
-    let composants = CHEMINS
+    // Un composant par chemin, **les exclusions d'abord**. Apple les évalue
+    // dans l'ordre et s'arrête au premier qui accroche : une exclusion placée
+    // après le motif qu'elle retire ne serait jamais atteinte.
+    let composants = EXCLUS
         .iter()
-        .map(|chemin| format!(r#"{{"/":"{chemin}"}}"#))
+        .map(|chemin| format!(r#"{{"/":"{chemin}","exclude":true}}"#))
+        .chain(
+            CHEMINS
+                .iter()
+                .map(|chemin| format!(r#"{{"/":"{chemin}"}}"#)),
+        )
         .collect::<Vec<_>>()
         .join(",");
     format!(
@@ -267,15 +334,34 @@ mod tests {
 
         let details = &valeur["applinks"]["details"][0];
         assert_eq!(details["appIDs"][0], APP_ID);
+
+        // **Les exclusions d'abord**, puis les chemins. L'ordre est le
+        // mécanisme : Apple s'arrête au premier composant qui accroche.
+        for (rang, chemin) in EXCLUS.iter().enumerate() {
+            assert_eq!(
+                details["components"][rang]["/"], *chemin,
+                "le composant {rang} doit exclure {chemin}"
+            );
+            assert_eq!(
+                details["components"][rang]["exclude"], true,
+                "« {chemin} » est posé en tête sans son `exclude` — il \
+                 *accorderait* alors ce qu'il doit retirer"
+            );
+        }
         for (rang, chemin) in CHEMINS.iter().enumerate() {
+            let rang = EXCLUS.len() + rang;
             assert_eq!(
                 details["components"][rang]["/"], *chemin,
                 "le composant {rang} doit déclarer {chemin}"
             );
+            assert!(
+                details["components"][rang]["exclude"].is_null(),
+                "« {chemin} » porte un `exclude` : il n'accorderait plus rien"
+            );
         }
         assert!(
-            details["components"][CHEMINS.len()].is_null(),
-            "un composant de plus que la table : le fichier et `CHEMINS` ont divergé"
+            details["components"][EXCLUS.len() + CHEMINS.len()].is_null(),
+            "un composant de plus que les tables : le fichier et `CHEMINS` ont divergé"
         );
 
         // **L'ancien chemin reste déclaré.** Le retirer casserait en silence
@@ -290,6 +376,84 @@ mod tests {
                 "`{age}` a disparu : les liens déjà partagés sous cette forme \
                  cesseraient d'ouvrir l'app, et rien ne le signalerait"
             );
+        }
+    }
+
+    /// Ce qu'Apple décidera, adresse par adresse.
+    ///
+    /// Rejoue sa règle — **le premier composant qui accroche gagne** — plutôt
+    /// que de relire la liste. Les deux tables peuvent être justes chacune et
+    /// donner le mauvais verdict par leur ordre, et c'est exactement le défaut
+    /// du 9 décembre : rien n'était faux, tout était dans le mauvais rang.
+    ///
+    /// ==Une liste de motifs ne se vérifie pas en la lisant, mais en lui posant
+    /// des adresses dont on connaît la réponse.==
+    ///
+    /// Le `*` d'Apple couvre n'importe quelle suite de caractères, `/` compris.
+    #[test]
+    fn apple_ouvre_la_lecture_et_laisse_le_compte_au_navigateur() {
+        /// Vrai si `motif` accroche `chemin`, aux règles d'Apple.
+        fn accroche(motif: &str, chemin: &str) -> bool {
+            match motif.split_once('*') {
+                None => motif == chemin,
+                Some((debut, fin)) => {
+                    assert!(!fin.contains('*'), "un seul `*` par motif suffit ici");
+                    chemin.len() >= debut.len() + fin.len()
+                        && chemin.starts_with(debut)
+                        && chemin.ends_with(fin)
+                }
+            }
+        }
+
+        /// Ce qu'Apple fait de ce chemin : `Some(true)` = ouvre l'app.
+        fn verdict(chemin: &str) -> Option<bool> {
+            EXCLUS
+                .iter()
+                .map(|m| (m, false))
+                .chain(CHEMINS.iter().map(|m| (m, true)))
+                .find(|(m, _)| accroche(m, chemin))
+                .map(|(_, ouvre)| ouvre)
+        }
+
+        // **Le témoin positif.** Sans lui, une exclusion trop large éteindrait
+        // les liens partagés et le test passerait quand même — il ne mesurerait
+        // plus que sa propre moitié.
+        for lien in [
+            "/fr/liseuse/bible/bereshit/bereshit-1",
+            "/fr/webapp/bible/bereshit/bereshit-1",
+            "/fr/lire/bereshit/bereshit-1",
+            "/fr/liseuse/lexique/bara",
+        ] {
+            assert_eq!(
+                verdict(lien),
+                Some(true),
+                "« {lien} » doit ouvrir l'app — c'est la raison d'être du fichier"
+            );
+        }
+
+        // Le compte reste au navigateur, dans les deux arbres et hors d'eux.
+        for compte in [
+            "/fr/liseuse/compte",
+            "/fr/webapp/compte",
+            "/fr/liseuse/compte/profil",
+            "/fr/compte",
+            "/fr/compte/retour",
+            "/fr/compte/aller/apple",
+        ] {
+            assert_ne!(
+                verdict(compte),
+                Some(true),
+                "« {compte} » ouvrirait l'app. Sur la route de retour, l'app \
+                 recevrait le code d'autorisation et le navigateur qui l'attend \
+                 n'aurait rien ; sur la page d'arrivée, le lecteur verrait \
+                 l'app s'ouvrir au lieu de sa connexion aboutir."
+            );
+        }
+
+        // Et le reste du site n'a jamais été réclamé — on le vérifie, parce que
+        // c'est ce que promet le commentaire de `CHEMINS`.
+        for ailleurs in ["/fr", "/fr/le-pourquoi", "/fr/accessibilite"] {
+            assert_eq!(verdict(ailleurs), None, "« {ailleurs} » n'est pas réclamé");
         }
     }
 
