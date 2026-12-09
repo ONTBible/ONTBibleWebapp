@@ -7479,7 +7479,7 @@ ni sur le site. ==La conclusion tient donc plus largement qu'elle n'avait été
 La formule est de macOS, qui l'a tirée de ce contrôle-ci : il n'avait cherché
 que son propre drapeau, et c'est la moitié du geste.
 
-### 8 décembre 2026 — le site publie désormais l'état d'accessibilité de l'app
+## 8 décembre 2026 — le site publie désormais l'état d'accessibilité de l'app
 
 `ontbible.com/fr/accessibilite` ouvre, et son adresse va dans le champ
 **Accessibility URL** de la fiche App Store — affiché publiquement par Apple, à
@@ -7489,7 +7489,7 @@ La matière vient de `ONTBibleApp`, `.github/scripts/ACCESSIBILITE.md` : les
 catégories déclarées avec leur relevé, celles en cours avec ce qui manque, et
 celles sans objet.
 
-#### Ce que ça engage, et c'est nouveau
+### Ce que ça engage, et c'est nouveau
 
 Jusqu'ici, un chiffre de l'app qui bougeait faisait au pire **diverger** deux
 dépôts. Celui-ci est différent :
@@ -7517,7 +7517,7 @@ depuis le dépôt où l'on travaille :
   affirmation sur un tiers : si Apple en ajoute un, la phrase devient fausse
   sans que rien dans nos trois dépôts ne bouge.
 
-#### Et dans l'autre sens : rien
+### Et dans l'autre sens : rien
 
 Le site n'a rien à porter vers l'app ou le vault. Les deux écarts qu'il publie
 sur lui-même — l'or des titres à 3,12:1 sur les peaux claires, que l'auteur a
@@ -7525,7 +7525,7 @@ gardé après avoir vu trois versions réelles, et la glose à 4,62:1 — sont d
 valeurs **venues de l'app** et relevées ici. Les corriger d'un seul côté ferait
 exactement la divergence que le portage des jetons existe pour empêcher.
 
-#### La règle pratique
+### La règle pratique
 
 > ==Quand une mesure devient publique, le dépôt qui la mesure doit prévenir
 > celui qui la publie.== L'inverse ne marche pas : le site ne peut pas
@@ -7535,3 +7535,36 @@ Et l'URL est posée par un `PATCH` sur l'app elle-même, pas par famille
 d'appareils : une seule adresse pour les trois plateformes, donc **une seule
 page à tenir juste**. Relevé par la manageuse dans la spec OpenAPI 4.6.1 ;
 non revérifié ici, et noté comme tel.
+
+### Et l'adresse est posée — mesuré le 9 décembre 2026
+
+L'entrée ci-dessus disait que l'adresse **va** dans le champ d'Apple. Elle
+y est.
+
+```text
+dépôt    ONTBibleApp, `device`, f34e398 (#406)
+run      « Fiche » 48278744384 — succès
+étape    « Déclarer l'accessibilité »
+         adresse posée : https://ontbible.com/fr/accessibilite
+         2026-12-09T10:12:56Z
+```
+
+Relevé dans le journal du run, pas déduit de la fusion — et l'heure est en
+**UTC**, comme toutes les autres de ce journal.
+
+Le garde de l'app a travaillé dans le bon sens : `poser_l_adresse` fait un
+`HEAD` sur la page avant son `PATCH`, donc la veille, où la page répondait
+encore 404, il refusait de poser. Il a posé le jour où elle a répondu 200.
+
+> ==Une précaution devient une charge le jour où l'autre dépôt la prend au
+> mot.== Renommer `/fr/accessibilite` ne casse plus un lien interne : ça casse
+> un lien qu'Apple affiche, sur la page que quelqu'un ouvre précisément pour
+> savoir si l'app lui est utilisable — et rien, côté site, ne le saurait.
+
+La parade est côté site, et elle ne vérifie pas qu'Apple pointe juste : elle
+rend le renommage **bruyant**. `interface/tete.rs` porte une épreuve qui refuse
+si `/fr/accessibilite` quitte `PAGES`, en nommant la conséquence plutôt que le
+symptôme. Et le geste, le jour où la page doit déménager : **relancer
+`fiche.yml` avec la nouvelle adresse dans `ADRESSE` avant de déployer le
+renommage**, sinon la fiche pointe dans le vide pendant que nos trois dépôts
+restent au vert.
