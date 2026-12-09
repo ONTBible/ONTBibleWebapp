@@ -219,6 +219,53 @@ fn Ferme() -> impl IntoView {
 
     let partiels = disponibles.len() < Fournisseur::tous().len();
 
+    // **En local, aucun de ces boutons ne peut aboutir**, et il faut le dire.
+    //
+    // `adresse_de_retour()` vaut `ORIGINE + /fr/compte/retour`, c'est-à-dire
+    // `https://ontbible.com/…` — l'adresse enregistrée chez les trois
+    // fournisseurs, et qu'on ne peut pas changer par hôte : chacun la
+    // **recompare à l'octet** à l'échange.
+    //
+    // La chaîne, depuis `127.0.0.1` :
+    //
+    // ```text
+    // 1  le cookie « ont_aller » est posé sur 127.0.0.1
+    // 2  le fournisseur reçoit redirect_uri = https://ontbible.com/…
+    // 3  il renvoie le lecteur sur ontbible.com — une autre origine
+    // 4  le cookie n'y existe pas → « cookie d'aller absent »
+    // ```
+    //
+    // ==Un parcours qui ne peut pas aboutir ne doit pas commencer.== Gloire
+    // l'a essayé « très souvent » avant qu'on ne mesure pourquoi : rien à
+    // l'écran ne distinguait un échec systématique d'une panne passagère, et
+    // la fenêtre du fournisseur qui se referme ressemble à un incident.
+    //
+    // Le discriminant est le **profil de compilation** et non l'hôte observé :
+    // `cargo leptos watch` compile en debug, le déploiement en release. Une
+    // lecture de `window.location` serait plus exacte et coûterait un
+    // désaccord d'hydratation pour un cas que ce test couvre entièrement.
+    if cfg!(debug_assertions) {
+        return view! {
+            <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
+            <p class="text-encre">
+                "La connexion ne fonctionne pas sur ce serveur local."
+            </p>
+            <p class="mt-3 text-encre-douce">
+                "L'adresse de retour enregistrée chez Apple, Google et GitHub est "
+                <code>"ontbible.com"</code>
+                " — ils y renvoient quoi qu'il arrive, et le cookie posé ici ne l'y suit pas. "
+                "Pour ouvrir une session, allez sur "
+                <Lien href="https://ontbible.com/fr/liseuse/compte">"ontbible.com"</Lien>
+                "."
+            </p>
+            <p class="mt-3 text-encre-douce">
+                "Tout le reste du site se vérifie ici : la lecture, le lexique, la recherche, "
+                "les réglages et les surlignages, qui fonctionnent sans compte."
+            </p>
+        }
+        .into_any();
+    }
+
     view! {
         <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
 
@@ -321,6 +368,7 @@ fn Ferme() -> impl IntoView {
             "La connexion ne sert qu'à les retrouver sur un autre appareil."
         </PiedDeSection>
     }
+    .into_any()
 }
 
 /// Tous les versets que le lecteur a marqués, rangés par livre.

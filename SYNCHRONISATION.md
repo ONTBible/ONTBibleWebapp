@@ -7869,3 +7869,70 @@ Les dessiner vides aurait promis ce qui n'existe pas.
 - la vue **autorisée** de `/admin` n'est vue par aucun automate :
   `verifier-composition.py` tourne sans session, donc il ne contrôle que la
   vue de refus. C'est précisément la moitié qui porte des données de lecteurs.
+
+## 9 décembre 2026, tard — « ça arrive très souvent » était systématique
+
+L'auteur, sur une capture : « parfois ça plante, la popup s'en va, je peux pas
+me log et **ça arrive très souvent** ».
+
+La réponse était dans sa barre d'adresse : **`127.0.0.1`**.
+
+### La connexion ne peut pas aboutir en local, par construction
+
+`adresse_de_retour()` vaut `ORIGINE + /fr/compte/retour`, soit
+`https://ontbible.com/…` — l'adresse enregistrée chez les trois fournisseurs,
+et qu'on **ne peut pas faire varier par hôte** : chacun la recompare à
+l'octet au moment de l'échange.
+
+```text
+1  le cookie « ont_aller » est posé sur 127.0.0.1
+2  le fournisseur reçoit redirect_uri = https://ontbible.com/…
+3  il renvoie le lecteur sur ontbible.com — une autre origine
+4  le cookie n'y existe pas → « cookie d'aller absent »
+```
+
+C'était **écrit dans le `CLAUDE.md` de ce dépôt** depuis le 2 octobre : « on
+ne peut pas se connecter en local ». Rangé dans un document que les sessions
+lisent, et pas sur la page que le lecteur regarde.
+
+> ==Du texte exact, rangé là où celui qui en a besoin ne passe pas, ne vaut pas
+> mieux qu'un texte absent — il vaut moins, parce qu'il donne à celui qui l'a
+> écrit le sentiment d'avoir prévenu.==
+
+### Ce qui coûtait n'était pas l'échec, c'était son allure
+
+Rien à l'écran ne distinguait un échec **systématique** d'une panne passagère.
+Une fenêtre de fournisseur qui se referme ressemble à un incident — donc on
+réessaie, « très souvent », et chaque essai confirme qu'il y a un problème
+sans jamais dire lequel.
+
+> ==Un parcours qui ne peut pas aboutir ne doit pas commencer.==
+
+En compilation debug — donc sous `cargo leptos watch`, jamais dans le binaire
+déployé — la section Compte explique la contrainte et renvoie vers
+`ontbible.com`, au lieu d'offrir deux boutons qui mènent dans le vide.
+
+Le discriminant est le **profil de compilation** et non l'hôte observé : lire
+`window.location` serait plus exact et coûterait un désaccord d'hydratation,
+pour un cas que ce test couvre entièrement.
+
+### Et ça explique un second mystère, déjà écrit ailleurs
+
+Le §8 undecies notait que « Reprendre » n'était **jamais** visible sur un
+serveur de développement, et en tirait la bonne leçon sans en chercher la
+cause : *une fonctionnalité qu'aucun état local ne rend est du code écrit, pas
+du code testé.* La cause est celle-ci, et elle vaut pour tout ce qui demande
+un compte.
+
+### Le garde-fou posé dans la foulée, et qui n'est pas dans ce dépôt
+
+PRO-237 a mesuré que **Linear ignore 53 pull requests sur 60**, faute d'un
+identifiant dans le titre, le corps ou le nom de branche. Les huit PR du soir
+n'en portaient aucun.
+
+Un hook `PreToolUse` sur `gh pr create` redemande désormais quand aucun des
+trois ne nomme d'issue — il ne refuse rien, même forme que le garde de la
+chaîne de promotion, parce qu'il existe de vraies PR sans issue.
+
+Éprouvé sur six cas, **dont deux qui doivent le faire rougir**. Et il ne vaut
+que sur cette machine : une PR ouverte depuis GitHub passe à côté.
