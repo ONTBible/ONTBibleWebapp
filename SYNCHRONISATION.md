@@ -685,7 +685,9 @@ complète à ses yeux : le trou y est déclaré.
 **Et il lit `origin/<base>`, jamais un chemin nu.** Un chemin nu lit l'arbre
 courant, qui est sur la branche où il se trouve — et ==là où l'on se tient n'est
 jamais la branche d'intégration==. La faute a été commise sur cet outil-ci, le
-lendemain du jour où elle a été nommée.---
+lendemain du jour où elle a été nommée.
+
+---
 
 ## Tronc commun et entrées locales
 
