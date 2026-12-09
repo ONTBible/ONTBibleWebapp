@@ -455,13 +455,8 @@ pub async fn ma_position() -> Result<Option<crate::domaine::surlignage::Position
     let Some(session) = session_valide().await else {
         return Ok(None);
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
-        .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
-
-    Ok(sync
-        .tirer(&session.access_token, None)
+    Ok(moisson(&session.access_token, "ma-position")
         .await
-        .ok()
         .and_then(|m| m.position))
 }
 
@@ -738,7 +733,26 @@ async fn session_valide() -> Option<crate::domaine::compte::Session> {
     }
 
     let comptes = use_context::<std::sync::Arc<dyn crate::application::ports::Comptes>>()?;
-    let fraiche = comptes.renouveler(&session.refresh_token).await.ok()?;
+    // **Le renouvellement qui échoue est la panne la plus silencieuse du
+    // compte**, et la plus probable : le commentaire ci-dessus dit lui-même que
+    // deux requêtes parallèles du navigateur présentent le **même** jeton à
+    // usage unique, et que la seconde est alors refusée. Le lecteur obtient
+    // une page où son compte est ouvert et où tout le reste est vide.
+    //
+    // On ne le répare pas ici — ça demande de coordonner deux requêtes, ce que
+    // ce code ne peut pas. On le **nomme**, pour qu'il cesse d'être
+    // indiscernable d'un compte neuf.
+    let fraiche = match comptes.renouveler(&session.refresh_token).await {
+        Ok(fraiche) => fraiche,
+        Err(erreur) => {
+            eprintln!(
+                "session : le renouvellement a échoué — {erreur:?}. Le cookie \
+                 était là et la session périmée ; cette requête se comporte \
+                 donc comme s'il n'y avait pas de compte."
+            );
+            return None;
+        }
+    };
 
     // Le cookie repart pour soixante jours — la durée du jeton de
     // rafraîchissement, pas celle du jeton d'accès. C'est ce que fait déjà
@@ -848,6 +862,42 @@ pub async fn rechercher(
     Ok(sortie)
 }
 
+/// Tire la moisson du backend, et **dit pourquoi** quand elle ne vient pas.
+///
+/// ## Ce que le `.ok()` d'avant coûtait
+///
+/// Trois fonctions serveur tiraient la même moisson et avalaient l'erreur de
+/// la même façon. Une panne du backend, un jeton refusé et un contrat rompu
+/// rendaient alors exactement ce que rend un compte neuf : **rien**.
+///
+/// Le 9 décembre 2026, Gloire a vu « Vous n'avez rien écrit de vous » sur un
+/// compte dont le serveur portait le profil — nom, prénom, bio, et un portrait
+/// de 125 672 octets. Trois heures de recherche, et aucune des deux Lambda
+/// n'avait écrit une ligne : il n'y avait rien à lire parce qu'on n'écrivait
+/// rien.
+///
+/// > ==Une page qui ne peut pas lire ne doit pas dire qu'il n'y a rien à
+/// > lire.== Les deux phrases se ressemblent à l'écran et ne s'y réparent pas
+/// > de la même façon.
+///
+/// On note **où** et **pourquoi**, jamais le jeton ni le contenu : un journal
+/// n'est pas l'endroit où laisser traîner une session, et le profil est la
+/// donnée qu'on protège.
+#[cfg(feature = "ssr")]
+async fn moisson(jeton: &str, ou: &str) -> Option<crate::application::ports::Moisson> {
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()?;
+    match sync.tirer(jeton, None).await {
+        Ok(m) => Some(m),
+        Err(erreur) => {
+            eprintln!(
+                "{ou} : le backend n'a pas rendu la moisson — {erreur:?}. \
+                 Le lecteur voit une page vide, pas une erreur."
+            );
+            None
+        }
+    }
+}
+
 /// Le profil du lecteur, ou rien.
 ///
 /// Vide sans compte, et **pas une erreur** : lire sans compte est le cas normal
@@ -857,13 +907,26 @@ pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, Serv
     let Some(session) = session_valide().await else {
         return Ok(None);
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
-        .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
-    Ok(sync
-        .tirer(&session.access_token, None)
-        .await
-        .ok()
-        .and_then(|m| m.profil))
+    let Some(m) = moisson(&session.access_token, "mon-profil").await else {
+        return Ok(None);
+    };
+    // **Une moisson reçue sans profil n'est pas la même panne.** Celle-ci dit
+    // que le backend a répondu et que le compte n'en porte pas — ce qui se
+    // répare chez lui, pas ici. Les deux lignes se distinguent au journal, et
+    // c'est tout ce qu'on leur demande.
+    if m.profil.is_none() {
+        eprintln!(
+            "mon-profil : moisson reçue, et sans profil — {} surlignage(s), \
+             position {}",
+            m.highlights.len(),
+            if m.position.is_some() {
+                "présente"
+            } else {
+                "absente"
+            }
+        );
+    }
+    Ok(m.profil)
 }
 
 /// Écrit le profil.
@@ -909,10 +972,8 @@ pub async fn enregistrer_mon_profil(
     // s'écrase pas par effet de bord==. Le modifier depuis le site demanderait
     // une case dédiée avec son explication, ce qui est un chantier et non un
     // champ.
-    let ancien = sync
-        .tirer(&session.access_token, None)
+    let ancien = moisson(&session.access_token, "enregistrer-mon-profil")
         .await
-        .ok()
         .and_then(|m| m.profil);
     let portrait = ancien.as_ref().and_then(|p| p.portrait.clone());
     let courriel = ancien
