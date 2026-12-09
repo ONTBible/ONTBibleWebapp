@@ -1744,6 +1744,62 @@ select,
  * Il monte de quelques pixels en se posant. Le mouvement est court : ce n'est
  * pas un effet, c'est ce qui dit que l'objet vient d'arriver.
  */
+/* Ce qui ne vaut que sur un appareil tactile.
+ *
+ * La bande « ouvrir dans l'application » n'a de sens que là où une application
+ * peut s'ouvrir. On le décide par une **requête média** et non par une chaîne
+ * d'agent utilisateur : la première constate l'appareil, la seconde parie sur
+ * son nom.
+ *
+ * `pointer: coarse` dit « le pointeur principal est imprécis » — un doigt.
+ * Un Mac tactile par un trackpad reste `fine`, un iPad avec clavier aussi tant
+ * qu'on ne le touche pas ; dans les deux cas la bande se tait, ce qui est le
+ * comportement voulu : sur un grand écran, la liseuse du site est l'endroit.
+ *
+ * Elle est **masquée par défaut** et non l'inverse. Un navigateur qui ne
+ * comprendrait pas la requête ne la montrerait donc pas — c'est le sens du
+ * repli qu'on veut, puisqu'une bande qu'on ne peut pas satisfaire vaut moins
+ * que pas de bande. */
+@utility tactile {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  /* Hors couche, donc elle l'emporte sur l'utilitaire ci-dessus, que Tailwind
+   * range dans une couche — une déclaration sans couche bat une déclaration
+   * en couche, quelle que soit sa spécificité. `block` et non `revert-layer` :
+   * le second rend « ce que la couche d'en dessous disait », c'est-à-dire une
+   * valeur qu'on ne contrôle pas. */
+  .tactile {
+    display: block;
+  }
+}
+
+/* La respiration d'une zone qui attend.
+ *
+ * Très basse — de 1 à 0,6 d'opacité — parce qu'elle dure parfois une seconde
+ * et parfois dix : un clignotement marqué devient une nuisance exactement dans
+ * le cas où l'attente est longue, c'est-à-dire celui où il sert.
+ *
+ * Et elle n'anime que `opacity`, la seule propriété avec `transform` qu'un
+ * navigateur sait jouer sur le compositeur. */
+@keyframes respirer {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@utility attente {
+  animation: respirer 1.6s ease-in-out infinite;
+
+  /* Le mouvement déclenche des vertiges chez une partie des lecteurs, et c'est
+   * un réglage du système, pas un goût. La forme reste — c'est elle qui
+   * réserve la place, et elle seule qui corrige le saut. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @keyframes se-poser {
   from {
     opacity: 0;

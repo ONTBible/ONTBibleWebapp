@@ -7486,3 +7486,154 @@ compilateur qui l'a dit, pas le script.
 
 Mesuré ensuite plutôt que supposé : `121 octets en moins`, et un `grep` sur ce
 qu'on venait d'écrire.
+
+## 9 décembre 2026, la nuit — la page se charge, puis elle propose
+
+L'auteur, devant un dialogue de Notion : « ils ont un dialogue qui vient
+demander si on veut rester sur la webapp ou ouvrir l'app — implémente la même
+chose ». Puis, la conséquence posée : « oui, fais le dialogue ».
+
+### La conséquence, et c'est elle qui décide
+
+**Un lien universel se joue avant la page.** Le système lit le fichier
+d'association, décide, et ouvre l'app sans qu'une ligne de HTML n'arrive.
+Aucun script ne tourne, donc rien ne peut demander quoi que ce soit.
+
+> ==Le dialogue et le lien universel s'excluent sur une même adresse : le
+> premier suppose que la page existe, le second l'empêche d'exister.==
+
+Si Notion peut poser la question, c'est précisément parce que ses liens
+n'ouvrent pas l'app tout seuls. `CHEMINS` est donc **vide**, et la bande de
+`design/ouvrir_dans_l_app.rs` prend le relais. Les deux moitiés ne veulent
+rien dire séparément.
+
+### Le bouton ne demande rien à un magasin
+
+`ont://read/<livre>/<unité>?v=…` est traité par `Router.swift:385` et son
+équivalent Android, **sur toutes les versions déjà installées**. Le dessin
+entier tient donc dans le site : ni iOS ni Android n'ont à livrer.
+
+### Trois endroits, un seul défaut, et le troisième n'avait jamais été vu
+
+La journée en avait corrigé deux. Le troisième s'est trouvé en écrivant la
+bande, et il répondait à la même question que les deux autres — *quelle
+adresse donner à l'app* :
+
+```text
+le fichier d'association   /fr/liseuse/*          illisible par l'app
+le partage de versets      la forme canonique     illisible par l'app
+le bandeau Safari          app-argument = le canonique   illisible par l'app
+```
+
+Le dernier est le pire des trois : `app-argument` est remis tel quel au
+routeur de l'app, qui le refuse. ==Un bouton d'Apple qui ne mène nulle part se
+lit comme une app cassée, pas comme un lien mal formé== — et il est dessiné
+par Safari, donc on ne peut ni l'expliquer ni l'éteindre à cet endroit.
+
+> ==Trois réponses à une même question, écrites à trois moments, chacune juste
+> le jour où elle a été écrite.== Aucune relecture ne les rapprochait, parce
+> qu'elles ne se ressemblent pas : un fichier JSON, une fonction de partage,
+> une balise `<meta>`.
+
+### Ce que la bande ne fait pas
+
+**Elle ne bloque pas.** Une modale demanderait une réponse avant le texte,
+c'est-à-dire exactement ce qu'on vient de retirer au système : ==remplacer un
+enlèvement par un barrage ne rend pas le choix au lecteur, ça change qui le
+lui prend.==
+
+**Elle n'est pas dans le HTML du serveur**, qui ne voit pas `localStorage` —
+patron du bouton « aA », avec le mouvement de `se-poser` pour qu'une
+apparition tardive ne se lise pas comme un défaut de chargement.
+
+**Elle ne se montre que sur un pointeur grossier**, par requête média et non
+par chaîne d'agent : ==la première constate l'appareil, la seconde parie sur
+son nom.== Et elle est masquée par défaut, pour qu'un navigateur qui ne
+comprend pas la requête ne la montre pas.
+
+**Et elle ne sera pas toujours vue.** Le filtre d'intention d'Android ne
+change que par une version du Play Store : une partie du parc continuera
+longtemps d'intercepter `/fr/lire/…` sans jamais l'afficher. Ce n'est pas un
+défaut, c'est l'ancien comportement qui survit — mais rien dans la page ne
+doit supposer d'avoir été vu. Relevé par la session Android.
+
+### Ce que ça coûte, pesé et assumé
+
+Un lien `/fr/lire/…` partagé depuis l'app ouvrait l'app directement. Il ouvre
+maintenant le site, qui demande. **Un geste de plus contre un choix qu'on
+rend** — arbitrage de l'auteur.
+
+Et le cas désagréable qu'on ne sait pas supprimer : un lecteur **sans** l'app
+qui touche le bouton. iOS ne fait rien de visible ; Chrome Android rend
+`ERR_UNKNOWN_URL_SCHEME`. La session Android a nommé le remède de son côté —
+`intent://…;S.browser_fallback_url=…`, qui envoie au magasin au lieu
+d'échouer, mais que Firefox Android ne comprend pas. Noté, pas fait.
+
+### Deux épreuves retournées, et leur histoire gardée
+
+`le_corps_est_du_json_conforme` exigeait « les trois âges, et aucun ne part ».
+`apple_ouvre_la_lecture_et_laisse_le_compte_au_navigateur` exigeait qu'un lien
+de lecture ouvre l'app — « c'est la raison d'être du fichier ».
+
+Les deux disent l'inverse désormais, et **l'ancien énoncé est resté dans le
+commentaire** : l'argument des trois âges tenait pour un lien universel et
+tombe avec lui. Ces liens ne sont pas perdus, ils sont servis autrement — la
+page les reçoit tous les trois par redirection.
+
+La garde de verdict vérifie en outre **le corps rendu** et non la seule
+table : un composant accordé qui s'y glisserait rouvrirait l'enlèvement en
+silence.
+
+### Ce qui reste ouvert
+
+Sur Safari iOS, un lecteur ayant l'app verra **le bandeau d'Apple en haut et
+la bande en bas**. Ils ne disent pas la même chose — l'un ouvre l'app, l'autre
+ouvre *ce passage* et retient le choix — mais ce sont deux sollicitations sur
+un écran. Signalé à l'auteur, non tranché.
+
+### Et le saut de mise en page, mesuré à 120 images par seconde
+
+L'auteur, sur un enregistrement d'écran : « on peut pas éviter le saut ? je
+veux de l'UI/UX aussi qualy que quand c'est une SPA avec React ».
+
+Le dépouillement image par image l'a situé — et il a fallu descendre à la
+cadence réelle pour le voir :
+
+```text
+échantillonné à 8 i/s    aucune différence, seul le curseur bouge
+différence à 120 i/s     deux pics de 70 ms, à 2,12 s et à 6,12 s
+```
+
+> ==Un défaut de soixante-dix millisecondes est invisible à huit images par
+> seconde, et parfaitement visible à l'œil.== L'instrument qui échantillonne
+> trop lâche ne rend pas une mesure imprécise : il rend « rien ».
+
+Ce que les deux images encadrant le pic montrent :
+
+```text
+avant   « Vous » …        « Vos versets » …    tout le reste remonté
+après   le portrait, le nom, la bio, le bouton, « Vous lisiez Bereshit 1 »
+        et tout ce qui suit descend d'un coup
+```
+
+Les trois zones du compte attendaient derrière un `…` d'une ligne, là où le
+contenu en fait cinq ou dix.
+
+> ==Un indicateur d'attente qui n'occupe pas la place du contenu ne retarde
+> pas le saut, il le fabrique.== Sans lui, la page serait vide à cet endroit
+> puis remplie ; avec lui, elle est remplie **deux fois, à deux hauteurs**.
+
+`design/attente.rs` réserve donc une hauteur plausible, en barres d'une
+hauteur de ligne — `1lh`, et non une valeur en pixels. ==Une réserve en pixels
+serait fausse exactement pour qui agrandit le corps du texte, c'est-à-dire
+pour qui en a le plus besoin.==
+
+La respiration va de 1 à 0,6 d'opacité, pas plus : une attente dure parfois
+une seconde et parfois dix, et un clignotement marqué devient une nuisance
+précisément dans le cas où il sert. Elle n'anime que `opacity`, et se retire
+sous `prefers-reduced-motion` — **la forme reste**, puisque c'est elle qui
+corrige le saut.
+
+**Ce qui n'est pas vérifié d'ici** : la page de compte demande une session, et
+un serveur local n'en a pas. Le saut se mesurera sur le déployé, par le même
+instrument — un enregistrement, dépouillé à la cadence réelle.

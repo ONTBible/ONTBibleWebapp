@@ -24,6 +24,7 @@
 //! page : deux finissent toujours par diverger sur un espacement, et personne
 //! ne sait plus laquelle fait foi.
 
+pub mod attente;
 mod barre_de_lecture;
 mod bloc;
 mod blocs;
@@ -52,6 +53,7 @@ mod mention_brouillon;
 pub mod navigation_animee;
 mod navigation_de_la_liseuse;
 mod occurrences;
+pub mod ouvrir_dans_l_app;
 mod page_de_lecture;
 mod page_legale;
 mod pied;

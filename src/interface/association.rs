@@ -138,30 +138,61 @@
 /// configuration Sign in with Apple.
 pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 
-/// Les chemins que l'app a le droit d'ouvrir.
+/// Les chemins que l'app a le droit d'ouvrir — **aucun, depuis le 9 décembre
+/// 2026**.
 ///
-/// **La liseuse seulement.** Le reste du domaine — l'accueil, le pourquoi, les
-/// pages légales — doit rester consultable dans un navigateur : quelqu'un qui a
-/// l'app installée et qui clique sur un lien vers la page d'accueil veut voir
-/// le site, pas se faire enlever vers l'app.
+/// ## Ce n'est pas un retrait, c'est un changement de modèle
 ///
-/// ## Pourquoi il y en a **deux**, et pourquoi l'ancien ne part pas
+/// Un lien universel se joue **avant la page** : le système lit ce fichier,
+/// décide, et ouvre l'app sans qu'une ligne de HTML n'arrive. Aucun script ne
+/// tourne, donc rien ne peut demander quoi que ce soit au lecteur.
 ///
-/// La liseuse a déménagé de `/fr/lire` à `/fr/webapp` le 29 septembre 2026, à
-/// la demande de l'auteur. Retirer l'ancien chemin d'ici **casserait tous les
-/// liens déjà partagés** : ils continueraient d'ouvrir le site — le serveur
-/// les redirige — mais dans le **navigateur**, et non dans l'app.
+/// > ==Le dialogue et le lien universel s'excluent sur une même adresse : le
+/// > premier suppose que la page existe, le second l'empêche d'exister.==
 ///
-/// Et le défaut serait silencieux des deux côtés. iOS ne relit ce fichier
-/// qu'à l'installation, Apple le met en cache sur son propre CDN, et rien ne
-/// signale qu'un lien a cessé d'être universel : il s'ouvre, simplement pas
-/// là où il devait.
+/// L'auteur a tranché le modèle de Notion : la page se charge **toujours**, et
+/// elle propose — `design/ouvrir_dans_l_app.rs`, avec un schéma privé
+/// `ont://read/…` que les deux liseuses reçoivent déjà. **Rien à livrer sur un
+/// magasin** : le dessin marche sur tout le parc installé.
 ///
-/// **Ils ne se périment pas tout seuls.** Un lien partagé vit dans une
-/// conversation, un signet, un message archivé ; il n'y a pas de date après
-/// laquelle on saurait qu'aucun ne circule plus. Cette liste ne se raccourcit
-/// donc que sur une décision explicite, jamais par ménage.
-pub const CHEMINS: [&str; 3] = ["/fr/liseuse/*", "/fr/webapp/*", "/fr/lire/*"];
+/// ## Ce qui l'a décidé : trois défauts en une journée
+///
+/// Tous les trois venaient de ce que ce fichier accordait, et aucun n'était
+/// visible depuis le dépôt qui le servait :
+///
+/// * `/fr/liseuse/*` a avalé la **route d'authentification** — la connexion
+///   web de l'auteur ouvrait l'app macOS à sa place (#174) ;
+/// * les deux préfixes d'arbre réclamaient la **forme canonique**, que ni iOS
+///   ni Android ne savent lire : `Router.swift:469` exige « lire » en second
+///   segment. Un lien copié d'une barre d'adresse ouvrait donc l'app sur rien ;
+/// * et le site **fabriquait lui-même** cette forme dans son partage (#178).
+///
+/// ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui marchait
+/// en interruption.==
+///
+/// ## Ce qu'on perd, et qui a été pesé
+///
+/// Un lien `/fr/lire/…` partagé depuis l'app ouvrait l'app directement. Il
+/// ouvrira le site, qui demandera. **C'est un geste de plus contre un choix
+/// qu'on rend** — l'arbitrage est de l'auteur, posé avec son coût.
+///
+/// ## Les trois âges ne sont plus gardés ici, et c'est voulu
+///
+/// Ce commentaire exigeait que `/fr/lire/*`, `/fr/liseuse/*` et `/fr/webapp/*`
+/// restent déclarés, « parce qu'un lien partagé vit dans une conversation, un
+/// signet, un message archivé ». **L'argument tenait pour un lien universel**,
+/// et il tombe avec lui : ces liens continuent d'ouvrir *quelque chose* — la
+/// page, qui les sert tous les trois par redirection. Ils ne sont plus perdus,
+/// ils sont servis autrement.
+///
+/// ## Le délai, qu'on ne sait pas mesurer
+///
+/// Apple sert ce fichier derrière son CDN et le système en rafraîchit la copie
+/// d'apps déjà installées, à une cadence que personne ici n'a cherchée (voir
+/// l'en-tête du module). **Une partie du parc continuera donc d'intercepter
+/// ces chemins**, et n'affichera jamais la bande. Ce n'est pas un défaut :
+/// c'est l'ancien comportement qui survit.
+pub const CHEMINS: [&str; 0] = [];
 
 /// Les chemins que l'app ne doit **pas** ouvrir, bien qu'ils soient dans la
 /// liseuse.
@@ -272,29 +303,32 @@ pub const PAQUET_ANDROID: &str = "com.labibleont.ont";
 /// ONTBibleApp/android/app/src/main/AndroidManifest.xml
 /// ```
 ///
-/// Quatre motifs, relevés par la session Android le 9 décembre 2026 (#420), et
-/// **ils ne sont pas interchangeables** :
+/// ## Les motifs ne sont **pas** recopiés ici, et c'est le fruit d'une faute
 ///
-/// ```xml
-/// <data … android:pathPrefix="/fr/lire/" />   les passages
-/// <data … android:pathPrefix="/en/lire/" />
-/// <data … android:path="/fr/lire" />          la table de lecture
-/// <data … android:path="/en/lire" />
-/// ```
+/// Ce commentaire les a portés pendant une heure, le 9 décembre 2026 : quatre
+/// motifs relevés sur la branche du voisin, avec le raisonnement qui
+/// justifiait chacun. Une heure plus tard, **deux n'existaient plus et deux
+/// manquaient** — la session Android avait élargi sa portée à la forme
+/// canonique dans le même tour.
 ///
-/// Les deux derniers existent parce qu'un `pathPrefix` à barre oblique finale
-/// **ne matche pas le chemin nu**. ==Qui n'en recopierait que deux casserait
-/// la table de lecture sans casser les passages== — une régression qui ne se
-/// voit pas tout de suite, puisque ce qu'on essaie d'abord marche.
+/// Le pire n'était pas la liste fausse : c'était l'explication, longue et
+/// convaincante, de pourquoi deux entrées supprimées devaient exister.
 ///
-/// Et la barre oblique finale des deux premiers est ce qui refuse
-/// `/fr/lirelesnotes/…`.
+/// > ==Une liste recopiée d'un dépôt voisin ne se périme pas bruyamment :
+/// > elle se relit comme une mesure.== Et le raisonnement qui l'accompagne
+/// > la rend plus crédible à mesure qu'elle devient plus fausse.
 ///
-/// ## Le jour d'une seconde langue, il n'y a rien à faire
+/// On pointe donc le fichier et on dit **pourquoi il faut y aller**. Les
+/// motifs vivent là où ils sont vérifiés — par la compilation de l'app et par
+/// ses propres épreuves, pas par un commentaire d'ici.
 ///
-/// `/en/lire/` est **déjà déclaré** — il ne sert à rien aujourd'hui et évite
-/// une version sur le Play Store le jour où il servira. C'est donc une
-/// **troisième** langue qui déclenchera le geste, pas la deuxième.
+/// ## Ce qui reste vrai quel que soit leur contenu
+///
+/// La borne d'Android est dans ce fichier et nulle part ailleurs, et les
+/// motifs d'un filtre d'intention sont **positifs seulement** : `<data>` n'a
+/// ni exclusion ni négation. Là où nous retirons trois chemins d'une liste
+/// qui accorde tout, Android doit **énumérer ce qu'il réclame** — c'est le
+/// geste inverse, et il ne se transpose pas.
 ///
 /// ## Pourquoi Android ne réclame pas ce que ce fichier-ci réclame
 ///
@@ -433,17 +467,20 @@ mod tests {
             "un composant de plus que les tables : le fichier et `CHEMINS` ont divergé"
         );
 
-        // **L'ancien chemin reste déclaré.** Le retirer casserait en silence
-        // tous les liens partagés avant le 29 septembre 2026 — ils
-        // s'ouvriraient dans le navigateur au lieu de l'app, sans qu'aucune
-        // erreur ne le dise.
-        // **Les trois âges**, et aucun ne part. Un appareil installé avant un
-        // renommage porte l'ancienne liste jusqu'à sa réinstallation.
-        for age in ["/fr/lire/*", "/fr/webapp/*", "/fr/liseuse/*"] {
-            assert!(
-                CHEMINS.contains(&age),
-                "`{age}` a disparu : les liens déjà partagés sous cette forme \
-                 cesseraient d'ouvrir l'app, et rien ne le signalerait"
+        // **Plus aucun chemin n'est accordé**, et cette épreuve exigeait
+        // l'inverse il y a quelques heures : « les trois âges, et aucun ne
+        // part ». L'argument tenait pour un lien universel et tombe avec lui —
+        // voir le commentaire de `CHEMINS`.
+        //
+        // On le vérifie **sur le corps rendu** et pas seulement sur la table :
+        // un composant accordé qui se glisserait ici rouvrirait l'enlèvement
+        // que ce modèle existe pour supprimer, et il le rouvrirait en silence.
+        for composant in details["components"].as_array().into_iter().flatten() {
+            assert_eq!(
+                composant["exclude"], true,
+                "« {} » est accordé : le système ouvrirait l'app avant la page, \
+                 et la bande qui demande où lire ne s'afficherait jamais",
+                composant["/"]
             );
         }
     }
@@ -460,7 +497,7 @@ mod tests {
     ///
     /// Le `*` d'Apple couvre n'importe quelle suite de caractères, `/` compris.
     #[test]
-    fn apple_ouvre_la_lecture_et_laisse_le_compte_au_navigateur() {
+    fn apple_n_ouvre_plus_rien_et_le_compte_moins_que_tout() {
         /// Vrai si `motif` accroche `chemin`, aux règles d'Apple.
         fn accroche(motif: &str, chemin: &str) -> bool {
             match motif.split_once('*') {
@@ -484,19 +521,23 @@ mod tests {
                 .map(|(_, ouvre)| ouvre)
         }
 
-        // **Le témoin positif.** Sans lui, une exclusion trop large éteindrait
-        // les liens partagés et le test passerait quand même — il ne mesurerait
-        // plus que sa propre moitié.
+        // **Plus rien n'ouvre l'app, et les liens de lecture moins que tout.**
+        //
+        // Ce bloc exigeait l'inverse — « c'est la raison d'être du fichier ».
+        // Elle a changé le 9 décembre 2026 : la page se charge toujours, et
+        // c'est elle qui propose. Un chemin accordé ici reprendrait la décision
+        // au lecteur **avant** que la page n'existe.
         for lien in [
             "/fr/liseuse/bible/bereshit/bereshit-1",
             "/fr/webapp/bible/bereshit/bereshit-1",
             "/fr/lire/bereshit/bereshit-1",
             "/fr/liseuse/lexique/bara",
         ] {
-            assert_eq!(
+            assert_ne!(
                 verdict(lien),
                 Some(true),
-                "« {lien} » doit ouvrir l'app — c'est la raison d'être du fichier"
+                "« {lien} » ouvrirait l'app avant la page, et la bande qui \
+                 demande où lire ne s'afficherait jamais"
             );
         }
 
