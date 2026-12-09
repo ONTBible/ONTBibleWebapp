@@ -70,7 +70,9 @@ pub fn Compte() -> impl IntoView {
                 // l'explication dans le regard du lecteur au lieu de s'y
                 // ajouter.
                 <Suspense fallback=|| {
-                    view! { <p class="text-encre-douce">"…"</p> }
+                    view! {
+                        <crate::interface::design::attente::Attente lignes=4 />
+                    }
                 }>
                     {move || Suspend::new(async move {
                         let connecte = etat.await.map(|e| e.connecte).unwrap_or(false);
@@ -354,7 +356,9 @@ fn MesVersets() -> impl IntoView {
             <h2 class="text-2xl">"Vos versets"</h2>
 
             <Suspense fallback=|| {
-                view! { <p class="text-encre-douce">"…"</p> }
+                view! {
+                    <crate::interface::design::attente::Attente lignes=2 bouton=true />
+                }
             }>
                 {move || Suspend::new(async move {
                     let toute = versets.await.unwrap_or_default();
@@ -645,7 +649,13 @@ fn MonProfil() -> impl IntoView {
             <h2 class="text-2xl">"Vous"</h2>
 
             <Suspense fallback=|| {
-                view! { <p class="text-encre-douce">"…"</p> }
+                view! {
+                    <crate::interface::design::attente::Attente
+                        portrait=true
+                        lignes=3
+                        bouton=true
+                    />
+                }
             }>
                 {move || Suspend::new(async move {
                     let p = profil.await.ok().flatten().unwrap_or_default();

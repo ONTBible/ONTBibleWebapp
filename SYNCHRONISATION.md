@@ -7590,3 +7590,50 @@ Sur Safari iOS, un lecteur ayant l'app verra **le bandeau d'Apple en haut et
 la bande en bas**. Ils ne disent pas la même chose — l'un ouvre l'app, l'autre
 ouvre *ce passage* et retient le choix — mais ce sont deux sollicitations sur
 un écran. Signalé à l'auteur, non tranché.
+
+### Et le saut de mise en page, mesuré à 120 images par seconde
+
+L'auteur, sur un enregistrement d'écran : « on peut pas éviter le saut ? je
+veux de l'UI/UX aussi qualy que quand c'est une SPA avec React ».
+
+Le dépouillement image par image l'a situé — et il a fallu descendre à la
+cadence réelle pour le voir :
+
+```text
+échantillonné à 8 i/s    aucune différence, seul le curseur bouge
+différence à 120 i/s     deux pics de 70 ms, à 2,12 s et à 6,12 s
+```
+
+> ==Un défaut de soixante-dix millisecondes est invisible à huit images par
+> seconde, et parfaitement visible à l'œil.== L'instrument qui échantillonne
+> trop lâche ne rend pas une mesure imprécise : il rend « rien ».
+
+Ce que les deux images encadrant le pic montrent :
+
+```text
+avant   « Vous » …        « Vos versets » …    tout le reste remonté
+après   le portrait, le nom, la bio, le bouton, « Vous lisiez Bereshit 1 »
+        et tout ce qui suit descend d'un coup
+```
+
+Les trois zones du compte attendaient derrière un `…` d'une ligne, là où le
+contenu en fait cinq ou dix.
+
+> ==Un indicateur d'attente qui n'occupe pas la place du contenu ne retarde
+> pas le saut, il le fabrique.== Sans lui, la page serait vide à cet endroit
+> puis remplie ; avec lui, elle est remplie **deux fois, à deux hauteurs**.
+
+`design/attente.rs` réserve donc une hauteur plausible, en barres d'une
+hauteur de ligne — `1lh`, et non une valeur en pixels. ==Une réserve en pixels
+serait fausse exactement pour qui agrandit le corps du texte, c'est-à-dire
+pour qui en a le plus besoin.==
+
+La respiration va de 1 à 0,6 d'opacité, pas plus : une attente dure parfois
+une seconde et parfois dix, et un clignotement marqué devient une nuisance
+précisément dans le cas où il sert. Elle n'anime que `opacity`, et se retire
+sous `prefers-reduced-motion` — **la forme reste**, puisque c'est elle qui
+corrige le saut.
+
+**Ce qui n'est pas vérifié d'ici** : la page de compte demande une session, et
+un serveur local n'en a pas. Le saut se mesurera sur le déployé, par le même
+instrument — un enregistrement, dépouillé à la cadence réelle.

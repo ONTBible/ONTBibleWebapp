@@ -1775,6 +1775,31 @@ select,
   }
 }
 
+/* La respiration d'une zone qui attend.
+ *
+ * Très basse — de 1 à 0,6 d'opacité — parce qu'elle dure parfois une seconde
+ * et parfois dix : un clignotement marqué devient une nuisance exactement dans
+ * le cas où l'attente est longue, c'est-à-dire celui où il sert.
+ *
+ * Et elle n'anime que `opacity`, la seule propriété avec `transform` qu'un
+ * navigateur sait jouer sur le compositeur. */
+@keyframes respirer {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@utility attente {
+  animation: respirer 1.6s ease-in-out infinite;
+
+  /* Le mouvement déclenche des vertiges chez une partie des lecteurs, et c'est
+   * un réglage du système, pas un goût. La forme reste — c'est elle qui
+   * réserve la place, et elle seule qui corrige le saut. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @keyframes se-poser {
   from {
     opacity: 0;

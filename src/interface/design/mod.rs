@@ -24,6 +24,7 @@
 //! page : deux finissent toujours par diverger sur un espacement, et personne
 //! ne sait plus laquelle fait foi.
 
+pub mod attente;
 mod barre_de_lecture;
 mod bloc;
 mod blocs;
