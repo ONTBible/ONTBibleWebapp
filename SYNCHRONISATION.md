@@ -7283,3 +7283,63 @@ dit, ce qui était juste ; le site l'avait et ne s'était pas demandé s'il
 l'avait.
 
 > ==Avant de choisir entre deux hypothèses, demander laquelle se mesure.==
+
+### Le journal a répondu, et il désigne notre propre prédiction
+
+Une recharge instrumentée, et trente lignes identiques :
+
+```text
+17:52:58  mon-profil  : le backend n'a pas rendu la moisson — Refuse
+17:52:58  ma-position : le backend n'a pas rendu la moisson — Refuse
+          … 30 fois, de 17:52:58 à 17:53:24
+```
+
+`Refuse` est le **401** du backend. Et surtout, **aucune ligne de
+renouvellement** — la table le confirme : le dernier jeton émis date de
+17:49:53, rien à 17:52.
+
+Donc le site tenait la session pour valide, le backend refusait son jeton, et
+personne ne renouvelait. La page serait restée vide indéfiniment.
+
+Ce qui est écarté, parce que mesuré :
+
+```text
+backend déployé       15:59:41 UTC — avant ses jetons de 16:21 à 16:48
+durée du jeton        ACCESS_TTL = 1 heure, expires_in = 3600
+`lire` pose recu_ms   au seul endroit où toutes les réponses passent
+```
+
+### On ne répare pas la prédiction, on cesse de s'y fier seule
+
+La cause exacte de l'erreur de calcul n'est **pas** trouvée, et on ne l'a pas
+devinée une quatrième fois dans la soirée. Il y a plus solide à faire :
+
+> ==On ne devine pas la validité d'un jeton : celui qui la connaît est celui
+> qui l'a émis.== `perimee` *prédit*, à partir d'une durée et d'un instant que
+> nous avons notés nous-mêmes. Le `401` du backend **mesure**.
+
+Un refus déclenche donc un renouvellement et **une reprise, une seule fois**.
+Si le jeton neuf est refusé à son tour, le défaut n'est plus l'expiration et
+réessayer ne ferait que le répéter — le journal le dit dans ces termes.
+
+Et le refus écrit les quatre nombres du calcul qui s'est trompé — instant de
+réception, durée, fin calculée, maintenant. La prochaine occurrence dira donc
+aussi **pourquoi** la prédiction était fausse, ce qu'on ne sait pas encore.
+
+Le renouvellement est sorti de `session_valide` pour ça : c'est le même geste,
+il a maintenant deux déclencheurs — une horloge dépassée, et un refus.
+
+### Et l'instrument a menti une fois de plus, dans le même tour
+
+Le script qui posait cette reprise s'est arrêté sur son ancrage : `cargo fmt`
+avait reformaté la signature visée entre deux passes. Les épreuves ont rendu
+**218 au vert** — sur le fichier d'avant.
+
+> ==Un vert obtenu après une modification qui n'a pas eu lieu est le plus
+> convaincant de tous.== Rien ne le distingue d'un vert mérité, sinon la ligne
+> d'erreur du script, qui était au-dessus et qu'on ne lit pas quand on cherche
+> « test result ».
+
+La parade tient en un geste, et elle est générale : après avoir posé un
+changement par script, **mesurer qu'il est dans le fichier** — un `grep` sur
+ce qu'on vient d'écrire, et `git diff --stat`. 93 insertions, ici.

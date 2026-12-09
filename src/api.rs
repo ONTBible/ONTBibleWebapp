@@ -455,7 +455,7 @@ pub async fn ma_position() -> Result<Option<crate::domaine::surlignage::Position
     let Some(session) = session_valide().await else {
         return Ok(None);
     };
-    Ok(moisson(&session.access_token, "ma-position")
+    Ok(moisson(&session, "ma-position")
         .await
         .and_then(|m| m.position))
 }
@@ -732,6 +732,40 @@ async fn session_valide() -> Option<crate::domaine::compte::Session> {
         return Some(deja.0);
     }
 
+    renouveler_la_session(&session).await
+}
+
+/// La session de cette requête, renouvelée **une seule fois** quelle que soit
+/// la raison — horloge dépassée, ou refus du backend.
+#[cfg(feature = "ssr")]
+async fn renouveler_une_fois(
+    session: &crate::domaine::compte::Session,
+) -> Option<crate::domaine::compte::Session> {
+    if let Some(deja) = use_context::<SessionRenouvelee>() {
+        // Déjà renouvelée dans cette requête. La rendre de nouveau ferait
+        // présenter deux fois le même jeton à usage unique, et le second appel
+        // serait refusé — c'est la panne qu'on répare, pas celle qu'on rejoue.
+        return (deja.0.access_token != session.access_token).then_some(deja.0);
+    }
+    renouveler_la_session(session).await
+}
+
+/// Échange le jeton de rafraîchissement contre une session neuve.
+///
+/// ## Pourquoi ce n'est plus une branche de `session_valide`
+///
+/// Parce que **le calcul local d'expiration s'est trompé**, le 9 décembre
+/// 2026. Le site tenait une session pour valide, le backend refusait son
+/// jeton, et personne ne renouvelait : trente `401` d'affilée, une page de
+/// compte vide, et pas une tentative.
+///
+/// Il fallait donc pouvoir renouveler **sur un refus du backend** et non
+/// seulement sur une horloge. C'est le même geste ; il a maintenant deux
+/// appelants.
+#[cfg(feature = "ssr")]
+async fn renouveler_la_session(
+    session: &crate::domaine::compte::Session,
+) -> Option<crate::domaine::compte::Session> {
     let comptes = use_context::<std::sync::Arc<dyn crate::application::ports::Comptes>>()?;
     // **Le renouvellement qui échoue est la panne la plus silencieuse du
     // compte**, et la plus probable : le commentaire ci-dessus dit lui-même que
@@ -884,14 +918,65 @@ pub async fn rechercher(
 /// n'est pas l'endroit où laisser traîner une session, et le profil est la
 /// donnée qu'on protège.
 #[cfg(feature = "ssr")]
-async fn moisson(jeton: &str, ou: &str) -> Option<crate::application::ports::Moisson> {
+async fn moisson(
+    session: &crate::domaine::compte::Session,
+    ou: &str,
+) -> Option<crate::application::ports::Moisson> {
     let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()?;
-    match sync.tirer(jeton, None).await {
-        Ok(m) => Some(m),
+
+    let erreur = match sync.tirer(&session.access_token, None).await {
+        Ok(m) => return Some(m),
+        Err(erreur) => erreur,
+    };
+
+    // ── Un refus du backend est une **mesure**, pas un accident ──────────────
+    //
+    // `Refuse` est son `401` : il dit que ce jeton ne vaut plus rien, et c'est
+    // lui qui l'a émis. Notre `perimee` ne fait que le *prédire*, à partir
+    // d'une durée et d'un instant que nous avons notés nous-mêmes.
+    //
+    // ==On ne devine pas la validité d'un jeton : celui qui la connaît est
+    // celui qui l'a émis.== Le 9 décembre 2026, la prédiction disait « encore
+    // bon » pendant que le backend rendait trente `401` d'affilée — et comme
+    // rien ne renouvelait sur un refus, la page restait vide indéfiniment.
+    if !matches!(erreur, crate::application::ports::ErreurDeCompte::Refuse) {
+        eprintln!("{ou} : le backend n'a pas rendu la moisson — {erreur:?}");
+        return None;
+    }
+
+    let maintenant = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_millis() as i64)
+        .unwrap_or(0);
+    // Les quatre nombres du calcul qui s'est trompé, et rien d'autre : ni le
+    // jeton, ni le contenu.
+    eprintln!(
+        "{ou} : jeton refusé alors que nous le croyions bon — reçu à {}, \
+         valable {} s, fin calculée {}, maintenant {}. On renouvelle et on \
+         retente une fois.",
+        session.recu_ms,
+        session.expires_in,
+        session.fin_ms(),
+        maintenant
+    );
+
+    let Some(fraiche) = renouveler_une_fois(session).await else {
+        eprintln!("{ou} : le renouvellement n'a rien rendu — la session est finie");
+        return None;
+    };
+
+    // **Une seule reprise, jamais une boucle.** Si le jeton neuf est refusé à
+    // son tour, le défaut n'est plus l'expiration, et réessayer ne ferait que
+    // le répéter.
+    match sync.tirer(&fraiche.access_token, None).await {
+        Ok(m) => {
+            eprintln!("{ou} : la reprise après renouvellement a réussi");
+            Some(m)
+        }
         Err(erreur) => {
             eprintln!(
-                "{ou} : le backend n'a pas rendu la moisson — {erreur:?}. \
-                 Le lecteur voit une page vide, pas une erreur."
+                "{ou} : refusé **aussi** avec un jeton neuf — {erreur:?}. \
+                 Ce n'est donc pas l'expiration."
             );
             None
         }
@@ -907,7 +992,7 @@ pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, Serv
     let Some(session) = session_valide().await else {
         return Ok(None);
     };
-    let Some(m) = moisson(&session.access_token, "mon-profil").await else {
+    let Some(m) = moisson(&session, "mon-profil").await else {
         return Ok(None);
     };
     // **Une moisson reçue sans profil n'est pas la même panne.** Celle-ci dit
@@ -972,7 +1057,7 @@ pub async fn enregistrer_mon_profil(
     // s'écrase pas par effet de bord==. Le modifier depuis le site demanderait
     // une case dédiée avec son explication, ce qui est un chantier et non un
     // champ.
-    let ancien = moisson(&session.access_token, "enregistrer-mon-profil")
+    let ancien = moisson(&session, "enregistrer-mon-profil")
         .await
         .and_then(|m| m.profil);
     let portrait = ancien.as_ref().and_then(|p| p.portrait.clone());
