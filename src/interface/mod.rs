@@ -16,6 +16,7 @@ pub mod compte_public;
 pub mod defilement;
 pub mod design;
 pub mod echantillon;
+pub mod ouverture;
 pub mod pages;
 pub mod position;
 pub mod tete;

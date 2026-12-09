@@ -136,6 +136,24 @@ pub fn Tete(
     /// Le chemin de la page, à partir de la racine — « /fr/l-auteur ».
     #[prop(into)]
     chemin: String,
+    /// Ce que le bandeau Safari passe à l'app quand on touche « OUVRIR ».
+    ///
+    /// **Le canonique ne convient pas**, et c'est le troisième endroit où ce
+    /// défaut s'est logé le 9 décembre 2026. `app-argument` est remis tel quel
+    /// au routeur de l'app, qui exige « lire » en second segment
+    /// (`Router.swift:469`) : une adresse canonique y est refusée, et le
+    /// lecteur obtient l'app ouverte **sur rien**.
+    ///
+    /// ==Un bouton d'Apple qui ne mène nulle part se lit comme une app
+    /// cassée, pas comme un lien mal formé== — et il est dessiné par Safari,
+    /// donc on ne peut ni l'expliquer ni l'éteindre à cet endroit.
+    ///
+    /// Les pages de passage y posent la forme partageable ; les autres n'ont
+    /// rien à offrir de précis, et le canonique leur suffit — l'app s'ouvrira
+    /// là où elle en était, ce qui est exact pour une page qui n'est pas un
+    /// passage.
+    #[prop(into, optional)]
+    argument_de_l_app: Option<String>,
 ) -> impl IntoView {
     // Le suffixe n'est ajouté qu'aux pages qui ne portent pas déjà le nom.
     //
@@ -187,7 +205,10 @@ pub fn Tete(
         view! {
             <Meta
                 name="apple-itunes-app"
-                content=format!("app-id={identifiant}, app-argument={canonique}")
+                content=format!(
+                    "app-id={identifiant}, app-argument={}",
+                    argument_de_l_app.clone().unwrap_or_else(|| canonique.clone())
+                )
             />
         }
     });

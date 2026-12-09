@@ -362,6 +362,13 @@ pub fn Passage() -> impl IntoView {
                             <Tete
                                 titre=titre_indexable(&chapitre, &p.livre_francais, &en_avant)
                                 description=description
+                                // La forme que le routeur de l'app sait lire —
+                                // le canonique y serait refusé.
+                                argument_de_l_app=format!(
+                                    "{}{}",
+                                    crate::interface::tete::ORIGINE,
+                                    crate::domaine::chemins::a_partager(&p.livre_id, &chapitre_id),
+                                )
                                 chemin=crate::domaine::chemins::unite(crate::interface::arbre::arbre_maintenant(), &p.livre_id, &chapitre.id)
                             />
 
@@ -448,6 +455,12 @@ pub fn Passage() -> impl IntoView {
                                     livre=livre_pour_renvoi
                                     chapitre=rang
                                     textes=textes
+                                    livre_id=p.livre_id.clone()
+                                    unite_id=chapitre_id.clone()
+                                />
+                                // Elle se tait dès que le lecteur a répondu, et
+                                // sur tout ce qui n'est pas tactile.
+                                <crate::interface::design::ouvrir_dans_l_app::OuvrirDansLApp
                                     livre_id=p.livre_id.clone()
                                     unite_id=chapitre_id.clone()
                                 />

@@ -170,8 +170,6 @@ pub fn canonique(chemin: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::*;
-
     /// Le lien partagé reste celui que les deux liseuses savent lire.
     ///
     /// ## Ce que cette garde empêche, et pourquoi il le faut
