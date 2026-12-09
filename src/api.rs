@@ -356,6 +356,75 @@ pub async fn mon_compte() -> Result<EtatDuCompte, ServerFnError> {
     })
 }
 
+/// Ce que l'écran d'administration a le droit de montrer.
+///
+/// # Trois réponses, et pas une de moins
+///
+/// | | ce que l'écran en fait |
+/// |---|---|
+/// | `Ok(sujets)` | il affiche le registre |
+/// | `Err(SansSession)` | il invite à se connecter |
+/// | `Err(SansLeDroit)` | il dit que ce compte n'y a pas accès |
+///
+/// Les deux refus **ne se replient pas l'un sur l'autre**, et c'est la seule
+/// chose que cette fonction a à garder. Dire « connectez-vous » à quelqu'un
+/// dont la session est parfaite l'enverrait se reconnecter, réussir, et
+/// retomber sur le même refus — une boucle que le backend a pris soin
+/// d'éviter en séparant `401` de `403`.
+///
+/// # Pourquoi la page ne parle pas au backend elle-même
+///
+/// Le jeton vit dans un cookie `HttpOnly` : aucun script de la page ne peut le
+/// lire, et c'est tout l'intérêt. C'est donc le **serveur du site** qui appelle
+/// le backend, comme pour la synchronisation. Une page qui appellerait
+/// `api.ontbible.com` depuis le navigateur devrait d'abord sortir le jeton du
+/// cookie — c'est-à-dire renoncer à la protection qui le met là.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum RefusDuRegistre {
+    /// Aucune session, ou une session périmée.
+    SansSession,
+    /// Session valide, droit absent.
+    SansLeDroit,
+    /// Le backend n'a pas pu répondre. Le message dit lequel des cas.
+    Indisponible(String),
+}
+
+#[server(prefix = "/api", endpoint = "le-registre")]
+pub async fn le_registre() -> Result<
+    Result<Vec<crate::domaine::administration::SujetDuRegistre>, RefusDuRegistre>,
+    ServerFnError,
+> {
+    use crate::application::ports::ErreurDAdministration as Erreur;
+
+    // ## Un `Result` dans un `Result`, et ce n'est pas une maladresse
+    //
+    // Le `ServerFnError` extérieur est réservé à ce qui **ne devrait pas
+    // arriver** : contexte absent, sérialisation cassée. Leptos le rend en
+    // erreur de transport, et une page ne peut rien en dire d'utile.
+    //
+    // Un compte sans droit, lui, est un état parfaitement normal du système —
+    // c'est même l'état de presque tous les comptes. Le replier en
+    // `ServerFnError` ferait d'une réponse légitime une panne, et l'écran
+    // afficherait « une erreur est survenue » là où la vérité est « vous
+    // n'avez pas ce droit ».
+    //
+    // > ==Un refus prévu n'est pas une panne.==
+    let Some(session) = session_valide().await else {
+        return Ok(Err(RefusDuRegistre::SansSession));
+    };
+
+    let administration =
+        use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
+            .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
+
+    match administration.registre(&session.access_token).await {
+        Ok(sujets) => Ok(Ok(sujets)),
+        Err(Erreur::SansLeDroit) => Ok(Err(RefusDuRegistre::SansLeDroit)),
+        Err(Erreur::Refuse) => Ok(Err(RefusDuRegistre::SansSession)),
+        Err(autre) => Ok(Err(RefusDuRegistre::Indisponible(autre.to_string()))),
+    }
+}
+
 /// Les surlignages du lecteur pour une unité.
 ///
 /// Vide quand il n'y a pas de compte — et **pas une erreur** : lire sans compte

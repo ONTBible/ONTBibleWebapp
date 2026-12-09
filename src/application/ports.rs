@@ -140,6 +140,63 @@ impl std::fmt::Display for ErreurDeCompte {
     }
 }
 
+/// Ce qui peut arriver en demandant le registre.
+///
+/// # Pourquoi un type distinct d'[`ErreurDeCompte`]
+///
+/// Il lui faut un quatrième cas que l'autre n'a pas, et qui est **tout
+/// l'intérêt de cet écran** : authentifié, mais sans le droit.
+///
+/// `ErreurDeCompte::Refuse` veut dire « reconnecte-toi ». Replier un `403`
+/// dessus enverrait se reconnecter quelqu'un dont la session est parfaite — et
+/// la reconnexion réussirait, et le refus reviendrait, indéfiniment. C'est
+/// exactement la boucle que le backend a pris soin d'éviter en distinguant
+/// `401` de `403` :
+///
+/// > « `401` dit « recommence avec un jeton » : l'app rafraîchit et réessaie.
+/// > `403` dit « ton jeton est bon, et ça ne suffit pas » : réessayer ne
+/// > servira à rien. »
+///
+/// Un port taillé au besoin d'un seul cas d'usage — le `I` de SOLID, comme dit
+/// l'en-tête de ce fichier — coûte un type de plus et garde la distinction.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum ErreurDAdministration {
+    /// Pas de session, ou une session périmée. On reconnecte.
+    Refuse,
+    /// Session valide, droit absent. **Se reconnecter n'y changera rien.**
+    SansLeDroit,
+    /// Le backend n'a pas répondu, ou a répondu une erreur. On réessaie.
+    Indisponible,
+    /// La réponse n'avait pas la forme attendue — ça se corrige dans le code.
+    ContratRompu(String),
+}
+
+#[cfg(feature = "ssr")]
+impl std::fmt::Display for ErreurDAdministration {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Refuse => write!(f, "la session a expiré"),
+            Self::SansLeDroit => write!(f, "ce compte n'a pas le droit d'administration"),
+            Self::Indisponible => write!(f, "le backend ne répond pas"),
+            Self::ContratRompu(quoi) => write!(f, "réponse inattendue du backend : {quoi}"),
+        }
+    }
+}
+
+/// Le registre des droits, lu chez le backend.
+///
+/// Un seul geste, parce que le premier jet de l'écran est en **lecture seule**
+/// et qu'un port qui offrirait d'écrire promettrait une route qui n'existe pas.
+#[cfg(feature = "ssr")]
+#[async_trait::async_trait]
+pub trait Administration: Send + Sync {
+    /// Tous les sujets déclarés, et si chacun désigne un compte.
+    async fn registre(
+        &self,
+        jeton: &str,
+    ) -> Result<Vec<crate::domaine::administration::SujetDuRegistre>, ErreurDAdministration>;
+}
+
 /// La synchronisation des surlignages, telle que le site en a besoin.
 ///
 /// Deux gestes seulement — tirer et pousser —, parce que le backend n'en offre

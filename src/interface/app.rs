@@ -8,9 +8,9 @@ use leptos_router::{
 use crate::interface::arbre::sous_l_arbre;
 use crate::interface::design::{image, Bouton, Hero, PiedDePage};
 use crate::interface::pages::{
-    Accessibilite, Accueil, Application, Assistance, Chuqqot, Compte, Conditions, Confidentialite,
-    Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi, Prononciation, Qahal,
-    Recherche, Reglages,
+    Accessibilite, Accueil, Administration, Application, Assistance, Chuqqot, Compte, Conditions,
+    Confidentialite, Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi,
+    Prononciation, Qahal, Recherche, Reglages,
 };
 use crate::interface::tete::{Tete, ORIGINE};
 
@@ -327,6 +327,20 @@ pub fn App() -> impl IntoView {
                     //
                     // Le coût est le temps d'analyse du vivier — mesurable en
                     // microsecondes, puisqu'il est en mémoire.
+                    // ## `/admin`, à la racine et sans préfixe de langue
+                    //
+                    // Toutes les autres routes vivent sous `fr` ou `en`,
+                    // parce qu'elles portent du contenu traduit. Celle-ci
+                    // n'en porte pas : c'est un tableau de bord, et le mettre
+                    // sous `/fr` promettrait un `/en/admin` qui n'existera
+                    // jamais.
+                    //
+                    // Conséquence voulue : elle n'a **pas de sélecteur de
+                    // thème**, donc elle rend toujours en `mystique`, où l'or
+                    // de la marque est à 10,42:1 au lieu de 3,12:1 sur fond
+                    // clair. La dette du dépôt est évitée par construction, et
+                    // non par vigilance.
+                    <Route path=StaticSegment("admin") view=Administration />
                     <Route path=StaticSegment("fr") view=Accueil ssr=SsrMode::Async />
                     <Route path=(StaticSegment("fr"), StaticSegment("le-pourquoi")) view=Pourquoi />
                     <Route path=(StaticSegment("fr"), StaticSegment("l-app")) view=Application />

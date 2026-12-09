@@ -12,6 +12,7 @@ mod accessibilite;
 mod accueil;
 mod assistance;
 // Compilé mais non routé : sa page attend une relecture. Voir `app.rs`.
+pub mod administration;
 pub mod application;
 #[allow(dead_code)]
 mod auteur;
@@ -34,6 +35,7 @@ mod reglages;
 
 pub use accessibilite::Accessibilite;
 pub use accueil::Accueil;
+pub use administration::Administration;
 pub use application::Application;
 pub use assistance::Assistance;
 pub use chuqqot::Chuqqot;
