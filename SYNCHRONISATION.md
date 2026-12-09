@@ -7207,3 +7207,79 @@ un worktree d'`origin/dev`, plutôt qu'en déplaçant l'arbre d'un voisin.
 > celle que la CI clone.== Les deux répondent à la même commande et ne disent
 > pas la même chose — c'est la leçon du 1er décembre, prise par le
 > compilateur.
+
+## 9 décembre 2026, le soir — « vous n'avez rien écrit » disait une panne
+
+Gloire se connecte au site avec Apple. La page annonce « Votre compte est
+ouvert », et juste en dessous : « Vous n'avez rien écrit de vous ». Sur son
+iPhone, au même instant, son nom, son arobase, sa bio et son portrait.
+
+Trois heures de recherche à trois sessions, et **la cause n'est toujours pas
+nommée** — parce qu'aucune des deux Lambda n'avait écrit une ligne. Ce qui
+suit est ce que la soirée a éliminé, et le correctif qui rend la prochaine
+tentative lisible.
+
+### Ce qui a été mesuré, et écarté
+
+Les deux premières hypothèses venaient des sessions voisines et étaient
+bonnes ; elles sont fausses.
+
+```text
+deux identités Apple        non — un seul lien, et le web est sur LE compte
+                                  qui porte le profil (12 jetons sur 18, et
+                                  les 5 plus récents)
+Primary App ID mal groupé   non — com.labibleont.ONT, relevé au portail
+profil absent du serveur    non — nom, prénom, bio, portrait de 125 672 o,
+                                  écrit le 30 novembre
+contrat JSON divergent      non — highlights · position · profil ·
+                                  server_time, identiques des deux côtés
+démarrage à froid lent      non — 12 démarrages, le plus long 197 ms
+délai dépassé               non — 300 invocations, la plus longue 1 746 ms
+```
+
+> ==Une hypothèse qui explique les symptômes n'est pas une cause.== Les deux
+> premières expliquaient tout, et toutes deux sont tombées sur une mesure de
+> dix secondes qu'on n'avait pas faite.
+
+### Le défaut qui empêchait de savoir
+
+Trois fonctions serveur tiraient la même moisson du backend et avalaient
+l'erreur par un `.ok()`. Une panne du backend, un jeton refusé et un contrat
+rompu rendaient alors exactement ce que rend un compte neuf : **rien**.
+
+> ==Une page qui ne peut pas lire ne doit pas dire qu'il n'y a rien à lire.==
+> Les deux phrases se ressemblent à l'écran et ne s'y réparent pas de la même
+> façon.
+
+Elles passent par une seule fonction désormais, qui note **où** et
+**pourquoi** — jamais le jeton ni le contenu. Et une moisson reçue *sans*
+profil se distingue d'une moisson qui n'est pas venue : la première se répare
+chez le backend, la seconde ici.
+
+### Le suspect, qui était écrit dans notre propre code
+
+`session_valide` renouvelle un jeton périmé, et son commentaire dit déjà la
+limite : la garde « une seule fois par requête » ne coordonne pas deux
+**requêtes** parallèles du navigateur, qui présentent alors le même jeton à
+usage unique. Toutes sauf une sont refusées.
+
+Le symptôme que ça produit est exactement celui-ci : **un compte ouvert, et
+tout le reste vide** — une fonction serveur gagne la course, les autres se
+comportent comme s'il n'y avait pas de compte.
+
+La page de compte en lance trois.
+
+Ce n'est **pas** établi : la coïncidence des douze jetons, dont trois en trois
+minutes, va dans ce sens, et rien de plus. Ce qui est posé est le journal qui
+le dira ou l'écartera à la prochaine recharge. ==On ne corrige pas une panne
+sur la foi du mécanisme le plus plausible, surtout quand il est de nous.==
+
+### Ce que la soirée aura coûté, et ce qu'elle montre
+
+Deux sessions ont proposé une cause, chacune cohérente, aucune juste. La
+mesure qui les a tuées — lire la table — n'a pris que quelques minutes, et
+personne ne l'avait faite : la session iOS n'en avait pas le droit IAM et l'a
+dit, ce qui était juste ; le site l'avait et ne s'était pas demandé s'il
+l'avait.
+
+> ==Avant de choisir entre deux hypothèses, demander laquelle se mesure.==
