@@ -272,29 +272,32 @@ pub const PAQUET_ANDROID: &str = "com.labibleont.ont";
 /// ONTBibleApp/android/app/src/main/AndroidManifest.xml
 /// ```
 ///
-/// Quatre motifs, relevés par la session Android le 9 décembre 2026 (#420), et
-/// **ils ne sont pas interchangeables** :
+/// ## Les motifs ne sont **pas** recopiés ici, et c'est le fruit d'une faute
 ///
-/// ```xml
-/// <data … android:pathPrefix="/fr/lire/" />   les passages
-/// <data … android:pathPrefix="/en/lire/" />
-/// <data … android:path="/fr/lire" />          la table de lecture
-/// <data … android:path="/en/lire" />
-/// ```
+/// Ce commentaire les a portés pendant une heure, le 9 décembre 2026 : quatre
+/// motifs relevés sur la branche du voisin, avec le raisonnement qui
+/// justifiait chacun. Une heure plus tard, **deux n'existaient plus et deux
+/// manquaient** — la session Android avait élargi sa portée à la forme
+/// canonique dans le même tour.
 ///
-/// Les deux derniers existent parce qu'un `pathPrefix` à barre oblique finale
-/// **ne matche pas le chemin nu**. ==Qui n'en recopierait que deux casserait
-/// la table de lecture sans casser les passages== — une régression qui ne se
-/// voit pas tout de suite, puisque ce qu'on essaie d'abord marche.
+/// Le pire n'était pas la liste fausse : c'était l'explication, longue et
+/// convaincante, de pourquoi deux entrées supprimées devaient exister.
 ///
-/// Et la barre oblique finale des deux premiers est ce qui refuse
-/// `/fr/lirelesnotes/…`.
+/// > ==Une liste recopiée d'un dépôt voisin ne se périme pas bruyamment :
+/// > elle se relit comme une mesure.== Et le raisonnement qui l'accompagne
+/// > la rend plus crédible à mesure qu'elle devient plus fausse.
 ///
-/// ## Le jour d'une seconde langue, il n'y a rien à faire
+/// On pointe donc le fichier et on dit **pourquoi il faut y aller**. Les
+/// motifs vivent là où ils sont vérifiés — par la compilation de l'app et par
+/// ses propres épreuves, pas par un commentaire d'ici.
 ///
-/// `/en/lire/` est **déjà déclaré** — il ne sert à rien aujourd'hui et évite
-/// une version sur le Play Store le jour où il servira. C'est donc une
-/// **troisième** langue qui déclenchera le geste, pas la deuxième.
+/// ## Ce qui reste vrai quel que soit leur contenu
+///
+/// La borne d'Android est dans ce fichier et nulle part ailleurs, et les
+/// motifs d'un filtre d'intention sont **positifs seulement** : `<data>` n'a
+/// ni exclusion ni négation. Là où nous retirons trois chemins d'une liste
+/// qui accorde tout, Android doit **énumérer ce qu'il réclame** — c'est le
+/// geste inverse, et il ne se transpose pas.
 ///
 /// ## Pourquoi Android ne réclame pas ce que ce fichier-ci réclame
 ///
