@@ -458,12 +458,6 @@ pub fn Passage() -> impl IntoView {
                                     livre_id=p.livre_id.clone()
                                     unite_id=chapitre_id.clone()
                                 />
-                                // Elle se tait dès que le lecteur a répondu, et
-                                // sur tout ce qui n'est pas tactile.
-                                <crate::interface::design::OuvrirDansLApp
-                                    livre_id=p.livre_id.clone()
-                                    unite_id=chapitre_id.clone()
-                                />
 
                                 <Blocs blocs=chapitre.blocs en_avant=en_avant />
 

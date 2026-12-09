@@ -261,6 +261,14 @@ fn chapitre(source: pipeline::Chapter) -> Chapitre {
         statut: match source.status {
             pipeline::Status::Locked => Statut::Acheve,
             pipeline::Status::Brouillon => Statut::Brouillon,
+            // **Posée le 9 décembre 2026 au soir, après la promotion** —
+            // `device → dev`, `cafa2b6`. L'arbitrage était écrit ci-dessus
+            // depuis le matin et n'a pas bougé : replier, ne pas tomber.
+            //
+            // L'ordre a tenu : la variante est arrivée sur `dev` d'abord, et
+            // cette ligne ensuite. L'inverse aurait cassé la CI pendant toute
+            // la journée.
+            pipeline::Status::Atelier => Statut::Brouillon,
         },
         blocs: blocs(source.blocks),
         notes: source.footer.map(|p| blocs(p.notes)).unwrap_or_default(),
