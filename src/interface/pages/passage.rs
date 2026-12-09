@@ -460,7 +460,7 @@ pub fn Passage() -> impl IntoView {
                                 />
                                 // Elle se tait dès que le lecteur a répondu, et
                                 // sur tout ce qui n'est pas tactile.
-                                <crate::interface::design::ouvrir_dans_l_app::OuvrirDansLApp
+                                <crate::interface::design::OuvrirDansLApp
                                     livre_id=p.livre_id.clone()
                                     unite_id=chapitre_id.clone()
                                 />

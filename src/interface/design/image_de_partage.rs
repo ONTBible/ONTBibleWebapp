@@ -85,6 +85,19 @@ pub fn ImageDePartage(
 // c'est ce qu'on veut : une table de paliers ne doit pas pouvoir diverger
 // entre deux cibles.
 #[cfg_attr(not(any(feature = "hydrate", test)), allow(dead_code))]
+// **Les plages se chevauchent, et c'est la forme voulue.** `match` prend le
+// premier bras qui accroche, donc `..120` puis `..260` se lisent « moins de
+// 120 », puis « moins de 260 mais pas moins de 120 » : une cascade de seuils,
+// écrite dans l'ordre où on la pense.
+//
+// Clippy a raison qu'un lecteur distrait peut la lire comme quatre conditions
+// indépendantes. Les désimbriquer en `120..260` donnerait quatre bornes à
+// tenir d'accord deux à deux au lieu de quatre seuils — ==quatre nombres qui
+// doivent se suivre valent mieux que huit qui doivent se toucher.==
+//
+// Et la propriété qui compte est gardée ailleurs, sans connaître les valeurs :
+// une épreuve vérifie que le palier **décroît** quand le texte s'allonge.
+#[allow(clippy::match_overlapping_arm)]
 fn palier(signes: usize) -> f64 {
     match signes {
         ..120 => 78.0,

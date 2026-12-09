@@ -78,6 +78,21 @@ pub fn en_lettres(n: u32) -> String {
         return tete;
     }
     // « et » à 21, 31, 41, 51, 61, 71 — et nulle part ailleurs.
+    //
+    // **Deux branches rendent la même chaîne, et elles ne se fusionnent pas.**
+    // Ce sont deux règles du français, pas deux cas d'une règle : la première
+    // vaut pour toutes les dizaines jusqu'à soixante, la seconde pour le seul
+    // soixante-et-onze — et c'est précisément parce que soixante-dix n'est pas
+    // une dizaine en français que la seconde existe.
+    //
+    // Les joindre par un `||` ferait une condition que personne ne saurait
+    // relire, et qu'on ne saurait plus corriger séparément le jour d'une
+    // édition belge ou suisse, où septante change tout.
+    //
+    // ==Deux règles qui rendent la même valeur aujourd'hui ne sont pas une
+    // règle en double : c'est une coïncidence, et elle n'a pas à être écrite
+    // comme une identité.==
+    #[allow(clippy::if_same_then_else)]
     let liaison = if reste == 1 && base <= 60 {
         " et "
     } else if reste == 11 && base == 60 {
