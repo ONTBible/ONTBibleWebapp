@@ -71,7 +71,7 @@ pub fn Compte() -> impl IntoView {
                 // ajouter.
                 <Suspense fallback=|| {
                     view! {
-                        <crate::interface::design::attente::Attente lignes=4 />
+                        <crate::interface::design::Attente lignes=4 />
                     }
                 }>
                     {move || Suspend::new(async move {
@@ -357,7 +357,7 @@ fn MesVersets() -> impl IntoView {
 
             <Suspense fallback=|| {
                 view! {
-                    <crate::interface::design::attente::Attente lignes=2 bouton=true />
+                    <crate::interface::design::Attente lignes=2 bouton=true />
                 }
             }>
                 {move || Suspend::new(async move {
@@ -650,7 +650,7 @@ fn MonProfil() -> impl IntoView {
 
             <Suspense fallback=|| {
                 view! {
-                    <crate::interface::design::attente::Attente
+                    <crate::interface::design::Attente
                         portrait=true
                         lignes=3
                         bouton=true

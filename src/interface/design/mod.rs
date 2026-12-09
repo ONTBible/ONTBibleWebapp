@@ -68,6 +68,7 @@ pub mod symboles;
 mod titre_de_section;
 pub mod verset;
 
+pub use attente::Attente;
 pub use barre_de_lecture::{BarreDeLecture, BoutonDeRecherche};
 pub use bloc::Bloc;
 pub use blocs::Blocs;
@@ -96,6 +97,7 @@ pub use mention_brouillon::MentionBrouillon;
 pub use navigation_animee::{sens, SuiviDuSens};
 pub use navigation_de_la_liseuse::{NavigationDeLaLiseuse, Ouverture};
 pub use occurrences::Occurrences;
+pub use ouvrir_dans_l_app::OuvrirDansLApp;
 pub use page_de_lecture::PageDeLecture;
 pub use page_legale::PageLegale;
 pub use pied::PiedDePage;
