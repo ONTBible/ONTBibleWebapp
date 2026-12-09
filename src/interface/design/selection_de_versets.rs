@@ -172,9 +172,6 @@ pub fn BarreDeSelection(
     livre: String,
     /// Le rang de l'unité. Zéro pour une introduction, qui n'en porte pas.
     chapitre: u32,
-    /// Le chemin de la page, sans paramètre — « /fr/webapp/bereshit/bereshit-1 ».
-    #[prop(into)]
-    chemin: String,
     /// Le texte de chaque verset, par numéro. Sert à ce qu'on copie.
     textes: std::collections::BTreeMap<u32, String>,
     /// L'identifiant du livre — « bereshit ». Sert à poser une marque.
@@ -189,7 +186,6 @@ pub fn BarreDeSelection(
     // Absentes sans compte : la rangée de couleurs ne s'affiche alors pas.
     let marquage = marques();
     let livre = StoredValue::new(livre);
-    let chemin = StoredValue::new(chemin);
     let tous: Vec<u32> = textes.keys().copied().collect();
     let tous = StoredValue::new(tous);
     let textes = StoredValue::new(textes);
@@ -205,14 +201,17 @@ pub fn BarreDeSelection(
     let adresse = move || {
         let numeros: Vec<u32> = selection.with(|s| s.iter().copied().collect());
         let parametre = crate::domaine::selection::parametre(&numeros);
-        chemin.with_value(|c| {
-            let base = format!("{}{c}", crate::interface::tete::ORIGINE);
-            if parametre.is_empty() {
-                base
-            } else {
-                format!("{base}?v={parametre}")
-            }
-        })
+        // **Pas le chemin de la page.** Voir `chemins::a_partager` : les deux
+        // liseuses ne savent lire que `/fr/lire/…`, et un lien canonique
+        // ouvrirait l'app sur rien chez qui l'a installée.
+        let chemin = livre_id
+            .with_value(|l| unite_id.with_value(|u| crate::domaine::chemins::a_partager(l, u)));
+        let base = format!("{}{chemin}", crate::interface::tete::ORIGINE);
+        if parametre.is_empty() {
+            base
+        } else {
+            format!("{base}?v={parametre}")
+        }
     };
 
     // Le texte partagé, **au format de l'app** — `shareText` dans

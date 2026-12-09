@@ -7419,3 +7419,70 @@ qu'on essaie d'abord marche.
 La garde tient le **chemin**, pas les motifs : les exiger ferait rougir notre
 CI pour une PR en cours chez le voisin. C'est la leçon du 1er octobre, écrite
 dans ce même fichier et appliquée cette fois avant d'avoir à la réapprendre.
+
+### Et le site partageait lui-même la forme illisible
+
+Mesuré dans la foulée, et c'est le pire cas de la famille : la barre de
+sélection construisait l'adresse partagée depuis **le chemin de la page**,
+donc sous la forme canonique.
+
+```text
+ce que le site partageait  /fr/liseuse/bible/bereshit/bereshit-1?v=1-3
+ce que les liseuses lisent /fr/lire/<livre>/<unité>
+```
+
+> **Chaque verset partagé depuis le site produisait un lien qui, chez un
+> lecteur ayant l'app, ouvrait l'app sur rien.** C'est la voie de partage
+> principale du site, et elle était cassée pour exactement ceux qui ont
+> installé l'app.
+
+Le commentaire de ce code disait : « c'est le domaine qui déclenche
+l'ouverture de l'app sur les deux plateformes ». Il le **croyait**, et c'était
+vrai jusqu'au déménagement du 29 septembre. ==Un commentaire juste le jour où
+on l'écrit devient une affirmation que personne ne relit.==
+
+Le partage passe donc par `chemins::a_partager`, qui rend `/fr/lire/…` quel
+que soit l'arbre affiché. Mesuré en production : un navigateur suit le 308,
+paramètre `?v=` compris ; une liseuse lit la forme directement.
+
+**Le canonique ne bouge pas** — il reste dans la page, et c'est précisément
+son rôle : dire quelle adresse fait foi quand plusieurs mènent au même texte.
+
+Tranché par l'auteur, « les deux, dès maintenant » : cette correction-ci, qui
+vaut sur toutes les installations existantes sans rien attendre, **et** les
+deux parseurs qui apprennent la forme canonique, ce qui reste nécessaire pour
+les liens copiés d'une barre d'adresse ou venus d'un moteur.
+
+### La garde rejoue le `guard` des liseuses, et porte un témoin négatif
+
+`le_lien_partage_est_celui_que_les_liseuses_lisent` vérifie que le second
+segment vaut `lire` — le `guard` exact de `Router.swift:469` — plutôt que de
+comparer une chaîne, qui casserait au premier renommage de livre sans rien
+dire de ce qui compte.
+
+Elle existe pour un cas prévisible : le jour où quelqu'un trouvera bizarre que
+le site partage une adresse qu'il ne déclare pas canonique — c'est bizarre, et
+c'est voulu — et la « corrigera ». ==Le site continuerait de marcher, les
+liens aussi dans un navigateur, et seuls les lecteurs ayant l'app verraient
+leur lien ouvrir sur rien.== Aucune autre épreuve ne peut l'attraper : le
+rendu est juste, la composition est juste, et l'adresse mène au bon texte.
+
+Le témoin négatif refuse la forme canonique **des deux arbres**, pour que la
+garde dise ce qu'elle refuse et pas seulement ce qu'elle accepte.
+
+### Deux scripts qui n'ont rien appliqué, dans le même chantier
+
+La parade inscrite plus haut a servi deux fois en une heure, et la seconde
+fois elle a attrapé ce que la première avait laissé passer.
+
+Un retrait portait sur une doc suivie du champ ; entre les deux vivait un
+`#[prop(into)]` que le motif ignorait. L'assertion, elle, ne portait que sur
+la doc : **le remplacement a donc échoué en silence**, et c'est le
+compilateur qui l'a dit, pas le script.
+
+> ==Une assertion qui ne couvre qu'une partie de ce qu'on remplace laisse
+> l'autre partie échouer sans bruit.== Le motif cherché et le motif asserté
+> doivent être le même.
+
+Mesuré ensuite plutôt que supposé : `121 octets en moins`, et un `grep` sur ce
+qu'on venait d'écrire.
