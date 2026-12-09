@@ -10,6 +10,7 @@
 //! l'extérieur — lire un fichier, connaître l'heure — appartient aux couches
 //! au-dessus, qui lui passent le résultat.
 
+pub mod administration;
 pub mod chemins;
 pub mod compte;
 pub mod corpus;

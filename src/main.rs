@@ -87,6 +87,18 @@ async fn main() {
             }),
         ));
 
+    // L'administration. Son propre adaptateur plutôt qu'une méthode de plus
+    // sur `SyncDuBackend` : « sync » ne nomme pas le registre des droits, et
+    // un port taillé au besoin d'un seul cas d'usage est la règle de
+    // `ports.rs`.
+    let administration: Arc<dyn ontbible::application::ports::Administration> = Arc::new(
+        ontbible::infrastructure::comptes::AdministrationDuBackend::new(
+            std::env::var("ONT_API").unwrap_or_else(|_| {
+                "https://j451hq8d3k.execute-api.eu-west-3.amazonaws.com".to_string()
+            }),
+        ),
+    );
+
     let conf = get_configuration(None).unwrap();
     let addr = conf.leptos_options.site_addr;
     let leptos_options = conf.leptos_options;
@@ -98,6 +110,7 @@ async fn main() {
     let dependances = {
         let comptes_pour_pages = comptes.clone();
         let sync_pour_pages = synchronisation.clone();
+        let administration_pour_pages = administration.clone();
         let vivier = vivier.clone();
         let horloge = horloge.clone();
         let corpus = corpus.clone();
@@ -109,6 +122,7 @@ async fn main() {
             provide_context(lexique.clone());
             provide_context(comptes_pour_pages.clone());
             provide_context(sync_pour_pages.clone());
+            provide_context(administration_pour_pages.clone());
         }
     };
 

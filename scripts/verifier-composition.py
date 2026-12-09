@@ -58,6 +58,18 @@ SERVEUR = "http://127.0.0.1:3000"
 # portent pas les mêmes chaînes —, et ne contrôler qu'un arbre laisserait la
 # moitié des pages hors du relevé sans que le décompte final le dise.
 HORS_ARBRE = [
+    # `/admin` n'a pas de préfixe de langue : c'est un tableau de bord, pas du
+    # contenu traduit.
+    #
+    # **Ce que la garde voit d'elle, et ce qu'elle ne verra jamais.** Elle
+    # tourne sans session, donc elle contrôle la *vue de refus* — une vraie
+    # page rendue, qui mérite le contrôle. La vue autorisée, elle, n'est vue
+    # par aucun automate, et c'est précisément la moitié qui porte des données
+    # de lecteurs.
+    #
+    # On l'inscrit quand même : une page non inscrite n'est contrôlée ni dans
+    # un état ni dans l'autre.
+    "/admin",
     "/fr",
     "/fr/le-pourquoi",
     "/fr/ce-que-l-ont-n-est-pas",

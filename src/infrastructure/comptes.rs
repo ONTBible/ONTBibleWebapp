@@ -284,7 +284,7 @@ impl SyncDuBackend {
     /// dont le message est volontairement pauvre — le backend l'assume :
     /// « détailler pourquoi une authentification échoue renseigne surtout celui
     /// qui cherche à la contourner ». On ne saura donc pas que c'est l'espace.
-    fn porteur(jeton: &str) -> String {
+    pub(crate) fn porteur(jeton: &str) -> String {
         format!("Bearer {jeton}")
     }
 }
@@ -385,5 +385,77 @@ mod tests_sync {
             !e.contains("  "),
             "un espace en trop suffit à faire échouer"
         );
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Le registre des droits, lu chez le backend.
+///
+/// Même client, même raison que les deux au-dessus : c'est le **serveur du
+/// site** qui parle au backend. Le jeton ne quitte jamais le cookie `HttpOnly`,
+/// donc aucun script de page ne peut l'atteindre — et personne ne peut appeler
+/// `/administration/droits` depuis une console de navigateur en reprenant la
+/// session de quelqu'un d'autre.
+pub struct AdministrationDuBackend {
+    client: reqwest::Client,
+    racine: String,
+}
+
+impl AdministrationDuBackend {
+    pub fn new(racine: impl Into<String>) -> Self {
+        Self {
+            client: reqwest::Client::builder()
+                .timeout(std::time::Duration::from_secs(10))
+                .build()
+                .expect("un client HTTP sans réglage exotique"),
+            racine: racine.into(),
+        }
+    }
+}
+
+#[async_trait::async_trait]
+impl crate::application::ports::Administration for AdministrationDuBackend {
+    async fn registre(
+        &self,
+        jeton: &str,
+    ) -> Result<
+        Vec<crate::domaine::administration::SujetDuRegistre>,
+        crate::application::ports::ErreurDAdministration,
+    > {
+        use crate::application::ports::ErreurDAdministration as Erreur;
+
+        #[derive(serde::Deserialize)]
+        struct Corps {
+            sujets: Vec<crate::domaine::administration::SujetDuRegistre>,
+        }
+
+        let reponse = self
+            .client
+            .get(format!("{}/administration/droits", self.racine))
+            .header(
+                reqwest::header::AUTHORIZATION,
+                SyncDuBackend::porteur(jeton),
+            )
+            .send()
+            .await
+            .map_err(|_| Erreur::Indisponible)?;
+
+        // **Les deux refus ne se replient pas l'un sur l'autre.** Le backend
+        // les sépare exprès ; les confondre ici annulerait la distinction au
+        // dernier mètre, et l'écran enverrait se reconnecter quelqu'un dont la
+        // session est parfaite.
+        match reponse.status() {
+            reqwest::StatusCode::UNAUTHORIZED => return Err(Erreur::Refuse),
+            reqwest::StatusCode::FORBIDDEN => return Err(Erreur::SansLeDroit),
+            statut if !statut.is_success() => return Err(Erreur::Indisponible),
+            _ => {}
+        }
+
+        reponse
+            .json::<Corps>()
+            .await
+            .map(|corps| corps.sujets)
+            .map_err(|erreur| Erreur::ContratRompu(erreur.to_string()))
     }
 }
