@@ -231,6 +231,33 @@ fn chapitre(source: pipeline::Chapter) -> Chapitre {
         // chaîne. La comparaison à `"locked"` qu'il y avait ici tenait sur une
         // orthographe : le jour où le pipeline aurait écrit `"Locked"`, tout le
         // corpus serait passé en brouillon sans qu'aucun test ne bronche.
+        //
+        // **Une troisième variante existe en amont, et elle n'est pas encore
+        // nommable ici.** `pipeline::Status::Atelier` — les unités de
+        // `in-writing/` du vault, 183 contre 60 publiées — est fusionnée dans
+        // `device` depuis le 9 décembre 2026 (#412). Ce `match` cessera d'être
+        // exhaustif le jour où `device` atteindra `dev`, et **pas avant** :
+        // c'est `dev` que clonent `eprouver.yml`, `deployer.yml` et
+        // `veiller.yml`. L'écrire aujourd'hui ne rendrait pas le site robuste,
+        // ça le rendrait incompilable — une variante inconnue échoue aussi
+        // franchement qu'un `match` troué.
+        //
+        // ==Une branche posée avant la variante qu'elle attrape casse
+        // exactement ce qu'elle protège.== L'ordre n'est donc pas un détail de
+        // calendrier : c'est la seule façon dont les deux dépôts passent du
+        // vert au vert.
+        //
+        // Ce qu'il faudra écrire est d'un mot, et l'arbitrage est pris :
+        //
+        //     pipeline::Status::Atelier => Statut::Brouillon,
+        //
+        // **Replier, et non tomber.** Un `unreachable!()` rendrait 500 sur la
+        // page d'un livre entier — ce `match` tourne dans la Lambda, à la
+        // première visite d'un livre —, c'est-à-dire la panne la plus bruyante
+        // possible pour un cas que deux gardes déclarent impossible. La
+        // doctrine du dépôt est l'inverse, et elle est écrite au §8 bis :
+        // tolérer en production, refuser à `cargo test`. Ici, c'est
+        // `aucune_unite_d_atelier_n_est_embarquee`.
         statut: match source.status {
             pipeline::Status::Locked => Statut::Acheve,
             pipeline::Status::Brouillon => Statut::Brouillon,
@@ -704,6 +731,153 @@ mod tests {
         // constaté en silence — c'est ce nombre qui bougera le jour où un second
         // mot sera déclaré **et** lié.
         println!("  {partages} lemme(s) employés des deux côtés, fusionnés");
+    }
+
+    /// **Aucune unité d'atelier n'entre dans le site.**
+    ///
+    /// Le pipeline a gagné un troisième statut le 9 décembre 2026 —
+    /// `atelier`, les unités de `in-writing/` du vault, 183 contre 60
+    /// publiées. Elles ne sortent **jamais** dans `dist/`, et
+    /// `scripts/corpus.sh` le refuse déjà en amont, mesuré sur le JSON produit
+    /// plutôt que sur la variable qui a servi à le bâtir.
+    ///
+    /// Celle-ci est la seconde garde, et elle ne mesure pas la même chose : la
+    /// première dit *ce que l'amont a accepté de publier*, celle-ci dit **ce
+    /// que ce binaire-ci embarque**. Les deux dépôts n'ont ni le même arbre de
+    /// travail ni le même calendrier — `build.rs` colle le `dist/` qu'il
+    /// trouve à côté, et un `dist/` bâti à la main depuis une branche qui sert
+    /// l'atelier n'a jamais croisé la garde d'amont.
+    ///
+    /// ==Une garde d'amont dit ce qui a été publié, jamais ce qui a été
+    /// embarqué.==
+    ///
+    /// Ce qu'elle refuse est précis, et c'est ce qui la rend nécessaire : le
+    /// site montre les brouillons **avec** leur mention (§8 bis), donc une
+    /// unité d'atelier qui lui arriverait serait *servie* — un texte en cours
+    /// d'écriture publié sur `ontbible.com`, annoncé pour autre chose que ce
+    /// qu'il est. Le défaut ne se verrait pas : la page s'affiche, elle porte
+    /// un bandeau, et rien ne distingue « encore en travail » de « pas encore
+    /// arrêté ».
+    ///
+    /// Elle lit le JSON et non `pipeline::Status`, pour deux raisons qui vont
+    /// dans le même sens. De calendrier : la variante vit sur `device`, la CI
+    /// clone `dev`, donc un test qui la nommerait ne compilerait pas
+    /// aujourd'hui. Et de fond : l'enum ne dit que ce que l'amont a voulu
+    /// écrire, pas ce qui est écrit.
+    /// Toutes les valeurs de clé `status`, à n'importe quelle profondeur.
+    ///
+    /// Récursif et non ciblé sur `chapters` : une unité se range aussi sous
+    /// `intro`, et le jour où le pipeline en ajoute un troisième endroit, une
+    /// garde qui nommait les chemins se tairait dessus.
+    ///
+    /// Elle vit **hors** du test qui l'emploie, pour qu'un cas dont on
+    /// connaisse la réponse puisse l'appeler — voir
+    /// `la_garde_de_l_atelier_le_voit_aux_deux_endroits`.
+    fn statuts(valeur: &serde_json::Value, trouves: &mut Vec<String>) {
+        match valeur {
+            serde_json::Value::Object(carte) => {
+                for (cle, v) in carte {
+                    if cle == "status" {
+                        if let Some(s) = v.as_str() {
+                            trouves.push(s.to_string());
+                        }
+                    }
+                    statuts(v, trouves);
+                }
+            }
+            serde_json::Value::Array(liste) => {
+                for v in liste {
+                    statuts(v, trouves);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    /// **La garde ci-dessous est éprouvée par un cas dont on sait la réponse.**
+    ///
+    /// Elle passe au vert sur le corpus réel, et c'est exactement ce qu'on
+    /// espérait d'elle — ==une mesure qui confirme ce qu'on espère doit être
+    /// éprouvée par un cas qui doit la faire rougir== (§8 nonies). Le corpus
+    /// publié ne portant aucune unité d'atelier, ce cas-là ne peut venir que
+    /// d'ici.
+    ///
+    /// Les deux endroits comptent : une unité se range sous `chapters`, et une
+    /// introduction sous `intro`. La forme d'avant ne parcourait que la
+    /// première dans l'intention de son auteur ; c'est le parcours récursif qui
+    /// couvre les deux, et c'est ça qu'on mesure.
+    #[test]
+    fn la_garde_de_l_atelier_le_voit_aux_deux_endroits() {
+        let sous_intro = serde_json::json!({
+            "id": "x", "intro": { "status": "atelier" }, "chapters": []
+        });
+        let sous_un_chapitre = serde_json::json!({
+            "id": "x", "chapters": [{ "status": "locked" }, { "status": "atelier" }]
+        });
+        let sain = serde_json::json!({
+            "id": "x", "intro": { "status": "locked" },
+            "chapters": [{ "status": "brouillon" }]
+        });
+
+        for (quoi, valeur) in [("intro", &sous_intro), ("chapitre", &sous_un_chapitre)] {
+            let mut trouves = Vec::new();
+            statuts(valeur, &mut trouves);
+            assert!(
+                trouves.iter().any(|s| s == "atelier"),
+                "l'atelier posé sous « {quoi} » a échappé au parcours : {trouves:?}"
+            );
+        }
+
+        let mut trouves = Vec::new();
+        statuts(&sain, &mut trouves);
+        // Trié : l'ordre de parcours d'un objet JSON dépend de la carte que
+        // `serde_json` emploie, donc d'un drapeau de compilation. Une garde qui
+        // en dépendrait mesurerait ce drapeau.
+        trouves.sort();
+        assert_eq!(
+            trouves,
+            vec!["brouillon".to_string(), "locked".to_string()],
+            "un corpus sain ne doit rien rendre d'autre que ses deux statuts"
+        );
+    }
+
+    #[test]
+    fn aucune_unite_d_atelier_n_est_embarquee() {
+        let mut vus: std::collections::BTreeMap<String, usize> = Default::default();
+        for (id, source) in LIVRES {
+            let valeur: serde_json::Value = serde_json::from_str(source)
+                .unwrap_or_else(|erreur| panic!("le livre « {id} » ne s'analyse pas : {erreur}"));
+            let mut trouves = Vec::new();
+            statuts(&valeur, &mut trouves);
+            for statut in &trouves {
+                *vus.entry(statut.clone()).or_default() += 1;
+                assert_ne!(
+                    statut.as_str(),
+                    "atelier",
+                    "le livre « {id} » embarque une unité d'atelier.\n\
+                     \n\
+                     Le corpus publié ne porte que `locked` et `brouillon`. Une\n\
+                     unité d'atelier ici veut dire que ce `dist/` n'a pas été\n\
+                     bâti par `scripts/corpus.sh`, qui refuse de les publier —\n\
+                     donc à la main, depuis une branche de l'app qui sert\n\
+                     l'atelier. Rebâtir `dist/` plutôt que desserrer cette\n\
+                     garde : le site sert les brouillons avec leur mention, il\n\
+                     servirait donc celle-ci."
+                );
+            }
+        }
+
+        // ==Une garde qui ne compte rien ne distingue pas « aucun atelier » de
+        // « aucun statut lu ».== Le jour où la clé change de nom, le parcours
+        // ci-dessus ne trouve plus rien et passe au vert sur un corpus qu'il
+        // n'a pas regardé.
+        assert!(
+            !vus.is_empty(),
+            "aucun statut relevé dans les {} livre(s) embarqué(s) — la clé \
+             « status » a changé de nom, et cette garde ne mesure plus rien",
+            LIVRES.len()
+        );
+        println!("  statuts embarqués : {vus:?}");
     }
 
     #[test]

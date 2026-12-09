@@ -6987,3 +6987,98 @@ symptôme. Et le geste, le jour où la page doit déménager : **relancer
 `fiche.yml` avec la nouvelle adresse dans `ADRESSE` avant de déployer le
 renommage**, sinon la fiche pointe dans le vide pendant que nos trois dépôts
 restent au vert.
+
+## 9 décembre 2026 — un statut de plus en amont, et une branche qui attend
+
+`pipeline::Status` a gagné une troisième variante, `Atelier` — les unités de
+`in-writing/` du vault, 183 contre 60 publiées. Fusionnée dans `device` de
+l'app par #412 puis #414, et **pas encore sur `dev`**. Relevé, pas déduit :
+
+```text
+ONTBibleApp origin/device:pipeline/src/schema.rs   Locked Brouillon Atelier
+ONTBibleApp origin/dev:pipeline/src/schema.rs      Locked Brouillon
+```
+
+Le site lit `ont::schema` comme **caisse**, par un chemin relatif, et
+`eprouver.yml`, `deployer.yml` et `veiller.yml` clonent tous les trois `dev`.
+Donc le `match` de `infrastructure/corpus.rs` cesse d'être exhaustif le jour où
+`device` atteindra `dev`, et **ce jour-là seulement**.
+
+### La branche ne peut pas être écrite d'avance
+
+C'est ce qui a surpris, et c'est mécanique : nommer `Status::Atelier`
+aujourd'hui ne compile pas davantage qu'un `match` troué. Une variante
+inconnue et une variante manquante échouent toutes les deux, à la même
+étape, et dans le même sens.
+
+> ==Une branche posée avant la variante qu'elle attrape casse exactement ce
+> qu'elle protège.== L'ordre n'est donc pas un détail de calendrier : c'est la
+> seule façon dont deux dépôts passent du vert au vert.
+
+Le geste est donc **après** la promotion, et il est d'une ligne, écrite dans le
+commentaire du `match` pour qu'elle ne se redérive pas :
+
+```rust
+pipeline::Status::Atelier => Statut::Brouillon,
+```
+
+**Replier, et non tomber.** La session iOS proposait l'inverse — un refus net,
+le site ayant des journaux et un déploiement sous la main. L'argument se
+retourne ici : ce `match` tourne dans la Lambda, à la première visite d'un
+livre, donc un `unreachable!()` rendrait 500 sur la page d'un livre entier
+pour un cas que deux gardes déclarent impossible. La doctrine du dépôt est
+l'autre, et elle est au §8 bis du `CLAUDE.md` : tolérer en production, refuser
+à `cargo test`.
+
+### La garde mesure ce qui est embarqué, pas ce qui a été publié
+
+`scripts/corpus.sh` refuse déjà, côté app, de publier un `dist/` portant
+`"status":"atelier"` — mesuré sur le JSON produit. C'est une garde d'amont, et
+elle ne répond pas à la question d'ici : `build.rs` colle le `dist/` qu'il
+trouve à côté, et un `dist/` bâti à la main depuis une branche qui sert
+l'atelier ne l'a jamais croisée.
+
+> ==Une garde d'amont dit ce qui a été publié, jamais ce qui a été embarqué.==
+
+`aucune_unite_d_atelier_n_est_embarquee` parcourt les livres embarqués et
+refuse le statut où qu'il soit — récursivement, parce qu'une unité se range
+sous `chapters` **et** sous `intro`. Elle est écrite sur le JSON plutôt que
+sur l'enum, pour la raison de calendrier ci-dessus et pour une de fond :
+l'enum ne dit que ce que l'amont a voulu écrire.
+
+Ce qu'elle refuse, le site le **servirait** : il montre les brouillons avec
+leur mention, donc une unité d'atelier arriverait à l'écran annoncée pour
+autre chose que ce qu'elle est — et la page ne casserait pas, elle porterait
+un bandeau.
+
+Et elle est éprouvée par un cas dont on connaît la réponse,
+`la_garde_de_l_atelier_le_voit_aux_deux_endroits` : le corpus réel n'en porte
+aucune, donc un vert sur lui seul ne prouve rien. Relevé à côté :
+`{"brouillon": 11, "locked": 35}`.
+
+### Et la veille parlera, cette fois
+
+`veiller.yml` juge `main` du site contre `dev` de l'app, toutes les six
+heures. Son alerte est restée muette 186 fois jusqu'au 28 novembre, pour deux
+causes distinctes — une garde conditionnée à la mauvaise étape, et deux appels
+`gh` sans `GH_REPO`. Les deux sont réparées. Le jour de la promotion, la
+rupture ouvre donc une issue au lieu de ne rien dire.
+
+### Le profil du site datait déjà ses écritures
+
+Relevé à la demande de la session iOS, qui venait de corriger le défaut chez
+elle (#408) : sa vue écrivait dans les champs sans toucher `updated_at`, donc
+`fusionnerLeProfil` jetait en silence le profil modifié. Elle en déduisait que
+le site perdrait désormais tous les arbitrages.
+
+Mesuré, et c'est faux ici : `api::enregistrer_mon_profil` pose
+`SystemTime::now()` en millisecondes à chaque écriture, il n'y a **qu'un**
+chemin d'écriture de profil dans tout le dépôt, et `pousser` sérialise le
+profil entier. Deux épreuves le tiennent déjà —
+`un_horodatage_absent_vaut_zero_et_non_maintenant` et
+`les_cles_json_sont_celles_du_backend`.
+
+L'écart de forme reste, et il vaut d'être dit : l'app a posé la règle **sur le
+type**, le site la pose **au seul appelant**. Tant qu'il n'y en a qu'un, les
+deux se valent ; le jour où le chantier du consentement par courriel ouvre un
+second chemin d'écriture, il n'héritera de rien.
