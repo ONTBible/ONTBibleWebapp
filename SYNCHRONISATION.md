@@ -685,7 +685,9 @@ complète à ses yeux : le trou y est déclaré.
 **Et il lit `origin/<base>`, jamais un chemin nu.** Un chemin nu lit l'arbre
 courant, qui est sur la branche où il se trouve — et ==là où l'on se tient n'est
 jamais la branche d'intégration==. La faute a été commise sur cet outil-ci, le
-lendemain du jour où elle a été nommée.---
+lendemain du jour où elle a été nommée.
+
+---
 
 ## Tronc commun et entrées locales
 
@@ -1517,7 +1519,6 @@ les lecteurs. Il s'aggrave pour qui lit petit et s'efface pour qui lit grand.
 Ce n'est donc pas quelques points à gagner partout, c'est un **plancher** à
 poser — que la zone ne descende jamais sous un seuil, quel que soit le corps
 choisi.
-
 
 **Ce qui rend le défaut sensible tient à la prose.** En lecture continue, le
 verset entier porte lui aussi un lien. Manquer la bande du mot ne fait donc pas
@@ -3300,6 +3301,68 @@ Et il se contrôle en CI par régénération et comparaison — l'échec ==dit l
 commande== et ne régénère pas en silence, la CI n'écrivant pas à la place de
 qui a relu.
 
+### 31 août 2026 — Android avait la moitié du remède
+
+Le corpus publié qui écrase un bundle plus neuf a été corrigé en deux temps sur
+iOS : d'abord la **cause** — `synchroniser` refuse un manifeste plus vieux que
+le corpus embarqué —, puis l'**effet**, quand la 1.0.5 a embarqué la couche des
+Shemot et n'a affiché aucun nom. Le disque portait le corpus de l'avant-veille
+et répondait à sa place ; refuser d'en *poser* un mauvais ne fait rien à celui
+qui est déjà là.
+
+**Android n'avait reçu que le premier temps.** `plusRecentQueLeBundle` y était,
+mot pour mot ; `purgerSiLeBundleEstPlusNeuf` n'existait pas. Le montage étant
+identique — le disque recouvre le bundle fichier par fichier, sans condition —
+le défaut y attendait à l'identique, et indéfiniment : jusqu'au jour où le site
+publie plus récent que la copie périmée.
+
+- **Android** — la purge portée, appelée dans `MainActivity` **avant** la
+  construction des dépôts. Après eux, elle ne réparerait que le lancement
+  suivant. L'estampille du disque est désormais écrite, après les fichiers,
+  pour la même raison que le registre d'empreintes ;
+- **iOS** — rien : c'est de lui que vient le remède ;
+- **site** — rien : `corpus-publie.py` refuse déjà de publier un corpus
+  indatable, et c'est ce refus qui rend l'ordre calculable des deux côtés ;
+- **vault** — rien.
+
+**Ce que ça dit du portage.** Une correction en deux temps se porte en un seul
+si l'on ne lit que le premier commit. Le second ne se voyait pas comme une
+correction — il fermait un trou laissé *par* la correction, sur une autre
+fonction, dans un autre fichier. Chercher `plusRecent` chez le voisin le
+trouvait et concluait « c'est porté ».
+
+**Et le piège de l'égalité, qui n'existait que côté Kotlin.** Écrire la purge
+comme `!plusRecent(disque, bundle)` paraît juste : `plusRecent` est déjà la
+comparaison, et la nier semble donner « le disque est périmé ». Mais elle est
+**stricte**, et l'égalité est le cas *ordinaire* — le disque porte alors
+exactement le corpus du bundle. L'app aurait purgé et retéléchargé vingt méga à
+chaque lancement, sur le forfait du lecteur, pour reposer les mêmes octets.
+Aucune erreur, aucun texte faux : seulement une app qui consomme. L'épreuve
+`a date egale le disque est garde` tient ce cas, et rougit contre cette
+écriture-là.
+
+**Et sous le trou, la garde était creuse.** En vérifiant la purge sur
+l'émulateur — elle n'effaçait rien —, on a trouvé pourquoi : le manifeste **du
+bundle** porte `generatedAt`, celui **du site** porte `genere`, et Android les
+décodait avec la même classe. Kotlinx cherchait `genere` dans le document du
+pipeline, ne le trouvait pas, prenait la valeur par défaut. `dateDuBundle()`
+rendait la chaîne vide **depuis toujours**.
+
+Ce n'est pas une dégradation de la garde, c'est son **annulation** : un bundle
+indatable n'a rien à opposer — à raison, sinon ses lecteurs n'auraient plus
+jamais de mise à jour —, donc `plusRecentQueLeBundle` acceptait tout. Android
+avait la fonction, ses six épreuves, sa documentation, et aucune protection.
+
+Les épreuves étaient vertes parce qu'elles nourrissaient la date **déjà
+décodée**. Le défaut vivait un cran en amont, dans le décodage, et aucune
+d'elles ne le traversait. C'est la même famille que tout le reste de ces deux
+jours : l'instrument mesurait exactement, à côté.
+
+Trois épreuves de plus partent maintenant d'un vrai document du pipeline. iOS
+lisait la bonne clé — `objet["generatedAt"]` —, le site aussi ; le défaut était
+propre à Kotlin, et il venait de réutiliser un type parce que les deux
+documents s'appelaient « manifeste ».
+
 ## 3 septembre 2026 — l'expurgation ne tenait pas en français, et les deux apps la portaient
 
 Android a des testeurs depuis aujourd'hui, donc un rapporteur d'erreurs. En
@@ -3916,342 +3979,36 @@ l'auteur en riant) ; l'identité d'une session se **mesure** par le
 hors codegen ne prévient aucun compilateur — la notification explicite est le
 seul mécanisme restant.
 
-### 2 septembre 2026 — faire taire le `fetch` dont dépend toute la conclusion
-
-Une session a relu la feuille d'introduction du *Chazon Avraham* et conclu
-qu'elle ne déclarait pas son assise textuelle. Elle avait raison ==l'avant-veille==
-et tort depuis : le paragraphe manquant avait été ajouté la veille. Elle
-s'apprêtait à porter à l'auteur que son livre ne dit pas sur quoi il repose —
-inquiétude qu'il avait déjà eue une fois, et sur un point faux.
-
-Elle a trouvé la mécanique elle-même, et ==elle est meilleure que l'erreur== :
-
-    git fetch origin --quiet 2>/dev/null; git show origin/main:<fichier>
-
-**Deux silencements indépendants sur la commande qui établissait la prémisse**,
-et l'un ou l'autre aurait suffi :
-
-- `2>/dev/null` jette le message d'échec du `fetch` ;
-- et le `;` jette son **code de sortie** — le code du couple est celui du
-  `git show`, qui réussit parfaitement en lisant ==la référence locale
-  périmée==. Rien ne distingue « `origin/main` à jour » de « `origin/main` d'il
-  y a deux jours » : `git show` répond dans les deux cas, sans un mot.
-
-Le motif de la semaine était jusqu'ici *l'instrument qui avale son erreur*.
-Celui-ci est plus net et plus embarrassant : **l'instrument n'a pas avalé son
-erreur, on la lui a fait avaler** — délibérément, pour garder une sortie propre
-à lire. C'est la première fois qu'on voit le défaut ==construit à dessein==,
-et par souci de lisibilité.
-
-**Pour les trois dépôts, et la règle tient en une ligne : jamais de
-`2>/dev/null` sur ce qui établit la prémisse — seulement sur ce qui décore.**
-Et son corollaire de forme : enchaîner par `&&` plutôt que par `;` ce dont la
-suite dépend, faute de quoi on lit vraiment quelque chose, mais pas ce qu'on
-croit lire.
-
-Ce qui a rattrapé celui-ci : la session avertie a **refusé de laisser relayer**
-et donné la commande de vérification plutôt que la conclusion. Trois lignes
-suffisaient — le commit qui introduit la phrase, l'état parent qui ne la porte
-pas, l'état courant qui la porte.
-
-### 7 septembre 2026 — `...` et `..` ne répondent pas à la même question
-
-L'audit des worktrees a trouvé deux branches locales du 30 août, jamais
-poussées. J'ai mesuré ce qu'elles portaient et annoncé **197 lignes de journal
-absentes de `main`** — de quoi interdire tout ménage, puisqu'une branche locale
-n'a de copie nulle part.
-
-Il n'en manquait ==aucune==. Les trois étages de la mesure :
-
-    git diff main...branche    trois points    197 lignes
-    git diff main..branche     deux points       1 ligne
-    comparaison de contenu                       0 ligne absente
-
-**Chaque étage répond à une question différente, et une seule était la mienne.**
-
-- `main...branche` demande *« qu'a ajouté cette branche depuis qu'elle a
-  divergé »*. La divergence datait du 29 août : tout ce que `main` avait acquis
-  depuis, ==par d'autres routes==, était recompté comme manquant ;
-- `main..branche` demande *« qu'a la branche que `main` n'a pas »*. C'était la
-  question ;
-- et l'écart qui reste, de 1 à 0, est encore autre chose : cette ligne est bien
-  dans `main`, ==à une autre place==. Un diff compare des positions, pas des
-  contenus.
-
-**Le diagnostic facile était faux, et c'est le cœur de l'entrée.** Mon `main`
-local datait en effet, et la session qui m'a corrigé a d'abord conclu que
-c'était la cause. Ce n'en était pas une : avec un `main` parfaitement à jour,
-les trois points auraient rendu ==les mêmes 197==. La leçon « fetcher plus
-souvent » n'aurait protégé personne — on l'aurait suivie, et remesuré 197.
-
-**Pour les trois dépôts.** Pour savoir ce qui manque quelque part, **comparer
-des contenus, pas des positions**, et se souvenir que `...` est le mauvais
-outil pour cette question-là :
-
-    git show <ref>:<fichier>   des deux côtés, puis comparer les lignes
-
-C'est la même famille que tout le reste de la semaine — un instrument qui rend
-un nombre bien formé à une question qu'on ne lui a pas posée —, mais dans sa
-forme la plus traître : ==les deux opérateurs ne diffèrent que d'un point==, ils
-ne rendent jamais d'erreur, et le plus verbeux des deux est celui qui a l'air
-d'en dire plus.
-
-**Ce qui a bien fonctionné, et qu'il faut garder.** La prudence a précédé la
-mesure : la branche a été poussée en sauvegarde ==avant== qu'on conclue, et la
-règle de l'audit — *une non-réponse vaut « statut inconnu », pas
-« supprimable »* — a tenu tout du long. Un compte faux dans ce sens-là ne coûte
-qu'une vérification ; dans l'autre, il coûte le travail.
-
-### 7 septembre 2026 — le journal a deux régimes, et le contrôle mesurait le mauvais
-
-Décision de l'auteur : **tronc commun et entrées locales.** Seul ce qui traverse
-est partagé et identique partout ; ce qu'un dépôt apprend pour lui-même reste
-chez lui, marqué. ==La règle vit dans la section « Tronc commun et entrées
-locales »== ci-dessus, avec la marque et ses raisons — elle n'est pas redite
-ici, c'est le journal qui renvoie à la règle et non l'inverse.
-
-**Ce que le contrôle faisait de travers.** Il comparait les fichiers entiers, et
-n'avait donc qu'une façon de résorber un écart : ==importer chez les autres ce
-qu'un dépôt avait délibérément gardé pour lui==. Il mesurait l'identité sans
-pouvoir dire si une entrée *devait* traverser.
-
-**Ce qu'il fait maintenant :** l'empreinte porte sur le tronc, les entrées
-locales sont retirées avant la mesure, puis ==comptées et listées par dépôt==.
-Jamais tues : une entrée locale est une décision, pas un accident, et une marque
-qui ferait sortir du champ de la mesure sans laisser de trace serait un moyen de
-se dispenser du contrôle.
-
-**Pour les trois dépôts.** Quand une mesure ne peut se résoudre que d'une seule
-façon, ==c'est souvent la mesure qui est mal posée==, pas l'écart qui est
-coupable. Ici, la seule issue offerte était de verser six cents lignes de barres
-latérales macOS dans le vault de la traduction — ce que l'en-tête de ce journal
-refuse en toutes lettres.
-
-**Et le chemin pour y arriver mérite d'être gardé, parce qu'il a fallu trois
-relevés faux pour l'atteindre.** La concordance annonçait ==cinquante-neuf
-entrées à porter== ; il y en avait quinze, et aucune ne devait partir.
-
-    59   comptait des titres, dont des sous-titres internes aux entrées
-    44   mon propre relevé : ils étaient TOUS des sous-titres
-    15   les vraies entrées — écrites en ## quand le vault écrit ###
-
-Chaque relevé rendait un nombre bien formé. Le premier prenait la partie pour le
-tout, le deuxième ne mesurait que du bruit, et le troisième n'est sorti qu'en
-==comparant les contenus== plutôt que les titres — la règle écrite le matin même,
-appliquée l'après-midi à autre chose.
-
-**Éprouvé sur un cas dont on connaît la réponse**, avant de livrer : les quinze
-marquées `*(local)*` dans une copie de travail, le tronc de l'app tombe à ==zéro
-ligne absente du tronc du vault==. Et la mesure retournée révèle l'autre sens,
-qu'on ne cherchait pas : il ne manquait à l'app que ==deux entrées==, déjà sur sa
-branche d'intégration. La concordance était presque faite depuis le début ; c'est
-l'instrument qui la disait rompue.
-
-### 8 septembre 2026 — le secret de diffusion voyage dans Authorization, parce que la télémétrie ne filtre que ce qu'elle connaît
-
-L'audit cyber du 8 septembre (C02) l'a reproduit avec le SDK réel et un
-transport en mémoire : un événement Sentry du backend portait l'en-tête
-`x-secret-diffusion` — le secret qui autorise `/diffuser` — et un autre le
-`?code=` d'un retour OAuth. Le témoin `Authorization` était, lui, correctement
-absent.
-
-Le mécanisme, lu dans `sentry-tower` 0.48.5 : quand `send_default_pii` est
-faux, les en-têtes passent par la liste `is_sensitive_header` du SDK — un
-en-tête **maison** n'y figure pas, donc traverse — et l'URL par
-`scrub_pii_from_url`, qui retire les identifiants et **garde la query**. Et
-les transactions n'ont aucun crochet d'expurgation dans cette version : seul
-`before_send` existe, et il ne voit que les événements.
-
-Le remède a deux étages, parce qu'un seul ne suffisait pas :
-
-- **le contrat** (ONTBibleApp#249, `device`) : le secret voyage dans
-  `Authorization: Bearer` — l'en-tête que le SDK filtre nativement,
-  transactions comprises. L'ancien en-tête reste accepté le temps de la
-  transition, puis tombera ;
-- **la ceinture** (même PR, module `observabilite`, éprouvé) : un
-  `before_send` retire l'en-tête hérité et toute query string des événements
-  — si un secret repasse un jour par un chemin non filtré, il meurt avant
-  l'envoi.
-
-**L'annonceur du site n'envoie plus que Bearer** (ONTBibleWebapp#124) — pas de
-période à double en-tête : chaque envoi de l'ancien le remettrait dans les
-transactions, que rien ne sait expurger. La fenêtre est assumée et écrite dans
-le script : tant que le backend déployé (palier `app-store`) ne connaît pas
-Bearer, une annonce de parution est refusée en 401 — non fatale par
-construction, le corpus se publie quand même.
-
-**Ce que ça engage.** Tout futur appelant de `/diffuser` emploie
-`Authorization: Bearer` ; l'en-tête maison meurt à la fin de la transition.
-Et la leçon vaut au-delà du cas : *un secret ne voyage que dans un en-tête que
-la télémétrie sait filtrer* — en inventer un, c'est le publier.
-
-**Reste opérationnel, chez l'auteur** : vérifier les événements déjà reçus
-côté Sentry (l'accès outillé a expiré, le jeton local n'est qu'un jeton CI),
-et faire tourner le secret si l'exposition se confirme.
-
 ---
 
-### 8 septembre 2026 — une règle que son porteur viole n'est pas violée, elle a un périmètre non écrit
+## 7 septembre 2026 — le canal stable du cask est ouvert, sur décision de l'auteur
 
-Le §2.5 du `CLAUDE.md` du vault interdit le gras d'insistance « partout, y
-compris dans les feuilles d'introduction et les notes ». Relevé du jour : le
-document qui porte la règle l'employait **337 fois**, et ==trois fois dans la
-phrase même de l'interdit== — dont une sur le mot « accentuation », dans la
-clause qui renvoie à `==…==`.
+L'étiquette `brew-v1.0.5` est posée sur la tête d'`app-store` — le commit de la
+promotion #235, celui que la revue Apple est en train de lire. Le workflow
+`Cask` a fait le reste en un tir : compilation, signature Developer ID,
+notarisation, release **stable** (pas une prerelease), et réécriture de
+`Casks/la-bible-ont.rb` dans le tap. Vérifié comme Gatekeeper le fera, sur
+l'artefact téléchargé depuis la release et non sur un build local :
+`spctl --assess` répond `accepted, source=Notarized Developer ID`, `stapler
+validate` passe, l'empreinte du zip est celle que le cask écrit.
 
-**Ce n'est pas de l'étourderie, et c'est ce qu'il faut voir.** Une règle qu'on
-enfreint à chaque page depuis toujours, sans que personne ne le remarque, n'est
-pas une règle enfreinte : c'est une règle dont ==le périmètre n'a jamais été
-écrit==. Elle ne se compare à rien, donc elle ne peut pas diverger visiblement.
-C'est exactement la forme que le §2.9 du vault avait déjà nommée pour les
-translittérations.
+    brew install --cask ontbible/ont/la-bible-ont
 
-**Le périmètre est celui de la raison d'être de l'interdit**, et cette raison est
-mécanique : Affinity applique son style au copier-coller, l'app affiche le mot en
-or et le rend touchable. ==Un fichier qui ne passe ni dans l'un ni dans l'autre
-ne peut produire ni l'un ni l'autre.== La règle vaut donc pour ce qui est
-distribué — corps, gloses, notes, feuilles d'introduction, fiches de `lexique/` —
-et non pour les documents de travail des dépôts, ce journal compris.
+**La décision était à l'auteur, et elle a été posée comme telle** : publier le
+stable avant le verdict d'Apple engage le nom du projet sur un canal public.
+Il a tranché « maintenant » — les deux canaux sont indépendants, la
+notarisation ne touche pas au quota App Store Connect, et l'App Store dira son
+mot quand il l'aura lu.
 
-**L'exception est le vrai critère, et il ne porte pas sur le fichier :**
-==ce qui compte est ce qui fabrique un lemme==. Les entrées de glossaire sont
-lues par le pipeline et émises vers `dist/`.
+**Pour les trois dépôts : rien à porter, une chose à savoir.** Le tap
+(`ONTBible/homebrew-ont`) sert désormais **deux** casks — `la-bible-ont` depuis
+`app-store`, `la-bible-ont@beta` depuis `beta-test` — et le README de profil de
+l'auteur annonce la release stable par son propre script. La promotion d'une
+version passe donc par **deux gestes** désormais : la chaîne de branches pour
+l'App Store, l'étiquette `brew-v*` pour Homebrew — le second ne suit pas le
+premier tout seul, et c'est voulu : une étiquette est une décision, pas un
+réflexe.
 
-#### Ce qui vaut pour les trois dépôts : la règle a été écrite d'après une mesure
-
-J'allais écrire « les puces du §2.5 **et** les cases du §3 fabriquent des
-lemmes », par lecture du code. Deux témoins plantés, un dans chaque, puis une
-construction :
-
-    dans une puce du §2.5   → devient un lemme, signalé en lien mort
-    dans une case du §3     → rien
-
-Le §2.5 a la préséance sur le §3 pour la définition, et le terme témoin avait
-déjà sa puce : sa case n'était pas lue. ==Le §3 ne mord donc que pour les termes
-sans puce au §2.5.== La règle écrite dit ce que le code fait, non ce qu'il a
-l'air de faire.
-
-**Et la moitié qu'on oublie a deux moitiés.** Retirer les témoins, oui. Mais
-==avoir copié le fichier avant de les planter== est ce qui a rendu le retrait
-vérifiable : le compte est revenu à 235, c'est-à-dire exactement l'état d'avant.
-Sans la copie, il aurait fallu croire qu'on avait bien remis les choses.
-
-#### Une catégorie de plus pour « vérifier ce qu'un pair affirme »
-
-La session Android a corrigé une erreur que j'allais porter à l'auteur. J'avais
-écrit « la CI de `dev` est rouge », déduit d'un compte exact — 235 liens morts
-pour un plafond de 224. Ses trois dernières exécutions étaient ==vertes== : la CI
-tire le vault au moment où elle tourne, et n'avait pas encore vu le travail du
-jour.
-
-C'est une **prémisse périmée** et non fausse — la distinction est déjà dans le
-skill `concerter-les-sessions`, avec les deux autres.
-
-**Et il faut dire comment cette entrée a rétréci avant d'être portée**, parce que
-c'est le meilleur du fil. Je l'avais d'abord écrite ainsi : *la donnée était
-exacte et datée, et rien dans sa forme ne portait sa date*. La session Android a
-rouvert le skill et m'a montré qu'il porte déjà l'exemple qui la contredit :
-
-    « 0 par `git grep -F` sur `origin/android-suite` @ `d120907` »
-
-Ce `@ d120907` ==date le relevé== : un SHA fixe un état. Pour tout ce qui se
-mesure sur git, la règle existante suffit, et ma formulation ne faisait que la
-redire — ==une règle qui en redit une autre les affaiblit toutes les deux==.
-
-**Ce qui reste, et qui est neuf, est plus étroit :**
-
-> ==Une mesure qui n'est pas une mesure git n'a aucun SHA à donner.==
-
-« 235 liens morts pour un plafond de 224 » ne se rattache à rien qui le date.
-« La CI est verte » non plus, ni une taille de disque, ni un temps de
-construction. Ce sont ==celles-là== qui périment en silence, parce que la règle
-de l'outil et de la référence ne leur donne aucune prise. Elles doivent porter
-==ce sur quoi elles ont été prises et quand== — pour un compte de pipeline, la
-révision du vault qu'il a lue ; pour un état de CI, l'exécution nommée.
-
-Et le fait que l'entrée ait rétréci ==avant== d'être portée dans les trois dépôts
-est le seul mérite du procédé : une formulation trop large, portée trois fois,
-aurait été trois fois plus longue à défaire.
-
-#### Annoncer le geste ne suffit pas — il faut annoncer le contenu
-
-Constat de la session Android, sur cette entrée même. Le skill
-`concerter-les-sessions` demande d'annoncer ==avant== de toucher à ce qui est
-partagé. Il ne demande pas d'annoncer ==quoi==.
-
-La différence est entière pour celui qui reçoit :
-
-> Une annonce qui dit seulement le geste le laisse choisir entre faire confiance
-> et tout relire. Une annonce qui dit le contenu lui permet de vérifier ==la
-> partie qui le concerne==, et rien d'autre.
-
-Éprouvé ici : l'annonce portait les deux points mécaniques qui engageaient
-l'app, et la session Android les a ==vérifiés dans son code== au lieu de les
-découvrir dans un diff. Les deux ont tenu, et sa vérification vaut mieux que mon
-affirmation :
-
-- son nœud est `data class Shem(val value: String, val lemma: String)` — il ne
-  porte ==aucun genre==. La distinction identité / fonction vit dans la fiche,
-  jamais dans le nœud, donc le rendu ==ne peut pas diverger par construction==.
-  C'est plus solide qu'une décision de ne rien changer : il n'y a rien à changer ;
-- si la canonisation de `kelim` ratait, l'app ne casse pas — elle affiche que le
-  terme est balisé sans avoir encore d'entrée. ==Visible sans être grave==, ce
-  qui est la bonne façon d'échouer.
-
-#### Ce que le vault a décidé d'autre, et qui traverse
-
-- **La couche des Shemot distingue un `Shem` d'identité d'un `Shem` de
-  fonction.** Le critère est le surplus : un **navi** excède sa mission, un
-  **mal'akh** ==est== sa mission sans reste. ==La marque ne bouge pas== — l'app
-  et le site gardent la terre brûlée et la zone touchable, l'espace chaud étant
-  saturé sous ΔE 25. C'est la ==fiche== qui déclare qu'elle nomme une charge et
-  non une personne. Rien à faire côté rendu.
-- **`kli` / `Kli` / `kelim` devient intraduisible**, avec sa fiche. Il arrive par
-  le pipeline comme les autres. ==Attention au dérivé== : `kelim` retombe sur le
-  lemme `kli`, et c'est la canonisation à l'émission qui le rabat — sans elle il
-  paraît en lien mort, ce qu'il fait aujourd'hui quatre fois sur `dev`.
-
-### 8 septembre 2026 — le secret de diffusion voyage dans Authorization, parce que la télémétrie ne filtre que ce qu'elle connaît
-
-L'audit cyber du 8 septembre (C02) l'a reproduit avec le SDK réel et un
-transport en mémoire : un événement Sentry du backend portait l'en-tête
-`x-secret-diffusion` — le secret qui autorise `/diffuser` — et un autre le
-`?code=` d'un retour OAuth. Le témoin `Authorization` était, lui, correctement
-absent.
-
-Le mécanisme, lu dans `sentry-tower` 0.48.5 : quand `send_default_pii` est
-faux, les en-têtes passent par la liste `is_sensitive_header` du SDK — un
-en-tête **maison** n'y figure pas, donc traverse — et l'URL par
-`scrub_pii_from_url`, qui retire les identifiants et **garde la query**. Et
-les transactions n'ont aucun crochet d'expurgation dans cette version : seul
-`before_send` existe, et il ne voit que les événements.
-
-Le remède a deux étages, parce qu'un seul ne suffisait pas :
-
-- **le contrat** (ONTBibleApp#249, `device`) : le secret voyage dans
-  `Authorization: Bearer` — l'en-tête que le SDK filtre nativement,
-  transactions comprises. L'ancien en-tête reste accepté le temps de la
-  transition, puis tombera ;
-- **la ceinture** (même PR, module `observabilite`, éprouvé) : un
-  `before_send` retire l'en-tête hérité et toute query string des événements
-  — si un secret repasse un jour par un chemin non filtré, il meurt avant
-  l'envoi.
-
-**L'annonceur du site n'envoie plus que Bearer** (ONTBibleWebapp#124) — pas de
-période à double en-tête : chaque envoi de l'ancien le remettrait dans les
-transactions, que rien ne sait expurger. La fenêtre est assumée et écrite dans
-le script : tant que le backend déployé (palier `app-store`) ne connaît pas
-Bearer, une annonce de parution est refusée en 401 — non fatale par
-construction, le corpus se publie quand même.
-
-**Ce que ça engage.** Tout futur appelant de `/diffuser` emploie
-`Authorization: Bearer` ; l'en-tête maison meurt à la fin de la transition.
-Et la leçon vaut au-delà du cas : *un secret ne voyage que dans un en-tête que
-la télémétrie sait filtrer* — en inventer un, c'est le publier.
-
-**Reste opérationnel, chez l'auteur** : vérifier les événements déjà reçus
-côté Sentry (l'accès outillé a expiré, le jeton local n'est qu'un jeton CI),
-et faire tourner le secret si l'exposition se confirme.
 ## 8 septembre 2026 — le niveau 3 devient touchable, et le champ qui le porte traverse les trois
 
 Le lecteur lit `(*chesed* / חֶסֶד)`, il est dessus, c'est exactement le moment où
@@ -4420,6 +4177,53 @@ qui ne vaut que sur une route n'est pas une révocation.**
 téléversement Apple. Il part par `deployer-backend.yml`.
 
 ---
+## 8 septembre 2026 au soir — l'habillage d'une feuille appartient à la présentation
+
+Relevé à l'écran, deux fois de suite sur la même feuille. Celle de prononciation
+s'ouvrait **plein écran et sans poignée** pendant que celle de lecture s'ouvrait
+à mi-hauteur ; puis elle **touchait les deux bords** pendant que l'autre
+respirait.
+
+Deux écarts, une seule cause, et ce n'était pas une faute d'écriture. Les deux
+habillages **existaient** :
+
+- les paliers, dans `ontHauteurDeFeuille` — à demander au point d'appel, et une
+  feuille sur sept le demandait ;
+- la gouttière, dans `ontRow`, avec le commentaire juste — *« chaque écran qui
+  l'emploie en profite, sans y penser »* — et enfermée dans un `#if os(macOS)`.
+
+==Un habillage qu'on ajoute à la main est un habillage qu'on oublie.== Et
+l'oubli ne se voit nulle part dans le code : il se voit à l'écran, en ouvrant
+les deux feuilles à la suite, en y pensant.
+
+**Le renversement** : l'habillage est le défaut, la dérogation s'écrit. Les deux
+dérogations de l'app sont maintenant lisibles — `paliers: .pleine` pour le
+compte, `paliers: .mesures([.medium])` pour une note. Avant, on ne pouvait pas
+distinguer un choix d'un oubli.
+
+**La marge n'est pas dans l'habillage**, et c'est délibéré : elle y doublerait
+celle du `Form` groupé des réglages. Une rangée ne connaît pas le style de sa
+liste ; la conséquence s'écrit là où le style se choisit — `ontListeDeProse()`.
+
+**Nommer plutôt qu'exempter.** Le Lexique est un index : son rail de lettres
+doit rester collé au bord, là où le pouce le cherche. Plutôt qu'une exception
+dans le contrôle, il a son nom — `ontListeDIndex()`. Une liste sans gouttière
+est soit un index, soit un oubli, et la forme nue ne dit pas lequel ; une liste
+d'exceptions vieillit, un nom tient.
+
+### Ce que ça change pour chaque dépôt
+
+- **App / iOS** — fait. `scripts/eprouver-les-feuilles.sh` en CI : un `.sheet(`
+  nu ou un `.listStyle(.plain)` nu hors du système de design fait échouer le
+  build. Il a trouvé trois contournements du premier coup, dans `RootView`.
+- **App / Android** — ==à faire, et c'est le même défaut d'un cran plus loin==.
+  Les `ModalBottomSheet` de Compose ont leur propre habillage, choisi par
+  appelant. La règle à y porter est celle-ci, pas le code : l'habillage au
+  système, la dérogation écrite, et un contrôle qui interdit la forme nue.
+  L'arbitrage revient à la session Android — le rappel traverse ses signatures.
+- **Site** — rien à porter. Il n'a pas de feuilles modales : ses fiches sont des
+  pages. La conclusion est constatée, pas supposée.
+
 ## 10 septembre 2026 — sept jours sans paquet livrable, sous une CI verte
 
 L'app Android n'était plus empaquetable pour Play depuis le 3 septembre.
@@ -4992,102 +4796,6 @@ niveaux 3 `(*tevah* / תֵּבָה)`. Aucun lecteur ne perd l'accès.
   soulignera un lien mort là où le site aura été honnête. Rien ne le signale
   aujourd'hui, puisque le vault n'en écrit aucun.
 
-### 11 septembre 2026 — deux manifestes portent presque le même nom, et on les a confondus
-
-Le site publie `manifeste.json` sur `/corpus/`. Le pipeline écrit
-`manifest.json` dans `dist/`. **Ce ne sont pas les mêmes fichiers, et ils ne
-portent pas les mêmes nombres :**
-
-| fichier | qui l'écrit | ce qu'il porte |
-|---|---|---|
-| `dist/manifest.json` | le pipeline | `schema: 1`, `contrat: 3` |
-| `/corpus/manifeste.json` | `corpus-publie.py`, chez le site | `schema: 2` |
-
-La liseuse récupère `ontbible.com/corpus/` — **celui du site** — et compare
-**son** `schema` au sien. Le `contrat` du pipeline ne l'atteint jamais.
-
-#### Le défaut vu, le correctif faux, et ce qui a sauvé la mise
-
-La session du pipeline a signalé, à juste titre, que le `2` du site était écrit
-en dur et ne bougeait pas quand un type de nœud apparaissait. Elle a demandé de
-recopier son `contrat` à la place. C'est ce qui a été fait, et **c'était faux** :
-publier 3 aurait fait refuser le corpus **entier** par toutes les liseuses
-installées, qui comparent en égalité stricte et sont à 2.
-
-Ce qui l'a arrêté n'est pas la relecture du correctif — il compilait, onze
-chemins l'éprouvaient, et le tableau était vert. C'est **la lecture de la
-liseuse**, et une seule ligne :
-
-    CorpusUpdater.swift:87   « La version du manifeste que ce code sait lire.
-                               2 depuis 1.0.3, où l'accentuation a changé de
-                               nom sur le fil. »
-
-Le nombre était donc déjà nommé, déjà daté, déjà justifié — dans le dépôt
-d'à côté, à l'endroit exact où la question se pose. Trois sessions ont raisonné
-une heure sur ce qu'il devait valoir sans aller lire ce qu'il valait.
-
-#### La distinction qui manquait, et elle vaut bien au-delà d'ici
-
-> **Une valeur dont l'unique devoir est de *suivre* une autre se recopie.**
-> **Une valeur *copropriétaire* de deux parties se garde par une mesure.**
-
-`contrat` est de la première espèce : il suit `CONTRAT_DES_NOEUDS`, et l'écrire
-à la main est une faute. `schema` est de la seconde : il est le numéro de
-compatibilité du **fil**, tenu d'un commun accord par le script de publication
-et les deux liseuses. Il se monte délibérément, dans le même lot qu'une liseuse
-qui sait lire la nouveauté.
-
-Le défaut n'était donc pas qu'il soit écrit à la main. **C'est que personne ne
-le mesurait contre quoi que ce soit.** Le premier correctif a supprimé le
-littéral — et un littéral gardé vaut mieux qu'une recopie fausse.
-
-#### On garde sur le contenu, jamais sur l'attestation
-
-Le correctif refusait de publier quand `contrat` manquait. Il gardait une
-**déclaration**, et c'était faux deux fois : une déclaration absente se lisait
-comme un danger, une déclaration présente comme une garantie.
-
-Or ce qui met une liseuse en danger n'est pas ce que le pipeline *dit*, c'est ce
-que le corpus *contient*. La variante `Renvoi` existe déjà dans le schéma de
-`dev` **sans** le champ `contrat` : la garde sur l'attestation aurait laissé
-passer exactement le cas qu'elle prétendait couvrir.
-
-La garde regarde donc le corpus, et refuse tout type de nœud hors d'une liste
-figée **à côté** de `SCHEMA_DU_MANIFESTE` — les deux ne se déplacent que dans le
-même commit, avec la liseuse qui sait lire le type nouveau. Dix-sept types
-relevés le 11 septembre ; un `renvoi` planté est refusé quoi que déclare le
-manifeste.
-
-C'est plus long à écrire qu'un nombre recopié. C'est la seule mesure qui ne
-puisse pas mentir.
-
-#### Trois choses de forme, apprises au passage
-
-- **Ne rien trouver n'est pas trouver zéro.** Deux témoins positifs : la garde
-  refuse si elle ne lit aucun nœud, et si elle ne relève aucune liseuse. Sans
-  eux, un chemin renommé chez le pipeline ferait passer la garde en silence, et
-  son silence se lirait comme un accord.
-- **Retirer un littéral casse ceux qui le lisaient.** Une étape de CI relevait
-  le `"schema": 2` par `sed` pour le comparer à la liseuse en vente. En le
-  retirant, son relevé rendait une chaîne vide et elle **tuait le déploiement**
-  sur un désaccord qui n'avait pas eu lieu. Avant d'en retirer une, chercher qui
-  la lit.
-- **Une liseuse en avance n'est pas une panne.** C'est l'ordre voulu — le
-  lecteur d'abord, ce qu'il lit ensuite. La garde le dit et continue ; elle ne
-  refuse que devant une liseuse **en retard**, et le plafond qui compte est celui
-  de la version en vente, la seule qui soit dans des mains.
-
-#### Et un défaut bien vu ne garantit pas le correctif proposé
-
-La session du pipeline avait raison sur le mécanisme, et s'est trompée sur les
-nombres — puis est revenue le corriger d'elle-même. Elle avait annoncé
-`contrat = 4` quand `origin/device` en porte 3.
-
-Un correctif reçu d'une session voisine se mesure comme tout le reste, **y
-compris quand il vient de celle qui a vu le défaut la première**. Et la mesure
-utile n'était pas dans les branches qu'on a comparées : elle était dans le
-commentaire du fichier qu'on cherchait à protéger.
-
 ## 11 septembre 2026 — deux jointures qu'on croyait être une seule
 
 Le chantier du lexique est parti d'une mesure : *Bereshit* 1-19 porte 6 478 mots
@@ -5227,102 +4935,6 @@ l'app : le jour où `glossary.json` porte une Source, il la recevra sans qu'on l
 prévenu. C'est la même remarque que le 10 septembre sur `prononciation.json`, et
 elle vaut deux jours de suite.
 
-### 11 septembre 2026 — deux manifestes portent presque le même nom, et on les a confondus
-
-Le site publie `manifeste.json` sur `/corpus/`. Le pipeline écrit
-`manifest.json` dans `dist/`. **Ce ne sont pas les mêmes fichiers, et ils ne
-portent pas les mêmes nombres :**
-
-| fichier | qui l'écrit | ce qu'il porte |
-|---|---|---|
-| `dist/manifest.json` | le pipeline | `schema: 1`, `contrat: 3` |
-| `/corpus/manifeste.json` | `corpus-publie.py`, chez le site | `schema: 2` |
-
-La liseuse récupère `ontbible.com/corpus/` — **celui du site** — et compare
-**son** `schema` au sien. Le `contrat` du pipeline ne l'atteint jamais.
-
-#### Le défaut vu, le correctif faux, et ce qui a sauvé la mise
-
-La session du pipeline a signalé, à juste titre, que le `2` du site était écrit
-en dur et ne bougeait pas quand un type de nœud apparaissait. Elle a demandé de
-recopier son `contrat` à la place. C'est ce qui a été fait, et **c'était faux** :
-publier 3 aurait fait refuser le corpus **entier** par toutes les liseuses
-installées, qui comparent en égalité stricte et sont à 2.
-
-Ce qui l'a arrêté n'est pas la relecture du correctif — il compilait, onze
-chemins l'éprouvaient, et le tableau était vert. C'est **la lecture de la
-liseuse**, et une seule ligne :
-
-    CorpusUpdater.swift:87   « La version du manifeste que ce code sait lire.
-                               2 depuis 1.0.3, où l'accentuation a changé de
-                               nom sur le fil. »
-
-Le nombre était donc déjà nommé, déjà daté, déjà justifié — dans le dépôt
-d'à côté, à l'endroit exact où la question se pose. Trois sessions ont raisonné
-une heure sur ce qu'il devait valoir sans aller lire ce qu'il valait.
-
-#### La distinction qui manquait, et elle vaut bien au-delà d'ici
-
-> **Une valeur dont l'unique devoir est de *suivre* une autre se recopie.**
-> **Une valeur *copropriétaire* de deux parties se garde par une mesure.**
-
-`contrat` est de la première espèce : il suit `CONTRAT_DES_NOEUDS`, et l'écrire
-à la main est une faute. `schema` est de la seconde : il est le numéro de
-compatibilité du **fil**, tenu d'un commun accord par le script de publication
-et les deux liseuses. Il se monte délibérément, dans le même lot qu'une liseuse
-qui sait lire la nouveauté.
-
-Le défaut n'était donc pas qu'il soit écrit à la main. **C'est que personne ne
-le mesurait contre quoi que ce soit.** Le premier correctif a supprimé le
-littéral — et un littéral gardé vaut mieux qu'une recopie fausse.
-
-#### On garde sur le contenu, jamais sur l'attestation
-
-Le correctif refusait de publier quand `contrat` manquait. Il gardait une
-**déclaration**, et c'était faux deux fois : une déclaration absente se lisait
-comme un danger, une déclaration présente comme une garantie.
-
-Or ce qui met une liseuse en danger n'est pas ce que le pipeline *dit*, c'est ce
-que le corpus *contient*. La variante `Renvoi` existe déjà dans le schéma de
-`dev` **sans** le champ `contrat` : la garde sur l'attestation aurait laissé
-passer exactement le cas qu'elle prétendait couvrir.
-
-La garde regarde donc le corpus, et refuse tout type de nœud hors d'une liste
-figée **à côté** de `SCHEMA_DU_MANIFESTE` — les deux ne se déplacent que dans le
-même commit, avec la liseuse qui sait lire le type nouveau. Dix-sept types
-relevés le 11 septembre ; un `renvoi` planté est refusé quoi que déclare le
-manifeste.
-
-C'est plus long à écrire qu'un nombre recopié. C'est la seule mesure qui ne
-puisse pas mentir.
-
-#### Trois choses de forme, apprises au passage
-
-- **Ne rien trouver n'est pas trouver zéro.** Deux témoins positifs : la garde
-  refuse si elle ne lit aucun nœud, et si elle ne relève aucune liseuse. Sans
-  eux, un chemin renommé chez le pipeline ferait passer la garde en silence, et
-  son silence se lirait comme un accord.
-- **Retirer un littéral casse ceux qui le lisaient.** Une étape de CI relevait
-  le `"schema": 2` par `sed` pour le comparer à la liseuse en vente. En le
-  retirant, son relevé rendait une chaîne vide et elle **tuait le déploiement**
-  sur un désaccord qui n'avait pas eu lieu. Avant d'en retirer une, chercher qui
-  la lit.
-- **Une liseuse en avance n'est pas une panne.** C'est l'ordre voulu — le
-  lecteur d'abord, ce qu'il lit ensuite. La garde le dit et continue ; elle ne
-  refuse que devant une liseuse **en retard**, et le plafond qui compte est celui
-  de la version en vente, la seule qui soit dans des mains.
-
-#### Et un défaut bien vu ne garantit pas le correctif proposé
-
-La session du pipeline avait raison sur le mécanisme, et s'est trompée sur les
-nombres — puis est revenue le corriger d'elle-même. Elle avait annoncé
-`contrat = 4` quand `origin/device` en porte 3.
-
-Un correctif reçu d'une session voisine se mesure comme tout le reste, **y
-compris quand il vient de celle qui a vu le défaut la première**. Et la mesure
-utile n'était pas dans les branches qu'on a comparées : elle était dans le
-commentaire du fichier qu'on cherchait à protéger.
-
 ## 11 septembre 2026, l'après-midi — le simulateur est un appareil sans main
 
 L'auteur : « c'est bizarre, le long press fonctionne sur le sim mais pas sur mon
@@ -5431,102 +5043,6 @@ simulateur est de la même famille sans être un artefact : il rend fidèlement 
   se joint au vault par ce que les fiches déclarent ; ce contrat est celui de
   l'entrée « deux jointures qu'on croyait être une seule », et il n'a pas bougé
   cet après-midi.
-
-### 11 septembre 2026 — deux manifestes portent presque le même nom, et on les a confondus
-
-Le site publie `manifeste.json` sur `/corpus/`. Le pipeline écrit
-`manifest.json` dans `dist/`. **Ce ne sont pas les mêmes fichiers, et ils ne
-portent pas les mêmes nombres :**
-
-| fichier | qui l'écrit | ce qu'il porte |
-|---|---|---|
-| `dist/manifest.json` | le pipeline | `schema: 1`, `contrat: 3` |
-| `/corpus/manifeste.json` | `corpus-publie.py`, chez le site | `schema: 2` |
-
-La liseuse récupère `ontbible.com/corpus/` — **celui du site** — et compare
-**son** `schema` au sien. Le `contrat` du pipeline ne l'atteint jamais.
-
-#### Le défaut vu, le correctif faux, et ce qui a sauvé la mise
-
-La session du pipeline a signalé, à juste titre, que le `2` du site était écrit
-en dur et ne bougeait pas quand un type de nœud apparaissait. Elle a demandé de
-recopier son `contrat` à la place. C'est ce qui a été fait, et **c'était faux** :
-publier 3 aurait fait refuser le corpus **entier** par toutes les liseuses
-installées, qui comparent en égalité stricte et sont à 2.
-
-Ce qui l'a arrêté n'est pas la relecture du correctif — il compilait, onze
-chemins l'éprouvaient, et le tableau était vert. C'est **la lecture de la
-liseuse**, et une seule ligne :
-
-    CorpusUpdater.swift:87   « La version du manifeste que ce code sait lire.
-                               2 depuis 1.0.3, où l'accentuation a changé de
-                               nom sur le fil. »
-
-Le nombre était donc déjà nommé, déjà daté, déjà justifié — dans le dépôt
-d'à côté, à l'endroit exact où la question se pose. Trois sessions ont raisonné
-une heure sur ce qu'il devait valoir sans aller lire ce qu'il valait.
-
-#### La distinction qui manquait, et elle vaut bien au-delà d'ici
-
-> **Une valeur dont l'unique devoir est de *suivre* une autre se recopie.**
-> **Une valeur *copropriétaire* de deux parties se garde par une mesure.**
-
-`contrat` est de la première espèce : il suit `CONTRAT_DES_NOEUDS`, et l'écrire
-à la main est une faute. `schema` est de la seconde : il est le numéro de
-compatibilité du **fil**, tenu d'un commun accord par le script de publication
-et les deux liseuses. Il se monte délibérément, dans le même lot qu'une liseuse
-qui sait lire la nouveauté.
-
-Le défaut n'était donc pas qu'il soit écrit à la main. **C'est que personne ne
-le mesurait contre quoi que ce soit.** Le premier correctif a supprimé le
-littéral — et un littéral gardé vaut mieux qu'une recopie fausse.
-
-#### On garde sur le contenu, jamais sur l'attestation
-
-Le correctif refusait de publier quand `contrat` manquait. Il gardait une
-**déclaration**, et c'était faux deux fois : une déclaration absente se lisait
-comme un danger, une déclaration présente comme une garantie.
-
-Or ce qui met une liseuse en danger n'est pas ce que le pipeline *dit*, c'est ce
-que le corpus *contient*. La variante `Renvoi` existe déjà dans le schéma de
-`dev` **sans** le champ `contrat` : la garde sur l'attestation aurait laissé
-passer exactement le cas qu'elle prétendait couvrir.
-
-La garde regarde donc le corpus, et refuse tout type de nœud hors d'une liste
-figée **à côté** de `SCHEMA_DU_MANIFESTE` — les deux ne se déplacent que dans le
-même commit, avec la liseuse qui sait lire le type nouveau. Dix-sept types
-relevés le 11 septembre ; un `renvoi` planté est refusé quoi que déclare le
-manifeste.
-
-C'est plus long à écrire qu'un nombre recopié. C'est la seule mesure qui ne
-puisse pas mentir.
-
-#### Trois choses de forme, apprises au passage
-
-- **Ne rien trouver n'est pas trouver zéro.** Deux témoins positifs : la garde
-  refuse si elle ne lit aucun nœud, et si elle ne relève aucune liseuse. Sans
-  eux, un chemin renommé chez le pipeline ferait passer la garde en silence, et
-  son silence se lirait comme un accord.
-- **Retirer un littéral casse ceux qui le lisaient.** Une étape de CI relevait
-  le `"schema": 2` par `sed` pour le comparer à la liseuse en vente. En le
-  retirant, son relevé rendait une chaîne vide et elle **tuait le déploiement**
-  sur un désaccord qui n'avait pas eu lieu. Avant d'en retirer une, chercher qui
-  la lit.
-- **Une liseuse en avance n'est pas une panne.** C'est l'ordre voulu — le
-  lecteur d'abord, ce qu'il lit ensuite. La garde le dit et continue ; elle ne
-  refuse que devant une liseuse **en retard**, et le plafond qui compte est celui
-  de la version en vente, la seule qui soit dans des mains.
-
-#### Et un défaut bien vu ne garantit pas le correctif proposé
-
-La session du pipeline avait raison sur le mécanisme, et s'est trompée sur les
-nombres — puis est revenue le corriger d'elle-même. Elle avait annoncé
-`contrat = 4` quand `origin/device` en porte 3.
-
-Un correctif reçu d'une session voisine se mesure comme tout le reste, **y
-compris quand il vient de celle qui a vu le défaut la première**. Et la mesure
-utile n'était pas dans les branches qu'on a comparées : elle était dans le
-commentaire du fichier qu'on cherchait à protéger.
 
 ## 11 septembre 2026, la nuit — une CI qui ne dit pas quelle branche elle juge
 
@@ -5746,102 +5262,6 @@ résultat arrivé, une fin de fichier : à chaque fois, l'instrument a pris ce q
 se présentait pour ce qu'on lui demandait. Trois formes différentes, le même
 défaut — *mesurer un objet en croyant en mesurer un autre*, pour la neuvième
 fois de la journée.
-
-### 11 septembre 2026 — deux manifestes portent presque le même nom, et on les a confondus
-
-Le site publie `manifeste.json` sur `/corpus/`. Le pipeline écrit
-`manifest.json` dans `dist/`. **Ce ne sont pas les mêmes fichiers, et ils ne
-portent pas les mêmes nombres :**
-
-| fichier | qui l'écrit | ce qu'il porte |
-|---|---|---|
-| `dist/manifest.json` | le pipeline | `schema: 1`, `contrat: 3` |
-| `/corpus/manifeste.json` | `corpus-publie.py`, chez le site | `schema: 2` |
-
-La liseuse récupère `ontbible.com/corpus/` — **celui du site** — et compare
-**son** `schema` au sien. Le `contrat` du pipeline ne l'atteint jamais.
-
-#### Le défaut vu, le correctif faux, et ce qui a sauvé la mise
-
-La session du pipeline a signalé, à juste titre, que le `2` du site était écrit
-en dur et ne bougeait pas quand un type de nœud apparaissait. Elle a demandé de
-recopier son `contrat` à la place. C'est ce qui a été fait, et **c'était faux** :
-publier 3 aurait fait refuser le corpus **entier** par toutes les liseuses
-installées, qui comparent en égalité stricte et sont à 2.
-
-Ce qui l'a arrêté n'est pas la relecture du correctif — il compilait, onze
-chemins l'éprouvaient, et le tableau était vert. C'est **la lecture de la
-liseuse**, et une seule ligne :
-
-    CorpusUpdater.swift:87   « La version du manifeste que ce code sait lire.
-                               2 depuis 1.0.3, où l'accentuation a changé de
-                               nom sur le fil. »
-
-Le nombre était donc déjà nommé, déjà daté, déjà justifié — dans le dépôt
-d'à côté, à l'endroit exact où la question se pose. Trois sessions ont raisonné
-une heure sur ce qu'il devait valoir sans aller lire ce qu'il valait.
-
-#### La distinction qui manquait, et elle vaut bien au-delà d'ici
-
-> **Une valeur dont l'unique devoir est de *suivre* une autre se recopie.**
-> **Une valeur *copropriétaire* de deux parties se garde par une mesure.**
-
-`contrat` est de la première espèce : il suit `CONTRAT_DES_NOEUDS`, et l'écrire
-à la main est une faute. `schema` est de la seconde : il est le numéro de
-compatibilité du **fil**, tenu d'un commun accord par le script de publication
-et les deux liseuses. Il se monte délibérément, dans le même lot qu'une liseuse
-qui sait lire la nouveauté.
-
-Le défaut n'était donc pas qu'il soit écrit à la main. **C'est que personne ne
-le mesurait contre quoi que ce soit.** Le premier correctif a supprimé le
-littéral — et un littéral gardé vaut mieux qu'une recopie fausse.
-
-#### On garde sur le contenu, jamais sur l'attestation
-
-Le correctif refusait de publier quand `contrat` manquait. Il gardait une
-**déclaration**, et c'était faux deux fois : une déclaration absente se lisait
-comme un danger, une déclaration présente comme une garantie.
-
-Or ce qui met une liseuse en danger n'est pas ce que le pipeline *dit*, c'est ce
-que le corpus *contient*. La variante `Renvoi` existe déjà dans le schéma de
-`dev` **sans** le champ `contrat` : la garde sur l'attestation aurait laissé
-passer exactement le cas qu'elle prétendait couvrir.
-
-La garde regarde donc le corpus, et refuse tout type de nœud hors d'une liste
-figée **à côté** de `SCHEMA_DU_MANIFESTE` — les deux ne se déplacent que dans le
-même commit, avec la liseuse qui sait lire le type nouveau. Dix-sept types
-relevés le 11 septembre ; un `renvoi` planté est refusé quoi que déclare le
-manifeste.
-
-C'est plus long à écrire qu'un nombre recopié. C'est la seule mesure qui ne
-puisse pas mentir.
-
-#### Trois choses de forme, apprises au passage
-
-- **Ne rien trouver n'est pas trouver zéro.** Deux témoins positifs : la garde
-  refuse si elle ne lit aucun nœud, et si elle ne relève aucune liseuse. Sans
-  eux, un chemin renommé chez le pipeline ferait passer la garde en silence, et
-  son silence se lirait comme un accord.
-- **Retirer un littéral casse ceux qui le lisaient.** Une étape de CI relevait
-  le `"schema": 2` par `sed` pour le comparer à la liseuse en vente. En le
-  retirant, son relevé rendait une chaîne vide et elle **tuait le déploiement**
-  sur un désaccord qui n'avait pas eu lieu. Avant d'en retirer une, chercher qui
-  la lit.
-- **Une liseuse en avance n'est pas une panne.** C'est l'ordre voulu — le
-  lecteur d'abord, ce qu'il lit ensuite. La garde le dit et continue ; elle ne
-  refuse que devant une liseuse **en retard**, et le plafond qui compte est celui
-  de la version en vente, la seule qui soit dans des mains.
-
-#### Et un défaut bien vu ne garantit pas le correctif proposé
-
-La session du pipeline avait raison sur le mécanisme, et s'est trompée sur les
-nombres — puis est revenue le corriger d'elle-même. Elle avait annoncé
-`contrat = 4` quand `origin/device` en porte 3.
-
-Un correctif reçu d'une session voisine se mesure comme tout le reste, **y
-compris quand il vient de celle qui a vu le défaut la première**. Et la mesure
-utile n'était pas dans les branches qu'on a comparées : elle était dans le
-commentaire du fichier qu'on cherchait à protéger.
 
 ## 18 septembre 2026 — le dépôt a ses chuqqot, et on répare depuis elles
 
@@ -7308,7 +6728,6 @@ l'étape qui est morte. Ce qui vaut 186 fois est l'**alerte**, pas la garde.
 Le mot porte tout le second défaut : si la garde avait été muette 186 fois, la
 corriger aurait suffi. C'est précisément parce qu'elle était *vraie* sur 19 que
 le premier correctif seul aurait été cosmétique.
-
 
 **Détecter et prévenir sont deux manques distincts**, et on peut avoir l'un sans
 l'autre. Le site n'a plus qu'un bug réparé ; l'app a une décision à prendre, et
