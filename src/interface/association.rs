@@ -18,10 +18,26 @@
 //!   l'ignore sans un mot ;
 //! * **aucune redirection** n'est tolérée sur ce chemin, pas même un `/` final
 //!   normalisé — d'où une route posée avant le routeur de Leptos ;
-//! * il n'est relu **qu'à l'installation ou à la mise à jour de l'app**, et
-//!   Apple le met en cache derrière son propre CDN. Une erreur ici ne se voit
-//!   pas le jour où on la commet ; elle se voit des semaines plus tard, chez
+//! * il est relu **à l'installation et à la mise à jour de l'app**, et Apple
+//!   le met en cache derrière son propre CDN. Une erreur ici ne se voit pas le
+//!   jour où on la commet ; elle se voit des semaines plus tard, chez
 //!   quelqu'un qui vient d'installer l'app.
+//!
+//!   **Ce fichier disait « *qu'à* l'installation », et ce « ne… que » n'est
+//!   pas mesuré.** Le système rafraîchit aussi la copie d'apps **déjà
+//!   installées** ; à quelle cadence et sous quelles conditions, personne ici
+//!   ne l'a cherché. La session Android l'a relevé le 9 décembre 2026 en
+//!   refusant de bâtir un calendrier sur l'affirmation inverse.
+//!
+//!   ==Une restriction qu'on n'a pas mesurée se relit comme une garantie.== Ce
+//!   qui est établi : le fichier *est* lu à l'installation. Ce qui ne l'est
+//!   pas : qu'il ne le soit *qu'alors*.
+//!
+//!   La conséquence est pratique et elle compte : on ne peut pas compter sur
+//!   un rétrécissement de ce fichier pour n'atteindre que les appareils qui
+//!   portent déjà le code correspondant. Un élargissement non plus — il
+//!   pourrait toucher des appareils dont la liseuse ne sait pas encore lire ce
+//!   qu'on vient de leur accorder, et y rouvrir une interruption.
 //!
 //! C'est cette invisibilité qui justifie le test plus bas. Un fichier qu'on ne
 //! consulte jamais et dont la casse est différée doit être tenu par une
@@ -244,6 +260,59 @@ pub fn corps() -> String {
 /// plateforme. Relevé dans `android/app/build.gradle.kts` — `applicationId` —
 /// et non recopié d'un message.
 pub const PAQUET_ANDROID: &str = "com.labibleont.ont";
+
+/// Le fichier d'Android qui borne, et qui n'est **pas** celui-ci.
+///
+/// `assetlinks()` plus bas accorde le **domaine entier** — `handle_all_urls`
+/// n'a pas de champ de chemins. La borne vit donc dans le filtre d'intention
+/// de l'app, et elle est inscrite ici parce que **rien, dans ce dépôt, ne
+/// pourrait la nommer autrement** :
+///
+/// ```text
+/// ONTBibleApp/android/app/src/main/AndroidManifest.xml
+/// ```
+///
+/// Quatre motifs, relevés par la session Android le 9 décembre 2026 (#420), et
+/// **ils ne sont pas interchangeables** :
+///
+/// ```xml
+/// <data … android:pathPrefix="/fr/lire/" />   les passages
+/// <data … android:pathPrefix="/en/lire/" />
+/// <data … android:path="/fr/lire" />          la table de lecture
+/// <data … android:path="/en/lire" />
+/// ```
+///
+/// Les deux derniers existent parce qu'un `pathPrefix` à barre oblique finale
+/// **ne matche pas le chemin nu**. ==Qui n'en recopierait que deux casserait
+/// la table de lecture sans casser les passages== — une régression qui ne se
+/// voit pas tout de suite, puisque ce qu'on essaie d'abord marche.
+///
+/// Et la barre oblique finale des deux premiers est ce qui refuse
+/// `/fr/lirelesnotes/…`.
+///
+/// ## Le jour d'une seconde langue, il n'y a rien à faire
+///
+/// `/en/lire/` est **déjà déclaré** — il ne sert à rien aujourd'hui et évite
+/// une version sur le Play Store le jour où il servira. C'est donc une
+/// **troisième** langue qui déclenchera le geste, pas la deuxième.
+///
+/// ## Pourquoi Android ne réclame pas ce que ce fichier-ci réclame
+///
+/// Nous accordons `/fr/liseuse/*` et `/fr/webapp/*`. Android ne les prend pas,
+/// et il a raison deux fois :
+///
+/// * `/fr/liseuse/` **contient** `/fr/liseuse/compte` — le préfixe même que
+///   les exclusions d'`EXCLUS` viennent de retirer ;
+/// * et surtout, **aucune des deux liseuses ne sait lire la forme
+///   canonique**. Relevé dans `Router.swift:469` : `parts[1] == "lire"`, là où
+///   le site annonce `og:url = /fr/liseuse/bible/<livre>/<unité>`. Un lien
+///   copié depuis une barre d'adresse ouvre donc l'app **sur rien**.
+///
+/// ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui
+/// marchait en interruption.== C'est le défaut refermé sur le compte, resté
+/// ouvert sur la lecture — et c'est une décision de l'auteur, pas un
+/// correctif : elle change quels liens ouvrent l'app.
+pub const MANIFESTE_ANDROID: &str = "ONTBibleApp/android/app/src/main/AndroidManifest.xml";
 
 /// Les empreintes de signature qu'Android acceptera.
 ///
@@ -619,6 +688,46 @@ mod tests {
                 == 2,
             "les deux empreintes sont identiques — l'une des deux a été recopiée \
              sur l'autre au lieu d'être ajoutée"
+        );
+    }
+
+    /// Le chemin du manifeste Android existe vraiment.
+    ///
+    /// ## Pourquoi on ne contrôle **que** le chemin
+    ///
+    /// L'envie est de vérifier les quatre motifs. Elle est mauvaise, et ce
+    /// fichier porte déjà la leçon trois cents lignes plus haut : une garde
+    /// qui exige d'un dépôt voisin ce qui n'y est pas encore **accuse le
+    /// mauvais dépôt**, et une garde qu'on désarme ne garde plus rien.
+    ///
+    /// Les quatre motifs vivent dans une PR du voisin au moment où ceci est
+    /// écrit. Les exiger ici ferait rougir notre CI pour un travail en cours
+    /// chez quelqu'un d'autre.
+    ///
+    /// Ce que cette garde tient est ce que `MANIFESTE_ANDROID` **affirme** :
+    /// qu'un fichier est là. ==Un pointeur vers le dépôt d'à côté se périme en
+    /// silence : le fichier déménage, la constante reste, et le commentaire
+    /// qui l'explique se relit comme s'il était juste.==
+    ///
+    /// Elle se tait si le dépôt n'est pas là — un test d'accord ne peut pas
+    /// exiger la présence de ce avec quoi il accorde.
+    #[test]
+    fn le_manifeste_android_est_bien_la() {
+        let racine = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+        let voisin = std::path::Path::new(racine).join("ONTBibleApp");
+        if !voisin.is_dir() {
+            return;
+        }
+        // Le chemin se dérive de la constante, jamais réécrit à côté d'elle :
+        // deux exemplaires finiraient par désigner deux endroits, et c'est
+        // précisément ce qu'on vient de documenter.
+        let depuis_la_racine = std::path::Path::new(racine).join(MANIFESTE_ANDROID);
+        assert!(
+            depuis_la_racine.is_file(),
+            "`MANIFESTE_ANDROID` pointe « {MANIFESTE_ANDROID} », qui n'existe \
+             pas. La borne des liens universels d'Android y vit, et ce dépôt \
+             n'a aucun autre moyen de la nommer : un chemin faux rend le \
+             commentaire qui l'explique indétectablement périmé."
         );
     }
 

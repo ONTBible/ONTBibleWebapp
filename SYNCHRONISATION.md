@@ -7343,3 +7343,79 @@ avait reformaté la signature visée entre deux passes. Les épreuves ont rendu
 La parade tient en un geste, et elle est générale : après avoir posé un
 changement par script, **mesurer qu'il est dans le fichier** — un `grep` sur
 ce qu'on vient d'écrire, et `git diff --stat`. 93 insertions, ici.
+
+## 9 décembre 2026, la nuit — réclamer un chemin qu'on ne sait pas lire
+
+La session Android a refusé les trois préfixes que je lui proposais, et elle
+avait raison deux fois. Son refus a désigné un défaut resté ouvert dans notre
+propre fichier d'association.
+
+### Le site annonce une forme que ses deux liseuses ne savent pas lire
+
+```text
+le site annonce      og:url = /fr/liseuse/bible/bereshit/bereshit-1
+notre fichier réclame /fr/liseuse/*  et  /fr/webapp/*
+l'app sait lire      Router.swift:469 — parts[1] == "lire"  → refuse
+l'app construit      Router.swift:511 — "fr/lire/<livre>/<unité>"
+open() rend false    @discardableResult, et rien ne rattrape le refus
+```
+
+Donc un lien de lecture **canonique** — celui qu'un moteur affiche, qu'on
+copie depuis une barre d'adresse, que porte un aperçu de messagerie — ouvre
+l'app et ne va nulle part.
+
+> ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui marchait
+> en interruption.== C'est le défaut refermé sur le compte quelques heures
+> plus tôt, resté ouvert sur la lecture sans que personne le voie.
+
+Les liens partagés **depuis l'app** sont indemnes : elle les écrit en
+`/fr/lire/`, que nous réclamons et qu'elle lit.
+
+Et le second argument d'Android est celui qu'on aurait dû voir seul :
+`/fr/liseuse/` **contient** `/fr/liseuse/compte`. Le même message proposait
+ce préfixe et listait son exclusion.
+
+### Ce qui reste à trancher, et qui n'est pas un correctif
+
+Resserrer le fichier aux seuls `/fr/lire/*` serait meilleur pour le lecteur
+aujourd'hui — un lien non réclamé s'ouvre dans un navigateur, où le site est
+une liseuse complète. Le vrai remède est d'apprendre la forme canonique aux
+deux parseurs, et il demande une version sur chaque magasin.
+
+**Ça change quels liens ouvrent l'app : c'est une décision de l'auteur.**
+
+### Et notre documentation affirmait plus qu'elle ne savait
+
+`association.rs` écrivait que ce fichier n'est relu **qu'**à l'installation ou
+à la mise à jour. Le « ne… que » n'a jamais été mesuré : le système rafraîchit
+aussi la copie d'apps déjà installées, à une cadence que personne ici n'a
+cherchée.
+
+> ==Une restriction qu'on n'a pas mesurée se relit comme une garantie.== Ce
+> qui est établi : le fichier *est* lu à l'installation. Ce qui ne l'est pas :
+> qu'il ne le soit *qu'alors*.
+
+La conséquence est pratique. On avait cru tenir une coïncidence élégante — un
+élargissement du fichier n'atteindrait que les appareils portant déjà le code
+correspondant, puisque les deux voyagent dans la même mise à jour. **Cette
+coïncidence n'est pas établie**, et si elle est fausse, un élargissement
+rouvrirait l'interruption chez qui n'a pas encore la correction.
+
+C'est Android qui l'a attrapée, en refusant de bâtir un calendrier sur une
+prémisse qui l'arrangeait.
+
+### Le manifeste d'Android est inscrit ici, parce que rien d'autre ne le peut
+
+`assetlinks.json` accorde le **domaine entier** — `handle_all_urls` n'a pas de
+champ de chemins. La borne vit donc dans le filtre d'intention de l'app, et
+`MANIFESTE_ANDROID` la nomme, avec ses quatre motifs.
+
+Deux sont des préfixes, deux sont des chemins exacts, et **ils ne sont pas
+interchangeables** : un `pathPrefix` à barre oblique finale ne reconnaît pas
+le chemin nu. ==Qui n'en recopierait que deux casserait la table de lecture
+sans casser les passages== — une régression qu'on ne voit pas, puisque ce
+qu'on essaie d'abord marche.
+
+La garde tient le **chemin**, pas les motifs : les exiger ferait rougir notre
+CI pour une PR en cours chez le voisin. C'est la leçon du 1er octobre, écrite
+dans ce même fichier et appliquée cette fois avant d'avoir à la réapprendre.
