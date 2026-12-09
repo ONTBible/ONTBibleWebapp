@@ -462,6 +462,10 @@ pub fn PageDeLecture(
                 style:--rang="2"
             >
                 {children()}
+                // **Sur toutes les pages du lecteur, et nulle part ailleurs.**
+                // Montée ici plutôt que page par page : la visibilité suit la
+                // vue par construction, sans table de chemins à tenir d'accord.
+                <super::OuvrirDansLApp />
             </div>
         </Bloc>
         </div>

@@ -69,9 +69,19 @@ pub fn Compte() -> impl IntoView {
                 // voir `Ferme`. Ici, détachée en tête, elle **remplaçait**
                 // l'explication dans le regard du lecteur au lieu de s'y
                 // ajouter.
-                <Suspense fallback=|| {
+                <Transition fallback=|| {
                     view! {
-                        <crate::interface::design::Attente lignes=4 />
+                        // **Trois lignes, et le compte vient d'une mesure.** Le bloc résolu porte
+                        // deux lignes — « Votre compte est ouvert… » — puis une
+                        // troisième quand une position existe. La réserve était à
+                        // quatre, et l'image de différence d'un enregistrement a
+                        // montré un décalage d'environ 25 px à l'arrivée : une
+                        // hauteur de ligne, exactement le trop-plein.
+                        //
+                        // ==Une réserve trop haute fait sauter le contenu vers le
+                        // haut ; une réserve trop basse le fait sauter vers le bas.
+                        // Les deux se voient, et seule la bonne ne se voit pas.==
+                        <crate::interface::design::Attente lignes=3 />
                     }
                 }>
                     {move || Suspend::new(async move {
@@ -82,7 +92,7 @@ pub fn Compte() -> impl IntoView {
                             view! { <Ferme /> }.into_any()
                         }
                     })}
-                </Suspense>
+                </Transition>
             </div>
 
             // **Ce que nous gardons** — trois paragraphes qui étaient une
@@ -219,6 +229,53 @@ fn Ferme() -> impl IntoView {
 
     let partiels = disponibles.len() < Fournisseur::tous().len();
 
+    // **En local, aucun de ces boutons ne peut aboutir**, et il faut le dire.
+    //
+    // `adresse_de_retour()` vaut `ORIGINE + /fr/compte/retour`, c'est-à-dire
+    // `https://ontbible.com/…` — l'adresse enregistrée chez les trois
+    // fournisseurs, et qu'on ne peut pas changer par hôte : chacun la
+    // **recompare à l'octet** à l'échange.
+    //
+    // La chaîne, depuis `127.0.0.1` :
+    //
+    // ```text
+    // 1  le cookie « ont_aller » est posé sur 127.0.0.1
+    // 2  le fournisseur reçoit redirect_uri = https://ontbible.com/…
+    // 3  il renvoie le lecteur sur ontbible.com — une autre origine
+    // 4  le cookie n'y existe pas → « cookie d'aller absent »
+    // ```
+    //
+    // ==Un parcours qui ne peut pas aboutir ne doit pas commencer.== Gloire
+    // l'a essayé « très souvent » avant qu'on ne mesure pourquoi : rien à
+    // l'écran ne distinguait un échec systématique d'une panne passagère, et
+    // la fenêtre du fournisseur qui se referme ressemble à un incident.
+    //
+    // Le discriminant est le **profil de compilation** et non l'hôte observé :
+    // `cargo leptos watch` compile en debug, le déploiement en release. Une
+    // lecture de `window.location` serait plus exacte et coûterait un
+    // désaccord d'hydratation pour un cas que ce test couvre entièrement.
+    if cfg!(debug_assertions) {
+        return view! {
+            <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
+            <p class="text-encre">
+                "La connexion ne fonctionne pas sur ce serveur local."
+            </p>
+            <p class="mt-3 text-encre-douce">
+                "L'adresse de retour enregistrée chez Apple, Google et GitHub est "
+                <code>"ontbible.com"</code>
+                " — ils y renvoient quoi qu'il arrive, et le cookie posé ici ne l'y suit pas. "
+                "Pour ouvrir une session, allez sur "
+                <Lien href="https://ontbible.com/fr/liseuse/compte">"ontbible.com"</Lien>
+                "."
+            </p>
+            <p class="mt-3 text-encre-douce">
+                "Tout le reste du site se vérifie ici : la lecture, le lexique, la recherche, "
+                "les réglages et les surlignages, qui fonctionnent sans compte."
+            </p>
+        }
+        .into_any();
+    }
+
     view! {
         <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
 
@@ -321,6 +378,7 @@ fn Ferme() -> impl IntoView {
             "La connexion ne sert qu'à les retrouver sur un autre appareil."
         </PiedDeSection>
     }
+    .into_any()
 }
 
 /// Tous les versets que le lecteur a marqués, rangés par livre.
@@ -355,7 +413,7 @@ fn MesVersets() -> impl IntoView {
         <div class="mt-14 border-t border-filet pt-10">
             <h2 class="text-2xl">"Vos versets"</h2>
 
-            <Suspense fallback=|| {
+            <Transition fallback=|| {
                 view! {
                     <crate::interface::design::Attente lignes=2 bouton=true />
                 }
@@ -493,7 +551,7 @@ fn MesVersets() -> impl IntoView {
                     }
                         .into_any()
                 })}
-            </Suspense>
+            </Transition>
         </div>
     }
 }
@@ -611,6 +669,24 @@ fn FiltreCouleur(
 /// lecteur n'a pas posé d'image.
 #[component]
 fn MonProfil() -> impl IntoView {
+    // **`Transition` et non `Suspense`, et c'est tout le sujet de PRO-250.**
+    //
+    // Les deux attendent une ressource ; ils ne font pas la même chose quand
+    // elle se **recharge**. `Suspense` retombe sur sa forme d'attente — donc
+    // il échange un bloc contre un autre, et deux blocs n'ont jamais tout à
+    // fait la même hauteur. `Transition` garde la vue en place et la remplace
+    // quand la donnée est là.
+    //
+    // ==Un bloc qu'on échange bouge ; un bloc qu'on remplit, non.==
+    //
+    // Ça compte ici plus qu'ailleurs, parce que ce profil se **relit tout
+    // seul** : après un enregistrement, et à chaque passage de `veille`. Avec
+    // `Suspense`, chacun de ces rechargements faisait disparaître le nom, la
+    // bio et le portrait pour les faire revenir — un clignotement que le
+    // lecteur n'a pas demandé et qui ne lui apprend rien.
+    //
+    // La forme d'attente ne sert donc plus qu'au **premier** affichage, quand
+    // il n'y a rien à garder. C'est exactement ce qu'on lui demande.
     let profil = Resource::new_blocking(|| (), |_| async { crate::api::mon_profil().await });
     let (edite, poser_edite) = signal(false);
     let enregistrer = ServerAction::<crate::api::EnregistrerMonProfil>::new();
@@ -648,7 +724,7 @@ fn MonProfil() -> impl IntoView {
         <div class="mt-14 border-t border-filet pt-10">
             <h2 class="text-2xl">"Vous"</h2>
 
-            <Suspense fallback=|| {
+            <Transition fallback=|| {
                 view! {
                     <crate::interface::design::Attente
                         portrait=true
@@ -800,7 +876,7 @@ fn MonProfil() -> impl IntoView {
                         </Show>
                     }
                 })}
-            </Suspense>
+            </Transition>
         </div>
     }
 }

@@ -32,23 +32,31 @@ use leptos::prelude::*;
 
 use crate::interface::ouverture::{adresse_dans_l_app, lire, retenir, Ouverture};
 
-/// Propose l'application, une fois, sur un appareil tactile.
+/// Propose l'application, une fois, sur n'importe quel appareil.
+///
+/// ## Pourquoi plus de restriction au tactile
+///
+/// Le premier jet la bornait à `pointer: coarse` — « ouvrir dans l'app, c'est
+/// un téléphone ». **C'était faux ici : il existe une app macOS**, et Gloire
+/// l'a constaté en cherchant la bande sur son Mac.
+///
+/// ==Une restriction tirée de l'usage général d'un motif se trompe dès que le
+/// projet qui l'emploie n'est pas le cas général.== Notion l'affiche sur
+/// bureau pour exactement cette raison.
+///
+/// ## Elle lit la vue, elle ne la reçoit pas
+///
+/// Montée par `PageDeLecture`, elle est donc sur **toutes** les pages du
+/// lecteur et nulle part ailleurs — par construction, sans table de chemins à
+/// tenir d'accord.
+///
+/// Le chemin ne sert qu'à **choisir la destination**, jamais à décider de
+/// l'affichage : un passage ouvre ce passage, le reste ouvre l'app là où elle
+/// en était. C'est la nuance que le §8 undecies avait payée — décider une
+/// visibilité sur l'URL s'est fait prendre en défaut, dériver une destination
+/// ne le peut pas.
 #[component]
-pub fn OuvrirDansLApp(
-    /// L'identifiant du livre — « bereshit ».
-    #[prop(into)]
-    livre_id: String,
-    /// L'identifiant de l'unité — « bereshit-1 ».
-    #[prop(into)]
-    unite_id: String,
-    /// Les versets désignés, « 1-3 », ou rien.
-    #[prop(into, optional)]
-    versets: String,
-) -> impl IntoView {
-    let livre_id = StoredValue::new(livre_id);
-    let unite_id = StoredValue::new(unite_id);
-    let versets = StoredValue::new(versets);
-
+pub fn OuvrirDansLApp() -> impl IntoView {
     // `None` des deux côtés au premier rendu : le serveur ne connaît pas le
     // stockage, et prétendre le contraire ferait un désaccord d'hydratation.
     let choix = RwSignal::new(None::<Ouverture>);
@@ -61,10 +69,22 @@ pub fn OuvrirDansLApp(
         choix.set(Some(reponse));
     };
 
+    // Un passage est `/fr/<arbre>/bible/<livre>/<unité>` : cinq segments, le
+    // troisième valant « bible ». Toute autre page du lecteur ouvre l'app sans
+    // destination — elle revient là où elle en était, ce qu'on demande d'un
+    // bouton « ouvrir dans l'application » sur un écran qui n'est pas du texte.
+    let emplacement = leptos_router::hooks::use_location();
     let adresse = move || {
-        livre_id.with_value(|l| {
-            unite_id.with_value(|u| versets.with_value(|v| adresse_dans_l_app(l, u, v)))
-        })
+        let chemin = emplacement.pathname.get();
+        let segments: Vec<String> = chemin
+            .split('/')
+            .filter(|s| !s.is_empty())
+            .map(str::to_string)
+            .collect();
+        match segments.as_slice() {
+            [_, _, bible, livre, unite] if bible == "bible" => adresse_dans_l_app(livre, unite, ""),
+            _ => "ont://".to_string(),
+        }
     };
 
     view! {
@@ -72,11 +92,8 @@ pub fn OuvrirDansLApp(
             {move || {
                 let adresse = adresse();
                 view! {
-                    // `tactile` borne l'affichage aux appareils à pointeur
-                    // grossier, en CSS et non en JavaScript : une détection par
-                    // chaîne d'agent se périme, une requête média constate.
                     <div
-                        class="tactile se-poser fixed inset-x-0 bottom-0 z-40 \
+                        class="se-poser fixed inset-x-0 bottom-0 z-40 \
                                border-t border-filet bg-surface-haute/95 \
                                px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 \
                                backdrop-blur-sm"
