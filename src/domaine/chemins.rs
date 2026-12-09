@@ -57,6 +57,47 @@ pub fn unite_au_verset(arbre: Arbre, livre: &str, unite: &str, versets: &str) ->
     format!("{}?v={versets}", self::unite(arbre, livre, unite))
 }
 
+/// Le chemin **à partager** — et ce n'est pas le canonique.
+///
+/// ## Pourquoi on partage une forme que le site ne déclare plus
+///
+/// Les deux liseuses ne savent lire qu'**une** forme de lien public, et ce
+/// n'est pas celle que le site annonce depuis le 29 septembre 2026 :
+///
+/// ```text
+/// le site annonce   og:url = /fr/liseuse/bible/<livre>/<unité>
+/// l'app sait lire   Router.swift:469 — parts[1] == "lire"
+/// l'app construit   Router.swift:511 — "fr/lire/<livre>/<unité>"
+/// ```
+///
+/// Un lien partagé sous la forme canonique ouvre donc l'app **sur rien** chez
+/// qui l'a installée : le lien universel la met au premier plan, son routeur
+/// refuse le chemin, et plus rien n'arrive.
+///
+/// ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui
+/// marchait en interruption.==
+///
+/// `/fr/lire/…` est la seule forme qui marche partout, et elle marche vraiment
+/// partout — mesuré en production :
+///
+/// ```text
+/// /fr/lire/bereshit/bereshit-1?v=1-3  308 → /fr/liseuse/bible/…?v=1-3
+/// ```
+///
+/// Un navigateur suit la redirection, paramètre compris ; une liseuse la lit
+/// directement. Le canonique, lui, reste dans la page — c'est exactement son
+/// rôle : dire quelle adresse fait foi quand plusieurs mènent au même texte.
+///
+/// ## Le segment de langue est en dur, et c'est voulu
+///
+/// Les deux liseuses ignorent *laquelle* — elles vérifient le second segment,
+/// pas le premier. Mais `/en/lire/` est déjà déclaré chez Android, et le jour
+/// d'une édition anglaise ce chemin devra suivre la langue de la page plutôt
+/// que de rester français.
+pub fn a_partager(livre: &str, unite: &str) -> String {
+    format!("/fr/lire/{livre}/{unite}")
+}
+
 /// Le lexique des intraduisibles.
 pub fn lexique(arbre: Arbre) -> String {
     format!("{}/lexique", arbre.racine())
@@ -129,6 +170,58 @@ pub fn canonique(chemin: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    use super::*;
+
+    /// Le lien partagé reste celui que les deux liseuses savent lire.
+    ///
+    /// ## Ce que cette garde empêche, et pourquoi il le faut
+    ///
+    /// Elle rejoue **le `guard` des deux liseuses** plutôt que de comparer une
+    /// chaîne : `parts[1] == "lire"`, relevé dans `Router.swift:469`. Une
+    /// comparaison littérale casserait au premier renommage de livre et ne
+    /// dirait rien de ce qui compte.
+    ///
+    /// Le jour où quelqu'un trouvera bizarre que le site partage une adresse
+    /// qu'il ne déclare pas canonique — c'est une bizarrerie, et elle est
+    /// voulue —, il la « corrigera » vers la forme canonique. Le site
+    /// continuera de marcher, les liens aussi dans un navigateur, et ==seuls
+    /// les lecteurs ayant l'app verraient leur lien ouvrir l'app sur rien==.
+    ///
+    /// Aucune autre épreuve ne peut l'attraper : le rendu est juste, la
+    /// composition est juste, et l'adresse mène bien au bon texte.
+    #[test]
+    fn le_lien_partage_est_celui_que_les_liseuses_lisent() {
+        let partage = a_partager("bereshit", "bereshit-1");
+        let segments: Vec<&str> = partage.split('/').filter(|s| !s.is_empty()).collect();
+
+        assert_eq!(
+            segments.get(1),
+            Some(&"lire"),
+            "les deux liseuses exigent « lire » en second segment \
+             (Router.swift:469). « {partage} » ouvrirait l'app sur rien."
+        );
+        assert!(
+            segments.len() >= 4,
+            "le livre et l'unité doivent suivre : « {partage} »"
+        );
+        assert_eq!(segments.get(2), Some(&"bereshit"));
+        assert_eq!(segments.get(3), Some(&"bereshit-1"));
+
+        // **Le témoin négatif.** Sans lui, la garde passerait aussi sur une
+        // forme canonique dont le second segment serait « lire » par accident
+        // — et surtout, elle ne dirait pas ce qu'elle refuse.
+        for arbre in Arbre::TOUS {
+            let canonique = unite(arbre, "bereshit", "bereshit-1");
+            assert_ne!(
+                partage,
+                canonique,
+                "le partage est retombé sur la forme canonique de « {} » : \
+                 c'est celle qu'aucune des deux liseuses ne sait lire",
+                arbre.segment()
+            );
+        }
+    }
+
     use super::*;
 
     /// **Aucune adresse d'arbre n'est écrite à la main dans l'interface.**

@@ -447,7 +447,6 @@ pub fn Passage() -> impl IntoView {
                                     selection=choix
                                     livre=livre_pour_renvoi
                                     chapitre=rang
-                                    chemin=crate::domaine::chemins::unite(crate::interface::arbre::arbre_maintenant(), &p.livre_id, &chapitre_id)
                                     textes=textes
                                     livre_id=p.livre_id.clone()
                                     unite_id=chapitre_id.clone()
