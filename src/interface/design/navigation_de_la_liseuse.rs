@@ -326,11 +326,23 @@ fn BarreLaterale() -> impl IntoView {
             // La marque en tête, petite : on est dans la liseuse, elle rappelle
             // où l'on est sans se proclamer. Elle mène à l'édition — c'est la
             // porte dans l'autre sens.
+            //
+            // **Elle a été réduite le 10 décembre 2026**, après avoir mis cette
+            // barre à côté de celle de l'app sur iPad. À `w-36` elle occupait
+            // **55 %** de la largeur de la barre — le défaut que le §5 avait
+            // corrigé sur l'ouverture en août, rejoué dans un cadre trois fois
+            // plus étroit : ==on voyait une enseigne là où il faut une
+            // signature.==
+            //
+            // L'app, elle, n'en porte **aucune** dans sa barre : elle sait où
+            // elle est. Ici il en faut une — c'est la porte vers l'édition et
+            // la convention la plus ancienne du web —, mais une signature
+            // suffit.
             <A href="/fr" attr:class="mb-6 block px-3 no-underline">
                 <img
                     src=image("wordmark.svg")
                     alt="La Bible ONT"
-                    class="w-36 opacity-80 transition-opacity hover:opacity-100"
+                    class="w-24 opacity-80 transition-opacity hover:opacity-100"
                 />
             </A>
 
@@ -350,7 +362,7 @@ fn BarreLaterale() -> impl IntoView {
                                         &p.chapter_id,
                                         &p.verse.to_string(),
                                     )
-                                    attr:class="presse--ligne survol mb-3 flex items-center gap-3 rounded-full px-3 py-2 font-titre text-sm text-encre-douce no-underline hover:text-encre"
+                                    attr:class="presse--ligne survol mb-3 flex items-center gap-2.5 rounded-full px-3 py-2 font-titre text-sm text-encre-douce no-underline hover:text-encre"
                                 >
                                     <Signe nom="signet" plein=true />
                                     <span class="flex-1 truncate">"Reprendre"</span>
@@ -446,12 +458,40 @@ fn BarreLaterale() -> impl IntoView {
                                         // C'est `ONTPresse(echelle: 0.985)`,
                                         // que l'app nomme `.ontLigne`.
                                         let base = "presse--ligne survol flex items-center \
-                                                    gap-3 rounded-full px-3 py-2 font-titre text-sm \
+                                                    gap-2.5 rounded-full px-3 py-2 font-titre text-sm \
                                                     no-underline";
+                                        // **L'aplat de marque, pas l'accent
+                                        // voilé.** Relevé dans le Swift le
+                                        // 10 décembre 2026, après que l'auteur
+                                        // a mis les deux barres côte à côte sur
+                                        // iPad : `brandInk` en fond, `onBrand`
+                                        // en texte. Le site peignait un voile
+                                        // d'accent à 15 % cerclé d'un filet —
+                                        // une pastille, là où l'app pose une
+                                        // capsule pleine.
+                                        //
+                                        // ==Un état qui se dit par un voile se
+                                        // lit comme un survol ; un état qui se
+                                        // dit par un aplat se lit comme un
+                                        // choix.==
+                                        //
+                                        // Et l'icône **n'est dorée que sur les
+                                        // lignes qu'on n'a pas choisies.** Sur
+                                        // iPad, `.sidebarAdaptable` peint le
+                                        // symbole avec la teinte de l'app et le
+                                        // libellé en encre ; une fois la ligne
+                                        // choisie, les deux prennent l'encre de
+                                        // l'aplat. Le Mac, lui, les met à la
+                                        // même couleur dans les deux cas — deux
+                                        // plateformes, deux règles, et c'est
+                                        // l'iPad qu'on compare ici.
                                         if actif() {
-                                            format!("{base} bg-accent/15 ring-1 ring-accent/30 text-accent")
+                                            format!("{base} bg-marque-encre text-sur-marque")
                                         } else {
-                                            format!("{base} text-encre-douce hover:text-encre")
+                                            format!(
+                                                "{base} text-encre [&>svg]:text-accent \
+                                                 hover:text-encre"
+                                            )
                                         }
                                     }
                                 >
@@ -564,7 +604,7 @@ fn BarreLaterale() -> impl IntoView {
                                                                         crate::interface::arbre::arbre_maintenant(),
                                                                         &id,
                                                                     )
-                                                                    attr:class="presse--ligne survol flex items-center gap-3 rounded-full py-1.5 px-3 font-titre text-sm text-encre-douce no-underline hover:text-encre"
+                                                                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full py-1.5 px-3 font-titre text-sm text-encre-douce no-underline hover:text-encre"
                                                                 >
                                                                     <Signe nom="feuillets" />
                                                                     <span class="truncate">{titre}</span>
@@ -599,7 +639,7 @@ fn BarreLaterale() -> impl IntoView {
                     href=crate::domaine::chemins::compte(
                         crate::interface::arbre::arbre_maintenant(),
                     )
-                    attr:class="presse--ligne survol flex items-center gap-3 rounded-full border border-filet px-3 py-2 font-titre text-sm text-encre-douce no-underline hover:border-or/50 hover:text-encre"
+                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full px-3 py-2 font-titre text-sm text-encre [&>svg]:text-accent no-underline hover:text-encre"
                 >
                     <Signe nom="compte" plein=true />
                     "Vous"

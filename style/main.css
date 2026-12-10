@@ -179,6 +179,18 @@
      le texte plein, il se prend dans `jetons.css`, qui l'a déjà.          */
   --color-sur-marque-accent: var(--ont-onBrandAccent);
 
+  /* Et voilà le troisième emploi, le 10 décembre 2026 : la **ligne choisie de
+     la barre latérale**. C'est `BarreLateraleONT.swift` qui tranche, et il
+     n'emploie pas l'accent —
+
+         if choisie { return ONTColors.brandInk(theme.mode) }   // le fond
+         choisie ? ONTColors.onBrand(theme.mode) : theme.ink    // le texte
+
+     — donc l'aplat de marque et son **texte plein**, pas sa variante accent.
+     Le commentaire ci-dessus avait prévu ce jour ; le jeton était déjà dans
+     `jetons.css`, il ne manquait que la correspondance.                    */
+  --color-sur-marque: var(--ont-onBrand);
+
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
      sur une teinte chaude —, de l'encre à 10 % sur du parchemin, où c'est le
