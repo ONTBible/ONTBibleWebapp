@@ -34,12 +34,12 @@
   "shortcuts": [
     {
       "name": "Lire",
-      "url": "/fr/liseuse/bible",
+      "url": "/fr/reader/bible",
       "description": "Le sommaire du corpus"
     },
     {
       "name": "Lexique",
-      "url": "/fr/liseuse/lexique",
+      "url": "/fr/reader/lexicon",
       "description": "Les intraduisibles"
     }
   ]

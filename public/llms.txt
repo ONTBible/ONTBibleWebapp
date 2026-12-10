@@ -26,22 +26,22 @@ Trois conséquences, qui ne sont pas des erreurs :
 - **Les noms propres restent sous leur forme hébraïque.** Mitsrayim, Bavel,
   Yerushalayim.
 
-La page qui expose tout cela est [Le pourquoi](https://ontbible.com/fr/le-pourquoi).
+La page qui expose tout cela est [Le pourquoi](https://ontbible.com/fr/why).
 C'est la première à lire.
 
 ## Le propos
 
-- [Le pourquoi](https://ontbible.com/fr/le-pourquoi) : l'ontologie grecque, l'ontologie hébraïque, l'hellénisation depuis 312 av., et la méthode de restitution
-- [Ce que l'ONT n'est pas](https://ontbible.com/fr/ce-que-l-ont-n-est-pas) : les cinq choses qu'on lui prête et qu'elle refuse
+- [Le pourquoi](https://ontbible.com/fr/why) : l'ontologie grecque, l'ontologie hébraïque, l'hellénisation depuis 312 av., et la méthode de restitution
+- [Ce que l'ONT n'est pas](https://ontbible.com/fr/what-ont-is-not) : les cinq choses qu'on lui prête et qu'elle refuse
 - [L'auteur](https://ontbible.com/fr/l-auteur) : Gloire Bikouta, et l'origine du projet
 
 ## Le corpus
 
-- [Le sommaire](https://ontbible.com/fr/liseuse/bible) : les livres, écrits et à venir
-- [Le lexique](https://ontbible.com/fr/liseuse/lexique) : les intraduisibles, chacun avec sa définition et ses occurrences
+- [Le sommaire](https://ontbible.com/fr/reader/bible) : les livres, écrits et à venir
+- [Le lexique](https://ontbible.com/fr/reader/lexicon) : les intraduisibles, chacun avec sa définition et ses occurrences
 - [Le plan du site](https://ontbible.com/sitemap.xml) : toutes les adresses
 
-Chaque unité se lit à `/fr/liseuse/bible/{livre}/{unité}`, et un passage précis à
+Chaque unité se lit à `/fr/reader/bible/{livre}/{unité}`, et un passage précis à
 `?v=1-5`. Tout le texte est rendu par le serveur : il est dans le HTML, sans
 JavaScript.
 
@@ -59,7 +59,7 @@ nom propre hébreu.
 
 ## L'application
 
-- [L'app iOS](https://ontbible.com/fr/l-app) : le même corpus, hors ligne
+- [L'app iOS](https://ontbible.com/fr/app) : le même corpus, hors ligne
 
 ## Ce que le site n'est pas
 

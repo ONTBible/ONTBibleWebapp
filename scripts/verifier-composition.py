@@ -71,33 +71,33 @@ HORS_ARBRE = [
     # un état ni dans l'autre.
     "/admin",
     "/fr",
-    "/fr/le-pourquoi",
-    "/fr/ce-que-l-ont-n-est-pas",
-    "/fr/l-app",
-    "/fr/accessibilite",
-    "/fr/assistance",
-    "/fr/confidentialite",
-    "/fr/conditions",
+    "/fr/why",
+    "/fr/what-ont-is-not",
+    "/fr/app",
+    "/fr/accessibility",
+    "/fr/support",
+    "/fr/privacy",
+    "/fr/terms",
 ]
 
 # Ce que chaque arbre porte, sous sa racine.
 SOUS_UN_ARBRE = [
     "/qahal",
     "/bible",
-    "/bible/partie/torah",
+    "/bible/part/torah",
     "/bible/bereshit",
     "/bible/bereshit/bereshit-1",
-    "/lexique",
-    "/lexique/adam",
-    "/lexique/prononciation",
+    "/lexicon",
+    "/lexicon/adam",
+    "/lexicon/pronunciation",
     "/chuqqot",
-    "/compte",
-    "/compte/lecture",
-    "/rechercher?q=ruach",
+    "/account",
+    "/account/reading",
+    "/search?q=ruach",
 ]
 
 PAGES = HORS_ARBRE + [
-    f"/fr/{arbre}{suite}" for arbre in ("liseuse", "webapp") for suite in SOUS_UN_ARBRE
+    f"/fr/{arbre}{suite}" for arbre in ("reader", "webapp") for suite in SOUS_UN_ARBRE
 ]
 
 # L'espace ordinaire devant une ponctuation double, ou juste après un guillemet
@@ -199,8 +199,8 @@ def prefixes_restes(document: str) -> list[str]:
 # l'autre, il passe pour une mise en page — d'où cette garde, qui refuse les
 # deux.
 PORTENT_DU_CORPUS = (
-    "/lexique/prononciation",
-    "/rechercher",
+    "/lexicon/pronunciation",
+    "/search",
 )
 
 
@@ -217,9 +217,9 @@ def porte_du_corpus(page: str) -> bool:
     morceaux = [m for m in page.split("/") if m]
     # `/fr/<arbre>/bible/partie/<id>` a la même longueur qu'un passage et n'en
     # est pas un : c'est la liste des livres d'une partie.
-    if len(morceaux) == 5 and morceaux[2] == "bible" and morceaux[3] != "partie":
+    if len(morceaux) == 5 and morceaux[2] == "bible" and morceaux[3] != "part":
         return True
-    return len(morceaux) == 4 and morceaux[2] == "lexique"
+    return len(morceaux) == 4 and morceaux[2] == "lexicon"
 
 
 def texte_de(page: str) -> str:

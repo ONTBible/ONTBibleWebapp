@@ -1629,23 +1629,35 @@ hreflang, Open Graph, JSON-LD), **et la liseuse complète** (voir §8 bis).
 ```
 /            → 307 vers /fr        (temporaire : « / » choisira la langue un jour)
 /fr                                la page d'accueil — voir ci-dessous
-/fr/le-pourquoi                    l'essai de fond
-/fr/l-app                          installer l'application
-/fr/ce-que-l-ont-n-est-pas         les cinq lignes du §10 du vault
-/fr/l-auteur                       premier jet, en attente de sa relecture
-/fr/confidentialite                vérifiée dans le code de l'app, pas recopiée
-/fr/conditions
-/fr/lire                           le sommaire des 70 livres
-/fr/lire/{livre}                   ses unités, avec le renvoi classique
-/fr/lire/{livre}/{unité}?v=1-3     un passage — la route des liens partagés
-/fr/rechercher?q=ruach&ou=partout   la recherche — texte, gloses, hébreu
-/fr/lexique                        les 105 intraduisibles
-/fr/lexique/{lemme}                la fiche — définition **et** occurrences
+/fr/why                            l'essai de fond
+/fr/app                            installer l'application
+/fr/what-ont-is-not                les cinq lignes du §10 du vault
+/fr/privacy  /fr/terms             vérifiées dans le code de l'app, pas recopiées
+/fr/support  /fr/accessibility
+/fr/{arbre}/bible                  le sommaire — {arbre} = reader (l'édition) ou webapp
+/fr/{arbre}/bible/{livre}/{unité}?v=1-3   un passage
+/fr/{arbre}/search?q=ruach&ou=partout     la recherche — texte, gloses, hébreu
+/fr/{arbre}/lexicon/{lemme}        la fiche — définition **et** occurrences
+/fr/{arbre}/account                le compte
+/admin                             le registre des droits, hors des arbres
+/fr/lire/{livre}/{unité}?v=1-3     308 — la forme des liens partagés depuis l'app
 /.well-known/apple-app-site-association   application/json, aucune redirection
 /manifest.webmanifest              ce qui rend le site installable sur Android
 /llms.txt                          le cadre de lecture, posé avant toute page
-/sitemap.xml                       157 adresses, calculées, jamais écrites
+/sitemap.xml                       calculé, jamais écrit
 ```
+
+**Les adresses sont en anglais depuis le 10 décembre 2026**, sur décision de
+l'auteur : une adresse est du code. Le préfixe porte la langue de l'interface,
+les mots qui suivent sont les mêmes sous `/fr/` et sous `/en/`. Toute adresse
+française servie avant — `/fr/liseuse/…`, `/fr/le-pourquoi`, `/fr/lexique/…` —
+mène à sa forme anglaise en **un seul** 308, et ce pour toujours. La table est
+`domaine::chemins::MOTS_FRANCAIS` ; les noms du corpus (livres, unités, lemmes,
+`qahal`, `chuqqot`) ne s'y trouvent pas et ne se traduisent pas.
+
+Restent en français, en attente : l'association d'app (tant qu'aucune version en
+vente ne route `/fr/reader/`) et les trois routes OAuth `/fr/compte/{aller,
+retour,partir}` (l'adresse de retour est déclarée chez Google et GitHub).
 
 ### L'accueil montre, il n'annonce pas
 

@@ -303,7 +303,7 @@ impl Arbre {
     /// par une adresse que plus rien n'engendre.
     pub fn segment(self) -> &'static str {
         match self {
-            Arbre::Liseuse => "liseuse",
+            Arbre::Liseuse => "reader",
             Arbre::Webapp => "webapp",
         }
     }
@@ -918,8 +918,8 @@ mod tests {
     /// `c_est_la_liseuse` a déjà payé, et `du_chemin` emploie la même forme.
     #[test]
     fn un_arbre_se_reconnait_sans_deborder() {
-        assert_eq!(Arbre::du_chemin("/fr/liseuse"), Some(Arbre::Liseuse));
-        assert_eq!(Arbre::du_chemin("/fr/liseuse/"), Some(Arbre::Liseuse));
+        assert_eq!(Arbre::du_chemin("/fr/reader"), Some(Arbre::Liseuse));
+        assert_eq!(Arbre::du_chemin("/fr/reader/"), Some(Arbre::Liseuse));
         assert_eq!(
             Arbre::du_chemin("/fr/webapp/bible/bereshit"),
             Some(Arbre::Webapp)
@@ -927,7 +927,7 @@ mod tests {
         assert_eq!(Arbre::du_chemin("/fr/webappnt-ils"), None);
         assert_eq!(Arbre::du_chemin("/fr/liseusement"), None);
         assert_eq!(Arbre::du_chemin("/fr"), None);
-        assert_eq!(Arbre::du_chemin("/fr/l-app"), None);
+        assert_eq!(Arbre::du_chemin("/fr/app"), None);
     }
 
     /// La racine d'un arbre se compose de son segment, et d'aucun littéral.
@@ -1192,16 +1192,16 @@ mod epreuves_de_la_liseuse {
     fn l_edition_garde_la_nuit_d_aubergine() {
         for chemin in [
             "/fr",
-            "/fr/le-pourquoi",
+            "/fr/why",
             "/fr/l-auteur",
-            "/fr/l-app",
-            "/fr/ce-que-l-ont-n-est-pas",
+            "/fr/app",
+            "/fr/what-ont-is-not",
             // Elle montre du corpus, et elle garde pourtant la nuit : elle
             // porte une ouverture, et une ouverture ne survit pas au clair.
-            "/fr/rechercher",
-            "/fr/rechercher?q=ruach",
-            "/fr/confidentialite",
-            "/fr/conditions",
+            "/fr/search",
+            "/fr/search?q=ruach",
+            "/fr/privacy",
+            "/fr/terms",
             "/",
         ] {
             assert!(!c_est_la_liseuse(chemin), "{chemin} est l'édition");

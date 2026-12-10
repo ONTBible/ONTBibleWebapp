@@ -35,7 +35,7 @@ pub fn bible(arbre: Arbre) -> String {
 
 /// Une partie du corpus — la Torah, les Nevi'im.
 pub fn partie(arbre: Arbre, id: &str) -> String {
-    format!("{}/bible/partie/{id}", arbre.racine())
+    format!("{}/bible/part/{id}", arbre.racine())
 }
 
 /// Un livre, et la liste de ses unités.
@@ -100,12 +100,12 @@ pub fn a_partager(livre: &str, unite: &str) -> String {
 
 /// Le lexique des intraduisibles.
 pub fn lexique(arbre: Arbre) -> String {
-    format!("{}/lexique", arbre.racine())
+    format!("{}/lexicon", arbre.racine())
 }
 
 /// La fiche d'un lemme.
 pub fn fiche(arbre: Arbre, lemme: &str) -> String {
-    format!("{}/lexique/{lemme}", arbre.racine())
+    format!("{}/lexicon/{lemme}", arbre.racine())
 }
 
 /// La feuille de prononciation.
@@ -113,7 +113,7 @@ pub fn fiche(arbre: Arbre, lemme: &str) -> String {
 /// **Sous le lexique et non à côté**, comme chez l'app : elle explique comment
 /// lire ce que les fiches écrivent, elle n'est pas une sixième destination.
 pub fn prononciation(arbre: Arbre) -> String {
-    format!("{}/lexique/prononciation", arbre.racine())
+    format!("{}/lexicon/pronunciation", arbre.racine())
 }
 
 /// Le Qahal — le rassemblement des lecteurs.
@@ -128,22 +128,22 @@ pub fn chuqqot(arbre: Arbre) -> String {
 
 /// « Vous » — le compte, et ce qui s'y règle.
 pub fn compte(arbre: Arbre) -> String {
-    format!("{}/compte", arbre.racine())
+    format!("{}/account", arbre.racine())
 }
 
 /// Les réglages de lecture, sous le compte.
 pub fn reglages(arbre: Arbre) -> String {
-    format!("{}/compte/lecture", arbre.racine())
+    format!("{}/account/reading", arbre.racine())
 }
 
 /// Les surlignages du lecteur, sous le compte.
 pub fn surlignages(arbre: Arbre) -> String {
-    format!("{}/compte/surlignages", arbre.racine())
+    format!("{}/account/highlights", arbre.racine())
 }
 
 /// Le profil du lecteur, sous le compte.
 pub fn profil(arbre: Arbre) -> String {
-    format!("{}/compte/profil", arbre.racine())
+    format!("{}/account/profile", arbre.racine())
 }
 
 /// L'écran d'administration — **hors des arbres**, sans préfixe de langue :
@@ -154,7 +154,7 @@ pub fn administration() -> String {
 
 /// La recherche, vide.
 pub fn rechercher(arbre: Arbre) -> String {
-    format!("{}/rechercher", arbre.racine())
+    format!("{}/search", arbre.racine())
 }
 
 /// Le même chemin, dans l'autre arbre.
@@ -182,6 +182,96 @@ pub fn dans(arbre: Arbre, chemin: &str) -> String {
 /// et le seul qu'aucune ligne de Rust ne fabrique.
 pub fn canonique(chemin: &str) -> String {
     dans(Arbre::CANONIQUE, chemin)
+}
+
+/// Les mots français des adresses, et leur forme anglaise.
+///
+/// ## Pourquoi les adresses ont changé de langue
+///
+/// Décidé par l'auteur le 10 décembre 2026 : une adresse est du code, et le code
+/// s'écrit en anglais. Le préfixe porte la langue de l'**interface** — `/fr/` ou
+/// `/en/` —, les mots qui suivent sont les mêmes sous les deux.
+///
+/// ## Ce que la table ne traduit pas
+///
+/// Les identifiants du corpus — `bereshit`, `bereshit-1`, un lemme — et les noms
+/// hébreux des onglets, `qahal` et `chuqqot` : ce sont des noms propres, ils ne
+/// se traduisent pas plus dans une adresse que dans le texte.
+///
+/// ## Les anciennes ne meurent pas
+///
+/// Chaque mot de gauche a été servi, donc copié, partagé, indexé. [`en_anglais`]
+/// les renvoie en 308 **pour toujours** — c'est la règle de `main.rs` : *une
+/// adresse qu'on a servie une heure doit être renvoyée pour toujours.*
+pub const MOTS_FRANCAIS: [(&str, &str); 16] = [
+    // Les deux arbres. `webapp` est déjà anglais.
+    ("liseuse", "reader"),
+    // Les onglets et leurs pages.
+    ("lexique", "lexicon"),
+    ("prononciation", "pronunciation"),
+    ("compte", "account"),
+    ("lecture", "reading"),
+    ("surlignages", "highlights"),
+    ("profil", "profile"),
+    ("rechercher", "search"),
+    ("partie", "part"),
+    // Les pages hors des arbres.
+    ("le-pourquoi", "why"),
+    ("ce-que-l-ont-n-est-pas", "what-ont-is-not"),
+    ("l-app", "app"),
+    ("confidentialite", "privacy"),
+    ("conditions", "terms"),
+    ("assistance", "support"),
+    ("accessibilite", "accessibility"),
+];
+
+/// Le même chemin, ses mots français remplacés — ou `None` s'il n'en portait
+/// aucun.
+///
+/// **Par segment, jamais par sous-chaîne** : `lecture` est un mot de la table,
+/// et une unité qui s'appellerait `lecture-publique` ne doit pas devenir
+/// `reading-publique`. Seuls les segments **structurels** sont regardés — ceux
+/// qui précèdent un identifiant du corpus —, pour la même raison : un lemme
+/// pourrait un jour s'écrire comme un mot de la table.
+pub fn en_anglais(chemin: &str) -> Option<String> {
+    let mut segments: Vec<&str> = chemin.split('/').collect();
+    // `["", "fr", …]` — un chemin du site commence par sa langue.
+    if !matches!(segments.get(1), Some(&"fr") | Some(&"en")) {
+        return None;
+    }
+    let traduire = |mot: &str| {
+        MOTS_FRANCAIS
+            .iter()
+            .find(|(francais, _)| *francais == mot)
+            .map(|(_, anglais)| *anglais)
+    };
+    let mut change = false;
+    let mut remplacer = |segments: &mut Vec<&str>, rang: usize| {
+        if let Some(anglais) = segments.get(rang).and_then(|mot| traduire(mot)) {
+            segments[rang] = anglais;
+            change = true;
+        }
+    };
+    // Le segment 2 : un arbre, ou une page hors arbre.
+    remplacer(&mut segments, 2);
+    // Le segment 3 : l'onglet — **seulement sous un arbre**.
+    if matches!(segments.get(2), Some(&"reader") | Some(&"webapp")) {
+        remplacer(&mut segments, 3);
+        // Le segment 4 : une page nommée d'un onglet, et **seulement** les
+        // paires connues. Sous `bible/<livre>`, le segment 4 est une unité du
+        // corpus, et une unité ne se traduit pas même si elle s'écrit
+        // `lecture`.
+        let page_nommee = matches!(
+            (segments.get(3).copied(), segments.get(4).copied()),
+            (Some("bible"), Some("partie"))
+                | (Some("lexicon"), Some("prononciation"))
+                | (Some("account"), Some("lecture" | "surlignages" | "profil"))
+        );
+        if page_nommee {
+            remplacer(&mut segments, 4);
+        }
+    }
+    change.then(|| segments.join("/"))
 }
 
 #[cfg(test)]
@@ -368,12 +458,12 @@ mod tests {
     #[test]
     fn le_corpus_vit_sous_bible() {
         let a = Arbre::Liseuse;
-        assert_eq!(livre(a, "bereshit"), "/fr/liseuse/bible/bereshit");
+        assert_eq!(livre(a, "bereshit"), "/fr/reader/bible/bereshit");
         assert_eq!(
             unite(a, "bereshit", "bereshit-1"),
-            "/fr/liseuse/bible/bereshit/bereshit-1"
+            "/fr/reader/bible/bereshit/bereshit-1"
         );
-        assert_eq!(partie(a, "torah"), "/fr/liseuse/bible/partie/torah");
+        assert_eq!(partie(a, "torah"), "/fr/reader/bible/part/torah");
     }
 
     /// `dans` remplace la racine, et laisse tranquille ce qui n'en a pas.
@@ -390,7 +480,7 @@ mod tests {
             sous_webapp
         );
         // Ce qui n'appartient à aucun arbre ne bouge pas.
-        for hors in ["/fr", "/fr/l-app", "/fr/le-pourquoi", "/fr/conditions"] {
+        for hors in ["/fr", "/fr/app", "/fr/why", "/fr/terms"] {
             assert_eq!(dans(Arbre::Webapp, hors), hors);
             assert_eq!(dans(Arbre::Liseuse, hors), hors);
         }

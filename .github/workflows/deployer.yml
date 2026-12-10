@@ -638,7 +638,7 @@ jobs:
       - name: Vérifier
         run: |
           sleep 10
-          for chemin in /fr /fr/liseuse/bible /fr/webapp/bible \
+          for chemin in /fr /fr/reader/bible /fr/webapp/bible /fr/why \
                         /.well-known/apple-app-site-association; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' "https://ontbible.com$chemin")
             printf '%-46s %s\n' "$chemin" "$code"
@@ -668,9 +668,9 @@ jobs:
             # Les trois âges mènent tous à l'arbre canonique, sous `bible`
             # pour ce qui vient du corpus.
             case "$depuis" in
-              /fr/lire*)   cible="/fr/liseuse/bible${depuis#/fr/lire}" ;;
-              /fr/webapp*) cible="/fr/liseuse/bible${depuis#/fr/webapp}" ;;
-              *)           cible="/fr/liseuse${depuis#/fr}" ;;
+              /fr/lire*)   cible="/fr/reader/bible${depuis#/fr/lire}" ;;
+              /fr/webapp*) cible="/fr/reader/bible${depuis#/fr/webapp}" ;;
+              *)           cible="/fr/reader${depuis#/fr}" ;;
             esac
             printf '%-46s %s (attendu « 308 …%s »)\n' "$depuis" "$lu" "$cible"
             # La comparaison porte sur la **fin** du `location`, et non sur son

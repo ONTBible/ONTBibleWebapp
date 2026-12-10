@@ -383,10 +383,10 @@ pub fn App() -> impl IntoView {
                     // non par vigilance.
                     <Route path=StaticSegment("admin") view=Administration />
                     <Route path=StaticSegment("fr") view=Accueil ssr=SsrMode::Async />
-                    <Route path=(StaticSegment("fr"), StaticSegment("le-pourquoi")) view=Pourquoi />
-                    <Route path=(StaticSegment("fr"), StaticSegment("l-app")) view=Application />
+                    <Route path=(StaticSegment("fr"), StaticSegment("why")) view=Pourquoi />
+                    <Route path=(StaticSegment("fr"), StaticSegment("app")) view=Application />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("ce-que-l-ont-n-est-pas"))
+                        path=(StaticSegment("fr"), StaticSegment("what-ont-is-not"))
                         view=Negations
                     />
                     // La page de l'auteur est **retirée jusqu'à sa relecture**.
@@ -397,17 +397,17 @@ pub fn App() -> impl IntoView {
                     // relue. Le composant reste dans `pages/auteur.rs` — c'est
                     // la route qui manque, pas le travail.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("confidentialite"))
+                        path=(StaticSegment("fr"), StaticSegment("privacy"))
                         view=Confidentialite
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("conditions"))
+                        path=(StaticSegment("fr"), StaticSegment("terms"))
                         view=Conditions
                     />
                     // L'adresse d'assistance qu'exige la fiche App Store, et
                     // qu'Apple refuse quand elle pointe une page d'accueil.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("assistance"))
+                        path=(StaticSegment("fr"), StaticSegment("support"))
                         view=Assistance
                     />
                     // L'« Accessibility URL » de l'étiquette d'accessibilité
@@ -421,7 +421,7 @@ pub fn App() -> impl IntoView {
                     // pire que le champ laissé vide — c'est la règle du badge
                     // App Store du §8 quinquies, rejouée un cran plus loin.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("accessibilite"))
+                        path=(StaticSegment("fr"), StaticSegment("accessibility"))
                         view=Accessibilite
                     />
 
@@ -457,7 +457,7 @@ pub fn App() -> impl IntoView {
                     // la discipline : ==une redondance qu'aucune mesure ne
                     // garde finit par cesser d'en être une.==
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("liseuse"), StaticSegment("bible"))
+                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("bible"))
                         view=Lire
                         ssr=SsrMode::Async
                     />
@@ -468,9 +468,9 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
+                            StaticSegment("reader"),
                             StaticSegment("bible"),
-                            StaticSegment("partie"),
+                            StaticSegment("part"),
                             ParamSegment("partie"),
                         )
                         view=Partie
@@ -479,7 +479,7 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
+                            StaticSegment("reader"),
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                         )
@@ -491,7 +491,7 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
+                            StaticSegment("reader"),
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                             ParamSegment("unite"),
@@ -500,12 +500,12 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("liseuse"), StaticSegment("qahal"))
+                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("qahal"))
                         view=Qahal
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("liseuse"), StaticSegment("chuqqot"))
+                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("chuqqot"))
                         view=Chuqqot
                         ssr=SsrMode::Async
                     />
@@ -517,23 +517,23 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
-                            StaticSegment("compte"),
-                            StaticSegment("lecture"),
+                            StaticSegment("reader"),
+                            StaticSegment("account"),
+                            StaticSegment("reading"),
                         )
                         view=Reglages
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("liseuse"), StaticSegment("compte"))
+                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("account"))
                         view=Compte
                     />
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
-                            StaticSegment("compte"),
-                            StaticSegment("surlignages"),
+                            StaticSegment("reader"),
+                            StaticSegment("account"),
+                            StaticSegment("highlights"),
                         )
                         view=Surlignages
                         ssr=SsrMode::Async
@@ -541,9 +541,9 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
-                            StaticSegment("compte"),
-                            StaticSegment("profil"),
+                            StaticSegment("reader"),
+                            StaticSegment("account"),
+                            StaticSegment("profile"),
                         )
                         view=Profil
                         ssr=SsrMode::Async
@@ -551,8 +551,8 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
-                            StaticSegment("rechercher"),
+                            StaticSegment("reader"),
+                            StaticSegment("search"),
                         )
                         view=Recherche
                         ssr=SsrMode::Async
@@ -561,9 +561,9 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
-                            StaticSegment("lexique"),
-                            StaticSegment("prononciation"),
+                            StaticSegment("reader"),
+                            StaticSegment("lexicon"),
+                            StaticSegment("pronunciation"),
                         )
                         view=Prononciation
                         ssr=SsrMode::Async
@@ -571,15 +571,15 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("liseuse"),
-                            StaticSegment("lexique"),
+                            StaticSegment("reader"),
+                            StaticSegment("lexicon"),
                             ParamSegment("lemme"),
                         )
                         view=Fiche
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("liseuse"), StaticSegment("lexique"))
+                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("lexicon"))
                         view=Lexique
                         ssr=SsrMode::Async
                     />
@@ -602,7 +602,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
                             StaticSegment("bible"),
-                            StaticSegment("partie"),
+                            StaticSegment("part"),
                             ParamSegment("partie"),
                         )
                         view=Partie
@@ -650,22 +650,22 @@ pub fn App() -> impl IntoView {
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
-                            StaticSegment("compte"),
-                            StaticSegment("lecture"),
+                            StaticSegment("account"),
+                            StaticSegment("reading"),
                         )
                         view=Reglages
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("compte"))
+                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("account"))
                         view=Compte
                     />
                     <Route
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
-                            StaticSegment("compte"),
-                            StaticSegment("surlignages"),
+                            StaticSegment("account"),
+                            StaticSegment("highlights"),
                         )
                         view=Surlignages
                         ssr=SsrMode::Async
@@ -674,8 +674,8 @@ pub fn App() -> impl IntoView {
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
-                            StaticSegment("compte"),
-                            StaticSegment("profil"),
+                            StaticSegment("account"),
+                            StaticSegment("profile"),
                         )
                         view=Profil
                         ssr=SsrMode::Async
@@ -684,7 +684,7 @@ pub fn App() -> impl IntoView {
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
-                            StaticSegment("rechercher"),
+                            StaticSegment("search"),
                         )
                         view=Recherche
                         ssr=SsrMode::Async
@@ -694,8 +694,8 @@ pub fn App() -> impl IntoView {
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
-                            StaticSegment("lexique"),
-                            StaticSegment("prononciation"),
+                            StaticSegment("lexicon"),
+                            StaticSegment("pronunciation"),
                         )
                         view=Prononciation
                         ssr=SsrMode::Async
@@ -704,14 +704,14 @@ pub fn App() -> impl IntoView {
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("webapp"),
-                            StaticSegment("lexique"),
+                            StaticSegment("lexicon"),
                             ParamSegment("lemme"),
                         )
                         view=Fiche
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("lexique"))
+                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("lexicon"))
                         view=Lexique
                         ssr=SsrMode::Async
                     />
@@ -828,7 +828,7 @@ mod epreuves_de_la_peau {
         // où aucune route à paramètre ne le capte. Le garder ici aurait fait
         // une garde qui vérifie une contrainte disparue — et celles-là passent
         // au vert pour de mauvaises raisons.
-        for segment in ["partie"] {
+        for segment in ["part"] {
             let statique = source
                 .find(&format!("StaticSegment(\"{segment}\")"))
                 .unwrap_or_else(|| panic!("aucune route ne déclare `{segment}`"));

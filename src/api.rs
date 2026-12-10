@@ -29,7 +29,7 @@ pub struct VersetDuJourDto {
 ///
 /// `Ok(None)` et non une erreur quand le vivier est vide : ce n'est pas une
 /// panne, c'est un corpus qui n'a encore rien de verrouillé. La page se tait.
-#[server(prefix = "/api", endpoint = "verset-du-jour")]
+#[server(prefix = "/api", endpoint = "verse-of-the-day")]
 pub async fn verset_du_jour() -> Result<Option<VersetDuJourDto>, ServerFnError> {
     use std::sync::Arc;
 
@@ -60,7 +60,7 @@ pub async fn verset_du_jour() -> Result<Option<VersetDuJourDto>, ServerFnError> 
 /// Les 70 livres, pas seulement les trois écrits : l'ampleur du chantier fait
 /// partie de ce que le site dit. Un sommaire qui ne montrerait que l'écrit
 /// laisserait croire que le corpus tient en trois livres.
-#[server(prefix = "/api", endpoint = "sommaire")]
+#[server(prefix = "/api", endpoint = "contents")]
 pub async fn sommaire() -> Result<Vec<crate::domaine::corpus::Ensemble>, ServerFnError> {
     Ok(corpus()?.sommaire().to_vec())
 }
@@ -99,7 +99,7 @@ pub struct LivreDto {
 /// centaines de kilo-octets ; les envoyer pour dresser une liste de dix-neuf
 /// lignes se paierait sur chaque visite, et deux fois — une pour le rendu,
 /// une pour l'hydratation.
-#[server(prefix = "/api", endpoint = "livre")]
+#[server(prefix = "/api", endpoint = "book")]
 pub async fn livre(id: String) -> Result<Option<LivreDto>, ServerFnError> {
     let Some(livre) = corpus()?.livre(&id) else {
         return Ok(None);
@@ -219,7 +219,7 @@ pub async fn passage(livre: String, unite: String) -> Result<Option<PassageDto>,
 /// page qui cite se tait sur ce qu'elle ne trouve pas, elle ne tombe pas. Le
 /// jour où une unité serait renumérotée, la démonstration perdrait un verset —
 /// visible à la relecture, et sans page d'erreur pour le lecteur.
-#[server(prefix = "/api", endpoint = "versets")]
+#[server(prefix = "/api", endpoint = "verses")]
 pub async fn versets(
     livre: String,
     unite: String,
@@ -266,7 +266,7 @@ pub struct ResumeDto {
 }
 
 /// L'index du lexique.
-#[server(prefix = "/api", endpoint = "lexique")]
+#[server(prefix = "/api", endpoint = "lexicon")]
 pub async fn lexique() -> Result<Vec<ResumeDto>, ServerFnError> {
     Ok(glossaire()?
         .entrees()
@@ -292,7 +292,7 @@ pub async fn lexique() -> Result<Vec<ResumeDto>, ServerFnError> {
 ///
 /// `None` quand le pipeline ne l'émet pas encore — le site se compile contre
 /// le `dist/` qu'il trouve.
-#[server(prefix = "/api", endpoint = "prononciation")]
+#[server(prefix = "/api", endpoint = "pronunciation")]
 pub async fn prononciation() -> Result<Option<crate::domaine::corpus::Prononciation>, ServerFnError>
 {
     Ok(glossaire()?.prononciation().cloned())
@@ -310,7 +310,7 @@ pub struct FicheDto {
 /// C'est ce que promet chaque mot d'or du corpus. Les occurrences en font
 /// partie : une fiche qui définit sans montrer où le terme paraît laisse le
 /// lecteur avec une définition et aucun moyen de la vérifier.
-#[server(prefix = "/api", endpoint = "fiche")]
+#[server(prefix = "/api", endpoint = "entry")]
 pub async fn fiche(lemme: String) -> Result<Option<FicheDto>, ServerFnError> {
     let lexique = glossaire()?;
     Ok(lexique.entree(&lemme).map(|entree| FicheDto {
@@ -352,7 +352,7 @@ pub struct EtatDuCompte {
 /// Lu dans le cookie, côté serveur. Une session périmée compte comme fermée :
 /// le jeton d'accès ne vaut qu'une heure, et proposer « se déconnecter » à
 /// quelqu'un dont la session est morte l'enverrait vers une erreur.
-#[server(prefix = "/api", endpoint = "mon-compte")]
+#[server(prefix = "/api", endpoint = "my-account")]
 pub async fn mon_compte() -> Result<EtatDuCompte, ServerFnError> {
     Ok(EtatDuCompte {
         connecte: session_valide().await.is_some(),
@@ -392,7 +392,7 @@ pub enum RefusDuRegistre {
     Indisponible(String),
 }
 
-#[server(prefix = "/api", endpoint = "le-registre")]
+#[server(prefix = "/api", endpoint = "registry")]
 pub async fn le_registre() -> Result<
     Result<Vec<crate::domaine::administration::SujetDuRegistre>, RefusDuRegistre>,
     ServerFnError,
@@ -438,7 +438,7 @@ pub async fn le_registre() -> Result<
 ///
 /// Et ce n'est pas une garde : `/admin` vérifie le droit elle-même, chez le
 /// backend, à chaque chargement. Cette fonction ne décide que d'un lien.
-#[server(prefix = "/api", endpoint = "peut-administrer")]
+#[server(prefix = "/api", endpoint = "can-administer")]
 pub async fn peut_administrer() -> Result<bool, ServerFnError> {
     let Some(session) = session_valide().await else {
         return Ok(false);
@@ -458,7 +458,7 @@ pub async fn peut_administrer() -> Result<bool, ServerFnError> {
 /// Vide quand il n'y a pas de compte — et **pas une erreur** : lire sans compte
 /// est le cas normal du site, pas une panne. Une erreur ferait afficher un
 /// message d'échec à quelqu'un qui n'a rien demandé.
-#[server(prefix = "/api", endpoint = "mes-surlignages")]
+#[server(prefix = "/api", endpoint = "my-highlights")]
 pub async fn mes_surlignages(
     unite: String,
 ) -> Result<Vec<crate::domaine::surlignage::Surlignage>, ServerFnError> {
@@ -493,7 +493,7 @@ pub async fn mes_surlignages(
 /// > qui efface n'a plus rien à envoyer, et celui qui reçoit ne voit qu'un objet
 /// > manquant — indistinguable d'un objet qu'il n'a pas encore. Il le renvoie
 /// > donc, et le surlignage ressuscite au prochain échange. »
-#[server(prefix = "/api", endpoint = "poser-surlignage")]
+#[server(prefix = "/api", endpoint = "set-highlight")]
 pub async fn poser_surlignage(
     livre: String,
     unite: String,
@@ -547,7 +547,7 @@ pub async fn poser_surlignage(
 ///
 /// Vide sans compte, et **pas une erreur** — même règle que pour les
 /// surlignages : lire sans compte est le cas normal du site.
-#[server(prefix = "/api", endpoint = "ma-position")]
+#[server(prefix = "/api", endpoint = "my-position")]
 pub async fn ma_position() -> Result<Option<crate::domaine::surlignage::Position>, ServerFnError> {
     let Some(session) = session_valide().await else {
         return Ok(None);
@@ -570,7 +570,7 @@ pub async fn ma_position() -> Result<Option<crate::domaine::surlignage::Position
 /// grossier que l'app, et c'est assumé : « Reprendre » ramène au début du
 /// dernier chapitre ouvert plutôt qu'au verset exact. Un signet qui vise le
 /// chapitre juste vaut mieux qu'un signet précis qui coûte cinquante requêtes.
-#[server(prefix = "/api", endpoint = "retenir-la-position")]
+#[server(prefix = "/api", endpoint = "save-position")]
 pub async fn retenir_la_position(
     livre: String,
     unite: String,
@@ -700,7 +700,7 @@ fn date_francaise(ms: i64) -> String {
 /// du site. Vide aussi quand la synchronisation échoue — la page dit alors
 /// qu'il n'y a rien, ce qui est faux mais inoffensif, là où un message d'échec
 /// inquiéterait pour un incident passager.
-#[server(prefix = "/api", endpoint = "mes-versets")]
+#[server(prefix = "/api", endpoint = "my-verses")]
 pub async fn mes_versets() -> Result<Vec<VersetSurligne>, ServerFnError> {
     let Some(session) = session_valide().await else {
         return Ok(Vec::new());
@@ -962,7 +962,7 @@ pub struct TrouvailleDto {
 /// afficher tels quels donnerait une liste de slugs. On les rapproche du
 /// sommaire, et une trouvaille dont le livre a disparu est **omise** plutôt que
 /// rendue sans nom.
-#[server(prefix = "/api", endpoint = "rechercher")]
+#[server(prefix = "/api", endpoint = "search")]
 pub async fn rechercher(
     requete: String,
     portee: String,
@@ -1084,7 +1084,7 @@ async fn moisson(
 ///
 /// Vide sans compte, et **pas une erreur** : lire sans compte est le cas normal
 /// du site.
-#[server(prefix = "/api", endpoint = "mon-profil")]
+#[server(prefix = "/api", endpoint = "my-profile")]
 pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, ServerFnError> {
     let Some(session) = session_valide().await else {
         return Ok(None);
@@ -1124,7 +1124,7 @@ pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, Serv
 ///
 /// Un nom d'usage « gloire » et « gloire » ne sont pas le même aux yeux d'une
 /// comparaison, et l'un des deux vient d'un espace qu'on n'a pas vu en tapant.
-#[server(prefix = "/api", endpoint = "enregistrer-mon-profil")]
+#[server(prefix = "/api", endpoint = "save-my-profile")]
 pub async fn enregistrer_mon_profil(
     nom_dusage: String,
     prenom: String,

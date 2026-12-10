@@ -162,12 +162,12 @@ mod tests {
     /// plus court que `webapp/bereshit` sans être au-dessus de lui.
     #[test]
     fn changer_d_onglet_ne_glisse_pas() {
-        assert_eq!(comparer("/fr/webapp", "/fr/lexique"), Sens::Fondu);
+        assert_eq!(comparer("/fr/webapp", "/fr/lexicon"), Sens::Fondu);
         assert_eq!(
-            comparer("/fr/webapp/bereshit/bereshit-3", "/fr/lexique"),
+            comparer("/fr/webapp/bereshit/bereshit-3", "/fr/lexicon"),
             Sens::Fondu
         );
-        assert_eq!(comparer("/fr/qahal", "/fr/compte"), Sens::Fondu);
+        assert_eq!(comparer("/fr/qahal", "/fr/account"), Sens::Fondu);
     }
 
     /// Deux frères ne s'empilent pas.
@@ -178,7 +178,7 @@ mod tests {
             Sens::Fondu
         );
         assert_eq!(
-            comparer("/fr/lexique/adam", "/fr/lexique/bara"),
+            comparer("/fr/lexicon/adam", "/fr/lexicon/bara"),
             Sens::Fondu
         );
     }

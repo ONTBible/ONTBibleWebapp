@@ -26,7 +26,7 @@ pub fn Confidentialite() -> impl IntoView {
                 description="Ce que le site et l'app collectent, et ce qu'ils ne collectent pas. \
                              Aucun traceur sur le site ; sur l'app, le strict nécessaire à la \
                              synchronisation."
-                chemin="/fr/confidentialite"
+                chemin="/fr/privacy"
             />
 
             <PageLegale titre="Confidentialité" mise_a_jour="12 août 2026">

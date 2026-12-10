@@ -28,7 +28,7 @@ pub fn Assistance() -> impl IntoView {
             titre="Assistance"
             description="Signaler une faute, poser une question, demander l'effacement \
                          de ses données — où écrire et quoi attendre."
-            chemin="/fr/assistance"
+            chemin="/fr/support"
         />
 
         <PageLegale titre="Assistance" mise_a_jour="13 août 2026">
@@ -76,7 +76,7 @@ pub fn Assistance() -> impl IntoView {
             <p>
                 "L'application signale ses pannes toute seule, sans rien envoyer de ce "
                 "que vous lisez ni de ce que vous notez — voir la "
-                <Lien href="/fr/confidentialite">"politique de confidentialité"</Lien>"."
+                <Lien href="/fr/privacy">"politique de confidentialité"</Lien>"."
             </p>
 
             <h2>"Vos données"</h2>

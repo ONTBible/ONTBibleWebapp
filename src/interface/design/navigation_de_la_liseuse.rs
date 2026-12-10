@@ -165,7 +165,7 @@ const DESTINATIONS: [Destination; 4] = [
         signe: "livre",
     },
     Destination {
-        segment: "lexique",
+        segment: "lexicon",
         nom: "Lexique",
         signe: "lexique",
     },
@@ -1282,7 +1282,7 @@ fn BarreDOnglets() -> impl IntoView {
 /// Déclaré à part parce que sa **place** diffère selon la forme — et c'est
 /// justement ce que la barre latérale dit de lui.
 const COMPTE: Destination = Destination {
-    segment: "compte",
+    segment: "account",
     nom: "Compte",
     signe: "compte",
 };
@@ -1390,6 +1390,6 @@ mod epreuves {
         assert!(on_y_est("/fr/webapp/bereshit", "/fr/webapp"));
         assert!(on_y_est("/fr/webapp", "/fr/webapp"));
         assert!(!on_y_est("/fr/webappnt-ils", "/fr/webapp"));
-        assert!(!on_y_est("/fr/lexique", "/fr/webapp"));
+        assert!(!on_y_est("/fr/lexicon", "/fr/webapp"));
     }
 }
