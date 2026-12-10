@@ -201,6 +201,11 @@
      savoir sans qu'aucun des trois ne connaisse l'état.                  */
   --barre-laterale: 16.5rem;
 
+  /* Le voile d'une matière système — froid, et volontairement hors rampe.
+     C'est la seule couleur du site qui ne dérive pas de 343°, et sa raison
+     est au-dessus de `.verre--barre`. */
+  --materiau-systeme: #728194;
+
 
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
@@ -630,8 +635,66 @@
   --barre-laterale: 0rem;
 }
 
+/* **Le fond d'un écran d'app est `surface`, pas `background`.**
+ *
+ * Mesuré le 10 décembre 2026, mêmes deux captures : le contenu de l'app rend
+ * `#261016` — exactement notre jeton `surface` —, le nôtre `#1D0E12`, qui est
+ * la nuit plus le grain.
+ *
+ * Ce n'est pas une nuance : sur iPad, le volet de détail d'un
+ * `NavigationSplitView` est **surélevé** d'un cran par rapport au fond de la
+ * fenêtre. C'est ce qui donne à la barre et au contenu deux plans distincts,
+ * et la barre y gagne son rôle de surface posée à côté plutôt que de pan de
+ * la même page.
+ *
+ * ==Deux surfaces qui partagent un fond ne se lisent pas comme deux
+ * surfaces.== On avait corrigé la barre ; le contenu manquait, et il porte la
+ * moitié du rapport.
+ *
+ * Seulement sous l'app : l'édition garde la nuit, qui est sa peau depuis
+ * août et que le §5 a choisie en trois essais. */
+.ecran-app {
+  background-color: var(--color-surface);
+}
+
 .verre--barre {
-  background-color: color-mix(in srgb, var(--color-surface-haute) 76%, transparent);
+  /* **La matière de la barre n'est pas dans notre rampe, et il a fallu trois
+     essais pour l'admettre.**
+
+     Mesuré le 10 décembre 2026 sur deux captures prises au même instant,
+     l'app iPad et la webapp installée, toutes deux en mystique :
+
+         l'app     barre #2A2128   sur un contenu #261016
+         le site   barre #32151E   sur un contenu #1D0E12
+
+     Le premier essai corrigeait le **rapport** — la barre doit être plus
+     claire que son contenu — et le gardait dans la rampe. C'était la bonne
+     correction et elle ne suffisait pas : la sienne tient 307° à 18 % de
+     saturation, la nôtre 340° à 40 %.
+
+     ==Une matière système n'est pas une couleur de palette : c'est un voile
+     froid posé sur ce qu'il y a derrière, et aucune teinte de notre rampe ne
+     la rejoint.== On cesse donc de l'approcher, et on la pose par l'équation.
+
+     Le voile vaut `#728194` à 20 % sur le **jeton** `nuit`, ce qui rend
+     **exactement** `#2A2128` sur mystique — vérifié canal par canal.
+
+     ==Et le calcul part du jeton, pas de ce que l'écran rend.== Le premier
+     chiffre venait d'un fond **mesuré** à `#1D0E12`, qui est la nuit *plus le
+     grain* ; le `color-mix`, lui, ne voit que `#18090D`. Quatre points
+     d'écart sur chaque canal, invisibles à l'œil et faux par construction.
+
+     Sur les
+     trois autres peaux, le même voile sur leur propre fond donne le même
+     effet : éclaircir et désaturer d'un cran, ce que fait la matière d'iPadOS
+     quelle que soit la page.
+
+     Et il n'y a plus de `backdrop-filter` ici. La barre couvre une page
+     opaque : il ne révélait rien, et c'est la pièce la plus chère du
+     défilement. */
+  background-color: color-mix(in srgb, var(--materiau-systeme) 20%, var(--color-nuit));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Sans `backdrop-filter`, le fond devient opaque plutôt que de laisser lire le
