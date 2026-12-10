@@ -7936,3 +7936,74 @@ chaîne de promotion, parce qu'il existe de vraies PR sans issue.
 
 Éprouvé sur six cas, **dont deux qui doivent le faire rougir**. Et il ne vaut
 que sur cette machine : une PR ouverte depuis GitHub passe à côté.
+
+## Le 10 décembre 2026 — la proposition d'ouvrir dans l'app devient un dialogue
+
+L'auteur a filmé celle de Notion et demandé la même. Trois jets ont été
+nécessaires, et les deux premiers étaient faux pour la même raison.
+
+### Ce qu'il montrait n'était pas ce que je regardais
+
+J'ai lu sa vidéo par le haut, j'y ai trouvé le bandeau « Open in the Notion
+app » et j'ai conclu. C'était le **bandeau natif de Safari**, celui que
+`apple-itunes-app` déclenche — personne ne le dessine, pas même Notion, et nous
+l'avons déjà. Le dialogue qu'il voulait était en **bas** de la même image, et je
+ne l'ai vu qu'au troisième passage.
+
+> ==Un relevé qui s'arrête au premier élément qui ressemble à une réponse
+> mesure l'endroit où l'on a cherché, pas ce qu'on cherchait.==
+
+Puis j'ai posé ma bande **à la place** du bandeau d'Apple, en haut. Il a lu ça
+comme un remplacement — et il avait raison de le lire ainsi, alors que
+`tete.rs` l'émettait toujours.
+
+> ==Deux propositions au même endroit ne se lisent pas comme deux : la seconde
+> efface la première, et c'est celle qu'on n'a pas écrite qu'on croit perdue.==
+
+### Les deux disent des choses différentes, d'où deux places
+
+| | le bandeau d'Apple | le dialogue |
+|---|---|---|
+| son public | qui n'a **pas** l'app | qui l'a |
+| où il mène | la fiche App Store | **ce passage**, par `ont://read/…` |
+| ce qu'il retient | rien | le choix, si on coche |
+| qui le dessine | Safari | nous |
+
+### Trois choses que la forme de Notion apporte, et qu'un bandeau ne peut pas
+
+- **une question**, pas une affirmation ;
+- **une case à cocher**, donc une mémoire *choisie*. Avant, on décidait pour le
+  lecteur qu'il ne serait plus interrogé ;
+- **un repli vers l'installation**, qui ferme le seul cas désagréable du
+  dessin : un `ont://` chez qui n'a pas l'app ne fait rien de visible sur iOS,
+  et rend une page d'erreur sur Chrome Android. Il était signalé comme non
+  résolu ; c'est la référence de l'auteur qui l'a résolu.
+
+### Et le centrage ne passe pas par une translation
+
+Le réflexe est `left-1/2 -translate-x-1/2`. Il casserait l'entrée : les
+images-clés de `monter` animent `transform`, donc elles écrasent la translation
+pendant toute la course — la carte partirait du bord gauche.
+
+> ==Deux règles qui écrivent la même propriété ne se composent pas : la
+> dernière gagne, et une animation gagne toujours.==
+
+`inset-x-0` plus `mx-auto` centre par la mise en page et laisse `transform`
+entier à l'animation. C'est le piège de `Bloc` et de `max-w-mesure`, rejoué un
+étage plus bas.
+
+### Ce que ça engage pour les deux autres dépôts
+
+**Le site appelle maintenant `ont://read/<livre>/<unité>?v=…`.** Ce schéma est
+porté par l'app ; un changement de sa forme là-bas casse ce bouton ici, et rien
+ne le dirait — le navigateur n'a aucun moyen de savoir qu'un schéma n'a pas
+abouti.
+
+**Et le dialogue n'atteint aucun lecteur Android**, mesuré le même jour par la
+session Android : `assetlinks.json` n'a pas de champ de chemin, donc les chemins
+vivent dans le binaire installé, et le dernier téléversement Play date du
+2 septembre 2026. **100 % du parc intercepte encore** tout `ontbible.com`.
+
+> ==Chez Apple, le fichier servi décide ; chez Google, il ne fait qu'autoriser,
+> et c'est le binaire qui décide.== La symétrie qu'on suppose entre les deux
+> plateformes n'existe pas ici.

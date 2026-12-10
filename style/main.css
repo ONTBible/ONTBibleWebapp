@@ -1783,6 +1783,38 @@ select,
  *
  * Et elle n'anime que `opacity`, la seule propriété avec `transform` qu'un
  * navigateur sait jouer sur le compositeur. */
+/* L'entrée d'une bande qui vient du bas.
+ *
+ * Elle **monte** et s'installe — pas un glissement linéaire, qui se lit
+ * comme un panneau qu'on pousse, mais une arrivée qui dépasse à peine sa
+ * place et s'y pose. C'est la différence entre un objet déplacé et un objet
+ * qui se présente.
+ *
+ * La courbe `cubic-bezier(0.22, 1.2, 0.36, 1)` passe au-dessus de 1 sur son
+ * second point : la bande monte un cheveu trop haut puis redescend. Deux
+ * pixels, pas davantage — un rebond qu'on voit est un rebond qui amuse, et
+ * ce qu'on veut est qu'il se remarque sans qu'on puisse dire pourquoi.
+ *
+ * Et elle n'anime que `transform` et `opacity`, les deux seules propriétés
+ * qu'un navigateur sait jouer sur le compositeur. C'est la règle du §5, payée
+ * par la porte de l'accueil. */
+@keyframes monter {
+  from {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+}
+
+@utility monter {
+  animation: monter 0.42s cubic-bezier(0.22, 1.2, 0.36, 1) both;
+
+  /* Le mouvement déclenche des vertiges chez une partie des lecteurs. La
+   * bande reste — c'est elle qui porte la proposition, pas son entrée. */
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @keyframes respirer {
   50% {
     opacity: 0.6;

@@ -87,44 +87,113 @@ pub fn OuvrirDansLApp() -> impl IntoView {
         }
     };
 
+    // La case « toujours », qui n'est cochée par personne au départ.
+    let toujours = RwSignal::new(false);
+
     view! {
         <Show when=a_montrer>
             {move || {
                 let adresse = adresse();
                 view! {
+                    // **Un dialogue, pas un bandeau** — la forme de Notion,
+                    // relevée image par image le 10 décembre 2026 sur un
+                    // enregistrement de l'auteur.
+                    //
+                    // Les deux premiers jets étaient des bandeaux : l'un en
+                    // bas, l'autre en haut, à la place exacte de celui de
+                    // Safari. ==J'ai pris « dans ce style » pour « à cette
+                    // place », puis « à cette place » pour « à la place de ».==
+                    // Le modèle était sous mes yeux dans la même vidéo, en
+                    // bas de l'écran, et je n'avais regardé que le haut.
+                    //
+                    // Trois choses qu'il porte et qu'un bandeau ne peut pas :
+                    //
+                    // * une **question**, pas une affirmation ;
+                    // * une **case à cocher**, donc une mémoire choisie plutôt
+                    //   que subie — on ne décide pas pour le lecteur qu'il ne
+                    //   veut plus être interrogé ;
+                    // * un **repli** vers l'installation, qui répond au seul
+                    //   cas désagréable du dessin : un `ont://` chez qui n'a
+                    //   pas l'app ne fait rien de visible sur iOS, et rend une
+                    //   page d'erreur sur Chrome Android.
                     <div
-                        class="se-poser fixed inset-x-0 bottom-0 z-40 \
-                               border-t border-filet bg-surface-haute/95 \
-                               px-5 pb-[calc(1rem+env(safe-area-inset-bottom))] pt-4 \
-                               backdrop-blur-sm"
-                        role="region"
-                        aria-label="Où lire ce passage"
+                        class="monter fixed inset-x-0 bottom-4 z-50 mx-auto \
+                               w-[min(22rem,calc(100vw-2rem))] \
+                               rounded-2xl border border-filet bg-surface-haute/95 p-4 \
+                               shadow-2xl shadow-nuit/60 backdrop-blur-md \
+                               mb-[env(safe-area-inset-bottom)]"
+                        // ## Centrée, et par `mx-auto` plutôt qu'une translation
+                        //
+                        // Le réflexe est `left-1/2 -translate-x-1/2`. Il
+                        // casserait l'entrée : les images-clés de `monter`
+                        // animent `transform`, donc elles **écrasent** la
+                        // translation de centrage pendant toute la course — la
+                        // carte partirait du bord gauche pour rejoindre le
+                        // centre, ce que personne n'a demandé.
+                        //
+                        // ==Deux règles qui écrivent la même propriété ne se
+                        // composent pas : la dernière gagne, et une animation
+                        // gagne toujours.== `inset-x-0` plus `mx-auto` centre
+                        // par la mise en page, et laisse `transform` entier à
+                        // l'animation.
+                        role="dialog"
+                        aria-label="Ouvrir dans l'application"
                     >
-                        <p class="mb-3 text-base text-encre">
-                            "Ce passage peut s'ouvrir dans l'application."
-                        </p>
-                        <div class="flex flex-col gap-2">
-                            <a
-                                href=adresse
-                                class="flex min-h-12 items-center justify-center rounded-full \
-                                       bg-marque-encre px-5 text-base font-medium \
-                                       text-sur-marque-accent"
-                                on:click=move |_| repondre(Ouverture::App)
-                            >
-                                "Ouvrir dans l'application"
-                            </a>
+                        <div class="flex items-start gap-3">
+                            <p class="flex-1 text-base leading-snug text-encre">
+                                "Ouvrir dans l\u{2019}application La Bible ONT ?"
+                            </p>
+                            // Le refus se donne d'un geste, et il est le
+                            // premier chemin de sortie qu'un lecteur cherche.
                             <button
                                 type="button"
-                                class="flex min-h-12 items-center justify-center rounded-full \
-                                       border border-filet px-5 text-base text-encre"
+                                class="-me-1 -mt-1 flex size-7 shrink-0 items-center \
+                                       justify-center rounded-full text-encre-douce"
+                                aria-label="Continuer sur le site"
                                 on:click=move |_| repondre(Ouverture::Site)
                             >
-                                "Continuer ici"
+                                <span aria-hidden="true" class="text-lg leading-none">"×"</span>
                             </button>
                         </div>
-                        <p class="mt-3 text-sm text-encre-douce">
-                            "On ne vous le redemandera pas sur cet appareil."
+
+                        // **Le repli, et il n'est pas décoratif.** Sans lui, qui
+                        // n'a pas l'app touche « Ouvrir » et n'obtient rien.
+                        <p class="mt-1 text-sm text-encre-douce">
+                            "Vous ne l\u{2019}avez pas ? "
+                            <crate::interface::design::Lien href="/fr/l-app">
+                                "L\u{2019}installer"
+                            </crate::interface::design::Lien>
                         </p>
+
+                        <div class="mt-4 flex items-center justify-between gap-3">
+                            <label class="flex items-center gap-2 text-sm text-encre-douce">
+                                <input
+                                    type="checkbox"
+                                    class="size-4 shrink-0 accent-[var(--color-marque-encre)]"
+                                    prop:checked=move || toujours.get()
+                                    on:change=move |_| toujours.update(|v| *v = !*v)
+                                />
+                                "Toujours ouvrir dans l\u{2019}app"
+                            </label>
+                            <a
+                                href=adresse
+                                class="shrink-0 rounded-full bg-marque-encre px-4 py-1.5 \
+                                       text-sm font-medium text-sur-marque-accent"
+                                on:click=move |_| {
+                                    // **La case gouverne la mémoire, pas le
+                                    // geste.** Cochée, le choix vaut pour la
+                                    // suite ; décochée, on ouvre cette fois et
+                                    // la question reviendra.
+                                    if toujours.get() {
+                                        repondre(Ouverture::App);
+                                    } else {
+                                        choix.set(Some(Ouverture::App));
+                                    }
+                                }
+                            >
+                                "Ouvrir"
+                            </a>
+                        </div>
                     </div>
                 }
             }}
