@@ -55,7 +55,7 @@ pub fn Reglages() -> impl IntoView {
         // comme une destination **de son onglet**. L'adresse le dit maintenant.
         <PageDeLecture
             liste=true
-            fil=vec![(crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant()), "Vous".to_string())]
+            fil=vec![(crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant()), "Compte".to_string())]
             titre="Lecture"
         >
             <div class="max-w-mesure">
