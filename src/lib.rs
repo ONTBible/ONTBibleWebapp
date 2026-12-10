@@ -1,3 +1,30 @@
+// **La limite de récursion, relevée le 10 décembre 2026 à 3 h du matin.**
+//
+// `main` est devenue rouge en fusionnant deux PR qui passaient **chacune**
+// au vert — la typographie (#186) et le dialogue d'ouverture (#187) :
+//
+// ```text
+// error: queries overflow the depth limit!
+//   query depth increased by 130 when computing layout of …
+//   page_de_lecture.rs:413 … ouvrir_dans_l_app.rs:65
+// ```
+//
+// Leptos construit la vue d'une page comme **un seul type**, imbriqué aussi
+// profondément que le balisage. Chaque composant ajouté enfonce ce type d'un
+// cran, et `rustc` abandonne au-delà d'une profondeur de requêtes qui vaut 128
+// par défaut. Ce n'est donc pas une récursion de notre code : c'est la taille
+// d'un type que personne n'écrit à la main.
+//
+// ==Deux branches vertes ne font pas une fusion verte quand ce qui déborde est
+// une ressource partagée et non une règle.== Un conflit se voit ; un budget qui
+// s'épuise à deux, non — et chaque moitié a raison de dire qu'elle passe.
+//
+// Le signe qu'on était **à la limite exacte** : `eprouver` a passé sur la
+// branche rebasée, et l'étape « Les tests » du déploiement a échoué sur le même
+// contenu, avec la même commande. À cette profondeur-là, l'ordre de
+// monomorphisation suffit à faire basculer.
+#![recursion_limit = "256"]
+
 //! Le site de La Bible ONT.
 //!
 //! ## Les couches, et le sens de leurs dépendances
