@@ -70,6 +70,21 @@ pub fn Feuille(
     /// Sans lui, la petite feuille du terme : une carte qui épouse son contenu.
     #[prop(optional)]
     pleine: bool,
+    /// **L'adresse que la feuille porte tant qu'elle est ouverte** —
+    /// `/fr/webapp/account` pour le compte. Sans elle, la feuille pousse la
+    /// même adresse, et l'on ne peut ni la partager ni la recharger ouverte.
+    ///
+    /// Posée par `history.pushState` et **pas** par le routeur : le routeur
+    /// rendrait la page de cette adresse, et l'on perdrait celle qu'on lisait
+    /// — ouvrir le compte depuis le Lexique ramènerait à la Bible.
+    #[prop(optional, into)]
+    adresse: Option<String>,
+    /// **Où aller en refermant une feuille ouverte d'emblée**, parce qu'on est
+    /// arrivé directement sur son adresse. Il n'y a alors aucune entrée
+    /// d'historique à retirer : un `history.back()` sortirait du site, vers la
+    /// page d'où le lecteur venait. On remplace donc l'adresse par celle-ci.
+    #[prop(optional, into)]
+    retour: Option<String>,
     children: Children,
 ) -> impl IntoView {
     // **Un lien suivi depuis l'intérieur referme d'abord, puis navigue.**
@@ -89,6 +104,10 @@ pub fn Feuille(
     // ==Une entrée d'historique qu'on pose doit être retirée par celui qui l'a
     // posée, ou elle reste comme une marche fantôme.==
     let destination = StoredValue::new(None::<String>);
+    // L'adresse et le retour ne servent qu'au navigateur, qui seul a un
+    // historique ; le dire évite deux avertissements côté serveur.
+    #[cfg(not(feature = "hydrate"))]
+    let _ = (&adresse, &retour);
     // **Une référence au nœud, pas une requête dans le document.** Avec deux
     // feuilles dans la page — le compte et le terme —, `querySelector` rendait
     // la première du document, qui n'était pas forcément la sienne.
@@ -104,6 +123,12 @@ pub fn Feuille(
     #[cfg(feature = "hydrate")]
     {
         let ferme_par_le_retour = StoredValue::new(false);
+        // **Avons-nous posé une entrée ?** Vrai quand la feuille s'est ouverte
+        // d'un geste ; faux quand elle était ouverte dès l'arrivée, par son
+        // adresse. C'est ce qui décide de la façon de refermer.
+        let a_pousse = StoredValue::new(false);
+        let naviguer = leptos_router::hooks::use_navigate();
+        let naviguer_en_fermant = naviguer.clone();
 
         Effect::new(move |precedent: Option<bool>| {
             let maintenant = ouverte.get();
@@ -111,19 +136,47 @@ pub fn Feuille(
             // pousser, et pousser quand même ajouterait une entrée fantôme.
             if precedent == Some(false) && maintenant {
                 if let Some(histoire) = web_sys::window().and_then(|f| f.history().ok()) {
-                    let _ = histoire.push_state_with_url(&wasm_bindgen::JsValue::NULL, "", None);
+                    let _ = histoire.push_state_with_url(
+                        &wasm_bindgen::JsValue::NULL,
+                        "",
+                        adresse.as_deref(),
+                    );
+                    a_pousse.set_value(true);
                 }
             }
             if precedent == Some(true) && !maintenant && !ferme_par_le_retour.get_value() {
-                if let Some(histoire) = web_sys::window().and_then(|f| f.history().ok()) {
-                    let _ = histoire.back();
+                if a_pousse.get_value() {
+                    // L'entrée est la nôtre : on la retire, et la page d'avant
+                    // reprend son adresse.
+                    if let Some(histoire) = web_sys::window().and_then(|f| f.history().ok()) {
+                        let _ = histoire.back();
+                    }
+                } else if let Some(chemin) = destination.get_value() {
+                    // Ouverte d'emblée, et un lien suivi depuis l'intérieur :
+                    // rien à retirer, on va simplement où il mène.
+                    destination.set_value(None);
+                    naviguer_en_fermant(&chemin, Default::default());
+                } else if let Some(chemin) = retour.as_deref() {
+                    // Ouverte d'emblée et refermée : on **remplace** l'adresse
+                    // de la feuille par celle de la page derrière. Un retour en
+                    // arrière ne la rouvrira pas — ce serait une feuille qu'on
+                    // ne peut plus quitter.
+                    naviguer_en_fermant(
+                        chemin,
+                        leptos_router::NavigateOptions {
+                            replace: true,
+                            ..Default::default()
+                        },
+                    );
                 }
+            }
+            if !maintenant {
+                a_pousse.set_value(false);
             }
             ferme_par_le_retour.set_value(false);
             maintenant
         });
 
-        let naviguer = leptos_router::hooks::use_navigate();
         let au_retour = leptos::wasm_bindgen::closure::Closure::<dyn FnMut()>::new(move || {
             if ouverte.get_untracked() {
                 ferme_par_le_retour.set_value(true);
@@ -173,7 +226,9 @@ pub fn Feuille(
         Effect::new(move |avant: Option<bool>| {
             let maintenant = ouverte.get();
             let document = web_sys::window().and_then(|f| f.document());
-            if avant == Some(false) && maintenant {
+            // Ouverte d'un geste (`Some(false)`) **ou dès l'arrivée** (`None`) :
+            // dans les deux cas le clavier doit être dedans.
+            if avant != Some(true) && maintenant {
                 // On retient **avant** de déplacer, sinon on retient la
                 // feuille elle-même.
                 precedent.set_value(document.as_ref().and_then(|d| d.active_element()).and_then(

@@ -656,9 +656,14 @@ pub fn App() -> impl IntoView {
                         view=Reglages
                         ssr=SsrMode::Async
                     />
+                    // **Async comme la Bible, qu'elle rend désormais** : l'adresse du
+                    // compte n'a plus de page à elle, elle ouvre la feuille par-dessus
+                    // la Bible. En rendu par flux, la `Tete` de la Bible, posée dans un
+                    // `Suspense`, arriverait après coup.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("account"))
                         view=Compte
+                        ssr=SsrMode::Async
                     />
                     <Route
                         path=(
