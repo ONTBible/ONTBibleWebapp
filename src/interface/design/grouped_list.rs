@@ -165,7 +165,7 @@ pub fn SectionFooter(children: Children) -> impl IntoView {
 
 /// Le chevron — ce qui dit qu'une ligne mène quelque part.
 #[component]
-fn Chevron() -> impl IntoView {
+pub fn Chevron() -> impl IntoView {
     view! {
         <svg
             aria-hidden="true"

@@ -397,7 +397,11 @@ pub async fn callback(
 
     let verifier = provider.requires_pkce().then_some(verifier);
     match accounts.open(provider, code, &return_url(), verifier).await {
-        Ok(session) => {
+        Ok(mut session) => {
+            // **The provider, recorded here and nowhere else**: this is the
+            // only place that knows it — the key of the start cookie. The card
+            // at the top of the account sheet shows its logo and name.
+            session.provider = Some(provider.key().to_string());
             let Ok(serialized) = serde_json::to_string(&session) else {
                 record("session illisible à la sérialisation", &params);
                 return redirect(

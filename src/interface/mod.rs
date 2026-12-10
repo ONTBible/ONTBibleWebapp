@@ -22,5 +22,6 @@ pub mod position;
 pub mod public_account;
 pub mod sample;
 pub mod shortcuts;
+pub mod sheet_history;
 pub mod tree;
 pub mod watch;

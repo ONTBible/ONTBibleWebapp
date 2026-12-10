@@ -1351,8 +1351,10 @@ pub fn provide_account() {
     let path = leptos_router::hooks::use_location()
         .pathname
         .get_untracked();
-    let by_path = path.trim_end_matches('/')
-        == crate::domain::paths::account(crate::domain::reading::Tree::Webapp);
+    // Its screens too — `/account/profile` opens the sheet on « Profil ».
+    let by_path =
+        crate::domain::paths::account_location(&path, crate::domain::reading::Tree::Webapp)
+            .is_some();
     provide_context(AccountOpen(RwSignal::new(by_path)));
 }
 
@@ -1394,6 +1396,9 @@ pub fn open_account() -> bool {
 /// d'hydratation.
 #[component]
 pub fn AccountSheet() -> impl IntoView {
+    use crate::domain::paths::{account, account_location, bible, AccountScreen};
+    use crate::domain::reading::Tree;
+
     let Some(AccountOpen(open)) = use_context::<AccountOpen>() else {
         return ().into_any();
     };
@@ -1406,23 +1411,158 @@ pub fn AccountSheet() -> impl IntoView {
         }
     });
 
+    // **The stack: one screen at most above the account**, the depth the app's
+    // « Vous » sheet has. `shown` is what is mounted; `leaving` keeps a screen
+    // mounted while it slides out, so that popping is a gesture and not a cut.
+    let tree = Tree::Webapp;
+    let arrived_on = leptos_router::hooks::use_location()
+        .pathname
+        .get_untracked();
+    let shown = RwSignal::new(account_location(&arrived_on, tree).flatten());
+    let leaving = RwSignal::new(false);
+    let first_render = StoredValue::new(true);
+    // Where the keyboard was when a screen was pushed — given back on the way
+    // out, or it would fall to the top of the document.
+    #[cfg(feature = "hydrate")]
+    let trigger = StoredValue::new_local(None::<web_sys::HtmlElement>);
+
+    let show = move |target: Option<AccountScreen>| match target {
+        Some(screen) => {
+            #[cfg(feature = "hydrate")]
+            if shown.get_untracked().is_none() {
+                trigger.set_value(
+                    web_sys::window()
+                        .and_then(|w| w.document())
+                        .and_then(|d| d.active_element())
+                        .and_then(|e| {
+                            leptos::wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok()
+                        }),
+                );
+            }
+            leaving.set(false);
+            shown.set(Some(screen));
+        }
+        None => {
+            if shown.get_untracked().is_some() && !leaving.get_untracked() {
+                leaving.set(true);
+                // Should `animationend` never come — an animation disabled by
+                // a user style sheet —, the screen must not stay on top.
+                set_timeout(
+                    move || {
+                        if leaving.get_untracked() {
+                            leaving.set(false);
+                            shown.set(None);
+                        }
+                    },
+                    std::time::Duration::from_millis(700),
+                );
+            }
+        }
+    };
+    let on_location = Callback::new(move |path: String| show(account_location(&path, tree).flatten()));
+    let on_left = Callback::new(move |_: ()| {
+        leaving.set(false);
+        shown.set(None);
+        #[cfg(feature = "hydrate")]
+        if let Some(element) = trigger.get_value() {
+            if element.is_connected() {
+                let _ = element.focus();
+            }
+            trigger.set_value(None);
+        }
+    });
+    let root = account(tree);
+    let root_for_back = root.clone();
+    let on_back = Callback::new(move |_: ()| {
+        #[cfg(feature = "hydrate")]
+        crate::interface::sheet_history::go_up(&root_for_back, move |path| {
+            show(account_location(&path, tree).flatten())
+        });
+        #[cfg(not(feature = "hydrate"))]
+        let _ = &root_for_back;
+    });
+
+    // **Closing discards the stack** — a sheet reopens on its root. After the
+    // fade, not before: switching to the account while it fades would show it.
+    Effect::new(move |previous: Option<bool>| {
+        let now = open.get();
+        if previous == Some(true) && !now {
+            set_timeout(
+                move || {
+                    if open.try_get_untracked() == Some(false) {
+                        leaving.set(false);
+                        shown.set(None);
+                    }
+                },
+                std::time::Duration::from_millis(250),
+            );
+        }
+        now
+    });
+
     view! {
         // L'adresse suit la feuille : ouverte d'un geste, l'adresse devient
-        // `/account` — elle se partage, se recharge, et rouvre la feuille.
-        // Refermée après une arrivée directe, on revient à la Bible.
+        // `/account` — elle se partage, se recharge, et rouvre la feuille. Et
+        // chaque écran empilé a la sienne, `/account/profile`…
         <crate::interface::design::sheet::Sheet
             open=open
             title="Compte"
             full=true
-            url=crate::domain::paths::account(crate::domain::reading::Tree::Webapp)
-            return_path=crate::domain::paths::bible(crate::domain::reading::Tree::Webapp)
+            url=root
+            return_path=bible(tree)
+            on_location=on_location
+            // **A closure that returns a closure**: the sheet runs the outer
+            // one once, to build its card; the inner one is the reactive view,
+            // which follows `shown`. Returning the view itself would have read
+            // `shown` once — the server would show the screen it arrived on,
+            // and no push would ever appear (the bench caught it).
+            overlay=move || move || {
+                // The screen present on arrival does not slide in: it was
+                // already there. Read once, on the first render — the
+                // server's and the browser's, which must agree.
+                let instant = first_render.get_value();
+                first_render.set_value(false);
+                shown
+                    .get()
+                    .map(|screen| {
+                        view! {
+                            <crate::interface::design::sheet_page::SheetPage
+                                title=screen.title()
+                                on_back=on_back
+                                leaving=leaving
+                                on_left=on_left
+                                instant=instant
+                            >
+                                {account_screen(screen)}
+                            </crate::interface::design::sheet_page::SheetPage>
+                        }
+                    })
+            }
         >
             <Show when=move || already_open.get()>
-                <AccountBody />
+                // Beneath a pushed screen the account is still there — and
+                // out of reach of the keyboard, or Tab would wander behind.
+                <div inert=move || (shown.get().is_some() && !leaving.get()).then_some("")>
+                    <AccountBody />
+                </div>
             </Show>
         </crate::interface::design::sheet::Sheet>
     }
     .into_any()
+}
+
+/// What each pushed screen shows — the edition's full pages, without their
+/// page: the bar carries the title.
+fn account_screen(screen: crate::domain::paths::AccountScreen) -> AnyView {
+    use crate::domain::paths::AccountScreen;
+    match screen {
+        AccountScreen::Profile => view! { <MyProfile seul=true /> }.into_any(),
+        AccountScreen::Reading => view! {
+            <crate::interface::design::SettingsControls preferences=crate::interface::design::provide_preferences() />
+        }
+        .into_any(),
+        AccountScreen::Highlights => view! { <MyVerses seul=true /> }.into_any(),
+    }
 }
 
 /// Déconnecté — `AccountSection`, cas `.signedOut` et `.failed`.
@@ -1507,18 +1647,136 @@ fn AccountClosedInApp() -> impl IntoView {
 /// La section de synchronisation de l'app n'a pas d'équivalent : le site ne
 /// garde rien sur l'appareil qui demanderait d'être poussé, il lit et écrit au
 /// serveur directement.
+/// **The identity card at the top of the signed-in account** — the app's
+/// `EnTeteDuProfil` (`ProfilDuLecteur.swift`), read in the Swift:
+///
+/// ```text
+/// NavigationLink → EditeurDuProfil
+/// HStack(spacing: 14) · .padding(.vertical, 4)
+/// ├─ Portrait 56 pt
+/// └─ VStack(alignment: .leading, spacing: 3)
+///    ├─ nomAffiche      headline     theme.ink    (or « Ajouter votre nom », accent)
+///    ├─ @nomDUsage      subheadline  theme.accent
+///    ├─ HStack(spacing: 5)  caption  .secondary     — only with a session
+///    │  ├─ the provider's mark, 14 pt
+///    │  └─ session.email, or else the provider's name
+///    └─ bio             footnote     .secondary   lineLimit(2)
+/// ```
+///
+/// Measured on the app's « Vous » sheet (2 px per pt): a 96 pt row — 64 of text,
+/// 4 of padding and 12 of row inset on each side —, the portrait centred and
+/// 20 pt from the card's edge.
+///
+/// **The address is the session's, not the profile's**: the one the provider
+/// gave at sign-in, which tells the reader *which account* they are in. The
+/// profile's address is a contact the reader chose to give, and may be empty.
+#[component]
+fn IdentityCard() -> impl IntoView {
+    let profile = Resource::new(|| (), |_| async { crate::api::my_profile().await });
+    let account = Resource::new(|| (), |_| async { my_account().await });
+
+    view! {
+        <Suspense fallback=|| ()>
+            {move || Suspend::new(async move {
+                let Some(p) = profile.await.ok().flatten() else {
+                    return ().into_any();
+                };
+                let state = account.await.ok();
+                let provider = state
+                    .as_ref()
+                    .and_then(|a| a.provider.as_deref())
+                    .and_then(Provider::from_key);
+                let third = state
+                    .and_then(|a| a.email)
+                    .filter(|e| !e.trim().is_empty())
+                    .or_else(|| provider.map(|f| f.name().to_string()));
+                let name = p.display_name();
+                let handle = (!p.username.is_empty()).then(|| format!("@{}", p.username));
+                let bio = Some(p.bio.trim().to_string()).filter(|b| !b.is_empty());
+                let path = crate::domain::paths::profile(crate::interface::tree::current_tree());
+                view! {
+                    <Group>
+                        <li class="identity-card hover-lift ps-5">
+                            <A
+                                href=path
+                                attr:class="pressed--row flex items-center gap-3 text-ink no-underline"
+                                attr:aria-description="Modifie votre profil"
+                            >
+                                <div class="system-font flex min-w-0 flex-1 items-center gap-3.5 py-4 pe-4">
+                                    <crate::interface::design::Avatar
+                                        profile=p.clone()
+                                        size="size-14"
+                                        initials_text="text-xl"
+                                    />
+                                    <div class="flex min-w-0 flex-col gap-[3px]">
+                                        {match name {
+                                            Some(n) => view! {
+                                                <span class="truncate text-[length:var(--ont-ui-headline-size)] leading-[1.375rem] font-semibold text-ink">
+                                                    {n}
+                                                </span>
+                                            }
+                                            .into_any(),
+                                            None => view! {
+                                                <span class="truncate text-[length:var(--ont-ui-headline-size)] leading-[1.375rem] font-semibold text-accent">
+                                                    "Ajouter votre nom"
+                                                </span>
+                                            }
+                                            .into_any(),
+                                        }}
+                                        {handle
+                                            .map(|h| view! {
+                                                <span class="truncate text-[length:var(--ont-ui-subheadline-size)] leading-[1.25rem] text-accent">
+                                                    {h}
+                                                </span>
+                                            })}
+                                        {(provider.is_some() || third.is_some())
+                                            .then(|| view! {
+                                                <span class="label-ink-half flex min-w-0 items-center gap-[5px] text-[length:var(--ont-ui-caption-size)] leading-[1rem]">
+                                                    {provider
+                                                        .map(|f| view! {
+                                                            <svg
+                                                                role="img"
+                                                                aria-label=format!("Connecté avec {}", f.name())
+                                                                viewBox="0 0 512 512"
+                                                                fill="currentColor"
+                                                                class="size-[0.875rem] shrink-0"
+                                                            >
+                                                                <path d=crate::interface::design::symbols::trace(
+                                                                    &format!("marque-{}", f.key()),
+                                                                    false,
+                                                                ) />
+                                                            </svg>
+                                                        })}
+                                                    {third.map(|t| view! { <span class="truncate">{t}</span> })}
+                                                </span>
+                                            })}
+                                        {bio
+                                            .map(|b| view! {
+                                                <span class="label-ink-half line-clamp-2 text-[length:var(--ont-ui-footnote-size)] leading-[1.125rem]">
+                                                    {b}
+                                                </span>
+                                            })}
+                                    </div>
+                                </div>
+                                <crate::interface::design::Chevron />
+                            </A>
+                        </li>
+                    </Group>
+                }
+                .into_any()
+            })}
+        </Suspense>
+    }
+}
+
 #[component]
 fn AccountOpenInApp() -> impl IntoView {
     view! {
+        // **The identity card first**, where the app puts it: the top of the
+        // tab. It replaces the « Profil » row — it *is* the way to the profile.
+        <IdentityCard />
         <AdministrationSection />
         <SectionHeader subdued=true>"Compte"</SectionHeader>
-        <Group>
-            <Row
-                path=Some(crate::domain::paths::profile(crate::interface::tree::current_tree()))
-                title=Box::new(|| view! { "Profil" }.into_any())
-                subtitle=Box::new(|| view! { "Votre nom et votre portrait" }.into_any())
-            />
-        </Group>
 
         <Group>
             // `<a>` et non `<A>` : `sign_out` est une route du serveur, qui pose
@@ -1663,6 +1921,13 @@ fn AppCredits() -> impl IntoView {
 /// `/fr/<tree>/account/highlights` — le `NavigationLink` « Surlignages ».
 #[component]
 pub fn Highlights() -> impl IntoView {
+    // **Sous la webapp, l'adresse n'a pas de page** : elle ouvre la feuille du
+    // compte sur cet écran, par-dessus la Bible — comme `/account`. Les deux
+    // arbres gardent la même route vers la même vue ; c'est la vue qui se
+    // départage, et `both_trees_carry_the_same_routes` le tient.
+    if !crate::interface::tree::under_edition() {
+        return view! { <super::read::Read /> }.into_any();
+    }
     view! {
         <Head
             title="Vos surlignages"
@@ -1675,11 +1940,19 @@ pub fn Highlights() -> impl IntoView {
             <MyVerses seul=true />
         </ReadingPage>
     }
+    .into_any()
 }
 
 /// `/fr/<tree>/account/profile` — l'en-tête du profil, et son écran.
 #[component]
 pub fn Profile() -> impl IntoView {
+    // **Sous la webapp, l'adresse n'a pas de page** : elle ouvre la feuille du
+    // compte sur cet écran, par-dessus la Bible — comme `/account`. Les deux
+    // arbres gardent la même route vers la même vue ; c'est la vue qui se
+    // départage, et `both_trees_carry_the_same_routes` le tient.
+    if !crate::interface::tree::under_edition() {
+        return view! { <super::read::Read /> }.into_any();
+    }
     view! {
         <Head
             title="Votre profil"
@@ -1692,4 +1965,5 @@ pub fn Profile() -> impl IntoView {
             <MyProfile seul=true />
         </ReadingPage>
     }
+    .into_any()
 }

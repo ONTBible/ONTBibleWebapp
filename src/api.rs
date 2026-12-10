@@ -370,10 +370,19 @@ fn glossary() -> Result<std::sync::Arc<dyn crate::application::ports::Lexicon>, 
 /// dans le cookie `HttpOnly`, que rien dans la page ne peut lire. Faire voyager
 /// l'adresse électronique du lecteur pour l'afficher serait une donnée de plus à
 /// protéger pour un gain d'affichage.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
 pub struct AccountState {
     #[serde(rename = "connecte")]
     pub signed_in: bool,
+    /// The provider the reader signed in with, when the site recorded it —
+    /// `None` for a session opened before the site started recording it.
+    #[serde(default)]
+    pub provider: Option<String>,
+    /// The address the provider gave at sign-in — the identity card's third
+    /// line. `None` when the provider gave none, or for a session opened before
+    /// the site kept it.
+    #[serde(default)]
+    pub email: Option<String>,
 }
 
 /// Le compte est-il ouvert ?
@@ -383,8 +392,11 @@ pub struct AccountState {
 /// quelqu'un dont la session est morte l'enverrait vers une erreur.
 #[server(prefix = "/api", endpoint = "my-account")]
 pub async fn my_account() -> Result<AccountState, ServerFnError> {
+    let session = valid_session().await;
     Ok(AccountState {
-        signed_in: valid_session().await.is_some(),
+        signed_in: session.is_some(),
+        provider: session.as_ref().and_then(|s| s.provider.clone()),
+        email: session.and_then(|s| s.email),
     })
 }
 
@@ -915,7 +927,7 @@ async fn refresh_session(
     // On ne le répare pas ici — ça demande de coordonner deux requêtes, ce que
     // ce code ne peut pas. On le **nomme**, pour qu'il cesse d'être
     // indiscernable d'un compte neuf.
-    let fresh = match accounts.refresh(&session.refresh_token).await {
+    let mut fresh = match accounts.refresh(&session.refresh_token).await {
         Ok(fresh) => fresh,
         Err(error) => {
             eprintln!(
@@ -931,6 +943,17 @@ async fn refresh_session(
     // rafraîchissement, pas celle du jeton d'accès. C'est ce que fait déjà
     // `account::callback`, et deux durées différentes pour un même cookie
     // finiraient par en faire deux comportements.
+    // **Carried over**: the backend's fresh session does not know the
+    // provider — only the site does. Without this line, the card would lose
+    // its logo an hour after sign-in, at the first renewal.
+    fresh.provider = session.provider.clone();
+    // The backend's own rule for the address: absent at refresh, « le client
+    // conserve alors celle qu'il avait ». Kept only when the fresh session
+    // brings none — should it ever bring one, it is newer.
+    if fresh.email.is_none() {
+        fresh.email = session.email.clone();
+    }
+
     if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
         if let Ok(serialized) = serde_json::to_string(&fresh) {
             let biscuit = crate::interface::account::session_cookie(&serialized);

@@ -29,6 +29,12 @@ use crate::interface::head::Head;
 /// vérités à tenir d'accord.
 #[component]
 pub fn Settings() -> impl IntoView {
+    // **Sous la webapp, l'adresse n'a pas de page** : elle ouvre la feuille du
+    // compte sur « Lecture », par-dessus la Bible — comme `/account`. Même
+    // route, même vue dans les deux arbres ; c'est la vue qui se départage.
+    if !crate::interface::tree::under_edition() {
+        return view! { <super::read::Read /> }.into_any();
+    }
     let preferences = provide_preferences();
 
     view! {
@@ -63,4 +69,5 @@ pub fn Settings() -> impl IntoView {
             </div>
         </ReadingPage>
     }
+    .into_any()
 }
