@@ -75,6 +75,9 @@ pub mod infrastructure;
 pub fn hydrate() {
     use crate::interface::app::App;
     console_error_panic_hook::set_once();
+    // **Before the router**: the gate must be the first `popstate` listener on
+    // the window, or it would stop the event after the router had acted on it.
+    crate::interface::sheet_history::install();
     leptos::mount::hydrate_body(App);
 }
 

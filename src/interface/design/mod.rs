@@ -25,6 +25,7 @@
 //! ne sait plus laquelle fait foi.
 
 pub mod animated_navigation;
+pub mod avatar;
 mod block;
 mod blocks;
 mod button;
@@ -59,6 +60,7 @@ mod section_title;
 mod segments;
 pub mod share_image;
 pub mod sheet;
+pub mod sheet_page;
 mod statements_list;
 #[cfg(test)]
 mod symbol_guards;
@@ -73,6 +75,7 @@ pub mod verse_selection;
 pub mod waiting;
 
 pub use animated_navigation::{direction, DirectionTracker};
+pub use avatar::Avatar;
 pub use block::Block;
 pub use blocks::Blocks;
 pub use button::Button;
@@ -85,7 +88,9 @@ pub use door::{traverse, Door};
 pub use draft_notice::DraftNotice;
 pub use exergue::Epigraph;
 pub use footer::Footer;
-pub use grouped_list::{Badge, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader};
+pub use grouped_list::{
+    Badge, Chevron, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader,
+};
 pub use header::Header;
 pub use hero::Hero;
 pub use image::image;

@@ -295,50 +295,14 @@ fn SidebarAccount() -> impl IntoView {
                     }
                         .into_any();
                 };
-                let image = p
-                    .portrait
-                    .as_deref()
-                    .and_then(crate::domain::profile::portrait_url);
-                let initials = p.initials();
                 let name = p.bar_name();
-                let with = move |symbol: leptos::prelude::AnyView| {
-                    view! {
-                        {symbol}
-                        <span class="truncate">{name.clone()}</span>
-                    }
-                        .into_any()
-                };
-                match (image, initials.is_empty()) {
-                    (Some(url), _) => {
-                        with(
-                            view! {
-                            <img
-                                src=url
-                                alt=""
-                                aria-hidden="true"
-                                class="size-[1.6em] shrink-0 rounded-full object-cover"
-                            />
-                            }
-                                .into_any(),
-                        )
-                    }
-                    (None, false) => {
-                        with(
-                            view! {
-                            <span
-                                aria-hidden="true"
-                                class="flex size-[1.6em] shrink-0 items-center justify-center \
-                                       rounded-full bg-brand-ink text-[0.62em] font-medium \
-                                       text-on-brand"
-                            >
-                                {initials}
-                            </span>
-                            }
-                                .into_any(),
-                        )
-                    }
-                    (None, true) => with(view! { <Icon name="compte" filled=true /> }.into_any()),
+                // The same `Avatar` as the identity card in the account sheet:
+                // one place decides photo, initials or glyph.
+                view! {
+                    <crate::interface::design::Avatar profile=p size="size-[1.6em]" />
+                    <span class="truncate">{name}</span>
                 }
+                    .into_any()
             }}
         </Suspense>
     }

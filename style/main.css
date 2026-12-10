@@ -3588,6 +3588,19 @@ select,
 .label-ink   { color: var(--ont-label); }
 .label-ink-2 { color: var(--ont-label-2); }
 .label-ink-3 { color: var(--ont-label-3); }
+/* **The secondary level of a link's label** — the identity card's provider
+   line and bio (`EnTeteDuProfil`, `.foregroundStyle(.secondary)` inside a
+   `NavigationLink`). Not `--ont-label-2`, and measured, not assumed — on the
+   app's « Vous » sheet, 10 December 2026, mystique:
+
+       the Apple logo's solid interior   #92878A on #261016
+       white over that background        α 0.498 · 0.498 · 0.498
+       #EBEBF5 (the system grey)         α 0.548 · 0.543 · 0.520  — no
+
+   while « 12:57 », the section footer and the « Compte » header on the same
+   capture are #EBEBF5 at α 0.60 on all three channels: `--ont-label-2` is right
+   for them. Two mechanisms, two tokens. */
+.label-ink-half { color: color-mix(in srgb, var(--ont-label) 50%, transparent); }
 .system-font  { font-family: var(--system-font); }
 
 /* Les listes partagées entre les deux arbres : on ne les retouche que sous
@@ -4199,4 +4212,68 @@ select,
  * chantier sans une phrase. */
 .app-screen .row-title:has(> .empty-book) {
   color: var(--ont-inkSoft);
+}
+
+/* ── Un écran empilé dans une feuille ─────────────────────────────────────────
+ *
+ * The account sheet's `NavigationStack`, 10 December 2026: every row of the
+ * app's « Vous » sheet pushes its screen over the account. See
+ * `design/sheet_page.rs` for the measurements.
+ *
+ * **No overshoot.** `--ont-spring` overshoots by 3.1 % — right for a fold that
+ * settles, wrong for a screen that slides in: UIKit pushes on a critically
+ * damped curve, and a screen that went past its place and came back would read
+ * as a bounce of seventeen pixels on a 581-point sheet.
+ *
+ * **Reduced motion keeps an end.** The screen leaves on `animationend`; an
+ * animation of one millisecond still fires it, where `animation: none` would
+ * leave the screen on top for good (a timer covers that case too). */
+:root {
+  --ont-push: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes sheet-push-in {
+  from { transform: translateX(100%); }
+}
+
+@keyframes sheet-pop-out {
+  to { transform: translateX(100%); }
+}
+
+.sheet-page--enter {
+  animation: sheet-push-in 0.5s var(--ont-push) both;
+}
+
+/* After `--enter`, so that a screen on its way out plays its exit. */
+.sheet-page--leaving {
+  animation: sheet-pop-out 0.4s var(--ont-push) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-page--enter,
+  .sheet-page--leaving {
+    animation-duration: 1ms;
+  }
+}
+
+.sheet-page__bar {
+  transition: background-color 0.15s, border-color 0.15s;
+}
+
+/* Content under the bar: a material, and a hairline. At rest, neither — the
+   system's scroll-edge appearance.
+
+   The material is translucent, because the content passes beneath it: the
+   surface lifted by 2.5 % of the label, at 90 %, falls back on #29141A over the
+   night — the app's measure where nothing lies beneath — and lets a line of
+   text show through, blurred, where something does. */
+.sheet-page__bar--scrolled {
+  background-color: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--ont-label) 2.5%, var(--color-surface)) 90%,
+    transparent
+  );
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border-bottom-color: color-mix(in srgb, var(--ont-label) 9%, transparent);
 }

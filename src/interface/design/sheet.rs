@@ -85,6 +85,22 @@ pub fn Sheet(
     /// page d'où le lecteur venait. On remplace donc l'adresse par celle-ci.
     #[prop(optional, into)]
     return_path: Option<String>,
+    /// **What to do when the address moves inside the sheet** — Back or
+    /// Forward between its own addresses, or a link to one of them.
+    ///
+    /// Given, the sheet owns every address under `url`: a link to one of them
+    /// no longer closes it, it pushes; and the router never hears of those
+    /// entries (`interface::sheet_history`). The callback receives the path,
+    /// and the host decides what it shows.
+    #[prop(optional)]
+    on_location: Option<Callback<String>>,
+    /// **A screen laid over the whole card** — one pushed on the sheet's stack.
+    ///
+    /// A sibling of the scrolling body, not a child: it has its own bar and its
+    /// own scroll, and the root keeps its scroll position beneath it, as in a
+    /// `NavigationStack`.
+    #[prop(optional, into)]
+    overlay: Option<ViewFn>,
     children: Children,
 ) -> impl IntoView {
     // **Un lien suivi depuis l'intérieur referme d'abord, puis navigue.**
@@ -113,99 +129,129 @@ pub fn Sheet(
     // la première du document, qui n'était pas forcément la sienne.
     let dialog = NodeRef::<leptos::html::Div>::new();
 
-    // **Le retour referme.** On pousse une entrée sur la même adresse à
-    // l'ouverture, et `popstate` la referme — donc le bouton « précédent », le
-    // balayage de Safari et le geste du trackpad marchent tous les trois sans
-    // qu'on les connaisse.
+    // **Le retour referme.** On pousse une entrée à l'ouverture, et `popstate`
+    // la referme — donc le bouton « précédent », le balayage de Safari et le
+    // geste du trackpad marchent tous les trois sans qu'on les connaisse.
     //
-    // Le drapeau évite la boucle : fermer par le bouton appelle `history.back`,
-    // qui déclenche `popstate`, qui refermerait une seconde fois.
+    // Le drapeau évite la boucle : fermer par le bouton recule dans
+    // l'historique, ce qui déclenche `popstate`, qui refermerait une seconde
+    // fois.
+    //
+    // **Each entry carries its marker** (`sheet_history`): how many of the
+    // sheet's entries lead up to it, and whether a page lies beneath. Closing
+    // reads it instead of remembering it — a reload keeps the history and loses
+    // the memory, and a sheet with a stack has more than one entry to unwind.
     #[cfg(feature = "hydrate")]
     {
+        use crate::interface::sheet_history;
+
         let closed_by_back_navigation = StoredValue::new(false);
-        // **Avons-nous posé une entrée ?** Vrai quand la feuille s'est ouverte
-        // d'un geste ; faux quand elle était ouverte dès l'arrivée, par son
-        // adresse. C'est ce qui décide de la façon de refermer.
-        let pushed = StoredValue::new(false);
+        // Opened by Back or Forward into one of its addresses: the entry is
+        // already there, and pushing another would double it.
+        let opened_by_history = StoredValue::new(false);
         let navigate = leptos_router::hooks::use_navigate();
         let navigate_on_close = navigate.clone();
 
+        // **The sheet's own addresses**, for as long as it is mounted.
+        if let (Some(root), Some(on_location)) = (url.clone(), on_location) {
+            // Arrived straight on one of them: the entry is the reader's, not
+            // ours — marked so, closing will replace it rather than go back
+            // past it, which would leave the site.
+            if open.get_untracked() && sheet_history::marker().is_none() {
+                sheet_history::mark(None, 1, false);
+            }
+            let id = sheet_history::register(
+                root,
+                std::rc::Rc::new(move |path: String| {
+                    if open.try_get_untracked() == Some(false) {
+                        opened_by_history.set_value(true);
+                        open.set(true);
+                    }
+                    on_location.run(path);
+                }),
+            );
+            on_cleanup(move || sheet_history::unregister(id));
+        }
+
+        let opening_url = url.clone();
         Effect::new(move |previous: Option<bool>| {
             let now = open.get();
             // Au premier rendu il n'y a pas d'état précédent : on n'a rien à
             // pousser, et pousser quand même ajouterait une entrée fantôme.
             if previous == Some(false) && now {
-                if let Some(history) = web_sys::window().and_then(|f| f.history().ok()) {
-                    let _ = history.push_state_with_url(
-                        &wasm_bindgen::JsValue::NULL,
-                        "",
-                        url.as_deref(),
-                    );
-                    pushed.set_value(true);
+                if opened_by_history.get_value() {
+                    opened_by_history.set_value(false);
+                } else {
+                    // Without an address of its own — the term sheet — the
+                    // entry repeats the page's: it is there only so that Back
+                    // has something to take away.
+                    sheet_history::push(opening_url.as_deref(), 1, true);
                 }
             }
             if previous == Some(true) && !now && !closed_by_back_navigation.get_value() {
-                if pushed.get_value() {
-                    // L'entrée est la nôtre : on la retire, et la page d'avant
-                    // reprend son adresse.
-                    if let Some(history) = web_sys::window().and_then(|f| f.history().ok()) {
-                        let _ = history.back();
+                match sheet_history::marker() {
+                    // Nos entrées, posées par-dessus une page : on les retire
+                    // toutes d'un coup, et la page d'avant reprend son adresse.
+                    // Un lien suivi depuis l'intérieur part au `popstate` qui
+                    // suit (voir `destination`).
+                    Some((depth, true)) => sheet_history::go(-(depth as i32)),
+                    _ => {
+                        if let Some(path) = destination.get_value() {
+                            // Ouverte d'emblée, et un lien suivi depuis
+                            // l'intérieur : rien à retirer, on va simplement
+                            // où il mène.
+                            destination.set_value(None);
+                            navigate_on_close(&path, Default::default());
+                        } else if let Some(path) = return_path.as_deref() {
+                            // Ouverte d'emblée et refermée : on **remplace**
+                            // l'adresse de la feuille par celle de la page
+                            // derrière.
+                            navigate_on_close(
+                                path,
+                                leptos_router::NavigateOptions {
+                                    replace: true,
+                                    ..Default::default()
+                                },
+                            );
+                        }
                     }
-                } else if let Some(path) = destination.get_value() {
-                    // Ouverte d'emblée, et un lien suivi depuis l'intérieur :
-                    // rien à retirer, on va simplement où il mène.
-                    destination.set_value(None);
-                    navigate_on_close(&path, Default::default());
-                } else if let Some(path) = return_path.as_deref() {
-                    // Ouverte d'emblée et refermée : on **remplace** l'adresse
-                    // de la feuille par celle de la page derrière. Un retour en
-                    // arrière ne la rouvrira pas — ce serait une feuille qu'on
-                    // ne peut plus quitter.
-                    navigate_on_close(
-                        path,
-                        leptos_router::NavigateOptions {
-                            replace: true,
-                            ..Default::default()
-                        },
-                    );
                 }
-            }
-            if !now {
-                pushed.set_value(false);
             }
             closed_by_back_navigation.set_value(false);
             now
         });
 
-        let on_back = leptos::wasm_bindgen::closure::Closure::<dyn FnMut()>::new(move || {
-            if open.get_untracked() {
+        // **Removed when the sheet unmounts** — and it unmounts at every page:
+        // the reader's navigation, which carries the account sheet, is mounted
+        // by `ReadingPage`. Left behind, the listener of the page before would
+        // read a signal that no longer exists, and reading a disposed signal
+        // panics: the WebAssembly dies, and every link of the site with it.
+        let on_back = window_event_listener(ev::popstate, move |_| {
+            if open.try_get_untracked() == Some(true) {
                 closed_by_back_navigation.set_value(true);
                 open.set(false);
             }
             // L'entrée de la feuille vient d'être retirée : la voie est libre
             // pour la page que le lien demandait.
-            if let Some(path) = destination.get_value() {
+            if let Some(path) = destination.try_get_value().flatten() {
                 destination.set_value(None);
                 navigate(&path, Default::default());
             }
         });
-        if let Some(window) = web_sys::window() {
-            let _ = window.add_event_listener_with_callback(
-                "popstate",
-                leptos::wasm_bindgen::JsCast::unchecked_ref(on_back.as_ref()),
-            );
-        }
-        on_back.forget();
+        on_cleanup(move || on_back.remove());
     }
 
     // **Échap referme.** C'est le geste attendu de tout ce qui se pose
     // par-dessus une page, et l'omettre enferme qui navigue au clavier. La
     // feuille « aA » le fait depuis août ; celle-ci ne le faisait pas.
-    let _ = window_event_listener(ev::keydown, move |event| {
-        if event.key() == "Escape" && open.get() {
+    //
+    // Removed at unmount, for the reason given above `on_back`.
+    let on_escape = window_event_listener(ev::keydown, move |event| {
+        if event.key() == "Escape" && open.try_get_untracked() == Some(true) {
             open.set(false);
         }
     });
+    on_cleanup(move || on_escape.remove());
 
     // **Le focus entre, puis revient d'où il venait.**
     //
@@ -287,6 +333,10 @@ pub fn Sheet(
          overflow-y-auto rounded-sheet border border-hairline p-5"
     };
     let visible_title = title.clone();
+    #[cfg(feature = "hydrate")]
+    let link_scope = url.clone();
+    #[cfg(not(feature = "hydrate"))]
+    let _ = on_location;
 
     view! {
         <div
@@ -320,8 +370,24 @@ pub fn Sheet(
                     #[cfg(feature = "hydrate")]
                     if let Some(path) = internal_link(&event) {
                         event.prevent_default();
-                        destination.set_value(Some(path));
-                        open.set(false);
+                        let bare = path.split(['?', '#']).next().unwrap_or(&path).to_string();
+                        match (link_scope.as_deref(), on_location) {
+                            // **One of its own addresses: it pushes, it does
+                            // not leave** — every row of the app's « Vous »
+                            // sheet pushes onto its stack.
+                            (Some(root), Some(on_location))
+                                if crate::interface::sheet_history::within(&bare, root) =>
+                            {
+                                let (depth, over) = crate::interface::sheet_history::marker()
+                                    .unwrap_or((1, false));
+                                crate::interface::sheet_history::push(Some(&path), depth + 1, over);
+                                on_location.run(bare);
+                            }
+                            _ => {
+                                destination.set_value(Some(path));
+                                open.set(false);
+                            }
+                        }
                     }
                     // Le serveur ne voit pas de clic : la destination n'y sert à
                     // rien, et le dire évite un avertissement qui en cacherait
@@ -384,6 +450,7 @@ pub fn Sheet(
                         })}
                     {children()}
                 </div>
+                {overlay.map(|overlay| overlay.run())}
             </div>
         </div>
     }

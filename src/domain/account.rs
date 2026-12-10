@@ -141,6 +141,36 @@ pub struct Session {
     #[serde(default)]
     #[serde(rename = "recu_ms")]
     pub received_ms: i64,
+    /// **The provider the reader signed in with** — `apple`, `google`,
+    /// `github` — recorded by this site at the OAuth return.
+    ///
+    /// Gloire, 10 December 2026, about the identity card at the top of the
+    /// account sheet: the app shows the provider's logo and name under the
+    /// handle (« Apple »), the site could not — it never knew. The backend does
+    /// not send it, and the profile deliberately carries no provider identifier.
+    /// The callback knows it, though: it is the key of the start cookie.
+    ///
+    /// Like `received_ms`, it belongs to the site alone: `default` because the
+    /// backend body never carries it, and so that a cookie written before this
+    /// field reads back as « unknown » instead of failing — failing would sign
+    /// every reader out. It is **carried over** at renewal, where a fresh
+    /// session comes from the backend without it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub provider: Option<String>,
+    /// **The address the provider gave**, when it gave one — the backend's own
+    /// field, under its own wire name.
+    ///
+    /// The backend's contract, in its words: « on la rend, on ne la garde
+    /// pas » — it identifies the account by the provider's `subject`, never by
+    /// this address, which changes or is masked (Apple offers a relay). It is
+    /// there to tell the reader *which account* they are signed in with: the
+    /// third line of the identity card, as in the app (`session.email`).
+    ///
+    /// **Absent at refresh**, where the backend did not ask the provider again,
+    /// « le client conserve alors celle qu'il avait » — hence the carry-over in
+    /// `refresh_session`, the same as for `provider`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub email: Option<String>,
 }
 
 impl Session {
@@ -177,7 +207,47 @@ mod tests {
             expires_in,
             created: false,
             received_ms,
+            provider: None,
+            email: None,
         }
+    }
+
+    /// The provider survives the cookie, and a cookie written **before** the
+    /// field existed still reads — as « unknown », never as an error. An error
+    /// would sign out every reader at the deploy.
+    #[test]
+    fn the_provider_round_trips_and_old_cookies_still_read() {
+        let mut session: Session = serde_json::from_str(
+            r#"{"access_token":"a","refresh_token":"r","expires_in":3600,"created":false}"#,
+        )
+        .expect("a backend body without provider reads");
+        assert_eq!(session.provider, None);
+        assert_eq!(session.email, None);
+
+        // The sign-in body carries the address; it must land in the field.
+        let signed_in: Session = serde_json::from_str(
+            r#"{"access_token":"a","refresh_token":"r","expires_in":3600,"created":true,"email":"g@exemple.fr"}"#,
+        )
+        .expect("a sign-in body with an address reads");
+        assert_eq!(signed_in.email.as_deref(), Some("g@exemple.fr"));
+
+        session.provider = Some("apple".to_string());
+        session.email = Some("lecteur@privaterelay.appleid.com".to_string());
+        let cookie = serde_json::to_string(&session).expect("serialises");
+        let back: Session = serde_json::from_str(&cookie).expect("reads back");
+        assert_eq!(back.provider.as_deref(), Some("apple"));
+        assert_eq!(
+            back.email.as_deref(),
+            Some("lecteur@privaterelay.appleid.com")
+        );
+
+        // None is not written at all: an old reader of the cookie, should one
+        // remain somewhere, never sees a key it does not know.
+        session.provider = None;
+        session.email = None;
+        let cookie = serde_json::to_string(&session).expect("serialises");
+        assert!(!cookie.contains("provider"));
+        assert!(!cookie.contains("email"));
     }
 
     #[test]
@@ -278,6 +348,7 @@ mod contract {
             ("refresh_token", "String"),
             ("expires_in", "i64"),
             ("created", "bool"),
+            ("email", "Option<String>"),
         ] {
             let line = block
                 .lines()
@@ -295,6 +366,12 @@ mod contract {
         assert!(
             !block.contains("recu_ms"),
             "le backend a pris un champ `recu_ms` — il faut alors décider lequel fait foi"
+        );
+        // Same for `provider`: the site writes it, and a backend field of the
+        // same name would fill it with whatever *it* means by the word.
+        assert!(
+            !block.contains("pub provider"),
+            "the backend now has a `provider` field — decide which one is authoritative"
         );
     }
 

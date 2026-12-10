@@ -146,6 +146,59 @@ pub fn profile(tree: Tree) -> String {
     format!("{}/account/profile", tree.root())
 }
 
+/// **A screen pushed inside the account sheet** — the app's `NavigationStack`
+/// in the « Vous » sheet, where every row pushes and nothing leaves.
+///
+/// Three, because the site has three: the app also pushes « Comptes liés » and
+/// the daily-verse and sharing options, which the site does not have.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AccountScreen {
+    Profile,
+    Reading,
+    Highlights,
+}
+
+impl AccountScreen {
+    pub const ALL: [Self; 3] = [Self::Profile, Self::Reading, Self::Highlights];
+
+    /// Its address — the same as the edition's full page of the same name, so
+    /// a link written once serves both trees.
+    pub fn path(self, tree: Tree) -> String {
+        match self {
+            Self::Profile => profile(tree),
+            Self::Reading => settings(tree),
+            Self::Highlights => highlights(tree),
+        }
+    }
+
+    /// The centred title of its bar — the app's `navigationTitle`, word for
+    /// word: `ProfilDuLecteur.swift`, `ChapterView.swift`, `MesSurlignages.swift`.
+    pub fn title(self) -> &'static str {
+        match self {
+            Self::Profile => "Profil",
+            Self::Reading => "Lecture",
+            Self::Highlights => "Surlignages",
+        }
+    }
+}
+
+/// **Where an address falls in the account sheet**: `None` outside it,
+/// `Some(None)` on the account itself, `Some(Some(screen))` on a pushed screen.
+///
+/// The address is the whole state of the sheet — Gloire, 10 December 2026:
+/// « je voulais vraiment que l'URL déclenche l'event ». Opening it, pushing a
+/// screen, going back: each is an address, and each address is one of these.
+pub fn account_location(path: &str, tree: Tree) -> Option<Option<AccountScreen>> {
+    let path = path.trim_end_matches('/');
+    if path == account(tree) {
+        return Some(None);
+    }
+    AccountScreen::ALL
+        .into_iter()
+        .find(|screen| screen.path(tree) == path)
+        .map(Some)
+}
+
 /// L'écran d'administration — **hors des arbres**, sans préfixe de langue :
 /// il ne porte aucun contenu traduit (voir `app.rs`).
 pub fn administration() -> String {
@@ -327,6 +380,42 @@ mod tests {
     }
 
     use super::*;
+
+    /// Both directions, for every screen: the address a screen writes is the
+    /// address that brings it back — otherwise a reload or a shared link would
+    /// land on another screen than the one it was copied from.
+    #[test]
+    fn every_account_screen_finds_itself_from_its_own_address() {
+        for tree in [Tree::Webapp, Tree::Reader] {
+            assert_eq!(account_location(&account(tree), tree), Some(None));
+            assert_eq!(
+                account_location(&format!("{}/", account(tree)), tree),
+                Some(None),
+                "a trailing slash is the same address"
+            );
+            for screen in AccountScreen::ALL {
+                assert_eq!(
+                    account_location(&screen.path(tree), tree),
+                    Some(Some(screen)),
+                    "{screen:?} under {tree:?}"
+                );
+            }
+        }
+    }
+
+    /// And nothing else is the account: neither the Bible, nor an unknown
+    /// sub-address, nor the other tree's account.
+    #[test]
+    fn other_addresses_are_not_the_account() {
+        let tree = Tree::Webapp;
+        assert_eq!(account_location(&bible(tree), tree), None);
+        assert_eq!(
+            account_location(&format!("{}/xyz", account(tree)), tree),
+            None
+        );
+        assert_eq!(account_location(&account(Tree::Reader), tree), None);
+        assert_eq!(account_location(&format!("{}s", account(tree)), tree), None);
+    }
 
     /// **Aucune adresse d'arbre n'est écrite à la main dans l'interface.**
     ///
