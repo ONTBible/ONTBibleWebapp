@@ -641,11 +641,18 @@
  * `#261016` — exactement notre jeton `surface` —, le nôtre `#1D0E12`, qui est
  * la nuit plus le grain.
  *
- * Ce n'est pas une nuance : sur iPad, le volet de détail d'un
- * `NavigationSplitView` est **surélevé** d'un cran par rapport au fond de la
- * fenêtre. C'est ce qui donne à la barre et au contenu deux plans distincts,
- * et la barre y gagne son rôle de surface posée à côté plutôt que de pan de
- * la même page.
+ * **La valeur est exacte, et mon premier motif était faux.** J'avais écrit
+ * que le volet de détail d'un `NavigationSplitView` est surélevé d'un cran.
+ * La session iOS l'a corrigé le 10 décembre 2026 : ce composant n'existe que
+ * dans la cible **Mac**. Sur iPad, c'est un seul `TabView` en
+ * `.sidebarAdaptable` — la bascule d'Apple Music —, jamais une vue scindée.
+ *
+ * ==Une règle juste par sa valeur et fausse par son motif se tient jusqu'au
+ * jour où le motif compte. Ce jour-là, rien dans l'énoncé ne dit où
+ * regarder.==
+ *
+ * Ce qui reste vrai, et qui suffit : la barre et le contenu doivent être
+ * **deux plans**, et c'est le contenu surélevé qui le donne.
  *
  * ==Deux surfaces qui partagent un fond ne se lisent pas comme deux
  * surfaces.== On avait corrigé la barre ; le contenu manquait, et il porte la
