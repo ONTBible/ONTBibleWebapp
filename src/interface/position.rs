@@ -2,7 +2,7 @@
 //!
 //! ## Pourquoi elle ne demande rien
 //!
-//! « Reprendre » n'existait qu'avec un compte : `ma_position()` interroge le
+//! « Reprendre » n'existait qu'avec un compte : `my_position()` interroge le
 //! backend, et sans session elle rend `None`. Le §8 undecies le défendait ainsi —
 //! *lire sans compte est le cas normal du site, et « connectez-vous pour
 //! reprendre » ferait de la lecture une chose qu'on mérite.*
@@ -33,15 +33,15 @@
 //! l'appareil qu'on tient, l'appareil est en retard sur celui qu'on vient de
 //! quitter.
 
-use crate::domaine::surlignage::Position;
+use crate::domain::highlight::Position;
 
-/// La clé du stockage. À côté de `ont.lecture`, et séparée d'elle : les
+/// La clé du stockage. À côté de `ont.reading`, et séparée d'elle : les
 /// réglages se perdent sans conséquence, une place se perd une fois.
 #[cfg(feature = "hydrate")]
-const CLE: &str = "ont.position";
+const KEY: &str = "ont.position";
 
 #[cfg(feature = "hydrate")]
-fn stockage() -> Option<web_sys::Storage> {
+fn storage() -> Option<web_sys::Storage> {
     // `local_storage()` lève quand le stockage est refusé — navigation privée
     // stricte, cookies bloqués. Une place perdue n'est pas une panne : la page
     // se lit entière, elle ne propose simplement rien à reprendre.
@@ -52,14 +52,14 @@ fn stockage() -> Option<web_sys::Storage> {
 ///
 /// Hors du navigateur — le rendu du serveur, une épreuve — elle rend `None`, et
 /// c'est juste : le serveur ne connaît que ce que le compte lui dit.
-pub fn lire() -> Option<Position> {
+pub fn read() -> Option<Position> {
     #[cfg(feature = "hydrate")]
     {
-        let brut = stockage()?.get_item(CLE).ok().flatten()?;
+        let raw = storage()?.get_item(KEY).ok().flatten()?;
         // Une valeur illisible est jetée plutôt que gardée : elle vient d'une
         // version d'avant, et une place fausse enverrait le lecteur ailleurs
         // que là où il s'était arrêté.
-        serde_json::from_str(&brut).ok()
+        serde_json::from_str(&raw).ok()
     }
     #[cfg(not(feature = "hydrate"))]
     None
@@ -67,26 +67,26 @@ pub fn lire() -> Option<Position> {
 
 /// Retient la place, en datant l'écriture.
 ///
-/// Appelée partout où `retenir_la_position` l'est, et pour la même raison : à
+/// Appelée partout où `remember_position` l'est, et pour la même raison : à
 /// l'ouverture d'une unité, puis à chaque verset franchi. Les deux écritures
 /// vont de pair — ==une place qui ne vaut que pour qui a un compte est une place
 /// qu'on perd en se déconnectant.==
 #[allow(unused_variables)]
-pub fn retenir(livre: &str, unite: &str, titre: &str, verset: u32) {
+pub fn remember(book: &str, unit: &str, title: &str, verse: u32) {
     #[cfg(feature = "hydrate")]
     {
-        let Some(stockage) = stockage() else { return };
+        let Some(storage) = storage() else { return };
         let position = Position {
-            book_id: livre.to_string(),
-            chapter_id: unite.to_string(),
-            chapter_title: titre.to_string(),
-            verse: verset,
+            book_id: book.to_string(),
+            chapter_id: unit.to_string(),
+            chapter_title: title.to_string(),
+            verse: verse,
             // En millisecondes, comme le serveur : c'est ce qui permet de
             // comparer les deux sources sans convertir.
             updated_at: js_sys::Date::now() as i64,
         };
         if let Ok(json) = serde_json::to_string(&position) {
-            let _ = stockage.set_item(CLE, &json);
+            let _ = storage.set_item(KEY, &json);
         }
     }
 }
@@ -97,15 +97,15 @@ pub fn retenir(livre: &str, unite: &str, titre: &str, verset: u32) {
 /// locale sinon. À égalité d'horodatage, c'est la locale — on est sur
 /// l'appareil qui l'a écrite, et un aller-retour de synchronisation rend
 /// souvent la même milliseconde.
-pub fn la_plus_fraiche(du_compte: Option<Position>, locale: Option<Position>) -> Option<Position> {
-    match (du_compte, locale) {
-        (Some(compte), Some(locale)) => Some(if locale.updated_at >= compte.updated_at {
-            locale
+pub fn freshest(from_account: Option<Position>, local: Option<Position>) -> Option<Position> {
+    match (from_account, local) {
+        (Some(account), Some(local)) => Some(if local.updated_at >= account.updated_at {
+            local
         } else {
-            compte
+            account
         }),
-        (compte, None) => compte,
-        (None, locale) => locale,
+        (account, None) => account,
+        (None, local) => local,
     }
 }
 
@@ -113,13 +113,13 @@ pub fn la_plus_fraiche(du_compte: Option<Position>, locale: Option<Position>) ->
 mod tests {
     use super::*;
 
-    fn position(unite: &str, quand: i64) -> Position {
+    fn position(unit: &str, when: i64) -> Position {
         Position {
             book_id: "bereshit".into(),
-            chapter_id: unite.into(),
+            chapter_id: unit.into(),
             chapter_title: "Chapitre 1".into(),
             verse: 1,
-            updated_at: quand,
+            updated_at: when,
         }
     }
 
@@ -128,17 +128,17 @@ mod tests {
     /// La propriété est écrite dans les deux sens : une règle qui ne vérifie
     /// qu'un sens passe aussi quand la source gagnante est écrite en dur.
     #[test]
-    fn la_place_la_plus_recente_l_emporte() {
-        let vieux = position("bereshit-1", 100);
-        let neuf = position("bereshit-9", 200);
+    fn most_recent_position_wins() {
+        let old = position("bereshit-1", 100);
+        let new = position("bereshit-9", 200);
 
         assert_eq!(
-            la_plus_fraiche(Some(vieux.clone()), Some(neuf.clone())).map(|p| p.chapter_id),
+            freshest(Some(old.clone()), Some(new.clone())).map(|p| p.chapter_id),
             Some("bereshit-9".to_string()),
             "la locale est plus fraîche, c'est elle qu'on propose"
         );
         assert_eq!(
-            la_plus_fraiche(Some(neuf.clone()), Some(vieux.clone())).map(|p| p.chapter_id),
+            freshest(Some(new.clone()), Some(old.clone())).map(|p| p.chapter_id),
             Some("bereshit-9".to_string()),
             "le compte est plus frais, c'est lui qu'on propose"
         );
@@ -146,15 +146,15 @@ mod tests {
 
     /// Une seule source suffit — c'est tout l'objet du changement.
     #[test]
-    fn une_place_sans_compte_est_une_place() {
-        let locale = position("bereshit-3", 1);
+    fn place_without_account_is_a_place() {
+        let local = position("bereshit-3", 1);
         assert_eq!(
-            la_plus_fraiche(None, Some(locale)).map(|p| p.chapter_id),
+            freshest(None, Some(local)).map(|p| p.chapter_id),
             Some("bereshit-3".to_string()),
             "sans compte, la place retenue sur l'appareil doit être proposée"
         );
         assert!(
-            la_plus_fraiche(None, None).is_none(),
+            freshest(None, None).is_none(),
             "sans rien, on ne propose rien — et surtout pas une invitation à se connecter"
         );
     }

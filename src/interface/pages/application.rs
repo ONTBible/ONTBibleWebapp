@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
-use crate::interface::design::{image, Bloc, Bouton, Hero, Lien, TitreDeSection};
-use crate::interface::tete::Tete;
+use crate::interface::design::{image, Block, Button, Hero, Link, SectionTitle};
+use crate::interface::head::Head;
 
 /// `/fr/l-app` — la page qui fait installer l'application.
 ///
@@ -29,7 +29,7 @@ use crate::interface::tete::Tete;
 /// recoloré, ni redessiné, ni retitré. La variante blanche est celle qu'elles
 /// prescrivent sur un fond sombre, et la hauteur minimale est respectée.
 ///
-/// C'est pour ça qu'il n'est pas rendu par `Bouton` comme le reste du site : ce
+/// C'est pour ça qu'il n'est pas rendu par `Button` comme le reste du site : ce
 /// n'est pas un bouton, c'est une marque déposée qu'on nous prête.
 ///
 /// ## Pendant la bêta, la page explique au lieu de supposer
@@ -48,11 +48,11 @@ pub fn Application() -> impl IntoView {
     // Les sections se numérotent d'après ce qui est **rendu**. La bêta en fait
     // partie tant qu'elle dure ; son départ ne doit pas laisser une page qui
     // commence à « II ».
-    let (atouts, android) = if EN_BETA { ("II", "III") } else { ("I", "II") };
+    let (features_number, android) = if EN_BETA { ("II", "III") } else { ("I", "II") };
 
     view! {
-        <Tete
-            titre="L'application"
+        <Head
+            title="L'application"
             description=if EN_BETA {
                 "La Bible ONT sur iPhone — le corpus hors ligne, les trois niveaux du texte, \
                  le verset du jour. En bêta publique sur TestFlight, gratuite et sans publicité."
@@ -60,29 +60,29 @@ pub fn Application() -> impl IntoView {
                 "La Bible ONT sur iPhone et iPad — le corpus hors ligne, les trois niveaux \
                  du texte, le verset du jour. Gratuite, sans publicité."
             }
-            chemin="/fr/app"
+            path="/fr/app"
         />
 
-        <Hero sobre=true>
-            <p class="text-sm uppercase tracking-capitales text-accent">
+        <Hero subdued=true>
+            <p class="text-sm uppercase tracking-caps text-accent">
                 {if EN_BETA { "Bêta publique" } else { "Sur votre appareil" }}
             </p>
             <h1 class="text-balance">"L'application"</h1>
-            <p class="max-w-xl text-encre-douce text-balance">
+            <p class="max-w-xl text-ink-soft text-balance">
                 "Le corpus dans la poche, hors ligne, avec ses trois niveaux de lecture. "
                 "Gratuite, sans publicité, sans achat."
             </p>
             {EN_BETA
                 .then(|| {
                     view! {
-                        <p class="max-w-xl text-encre-douce text-balance">
+                        <p class="max-w-xl text-ink-soft text-balance">
                             "Elle n'est pas encore sur l'App Store. Elle s'essaie dès maintenant."
                         </p>
                     }
                 })}
         </Hero>
 
-        <Bloc large=true id="installer">
+        <Block wide=true id="installer">
             // Le propos à gauche, l'appareil à droite.
             //
             // C'est aussi l'ordre du balisage, et les deux coïncident : on lit
@@ -105,7 +105,7 @@ pub fn Application() -> impl IntoView {
                             // `22%` approche le squircle d'iOS d'assez près
                             // pour qu'on lise une icône d'app, et pas une
                             // vignette aux coins arrondis.
-                            class="size-16 shrink-0 rounded-[22%] shadow-lg shadow-nuit/60 sm:size-20"
+                            class="size-16 shrink-0 rounded-[22%] shadow-lg shadow-night/60 sm:size-20"
                         />
                         <h2 class="m-0 text-balance">"La Bible ONT"</h2>
                     </div>
@@ -114,68 +114,68 @@ pub fn Application() -> impl IntoView {
                     // une app de texte religieux, « gratuite » ne suffit pas :
                     // c'est « sans achat » qui rassure, parce que c'est là que
                     // les autres attendent le lecteur.
-                    <p class="text-lg text-encre">"Gratuite. Sans publicité, sans achat."</p>
+                    <p class="text-lg text-ink">"Gratuite. Sans publicité, sans achat."</p>
 
-                    <p class="text-[0.95em] text-encre-douce text-pretty">
+                    <p class="text-[0.95em] text-ink-soft text-pretty">
                         "Les intraduisibles en or, les gloses qui éclairent, la "
                         "translittération et l'hébreu — chacun se coupe d'un geste, si l'on "
                         "veut le texte nu."
                     </p>
 
-                    <Installer />
+                    <Install />
                 </div>
 
-                <Ecran />
+                <Screen />
             </div>
-        </Bloc>
+        </Block>
 
         // `EN_BETA` dit **si**, `BETA` dit **quoi**. La section a besoin des
         // deux, et les prendre ici, d'un seul geste, évite qu'ils se
         // contredisent — une section rendue sans lien, ou un lien sans section.
-        {BETA.filter(|_| EN_BETA).map(|lien| view! { <Beta lien /> })}
+        {BETA.filter(|_| EN_BETA).map(|link| view! { <Beta link /> })}
 
-        <Bloc eclaire=true>
-            <TitreDeSection numero=atouts titre="Ce que l'app fait, et que le site ne fait pas" />
+        <Block light=true>
+            <SectionTitle number=features_number title="Ce que l'app fait, et que le site ne fait pas" />
 
             <dl class="m-0 grid gap-8 sm:grid-cols-2">
-                <Atout titre="Hors ligne">
+                <Feature title="Hors ligne">
                     "Le corpus est dans l'app. Un tunnel, un avion, un village sans réseau : "
                     "le texte est là."
-                </Atout>
-                <Atout titre="Le verset du jour">
+                </Feature>
+                <Feature title="Le verset du jour">
                     "Sur l'écran d'accueil, en widget, et en notification si vous la voulez. "
                     "Le même verset que ce site, le même jour."
-                </Atout>
-                <Atout titre="Vos notes">
+                </Feature>
+                <Feature title="Vos notes">
                     "Surlignages et notes sur les versets, gardés sur l'appareil. Un compte, "
                     "facultatif, les porte d'un appareil à l'autre."
-                </Atout>
-                <Atout titre="Le texte se corrige tout seul">
+                </Feature>
+                <Feature title="Le texte se corrige tout seul">
                     "Une correction de traduction arrive en quelques minutes, sans passer "
                     "par une mise à jour de l'App Store."
-                </Atout>
+                </Feature>
             </dl>
-        </Bloc>
+        </Block>
 
-        <Bloc>
-            <TitreDeSection numero=android titre="Android" />
-            <p class="text-encre-douce text-pretty">
+        <Block>
+            <SectionTitle number=android title="Android" />
+            <p class="text-ink-soft text-pretty">
                 "Il n'y a pas de version Android, et il serait malhonnête d'écrire "
                 "« bientôt » sans date. Mais ce site "<strong>"s'installe"</strong>", et le "
                 "résultat ressemble de près à une app : une icône sur l'écran d'accueil, "
                 "un nom, et l'ouverture en plein écran sans barre de navigateur."
             </p>
-            <p class="text-encre-douce text-pretty">
+            <p class="text-ink-soft text-pretty">
                 "Dans Chrome, le menu ⋮ propose "<strong>"« Installer l'application »"</strong>
                 " — ou "<strong>"« Ajouter à l'écran d'accueil »"</strong>" selon la version. "
                 "Firefox et Samsung Internet ont la même entrée."
             </p>
-            <p class="text-encre-douce text-pretty">
+            <p class="text-ink-soft text-pretty">
                 "Ce qui manquera : la lecture hors ligne, le widget et les notifications du "
-                "verset du jour. Le reste y est — "<Lien href=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())>"le corpus entier"</Lien>
+                "verset du jour. Le reste y est — "<Link href=crate::domain::paths::bible(crate::interface::tree::current_tree())>"le corpus entier"</Link>
                 ", les trois niveaux, et les mêmes réglages de lecture."
             </p>
-        </Bloc>
+        </Block>
     }
 }
 
@@ -185,11 +185,11 @@ pub fn Application() -> impl IntoView {
 /// définitions, et le dire dans le balisage donne gratuitement la bonne
 /// structure à un lecteur d'écran.
 #[component]
-fn Atout(titre: &'static str, children: Children) -> impl IntoView {
+fn Feature(title: &'static str, children: Children) -> impl IntoView {
     view! {
         <div>
-            <dt class="mb-2 text-sm uppercase tracking-capitales text-accent">{titre}</dt>
-            <dd class="m-0 text-[0.95em] text-encre-douce text-pretty">{children()}</dd>
+            <dt class="mb-2 text-sm uppercase tracking-caps text-accent">{title}</dt>
+            <dd class="m-0 text-[0.95em] text-ink-soft text-pretty">{children()}</dd>
         </div>
     }
 }
@@ -242,8 +242,8 @@ fn Atout(titre: &'static str, children: Children) -> impl IntoView {
 ///
 /// ## Elle périme sans que rien ne le dise
 ///
-/// La capture vient de `ONTBibleApp/app/Captures/brut/iphone-6.9/02.png`, et
-/// **ce chemin n'est dans aucun commit** : `brut/` est gitignoré là-bas, classé
+/// La capture vient de `ONTBibleApp/app/Captures/raw/iphone-6.9/02.png`, et
+/// **ce chemin n'est dans aucun commit** : `raw/` est gitignoré là-bas, classé
 /// « régénérable ». Le livrable, lui, est ici et versionné — c'est la
 /// *provenance* qui est fragile, pas l'image.
 ///
@@ -290,7 +290,7 @@ fn Atout(titre: &'static str, children: Children) -> impl IntoView {
 /// une portion de dalle éteinte, exactement la même matière que la coque qui
 /// l'entoure — et le site n'a pas un seul noir pur, un ici serait le premier.
 #[component]
-fn Ecran() -> impl IntoView {
+fn Screen() -> impl IntoView {
     view! {
         <div class="relative shrink-0">
             <span
@@ -304,14 +304,14 @@ fn Ecran() -> impl IntoView {
             // posés sur l'image : ils portent maintenant la **coque**, bord
             // compris, donc l'image y perd les 5,2 % du cadre. C'est voulu — un
             // téléphone se mesure à sa coque, pas à sa dalle.
-            <div class="chassis [--chassis:14rem] sm:[--chassis:16rem] lg:[--chassis:18rem]">
+            <div class="frame [--frame:14rem] sm:[--frame:16rem] lg:[--frame:18rem]">
                 // Les cinq commandes, aux places de l'appareil. Elles sont
                 // posées sur la **coque** et non sur l'écran : elles en sortent.
-                <span aria-hidden="true" class="chassis-touche chassis-touche--g top-[12.5%] h-[4.4%]"></span>
-                <span aria-hidden="true" class="chassis-touche chassis-touche--g top-[20.5%] h-[7%]"></span>
-                <span aria-hidden="true" class="chassis-touche chassis-touche--g top-[29.5%] h-[7%]"></span>
-                <span aria-hidden="true" class="chassis-touche chassis-touche--d top-[22.5%] h-[10%]"></span>
-                <span aria-hidden="true" class="chassis-touche chassis-touche--d top-[36%] h-[5.2%]"></span>
+                <span aria-hidden="true" class="frame-button frame-button--l top-[12.5%] h-[4.4%]"></span>
+                <span aria-hidden="true" class="frame-button frame-button--l top-[20.5%] h-[7%]"></span>
+                <span aria-hidden="true" class="frame-button frame-button--l top-[29.5%] h-[7%]"></span>
+                <span aria-hidden="true" class="frame-button frame-button--r top-[22.5%] h-[10%]"></span>
+                <span aria-hidden="true" class="frame-button frame-button--r top-[36%] h-[5.2%]"></span>
 
                 // Le `relative` est sur un conteneur qui épouse l'image, et non
                 // sur la coque : l'île se place en part de l'**écran**, pas du
@@ -328,14 +328,14 @@ fn Ecran() -> impl IntoView {
                         // `loading=eager` : elle est le sujet du bloc, et la charger
                         // paresseusement la ferait apparaître après coup.
                         loading="eager"
-                        class="chassis-ecran"
+                        class="frame-screen"
                     />
                     <span
                         aria-hidden="true"
-                        class="pointer-events-none absolute top-[1.26%] left-1/2 w-[31.4%] -translate-x-1/2 rounded-full bg-nuit aspect-[126/37.33]"
+                        class="pointer-events-none absolute top-[1.26%] left-1/2 w-[31.4%] -translate-x-1/2 rounded-full bg-night aspect-[126/37.33]"
                     ></span>
                 </div>
-                <span aria-hidden="true" class="chassis-reflet"></span>
+                <span aria-hidden="true" class="frame-glare"></span>
             </div>
         </div>
     }
@@ -356,15 +356,15 @@ fn Ecran() -> impl IntoView {
 /// découvre qu'il lui faut iOS 18 une fois TestFlight installé.
 ///
 /// Deux constantes gouvernent le tout, et elles se lisent dans cet ordre :
-/// `PUBLIEE` l'emporte sur `BETA`. Le jour de l'approbation, basculer la
+/// `PUBLISHED` l'emporte sur `BETA`. Le jour de l'approbation, basculer la
 /// première suffit — la bêta s'efface d'elle-même, ici comme dans le reste de
 /// la page.
 #[component]
-fn Installer() -> impl IntoView {
-    if !PUBLIEE {
-        let Some(lien) = BETA else {
+fn Install() -> impl IntoView {
+    if !PUBLISHED {
+        let Some(link) = BETA else {
             return view! {
-                <p class="rounded-2xl border border-or/30 px-6 py-4 text-sm uppercase tracking-capitales text-accent">
+                <p class="rounded-2xl border border-gold/30 px-6 py-4 text-sm uppercase tracking-caps text-accent">
                     "En relecture chez Apple"
                 </p>
             }
@@ -390,7 +390,7 @@ fn Installer() -> impl IntoView {
                     //
                     // En dessous, elle se lit après coup — c'est-à-dire une fois
                     // TestFlight installé, la fiche ouverte, et le refus reçu.
-                    <p class="m-0 text-sm uppercase tracking-capitales text-encre-douce">
+                    <p class="m-0 text-sm uppercase tracking-caps text-ink-soft">
                         "iPhone, iOS 18 ou plus récent"
                     </p>
                     // Les deux boutons sont **empilés**, jamais côte à côte.
@@ -408,21 +408,21 @@ fn Installer() -> impl IntoView {
                     // en dessous, elles, doivent pouvoir se replier sur un
                     // téléphone, et le `nowrap` s'arrête donc à ce `div`.
                     <div class="flex flex-col items-center gap-3 whitespace-nowrap lg:items-start">
-                        <Bouton href=lien principal=true>"Rejoindre la bêta"</Bouton>
+                        <Button href=link principal=true>"Rejoindre la bêta"</Button>
                         // La seconde voie, exactement ce que la forme cerclée est
                         // faite pour dire. Le premier bouton propose déjà
                         // d'installer TestFlight quand il manque — mais il le
                         // propose *après* un aller-retour, sur un écran que le
                         // lecteur n'attendait pas. Le lien direct épargne le
                         // détour à qui sait déjà qu'il ne l'a pas.
-                        <Bouton href=TESTFLIGHT>"Installer TestFlight"</Bouton>
+                        <Button href=TESTFLIGHT>"Installer TestFlight"</Button>
                     </div>
-                    <p class="m-0 text-sm text-encre-douce">
-                        "Deux minutes — "<Lien href="#la-beta">"comment ça marche"</Lien>
+                    <p class="m-0 text-sm text-ink-soft">
+                        "Deux minutes — "<Link href="#la-beta">"comment ça marche"</Link>
                     </p>
                 </div>
 
-                <Qr fichier="qr-beta.svg" />
+                <Qr file="qr-beta.svg" />
             </div>
         }
         .into_any();
@@ -443,7 +443,7 @@ fn Installer() -> impl IntoView {
         // montant**, parce que c'est en montant que la place se perd ici.
         <div class="flex flex-col items-center gap-8 sm:flex-row sm:items-center lg:flex-col lg:items-start">
             <a
-                href=FICHE
+                href=LISTING_URL
                 // Le badge sort du site : `noopener` coupe l'accès de la page
                 // ouverte à celle-ci, et c'est la valeur par défaut qu'on ne
                 // veut pas laisser au hasard.
@@ -473,7 +473,7 @@ fn Installer() -> impl IntoView {
                 />
             </a>
 
-            <Qr fichier="qr-app.svg" />
+            <Qr file="qr-app.svg" />
         </div>
     }
     .into_any()
@@ -513,12 +513,12 @@ fn Installer() -> impl IntoView {
 /// fait 22 % : la marge qui reste est celle qui empêche le dessin de toucher
 /// les modules et de se lire comme du bruit.
 #[component]
-fn Qr(fichier: &'static str) -> impl IntoView {
+fn Qr(file: &'static str) -> impl IntoView {
     view! {
         <div class="hidden flex-col items-center gap-2 sm:flex">
-            <span class="relative block rounded-3xl bg-encre-vive p-4 text-nuit">
+            <span class="relative block rounded-3xl bg-ink-strong p-4 text-night">
                 <img
-                    src=image(fichier)
+                    src=image(file)
                     alt=""
                     aria-hidden="true"
                     width="41"
@@ -533,10 +533,10 @@ fn Qr(fichier: &'static str) -> impl IntoView {
                 // massifs de `hero.rs`, ce qui vaut mieux qu'un second.
                 <span
                     aria-hidden="true"
-                    class="signe-montagne pointer-events-none absolute top-1/2 left-1/2 w-[16%] -translate-x-1/2 -translate-y-1/2"
+                    class="mountain-sign pointer-events-none absolute top-1/2 left-1/2 w-[16%] -translate-x-1/2 -translate-y-1/2"
                 ></span>
             </span>
-            <span class="text-[0.7rem] uppercase tracking-capitales text-encre-douce">
+            <span class="text-[0.7rem] uppercase tracking-caps text-ink-soft">
                 "Visez avec l'appareil photo"
             </span>
         </div>
@@ -568,75 +568,75 @@ fn Beta(
     /// Le lien public de la bêta. Il est **passé**, pas relu depuis `BETA` :
     /// une section qui se rendrait sans lien à poser n'aurait aucun sens, et le
     /// type le dit mieux qu'un commentaire.
-    lien: &'static str,
+    link: &'static str,
 ) -> impl IntoView {
     view! {
-        <Bloc id="la-beta">
-            <TitreDeSection numero="I" titre="Rejoindre la bêta, pas à pas" />
+        <Block id="la-beta">
+            <SectionTitle number="I" title="Rejoindre la bêta, pas à pas" />
 
-            <p class="text-encre-douce text-pretty">
+            <p class="text-ink-soft text-pretty">
                 "L'app n'est pas encore sur l'App Store. Elle s'installe par "
-                <Lien href=TESTFLIGHT><strong>"TestFlight"</strong></Lien>
+                <Link href=TESTFLIGHT><strong>"TestFlight"</strong></Link>
                 " — l'application d'Apple qui sert à essayer "
                 "une app avant sa sortie. Elle est gratuite, c'est Apple qui la publie, et "
                 "il n'y a pas d'autre chemin : ce qui n'est pas publié ne s'installe pas "
                 "depuis l'App Store."
             </p>
-            <p class="text-encre-douce text-pretty">
+            <p class="text-ink-soft text-pretty">
                 "Tout se passe sur le téléphone, et il faut deux minutes."
             </p>
 
             <ol class="m-0 mt-10 grid list-none gap-8 p-0">
-                <Etape numero="1" titre="Prenez votre iPhone">
+                <Step number="1" title="Prenez votre iPhone">
                     "TestFlight n'existe pas sur ordinateur. Si vous lisez cette page sur un "
-                    "grand écran, visez "<Lien href="#installer">"le code QR plus haut"</Lien>
+                    "grand écran, visez "<Link href="#installer">"le code QR plus haut"</Link>
                     " avec l'appareil photo du "
                     "téléphone : il ouvre la bonne page, directement."
-                </Etape>
-                <Etape numero="2" titre="Installez TestFlight">
+                </Step>
+                <Step number="2" title="Installez TestFlight">
                     "Si vous ne l'avez pas encore : "
-                    <Lien href=TESTFLIGHT>"TestFlight sur l'App Store"</Lien>
+                    <Link href=TESTFLIGHT>"TestFlight sur l'App Store"</Link>
                     ", puis « Obtenir ». C'est gratuit, et aucun paiement n'est demandé. "
                     "Le lien de la bêta vous y emmène aussi, mais il y passe par un écran "
                     "de plus."
-                </Etape>
-                <Etape numero="3" titre="Revenez au lien">
+                </Step>
+                <Step number="3" title="Revenez au lien">
                     "Une fois TestFlight installé, "
-                    <Lien href=lien>"rouvrez le lien de la bêta"</Lien>
+                    <Link href=link>"rouvrez le lien de la bêta"</Link>
                     " — ou visez le QR à nouveau. Cette fois il ouvre TestFlight, sur "
                     "La Bible ONT."
-                </Etape>
-                <Etape numero="4" titre="Touchez « Accepter », puis « Installer »">
+                </Step>
+                <Step number="4" title="Touchez « Accepter », puis « Installer »">
                     "Deux boutons, l'un après l'autre. L'app se pose sur l'écran d'accueil "
                     "comme n'importe quelle autre, et elle s'ouvre pareil."
-                </Etape>
+                </Step>
             </ol>
 
             <div class="mt-14">
                 <h3 class="mb-6">"Ce qu'il faut savoir"</h3>
 
                 <dl class="m-0 grid gap-8 sm:grid-cols-2">
-                    <Atout titre="Le point orange">
+                    <Feature title="Le point orange">
                         "Un point orange se pose à côté du nom, sur l'écran d'accueil. "
                         "Il dit « version d'essai », et il ne dit rien d'autre."
-                    </Atout>
-                    <Atout titre="Quatre-vingt-dix jours">
+                    </Feature>
+                    <Feature title="Quatre-vingt-dix jours">
                         "Une version d'essai expire au bout de trois mois. TestFlight "
                         "prévient quand la suivante arrive et l'installe — vous n'avez rien "
                         "à refaire, et vos notes restent."
-                    </Atout>
-                    <Atout titre="Elle peut casser">
+                    </Feature>
+                    <Feature title="Elle peut casser">
                         "C'est une version en cours, et c'est la raison d'être d'une bêta. "
                         "Si quelque chose ne va pas, "
-                        <Lien href="/fr/support">"dites-le"</Lien>" : c'est le seul moyen que "
+                        <Link href="/fr/support">"dites-le"</Link>" : c'est le seul moyen que "
                         "ce soit corrigé."
-                    </Atout>
-                    <Atout titre="Le jour de la sortie">
+                    </Feature>
+                    <Feature title="Le jour de la sortie">
                         "Quand l'app paraîtra sur l'App Store, installez-la par-dessus "
                         "celle-ci : elle la remplace et garde ce qu'elle contient. Ne "
                         "supprimez pas la version d'essai avant — supprimer une app emporte "
                         "ce qu'elle gardait sur l'appareil."
-                    </Atout>
+                    </Feature>
                 </dl>
 
                 // Les trois liens qu'une bêta doit poser, et qu'on cherche
@@ -648,24 +648,24 @@ fn Beta(
                 // ensuite — elles existent, elles sont exactes, et une bêta est
                 // le moment où l'on se demande ce qu'une app fait de ce qu'on
                 // lui confie.
-                <p class="mt-10 text-[0.95em] text-encre-douce text-pretty">
-                    "Sans rien installer, "<Lien href=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())>"le corpus se lit ici même"</Lien>
+                <p class="mt-10 text-[0.95em] text-ink-soft text-pretty">
+                    "Sans rien installer, "<Link href=crate::domain::paths::bible(crate::interface::tree::current_tree())>"le corpus se lit ici même"</Link>
                     " — les mêmes textes, les mêmes trois niveaux, "
-                    <Lien href=crate::domaine::chemins::lexique(crate::interface::arbre::arbre_maintenant())>"le même lexique"</Lien>". "
-                    <Lien href="/fr/privacy">"La confidentialité"</Lien>" dit ce que "
+                    <Link href=crate::domain::paths::lexicon(crate::interface::tree::current_tree())>"le même lexique"</Link>". "
+                    <Link href="/fr/privacy">"La confidentialité"</Link>" dit ce que "
                     "l'app garde sur l'appareil et ce qu'elle n'envoie nulle part ; "
-                    <Lien href="/fr/terms">"les conditions"</Lien>" valent pour la bêta "
+                    <Link href="/fr/terms">"les conditions"</Link>" valent pour la bêta "
                     "comme pour la suite."
                 </p>
             </div>
-        </Bloc>
+        </Block>
     }
 }
 
 /// Un geste de l'installation.
 ///
 /// Le chiffre n'est **pas** `aria-hidden`, contrairement au chiffre romain de
-/// [`TitreDeSection`]. Là-bas il ornemente ; ici il porte l'ordre, et l'ordre
+/// [`SectionTitle`]. Là-bas il ornemente ; ici il porte l'ordre, et l'ordre
 /// est tout ce qui distingue une suite de gestes d'une liste de conseils.
 ///
 /// La puce native est retirée — on dessine la sienne — et c'est précisément ce
@@ -678,15 +678,15 @@ fn Beta(
 /// chiffre sous le centre du cercle : la même raison qui donne des chiffres
 /// alignés aux tableaux, et c'est la même classe.
 #[component]
-fn Etape(numero: &'static str, titre: &'static str, children: Children) -> impl IntoView {
+fn Step(number: &'static str, title: &'static str, children: Children) -> impl IntoView {
     view! {
         <li class="flex gap-5">
-            <span class="chiffres-tableau mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-or/35 text-sm text-accent">
-                {numero}
+            <span class="tabular-figures mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-full border border-gold/35 text-sm text-accent">
+                {number}
             </span>
             <div>
-                <p class="m-0 mb-1.5 text-encre">{titre}</p>
-                <p class="m-0 text-[0.95em] text-encre-douce text-pretty">{children()}</p>
+                <p class="m-0 mb-1.5 text-ink">{title}</p>
+                <p class="m-0 text-[0.95em] text-ink-soft text-pretty">{children()}</p>
             </div>
         </li>
     }
@@ -704,13 +704,13 @@ fn Etape(numero: &'static str, titre: &'static str, children: Children) -> impl 
 /// section, le rappel de l'ouverture, la description de la page et la
 /// numérotation des sections, toutes suspendues à [`EN_BETA`].
 ///
-/// `tete::IDENTIFIANT_APP_STORE` s'est rallumé dans le même mouvement : c'est
+/// `head::APP_STORE_ID` s'est rallumé dans le même mouvement : c'est
 /// la même nouvelle dite à deux endroits, et laisser l'un en arrière rendrait
 /// le site incohérent avec lui-même.
 ///
 /// Le repasser à `false` rend la page à la bêta, tant que [`BETA`] porte un
 /// lien. C'est la sortie de secours si la fiche devait être retirée.
-const PUBLIEE: bool = true;
+const PUBLISHED: bool = true;
 
 /// Le lien public du groupe de test externe, quand il y en a un.
 ///
@@ -733,7 +733,7 @@ const BETA: Option<&str> = Some("https://testflight.apple.com/join/RAe4uzMu");
 /// TestFlight sur l'App Store, par son identifiant.
 ///
 /// C'est une fiche d'Apple, publiée depuis 2015 : elle répond, elle est
-/// gratuite, et son identifiant ne bougera pas. Rien à voir avec `FICHE`, qui
+/// gratuite, et son identifiant ne bougera pas. Rien à voir avec `LISTING_URL`, qui
 /// attend encore une approbation.
 ///
 /// ## Pourquoi le lien direct existe, alors que la bêta y mène déjà
@@ -751,9 +751,9 @@ const TESTFLIGHT: &str = "https://apps.apple.com/fr/app/testflight/id899247664";
 /// rappel de l'ouverture, la description de la page, et la numérotation des
 /// sections. Les écrire chacune avec sa propre condition les ferait diverger le
 /// jour où l'une des deux constantes change.
-const EN_BETA: bool = !PUBLIEE && BETA.is_some();
+const EN_BETA: bool = !PUBLISHED && BETA.is_some();
 
 /// La fiche par son identifiant, jamais par un nom lisible : Apple recompose
 /// ceux-là quand le titre change, l'identifiant ne bouge pas. Le même que celui
 /// du QR — voir `scripts/qr-app.py`.
-const FICHE: &str = "https://apps.apple.com/fr/app/id6801192372";
+const LISTING_URL: &str = "https://apps.apple.com/fr/app/id6801192372";

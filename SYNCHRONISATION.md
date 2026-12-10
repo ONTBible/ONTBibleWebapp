@@ -8582,3 +8582,32 @@ seulement, et sur des **paires** connues au quatrième rang.
 > ==Une table qui traduit des mots ne doit pas toucher aux noms.== Un mot
 > désigne une fonction du site ; un nom désigne une chose du corpus — et la
 > forme d'une chaîne ne dit pas laquelle des deux elle est.
+
+## 10 décembre 2026 — le site passe à l'anglais dans son code
+
+**Décision de l'auteur :** « le code s'écrit toujours en anglais », et ce dépôt
+n'y fait pas exception. 1 305 identifiants, 80 fichiers, 136 noms CSS, 22 jetons
+de thème et les propriétés `--ont-*` ; les tables sont dans `docs/renaming/`.
+
+**Ce que ça change pour les voisins : rien sur le fil.** Les champs et variantes
+sérialisés gardent leur forme par `#[serde(rename)]` — le JSON que le site envoie
+au backend, celui qu'il lit dans `dist/`, ce qu'il garde dans le navigateur. Les
+noms du schéma du pipeline (`ont::schema`) ne sont pas touchés : ils sont à
+ONTBibleApp.
+
+**Ce qui l'a rendu sûr, et qui vaut pour tout renommage de cette taille :**
+
+- un **outil rejouable** plutôt qu'une branche longue : la table, le script,
+  et quatre retouches écrites en code — rejoué en une commande sur le `main` du
+  moment, pendant un gel de quelques minutes ;
+- les **gardes qui lisent le code comme du texte** cherchent des noms dans des
+  chaînes (`"<Tete"`, `lemme="`) : elles ont rougi, et c'est ce qu'on voulait.
+  Une seule a demandé de réfléchir — `"<Head"` attrape aussi `<Header`, là où
+  `"<Tete"` n'avait pas de voisin ;
+- le **pixel** comme dernier juge : 28 paires identiques. Les trois écarts vus
+  en chemin venaient tous de la capture — une animation d'ouverture, un
+  simulateur supprimé par un ménage — et aucun du renommage.
+
+> ==Un mot de l'interface peut être un nom de classe, et l'inverse.== « liseuse »,
+> « attente », « seuil » sont les deux à la fois : on ne les renomme que là où
+> ils sont une classe, jamais dans une phrase.

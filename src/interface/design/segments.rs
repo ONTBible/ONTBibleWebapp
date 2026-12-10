@@ -25,8 +25,8 @@ pub fn Segments<T>(
     /// Les segments, dans l'ordre. La valeur, puis son libellé.
     parts: Vec<(T, &'static str)>,
     /// Ce qui est choisi.
-    choisi: RwSignal<T>,
-    #[prop(into)] nom: String,
+    selected: RwSignal<T>,
+    #[prop(into)] name: String,
 ) -> impl IntoView
 where
     T: Clone + PartialEq + Send + Sync + 'static,
@@ -34,20 +34,20 @@ where
     view! {
         <div
             role="radiogroup"
-            aria-label=nom
-            class="mb-6 flex rounded-full border border-filet/60 bg-surface/60 p-1"
+            aria-label=name
+            class="mb-6 flex rounded-full border border-hairline/60 bg-surface/60 p-1"
         >
             {parts
                 .into_iter()
-                .map(|(valeur, libelle)| {
-                    let pour_comparer = valeur.clone();
-                    let actif = Signal::derive(move || choisi.get() == pour_comparer);
+                .map(|(value, label)| {
+                    let to_compare = value.clone();
+                    let active = Signal::derive(move || selected.get() == to_compare);
                     view! {
                         <button
                             type="button"
                             role="radio"
-                            aria-checked=move || actif.get().to_string()
-                            on:click=move |_| choisi.set(valeur.clone())
+                            aria-checked=move || active.get().to_string()
+                            on:click=move |_| selected.set(value.clone())
                             // Le fond et l'encre bougent avec `ressort`, pas
                             // avec une durée posée là : c'est la signature de
                             // l'app, et elle dépasse sa cible de trois pour
@@ -55,7 +55,7 @@ where
                             // son absence qui se remarque.
                             class=move || {
                                 let base = "segment flex-1 rounded-full px-3 py-1.5 \
-                                            font-titre text-[0.78rem] leading-none \
+                                            font-heading text-[0.78rem] leading-none \
                                             focus-visible:outline focus-visible:outline-2 \
                                             focus-visible:outline-offset-2 \
                                             focus-visible:outline-accent";
@@ -72,14 +72,14 @@ where
                                 // manquait.== Trois voiles différents pour dire
                                 // la même chose, c'est la preuve qu'aucun des
                                 // trois ne savait ce que disaient les autres.
-                                if actif.get() {
-                                    format!("{base} bg-marque-encre text-sur-marque")
+                                if active.get() {
+                                    format!("{base} bg-brand-ink text-on-brand")
                                 } else {
-                                    format!("{base} text-encre-douce hover:text-encre")
+                                    format!("{base} text-ink-soft hover:text-ink")
                                 }
                             }
                         >
-                            {libelle}
+                            {label}
                         </button>
                     }
                 })
@@ -106,7 +106,7 @@ where
 /// smooth` est posé sur `html` depuis le seuil de l'accueil. On ne se retrouve
 /// donc pas ailleurs sans avoir vu qu'on y allait.
 #[component]
-pub fn RailDeLettres(lettres: Vec<char>) -> impl IntoView {
+pub fn LetterRail(letters: Vec<char>) -> impl IntoView {
     view! {
         <nav
             aria-label="Aller à une lettre"
@@ -115,19 +115,19 @@ pub fn RailDeLettres(lettres: Vec<char>) -> impl IntoView {
             // rail est étroit, et le reste de sa colonne doit rester au texte.
             class="pointer-events-none fixed end-1 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center gap-0.5 sm:flex"
         >
-            {lettres
+            {letters
                 .into_iter()
-                .map(|lettre| {
+                .map(|letter| {
                     view! {
                         <a
-                            href=format!("#lettre-{lettre}")
+                            href=format!("#lettre-{letter}")
                             // Onze points chez l'app. Ici en `rem`, pour que la
                             // taille de police du lecteur le fasse grandir
                             // avec le reste — un rail figé devient intouchable
                             // au cran où l'on en a le plus besoin.
-                            class="pointer-events-auto px-1.5 py-px font-titre text-[0.68rem] font-semibold leading-none text-encre-douce/70 no-underline transition-colors hover:text-accent"
+                            class="pointer-events-auto px-1.5 py-px font-heading text-[0.68rem] font-semibold leading-none text-ink-soft/70 no-underline transition-colors hover:text-accent"
                         >
-                            {lettre.to_string()}
+                            {letter.to_string()}
                         </a>
                     }
                 })

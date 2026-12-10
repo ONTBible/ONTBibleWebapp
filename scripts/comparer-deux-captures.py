@@ -15,7 +15,7 @@ changerait le rendu sans que rien ne compile autrement.
     capturer <simulateur> <adresse> <sortie.png>
         ouvre l'adresse, attend que l'image cesse de changer, enregistre
 
-    comparer <avant.png> <après.png> [--seuil N] [--depuis Y]
+    comparer <avant.png> <après.png> [--threshold N] [--depuis Y]
         rend 0 si les deux images sont identiques à N près par canal,
         1 sinon — avec les zones qui diffèrent et une image des écarts.
         --depuis ignore les lignes au-dessus de Y : la barre d'état et celle
@@ -136,8 +136,8 @@ def main() -> int:
         return capturer(args[1], args[2], Path(args[3]))
     if len(args) >= 3 and args[0] == "comparer":
         seuil, depuis = 2, 0
-        if "--seuil" in args:
-            seuil = int(args[args.index("--seuil") + 1])
+        if "--threshold" in args:
+            seuil = int(args[args.index("--threshold") + 1])
         if "--depuis" in args:
             depuis = int(args[args.index("--depuis") + 1])
         return comparer(Path(args[1]), Path(args[2]), seuil, depuis)

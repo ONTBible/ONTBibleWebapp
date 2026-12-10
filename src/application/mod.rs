@@ -10,4 +10,4 @@
 //! vérifiée plutôt qu'espérée.
 
 pub mod ports;
-pub mod verset_du_jour;
+pub mod verse_of_the_day;

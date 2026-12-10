@@ -2,14 +2,14 @@ use leptos::prelude::*;
 use leptos_router::hooks::{use_params_map, use_query_map};
 
 use crate::api::passage;
-use crate::domaine::selection;
+use crate::domain::selection;
 use crate::interface::design::{
-    fournir_marques, fournir_preferences, fournir_selection, nom_d_unite, BarreDeLecture,
-    BarreDeSelection, Blocs, MentionBrouillon, PageDeLecture, ReglagesDeLecture,
+    provide_marks, provide_preferences, provide_selection, unit_name, Blocks, DraftNotice,
+    ReadingBar, ReadingPage, ReadingSettings, SelectionBar,
 };
-use crate::interface::tete::Tete;
+use crate::interface::head::Head;
 
-/// `/fr/webapp/{livre}/{unité}` — un passage.
+/// `/fr/webapp/{book}/{unité}` — un passage.
 ///
 /// ## La route la plus sensible du site
 ///
@@ -28,11 +28,11 @@ use crate::interface::tete::Tete;
 /// peut enfin montrer le texte.
 #[component]
 pub fn Passage() -> impl IntoView {
-    let parametres = use_params_map();
-    let requete = use_query_map();
+    let params = use_params_map();
+    let query = use_query_map();
 
-    let cle = move || {
-        let p = parametres.read();
+    let key = move || {
+        let p = params.read();
         (
             p.get("livre").unwrap_or_default(),
             p.get("unite").unwrap_or_default(),
@@ -42,38 +42,35 @@ pub fn Passage() -> impl IntoView {
     // Le `?v=` d'un lien partagé. Il ne participe pas au chargement — c'est le
     // même chapitre avec ou sans lui — donc il est lu à part de la ressource :
     // changer la sélection ne doit pas relancer une requête.
-    let designes = move || {
-        requete
+    let designated_verses = move || {
+        query
             .read()
             .get("v")
-            .map(|v| selection::versets(&v))
+            .map(|v| selection::verses(&v))
             .unwrap_or_default()
     };
 
-    let contenu =
-        Resource::new_blocking(
-            cle,
-            |(livre, unite)| async move { passage(livre, unite).await },
-        );
+    let content =
+        Resource::new_blocking(key, |(book, unit)| async move { passage(book, unit).await });
 
     // Les réglages sont installés **ici** et non dans un composant plus bas :
     // c'est la page qui décide qu'on lit du corpus, donc c'est elle qui ouvre
     // la possibilité d'en éteindre les niveaux. Le lexique n'en a pas — une
     // fiche est un commentaire, elle n'a pas d'appareil critique à retirer.
-    let preferences = fournir_preferences();
+    let preferences = provide_preferences();
 
     // **Le terme ouvre sa fiche par-dessus le chapitre, il ne navigue pas.**
     // Fourni ici et non dans la feuille : un contexte ne descend qu'à ses
     // enfants, et la feuille est un frère des versets.
-    crate::interface::design::feuille_du_terme::fournir_le_terme_ouvert();
+    crate::interface::design::term_sheet::provide_open_term();
 
-    let edition = crate::interface::arbre::sous_l_edition();
+    let edition = crate::interface::tree::under_edition();
 
     // La sélection est installée **par la page**, comme les réglages, et pour
     // la même raison : c'est elle qui décide qu'on lit du corpus, donc c'est
     // elle qui ouvre la possibilité d'en désigner des versets. Une fiche du
     // lexique n'en a pas — on n'y partage pas un extrait de définition.
-    let choix = fournir_selection();
+    let choice = provide_selection();
 
     // Les surlignages du lecteur, s'il a un compte.
     //
@@ -86,15 +83,15 @@ pub fn Passage() -> impl IntoView {
     // backend pour s'afficher. Sans compte, ou si le service ne répond pas, le
     // texte arrive quand même — c'est exactement l'état d'un lecteur sans
     // compte, et c'est le comportement juste.
-    let marquage = fournir_marques(Vec::new());
+    let marking = provide_marks(Vec::new());
     {
-        let cle = cle;
+        let key = key;
         Effect::new(move |_| {
-            let (_livre, unite) = cle();
-            let pour_marques = unite.clone();
+            let (_book, unit) = key();
+            let for_marks = unit.clone();
             leptos::task::spawn_local(async move {
-                if let Ok(liste) = crate::api::mes_surlignages(pour_marques).await {
-                    marquage.set(liste);
+                if let Ok(list) = crate::api::my_highlights(for_marks).await {
+                    marking.set(list);
                 }
             });
         });
@@ -125,12 +122,12 @@ pub fn Passage() -> impl IntoView {
     // Le titre n'est connu qu'une fois le chapitre chargé. L'effet dépend donc
     // de la ressource, et ne part qu'avec elle.
     Effect::new(move |_| {
-        let Some(Ok(Some(p))) = contenu.get() else {
+        let Some(Ok(Some(p))) = content.get() else {
             return;
         };
-        let livre = p.livre_id.clone();
-        let unite = p.chapitre.id.clone();
-        let titre = p.chapitre.titre.clone();
+        let book = p.book_id.clone();
+        let unit = p.chapter.id.clone();
+        let title = p.chapter.title.clone();
 
         // Une première écriture à l'ouverture : elle vaut le signet de qui
         // ouvre et referme sans rien lire, et elle est le seul écrit d'un
@@ -140,58 +137,58 @@ pub fn Passage() -> impl IntoView {
             // place d'un appareil à l'autre ; celle du navigateur la garde ici,
             // et c'est la seule qui existe pour un lecteur sans compte —
             // c'est-à-dire le cas normal du site.
-            crate::interface::position::retenir(&livre, &unite, &titre, 1);
-            let (livre, unite, titre) = (livre.clone(), unite.clone(), titre.clone());
+            crate::interface::position::remember(&book, &unit, &title, 1);
+            let (book, unit, title) = (book.clone(), unit.clone(), title.clone());
             leptos::task::spawn_local(async move {
-                let _ = crate::api::retenir_la_position(livre, unite, titre, 1).await;
+                let _ = crate::api::remember_position(book, unit, title, 1).await;
             });
         }
 
         #[cfg(feature = "hydrate")]
-        suivre_la_lecture(livre, unite, titre);
+        track_reading(book, unit, title);
         #[cfg(not(feature = "hydrate"))]
-        let _ = (livre, unite, titre);
+        let _ = (book, unit, title);
     });
 
     view! {
         <Suspense fallback=|| ()>
             {move || Suspend::new(async move {
-                let en_avant = designes();
-                match contenu.await {
+                let spotlight = designated_verses();
+                match content.await {
                     Ok(Some(p)) => {
-                        let chapitre = p.chapitre;
-                        let brouillon = chapitre.statut.est_provisoire();
+                        let chapter = p.chapter;
+                        let draft = chapter.status.is_provisional();
                         // La description d'aperçu est le **texte** des versets
                         // désignés quand le lien en désigne : c'est ce que la
                         // personne a partagé, et c'est donc ce qu'une messagerie
                         // doit montrer. À défaut, le renvoi et le livre.
-                        let description = apercu(
-                            &chapitre,
-                            &en_avant,
-                            &p.livre_titre,
-                            &p.livre_francais,
+                        let description = preview(
+                            &chapter,
+                            &spotlight,
+                            &p.book_title,
+                            &p.french_book,
                         );
 
                         // Ce que la barre de sélection a besoin de savoir.
                         //
-                        // `textes` est bâti **avant** tout retrait de niveau :
+                        // `texts` est bâti **avant** tout retrait de niveau :
                         // c'est le verset entier qu'on copie, gloses et hébreu
                         // compris. Un lecteur qui a éteint la translittération
                         // l'a éteinte *pour lire*, pas pour amputer ce qu'il
                         // partage — et celui qui reçoit n'a pas ses réglages.
-                        let textes: std::collections::BTreeMap<u32, String> = chapitre
-                            .versets()
-                            .map(|v| (v.numero, v.corps()))
+                        let texts: std::collections::BTreeMap<u32, String> = chapter
+                            .verses()
+                            .map(|v| (v.number, v.body()))
                             .collect();
                         // Le renvoi porte le titre du livre seul — « Bereshit »
-                        // et non « Bereshit 1 », que `chapitre.titre` contient
+                        // et non « Bereshit 1 », que `chapter.title` contient
                         // déjà. Les recoller donnerait « Bereshit 1 1:4 ».
-                        let livre_pour_renvoi = p.livre_titre.clone();
-                        let rang = chapitre.numero;
-                        let chapitre_id = chapitre.id.clone();
+                        let book_for_cross_reference = p.book_title.clone();
+                        let rank = chapter.number;
+                        let chapter_id = chapter.id.clone();
 
                         // **La pastille de renvoi, composée comme l'app la
-                        // compose** — `ChapterView::pastille` : le titre du
+                        // compose** — `ChapterView::pill` : le titre du
                         // livre, un point médian, et le **rang nu**.
                         //
                         // Nu, et c'est une correction que l'app a déjà payée :
@@ -203,24 +200,24 @@ pub fn Passage() -> impl IntoView {
                         //
                         // Une introduction n'a pas de rang : elle garde son
                         // titre, comme le `guard chapter.n > 0` de l'app.
-                        let pastille = if rang == 0 {
-                            chapitre.titre.clone()
+                        let pill = if rank == 0 {
+                            chapter.title.clone()
                         } else {
-                            format!("{} · {rang}", p.livre_titre)
+                            format!("{} · {rank}", p.book_title)
                         };
-                        let chemin_du_livre = crate::domaine::chemins::livre(crate::interface::arbre::arbre_maintenant(), &p.livre_id);
+                        let book_path = crate::domain::paths::book(crate::interface::tree::current_tree(), &p.book_id);
 
                         // Relevé **avant** le rendu : le `view!` consomme le
                         // chapitre, et le banc en a besoin.
                         #[cfg(debug_assertions)]
-                        let banc = (
-                            chapitre
-                                .versets()
+                        let bench = (
+                            chapter
+                                .verses()
                                 .take(3)
-                                .map(|v| v.corps())
+                                .map(|v| v.body())
                                 .collect::<Vec<_>>()
                                 .join(" "),
-                            format!("{} 1-3", chapitre.titre),
+                            format!("{} 1-3", chapter.title),
                         );
 
                         // **Le pont de navigation, et il en manquait les deux
@@ -240,14 +237,14 @@ pub fn Passage() -> impl IntoView {
                         // Ce pont sert à **retrouver un passage qu'on connaît
                         // sous un autre nom**. Le redire sous le nom qu'on
                         // vient de lire ne le construit pas.
-                        let sous_titre = chapitre.sous_titre.clone();
-                        let chapeau = Box::new(move || {
+                        let subtitle = chapter.subtitle.clone();
+                        let lede = Box::new(move || {
                             view! {
-                                {sous_titre
+                                {subtitle
                                     .map(|st| {
                                         view! {
-                                            <p class="mb-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-encre-douce">
-                                                <span class="italic">{st.francais}</span>
+                                            <p class="mb-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-ink-soft">
+                                                <span class="italic">{st.french}</span>
                                                 // L'hébreu s'isole : sans
                                                 // `dir`, le renvoi latin qui le
                                                 // suit se réordonne autour de
@@ -258,21 +255,21 @@ pub fn Passage() -> impl IntoView {
                                                 <span
                                                     dir="rtl"
                                                     lang="he"
-                                                    class="font-hebreu not-italic"
+                                                    class="font-hebrew not-italic"
                                                 >
-                                                    {st.hebreu}
+                                                    {st.hebrew}
                                                 </span>
                                                 {st
                                                     .reference
                                                     .map(|r| {
                                                         view! {
-                                                            <span class="chiffres-tableau">{r}</span>
+                                                            <span class="tabular-figures">{r}</span>
                                                         }
                                                     })}
                                             </p>
                                         }
                                     })}
-                                {brouillon.then(|| view! { <MentionBrouillon /> })}
+                                {draft.then(|| view! { <DraftNotice /> })}
                                 // **Le filet d'or**, que l'app pose sous son
                                 // en-tête — `GoldRule()`, juste après le
                                 // sous-titre et avant le premier bloc. C'est
@@ -297,16 +294,16 @@ pub fn Passage() -> impl IntoView {
                         // un passage de longueur crédible — un verset seul
                         // tomberait toujours dans le premier palier de taille, et
                         // on ne verrait jamais les quatre autres.
-                        let outils: leptos::children::Children = Box::new(move || {
+                        let tools: leptos::children::Children = Box::new(move || {
                             view! {
                                 {
                                     #[cfg(debug_assertions)]
                                     {
-                                        let (apercu, ou) = banc;
+                                        let (preview, place) = bench;
                                         view! {
-                                            <crate::interface::design::image_de_partage::BancDeLaCarte
-                                                texte=apercu
-                                                renvoi=ou
+                                            <crate::interface::design::share_image::CardBench
+                                                text=preview
+                                                cross_reference=place
                                             />
                                         }
                                             .into_any()
@@ -316,7 +313,7 @@ pub fn Passage() -> impl IntoView {
                                         ().into_any()
                                     }
                                 }
-                                <ReglagesDeLecture preferences />
+                                <ReadingSettings preferences />
                             }
                                 .into_any()
                         });
@@ -327,7 +324,7 @@ pub fn Passage() -> impl IntoView {
                         // capsule à droite d'une pastille de renvoi — le dessin
                         // d'iOS 26.
                         //
-                        // *Sous l'édition* : rien de tout ça. `ReglagesDeLecture`
+                        // *Sous l'édition* : rien de tout ça. `ReadingSettings`
                         // se pose lui-même en `fixed` au coin bas-droit, et c'est
                         // ainsi que `main` le rendait — **dans le corps de la
                         // page**, pas dans une rangée d'outils.
@@ -341,21 +338,21 @@ pub fn Passage() -> impl IntoView {
                         // ==Un élément qui se positionne lui-même n'a rien à
                         // gagner dans un conteneur de mise en page, et il y hérite
                         // de tout ce que ce conteneur décide.==
-                        let (barre, outils_de_la_page): (
+                        let (bar, page_tools): (
                             Option<leptos::children::Children>,
                             Option<leptos::children::Children>,
                         ) = if edition {
-                            (None, Some(outils))
+                            (None, Some(tools))
                         } else {
                             (
                                 Some(Box::new(move || {
                                     view! {
-                                        <BarreDeLecture
-                                            chemin=chemin_du_livre
-                                            pastille=pastille
+                                        <ReadingBar
+                                            path=book_path
+                                            pill=pill
                                         >
-                                            {outils()}
-                                        </BarreDeLecture>
+                                            {tools()}
+                                        </ReadingBar>
                                     }
                                         .into_any()
                                 })),
@@ -364,31 +361,31 @@ pub fn Passage() -> impl IntoView {
                         };
 
                         view! {
-                            <Tete
-                                titre=titre_indexable(&chapitre, &p.livre_francais, &en_avant)
+                            <Head
+                                title=indexable_title(&chapter, &p.french_book, &spotlight)
                                 description=description
                                 // La forme que le routeur de l'app sait lire —
                                 // le canonique y serait refusé.
-                                argument_de_l_app=format!(
+                                app_argument=format!(
                                     "{}{}",
-                                    crate::interface::tete::ORIGINE,
-                                    crate::domaine::chemins::a_partager(&p.livre_id, &chapitre_id),
+                                    crate::interface::head::ORIGIN,
+                                    crate::domain::paths::to_share(&p.book_id, &chapter_id),
                                 )
-                                chemin=crate::domaine::chemins::unite(crate::interface::arbre::arbre_maintenant(), &p.livre_id, &chapitre.id)
+                                path=crate::domain::paths::unit(crate::interface::tree::current_tree(), &p.book_id, &chapter.id)
                             />
 
-                            <PageDeLecture
+                            <ReadingPage
                                 corpus=true
                                 fil=vec![
-                                    crate::interface::arbre::maillon_de_la_bible(),
+                                    crate::interface::tree::bible_breadcrumb(),
                                     (
-                                        crate::domaine::chemins::livre(crate::interface::arbre::arbre_maintenant(), &p.livre_id),
-                                        p.livre_titre.clone(),
+                                        crate::domain::paths::book(crate::interface::tree::current_tree(), &p.book_id),
+                                        p.book_title.clone(),
                                     ),
                                 ]
                                 // **Le nom de l'unité, et non son rang dans le
                                 // registre du lecteur.** Ce prop portait
-                                // `nom_d_unite` — « Chapitre 3 » —, et
+                                // `unit_name` — « Chapitre 3 » —, et
                                 // l'argument était l'accord avec le sommaire :
                                 // *on touche « Chapitre 2 » au sommaire, on ne
                                 // doit pas arriver sur « Bereshit 2 ».*
@@ -414,26 +411,26 @@ pub fn Passage() -> impl IntoView {
                                 //
                                 // **Et c'est l'app qui tranche ainsi, donc son
                                 // arbre seul.** Sous l'édition, le titre reprend
-                                // `nom_d_unite` : il n'y a pas de pastille
+                                // `unit_name` : il n'y a pas de pastille
                                 // au-dessus pour redire le livre, le fil le dit
                                 // — et le registre choisi doit se retrouver là
                                 // où le lecteur vient de le toucher.
-                                titre=if edition {
-                                    nom_d_unite(chapitre.titre.clone(), chapitre.numero)
+                                title=if edition {
+                                    unit_name(chapter.title.clone(), chapter.number)
                                 } else {
                                     Signal::derive({
-                                        let titre = chapitre.titre.clone();
-                                        move || titre.clone()
+                                        let title = chapter.title.clone();
+                                        move || title.clone()
                                     })
                                 }
-                                chapeau=Some(chapeau)
+                                lede=Some(lede)
                                 // **Deux logements pour les mêmes outils.**
                                 //
                                 // Sous l'app, le « aA » vit dans la barre du
                                 // haut, à droite d'une pastille de renvoi — le
                                 // dessin d'iOS 26, deux capsules qui flottent.
                                 // La barre prend alors la place du fil, que
-                                // `PageDeLecture` tait.
+                                // `ReadingPage` tait.
                                 //
                                 // Sous l'édition, il n'y a pas de pastille à
                                 // porter : le fil dit le livre, et c'est sa
@@ -448,44 +445,44 @@ pub fn Passage() -> impl IntoView {
                                 // donc deux branches qui le rendraient chacune
                                 // ne compileraient pas. C'est le compilateur qui
                                 // tient la règle ici.
-                                barre=barre
+                                bar=bar
                             >
                                 // Sous l'édition, les outils se rendent ici —
                                 // ils se placent en `fixed`, donc leur place
                                 // dans le document ne décide de rien d'autre
                                 // que de ce dont ils héritent.
-                                {outils_de_la_page.map(|outils| outils())}
-                                <BarreDeSelection
-                                    selection=choix
-                                    livre=livre_pour_renvoi
-                                    chapitre=rang
-                                    textes=textes
-                                    livre_id=p.livre_id.clone()
-                                    unite_id=chapitre_id.clone()
+                                {page_tools.map(|tools| tools())}
+                                <SelectionBar
+                                    selection=choice
+                                    book=book_for_cross_reference
+                                    chapter=rank
+                                    texts=texts
+                                    book_id=p.book_id.clone()
+                                    unit_id=chapter_id.clone()
                                 />
 
-                                <crate::interface::design::feuille_du_terme::FeuilleDuTerme />
+                                <crate::interface::design::term_sheet::TermSheet />
 
-                                <Blocs blocs=chapitre.blocs en_avant=en_avant />
+                                <Blocks blocks=chapter.blocks spotlight=spotlight />
 
                                 // Les notes de bas d'unité : les décisions de
                                 // traduction que le vault consigne. Elles sont
                                 // sous un filet et en retrait — ce n'est plus le
                                 // texte, c'est ce qui l'explique.
-                                {(!chapitre.notes.is_empty())
+                                {(!chapter.notes.is_empty())
                                     .then(|| {
                                         view! {
-                                            <aside class="mt-20 border-t border-filet pt-10 text-[0.92em] text-encre-douce">
-                                                <h2 class="mb-6 text-sm uppercase tracking-capitales text-accent">
+                                            <aside class="mt-20 border-t border-hairline pt-10 text-[0.92em] text-ink-soft">
+                                                <h2 class="mb-6 text-sm uppercase tracking-caps text-accent">
                                                     "Notes de traduction"
                                                 </h2>
-                                                <Blocs blocs=chapitre.notes />
+                                                <Blocks blocks=chapter.notes />
                                             </aside>
                                         }
                                     })}
 
-                                <Voisins precedent=p.precedent suivant=p.suivant />
-                            </PageDeLecture>
+                                <Neighbors previous=p.previous next=p.next />
+                            </ReadingPage>
                         }
                             .into_any()
                     }
@@ -502,34 +499,34 @@ pub fn Passage() -> impl IntoView {
 /// proposer de partir avant qu'il n'ait commencé serait absurde. En bas, il a
 /// fini — et c'est le seul moment où « la suite » veut dire quelque chose.
 #[component]
-fn Voisins(
-    precedent: Option<crate::api::VoisinDto>,
-    suivant: Option<crate::api::VoisinDto>,
+fn Neighbors(
+    previous: Option<crate::api::NeighborDto>,
+    next: Option<crate::api::NeighborDto>,
 ) -> impl IntoView {
-    if precedent.is_none() && suivant.is_none() {
+    if previous.is_none() && next.is_none() {
         return ().into_any();
     }
 
     view! {
-        <nav class="mt-20 flex flex-wrap justify-between gap-6 border-t border-filet pt-10 text-sm uppercase tracking-capitales">
-            {precedent
+        <nav class="mt-20 flex flex-wrap justify-between gap-6 border-t border-hairline pt-10 text-sm uppercase tracking-caps">
+            {previous
                 .map(|v| {
-                    let nom = nom_d_unite(v.titre, v.numero);
+                    let name = unit_name(v.title, v.number);
                     view! {
-                        <a href=v.chemin class="text-accent no-underline">
+                        <a href=v.path class="text-accent no-underline">
                             <span aria-hidden="true">"← "</span>
-                            {move || nom.get()}
+                            {move || name.get()}
                         </a>
                     }
                 })}
             // La marge automatique pousse le suivant à droite même quand le
             // précédent manque — sur la première unité d'un livre.
-            {suivant
+            {next
                 .map(|v| {
-                    let nom = nom_d_unite(v.titre, v.numero);
+                    let name = unit_name(v.title, v.number);
                     view! {
-                        <a href=v.chemin class="ms-auto text-accent no-underline">
-                            {move || nom.get()}
+                        <a href=v.path class="ms-auto text-accent no-underline">
+                            {move || name.get()}
                             <span aria-hidden="true">" →"</span>
                         </a>
                     }
@@ -571,10 +568,10 @@ fn Voisins(
 /// **Une introduction ne prend pas de numéro.** Son rang vaut zéro, et
 /// « Genèse 0 » désignerait un chapitre qui n'existe pas — le genre d'entrée
 /// qu'un moteur affiche telle quelle pendant des mois.
-fn titre_indexable(
-    chapitre: &crate::domaine::corpus::Chapitre,
-    francais: &str,
-    en_avant: &[u32],
+fn indexable_title(
+    chapter: &crate::domain::corpus::Chapter,
+    french: &str,
+    spotlight: &[u32],
 ) -> String {
     // Le renvoi des versets désignés, quand le lien en désigne.
     //
@@ -594,27 +591,27 @@ fn titre_indexable(
     // en cache. Sans renvoi, toutes les citations d'un même chapitre portaient
     // **le même titre**.
     //
-    // Le renvoi passe par `selection::libelle`, celui du corpus — « 1, 4-6 » avec
+    // Le renvoi passe par `selection::label`, celui du corpus — « 1, 4-6 » avec
     // son espace française. C'est ce que l'app affiche, et ce que le renvoi du
     // chapeau affiche déjà : trois écritures d'un même ensemble feraient douter
     // laquelle fait foi.
-    let renvoi = if en_avant.is_empty() {
+    let cross_reference = if spotlight.is_empty() {
         String::new()
     } else {
-        format!(":{}", crate::domaine::selection::libelle(en_avant))
+        format!(":{}", crate::domain::selection::label(spotlight))
     };
 
-    let seul = format!("{}{renvoi}", chapitre.titre);
-    if francais.is_empty() || chapitre.titre.contains(francais) {
+    let seul = format!("{}{cross_reference}", chapter.title);
+    if french.is_empty() || chapter.title.contains(french) {
         return seul;
     }
 
     // Le renvoi paraît **deux fois** — « Bereshit 19:1 (Genèse 19:1) ». Un
     // lecteur qui cherche « Genèse 19:1 » doit trouver la chaîne entière ;
     // « Bereshit 19:1 (Genèse 19) » désignerait deux passages dans le même titre.
-    let avec_pont = match chapitre.numero {
-        0 => format!("{} ({francais}){renvoi}", chapitre.titre),
-        n => format!("{seul} ({francais} {n}{renvoi})"),
+    let with_bridge = match chapter.number {
+        0 => format!("{} ({french}){cross_reference}", chapter.title),
+        n => format!("{seul} ({french} {n}{cross_reference})"),
     };
 
     // ## Le pont tombe quand il ne tient plus
@@ -628,31 +625,31 @@ fn titre_indexable(
     // du corpus et son renvoi. **C'est ce qui identifie le passage** ; le pont
     // français aide à le trouver, il ne le désigne pas.
     //
-    // Le seuil compte le suffixe « — La Bible ONT » que `Tete` ajoutera, faute de
+    // Le seuil compte le suffixe « — La Bible ONT » que `Head` ajoutera, faute de
     // quoi on borne une chaîne qui n'est pas celle qui s'affiche.
-    const AFFICHABLE: usize = 60;
-    let suffixe = " — La Bible ONT".chars().count();
-    if avec_pont.chars().count() + suffixe <= AFFICHABLE {
-        avec_pont
+    const MAX_DISPLAYED: usize = 60;
+    let suffix = " — La Bible ONT".chars().count();
+    if with_bridge.chars().count() + suffix <= MAX_DISPLAYED {
+        with_bridge
     } else {
         seul
     }
 }
 
-fn apercu(
-    chapitre: &crate::domaine::corpus::Chapitre,
-    en_avant: &[u32],
-    livre: &str,
-    francais: &str,
+fn preview(
+    chapter: &crate::domain::corpus::Chapter,
+    spotlight: &[u32],
+    book: &str,
+    french: &str,
 ) -> String {
-    let choisis: Vec<String> = en_avant
+    let chosen: Vec<String> = spotlight
         .iter()
-        .filter_map(|numero| chapitre.verset(*numero))
-        .map(|v| v.corps())
+        .filter_map(|number| chapter.verse(*number))
+        .map(|v| v.body())
         .collect();
 
-    if !choisis.is_empty() {
-        return tronquer(&choisis.join(" "), 200);
+    if !chosen.is_empty() {
+        return truncate(&chosen.join(" "), 200);
     }
 
     // Sans sélection, le début du chapitre — c'est ce qu'on verrait en
@@ -668,14 +665,14 @@ fn apercu(
     // Le premier verset de *Bereshit* 1 mesure cinquante-six signes : la
     // description tenait donc dans un tiers de ce qu'un moteur affiche, et le
     // reste était perdu.
-    let ouverture = format!(
+    let opening = format!(
         "{} — La Bible ONT.",
-        titre_indexable(chapitre, francais, en_avant)
+        indexable_title(chapter, french, spotlight)
     );
 
-    match chapitre.versets().next() {
-        Some(premier) => tronquer(&format!("{ouverture} {}", premier.corps()), 200),
-        None => format!("{ouverture} {livre} — un passage restitué depuis l'hébreu."),
+    match chapter.verses().next() {
+        Some(first) => truncate(&format!("{opening} {}", first.body()), 200),
+        None => format!("{opening} {book} — un passage restitué depuis l'hébreu."),
     }
 }
 
@@ -684,13 +681,13 @@ fn apercu(
 /// Une coupe brutale au caractère près tomberait au milieu d'un mot, et sur du
 /// texte multi-octets elle tomberait au milieu d'un caractère — ce qui n'est
 /// même pas une chaîne valide.
-fn tronquer(texte: &str, limite: usize) -> String {
-    if texte.chars().count() <= limite {
-        return texte.to_string();
+fn truncate(text: &str, limit: usize) -> String {
+    if text.chars().count() <= limit {
+        return text.to_string();
     }
-    let coupe: String = texte.chars().take(limite).collect();
+    let coupe: String = text.chars().take(limit).collect();
     match coupe.rfind(' ') {
-        Some(espace) => format!("{}…", &coupe[..espace]),
+        Some(space_index) => format!("{}…", &coupe[..space_index]),
         None => format!("{coupe}…"),
     }
 }
@@ -700,7 +697,7 @@ fn tronquer(texte: &str, limite: usize) -> String {
 fn Absent() -> impl IntoView {
     // **Et elle répond 404.**
     //
-    // C'est la correction de `fiche.rs`, portée à ses trois sœurs le
+    // C'est la correction de `entry.rs`, portée à ses trois sœurs le
     // 28 novembre 2026. Là-bas le commentaire dit ce que son absence a coûté :
     // dix jours à ne pas voir que 2 878 liens menaient à des fiches vides,
     // « parce qu'un relevé par code voyait `200` sur chaque fiche et concluait
@@ -711,35 +708,35 @@ fn Absent() -> impl IntoView {
     // pour savoir ce qu'un site sert, et c'est le seul que personne ne pense à
     // vérifier.
     //
-    // Mesuré en production le 28 novembre : `/fr/lire/henoch` et
-    // `/fr/lire/bereshit/bereshit-99` rendaient `200`.
+    // Mesuré en production le 28 novembre : `/fr/read/henoch` et
+    // `/fr/read/bereshit/bereshit-99` rendaient `200`.
     //
     // ==Une page introuvable qui répond « tout va bien » est une garde
     // retournée contre celui qui mesure.==
     #[cfg(feature = "ssr")]
-    if let Some(reponse) = use_context::<leptos_axum::ResponseOptions>() {
-        reponse.set_status(axum::http::StatusCode::NOT_FOUND);
+    if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
+        response.set_status(axum::http::StatusCode::NOT_FOUND);
     }
 
     view! {
-        <Tete
-            titre="Passage introuvable"
+        <Head
+            title="Passage introuvable"
             description="Ce passage n'a pas encore été restitué."
-            chemin=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())
-            hors_index=true
+            path=crate::domain::paths::bible(crate::interface::tree::current_tree())
+            no_index=true
         />
 
-        <PageDeLecture
+        <ReadingPage
                                 corpus=true
-            fil=vec![crate::interface::arbre::maillon_de_la_bible()]
-            rappel="Le corpus"
-            titre="Ce passage n'est pas encore là"
+            fil=vec![crate::interface::tree::bible_breadcrumb()]
+            kicker="Le corpus"
+            title="Ce passage n'est pas encore là"
         >
-            <p class="text-encre-douce text-pretty">
+            <p class="text-ink-soft text-pretty">
                 "Le lien est peut-être ancien, ou l'unité n'a pas encore été traduite. \
                  Le sommaire dit ce qui se lit aujourd'hui."
             </p>
-        </PageDeLecture>
+        </ReadingPage>
     }
 }
 
@@ -748,22 +745,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn une_coupe_tombe_sur_un_blanc() {
-        assert_eq!(tronquer("un deux trois quatre", 12), "un deux…");
+    fn cut_lands_on_a_blank() {
+        assert_eq!(truncate("un deux trois quatre", 12), "un deux…");
     }
 
     #[test]
-    fn un_texte_court_n_est_pas_coupe() {
-        assert_eq!(tronquer("court", 200), "court");
+    fn short_text_is_not_cut() {
+        assert_eq!(truncate("court", 200), "court");
     }
 
     /// La coupe compte des **caractères**, pas des octets : une limite en
     /// octets tomberait au milieu d'un « é » et produirait une chaîne invalide.
     #[test]
-    fn une_coupe_ne_casse_pas_un_caractere_multioctet() {
-        let texte = "éééééééééé ééééé";
-        let coupe = tronquer(texte, 12);
-        assert!(texte.starts_with(coupe.trim_end_matches('…')));
+    fn cut_does_not_break_a_multibyte_character() {
+        let text = "éééééééééé ééééé";
+        let coupe = truncate(text, 12);
+        assert!(text.starts_with(coupe.trim_end_matches('…')));
     }
 }
 
@@ -797,56 +794,56 @@ mod tests {
 /// qu'on vient de finir de faire disparaître ; prendre celui du milieu de
 /// l'écran donnerait, sur un verset long, un numéro qu'on n'a pas encore lu.
 #[cfg(feature = "hydrate")]
-fn suivre_la_lecture(livre: String, unite: String, titre: String) {
+fn track_reading(book: String, unit: String, title: String) {
     use wasm_bindgen::prelude::Closure;
     use wasm_bindgen::JsCast;
 
-    let vu = std::rc::Rc::new(std::cell::Cell::new(0u32));
+    let seen = std::rc::Rc::new(std::cell::Cell::new(0u32));
 
     // ── Au défilement : on regarde, on ne réseaute pas ───────────────────────
-    let au_defilement = {
-        let vu = vu.clone();
+    let on_scroll = {
+        let seen = seen.clone();
         Closure::<dyn FnMut()>::new(move || {
-            let Some(fenetre) = leptos::prelude::window().document() else {
+            let Some(window) = leptos::prelude::window().document() else {
                 return;
             };
-            let Ok(noeuds) = fenetre.query_selector_all("[data-verset]") else {
+            let Ok(nodes) = window.query_selector_all("[data-verset]") else {
                 return;
             };
-            let seuil = leptos::prelude::window()
+            let threshold = leptos::prelude::window()
                 .inner_height()
                 .ok()
                 .and_then(|v| v.as_f64())
                 .unwrap_or(0.0)
                 / 3.0;
 
-            let mut dernier = 0u32;
-            for i in 0..noeuds.length() {
-                let Some(noeud) = noeuds.item(i) else {
+            let mut last = 0u32;
+            for i in 0..nodes.length() {
+                let Some(node) = nodes.item(i) else {
                     continue;
                 };
-                let Ok(element) = noeud.dyn_into::<web_sys::Element>() else {
+                let Ok(element) = node.dyn_into::<web_sys::Element>() else {
                     continue;
                 };
-                if element.get_bounding_client_rect().top() > seuil {
+                if element.get_bounding_client_rect().top() > threshold {
                     break;
                 }
                 if let Some(n) = element
                     .get_attribute("data-verset")
                     .and_then(|v| v.parse::<u32>().ok())
                 {
-                    dernier = n;
+                    last = n;
                 }
             }
-            if dernier > 0 {
-                vu.set(dernier);
+            if last > 0 {
+                seen.set(last);
             }
         })
     };
 
     // ── En partant : on écrit, une fois ──────────────────────────────────────
-    let en_partant = {
-        let vu = vu.clone();
+    let on_leave = {
+        let seen = seen.clone();
         Closure::<dyn FnMut()>::new(move || {
             let cache = leptos::prelude::window()
                 .document()
@@ -855,25 +852,24 @@ fn suivre_la_lecture(livre: String, unite: String, titre: String) {
             if !cache {
                 return;
             }
-            let verset = vu.get();
-            if verset == 0 {
+            let verse = seen.get();
+            if verse == 0 {
                 return;
             }
-            crate::interface::position::retenir(&livre, &unite, &titre, verset);
-            let (livre, unite, titre) = (livre.clone(), unite.clone(), titre.clone());
+            crate::interface::position::remember(&book, &unit, &title, verse);
+            let (book, unit, title) = (book.clone(), unit.clone(), title.clone());
             leptos::task::spawn_local(async move {
-                let _ = crate::api::retenir_la_position(livre, unite, titre, verset).await;
+                let _ = crate::api::remember_position(book, unit, title, verse).await;
             });
         })
     };
 
-    let fenetre = leptos::prelude::window();
-    let _ =
-        fenetre.add_event_listener_with_callback("scroll", au_defilement.as_ref().unchecked_ref());
-    if let Some(document) = fenetre.document() {
+    let window = leptos::prelude::window();
+    let _ = window.add_event_listener_with_callback("scroll", on_scroll.as_ref().unchecked_ref());
+    if let Some(document) = window.document() {
         let _ = document.add_event_listener_with_callback(
             "visibilitychange",
-            en_partant.as_ref().unchecked_ref(),
+            on_leave.as_ref().unchecked_ref(),
         );
     }
 
@@ -881,6 +877,6 @@ fn suivre_la_lecture(livre: String, unite: String, titre: String) {
     // rappellera longtemps après. `forget` les confie au moteur — c'est une
     // fuite bornée, une paire par unité ouverte, et l'alternative serait de
     // tenir un registre pour un gain nul.
-    au_defilement.forget();
-    en_partant.forget();
+    on_scroll.forget();
+    on_leave.forget();
 }

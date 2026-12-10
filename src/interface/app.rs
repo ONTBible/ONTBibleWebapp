@@ -5,14 +5,14 @@ use leptos_router::{
     ParamSegment, SsrMode, StaticSegment,
 };
 
-use crate::interface::arbre::sous_l_arbre;
-use crate::interface::design::{image, Bouton, Hero, PiedDePage};
+use crate::interface::design::{image, Button, Footer, Hero};
+use crate::interface::head::{Head, ORIGIN};
 use crate::interface::pages::{
-    Accessibilite, Accueil, Administration, Application, Assistance, Chuqqot, Compte, Conditions,
-    Confidentialite, Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi, Profil,
-    Prononciation, Qahal, Recherche, Reglages, Surlignages,
+    Accessibility, Account, Administration, Application, Book, Chuqqot, Entry, Highlights, Home,
+    Lexicon, Negations, Part, Passage, Privacy, Profile, Pronunciation, Qahal, Read, Search,
+    Settings, Support, Terms, Why,
 };
-use crate::interface::tete::{Tete, ORIGINE};
+use crate::interface::tree::under_tree;
 
 /// L'enveloppe HTML rendue par le serveur.
 ///
@@ -82,18 +82,18 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 // La feuille de style est déclarée **ici**, dans l'enveloppe, et
                 // non dans `App` : `HashedStylesheet` a besoin des options, qui
                 // n'existent que de ce côté. Elle y écrit le nom avec son
-                // empreinte — `ontbible.<empreinte>.css` — au lieu d'un nom fixe
+                // empreinte — `ontbible.<digest>.css` — au lieu d'un nom fixe
                 // qu'un navigateur garderait en cache par-dessus une refonte.
                 <HashedStylesheet options=options.clone() id="leptos" />
 
-                <FicheStructuree />
-                <PeauAvantLePremierRendu />
+                <StructuredEntry />
+                <SkinBeforeFirstRender />
 
                 <AutoReload options=options.clone() />
                 <HydrationScripts options />
                 <MetaTags />
             </head>
-            <body class="grain-page min-h-screen">
+            <body class="page-grain min-h-screen">
                 <App />
             </body>
         </html>
@@ -127,65 +127,65 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
 ///
 /// ## Les quatre noms viennent du type, pas d'une liste écrite ici
 ///
-/// `Theme::attribut` est la seule table. Une liste recopiée dans ce script
+/// `Theme::attribute` est la seule table. Une liste recopiée dans ce script
 /// laisserait passer un thème renommé — l'attribut ne correspondrait plus, le
 /// filtre le refuserait, et le lecteur retomberait sur le défaut sans qu'aucune
 /// erreur ne le dise.
 #[component]
-fn PeauAvantLePremierRendu() -> impl IntoView {
-    view! { <script inner_html=script_de_la_peau()></script> }
+fn SkinBeforeFirstRender() -> impl IntoView {
+    view! { <script inner_html=skin_script()></script> }
 }
 
 /// Le script lui-même, séparé du composant pour qu'une épreuve puisse le lire.
 ///
 /// Les deux tables qu'il porte — les quatre thèmes, les trois préfixes de la
-/// liseuse — sont **engendrées** depuis `Theme::TOUS` et `LA_LISEUSE`. Une
+/// liseuse — sont **engendrées** depuis `Theme::ALL` et `LA_LISEUSE`. Une
 /// entrée ajoutée d'un côté ne peut pas manquer de l'autre.
 ///
 /// Ce qui *peut* diverger est la **façon de comparer** : la condition de chemin
-/// est écrite deux fois, ici en JavaScript et dans `c_est_la_liseuse` en Rust,
+/// est écrite deux fois, ici en JavaScript et dans `is_reader` en Rust,
 /// faute de pouvoir appeler la seconde depuis l'en-tête d'une page. C'est la
 /// seule duplication de tout ce mécanisme, et `le_script_reprend_les_trois_
 /// clauses_de_la_regle` en garde la forme.
-fn script_de_la_peau() -> String {
-    use crate::domaine::lecture::{Arbre, Fonte, Theme};
+fn skin_script() -> String {
+    use crate::domain::reading::{Font, Theme, Tree};
 
-    let connus = Theme::TOUS
+    let known = Theme::ALL
         .iter()
-        .map(|theme| format!("'{}'", theme.attribut()))
+        .map(|theme| format!("'{}'", theme.attribute()))
         .collect::<Vec<_>>()
         .join(",");
     // **Les deux racines, depuis l'énumération.** `LA_LISEUSE` portait une
-    // table de préfixes ; elle disait la même chose que `Arbre`, et deux tables
+    // table de préfixes ; elle disait la même chose que `Tree`, et deux tables
     // qui disent la même chose finissent par en dire deux différentes.
-    let liseuse = Arbre::TOUS
+    let reader = Tree::ALL
         .iter()
-        .map(|arbre| format!("'{}'", arbre.racine()))
+        .map(|tree| format!("'{}'", tree.root()))
         .collect::<Vec<_>>()
         .join(",");
-    let fontes = Fonte::TOUTES
+    let fonts = Font::ALL
         .iter()
-        .map(|fonte| format!("'{}'", fonte.attribut()))
+        .map(|font| format!("'{}'", font.attribute()))
         .collect::<Vec<_>>()
         .join(",");
-    let (bas, haut, defaut) = (
-        Theme::CORPS_MINIMUM,
-        Theme::CORPS_MAXIMUM,
-        Theme::CORPS_PAR_DEFAUT,
+    let (lower, upper, default_value) = (
+        Theme::MIN_BODY_SIZE,
+        Theme::MAX_BODY_SIZE,
+        Theme::DEFAULT_BODY_SIZE,
     );
-    let (il_bas, il_haut, il_defaut) = (
-        Theme::INTERLIGNE_MINIMUM,
-        Theme::INTERLIGNE_MAXIMUM,
-        Theme::INTERLIGNE_PAR_DEFAUT,
+    let (line_lower, line_upper, line_default) = (
+        Theme::MIN_LINE_SPACING,
+        Theme::MAX_LINE_SPACING,
+        Theme::DEFAULT_LINE_SPACING,
     );
     // **La largeur de la barre, avant la première peinture.** Lue après
     // l'hydratation seulement, une barre retenue à 360 s'ouvrirait à 280 puis
     // sauterait — et le texte avec elle, puisque son retrait suit. Les bornes
-    // viennent de `repli`, jamais recopiées ici : une valeur hors bornes est
-    // ignorée, comme `lire_largeur` l'ignore.
-    let (barre_min, barre_max) = (
-        crate::interface::repli::LARGEUR_MINIMALE,
-        crate::interface::repli::LARGEUR_MAXIMALE,
+    // viennent de `fallback`, jamais recopiées ici : une valeur hors bornes est
+    // ignorée, comme `read_width` l'ignore.
+    let (sidebar_min, sidebar_max) = (
+        crate::interface::fallback::MIN_WIDTH,
+        crate::interface::fallback::MAX_WIDTH,
     );
 
     // `try` sur tout : `localStorage` **lève** quand le site est bloqué —
@@ -195,7 +195,7 @@ fn script_de_la_peau() -> String {
     // **Les deux réglages ne se posent pas pareil, et ce n'est pas une
     // inattention.** La peau est bornée à la liseuse : posée ailleurs, elle
     // mettrait du parchemin sous un massif d'aubergine. La taille, elle, se
-    // pose partout — `--lecture` n'est lue que par `.liseuse`, qui n'existe
+    // pose partout — `--reading` n'est lue que par `.reader`, qui n'existe
     // que dans la liseuse. Une valeur inerte hors de son lieu n'a pas besoin
     // d'être bornée, et la borner coûterait une seconde condition à tenir
     // d'accord avec la première.
@@ -215,7 +215,7 @@ fn script_de_la_peau() -> String {
     // bloqué plus bas ne doit pas priver de cette mesure.
     //
     // C'est la seconde échelle de l'app qui se multiplie au curseur du corps
-    // (`--lecture`), comme le Dynamic Type s'y multiplie là-bas.
+    // (`--reading`), comme le Dynamic Type s'y multiplie là-bas.
     format!(
         "try{{if(matchMedia('(pointer: coarse)').matches&&\
          CSS.supports('font','-apple-system-body')){{\
@@ -227,16 +227,16 @@ fn script_de_la_peau() -> String {
          }}catch(e){{}}\
          try{{var o=JSON.parse(localStorage.getItem('ont.lecture')||'{{}}'),\
          r=document.documentElement,n=+o.corps;\
-         if(n>={bas}&&n<={haut})r.style.setProperty('--lecture',n/{defaut});\
+         if(n>={lower}&&n<={upper})r.style.setProperty('--reading-scale',n/{default_value});\
          var g=+o.interligne;\
-         if(g>={il_bas}&&g<={il_haut})\
-         r.style.setProperty('--interligne',1.68+(g-{il_defaut})/10);\
-         if(o.coupure===!0)r.style.setProperty('--coupure','auto');\
-         var p=location.pathname.replace(/\\/+$/,''),L=[{liseuse}],d=0;\
+         if(g>={line_lower}&&g<={line_upper})\
+         r.style.setProperty('--line-spacing',1.68+(g-{line_default})/10);\
+         if(o.coupure===!0)r.style.setProperty('--hyphenation','auto');\
+         var p=location.pathname.replace(/\\/+$/,''),L=[{reader}],d=0;\
          for(var i=0;i<L.length;i++)if(p===L[i]||p.indexOf(L[i]+'/')===0)d=1;\
-         if(d){{var c=[{connus}];\
+         if(d){{var c=[{known}];\
          if(c.indexOf(o.theme)>=0)r.setAttribute('data-theme',o.theme);\
-         var f=[{fontes}];\
+         var f=[{fonts}];\
          if(f.indexOf(o.fonte)>=0)r.setAttribute('data-fonte',o.fonte);}}\
          var C=/(^|;\\s*)ont\\.habillage=/.test(document.cookie),\
          H=o.habillage||'auto',\
@@ -249,12 +249,12 @@ fn script_de_la_peau() -> String {
          Q=A+p.slice(L[j].length);\
          if(Q!==p)location.replace(Q+location.search+location.hash);}}\
          if(sessionStorage.getItem('ont.entre'))\
-         r.classList.add('deja-entre');\
+         r.classList.add('already-entered');\
          else sessionStorage.setItem('ont.entre','1');\
          }}catch(e){{}}\
          try{{var b=+localStorage.getItem('ont.barre.largeur');\
-         if(b>={barre_min}&&b<={barre_max})\
-         document.documentElement.style.setProperty('--barre-laterale-ouverte',b+'px');\
+         if(b>={sidebar_min}&&b<={sidebar_max})\
+         document.documentElement.style.setProperty('--sidebar-open',b+'px');\
          }}catch(e){{}}"
     )
 }
@@ -265,17 +265,17 @@ fn script_de_la_peau() -> String {
 /// entreprise. C'est ce qui permet à un moteur de la relier à son auteur et à
 /// son corpus public plutôt que de la classer comme une page parmi d'autres.
 #[component]
-fn FicheStructuree() -> impl IntoView {
-    let fiche = format!(
+fn StructuredEntry() -> impl IntoView {
+    let entry = format!(
         r#"{{"@context":"https://schema.org","@type":"Book",
 "name":"La Bible ONT","alternateName":"מקרא הקדם",
-"inLanguage":"fr","bookFormat":"https://schema.org/EBook","url":"{ORIGINE}",
+"inLanguage":"fr","bookFormat":"https://schema.org/EBook","url":"{ORIGIN}",
 "author":{{"@type":"Person","name":"Gloire Bikouta"}},
 "about":"Restitution française du corpus hébreu et araméen antique fondée sur l'ontologie hébraïque fonctionnelle.",
 "sameAs":["https://github.com/ONTBible/ONTBibleTranslation","https://github.com/ONTBible"]}}"#
     );
 
-    view! { <script type="application/ld+json" inner_html=fiche></script> }
+    view! { <script type="application/ld+json" inner_html=entry></script> }
 }
 
 #[component]
@@ -283,12 +283,12 @@ pub fn App() -> impl IntoView {
     provide_meta_context();
 
     // **Ici et pas dans les pages**, bien que la peau ne vaille que sur la
-    // liseuse : c'est `PeauDeLaLiseuse` — montée par `PageDeLecture` — qui la
+    // liseuse : c'est `ReaderSkin` — montée par `ReadingPage` — qui la
     // borne, et elle a besoin que le signal existe déjà quand elle se monte.
     //
     // Les pages de corpus continuent de l'appeler pour leurs propres niveaux de
     // texte ; la fonction est idempotente et leur rend ce signal-ci.
-    crate::interface::design::fournir_preferences();
+    crate::interface::design::provide_preferences();
 
     view! {
         <Router>
@@ -297,7 +297,7 @@ pub fn App() -> impl IntoView {
             // une dépendance au routeur qui traverse trente composants est
             // trente endroits où un rendu isolé s'arrête.
             {
-                crate::interface::arbre::fournir_l_arbre();
+                crate::interface::tree::provide_tree();
                 // Ce qu'un navigateur fait gratuitement en chargeant un
                 // document, un routeur doit le refaire à la main : sans lui, on
                 // touche « Lexique » au bas d'un chapitre de vingt-deux mille
@@ -308,12 +308,12 @@ pub fn App() -> impl IntoView {
                 // composant qui ne rend rien occupe quand même une place dans
                 // le comptage des marqueurs. ==Ce qui ne rend rien ne doit pas
                 // se rendre.==
-                crate::interface::defilement::remonter_en_haut();
-                // Les raccourcis de l'app macOS — `raccourcis.rs`. Une fonction
+                crate::interface::defilement::scroll_to_top();
+                // Les raccourcis de l'app macOS — `shortcuts.rs`. Une fonction
                 // et non un composant, pour la même raison.
-                crate::interface::raccourcis::ecouter_le_clavier();
+                crate::interface::shortcuts::listen_to_keyboard();
             }
-            <crate::interface::design::SuiviDuSens />
+            <crate::interface::design::DirectionTracker />
             // Le segment de langue est délibéré (§4) : il épargne une migration
             // le jour d'une édition anglaise, et il ne coûte que trois
             // caractères. C'est `main.rs` qui envoie « / » vers « /fr ».
@@ -322,9 +322,9 @@ pub fn App() -> impl IntoView {
             // ouverture — les légales, l'erreur — posent le leur.
             // **L'en-tête du site sous l'arbre de l'édition.**
             //
-            // Il est rendu **ici et pas dans `PageDeLecture`**, et ce n'est pas
+            // Il est rendu **ici et pas dans `ReadingPage`**, et ce n'est pas
             // une préférence de rangement : mesuré le 30 septembre 2026, posé
-            // là-bas il rompt l'hydratation à `bloc.rs:106`, parce que cette
+            // là-bas il rompt l'hydratation à `block.rs:106`, parce que cette
             // racine gouverne déjà le pied sous la condition voisine.
             //
             // ==Un second rendu d'un composant que la racine gouverne déjà est
@@ -336,9 +336,9 @@ pub fn App() -> impl IntoView {
             // l'arbre de l'édition.
             // **L'en-tête du site, sous l'arbre de l'édition seulement.**
             //
-            // Rendu **ici et pas dans `PageDeLecture`** : mesuré le 30
+            // Rendu **ici et pas dans `ReadingPage`** : mesuré le 30
             // septembre 2026, posé là-bas il rompt l'hydratation à
-            // `bloc.rs:106`, parce que cette racine gouverne déjà le pied
+            // `block.rs:106`, parce que cette racine gouverne déjà le pied
             // sous une condition voisine.
             //
             // ==Un second rendu d'un composant que la racine gouverne déjà
@@ -351,11 +351,11 @@ pub fn App() -> impl IntoView {
             // Les pages hors arbre portent le leur — `Hero` pour l'accueil,
             // la page elle-même pour les légales. D'où la double condition :
             // une page de liseuse **et** l'arbre de l'édition.
-            <Show when=move || sous_l_arbre(crate::domaine::lecture::Arbre::Liseuse).get()>
-                <crate::interface::design::Entete />
+            <Show when=move || under_tree(crate::domain::reading::Tree::Reader).get()>
+                <crate::interface::design::Header />
             </Show>
             <main id="contenu">
-                <Routes fallback=Introuvable>
+                <Routes fallback=NotFound>
                     // `SsrMode::Async` : le serveur attend le verset du jour et
                     // rend la page entière d'un bloc.
                     //
@@ -382,8 +382,8 @@ pub fn App() -> impl IntoView {
                     // clair. La dette du dépôt est évitée par construction, et
                     // non par vigilance.
                     <Route path=StaticSegment("admin") view=Administration />
-                    <Route path=StaticSegment("fr") view=Accueil ssr=SsrMode::Async />
-                    <Route path=(StaticSegment("fr"), StaticSegment("why")) view=Pourquoi />
+                    <Route path=StaticSegment("fr") view=Home ssr=SsrMode::Async />
+                    <Route path=(StaticSegment("fr"), StaticSegment("why")) view=Why />
                     <Route path=(StaticSegment("fr"), StaticSegment("app")) view=Application />
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("what-ont-is-not"))
@@ -394,21 +394,21 @@ pub fn App() -> impl IntoView {
                     // Son texte est un premier jet écrit d'après une source
                     // privée, et le document de reprise est formel : rien de
                     // cette page ne doit être mis en ligne avant qu'il l'ait
-                    // relue. Le composant reste dans `pages/auteur.rs` — c'est
+                    // relue. Le composant reste dans `pages/author.rs` — c'est
                     // la route qui manque, pas le travail.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("privacy"))
-                        view=Confidentialite
+                        view=Privacy
                     />
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("terms"))
-                        view=Conditions
+                        view=Terms
                     />
                     // L'adresse d'assistance qu'exige la fiche App Store, et
                     // qu'Apple refuse quand elle pointe une page d'accueil.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("support"))
-                        view=Assistance
+                        view=Support
                     />
                     // L'« Accessibility URL » de l'étiquette d'accessibilité
                     // d'Apple — un champ facultatif de la fiche App Store, qui
@@ -422,7 +422,7 @@ pub fn App() -> impl IntoView {
                     // App Store du §8 quinquies, rejouée un cran plus loin.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("accessibility"))
-                        view=Accessibilite
+                        view=Accessibility
                     />
 
                     // ── L'arbre « liseuse » ───────────────────────────────────
@@ -436,7 +436,7 @@ pub fn App() -> impl IntoView {
                     //
                     // L'ordre compte : Leptos apparie la première route qui
                     // convient, donc la plus précise passe avant la plus
-                    // générale — `partie` et `prononciation` avant le
+                    // générale — `part` et `pronunciation` avant le
                     // paramètre qui les avalerait.
                     //
                     // ## Onze routes, écrites deux fois
@@ -446,23 +446,23 @@ pub fn App() -> impl IntoView {
                     // engendrées par une macro, pour deux raisons :
                     //
                     // - `StaticSegment` demande un littéral, donc une boucle
-                    //   sur `Arbre::TOUS` ne compilerait pas ;
+                    //   sur `Tree::ALL` ne compilerait pas ;
                     // - une macro rendrait ce fichier **illisible au `grep`**,
                     //   et trois épreuves du dépôt le lisent comme du texte —
-                    //   `les_routes_statiques_precedent_celle_du_livre` et
-                    //   `chaque_destination_a_sa_route` les premières.
+                    //   `static_routes_precede_the_book_route` et
+                    //   `every_destination_has_its_route` les premières.
                     //
                     // La symétrie est donc tenue par une épreuve —
-                    // `les_deux_arbres_portent_les_memes_routes` — et non par
+                    // `both_trees_carry_the_same_routes` — et non par
                     // la discipline : ==une redondance qu'aucune mesure ne
                     // garde finit par cesser d'en être une.==
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("bible"))
-                        view=Lire
+                        view=Read
                         ssr=SsrMode::Async
                     />
                     // **Avant celle du livre, et l'ordre compte.** Sans quoi
-                    // `/fr/liseuse/bible/partie` ressemble à un livre nommé
+                    // `/fr/reader/bible/part` ressemble à un livre nommé
                     // « partie ». Aucun identifiant de livre n'est un mot
                     // français — ce sont des translittérations de l'hébreu.
                     <Route
@@ -473,7 +473,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("part"),
                             ParamSegment("partie"),
                         )
-                        view=Partie
+                        view=Part
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -483,7 +483,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                         )
-                        view=Livre
+                        view=Book
                         ssr=SsrMode::Async
                     />
                     // La route des liens partagés depuis l'app. Voir
@@ -512,7 +512,7 @@ pub fn App() -> impl IntoView {
                     // Le compte, et les réglages qui en dépendent. Les trois
                     // routes qui *agissent* — aller, retour, partir — restent
                     // dans `main.rs`, hors des arbres : elles écrivent des
-                    // cookies, et `/fr/compte/retour` est l'adresse déclarée
+                    // cookies, et `/fr/account/callback` est l'adresse déclarée
                     // chez Google et GitHub.
                     <Route
                         path=(
@@ -521,12 +521,12 @@ pub fn App() -> impl IntoView {
                             StaticSegment("account"),
                             StaticSegment("reading"),
                         )
-                        view=Reglages
+                        view=Settings
                         ssr=SsrMode::Async
                     />
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("account"))
-                        view=Compte
+                        view=Account
                     />
                     <Route
                         path=(
@@ -535,7 +535,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("account"),
                             StaticSegment("highlights"),
                         )
-                        view=Surlignages
+                        view=Highlights
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -545,7 +545,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("account"),
                             StaticSegment("profile"),
                         )
-                        view=Profil
+                        view=Profile
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -554,10 +554,10 @@ pub fn App() -> impl IntoView {
                             StaticSegment("reader"),
                             StaticSegment("search"),
                         )
-                        view=Recherche
+                        view=Search
                         ssr=SsrMode::Async
                     />
-                    // `prononciation` avant le lemme, même piège que `partie`.
+                    // `pronunciation` avant le lemme, même piège que `part`.
                     <Route
                         path=(
                             StaticSegment("fr"),
@@ -565,7 +565,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("lexicon"),
                             StaticSegment("pronunciation"),
                         )
-                        view=Prononciation
+                        view=Pronunciation
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -575,12 +575,12 @@ pub fn App() -> impl IntoView {
                             StaticSegment("lexicon"),
                             ParamSegment("lemme"),
                         )
-                        view=Fiche
+                        view=Entry
                         ssr=SsrMode::Async
                     />
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("lexicon"))
-                        view=Lexique
+                        view=Lexicon
                         ssr=SsrMode::Async
                     />
 
@@ -590,11 +590,11 @@ pub fn App() -> impl IntoView {
                     // symétrie est éprouvée, pas confiée à la relecture.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("bible"))
-                        view=Lire
+                        view=Read
                         ssr=SsrMode::Async
                     />
                     // **Avant celle du livre, et l'ordre compte.** Sans quoi
-                    // `/fr/webapp/bible/partie` ressemble à un livre nommé
+                    // `/fr/webapp/bible/part` ressemble à un livre nommé
                     // « partie ». Aucun identifiant de livre n'est un mot
                     // français — ce sont des translittérations de l'hébreu.
                     <Route
@@ -605,7 +605,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("part"),
                             ParamSegment("partie"),
                         )
-                        view=Partie
+                        view=Part
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -615,7 +615,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                         )
-                        view=Livre
+                        view=Book
                         ssr=SsrMode::Async
                     />
                     // La route des liens partagés depuis l'app. Voir
@@ -644,7 +644,7 @@ pub fn App() -> impl IntoView {
                     // Le compte, et les réglages qui en dépendent. Les trois
                     // routes qui *agissent* — aller, retour, partir — restent
                     // dans `main.rs`, hors des arbres : elles écrivent des
-                    // cookies, et `/fr/compte/retour` est l'adresse déclarée
+                    // cookies, et `/fr/account/callback` est l'adresse déclarée
                     // chez Google et GitHub.
                     <Route
                         path=(
@@ -653,16 +653,16 @@ pub fn App() -> impl IntoView {
                             StaticSegment("account"),
                             StaticSegment("reading"),
                         )
-                        view=Reglages
+                        view=Settings
                         ssr=SsrMode::Async
                     />
                     // **Async comme la Bible, qu'elle rend désormais** : l'adresse du
                     // compte n'a plus de page à elle, elle ouvre la feuille par-dessus
-                    // la Bible. En rendu par flux, la `Tete` de la Bible, posée dans un
+                    // la Bible. En rendu par flux, la `Head` de la Bible, posée dans un
                     // `Suspense`, arriverait après coup.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("account"))
-                        view=Compte
+                        view=Account
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -672,7 +672,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("account"),
                             StaticSegment("highlights"),
                         )
-                        view=Surlignages
+                        view=Highlights
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -682,7 +682,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("account"),
                             StaticSegment("profile"),
                         )
-                        view=Profil
+                        view=Profile
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -691,10 +691,10 @@ pub fn App() -> impl IntoView {
                             StaticSegment("webapp"),
                             StaticSegment("search"),
                         )
-                        view=Recherche
+                        view=Search
                         ssr=SsrMode::Async
                     />
-                    // `prononciation` avant le lemme, même piège que `partie`.
+                    // `pronunciation` avant le lemme, même piège que `part`.
                     <Route
                         path=(
                             StaticSegment("fr"),
@@ -702,7 +702,7 @@ pub fn App() -> impl IntoView {
                             StaticSegment("lexicon"),
                             StaticSegment("pronunciation"),
                         )
-                        view=Prononciation
+                        view=Pronunciation
                         ssr=SsrMode::Async
                     />
                     <Route
@@ -712,12 +712,12 @@ pub fn App() -> impl IntoView {
                             StaticSegment("lexicon"),
                             ParamSegment("lemme"),
                         )
-                        view=Fiche
+                        view=Entry
                         ssr=SsrMode::Async
                     />
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("lexicon"))
-                        view=Lexique
+                        view=Lexicon
                         ssr=SsrMode::Async
                     />
 
@@ -727,8 +727,8 @@ pub fn App() -> impl IntoView {
             //
             // Il n'avait aucune condition et se posait donc sous la liseuse —
             // « La Bible ONT / Webapp · Lexique » sous la barre d'onglets, ce
-            // qu'aucune app ne fait. `Entete` avait été retiré en ne le rendant
-            // pas dans `PageDeLecture` ; le pied, lui, est rendu ici, donc
+            // qu'aucune app ne fait. `Header` avait été retiré en ne le rendant
+            // pas dans `ReadingPage` ; le pied, lui, est rendu ici, donc
             // partout.
             //
             // La condition est le **compteur de la peau**, pas une table de
@@ -757,7 +757,7 @@ pub fn App() -> impl IntoView {
             // fichier a payé deux pannes d'hydratation le 30 septembre, et la
             // forme la plus sûre est celle qui ne branche pas. Le dégagement
             // sous les barres est posé par le pied lui-même.
-            <PiedDePage />
+            <Footer />
         </Router>
     }
 }
@@ -773,30 +773,30 @@ pub fn App() -> impl IntoView {
 /// ne pas être indexée — une page d'erreur dans les résultats d'un moteur ne
 /// sert personne.
 #[component]
-fn Introuvable() -> impl IntoView {
+fn NotFound() -> impl IntoView {
     view! {
-        <Tete
-            titre="Page introuvable"
+        <Head
+            title="Page introuvable"
             description="Cette page n'existe pas."
-            chemin="/fr"
-            hors_index=true
+            path="/fr"
+            no_index=true
         />
 
-        <Hero sobre=true>
-            <p class="text-sm uppercase tracking-capitales text-accent">"Introuvable"</p>
+        <Hero subdued=true>
+            <p class="text-sm uppercase tracking-caps text-accent">"Introuvable"</p>
             <h1 class="text-balance">"Cette page n'existe pas"</h1>
-            <p class="max-w-xl text-encre-douce text-balance">
+            <p class="max-w-xl text-ink-soft text-balance">
                 "Le lien est peut-être ancien, ou le passage n'a pas encore été traduit."
             </p>
-            <Bouton href="/fr" principal=true>"Revenir à l'accueil"</Bouton>
+            <Button href="/fr" principal=true>"Revenir à l'accueil"</Button>
         </Hero>
     }
 }
 
 #[cfg(test)]
-mod epreuves_de_la_peau {
-    use super::script_de_la_peau;
-    use crate::domaine::lecture::{c_est_la_liseuse, Arbre, Theme};
+mod skin_tests {
+    use super::skin_script;
+    use crate::domain::reading::{is_reader, Theme, Tree};
 
     /// ## Le script porte les deux tables, et rien de plus
     ///
@@ -807,38 +807,38 @@ mod epreuves_de_la_peau {
     /// ## Une route statique passe avant la route à paramètre, ou elle ne
     /// passe jamais
     ///
-    /// `/fr/webapp/{livre}` capte **tout** ce qui a trois segments. Une route
+    /// `/fr/webapp/{book}` capte **tout** ce qui a trois segments. Une route
     /// statique déclarée après elle n'est donc jamais atteinte — et la panne
     /// ne dit pas son nom : le lecteur reçoit « Ce livre n'est pas encore
     /// là », c'est-à-dire une réponse **plausible**, celle qu'on ne soupçonne
     /// pas d'être une erreur de routage.
     ///
-    /// C'est arrivé le 29 septembre 2026 à `/fr/webapp/reglages`, écrite au
+    /// C'est arrivé le 29 septembre 2026 à `/fr/webapp/settings`, écrite au
     /// bon endroit dans le fichier mais après la route du livre. L'auteur l'a
     /// vue en cherchant ses réglages ; aucune épreuve ne pouvait la voir,
-    /// `chaque_destination_a_sa_route` ne contrôlant que les cinq onglets.
+    /// `every_destination_has_its_route` ne contrôlant que les cinq onglets.
     ///
-    /// Le commentaire de `/fr/webapp/partie` annonçait déjà le piège. Un
+    /// Le commentaire de `/fr/webapp/part` annonçait déjà le piège. Un
     /// commentaire qui annonce un piège ne l'évite pas — il le documente au
     /// suivant, qui tombera dedans quand même.
     #[test]
-    fn les_routes_statiques_precedent_celle_du_livre() {
+    fn static_routes_precede_the_book_route() {
         let source = include_str!("app.rs");
-        let livre = source
+        let book = source
             .find(r#"StaticSegment("webapp"), ParamSegment("livre")"#)
             .or_else(|| source.find("ParamSegment(\"livre\")"))
             .expect("la route du livre doit exister");
 
-        // `reglages` est sorti de cette liste : il vit sous `/fr/compte`,
+        // `settings` est sorti de cette liste : il vit sous `/fr/account`,
         // où aucune route à paramètre ne le capte. Le garder ici aurait fait
         // une garde qui vérifie une contrainte disparue — et celles-là passent
         // au vert pour de mauvaises raisons.
         for segment in ["part"] {
-            let statique = source
+            let static_file = source
                 .find(&format!("StaticSegment(\"{segment}\")"))
                 .unwrap_or_else(|| panic!("aucune route ne déclare `{segment}`"));
             assert!(
-                statique < livre,
+                static_file < book,
                 "`/fr/webapp/{segment}` est déclarée **après** `/fr/webapp/{{livre}}`, \
                  qui capte tout ce qui a trois segments. Elle ne sera jamais \
                  atteinte, et le lecteur recevra « Ce livre n'est pas encore là » \
@@ -851,15 +851,15 @@ mod epreuves_de_la_peau {
     /// garde tactile, le site rétrécirait d'un quart sur tous les Mac, et rien
     /// ne le signalerait — la page resterait juste, seulement plus petite.
     #[test]
-    fn la_taille_du_texte_d_ios_ne_s_applique_qu_au_toucher() {
-        let script = script_de_la_peau();
-        let mesure = script
+    fn ios_text_size_applies_only_to_touch() {
+        let script = skin_script();
+        let measure = script
             .find("-apple-system-body")
             .expect("le script ne lit plus la taille du texte d'iOS");
-        let garde = script
+        let guard = script
             .find("(pointer: coarse)")
             .expect("la mesure n'est plus gardée par le toucher");
-        assert!(garde < mesure, "la garde tactile doit précéder la mesure");
+        assert!(guard < measure, "la garde tactile doit précéder la mesure");
         assert!(
             script.contains("/17"),
             "le rapport se prend à 17 px, la valeur d'iOS au réglage par défaut : \
@@ -868,43 +868,43 @@ mod epreuves_de_la_peau {
     }
 
     #[test]
-    fn le_script_porte_exactement_les_deux_tables() {
-        let script = script_de_la_peau();
-        for theme in Theme::TOUS {
+    fn script_carries_exactly_the_two_tables() {
+        let script = skin_script();
+        for theme in Theme::ALL {
             assert!(
-                script.contains(&format!("'{}'", theme.attribut())),
+                script.contains(&format!("'{}'", theme.attribute())),
                 "le script ignore le thème {}",
-                theme.attribut()
+                theme.attribute()
             );
         }
-        for fonte in crate::domaine::lecture::Fonte::TOUTES {
+        for font in crate::domain::reading::Font::ALL {
             assert!(
-                script.contains(&format!("'{}'", fonte.attribut())),
+                script.contains(&format!("'{}'", font.attribute())),
                 "le script ignore la fonte {}",
-                fonte.attribut()
+                font.attribute()
             );
         }
-        for arbre in Arbre::TOUS {
+        for tree in Tree::ALL {
             assert!(
-                script.contains(&format!("'{}'", arbre.racine())),
+                script.contains(&format!("'{}'", tree.root())),
                 "le script ignore la racine {}",
-                arbre.racine()
+                tree.root()
             );
         }
         // Et rien qui ressemble à un chemin sans être dans la table.
-        let chemins: Vec<&str> = script
+        let paths: Vec<&str> = script
             .split('\'')
-            .filter(|morceau| morceau.starts_with("/fr"))
+            .filter(|piece| piece.starts_with("/fr"))
             .collect();
-        let racines: Vec<String> = Arbre::TOUS.iter().map(|a| a.racine()).collect();
-        assert_eq!(chemins, racines, "le script nomme un chemin hors table");
+        let roots: Vec<String> = Tree::ALL.iter().map(|a| a.root()).collect();
+        assert_eq!(paths, roots, "le script nomme un chemin hors table");
     }
 
     /// ## Les trois clauses de la règle sont dans le script
     ///
     /// **Ce que cette épreuve prouve, et ce qu'elle ne prouve pas.**
     ///
-    /// `c_est_la_liseuse` fait trois choses : elle ignore la barre finale, elle
+    /// `is_reader` fait trois choses : elle ignore la barre finale, elle
     /// accepte le chemin exact, elle accepte le préfixe suivi d'une barre. Le
     /// script doit faire les trois, et l'épreuve vérifie que les trois **formes
     /// y sont écrites**.
@@ -916,12 +916,12 @@ mod epreuves_de_la_peau {
     /// où il gêne, et `/fr/webapp/` cesse silencieusement d'être la liseuse.
     ///
     /// Le comportement, lui, est éprouvé du côté Rust — et les cas de
-    /// `epreuves_de_la_liseuse` sont ceux que le script doit reproduire.
+    /// `reader_tests` sont ceux que le script doit reproduire.
     ///
     /// **L'équivalence a été mesurée le 21 septembre 2026**, et la méthode se
     /// rejoue en trois lignes : extraire le script de la page servie, le passer
     /// à `node`, et lui soumettre les cas des épreuves du domaine. Le
-    /// JavaScript décide comme `c_est_la_liseuse`.
+    /// JavaScript décide comme `is_reader`.
     ///
     /// Ce n'est pas en CI, et c'est un choix : le coureur devrait lever le
     /// serveur *et* avoir `node`, pour garder une clause de dix caractères.
@@ -929,9 +929,9 @@ mod epreuves_de_la_peau {
     /// la refaire — une équivalence affirmée sans avoir été mesurée une seule
     /// fois n'est qu'une intention.
     #[test]
-    fn le_script_reprend_les_trois_clauses_de_la_regle() {
-        let script = script_de_la_peau();
-        for (clause, ce_qu_elle_fait) in [
+    fn script_repeats_the_three_clauses_of_the_rule() {
+        let script = skin_script();
+        for (clause, what_it_does) in [
             (r"replace(/\/+$/,'')", "ignorer la barre finale"),
             ("p===L[i]", "accepter le chemin exact"),
             (
@@ -941,7 +941,7 @@ mod epreuves_de_la_peau {
         ] {
             assert!(
                 script.contains(clause),
-                "le script ne sait plus {ce_qu_elle_fait} — `{clause}` a disparu, \
+                "le script ne sait plus {what_it_does} — `{clause}` a disparu, \
                  alors que `c_est_la_liseuse` le fait toujours"
             );
         }
@@ -958,63 +958,63 @@ mod epreuves_de_la_peau {
     /// ==une redondance qu'aucune mesure ne garde finit par cesser d'en être
     /// une.== Une page ajoutée d'un seul côté serait joignable par une adresse
     /// que l'autre arbre ne connaît pas, et la bascule y mènerait à un 404 —
-    /// silencieusement, puisque `chemins::dans` se contente de remplacer la
+    /// silencieusement, puisque `paths::path_in` se contente de remplacer la
     /// racine.
     #[test]
-    fn les_deux_arbres_portent_les_memes_routes() {
-        use crate::domaine::lecture::Arbre;
+    fn both_trees_carry_the_same_routes() {
+        use crate::domain::reading::Tree;
 
         let source = include_str!("app.rs");
-        let mut vues = std::collections::BTreeMap::new();
+        let mut views = std::collections::BTreeMap::new();
 
-        for arbre in Arbre::TOUS {
-            let marque = format!("StaticSegment(\"{}\")", arbre.segment());
-            let mut suites = Vec::new();
-            for bloc in source.split("<Route").skip(1) {
-                let Some(fin) = bloc.find("view=") else {
+        for tree in Tree::ALL {
+            let marked = format!("StaticSegment(\"{}\")", tree.segment());
+            let mut sequences = Vec::new();
+            for block in source.split("<Route").skip(1) {
+                let Some(end) = block.find("view=") else {
                     continue;
                 };
-                let (chemin, apres) = bloc.split_at(fin);
-                if !chemin.contains(&marque) {
+                let (path, after) = block.split_at(end);
+                if !path.contains(&marked) {
                     continue;
                 }
                 // Ce qui suit la racine, segments normalisés : le nom de l'arbre
                 // en est retiré, de sorte que les deux jeux deviennent
                 // comparables terme à terme.
-                let suite: Vec<String> = chemin
+                let next: Vec<String> = path
                     .split("Segment(\"")
                     .skip(1)
                     .filter_map(|s| s.split('"').next())
-                    .filter(|s| *s != "fr" && *s != arbre.segment())
+                    .filter(|s| *s != "fr" && *s != tree.segment())
                     .map(str::to_string)
                     .collect();
-                let vue = apres
+                let view = after
                     .trim_start_matches("view=")
                     .split(|c: char| !c.is_alphanumeric() && c != '_')
                     .next()
                     .unwrap_or_default()
                     .to_string();
-                suites.push((suite, vue));
+                sequences.push((next, view));
             }
-            suites.sort();
-            vues.insert(arbre, suites);
+            sequences.sort();
+            views.insert(tree, sequences);
         }
 
-        let [liseuse, webapp] = Arbre::TOUS;
+        let [reader, webapp] = Tree::ALL;
         assert!(
-            !vues[&liseuse].is_empty(),
+            !views[&reader].is_empty(),
             "aucune route relevée — le relevé lit-il encore ce fichier ?"
         );
         assert_eq!(
-            vues[&liseuse], vues[&webapp],
+            views[&reader], views[&webapp],
             "les deux arbres ne portent pas les mêmes routes"
         );
     }
 
     /// Le témoin de la règle elle-même, depuis le côté qui l'emploie.
     #[test]
-    fn la_regle_borne_bien_la_liseuse() {
-        assert!(c_est_la_liseuse("/fr/webapp/bereshit/bereshit-1"));
-        assert!(!c_est_la_liseuse("/fr"));
+    fn rule_does_bound_the_reader() {
+        assert!(is_reader("/fr/webapp/bereshit/bereshit-1"));
+        assert!(!is_reader("/fr"));
     }
 }

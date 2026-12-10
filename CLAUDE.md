@@ -25,6 +25,34 @@ deviner : les décisions déjà prises, leurs raisons, et ce qui reste ouvert.
 
 ---
 
+## 0. Le code est en anglais depuis le 10 décembre 2026
+
+Décision de l'auteur : identifiants Rust, fichiers, modules, classes CSS,
+propriétés personnalisées et adresses passent à l'anglais. **Ce document et
+`SYNCHRONISATION.md` citent les noms d'avant** — `PageDeLecture`, `Bloc`,
+`chemins::compte`, `.ecran-app`, `--color-encre`. Ils ne sont pas réécrits : ce
+sont des récits datés, et un récit cite ce qui existait.
+
+Pour retrouver le nom actuel d'un nom cité :
+
+    docs/renaming/identifiers.json   1 305 identifiants, français → anglais
+    docs/renaming/css.json           classes, utilitaires, jetons, `--ont-*`
+
+Ce qui n'a **pas** bougé, et pourquoi :
+
+- **les noms sur le fil** — champs et variantes sérialisés (JSON du backend et
+  du pipeline, `localStorage`, cookies) gardent leur forme par
+  `#[serde(rename = "…")]`, 154 fois : un lecteur garde ses réglages ;
+- **les noms du pipeline** (`ont::schema` : `Accentuation`, `cible`, `glose`…)
+  appartiennent à ONTBibleApp ; `infrastructure/corpus.rs` les traduit vers les
+  types du site ;
+- **le texte affiché**, qui reste en français ;
+- **les valeurs de `data-theme`** (`parchemin`, `clair`, `sombre`, `mystique`).
+
+Vérifié avant fusion : 247 + 8 épreuves, le contrôle wasm, et **28 paires de
+captures identiques au pixel** — 14 pages, iPhone et iPad, `main` contre la
+branche renommée.
+
 ## 1. Ce qu'est ce site, et pour qui
 
 `ontbible.com` — le site public de **La Bible ONT**, une restitution française

@@ -51,6 +51,7 @@ est donc **commitée**, et se régénère à la main quand l'app bouge :
 """
 
 import pathlib
+import re
 import subprocess
 import sys
 
@@ -258,12 +259,12 @@ def composer(jetons: dict[str, dict[str, str]]) -> str:
 # par le même chemin que la couleur : on demande, on ne recopie pas.
 
 # Les familles de l'app, et la variable du site qui les porte. Literata passe
-# par `--font-corps` et non par son nom : c'est **la fonte que le lecteur a
+# par `--font-body` et non par son nom : c'est **la fonte que le lecteur a
 # choisie** — l'app la résout ici en Literata parce qu'on l'interroge au défaut.
 FAMILLES = {
-    "Jost": "var(--font-titre)",
-    "Literata": "var(--font-corps)",
-    "Ezra SIL": "var(--font-hebreu)",
+    "Jost": "var(--font-heading)",
+    "Literata": "var(--font-body)",
+    "Ezra SIL": "var(--font-hebrew)",
 }
 
 # Le témoin de la typographie : le corps est le seul rôle dont on connaît la
@@ -364,12 +365,56 @@ def composer_la_forme(forme: list[list[str]]) -> str:
     return "\n".join(lignes)
 
 
+# The app names its roles and its shape in French (`accentuation`, `rayon`,
+# `graisse`); the site's CSS names are English since 10 December 2026. The
+# translation happens here, at the only place the names are written — so a
+# regeneration cannot bring the French names back.
+ENGLISH_WORDS = {
+    "espace": "space",
+    "largeur": "width",
+    "rayon": "radius",
+    "feuille": "sheet",
+    "outil": "tool",
+    "pastille": "badge",
+    "pied": "footer",
+    "rangee": "row",
+    "refus": "refusal",
+    "renvoi": "cross-ref",
+    "ressort": "spring",
+    "duree": "duration",
+    "succes": "success",
+    "surlignage": "highlight",
+    "ciel": "sky",
+    "or": "gold",
+    "rose": "pink",
+    "avertissement": "warning",
+    "couleur": "color",
+    "echelle": "scale",
+    "famille": "family",
+    "graisse": "weight",
+    "taille": "size",
+    "entete": "header",
+    "barre": "bar",
+    "accentuation": "emphasis",
+    "decalage": "offset"
+}
+
+
+def to_english(css: str) -> str:
+    """`--ont-rayon-feuille` → `--ont-radius-sheet`, word by word."""
+    return re.sub(
+        r"--ont-([A-Za-z0-9-]+)",
+        lambda m: "--ont-" + "-".join(ENGLISH_WORDS.get(w, w) for w in m.group(1).split("-")),
+        css,
+    )
+
+
 def main() -> None:
     jetons, forme = interroger()
     verifier_le_temoin(jetons)
     for palette in jetons.values():
         palette[DEDUIT] = deduire_la_surface_haute(palette)
-    SORTIE.write_text(composer(jetons) + composer_la_forme(forme))
+    SORTIE.write_text(to_english(composer(jetons) + composer_la_forme(forme)))
     roles = len(jetons["parchemin"])
     print(f"  {roles} rôles × {len(THEMES)} thèmes = {roles * len(THEMES)} jetons")
     print(f"  → {SORTIE.relative_to(RACINE)}")

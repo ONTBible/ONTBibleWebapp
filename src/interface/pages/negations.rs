@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
-use crate::interface::design::{Bloc, Hero, ListeAffirmations, Principe};
-use crate::interface::tete::Tete;
+use crate::interface::design::{AffirmationList, Block, Hero, Principle};
+use crate::interface::head::Head;
 
 /// « Ce que l'ONT n'est pas ».
 ///
@@ -14,23 +14,23 @@ use crate::interface::tete::Tete;
 #[component]
 pub fn Negations() -> impl IntoView {
     view! {
-        <Tete
-            titre="Ce que l'ONT n'est pas"
+        <Head
+            title="Ce que l'ONT n'est pas"
             description="Ni littéralisme, ni paraphrase, ni traduction confessionnelle. \
                          L'ONT affirme, il ne polémique pas."
-            chemin="/fr/what-ont-is-not"
+            path="/fr/what-ont-is-not"
         />
 
-        <Hero sobre=true>
-            <p class="text-sm uppercase tracking-capitales text-accent">"Les limites"</p>
+        <Hero subdued=true>
+            <p class="text-sm uppercase tracking-caps text-accent">"Les limites"</p>
             <h1 class="text-balance">"Ce que l'ONT n'est pas"</h1>
-            <p class="max-w-xl text-encre-douce text-balance">
+            <p class="max-w-xl text-ink-soft text-balance">
                 "Cinq refus. Ils disent le projet aussi précisément que ce qu'il affirme."
             </p>
         </Hero>
 
-        <Bloc eclaire=true>
-            <ListeAffirmations lignes=vec![
+        <Block light=true>
+            <AffirmationList rows=vec![
                 "Ce n'est pas une traduction littéraliste mot à mot.",
                 "Ce n'est pas une paraphrase libre.",
                 "Ce n'est pas une traduction confessionnelle — ni protestante, ni catholique, ni juive.",
@@ -39,12 +39,12 @@ pub fn Negations() -> impl IntoView {
             ] />
 
             <div class="mt-16">
-                <Principe chute=true>
+                <Principle punchline=true>
                     "L'ONT est une restitution de ce que le texte hébreu disait à ses lecteurs "
                     "originaux — en rendant visible pour le lecteur français ce qui était "
                     "invisible parce qu'implicite."
-                </Principe>
+                </Principle>
             </div>
-        </Bloc>
+        </Block>
     }
 }

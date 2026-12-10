@@ -29,10 +29,10 @@ async fn main() {
     use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
-    use ontbible::application::ports::{Corpus, Horloge, Lexique, Vivier};
-    use ontbible::infrastructure::corpus::{CorpusEmbarque, LexiqueEmbarque};
-    use ontbible::infrastructure::horloge::HorlogeSysteme;
-    use ontbible::infrastructure::vivier::VivierEmbarque;
+    use ontbible::application::ports::{Clock, Corpus, Lexicon, Pool};
+    use ontbible::infrastructure::clock::SystemClock;
+    use ontbible::infrastructure::corpus::{EmbeddedCorpus, EmbeddedLexicon};
+    use ontbible::infrastructure::pool::EmbeddedPool;
     use ontbible::interface::app::{shell, App};
 
     // Le vivier est analysé une fois, au démarrage. Le refaire à chaque
@@ -40,22 +40,22 @@ async fn main() {
     //
     // Et l'échec est fatal, délibérément : un site qui démarre sans vivier
     // servirait une page d'accueil muette, et on l'apprendrait par un lecteur.
-    let vivier: Arc<dyn Vivier> = Arc::new(
-        VivierEmbarque::charger()
+    let pool: Arc<dyn Pool> = Arc::new(
+        EmbeddedPool::load()
             .expect("daily.json illisible — le vivier est embarqué à la compilation"),
     );
-    let horloge: Arc<dyn Horloge> = Arc::new(HorlogeSysteme);
+    let clock: Arc<dyn Clock> = Arc::new(SystemClock);
 
     // Le corpus et le lexique, mêmes règles : analysés une fois, et l'échec est
     // fatal. Les livres, eux, ne sont analysés qu'à la première visite — c'est
     // ce qui garde le démarrage à froid court quand le vault passera de trois
     // livres à soixante-dix.
     let corpus: Arc<dyn Corpus> = Arc::new(
-        CorpusEmbarque::charger()
+        EmbeddedCorpus::load()
             .expect("corpus.json illisible — le plan est embarqué à la compilation"),
     );
-    let lexique: Arc<dyn Lexique> = Arc::new(
-        LexiqueEmbarque::charger()
+    let lexicon: Arc<dyn Lexicon> = Arc::new(
+        EmbeddedLexicon::load()
             .expect("glossary.json illisible — le lexique est embarqué à la compilation"),
     );
 
@@ -66,20 +66,20 @@ async fn main() {
     // cent cinquante-huit lemmes pour un résultat invariant.
     //
     // Elle est **vide aujourd'hui**, et c'est voulu — voir
-    // `redirections_du_lexique`. Elle s'allumera d'elle-même quand le pipeline
+    // `lexicon_redirects`. Elle s'allumera d'elle-même quand le pipeline
     // portera les demi-anneaux jusqu'à la branche que la CI clone.
-    let redirections: Arc<std::collections::HashMap<String, String>> = Arc::new(
-        ontbible::domaine::corpus::redirections_du_lexique(
-            &lexique
-                .entrees()
+    let redirects: Arc<std::collections::HashMap<String, String>> = Arc::new(
+        ontbible::domain::corpus::lexicon_redirects(
+            &lexicon
+                .entries()
                 .iter()
-                .map(|e| e.lemme.clone())
+                .map(|e| e.lemma.clone())
                 .collect::<Vec<_>>(),
         )
         .into_iter()
         .collect(),
     );
-    println!("  {} redirection(s) de lexique", redirections.len());
+    println!("  {} redirection(s) de lexique", redirects.len());
 
     // Le compte, joint chez le backend de l'app.
     //
@@ -88,26 +88,26 @@ async fn main() {
     // elle servira — et un identifiant `execute-api` change si l'API est
     // recréée. À défaut, celle qui répond aujourd'hui, pour qu'un lancement
     // local sans variable ne soit pas muet.
-    let comptes: Arc<dyn ontbible::application::ports::Comptes> =
-        Arc::new(ontbible::infrastructure::comptes::ComptesDuBackend::new(
+    let accounts: Arc<dyn ontbible::application::ports::Accounts> =
+        Arc::new(ontbible::infrastructure::accounts::BackendAccounts::new(
             std::env::var("ONT_API").unwrap_or_else(|_| {
                 "https://j451hq8d3k.execute-api.eu-west-3.amazonaws.com".to_string()
             }),
         ));
 
-    let synchronisation: Arc<dyn ontbible::application::ports::Synchronisation> =
-        Arc::new(ontbible::infrastructure::comptes::SyncDuBackend::new(
+    let synchronisation: Arc<dyn ontbible::application::ports::Syncing> =
+        Arc::new(ontbible::infrastructure::accounts::BackendSync::new(
             std::env::var("ONT_API").unwrap_or_else(|_| {
                 "https://j451hq8d3k.execute-api.eu-west-3.amazonaws.com".to_string()
             }),
         ));
 
     // L'administration. Son propre adaptateur plutôt qu'une méthode de plus
-    // sur `SyncDuBackend` : « sync » ne nomme pas le registre des droits, et
+    // sur `BackendSync` : « sync » ne nomme pas le registre des droits, et
     // un port taillé au besoin d'un seul cas d'usage est la règle de
     // `ports.rs`.
     let administration: Arc<dyn ontbible::application::ports::Administration> = Arc::new(
-        ontbible::infrastructure::comptes::AdministrationDuBackend::new(
+        ontbible::infrastructure::accounts::BackendAdministration::new(
             std::env::var("ONT_API").unwrap_or_else(|_| {
                 "https://j451hq8d3k.execute-api.eu-west-3.amazonaws.com".to_string()
             }),
@@ -122,22 +122,22 @@ async fn main() {
     // Les dépendances entrent par le contexte, à chaque requête. Le même clos
     // sert au rendu des pages et aux fonctions serveur — `leptos_routes_with_context`
     // enregistre les deux, donc il n'existe qu'un seul point d'injection.
-    let dependances = {
-        let comptes_pour_pages = comptes.clone();
-        let sync_pour_pages = synchronisation.clone();
-        let administration_pour_pages = administration.clone();
-        let vivier = vivier.clone();
-        let horloge = horloge.clone();
+    let dependencies = {
+        let accounts_for_pages = accounts.clone();
+        let sync_for_pages = synchronisation.clone();
+        let admin_for_pages = administration.clone();
+        let pool = pool.clone();
+        let clock = clock.clone();
         let corpus = corpus.clone();
-        let lexique = lexique.clone();
+        let lexicon = lexicon.clone();
         move || {
-            provide_context(vivier.clone());
-            provide_context(horloge.clone());
+            provide_context(pool.clone());
+            provide_context(clock.clone());
             provide_context(corpus.clone());
-            provide_context(lexique.clone());
-            provide_context(comptes_pour_pages.clone());
-            provide_context(sync_pour_pages.clone());
-            provide_context(administration_pour_pages.clone());
+            provide_context(lexicon.clone());
+            provide_context(accounts_for_pages.clone());
+            provide_context(sync_for_pages.clone());
+            provide_context(admin_for_pages.clone());
         }
     };
 
@@ -146,17 +146,17 @@ async fn main() {
     // personne ne s'en aperçoit avant de constater qu'une page n'est pas
     // indexée.
     let plan = {
-        use ontbible::domaine::chemins as adresses;
-        use ontbible::domaine::lecture::Arbre;
-        use ontbible::interface::tete::{pages_d_un_arbre, ORIGINE, PAGES};
+        use ontbible::domain::paths;
+        use ontbible::domain::reading::Tree;
+        use ontbible::interface::head::{tree_pages, ORIGIN, PAGES};
 
         // Les pages hors arbre, puis celles de **l'arbre canonique seul**. Les
         // deux arbres servent le même texte : les déclarer tous deux ferait du
         // contenu dupliqué, et les moteurs trancheraient eux-mêmes laquelle
         // montrer. Le `rel="canonical"` de chaque page dit déjà laquelle fait
         // foi ; le plan du site le répète au lieu de le contredire.
-        let mut chemins: Vec<String> = PAGES.iter().map(|c| c.to_string()).collect();
-        chemins.extend(pages_d_un_arbre(Arbre::CANONIQUE));
+        let mut paths: Vec<String> = PAGES.iter().map(|c| c.to_string()).collect();
+        paths.extend(tree_pages(Tree::CANONICAL));
 
         // Le corpus et le lexique s'ajoutent **calculés**, jamais écrits à la
         // main. Un plan de site figé se périme au premier livre traduit, et
@@ -166,27 +166,27 @@ async fn main() {
         // Les livres non écrits n'y sont pas : leur page dit « pas encore là »
         // et porte un `noindex`. Demander à un moteur de venir la chercher pour
         // qu'elle lui demande de repartir n'a pas de sens.
-        for ensemble in corpus.sommaire() {
-            for entree in ensemble.livres_ecrits() {
-                chemins.push(adresses::livre(Arbre::CANONIQUE, &entree.id));
-                if let Some(ouvrage) = corpus.livre(&entree.id) {
-                    for unite in ouvrage.intro.iter().chain(ouvrage.chapitres.iter()) {
-                        chemins.push(adresses::unite(Arbre::CANONIQUE, &entree.id, &unite.id));
+        for collection in corpus.table_of_contents() {
+            for entry in collection.written_books() {
+                paths.push(paths::book(Tree::CANONICAL, &entry.id));
+                if let Some(found_book) = corpus.book(&entry.id) {
+                    for unit in found_book.intro.iter().chain(found_book.chapters.iter()) {
+                        paths.push(paths::unit(Tree::CANONICAL, &entry.id, &unit.id));
                     }
                 }
             }
         }
-        for entree in lexique.entrees() {
-            chemins.push(adresses::fiche(Arbre::CANONIQUE, &entree.lemme));
+        for entry in lexicon.entries() {
+            paths.push(paths::entry(Tree::CANONICAL, &entry.lemma));
         }
 
-        let entrees: String = chemins
+        let entries: String = paths
             .iter()
-            .map(|chemin| format!("<url><loc>{ORIGINE}{chemin}</loc></url>"))
+            .map(|path| format!("<url><loc>{ORIGIN}{path}</loc></url>"))
             .collect();
-        log!("plan de site : {} adresses", chemins.len());
+        log!("plan de site : {} adresses", paths.len());
         format!(
-            r#"<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entrees}</urlset>"#
+            r#"<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>"#
         )
     };
 
@@ -202,7 +202,7 @@ async fn main() {
             axum::routing::get(|| async {
                 (
                     [(axum::http::header::CONTENT_TYPE, "application/json")],
-                    ontbible::interface::association::corps(),
+                    ontbible::interface::association::body(),
                 )
             }),
         )
@@ -225,7 +225,7 @@ async fn main() {
         // Servi par une **route** et non depuis `public/`, comme le fichier
         // d'association : le paquet Lambda ne porte que le binaire et
         // `hash.txt`, donc rien de `public/` n'y est joignable. Seuls `/pkg/`,
-        // `/images/`, `/fontes/` et `robots.txt` partent vers le seau.
+        // `/images/`, `/fonts/` et `robots.txt` partent vers le seau.
         //
         // Le fichier reste la source — `include_str!` le lit à la compilation.
         // L'écrire en Rust ferait deux endroits à tenir d'accord.
@@ -280,18 +280,18 @@ async fn main() {
         .merge(
             axum::Router::new()
                 .route(
-                    "/fr/compte/aller/{fournisseur}",
-                    axum::routing::get(ontbible::interface::compte::aller),
+                    "/fr/compte/aller/{provider}",
+                    axum::routing::get(ontbible::interface::account::start),
                 )
                 .route(
                     "/fr/compte/retour",
-                    axum::routing::get(ontbible::interface::compte::retour),
+                    axum::routing::get(ontbible::interface::account::callback),
                 )
                 .route(
                     "/fr/compte/partir",
-                    axum::routing::get(ontbible::interface::compte::partir),
+                    axum::routing::get(ontbible::interface::account::sign_out),
                 )
-                .with_state(comptes.clone()),
+                .with_state(accounts.clone()),
         )
         // La clé IndexNow — ce qui prouve à Bing que nous tenons ce domaine.
         //
@@ -341,7 +341,7 @@ async fn main() {
             "/",
             axum::routing::get(|| async { axum::response::Redirect::temporary("/fr") }),
         )
-        .leptos_routes_with_context(&leptos_options, routes, dependances, {
+        .leptos_routes_with_context(&leptos_options, routes, dependencies, {
             let leptos_options = leptos_options.clone();
             move || shell(leptos_options.clone())
         })
@@ -358,7 +358,7 @@ async fn main() {
         // l'ordre d'écriture des routes. Les deux mots disent la même
         // chose et se contredisent à la lecture.
         //
-        // Une couche et non une route : une route `/fr/lexique/{lemme}` capterait
+        // Une couche et non une route : une route `/fr/lexicon/{lemma}` capterait
         // *toutes* les fiches, et il faudrait lui faire rendre la main pour
         // celles qui existent. Une couche regarde, agit quand elle reconnaît, et
         // passe la requête sinon — c'est exactement ce qu'on demande.
@@ -370,19 +370,19 @@ async fn main() {
         // représentations d'une même chaîne, dont une seule est celle qu'on a en
         // tête en écrivant la comparaison.
         .layer(axum::middleware::from_fn({
-            let redirections = redirections.clone();
-            move |requete: axum::extract::Request, suite: axum::middleware::Next| {
-                let redirections = redirections.clone();
+            let redirects = redirects.clone();
+            move |query: axum::extract::Request, next: axum::middleware::Next| {
+                let redirects = redirects.clone();
                 async move {
-                    let chemin = requete.uri().path();
-                    let entetes = requete.headers();
+                    let path = query.uri().path();
+                    let headers = query.headers();
 
                     // **L'ancienne adresse de la liseuse.**
                     //
-                    // Elle a déménagé de `/fr/lire` à `/fr/webapp` le
+                    // Elle a déménagé de `/fr/read` à `/fr/webapp` le
                     // 29 septembre 2026. Tout ce qui pointe l'ancienne doit
                     // continuer d'arriver — et ce n'est pas une politesse :
-                    // `/fr/lire/{livre}/{unité}?v=1-3` est **la route des
+                    // `/fr/read/{book}/{unité}?v=1-3` est **la route des
                     // liens partagés depuis l'app** (§4), la raison d'être de
                     // toute cette page. Un lien envoyé hier dans une
                     // conversation doit ouvrir le passage, pas un 404.
@@ -405,7 +405,7 @@ async fn main() {
                     // entier là où le lien désignait trois lignes.
                     // ## Les anciennes adresses, et il y en a trois âges
                     //
-                    // `/fr/lire/*` est la forme d'origine, celle des liens
+                    // `/fr/read/*` est la forme d'origine, celle des liens
                     // partagés depuis l'app avant le 30 septembre. `/fr/webapp/*`
                     // sans `bible` est celle d'un seul jour — le 30 —, mais elle
                     // a circulé. Et les cinq onglets vivaient à la racine.
@@ -429,62 +429,62 @@ async fn main() {
                     // par CloudFront, et le suivant hériterait du choix du
                     // précédent. C'est l'inverse exact de la règle des
                     // anciennes adresses, dont la cible ne dépend de personne.
-                    if let Some(cible) = alignement(chemin, entetes) {
-                        let cible = avec_la_chaine_de_requete(cible, requete.uri().query());
+                    if let Some(target) = align_to_layout(path, headers) {
+                        let target = with_query_string(target, query.uri().query());
                         return axum::response::IntoResponse::into_response(
-                            axum::response::Redirect::temporary(&cible),
+                            axum::response::Redirect::temporary(&target),
                         );
                     }
 
-                    if let Some(cible) = ancienne_adresse(chemin) {
-                        let cible = avec_la_chaine_de_requete(cible, requete.uri().query());
+                    if let Some(target) = legacy_path(path) {
+                        let target = with_query_string(target, query.uri().query());
                         return axum::response::IntoResponse::into_response(
-                            axum::response::Redirect::permanent(&cible),
+                            axum::response::Redirect::permanent(&target),
                         );
                     }
 
                     // **Les anciens lemmes, sous les deux arbres.** Le préfixe
-                    // était `/fr/lexique/` quand le lexique vivait à la racine,
-                    // puis `/fr/{arbre}/lexique/`, et il est composé par
-                    // `chemins::lexique` depuis que les adresses sont passées à
+                    // était `/fr/lexicon/` quand le lexique vivait à la racine,
+                    // puis `/fr/{tree}/lexicon/`, et il est composé par
+                    // `paths::lexicon` depuis que les adresses sont passées à
                     // l'anglais — écrit à la main, il a rendu « adam »
                     // injoignable une seconde fois, le 10 décembre 2026. Chercher l'un
                     // sans l'autre laissait « adam » injoignable — trouvé par la
                     // garde de composition, qui visite les deux arbres depuis
                     // qu'il y en a deux.
-                    let sous_le_lexique = ontbible::domaine::lecture::Arbre::TOUS
-                        .into_iter()
-                        .find_map(|arbre| {
-                            chemin
-                                .strip_prefix(&format!(
+                    let under_lexicon =
+                        ontbible::domain::reading::Tree::ALL
+                            .into_iter()
+                            .find_map(|tree| {
+                                path.strip_prefix(&format!(
                                     "{}/",
-                                    ontbible::domaine::chemins::lexique(arbre)
+                                    ontbible::domain::paths::lexicon(tree)
                                 ))
-                                .map(|lemme| (arbre, lemme))
-                        });
-                    if let Some((arbre, lemme)) = sous_le_lexique {
-                        let decode = percent_encoding::percent_decode_str(lemme)
+                                .map(|lemma| (tree, lemma))
+                            });
+                    if let Some((tree, lemma)) = under_lexicon {
+                        let decoded = percent_encoding::percent_decode_str(lemma)
                             .decode_utf8_lossy()
                             .into_owned();
-                        if let Some(vers) = redirections.get(&decode) {
+                        if let Some(target) = redirects.get(&decoded) {
                             // **301 et non 302** — l'ancienne adresse ne
                             // reviendra pas, et c'est la décision de l'auteur :
                             // un moteur qui la détient doit transférer son
                             // ancienneté à la nouvelle, ce qu'un 302 ne fait pas.
-                            let cible = format!(
+                            let target = format!(
                                 "{}/{}",
-                                ontbible::domaine::chemins::lexique(arbre),
+                                ontbible::domain::paths::lexicon(tree),
                                 percent_encoding::utf8_percent_encode(
-                                    vers,
+                                    target,
                                     percent_encoding::NON_ALPHANUMERIC,
                                 )
                             );
                             return axum::response::IntoResponse::into_response(
-                                axum::response::Redirect::permanent(&cible),
+                                axum::response::Redirect::permanent(&target),
                             );
                         }
                     }
-                    suite.run(requete).await
+                    next.run(query).await
                 }
             }
         }))
@@ -503,7 +503,7 @@ async fn main() {
         // Posé ici et non dans CloudFront : c'est l'origine qui sait que la page
         // porte le verset du jour, lequel change à minuit. Une politique de CDN
         // l'imposerait aussi à `/pkg/`, qui veut exactement l'inverse.
-        .layer(axum::middleware::map_response(sans_cache))
+        .layer(axum::middleware::map_response(no_cache))
         .with_state(leptos_options);
 
     // ── Le même binaire des deux côtés ────────────────────────────────────
@@ -563,7 +563,7 @@ async fn main() {
 ///
 /// ## Pourquoi elle existe quand même, et c'est encore la même famille
 ///
-/// Le code d'avant écrivait `None => cible`, donc il *visait* juste. Il ratait
+/// Le code d'avant écrivait `None => target`, donc il *visait* juste. Il ratait
 /// un troisième cas qu'aucun serveur local ne produit : **`Some("")`**.
 ///
 /// En production, la requête traverse API Gateway, et la Lambda reconstruit
@@ -594,43 +594,41 @@ async fn main() {
 /// dogmatique, elle refusait une forme que nous ne voulons pas émettre.
 /// Desserrer le seul témoin pour taire ce qu'il a trouvé, c'est le contrôle
 /// qui ne peut plus rougir.
-fn avec_la_chaine_de_requete(cible: String, requete: Option<&str>) -> String {
-    match requete.filter(|q| !q.is_empty()) {
-        Some(q) => format!("{cible}?{q}"),
-        None => cible,
+fn with_query_string(target: String, query: Option<&str>) -> String {
+    match query.filter(|q| !q.is_empty()) {
+        Some(q) => format!("{target}?{q}"),
+        None => target,
     }
 }
 
-fn alignement(chemin: &str, entetes: &axum::http::HeaderMap) -> Option<String> {
-    use ontbible::domaine::chemins as adresses;
-    use ontbible::domaine::lecture::Arbre;
+fn align_to_layout(path: &str, headers: &axum::http::HeaderMap) -> Option<String> {
+    use ontbible::domain::paths;
+    use ontbible::domain::reading::Tree;
 
     // Les routes du compte agissent : elles ne se renvoient nulle part.
-    if chemin.starts_with("/fr/compte/") {
+    if path.starts_with("/fr/compte/") {
         return None;
     }
 
-    let actuel = Arbre::du_chemin(chemin)?;
-    let voulu = entetes
+    let current = Tree::from_path(path)?;
+    let wanted = headers
         .get(axum::http::header::COOKIE)?
         .to_str()
         .ok()?
         .split(';')
-        .filter_map(|paire| paire.trim().strip_prefix("ont.habillage="))
-        .find_map(|valeur| {
-            // `liseuse` : la valeur d'avant le 10 décembre 2026, qu'un
+        .filter_map(|pair| pair.trim().strip_prefix("ont.habillage="))
+        .find_map(|value| {
+            // `reader` : la valeur d'avant le 10 décembre 2026, qu'un
             // navigateur garde un an. Le script la réécrit à la première
             // page ; d'ici là, elle doit encore désigner l'édition.
-            let valeur = match valeur.trim() {
-                "liseuse" => Arbre::Liseuse.segment(),
-                autre => autre,
+            let value = match value.trim() {
+                "liseuse" => Tree::Reader.segment(),
+                other => other,
             };
-            Arbre::TOUS
-                .into_iter()
-                .find(|arbre| arbre.segment() == valeur)
+            Tree::ALL.into_iter().find(|tree| tree.segment() == value)
         })?;
 
-    (voulu != actuel).then(|| adresses::dans(voulu, chemin))
+    (wanted != current).then(|| paths::path_in(wanted, path))
 }
 
 /// Où mène une adresse d'avant les deux arbres, s'il y en a une.
@@ -651,27 +649,27 @@ fn alignement(chemin: &str, entetes: &axum::http::HeaderMap) -> Option<String> {
 /// Toutes mènent à l'arbre **canonique**. Un lien reçu doit ouvrir la forme qui
 /// s'indexe ; ce que le lecteur préfère se règle à l'arrivée, pas dans le lien
 /// qu'on lui a envoyé.
-fn ancienne_adresse(chemin: &str) -> Option<String> {
+fn legacy_path(path: &str) -> Option<String> {
     // ## Les mots français, renvoyés à leur forme anglaise
     //
     // Les adresses sont passées à l'anglais le 10 décembre 2026 — décision de
     // l'auteur, une adresse étant du code. Les trois âges ci-dessous rendent
     // une cible ; elle traverse ensuite la traduction, et un chemin qui n'avait
     // pas d'âge la traverse aussi. Un seul saut dans tous les cas : un lien
-    // `/fr/lire/…` mène directement à `/fr/reader/bible/…`, jamais à une
+    // `/fr/read/…` mène directement à `/fr/reader/bible/…`, jamais à une
     // adresse qui renverrait encore.
-    let ancienne = ancienne_adresse_d_un_age(chemin);
-    let depart = ancienne.as_deref().unwrap_or(chemin);
+    let legacy = legacy_path_by_age(path);
+    let origin = legacy.as_deref().unwrap_or(path);
     // Les routes du compte n'ont pas d'âge et ne se traduisent pas encore :
-    // `/fr/compte/retour` est l'adresse enregistrée chez Google et GitHub.
-    if depart == chemin && est_une_route_du_compte(chemin) {
+    // `/fr/account/callback` est l'adresse enregistrée chez Google et GitHub.
+    if origin == path && is_account_route(path) {
         return None;
     }
-    ontbible::domaine::chemins::en_anglais(depart).or(ancienne)
+    ontbible::domain::paths::to_english(origin).or(legacy)
 }
 
 /// Les trois routes OAuth, qui agissent et ne se renvoient nulle part.
-fn est_une_route_du_compte(chemin: &str) -> bool {
+fn is_account_route(path: &str) -> bool {
     const OAUTH: [&str; 3] = [
         "/fr/compte/aller/",
         "/fr/compte/retour",
@@ -679,12 +677,12 @@ fn est_une_route_du_compte(chemin: &str) -> bool {
     ];
     OAUTH
         .iter()
-        .any(|route| chemin == route.trim_end_matches('/') || chemin.starts_with(route))
+        .any(|route| path == route.trim_end_matches('/') || path.starts_with(route))
 }
 
-fn ancienne_adresse_d_un_age(chemin: &str) -> Option<String> {
-    use ontbible::domaine::chemins as adresses;
-    use ontbible::domaine::lecture::Arbre;
+fn legacy_path_by_age(path: &str) -> Option<String> {
+    use ontbible::domain::paths;
+    use ontbible::domain::reading::Tree;
 
     // ## Les trois routes du compte ne se renvoient nulle part
     //
@@ -704,25 +702,25 @@ fn ancienne_adresse_d_un_age(chemin: &str) -> Option<String> {
     // exemption qui n'existe pas.==
     //
     // Elles restent où elles sont pour une raison qui ne se déplace pas :
-    // `/fr/compte/retour` est l'adresse enregistrée chez Google et chez GitHub.
-    if est_une_route_du_compte(chemin) {
+    // `/fr/account/callback` est l'adresse enregistrée chez Google et chez GitHub.
+    if is_account_route(path) {
         return None;
     }
 
-    let racine = Arbre::CANONIQUE.racine();
+    let root = Tree::CANONICAL.root();
 
-    // Les deux formes du corpus. `/fr/lire` d'abord, puis `/fr/webapp` sans
+    // Les deux formes du corpus. `/fr/read` d'abord, puis `/fr/webapp` sans
     // `bible` — et l'ordre compte : la seconde est un préfixe des adresses
     // vivantes, donc on vérifie d'abord qu'on n'y est pas déjà.
-    for ancienne in ["/fr/lire", "/fr/webapp"] {
-        let Some(suite) = chemin
-            .strip_prefix(ancienne)
+    for legacy in ["/fr/lire", "/fr/webapp"] {
+        let Some(next) = path
+            .strip_prefix(legacy)
             .filter(|s| s.is_empty() || s.starts_with('/'))
         else {
             continue;
         };
-        // `/fr/webapp/bible…`, `/fr/webapp/compte…` : déjà en place.
-        if ancienne == "/fr/webapp"
+        // `/fr/webapp/bible…`, `/fr/webapp/account…` : déjà en place.
+        if legacy == "/fr/webapp"
             && [
                 "/bible",
                 "/lexique",
@@ -735,27 +733,27 @@ fn ancienne_adresse_d_un_age(chemin: &str) -> Option<String> {
                 "/search",
             ]
             .iter()
-            .any(|vivant| suite == *vivant || suite.starts_with(&format!("{vivant}/")))
+            .any(|live| next == *live || next.starts_with(&format!("{live}/")))
         {
             return None;
         }
-        return Some(format!("{racine}/bible{suite}"));
+        return Some(format!("{root}/bible{next}"));
     }
 
     // Les cinq onglets, quand ils étaient à la racine de `/fr`.
-    for (ancien, vers) in [
-        ("/fr/qahal", adresses::qahal(Arbre::CANONIQUE)),
-        ("/fr/chuqqot", adresses::chuqqot(Arbre::CANONIQUE)),
-        ("/fr/lexique", adresses::lexique(Arbre::CANONIQUE)),
-        ("/fr/compte", adresses::compte(Arbre::CANONIQUE)),
-        ("/fr/rechercher", adresses::rechercher(Arbre::CANONIQUE)),
+    for (old, target) in [
+        ("/fr/qahal", paths::qahal(Tree::CANONICAL)),
+        ("/fr/chuqqot", paths::chuqqot(Tree::CANONICAL)),
+        ("/fr/lexique", paths::lexicon(Tree::CANONICAL)),
+        ("/fr/compte", paths::account(Tree::CANONICAL)),
+        ("/fr/rechercher", paths::search(Tree::CANONICAL)),
     ] {
-        if chemin == ancien {
-            return Some(vers);
+        if path == old {
+            return Some(target);
         }
-        // `/fr/lexique/{lemme}` et `/fr/compte/lecture` gardent leur suite.
-        if let Some(suite) = chemin.strip_prefix(&format!("{ancien}/")) {
-            return Some(format!("{vers}/{suite}"));
+        // `/fr/lexicon/{lemma}` et `/fr/account/reading` gardent leur suite.
+        if let Some(next) = path.strip_prefix(&format!("{old}/")) {
+            return Some(format!("{target}/{next}"));
         }
     }
 
@@ -792,53 +790,53 @@ pub fn main() {}
 /// La production n'est pas touchée : CloudFront envoie `/pkg/` au seau, jamais
 /// à la Lambda, et c'est lui qui pose l'année d'`immutable`.
 #[cfg(feature = "ssr")]
-async fn sans_cache(mut reponse: axum::response::Response) -> axum::response::Response {
+async fn no_cache(mut response: axum::response::Response) -> axum::response::Response {
     use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE};
 
-    if reponse.headers().contains_key(CACHE_CONTROL) {
-        return reponse;
+    if response.headers().contains_key(CACHE_CONTROL) {
+        return response;
     }
 
     // `no-store` et non `no-cache` : on ne veut pas d'une révalidation, on veut
     // qu'il n'y ait rien à révalider. Un `304` sur une feuille dont le nom n'a
     // pas bougé rendrait exactement l'ancienne.
     if cfg!(debug_assertions) {
-        reponse.headers_mut().insert(
+        response.headers_mut().insert(
             CACHE_CONTROL,
             axum::http::HeaderValue::from_static("no-store"),
         );
-        return reponse;
+        return response;
     }
 
-    let html = reponse
+    let html = response
         .headers()
         .get(CONTENT_TYPE)
-        .and_then(|valeur| valeur.to_str().ok())
-        .is_some_and(|valeur| valeur.starts_with("text/html"));
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|value| value.starts_with("text/html"));
 
     // `no-cache` et non `no-store` : le premier autorise le retour arrière et
     // la mise en cache mémoire, il exige seulement de revalider avant de
     // réafficher. Le second interdirait jusqu'au bouton « précédent ».
     if html {
-        reponse.headers_mut().insert(
+        response.headers_mut().insert(
             CACHE_CONTROL,
             axum::http::HeaderValue::from_static("no-cache"),
         );
     }
-    reponse
+    response
 }
 
 #[cfg(all(test, feature = "ssr"))]
-mod epreuves_des_renvois {
-    use super::ancienne_adresse;
-    use super::avec_la_chaine_de_requete;
-    use ontbible::domaine::chemins as adresses;
-    use ontbible::domaine::lecture::Arbre;
+mod redirect_tests {
+    use super::legacy_path;
+    use super::with_query_string;
+    use ontbible::domain::paths;
+    use ontbible::domain::reading::Tree;
 
     /// **Une chaîne de requête vide ne pose pas de point d'interrogation.**
     ///
-    /// Le défaut mesuré en production le 28 novembre 2026 : `/fr/lire` rendait
-    /// `location: /fr/liseuse/bible?`. Aucune épreuve ne pouvait le voir, et
+    /// Le défaut mesuré en production le 28 novembre 2026 : `/fr/read` rendait
+    /// `location: /fr/reader/bible?`. Aucune épreuve ne pouvait le voir, et
     /// aucun serveur local ne pouvait le produire — derrière API Gateway, une
     /// requête sans `?` arrive avec une chaîne de requête **vide mais
     /// présente**, quand un serveur local rend `None`.
@@ -849,14 +847,14 @@ mod epreuves_des_renvois {
     ///
     /// Les trois cas sont là, et le second est celui qui manquait.
     #[test]
-    fn une_chaine_de_requete_vide_ne_pose_pas_de_point_d_interrogation() {
-        let cible = || "/fr/liseuse/bible/bereshit/bereshit-1".to_string();
+    fn empty_query_string_adds_no_question_mark() {
+        let target = || "/fr/liseuse/bible/bereshit/bereshit-1".to_string();
 
-        assert_eq!(avec_la_chaine_de_requete(cible(), None), cible());
-        assert_eq!(avec_la_chaine_de_requete(cible(), Some("")), cible());
+        assert_eq!(with_query_string(target(), None), target());
+        assert_eq!(with_query_string(target(), Some("")), target());
         assert_eq!(
-            avec_la_chaine_de_requete(cible(), Some("v=1-3")),
-            format!("{}?v=1-3", cible()),
+            with_query_string(target(), Some("v=1-3")),
+            format!("{}?v=1-3", target()),
             "les versets désignés doivent repartir avec le renvoi"
         );
     }
@@ -864,19 +862,19 @@ mod epreuves_des_renvois {
     /// **Les trois routes du compte ne se renvoient nulle part.**
     ///
     /// Ce sont les seules qui *agissent* — elles écrivent des cookies —, et
-    /// `/fr/compte/retour` est l'adresse enregistrée chez Google et chez
+    /// `/fr/account/callback` est l'adresse enregistrée chez Google et chez
     /// GitHub. Les renvoyer casse la connexion : le lecteur part chez le
     /// fournisseur, revient, et tombe sur une adresse que rien ne sert.
     ///
     /// L'épreuve existe parce que le commentaire qui la remplaçait était faux.
     /// Il affirmait que ces routes n'atteignent jamais le middleware, étant
     /// déclarées avant lui — or `from_fn` enveloppe le routeur entier. Mesuré :
-    /// elles rendaient `308 /fr/liseuse/compte/aller/google`.
+    /// elles rendaient `308 /fr/reader/account/start/google`.
     ///
     /// ==Une exemption qu'on affirme sans la mesurer est une exemption qui
     /// n'existe pas.==
     #[test]
-    fn les_routes_du_compte_ne_se_renvoient_nulle_part() {
+    fn account_routes_redirect_nowhere() {
         for route in [
             "/fr/compte/aller/google",
             "/fr/compte/aller/apple",
@@ -886,7 +884,7 @@ mod epreuves_des_renvois {
             "/fr/compte/partir",
         ] {
             assert_eq!(
-                ancienne_adresse(route.split('?').next().unwrap_or(route)),
+                legacy_path(route.split('?').next().unwrap_or(route)),
                 None,
                 "{route} est renvoyée — la connexion casse"
             );
@@ -898,80 +896,80 @@ mod epreuves_des_renvois {
     /// Et elle ne bouge pas quand les deux s'accordent — sans quoi le serveur
     /// se renverrait à lui-même indéfiniment.
     #[test]
-    fn l_adresse_s_aligne_sur_la_preference() {
+    fn path_aligns_with_preference() {
         use axum::http::{header::COOKIE, HeaderMap, HeaderValue};
 
-        let avec = |valeur: &str| {
+        let with = |value: &str| {
             let mut e = HeaderMap::new();
             e.insert(
                 COOKIE,
-                HeaderValue::from_str(valeur).expect("un cookie lisible"),
+                HeaderValue::from_str(value).expect("un cookie lisible"),
             );
             e
         };
 
-        for arbre in Arbre::TOUS {
-            let ici = adresses::bible(arbre);
+        for tree in Tree::ALL {
+            let here = paths::bible(tree);
             // Accord : rien ne bouge.
             assert_eq!(
-                super::alignement(&ici, &avec(&format!("ont.habillage={}", arbre.segment()))),
+                super::align_to_layout(&here, &with(&format!("ont.habillage={}", tree.segment()))),
                 None,
-                "{ici} bouge alors que la préférence s'y accorde"
+                "{here} bouge alors que la préférence s'y accorde"
             );
             // Divergence : on s'aligne sur la préférence.
-            let autre = arbre.autre();
+            let other = tree.other();
             assert_eq!(
-                super::alignement(&ici, &avec(&format!("ont.habillage={}", autre.segment()))),
-                Some(adresses::bible(autre)),
-                "{ici} ne s'aligne pas sur {autre:?}"
+                super::align_to_layout(&here, &with(&format!("ont.habillage={}", other.segment()))),
+                Some(paths::bible(other)),
+                "{here} ne s'aligne pas sur {other:?}"
             );
         }
 
         // Sans cookie, sans arbre, ou sur une valeur inconnue : rien ne bouge.
         assert_eq!(
-            super::alignement("/fr/liseuse/bible", &HeaderMap::new()),
+            super::align_to_layout("/fr/liseuse/bible", &HeaderMap::new()),
             None
         );
         assert_eq!(
-            super::alignement("/fr/l-app", &avec("ont.habillage=webapp")),
+            super::align_to_layout("/fr/l-app", &with("ont.habillage=webapp")),
             None
         );
         assert_eq!(
-            super::alignement("/fr/liseuse/bible", &avec("ont.habillage=autre-chose")),
+            super::align_to_layout("/fr/liseuse/bible", &with("ont.habillage=autre-chose")),
             None,
             "une valeur inconnue doit être ignorée, pas devinée"
         );
         // Les routes du compte agissent : elles ne s'alignent jamais.
         assert_eq!(
-            super::alignement("/fr/compte/retour", &avec("ont.habillage=webapp")),
+            super::align_to_layout("/fr/compte/retour", &with("ont.habillage=webapp")),
             None
         );
     }
 
     /// Les trois âges d'adresses mènent tous à l'arbre canonique.
     #[test]
-    fn les_anciennes_adresses_menent_au_canonique() {
-        let k = Arbre::CANONIQUE;
-        for (depuis, attendu) in [
-            ("/fr/lire", adresses::bible(k)),
+    fn old_paths_lead_to_canonical() {
+        let k = Tree::CANONICAL;
+        for (since, expected) in [
+            ("/fr/lire", paths::bible(k)),
             (
                 "/fr/lire/bereshit/bereshit-1",
-                adresses::unite(k, "bereshit", "bereshit-1"),
+                paths::unit(k, "bereshit", "bereshit-1"),
             ),
-            ("/fr/webapp", adresses::bible(k)),
-            ("/fr/webapp/bereshit", adresses::livre(k, "bereshit")),
-            ("/fr/qahal", adresses::qahal(k)),
-            ("/fr/chuqqot", adresses::chuqqot(k)),
-            ("/fr/lexique", adresses::lexique(k)),
-            ("/fr/lexique/bara", adresses::fiche(k, "bara")),
-            ("/fr/compte", adresses::compte(k)),
-            ("/fr/compte/lecture", adresses::reglages(k)),
-            ("/fr/rechercher", adresses::rechercher(k)),
+            ("/fr/webapp", paths::bible(k)),
+            ("/fr/webapp/bereshit", paths::book(k, "bereshit")),
+            ("/fr/qahal", paths::qahal(k)),
+            ("/fr/chuqqot", paths::chuqqot(k)),
+            ("/fr/lexique", paths::lexicon(k)),
+            ("/fr/lexique/bara", paths::entry(k, "bara")),
+            ("/fr/compte", paths::account(k)),
+            ("/fr/compte/lecture", paths::settings(k)),
+            ("/fr/rechercher", paths::search(k)),
         ] {
             assert_eq!(
-                ancienne_adresse(depuis),
-                Some(attendu.clone()),
-                "{depuis} ne mène pas à {attendu}"
+                legacy_path(since),
+                Some(expected.clone()),
+                "{since} ne mène pas à {expected}"
             );
         }
     }
@@ -980,28 +978,28 @@ mod epreuves_des_renvois {
     ///
     /// C'est le piège du préfixe : `/fr/webapp` est à la fois une ancienne
     /// adresse et la racine d'un arbre vivant. Sans la garde, `/fr/webapp/bible`
-    /// deviendrait `/fr/liseuse/bible/bible`.
+    /// deviendrait `/fr/reader/bible/bible`.
     #[test]
-    fn une_adresse_vivante_ne_se_renvoie_pas() {
-        for arbre in Arbre::TOUS {
-            for vivante in [
-                adresses::bible(arbre),
-                adresses::livre(arbre, "bereshit"),
-                adresses::unite(arbre, "bereshit", "bereshit-1"),
-                adresses::partie(arbre, "torah"),
-                adresses::lexique(arbre),
-                adresses::fiche(arbre, "bara"),
-                adresses::prononciation(arbre),
-                adresses::qahal(arbre),
-                adresses::chuqqot(arbre),
-                adresses::compte(arbre),
-                adresses::reglages(arbre),
-                adresses::rechercher(arbre),
+    fn live_path_is_not_redirected() {
+        for tree in Tree::ALL {
+            for live in [
+                paths::bible(tree),
+                paths::book(tree, "bereshit"),
+                paths::unit(tree, "bereshit", "bereshit-1"),
+                paths::part(tree, "torah"),
+                paths::lexicon(tree),
+                paths::entry(tree, "bara"),
+                paths::pronunciation(tree),
+                paths::qahal(tree),
+                paths::chuqqot(tree),
+                paths::account(tree),
+                paths::settings(tree),
+                paths::search(tree),
             ] {
                 assert_eq!(
-                    ancienne_adresse(&vivante),
+                    legacy_path(&live),
                     None,
-                    "{vivante} est renvoyée alors qu'elle est à sa place"
+                    "{live} est renvoyée alors qu'elle est à sa place"
                 );
             }
         }
@@ -1009,8 +1007,8 @@ mod epreuves_des_renvois {
 
     /// Les pages hors arbre ne bougent pas non plus.
     #[test]
-    fn les_pages_hors_arbre_ne_bougent_pas() {
-        for fixe in [
+    fn pages_outside_a_tree_do_not_move() {
+        for fixed in [
             "/fr",
             "/fr/app",
             "/fr/why",
@@ -1021,7 +1019,7 @@ mod epreuves_des_renvois {
             "/fr/accessibility",
             "/admin",
         ] {
-            assert_eq!(ancienne_adresse(fixe), None, "{fixe} est renvoyée");
+            assert_eq!(legacy_path(fixed), None, "{fixed} est renvoyée");
         }
     }
 
@@ -1029,11 +1027,11 @@ mod epreuves_des_renvois {
     ///
     /// Elles ont été servies jusqu'au 10 décembre 2026 : partagées, mises en
     /// signet, indexées. Chacune doit arriver, et directement — un lien
-    /// `/fr/lire/…` ne doit pas passer par `/fr/liseuse/…` avant d'atteindre
+    /// `/fr/read/…` ne doit pas passer par `/fr/reader/…` avant d'atteindre
     /// `/fr/reader/…`.
     #[test]
-    fn les_adresses_francaises_menent_a_leur_forme_anglaise() {
-        for (depuis, attendu) in [
+    fn french_paths_lead_to_their_english_form() {
+        for (since, expected) in [
             ("/fr/l-app", "/fr/app"),
             ("/fr/le-pourquoi", "/fr/why"),
             ("/fr/ce-que-l-ont-n-est-pas", "/fr/what-ont-is-not"),
@@ -1068,9 +1066,9 @@ mod epreuves_des_renvois {
             ),
         ] {
             assert_eq!(
-                ancienne_adresse(depuis).as_deref(),
-                Some(attendu),
-                "{depuis} ne mène pas à {attendu}"
+                legacy_path(since).as_deref(),
+                Some(expected),
+                "{since} ne mène pas à {expected}"
             );
         }
     }
@@ -1078,8 +1076,8 @@ mod epreuves_des_renvois {
     /// **Une unité du corpus ne se traduit pas**, même si son nom ressemblait
     /// à un mot de la table : seuls les segments de structure se traduisent.
     #[test]
-    fn un_identifiant_du_corpus_ne_se_traduit_pas() {
-        assert_eq!(ancienne_adresse("/fr/reader/bible/compte/lecture"), None);
-        assert_eq!(ancienne_adresse("/fr/webapp/bible/bereshit/partie"), None);
+    fn corpus_identifier_is_not_translated() {
+        assert_eq!(legacy_path("/fr/reader/bible/compte/lecture"), None);
+        assert_eq!(legacy_path("/fr/webapp/bible/bereshit/partie"), None);
     }
 }

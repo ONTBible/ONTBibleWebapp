@@ -151,7 +151,7 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 /// > premier suppose que la page existe, le second l'empêche d'exister.==
 ///
 /// L'auteur a tranché le modèle de Notion : la page se charge **toujours**, et
-/// elle propose — `design/ouvrir_dans_l_app.rs`, avec un schéma privé
+/// elle propose — `design/open_in_app.rs`, avec un schéma privé
 /// `ont://read/…` que les deux liseuses reçoivent déjà. **Rien à livrer sur un
 /// magasin** : le dessin marche sur tout le parc installé.
 ///
@@ -160,7 +160,7 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 /// Tous les trois venaient de ce que ce fichier accordait, et aucun n'était
 /// visible depuis le dépôt qui le servait :
 ///
-/// * `/fr/liseuse/*` a avalé la **route d'authentification** — la connexion
+/// * `/fr/reader/*` a avalé la **route d'authentification** — la connexion
 ///   web de l'auteur ouvrait l'app macOS à sa place (#174) ;
 /// * les deux préfixes d'arbre réclamaient la **forme canonique**, que ni iOS
 ///   ni Android ne savent lire : `Router.swift:469` exige « lire » en second
@@ -172,13 +172,13 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 ///
 /// ## Ce qu'on perd, et qui a été pesé
 ///
-/// Un lien `/fr/lire/…` partagé depuis l'app ouvrait l'app directement. Il
+/// Un lien `/fr/read/…` partagé depuis l'app ouvrait l'app directement. Il
 /// ouvrira le site, qui demandera. **C'est un geste de plus contre un choix
 /// qu'on rend** — l'arbitrage est de l'auteur, posé avec son coût.
 ///
 /// ## Les trois âges ne sont plus gardés ici, et c'est voulu
 ///
-/// Ce commentaire exigeait que `/fr/lire/*`, `/fr/liseuse/*` et `/fr/webapp/*`
+/// Ce commentaire exigeait que `/fr/read/*`, `/fr/reader/*` et `/fr/webapp/*`
 /// restent déclarés, « parce qu'un lien partagé vit dans une conversation, un
 /// signet, un message archivé ». **L'argument tenait pour un lien universel**,
 /// et il tombe avec lui : ces liens continuent d'ouvrir *quelque chose* — la
@@ -192,7 +192,7 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 /// l'en-tête du module). **Une partie du parc continuera donc d'intercepter
 /// ces chemins**, et n'affichera jamais la bande. Ce n'est pas un défaut :
 /// c'est l'ancien comportement qui survit.
-pub const CHEMINS: [&str; 0] = [];
+pub const PATHS: [&str; 0] = [];
 
 /// Les chemins que l'app ne doit **pas** ouvrir, bien qu'ils soient dans la
 /// liseuse.
@@ -215,13 +215,13 @@ pub const CHEMINS: [&str; 0] = [];
 /// en entier. Le dernier saut de la connexion web est donc un lien universel.
 ///
 /// ==Une autorisation donnée à un préfixe est donnée à tout ce qui finira
-/// dessous.== `/fr/liseuse/*` a été écrit pour des liens de lecture ; il a
+/// dessous.== `/fr/reader/*` a été écrit pour des liens de lecture ; il a
 /// avalé une route d'authentification qui n'existait pas encore à cet endroit
 /// quand on l'a écrit.
 ///
 /// ## Pourquoi une exclusion plutôt qu'une adresse de retour déplacée
 ///
-/// Déplacer le retour hors de la liseuse ne suffirait pas : `/fr/compte/retour`
+/// Déplacer le retour hors de la liseuse ne suffirait pas : `/fr/account/callback`
 /// **est déjà** hors de la liseuse, et c'est la page d'arrivée qui est prise.
 /// Il faudrait donc aussi sortir la page de compte des deux arbres — c'est-à-
 /// dire défaire l'habillage, pour un défaut qui est dans le fichier.
@@ -234,7 +234,7 @@ pub const CHEMINS: [&str; 0] = [];
 /// ## L'ordre est le mécanisme, pas une présentation
 ///
 /// Apple évalue les composants **dans l'ordre et s'arrête au premier qui
-/// accroche**. Une exclusion posée après `/fr/liseuse/*` ne serait jamais lue :
+/// accroche**. Une exclusion posée après `/fr/reader/*` ne serait jamais lue :
 /// elle aurait l'air d'une correction et n'en serait pas une. Elles sont donc
 /// émises en tête, et une épreuve tient ce rang.
 ///
@@ -243,13 +243,13 @@ pub const CHEMINS: [&str; 0] = [];
 /// iOS ne relit ce fichier **qu'à l'installation ou à la mise à jour de
 /// l'app**, derrière le CDN d'Apple. La correction vaut pour les installations
 /// à venir ; l'appareil qui a déjà le mauvais cache le garde.
-pub const EXCLUS: [&str; 3] = [
+pub const EXCLUDED: [&str; 3] = [
     // Les deux arbres, parce que l'habillage décide lequel sert — et qu'un
     // lecteur qui a choisi « l'application » arrive sur le second.
     "/fr/liseuse/compte*",
     "/fr/webapp/compte*",
-    // Hors des arbres : les trois routes qui *agissent* — `aller`, `retour`,
-    // `partir`. Aucun motif inclus ne les attrape aujourd'hui ; celui-ci est
+    // Hors des arbres : les trois routes qui *agissent* — `start`, `callback`,
+    // `sign_out`. Aucun motif inclus ne les attrape aujourd'hui ; celui-ci est
     // écrit pour le jour où l'un d'eux s'élargira. ==Une route qui porte un
     // code d'autorisation ne doit jamais pouvoir devenir un lien universel :
     // l'app recevrait le code, et le navigateur qui l'attend n'aurait rien.==
@@ -262,22 +262,18 @@ pub const EXCLUS: [&str; 3] = [
 /// lignes, dont la forme exacte est imposée par Apple. Une structure `serde`
 /// ajouterait un étage d'indirection sans rien garantir de plus — le test, lui,
 /// garantit quelque chose.
-pub fn corps() -> String {
+pub fn body() -> String {
     // Un composant par chemin, **les exclusions d'abord**. Apple les évalue
     // dans l'ordre et s'arrête au premier qui accroche : une exclusion placée
     // après le motif qu'elle retire ne serait jamais atteinte.
-    let composants = EXCLUS
+    let components = EXCLUDED
         .iter()
-        .map(|chemin| format!(r#"{{"/":"{chemin}","exclude":true}}"#))
-        .chain(
-            CHEMINS
-                .iter()
-                .map(|chemin| format!(r#"{{"/":"{chemin}"}}"#)),
-        )
+        .map(|path| format!(r#"{{"/":"{path}","exclude":true}}"#))
+        .chain(PATHS.iter().map(|path| format!(r#"{{"/":"{path}"}}"#)))
         .collect::<Vec<_>>()
         .join(",");
     format!(
-        r#"{{"applinks":{{"details":[{{"appIDs":["{APP_ID}"],"components":[{composants}]}}]}}}}"#
+        r#"{{"applinks":{{"details":[{{"appIDs":["{APP_ID}"],"components":[{components}]}}]}}}}"#
     )
 }
 
@@ -332,21 +328,21 @@ pub const PAQUET_ANDROID: &str = "com.labibleont.ont";
 ///
 /// ## Pourquoi Android ne réclame pas ce que ce fichier-ci réclame
 ///
-/// Nous accordons `/fr/liseuse/*` et `/fr/webapp/*`. Android ne les prend pas,
+/// Nous accordons `/fr/reader/*` et `/fr/webapp/*`. Android ne les prend pas,
 /// et il a raison deux fois :
 ///
-/// * `/fr/liseuse/` **contient** `/fr/liseuse/compte` — le préfixe même que
-///   les exclusions d'`EXCLUS` viennent de retirer ;
+/// * `/fr/reader/` **contient** `/fr/reader/account` — le préfixe même que
+///   les exclusions d'`EXCLUDED` viennent de retirer ;
 /// * et surtout, **aucune des deux liseuses ne sait lire la forme
-///   canonique**. Relevé dans `Router.swift:469` : `parts[1] == "lire"`, là où
-///   le site annonce `og:url = /fr/liseuse/bible/<livre>/<unité>`. Un lien
+///   canonique**. Relevé dans `Router.swift:469` : `parts[1] == "read"`, là où
+///   le site annonce `og:url = /fr/reader/bible/<book>/<unité>`. Un lien
 ///   copié depuis une barre d'adresse ouvre donc l'app **sur rien**.
 ///
 /// ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui
 /// marchait en interruption.== C'est le défaut refermé sur le compte, resté
 /// ouvert sur la lecture — et c'est une décision de l'auteur, pas un
 /// correctif : elle change quels liens ouvrent l'app.
-pub const MANIFESTE_ANDROID: &str = "ONTBibleApp/android/app/src/main/AndroidManifest.xml";
+pub const ANDROID_MANIFEST: &str = "ONTBibleApp/android/app/src/main/AndroidManifest.xml";
 
 /// Les empreintes de signature qu'Android acceptera.
 ///
@@ -361,7 +357,7 @@ pub const MANIFESTE_ANDROID: &str = "ONTBibleApp/android/app/src/main/AndroidMan
 /// jour où l'empreinte de Google arrive, elle **s'ajoute**. La remplacer ferait
 /// cesser d'être reconnues toutes les installations de test, y compris celles
 /// des bêta-testeurs — et la panne serait celle du §8 ci-dessus, silencieuse.
-pub const EMPREINTES: &[&str] = &[
+pub const FINGERPRINTS: &[&str] = &[
     // La clé de **téléversement** — celle des versions construites sur une
     // machine de développement et installées par `adb`.
     "AB:BB:7D:95:62:DD:68:09:6D:A3:AB:0A:18:D8:16:E1:17:04:4F:13:A9:C0:0C:03:06:62:5F:F7:54:EB:AF:EE",
@@ -410,13 +406,13 @@ pub const EMPREINTES: &[&str] = &[
 ///   d'intention de l'app qui borne, côté Android — donc la borne vit là-bas,
 ///   et ce fichier ne peut pas la reproduire.
 pub fn assetlinks() -> String {
-    let empreintes = EMPREINTES
+    let fingerprints = FINGERPRINTS
         .iter()
         .map(|e| format!(r#""{e}""#))
         .collect::<Vec<_>>()
         .join(",");
     format!(
-        r#"[{{"relation":["delegate_permission/common.handle_all_urls"],"target":{{"namespace":"android_app","package_name":"{PAQUET_ANDROID}","sha256_cert_fingerprints":[{empreintes}]}}}}]"#
+        r#"[{{"relation":["delegate_permission/common.handle_all_urls"],"target":{{"namespace":"android_app","package_name":"{PAQUET_ANDROID}","sha256_cert_fingerprints":[{fingerprints}]}}}}]"#
     )
 }
 
@@ -431,56 +427,56 @@ mod tests {
     /// comparaison littérale casserait au premier espace ajouté, ce qui
     /// donnerait un test qui crie sans qu'il y ait de faute.
     #[test]
-    fn le_corps_est_du_json_conforme() {
-        let valeur: serde_json::Value =
-            serde_json::from_str(&corps()).expect("le fichier d'association doit être du JSON");
+    fn body_is_conforming_json() {
+        let value: serde_json::Value =
+            serde_json::from_str(&body()).expect("le fichier d'association doit être du JSON");
 
-        let details = &valeur["applinks"]["details"][0];
+        let details = &value["applinks"]["details"][0];
         assert_eq!(details["appIDs"][0], APP_ID);
 
         // **Les exclusions d'abord**, puis les chemins. L'ordre est le
         // mécanisme : Apple s'arrête au premier composant qui accroche.
-        for (rang, chemin) in EXCLUS.iter().enumerate() {
+        for (rank, path) in EXCLUDED.iter().enumerate() {
             assert_eq!(
-                details["components"][rang]["/"], *chemin,
-                "le composant {rang} doit exclure {chemin}"
+                details["components"][rank]["/"], *path,
+                "le composant {rank} doit exclure {path}"
             );
             assert_eq!(
-                details["components"][rang]["exclude"], true,
-                "« {chemin} » est posé en tête sans son `exclude` — il \
+                details["components"][rank]["exclude"], true,
+                "« {path} » est posé en tête sans son `exclude` — il \
                  *accorderait* alors ce qu'il doit retirer"
             );
         }
-        for (rang, chemin) in CHEMINS.iter().enumerate() {
-            let rang = EXCLUS.len() + rang;
+        for (rank, path) in PATHS.iter().enumerate() {
+            let rank = EXCLUDED.len() + rank;
             assert_eq!(
-                details["components"][rang]["/"], *chemin,
-                "le composant {rang} doit déclarer {chemin}"
+                details["components"][rank]["/"], *path,
+                "le composant {rank} doit déclarer {path}"
             );
             assert!(
-                details["components"][rang]["exclude"].is_null(),
-                "« {chemin} » porte un `exclude` : il n'accorderait plus rien"
+                details["components"][rank]["exclude"].is_null(),
+                "« {path} » porte un `exclude` : il n'accorderait plus rien"
             );
         }
         assert!(
-            details["components"][EXCLUS.len() + CHEMINS.len()].is_null(),
+            details["components"][EXCLUDED.len() + PATHS.len()].is_null(),
             "un composant de plus que les tables : le fichier et `CHEMINS` ont divergé"
         );
 
         // **Plus aucun chemin n'est accordé**, et cette épreuve exigeait
         // l'inverse il y a quelques heures : « les trois âges, et aucun ne
         // part ». L'argument tenait pour un lien universel et tombe avec lui —
-        // voir le commentaire de `CHEMINS`.
+        // voir le commentaire de `PATHS`.
         //
         // On le vérifie **sur le corps rendu** et pas seulement sur la table :
         // un composant accordé qui se glisserait ici rouvrirait l'enlèvement
         // que ce modèle existe pour supprimer, et il le rouvrirait en silence.
-        for composant in details["components"].as_array().into_iter().flatten() {
+        for component in details["components"].as_array().into_iter().flatten() {
             assert_eq!(
-                composant["exclude"], true,
+                component["exclude"], true,
                 "« {} » est accordé : le système ouvrirait l'app avant la page, \
                  et la bande qui demande où lire ne s'afficherait jamais",
-                composant["/"]
+                component["/"]
             );
         }
     }
@@ -497,28 +493,28 @@ mod tests {
     ///
     /// Le `*` d'Apple couvre n'importe quelle suite de caractères, `/` compris.
     #[test]
-    fn apple_n_ouvre_plus_rien_et_le_compte_moins_que_tout() {
-        /// Vrai si `motif` accroche `chemin`, aux règles d'Apple.
-        fn accroche(motif: &str, chemin: &str) -> bool {
-            match motif.split_once('*') {
-                None => motif == chemin,
-                Some((debut, fin)) => {
-                    assert!(!fin.contains('*'), "un seul `*` par motif suffit ici");
-                    chemin.len() >= debut.len() + fin.len()
-                        && chemin.starts_with(debut)
-                        && chemin.ends_with(fin)
+    fn apple_opens_nothing_and_the_account_least_of_all() {
+        /// Vrai si `pattern` accroche `path`, aux règles d'Apple.
+        fn matches_pattern(pattern: &str, path: &str) -> bool {
+            match pattern.split_once('*') {
+                None => pattern == path,
+                Some((start, end)) => {
+                    assert!(!end.contains('*'), "un seul `*` par motif suffit ici");
+                    path.len() >= start.len() + end.len()
+                        && path.starts_with(start)
+                        && path.ends_with(end)
                 }
             }
         }
 
         /// Ce qu'Apple fait de ce chemin : `Some(true)` = ouvre l'app.
-        fn verdict(chemin: &str) -> Option<bool> {
-            EXCLUS
+        fn verdict(path: &str) -> Option<bool> {
+            EXCLUDED
                 .iter()
                 .map(|m| (m, false))
-                .chain(CHEMINS.iter().map(|m| (m, true)))
-                .find(|(m, _)| accroche(m, chemin))
-                .map(|(_, ouvre)| ouvre)
+                .chain(PATHS.iter().map(|m| (m, true)))
+                .find(|(m, _)| matches_pattern(m, path))
+                .map(|(_, opens)| opens)
         }
 
         // **Plus rien n'ouvre l'app, et les liens de lecture moins que tout.**
@@ -527,22 +523,22 @@ mod tests {
         // Elle a changé le 9 décembre 2026 : la page se charge toujours, et
         // c'est elle qui propose. Un chemin accordé ici reprendrait la décision
         // au lecteur **avant** que la page n'existe.
-        for lien in [
+        for link in [
             "/fr/liseuse/bible/bereshit/bereshit-1",
             "/fr/webapp/bible/bereshit/bereshit-1",
             "/fr/lire/bereshit/bereshit-1",
             "/fr/liseuse/lexique/bara",
         ] {
             assert_ne!(
-                verdict(lien),
+                verdict(link),
                 Some(true),
-                "« {lien} » ouvrirait l'app avant la page, et la bande qui \
+                "« {link} » ouvrirait l'app avant la page, et la bande qui \
                  demande où lire ne s'afficherait jamais"
             );
         }
 
         // Le compte reste au navigateur, dans les deux arbres et hors d'eux.
-        for compte in [
+        for account in [
             "/fr/liseuse/compte",
             "/fr/webapp/compte",
             "/fr/liseuse/compte/profil",
@@ -551,9 +547,9 @@ mod tests {
             "/fr/compte/aller/apple",
         ] {
             assert_ne!(
-                verdict(compte),
+                verdict(account),
                 Some(true),
-                "« {compte} » ouvrirait l'app. Sur la route de retour, l'app \
+                "« {account} » ouvrirait l'app. Sur la route de retour, l'app \
                  recevrait le code d'autorisation et le navigateur qui l'attend \
                  n'aurait rien ; sur la page d'arrivée, le lecteur verrait \
                  l'app s'ouvrir au lieu de sa connexion aboutir."
@@ -561,9 +557,13 @@ mod tests {
         }
 
         // Et le reste du site n'a jamais été réclamé — on le vérifie, parce que
-        // c'est ce que promet le commentaire de `CHEMINS`.
-        for ailleurs in ["/fr", "/fr/le-pourquoi", "/fr/accessibilite"] {
-            assert_eq!(verdict(ailleurs), None, "« {ailleurs} » n'est pas réclamé");
+        // c'est ce que promet le commentaire de `PATHS`.
+        for other_path in ["/fr", "/fr/le-pourquoi", "/fr/accessibilite"] {
+            assert_eq!(
+                verdict(other_path),
+                None,
+                "« {other_path} » n'est pas réclamé"
+            );
         }
     }
 
@@ -574,7 +574,7 @@ mod tests {
     /// de compilation — il passe : un test d'accord ne peut pas exiger la
     /// présence de ce avec quoi il accorde.
     #[test]
-    fn l_identifiant_s_accorde_avec_le_backend() {
+    fn identifier_agrees_with_backend() {
         let backend = concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../ONTBibleApp/backend/src/interface/web.rs"
@@ -615,7 +615,7 @@ mod tests {
         //
         // ## Ce qu'on garde ici, et ce qu'on laisse à l'autre
         //
-        // `/fr/lire/*` est l'invariant qui ne dépend de personne : il est dans
+        // `/fr/read/*` est l'invariant qui ne dépend de personne : il est dans
         // les deux copies depuis le premier jour, et le retirer ferait cesser
         // d'ouvrir l'app à tous les liens partagés avant le déménagement — en
         // silence, iOS ne relisant ce fichier qu'à l'installation.
@@ -637,24 +637,24 @@ mod tests {
     /// accepte plusieurs déclarations pour un même domaine — plusieurs apps,
     /// plusieurs paquets. Un objet seul, à la place, est rejeté sans message.
     #[test]
-    fn l_autorisation_android_est_du_json_conforme() {
-        let valeur: serde_json::Value =
+    fn android_authorization_is_valid_json() {
+        let value: serde_json::Value =
             serde_json::from_str(&assetlinks()).expect("assetlinks.json doit être du JSON");
 
-        let premier = &valeur[0];
+        let first = &value[0];
         assert_eq!(
-            premier["relation"][0], "delegate_permission/common.handle_all_urls",
+            first["relation"][0], "delegate_permission/common.handle_all_urls",
             "sans cette relation exacte, Android ignore la déclaration"
         );
-        assert_eq!(premier["target"]["namespace"], "android_app");
-        assert_eq!(premier["target"]["package_name"], PAQUET_ANDROID);
+        assert_eq!(first["target"]["namespace"], "android_app");
+        assert_eq!(first["target"]["package_name"], PAQUET_ANDROID);
 
-        let empreintes = premier["target"]["sha256_cert_fingerprints"]
+        let fingerprints = first["target"]["sha256_cert_fingerprints"]
             .as_array()
             .expect("les empreintes doivent être un tableau");
-        assert_eq!(empreintes.len(), EMPREINTES.len());
+        assert_eq!(fingerprints.len(), FINGERPRINTS.len());
         assert!(
-            !empreintes.is_empty(),
+            !fingerprints.is_empty(),
             "une déclaration sans empreinte n'accorde rien, et ne dit pas qu'elle n'accorde rien"
         );
     }
@@ -669,7 +669,7 @@ mod tests {
     /// Ce test attrape une empreinte **mal recopiée** ; il ne peut rien contre
     /// une empreinte **bien recopiée depuis la mauvaise source**. Celle-là se
     /// prévient en amont, en lisant l'objet plutôt qu'une console — voir
-    /// `EMPREINTES`.
+    /// `FINGERPRINTS`.
     ///
     /// Trente-deux octets en hexadécimal majuscule, séparés par des
     /// deux-points. Une empreinte en minuscules, ou copiée sans les
@@ -681,22 +681,22 @@ mod tests {
     /// terminal, et `keytool` la rend dans un format, la console Play dans un
     /// autre.
     #[test]
-    fn les_empreintes_ont_la_forme_attendue() {
-        for empreinte in EMPREINTES {
-            let octets: Vec<&str> = empreinte.split(':').collect();
+    fn fingerprints_have_the_expected_shape() {
+        for digest in FINGERPRINTS {
+            let bytes: Vec<&str> = digest.split(':').collect();
             assert_eq!(
-                octets.len(),
+                bytes.len(),
                 32,
-                "une empreinte SHA-256 fait 32 octets, celle-ci en a {} : {empreinte}",
-                octets.len()
+                "une empreinte SHA-256 fait 32 octets, celle-ci en a {} : {digest}",
+                bytes.len()
             );
-            for octet in octets {
+            for byte in bytes {
                 assert!(
-                    octet.len() == 2
-                        && octet
+                    byte.len() == 2
+                        && byte
                             .chars()
                             .all(|c| c.is_ascii_digit() || c.is_ascii_uppercase()),
-                    "« {octet} » n'est pas un octet hexadécimal majuscule dans {empreinte}"
+                    "« {byte} » n'est pas un octet hexadécimal majuscule dans {digest}"
                 );
             }
         }
@@ -709,12 +709,12 @@ mod tests {
     /// les liens — sur la moitié du parc qui porte l'autre clé. L'autre moitié
     /// cesse simplement, sans qu'aucune erreur ne le dise.
     ///
-    /// C'est le piège que le commentaire de `EMPREINTES` annonce, et la seule
+    /// C'est le piège que le commentaire de `FINGERPRINTS` annonce, et la seule
     /// façon de le tenir est de compter.
     #[test]
-    fn les_deux_chemins_de_distribution_restent_declares() {
+    fn both_distribution_paths_stay_declared() {
         assert_eq!(
-            EMPREINTES.len(),
+            FINGERPRINTS.len(),
             2,
             "il faut **deux** empreintes : la clé de téléversement pour les \
              versions construites à la main, celle de Play pour les \
@@ -722,7 +722,7 @@ mod tests {
              les liens sur toute une moitié du parc."
         );
         assert!(
-            EMPREINTES
+            FINGERPRINTS
                 .iter()
                 .collect::<std::collections::HashSet<_>>()
                 .len()
@@ -745,7 +745,7 @@ mod tests {
     /// écrit. Les exiger ici ferait rougir notre CI pour un travail en cours
     /// chez quelqu'un d'autre.
     ///
-    /// Ce que cette garde tient est ce que `MANIFESTE_ANDROID` **affirme** :
+    /// Ce que cette garde tient est ce que `ANDROID_MANIFEST` **affirme** :
     /// qu'un fichier est là. ==Un pointeur vers le dépôt d'à côté se périme en
     /// silence : le fichier déménage, la constante reste, et le commentaire
     /// qui l'explique se relit comme s'il était juste.==
@@ -753,19 +753,19 @@ mod tests {
     /// Elle se tait si le dépôt n'est pas là — un test d'accord ne peut pas
     /// exiger la présence de ce avec quoi il accorde.
     #[test]
-    fn le_manifeste_android_est_bien_la() {
-        let racine = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
-        let voisin = std::path::Path::new(racine).join("ONTBibleApp");
-        if !voisin.is_dir() {
+    fn android_manifest_is_there() {
+        let root = concat!(env!("CARGO_MANIFEST_DIR"), "/..");
+        let neighbor = std::path::Path::new(root).join("ONTBibleApp");
+        if !neighbor.is_dir() {
             return;
         }
         // Le chemin se dérive de la constante, jamais réécrit à côté d'elle :
         // deux exemplaires finiraient par désigner deux endroits, et c'est
         // précisément ce qu'on vient de documenter.
-        let depuis_la_racine = std::path::Path::new(racine).join(MANIFESTE_ANDROID);
+        let from_root = std::path::Path::new(root).join(ANDROID_MANIFEST);
         assert!(
-            depuis_la_racine.is_file(),
-            "`MANIFESTE_ANDROID` pointe « {MANIFESTE_ANDROID} », qui n'existe \
+            from_root.is_file(),
+            "`MANIFESTE_ANDROID` pointe « {ANDROID_MANIFEST} », qui n'existe \
              pas. La borne des liens universels d'Android y vit, et ce dépôt \
              n'a aucun autre moyen de la nommer : un chemin faux rend le \
              commentaire qui l'explique indétectablement périmé."
@@ -779,7 +779,7 @@ mod tests {
     /// là — un test d'accord ne peut pas exiger la présence de ce avec quoi il
     /// accorde.
     #[test]
-    fn le_paquet_s_accorde_avec_le_depot_android() {
+    fn package_matches_the_android_repository() {
         let gradle = concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../ONTBibleApp/android/app/build.gradle.kts"

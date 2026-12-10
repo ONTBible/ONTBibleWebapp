@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
-use crate::interface::design::PageDeLecture;
-use crate::interface::tete::Tete;
+use crate::interface::design::ReadingPage;
+use crate::interface::head::Head;
 
 /// `/fr/chuqqot` — חֻקּוֹת, ce qui est gravé et qui demeure.
 ///
@@ -30,16 +30,16 @@ use crate::interface::tete::Tete;
 #[component]
 pub fn Chuqqot() -> impl IntoView {
     view! {
-        <Tete
-            titre="Chuqqot — ce qui est gravé et demeure"
+        <Head
+            title="Chuqqot — ce qui est gravé et demeure"
             description="Les chuqqot de La Bible ONT — les régularités de l'ontologie \
                          hébraïque, énoncées comme des nécessités."
-            chemin=crate::domaine::chemins::chuqqot(crate::interface::arbre::arbre_maintenant())
+            path=crate::domain::paths::chuqqot(crate::interface::tree::current_tree())
         />
 
-        <PageDeLecture liste=true titre="Chuqqot">
-            <EnAttenteDeValidation />
-        </PageDeLecture>
+        <ReadingPage list=true title="Chuqqot">
+            <PendingValidation />
+        </ReadingPage>
     }
 }
 
@@ -74,31 +74,31 @@ pub fn Chuqqot() -> impl IntoView {
 /// La garde vit dans le pipeline : le site n'a rien à filtrer, et surtout rien
 /// à contourner en allant chercher les brouillons par un autre chemin.
 #[component]
-fn EnAttenteDeValidation() -> impl IntoView {
+fn PendingValidation() -> impl IntoView {
     view! {
         // **En haut de la page, jamais centré.** Centré verticalement, un état
         // vide se lit comme une alerte au milieu d'un écran — alors qu'il
         // décrit une situation parfaitement normale. C'est la note de l'app,
-        // et elle vaut ici où `Bloc` centre son contenu par défaut.
-        <section class="max-w-mesure">
-            <span aria-hidden="true" class="mb-4 block text-marque-encre">
+        // et elle vaut ici où `Block` centre son contenu par défaut.
+        <section class="max-w-measure">
+            <span aria-hidden="true" class="mb-4 block text-brand-ink">
                 <svg
                 aria-hidden="true"
                 viewBox="0 0 256 256"
                 fill="currentColor"
                 class="size-8"
             >
-                <path d=crate::interface::design::symboles::trace("strates", false) />
+                <path d=crate::interface::design::symbols::trace("strates", false) />
             </svg>
             </span>
-            <h2 class="m-0 mb-3 font-titre text-[1.15em] font-semibold text-encre-vive">
+            <h2 class="m-0 mb-3 font-heading text-[1.15em] font-semibold text-ink-strong">
                 "Rien à lire pour l'instant"
             </h2>
-            <p class="m-0 mb-4 text-encre-douce">
+            <p class="m-0 mb-4 text-ink-soft">
                 "Les chuqqot sont écrites et attendent leur validation. "
                 "Elles paraîtront ici une à une, dès qu'elles seront arrêtées."
             </p>
-            <p class="m-0 text-sm text-encre-douce/80">
+            <p class="m-0 text-sm text-ink-soft/80">
                 "Un énoncé permanent ne se publie pas « en attente » : "
                 "il se contredirait lui-même."
             </p>

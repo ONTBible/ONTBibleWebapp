@@ -25,10 +25,10 @@ use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 fn main() {
-    println!("cargo:rustc-env=ANNEE_DE_COMPILATION={}", annee());
-    etat_du_corpus();
-    livres_du_corpus();
-    empreintes_des_images();
+    println!("cargo:rustc-env=ANNEE_DE_COMPILATION={}", year());
+    corpus_status();
+    corpus_books();
+    image_fingerprints();
 }
 
 /// L'empreinte de chaque image, en code.
@@ -36,7 +36,7 @@ fn main() {
 /// ## Le défaut que ça corrige
 ///
 /// Les feuilles et le WASM portent une empreinte dans leur **nom** :
-/// `ontbible.<empreinte>.css`. Un contenu nouveau a donc une adresse nouvelle,
+/// `ontbible.<digest>.css`. Un contenu nouveau a donc une adresse nouvelle,
 /// et ne peut pas être servi depuis un cache. Voir le §8 ter.
 ///
 /// Les images n'ont jamais eu ce traitement. `wordmark.svg` reste
@@ -82,37 +82,37 @@ fn main() {
 /// continuait d'afficher `?v=2m516j8kqleko`. Le même piège qu'au §8 quater bis,
 /// rejoué un cran plus bas.
 ///
-/// `livres_du_corpus` n'en souffre pas, et son commentaire dit pourquoi : ses
+/// `corpus_books` n'en souffre pas, et son commentaire dit pourquoi : ses
 /// fichiers sont suivis par `rustc` du fait de l'`include_str!`. Ici rien ne les
 /// suit — on les lit, on les résume, et on jette. Il faut donc le dire.
-fn empreintes_des_images() {
-    let dossier = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("public/images");
+fn image_fingerprints() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("public/images");
 
     // Le dossier pour les apparitions et les disparitions.
-    println!("cargo:rerun-if-changed={}", dossier.display());
+    println!("cargo:rerun-if-changed={}", directory.display());
 
-    let mut entrees: Vec<(String, String)> = fs::read_dir(&dossier)
+    let mut entries: Vec<(String, String)> = fs::read_dir(&directory)
         .expect("public/images illisible")
         .filter_map(Result::ok)
-        .map(|entree| entree.path())
-        .filter(|chemin| chemin.is_file())
-        .filter_map(|chemin| {
+        .map(|entry| entry.path())
+        .filter(|path| path.is_file())
+        .filter_map(|path| {
             // Et chaque fichier pour les corrections, qui ne touchent pas à la
             // date du dossier.
-            println!("cargo:rerun-if-changed={}", chemin.display());
-            let nom = chemin.file_name()?.to_str()?.to_string();
-            let octets = fs::read(&chemin).ok()?;
-            Some((nom, empreinte(&octets)))
+            println!("cargo:rerun-if-changed={}", path.display());
+            let name = path.file_name()?.to_str()?.to_string();
+            let bytes = fs::read(&path).ok()?;
+            Some((name, digest(&bytes)))
         })
         .collect();
 
     // Trié : un tableau dont l'ordre change à chaque build ferait recompiler
     // tout ce qui en dépend sans qu'une seule image ait bougé.
-    entrees.sort();
+    entries.sort();
 
-    let mut code = String::from("pub static EMPREINTES: &[(&str, &str)] = &[\n");
-    for (nom, empreinte) in &entrees {
-        code.push_str(&format!("    ({nom:?}, {empreinte:?}),\n"));
+    let mut code = String::from("pub static FINGERPRINTS: &[(&str, &str)] = &[\n");
+    for (name, digest) in &entries {
+        code.push_str(&format!("    ({name:?}, {digest:?}),\n"));
     }
     code.push_str("];\n");
 
@@ -124,22 +124,22 @@ fn empreintes_des_images() {
 }
 
 /// FNV-1a sur 64 bits, rendue en base 36.
-fn empreinte(octets: &[u8]) -> String {
-    let mut somme: u64 = 0xcbf2_9ce4_8422_2325;
-    for octet in octets {
-        somme ^= *octet as u64;
-        somme = somme.wrapping_mul(0x1000_0000_01b3);
+fn digest(bytes: &[u8]) -> String {
+    let mut checksum: u64 = 0xcbf2_9ce4_8422_2325;
+    for byte in bytes {
+        checksum ^= *byte as u64;
+        checksum = checksum.wrapping_mul(0x1000_0000_01b3);
     }
 
     let alphabet = b"0123456789abcdefghijklmnopqrstuvwxyz";
-    let mut sortie = Vec::new();
-    let mut reste = somme;
-    while reste > 0 {
-        sortie.push(alphabet[(reste % 36) as usize]);
-        reste /= 36;
+    let mut output = Vec::new();
+    let mut remainder = checksum;
+    while remainder > 0 {
+        output.push(alphabet[(remainder % 36) as usize]);
+        remainder /= 36;
     }
-    sortie.reverse();
-    String::from_utf8(sortie).expect("base 36 est de l'ASCII")
+    output.reverse();
+    String::from_utf8(output).expect("base 36 est de l'ASCII")
 }
 
 /// La liste des livres écrits, en code.
@@ -156,79 +156,79 @@ fn empreinte(octets: &[u8]) -> String {
 /// Le `rerun-if-changed` porte sur le **dossier** : c'est ce qui fait
 /// recompiler quand un livre apparaît ou disparaît. Le contenu de chaque
 /// fichier, lui, est déjà suivi par `rustc` du fait de l'`include_str!`.
-fn livres_du_corpus() {
-    let dossier = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+fn corpus_books() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../ONTBibleApp/dist/books")
         .canonicalize()
         .expect("dist/books introuvable — le dépôt ONTBibleApp doit être à côté");
 
-    println!("cargo:rerun-if-changed={}", dossier.display());
+    println!("cargo:rerun-if-changed={}", directory.display());
 
-    let mut livres: Vec<(String, PathBuf)> = fs::read_dir(&dossier)
+    let mut books: Vec<(String, PathBuf)> = fs::read_dir(&directory)
         .expect("dist/books illisible")
         .filter_map(Result::ok)
-        .map(|entree| entree.path())
-        .filter(|chemin| chemin.extension().is_some_and(|e| e == "json"))
-        .map(|chemin| {
-            let id = chemin
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|e| e == "json"))
+        .map(|path| {
+            let id = path
                 .file_stem()
                 .expect("un fichier .json a un nom")
                 .to_string_lossy()
                 .into_owned();
-            (id, chemin)
+            (id, path)
         })
         .collect();
 
     // L'ordre du système de fichiers n'est pas garanti d'une machine à
     // l'autre. Sans ce tri, deux compilations du même code produiraient deux
     // binaires différents — et un diff de build illisible.
-    livres.sort();
+    books.sort();
 
-    let entrees: String = livres
+    let entries: String = books
         .iter()
-        .map(|(id, chemin)| format!("    (\"{id}\", include_str!(r\"{}\")),\n", chemin.display()))
+        .map(|(id, path)| format!("    (\"{id}\", include_str!(r\"{}\")),\n", path.display()))
         .collect();
 
     let code = format!(
         "/// Les livres écrits, embarqués à la compilation. Généré par `build.rs`.\n\
-         pub static LIVRES: &[(&str, &str)] = &[\n{entrees}];\n"
+         pub static BOOKS: &[(&str, &str)] = &[\n{entries}];\n"
     );
 
-    let sortie = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("livres.rs");
-    fs::write(&sortie, code).expect("écriture de livres.rs");
+    let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("livres.rs");
+    fs::write(&output, code).expect("écriture de livres.rs");
 }
 
-fn etat_du_corpus() {
-    let manifeste = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+fn corpus_status() {
+    let manifest_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("../ONTBibleApp/dist/manifest.json")
         .canonicalize()
         .expect("dist/manifest.json introuvable — le dépôt ONTBibleApp doit être à côté");
 
-    println!("cargo:rerun-if-changed={}", manifeste.display());
-    let source = fs::read_to_string(&manifeste).expect("manifest.json illisible");
+    println!("cargo:rerun-if-changed={}", manifest_path.display());
+    let source = fs::read_to_string(&manifest_path).expect("manifest.json illisible");
 
     // Une lecture au motif plutôt qu'un analyseur JSON : `build.rs` n'a pas
     // accès aux dépendances du paquet, et faire entrer `serde_json` en
     // dépendance de compilation pour cinq entiers serait cher payé.
-    for (cle, variable) in [
+    for (key, variable) in [
         ("books", "CORPUS_LIVRES"),
         ("booksWritten", "CORPUS_LIVRES_ECRITS"),
         ("chapters", "CORPUS_UNITES"),
         ("verses", "CORPUS_VERSETS"),
         ("glossaryEntries", "CORPUS_LEXIQUE"),
     ] {
-        let valeur = entier(&source, cle)
-            .unwrap_or_else(|| panic!("clé « {cle} » absente de manifest.json"));
-        println!("cargo:rustc-env={variable}={valeur}");
+        let value =
+            full(&source, key).unwrap_or_else(|| panic!("clé « {key} » absente de manifest.json"));
+        println!("cargo:rustc-env={variable}={value}");
     }
 }
 
-/// Le premier entier qui suit `"cle":` dans le document.
-fn entier(source: &str, cle: &str) -> Option<u32> {
-    let debut = source.find(&format!("\"{cle}\""))? + cle.len() + 2;
-    let reste = &source[debut..];
-    let apres_deux_points = reste.find(':')? + 1;
-    reste[apres_deux_points..]
+/// Le premier entier qui suit `"key":` dans le document.
+fn full(source: &str, key: &str) -> Option<u32> {
+    let start = source.find(&format!("\"{key}\""))? + key.len() + 2;
+    let remainder = &source[start..];
+    let after_colon = remainder.find(':')? + 1;
+    remainder[after_colon..]
         .trim_start()
         .chars()
         .take_while(char::is_ascii_digit)
@@ -242,25 +242,25 @@ fn entier(source: &str, cle: &str) -> Option<u32> {
 /// Le calcul passe par le nombre de jours depuis 1970 et la règle des
 /// bissextiles. Une approximation en « 365,25 jours » dériverait d'un jour tous
 /// les siècles, et se tromperait donc d'année un 31 décembre.
-fn annee() -> i32 {
+fn year() -> i32 {
     let jours = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .expect("horloge antérieure à 1970")
         .as_secs()
         / 86_400;
 
-    let mut annee = 1970;
+    let mut year = 1970;
     let mut restant = jours as i64;
     loop {
-        let longueur = if bissextile(annee) { 366 } else { 365 };
-        if restant < longueur {
-            return annee;
+        let length = if is_leap_year(year) { 366 } else { 365 };
+        if restant < length {
+            return year;
         }
-        restant -= longueur;
-        annee += 1;
+        restant -= length;
+        year += 1;
     }
 }
 
-fn bissextile(annee: i32) -> bool {
-    (annee % 4 == 0 && annee % 100 != 0) || annee % 400 == 0
+fn is_leap_year(year: i32) -> bool {
+    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
 }

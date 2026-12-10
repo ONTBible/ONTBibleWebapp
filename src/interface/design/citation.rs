@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
-use crate::domaine::texte::Verset as VersetDomaine;
-use crate::interface::design::{Lien, Verset};
+use crate::domain::text::Verse as DomainVerse;
+use crate::interface::design::{Link, Verse};
 
 /// Un ou plusieurs versets tirés du corpus, cités dans une page de prose.
 ///
@@ -24,7 +24,7 @@ use crate::interface::design::{Lien, Verset};
 /// de prose : dans la mesure de 38 rem, moins le retrait de la carte, le corps
 /// à 21 px se césure à chaque ligne — « fonctionnelle-ment », « primor-diales ».
 ///
-/// Le réflexe est de passer le bloc en `large`. Il ne faut pas : à 52 rem, la
+/// Le réflexe est de passer le bloc en `wide`. Il ne faut pas : à 52 rem, la
 /// **prose** de la section monte à près de 79 signes par ligne — au-delà de la
 /// fourchette confortable — et c'est elle qui se met alors à se césurer. On
 /// déplace le défaut au lieu de le corriger.
@@ -42,25 +42,25 @@ use crate::interface::design::{Lien, Verset};
 /// jour où on l'a écrite : le vault corrigerait un verset et la page de fond
 /// continuerait d'en montrer l'ancienne forme, sans que rien ne le signale.
 #[component]
-pub fn Citation(
+pub fn Quote(
     /// Le renvoi tel qu'on le cite — « Bereshit 1:2 ».
     #[prop(into)]
-    renvoi: String,
+    cross_reference: String,
     /// Le chemin du chapitre dans la liseuse.
     #[prop(into)]
-    chemin: String,
+    path: String,
     /// Les versets, dans l'ordre où on les cite.
-    versets: Vec<VersetDomaine>,
+    verses: Vec<DomainVerse>,
 ) -> impl IntoView {
     view! {
-        <figure class="halo m-0 my-12 rounded-carte border border-or/25 bg-surface-haute px-7 py-8 lg:-mx-16">
-            {versets
+        <figure class="halo m-0 my-12 rounded-card border border-gold/25 bg-surface-raised px-7 py-8 lg:-mx-16">
+            {verses
                 .into_iter()
-                .map(|v| view! { <Verset verset=v /> })
+                .map(|v| view! { <Verse verse=v /> })
                 .collect_view()}
 
-            <figcaption class="mt-6 text-sm uppercase tracking-capitales text-encre-douce">
-                <Lien href=chemin>{renvoi}</Lien>
+            <figcaption class="mt-6 text-sm uppercase tracking-caps text-ink-soft">
+                <Link href=path>{cross_reference}</Link>
             </figcaption>
         </figure>
     }

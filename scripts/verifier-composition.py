@@ -186,7 +186,7 @@ def prefixes_restes(document: str) -> list[str]:
 
 # **Les pages qui portent du texte à lire, et elles seules.**
 #
-# `.liseuse` pose une taille de police que le curseur des réglages gouverne :
+# `.reader` pose une taille de police que le curseur des réglages gouverne :
 # tout ce qu'elle contient en hérite. Posée sur les douze pages du gabarit, elle
 # faisait enfler les boutons de connexion et les cartes de « Vous » — c'est-à-
 # dire l'interface, que ce curseur ne doit jamais toucher.
@@ -251,14 +251,14 @@ def main() -> None:
             # rougir la page des réglages.
             #
             # `PageDeLecture` pose un `<div>` ; le sélecteur, des `<button>`.
-            trouvee = re.search(r'<div class="liseuse(?:\s|")', document) is not None
+            trouvee = re.search(r'<div class="reader(?:\s|")', document) is not None
             if attendu != trouvee:
                 fautes += 1
                 if trouvee:
-                    print(f"{page} — `.liseuse` posée sur une page d'interface")
+                    print(f"{page} — `.reader` posée sur une page d'interface")
                     print("    le curseur de taille y ferait enfler les boutons et les cartes")
                 else:
-                    print(f"{page} — `.liseuse` absente d'une page de corpus")
+                    print(f"{page} — `.reader` absente d'une page de corpus")
                     print("    le curseur de taille n'y agrandirait rien")
             prefixes = prefixes_restes(document)
             if prefixes:
@@ -291,7 +291,7 @@ def main() -> None:
     print(
         f"{len(PAGES)} pages, aucune ponctuation double détachable, "
         "aucune imbrication interdite, aucun préfixe de Leptos servi "
-        "et `.liseuse` exactement sur les pages de corpus."
+        "et `.reader` exactement sur les pages de corpus."
     )
 
 
