@@ -1380,7 +1380,8 @@ des témoins relevés en **exécutant le Swift** :
 
 ## 7 bis. Voir le site
 
-### Deux `cargo` sur cette machine, et c'est le mauvais qui gagne
+### Deux `cargo` sur cette machine — **réglé le 10 décembre 2026**, et le témoin a disparu avec le défaut
+
 
 **Mesuré le 10 décembre 2026**, après une construction qui a échoué en
 accusant une cible installée ailleurs.
@@ -1402,12 +1403,33 @@ wasm32-unknown-unknown »* — elle **est** installée, mais pour l'autre chaîn
 > (§8 septies) et du « Impossible de trouver le jeton » : juste sur ce qu'il
 > voit, trompeur sur la cause.
 
-Le geste :
+**Ce n'est plus vrai.** L'auteur a demandé `brew uninstall rust` dans la
+matinée, après qu'une session eut retiré `depends_on "rust"` de `pommier` et
+isolé la chaîne de `vm`. Mesuré après coup :
 
-```bash
-export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
-cargo leptos watch
+```text
+/opt/homebrew/bin/cargo     n'existe plus
+command -v cargo            /opt/homebrew/opt/rustup/bin/cargo
+rustc --print target-list   porte wasm32-unknown-unknown
 ```
+
+Le geste de contournement — `export PATH="/opt/homebrew/opt/rustup/bin:$PATH"`
+— n'est donc **plus nécessaire**. Il reste sans danger, et il reste juste sur
+une machine neuve où Homebrew aurait les deux.
+
+**Si la panne revient**, c'est qu'un `brew install rust` a eu lieu : le
+diagnostic est `command -v cargo`, et la réponse attendue est le chemin sous
+`rustup`. ==Ne pas demander à `rustup target list --installed` : il répond
+« la cible est là » pour une chaîne dont le binaire n'est pas celui qui
+compilera.== La session iOS a eu exactement le même premier remède faux, à la
+même heure, sur `aarch64-unknown-linux-gnu` — *vérifier la cible n'est pas
+vérifier l'effet.*
+
+> ==Un remède appliqué efface le témoin en même temps que le défaut.== Cette
+> section a été écrite vraie et rendue fausse dans l'heure. Elle est gardée
+> parce que la *leçon* survit au défaut : c'est la règle du §8 quater sur le
+> relevé périmé, prise par l'autre bout — un paragraphe périmé dans un document
+> de reprise ne se lit pas comme périmé, il se lit comme une mesure.
 
 **Et `~/.cargo/bin/cargo` n'existe pas.** Une session a écrit
 `~/.cargo/bin/cargo check --features hydrate --target wasm32-unknown-unknown`
