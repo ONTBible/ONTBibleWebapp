@@ -3588,6 +3588,13 @@ select,
   font-weight: 600;
 }
 
+/* La pastille de renvoi parle aussi la langue du système : c'est une commande
+ * de barre, pas une ligne du texte. */
+.ecran-app .pastille-de-lecture {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--ont-ui-subheadline-taille);
+}
+
 /* Le chevron dit « on peut toucher » ; à 60 % d'encre douce il ne le disait
  * plus qu'à qui le cherchait. */
 .ecran-app .chevron {

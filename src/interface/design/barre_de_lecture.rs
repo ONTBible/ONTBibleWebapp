@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-/// La barre du haut de l'écran de lecture — la pastille de renvoi et « aA ».
+/// La barre du haut de l'écran de lecture — le retour, la pastille de renvoi et « aA ».
 ///
 /// ## Deux capsules qui flottent, et non un bandeau
 ///
@@ -53,9 +53,47 @@ pub fn BarreDeLecture(
         // sur toute la largeur de la colonne, et l'on ne pourrait plus
         // sélectionner le premier verset du chapitre.
         <div class="pointer-events-none sticky top-0 z-30 -mx-1 mb-8 flex items-center justify-between gap-3 py-2">
+            <div class="flex min-w-0 max-w-[80%] items-center gap-2">
+            // **La flèche dépile, comme celle de l'app.** Elle revient à l'écran
+            // d'où l'on vient s'il est du site, et sinon au livre — le parent
+            // de ce chapitre dans la pile d'iOS. Sans JavaScript, c'est un lien
+            // vers le livre, et c'est encore juste.
+            //
+            // Ce n'est pas un doublon de la pastille, qui mène aussi au livre :
+            // la pastille dit « aller ailleurs », la flèche dit « revenir ».
+            // Deux gestes, et ils ne coïncident que pour qui arrive d'un lien
+            // partagé. Comparé au simulateur le 10 décembre 2026 : l'app porte
+            // les deux, le site n'avait que la pastille.
+            <a
+                href=chemin.clone()
+                class="presse verre pointer-events-auto flex size-9 shrink-0 items-center justify-center rounded-full text-encre no-underline"
+                aria-label="Retour"
+                on:click=move |_ev| {
+                    #[cfg(feature = "hydrate")]
+                    if crate::interface::historique::ecran_precedent_du_site() {
+                        if let Some(historique) = web_sys::window().and_then(|f| f.history().ok()) {
+                            _ev.prevent_default();
+                            let _ = historique.back();
+                        }
+                    }
+                }
+            >
+                <svg
+                    aria-hidden="true"
+                    viewBox="0 0 24 24"
+                    class="size-[1.05rem]"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.4"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="m15 5-7 7 7 7" />
+                </svg>
+            </a>
             <A
                 href=chemin
-                attr:class="presse verre pointer-events-auto flex max-w-[70%] items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-encre no-underline"
+                attr:class="pastille-de-lecture presse verre pointer-events-auto flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-encre no-underline"
                 attr:aria-label=move || {
                     format!("Aller à un autre passage — actuellement {}", pastille.get())
                 }
@@ -77,6 +115,7 @@ pub fn BarreDeLecture(
                     <path d="M2.5 4.5 6 8l3.5-3.5" />
                 </svg>
             </A>
+            </div>
 
             {children.map(|enfants| {
                 view! { <div class="pointer-events-auto flex items-center">{enfants()}</div> }
