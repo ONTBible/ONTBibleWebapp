@@ -1252,9 +1252,30 @@ fn BarreDOnglets() -> impl IntoView {
                         // boucle de rendu, sans quoi la navigation le détruit
                         // et les attributs le relisent.
                         let actif = move || on_y_est(&chemin.get(), &ici());
+                        // **L'onglet du compte ouvre la feuille**, comme la ligne de
+                        // la barre latérale — demandé par Gloire le 10 décembre
+                        // 2026 : il n'y a plus de page du compte à servir. Les
+                        // autres onglets naviguent toujours. Le `href` reste, pour
+                        // un appui long, un nouvel onglet, ou l'absence de
+                        // JavaScript — l'adresse ouvre alors la feuille d'elle-même.
+                        let est_le_compte = destination.segment == COMPTE.segment;
                         view! {
                             <li class="flex-1">
                                 <A
+                                    on:click=move |evenement: leptos::ev::MouseEvent| {
+                                        if !est_le_compte
+                                            || evenement.button() != 0
+                                            || evenement.meta_key()
+                                            || evenement.ctrl_key()
+                                            || evenement.shift_key()
+                                            || evenement.alt_key()
+                                        {
+                                            return;
+                                        }
+                                        if crate::interface::pages::ouvrir_le_compte() {
+                                            evenement.prevent_default();
+                                        }
+                                    }
                                     // **La place retenue, pas la racine.**
                                     // Un onglet qu'on retrouve doit rendre ce
                                     // qu'on y avait laissé — c'est ce que fait

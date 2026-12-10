@@ -28,10 +28,22 @@ pub fn Compte() -> impl IntoView {
     // que la page « Vous » de la webapp soit *exactement* l'onglet Vous de
     // l'app iOS, et que rien n'y reste de l'ancienne sauf le choix de
     // l'habillage. L'édition garde la sienne : elle reproduit la production.
+    //
+    // **Sous la webapp, il n'y a plus de page du compte** — demandé par Gloire
+    // le 10 décembre 2026 : « je veux que la page account en full screen ne
+    // soit plus servie, et que lorsque je mets account dans l'URL ce soit le
+    // popup qui s'ouvre ». L'adresse rend donc la Bible, et la feuille du compte
+    // **ouverte par-dessus** : `fournir_le_compte` lit l'adresse au montage.
+    //
+    // La Bible et non une autre : c'est l'onglet où l'on arrive, et la feuille
+    // se referme sur elle — `FeuilleDuCompte` la donne en `retour`.
+    //
+    // L'adresse reste celle du retour OAuth : un lecteur qui vient de se
+    // connecter retrouve son compte ouvert, au-dessus de la Bible.
     if crate::interface::arbre::sous_l_edition() {
         view! { <CompteDeLEdition /> }.into_any()
     } else {
-        view! { <VousDeLApp /> }.into_any()
+        view! { <super::lire::Lire /> }.into_any()
     }
 }
 
@@ -1262,35 +1274,13 @@ fn Credits() -> impl IntoView {
 // - **l'habillage**, qui n'existe que sur le site, a sa propre section — c'est
 //   la seule chose gardée de l'ancienne page.
 
-#[component]
-fn VousDeLApp() -> impl IntoView {
-    view! {
-        <Tete
-            titre="Votre compte"
-            description="Ouvrir un compte pour retrouver vos surlignages et vos notes \
-                         d'un appareil à l'autre. La lecture, elle, n'en demande aucun."
-            chemin=crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant())
-        />
-
-        // **Sans `corpus`**, délibérément : le curseur de taille du corps ne
-        // doit pas faire enfler les boutons ni les cartes (§8 duodecies).
-        // **« Compte » et non plus « Vous »** — décision de l'auteur le
-        // 10 décembre 2026, portée d'abord dans l'app (« compte en FR, account
-        // en EN »). Le prénom de remplacement de la barre, lui, reste « Vous » :
-        // là, le mot s'adresse à la personne, il ne nomme pas l'écran.
-        <PageDeLecture liste=true titre="Compte">
-            <CorpsDuCompte />
-        </PageDeLecture>
-    }
-}
-
 /// Ce que l'écran Compte contient — **sans** sa page autour.
 ///
 /// Deux hôtes le rendent, et c'est pourquoi il est détaché :
 ///
 /// | | où | pour qui |
 /// |---|---|---|
-/// | la page `/fr/webapp/compte` | `VousDeLApp` | l'iPhone, l'adresse directe, le retour OAuth |
+/// | l'adresse `/fr/webapp/account` | `Lire` + la feuille ouverte | l'adresse directe, le retour OAuth |
 /// | la feuille centrée | [`FeuilleDuCompte`] | l'iPad, depuis la barre latérale |
 ///
 /// C'est la forme de l'app : `YouTab` est le même écran dans l'onglet de
@@ -1354,7 +1344,16 @@ pub struct CompteOuvert(pub RwSignal<bool>);
 /// au-dessus de la barre latérale **et** de la feuille, pour que les deux le
 /// voient.
 pub fn fournir_le_compte() {
-    provide_context(CompteOuvert(RwSignal::new(false)));
+    // **Ouverte dès l'arrivée si l'adresse est la sienne.** La navigation — donc
+    // ce contexte — est remontée à chaque page : lire l'adresse ici suffit, sans
+    // écouter le routeur. Et le serveur la lit aussi : la feuille sort ouverte
+    // du HTML, sans un éclair de la Bible seule avant l'hydratation.
+    let chemin = leptos_router::hooks::use_location()
+        .pathname
+        .get_untracked();
+    let par_son_adresse = chemin.trim_end_matches('/')
+        == crate::domaine::chemins::compte(crate::domaine::lecture::Arbre::Webapp);
+    provide_context(CompteOuvert(RwSignal::new(par_son_adresse)));
 }
 
 /// Ouvre la feuille du compte. Rend `false` si personne ne l'a fournie : la
@@ -1398,7 +1397,9 @@ pub fn FeuilleDuCompte() -> impl IntoView {
     let Some(CompteOuvert(ouvert)) = use_context::<CompteOuvert>() else {
         return ().into_any();
     };
-    let deja_ouverte = RwSignal::new(false);
+    // Monté d'emblée si la feuille s'ouvre dès l'arrivée : le serveur doit alors
+    // rendre le compte, pas une feuille vide qui se remplirait après coup.
+    let deja_ouverte = RwSignal::new(ouvert.get_untracked());
     Effect::new(move |_| {
         if ouvert.get() {
             deja_ouverte.set(true);
@@ -1406,7 +1407,16 @@ pub fn FeuilleDuCompte() -> impl IntoView {
     });
 
     view! {
-        <crate::interface::design::feuille::Feuille ouverte=ouvert titre="Compte" pleine=true>
+        // L'adresse suit la feuille : ouverte d'un geste, l'adresse devient
+        // `/account` — elle se partage, se recharge, et rouvre la feuille.
+        // Refermée après une arrivée directe, on revient à la Bible.
+        <crate::interface::design::feuille::Feuille
+            ouverte=ouvert
+            titre="Compte"
+            pleine=true
+            adresse=crate::domaine::chemins::compte(crate::domaine::lecture::Arbre::Webapp)
+            retour=crate::domaine::chemins::bible(crate::domaine::lecture::Arbre::Webapp)
+        >
             <Show when=move || deja_ouverte.get()>
                 <CorpsDuCompte />
             </Show>
