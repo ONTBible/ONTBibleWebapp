@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::domain::corpus::{BookEntry, Collection, Container, Section};
-use crate::interface::design::reading_settings::preferences;
+use crate::interface::design::reading_settings::register;
 use crate::interface::design::{ExpandableRow, Group, Row, SectionHeader};
 
 /// Le sommaire du corpus — les 70 livres, écrits ou non.
@@ -97,17 +97,14 @@ pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
     collections
         .into_iter()
         .map(|collection| {
-            let title = collection.title.clone();
-            let french = collection.french.clone();
-            let gloss = collection.gloss.clone();
+            let heading = title_of(collection.title.clone(), collection.french.clone());
+            let (ont, french, gloss) = (collection.title, collection.french, collection.gloss);
             let sections = collection.sections;
             view! {
                 <section class="corpus-collection mb-8 last:mb-0">
-                    <SectionHeader collection=true gloss=Box::new({
-                        let f = french.clone();
-                        let g = gloss.clone();
-                        move || subtitle(f, g, "").into_any()
-                    })>{title}</SectionHeader>
+                    <SectionHeader collection=true gloss=Box::new(move || {
+                        second_name(ont, french, gloss, "", false).into_any()
+                    })>{heading}</SectionHeader>
                     {if edition {
                         sections
                             .into_iter()
@@ -139,12 +136,18 @@ pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
 /// d'une partie : les en-têtes de conteneur et la césure du *Ḥurban* viennent
 /// avec, sans qu'on ait à les redire.
 fn expanded_shelf(section: Section) -> AnyView {
-    let title = section.title.clone();
-    let second = subtitle(section.french.clone(), section.gloss.clone(), "mb-5");
+    let heading = title_of(section.title.clone(), section.french.clone());
+    let second = second_name(
+        section.title.clone(),
+        section.french.clone(),
+        section.gloss.clone(),
+        "mb-5",
+        false,
+    );
 
     view! {
         <div class="mb-12 last:mb-0">
-            <h3 class="mb-1 text-sm uppercase tracking-caps text-accent">{title}</h3>
+            <h3 class="mb-1 text-sm uppercase tracking-caps text-accent">{heading}</h3>
             {second}
             <Group>
                 {lay_out(section).into_iter().map(summary_row).collect_view()}
@@ -171,15 +174,21 @@ fn expanded_shelf(section: Section) -> AnyView {
 /// Une partie sans aucun livre écrit se déplie quand même : son plan est le
 /// propos — « l'ampleur *est* le propos ».
 fn part_row(section: Section) -> AnyView {
-    let title = section.title.clone();
+    let heading = title_of(section.title.clone(), section.french.clone());
     let written = section.books.iter().filter(|l| l.written).count();
     let total = section.books.len();
-    let second = subtitle(section.french.clone(), section.gloss.clone(), "");
+    let second = second_name(
+        section.title.clone(),
+        section.french.clone(),
+        section.gloss.clone(),
+        "",
+        false,
+    );
     let books = lay_out(section);
 
     view! {
         <ExpandableRow
-            title=Box::new(move || title.into_any())
+            title=Box::new(move || view! { {heading} }.into_any())
             subtitle=Box::new(move || second.into_any())
             value=Box::new(move || {
                 view! { <span class="tabular-figures">{written} "/" {total}</span> }.into_any()
@@ -220,11 +229,15 @@ fn summary_row(element: Element) -> AnyView {
         return app_book_row(book);
     }
 
-    let name = book.title.clone();
+    let name = title_of(book.title.clone(), book.french.clone());
     let hebrew = book.hebrew.clone();
-    // Le second nom suit le registre choisi. Un livre sans glose garde son
-    // pont : *Marqus* est un nom d'homme, « Marc » est tout ce qu'il y a à dire.
-    let second = subtitle(book.french.clone(), book.gloss.clone(), "");
+    let second = second_name(
+        book.title.clone(),
+        book.french.clone(),
+        book.gloss.clone(),
+        "",
+        true,
+    );
 
     view! {
         <Row
@@ -304,6 +317,7 @@ fn lay_out(section: Section) -> Vec<Element> {
 /// qui distingue *Trei Asar* — douze livres rangés ensemble — du *Ḥurban*, où
 /// le monde du texte a cessé d'exister entre deux lignes.
 fn header(c: Container) -> impl IntoView {
+    let heading = title_of(c.title.clone(), c.french.clone());
     let divider = c.divider.map(|text| {
         view! {
             // **Le filet est en or, et c'est un revirement.**
@@ -327,7 +341,7 @@ fn header(c: Container) -> impl IntoView {
         <li class="list-none border-0">
             {divider}
             <p class="m-0 mt-6 mb-1 text-xs uppercase tracking-caps text-ink-soft first:mt-0">
-                {c.title}
+                {heading}
             </p>
             // Le registre vaut ici comme ailleurs.
             //
@@ -342,40 +356,53 @@ fn header(c: Container) -> impl IntoView {
             // ton dépôt, je signale seulement » — et elle a bien fait : la glose
             // d'un conteneur est facultative, donc l'écart ne se voyait que sur
             // ceux qui en ont une.
-            {subtitle(c.french, c.gloss, "mb-2")}
+            {second_name(c.title, c.french, c.gloss, "mb-2", false)}
         </li>
     }
 }
 
-/// Le second nom, dans le registre que le lecteur a choisi.
+/// Le titre d'un livre ou d'une section, dans le registre du lecteur — voir
+/// [`Register::title`](crate::domain::register::Register::title).
+fn title_of(ont: String, french: String) -> impl Fn() -> String + Send + Sync + 'static {
+    let register = register();
+    move || register.get().title(&ont, &french)
+}
+
+/// Le nom sous le titre, dans le registre du lecteur — voir
+/// [`Register::subtitle`](crate::domain::register::Register::subtitle).
 ///
 /// **Le français par défaut**, parce qu'un lecteur qui arrive doit pouvoir se
 /// repérer avec les mots qu'il connaît. En glose, il lit ce que le nom ONT
 /// veut dire — et l'écart entre les deux est ce que le projet montre : *torah*,
-/// l'instruction qui vise, est devenue « la Loi », le code qui contraint.
+/// l'instruction qui vise, est devenue *nomos*, le code qui contraint.
 ///
-/// Rien ne s'affiche quand il n'y a rien à dire : une section dont la glose
-/// redirait le pont — *Ketouvim* est « Écrits » des deux côtés — n'en porte
-/// pas, et la ligne disparaît plutôt que de se répéter.
-fn subtitle(french: String, gloss: Option<String>, margin: &'static str) -> impl IntoView {
-    let prefs = preferences();
+/// `book` : le nom ONT d'un livre est une translittération, et garde son
+/// italique quand il passe sous un titre français. Celui d'une section n'en a
+/// jamais eu, comme chez l'app.
+fn second_name(
+    ont: String,
+    french: String,
+    gloss: Option<String>,
+    margin: &'static str,
+    book: bool,
+) -> impl IntoView {
+    let register = register();
     move || {
-        let text = if prefs.get().french {
-            french.clone()
-        } else {
-            gloss.clone().unwrap_or_else(|| french.clone())
-        };
-        (!text.is_empty()).then(|| {
-            view! {
-                <p class=format!("secondary-name m-0 text-[0.82em] text-ink-soft/70 {margin}")>
-                    {text.clone()}
-                </p>
-            }
+        let register = register.get();
+        let text = register.subtitle(&ont, &french, gloss.as_deref())?;
+        let italic = book && register.french_is_title(&french);
+        Some(view! {
+            <p
+                class=format!("secondary-name m-0 text-[0.82em] text-ink-soft/70 {margin}")
+                class=("italic", italic)
+            >
+                {text}
+            </p>
         })
     }
 }
 
-/// Tout second nom passe par `subtitle`, et donc par le registre.
+/// Tout nom de livre ou de section passe par le registre.
 ///
 /// ## Pourquoi un test, et pas une relecture
 ///
@@ -389,10 +416,29 @@ fn subtitle(french: String, gloss: Option<String>, margin: &'static str) -> impl
 /// juste, elle affiche bien un nom français, et rien n'y manque *en apparence*.
 ///
 /// Le test cherche donc la **forme** du défaut plutôt que le cas : un champ
-/// `french` interpolé dans une vue sans passer par la fonction qui décide.
+/// `french` ou `title` interpolé dans une vue sans passer par les deux
+/// fonctions qui décident, `title_of` et `second_name`.
+///
+/// ## Il ne pouvait plus rougir, du 10 au 10 décembre 2026
+///
+/// Le renommage en anglais a changé `.francais` en `.french` et `sous_titre`
+/// en `subtitle` dans le code, pas dans les deux chaînes que ce test cherchait.
+/// Il passait donc, et ne regardait plus rien. Relevé en portant le français
+/// reçu en titre, quand le registre a reçu sa seconde moitié.
 #[cfg(all(test, feature = "ssr"))]
 mod tests {
-    /// Aucun `french` n'est peint directement dans une vue de ce module.
+    /// Les lignes qui peignent un nom sans passer par le registre.
+    fn raw_names(source: &str) -> Vec<&str> {
+        source
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.starts_with("//"))
+            .filter(|line| line.contains(".french}") || line.contains(".title}"))
+            .collect()
+    }
+
+    /// Aucun `french` ni `title` n'est peint directement dans une vue de ce
+    /// module.
     #[test]
     fn registry_cannot_be_bypassed() {
         // Le module de tests est écarté : il **cite** le défaut pour
@@ -404,23 +450,25 @@ mod tests {
             .map(|(before, _)| before)
             .unwrap_or(full);
 
-        // On relève les interpolations `{…french}` d'une vue, en écartant la
-        // seule légitime : l'argument passé à `subtitle`, qui *est* le point
-        // de décision.
-        let faults: Vec<&str> = source
-            .lines()
-            .map(str::trim)
-            .filter(|line| !line.starts_with("//"))
-            .filter(|line| line.contains(".francais}"))
-            .filter(|line| !line.contains("sous_titre("))
-            .collect();
-
+        let faults = raw_names(source);
         assert!(
             faults.is_empty(),
-            "un second nom est peint sans passer par `sous_titre`, donc sans le \
-             registre — le lecteur qui a choisi la glose verra le français à cet \
-             endroit et nulle part ailleurs :\n  {}",
+            "un nom est peint sans passer par `title_of` ou `second_name`, donc \
+             sans le registre — le lecteur verra à cet endroit un autre nom que \
+             partout ailleurs :\n  {}",
             faults.join("\n  ")
+        );
+    }
+
+    /// La garde rougit sur le défaut d'origine — sinon elle se tairait encore,
+    /// comme elle s'est tue après le renommage.
+    #[test]
+    fn the_guard_catches_the_original_fault() {
+        let fault = "            <p>\n                {c.french}\n            </p>";
+        assert_eq!(raw_names(fault), vec!["{c.french}"]);
+        assert_eq!(
+            raw_names("// {c.title} cité dans un commentaire"),
+            Vec::<&str>::new()
         );
     }
 }
@@ -428,10 +476,21 @@ mod tests {
 /// La rangée d'un livre, comme `BookRow` dans `BibleTab.swift`.
 fn app_book_row(book: BookEntry) -> AnyView {
     let rank = book.rank;
-    let name = book.title.clone();
+    let name = title_of(book.title.clone(), book.french.clone());
+    let upright = {
+        let register = register();
+        let french = book.french.clone();
+        move || register.get().french_is_title(&french)
+    };
     let verses = book.verses;
     let written = book.written;
-    let second = subtitle(book.french.clone(), book.gloss.clone(), "");
+    let second = second_name(
+        book.title.clone(),
+        book.french.clone(),
+        book.gloss.clone(),
+        "",
+        true,
+    );
 
     view! {
         <Row
@@ -442,7 +501,10 @@ fn app_book_row(book: BookEntry) -> AnyView {
                     // (`book.empty ? .secondary : .primary`). Demandé par
                     // l'auteur : « les livres vides sont un peu grisés ».
                     <span class="book-row" class=("empty-book", !written)>{rank}</span>
-                    {name}
+                    // Un titre français passe en romain : l'italique est celui
+                    // de la translittération (`BookRow`,
+                    // `.italic(!frenchIsTitle)`).
+                    <span class=("received-title", upright)>{name}</span>
                 }
                     .into_any()
             })

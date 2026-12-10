@@ -113,6 +113,9 @@ pub fn Read() -> impl IntoView {
             <Suspense fallback=|| ()>
                 {move || Suspend::new(async move {
                     let from_account = position.await.ok().flatten();
+                    // Le sommaire, pour nommer le livre dans le registre du
+                    // lecteur : la place retenue ne porte que son titre ONT.
+                    let collections = plan.await.unwrap_or_default();
                     view! {
                         {move || {
                             // **Le compte transporte la place, il ne la donne
@@ -127,7 +130,14 @@ pub fn Read() -> impl IntoView {
                                     from_account.clone(),
                                     local.get(),
                                 )
-                                .map(|position| view! { <ResumeCard position /> })
+                                .map(|position| {
+                                    let book = crate::domain::corpus::book_entry(
+                                            &collections,
+                                            &position.book_id,
+                                        )
+                                        .cloned();
+                                    view! { <ResumeCard position book /> }
+                                })
                         }}
                     }
                 })}

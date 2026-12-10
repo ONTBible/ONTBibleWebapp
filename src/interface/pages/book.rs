@@ -29,6 +29,7 @@ pub fn Book() -> impl IntoView {
     let _preferences = provide_preferences();
 
     let edition = crate::interface::tree::under_edition();
+    let register = crate::interface::design::register();
 
     view! {
         <Suspense fallback=|| ()>
@@ -58,6 +59,20 @@ pub fn Book() -> impl IntoView {
                         let french = (!book.french.is_empty()
                             && !book.title.contains(&book.french))
                             .then(|| book.french.clone());
+                        // **Sous l'app, le titre et le nom de dessous suivent le
+                        // registre** — `.ontTitreDEcran(Registre.title(…))` et
+                        // `Registre.subtitle(…)` dans `BibleTab`. Le français
+                        // reçu allumé met « Genèse » en titre et *Bereshit*
+                        // dessous ; éteint, *Bereshit* et sa glose.
+                        let heading = Signal::derive({
+                            let (ont, french) = (book.title.clone(), book.french.clone());
+                            move || register.get().title(&ont, &french)
+                        });
+                        let second_name = {
+                            let (ont, french, gloss) =
+                                (book.title.clone(), book.french.clone(), book.gloss.clone());
+                            move || register.get().subtitle(&ont, &french, gloss.as_deref())
+                        };
                         let units = book.units.len();
                         let verses = book.verses;
                         view! {
@@ -102,7 +117,7 @@ pub fn Book() -> impl IntoView {
                                 } else {
                                     String::new()
                                 }
-                                title=book.title.clone()
+                                title=heading
                                 // **Le chapeau tient sur une ligne**, comme
                                 // chez l'app. Il portait le nom hébreu en corps
                                 // 2xl sur sa propre ligne, puis le compte sur
@@ -117,13 +132,17 @@ pub fn Book() -> impl IntoView {
                                 lede=Some(Box::new(move || {
                                     view! {
                                         <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                                            {french
-                                                .filter(|_| !edition)
-                                                .map(|french| {
-                                                    view! {
-                                                        <span class="italic text-ink-soft">
-                                                            {french}
-                                                        </span>
+                                            {(!edition)
+                                                .then(|| {
+                                                    move || {
+                                                        second_name()
+                                                            .map(|name| {
+                                                                view! {
+                                                                    <span class="italic text-ink-soft">
+                                                                        {name}
+                                                                    </span>
+                                                                }
+                                                            })
                                                     }
                                                 })}
                                             <span

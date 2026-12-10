@@ -322,6 +322,19 @@ impl Collection {
     }
 }
 
+/// L'entrée d'un livre au sommaire, par son identifiant.
+///
+/// Elle porte ce que le texte complet d'un livre ne porte pas : sa **glose**,
+/// le second nom du registre ONT. La page d'un livre et « Mes surlignages » la
+/// cherchent ici pour nommer le livre comme le sommaire le nomme.
+pub fn book_entry<'a>(collections: &'a [Collection], id: &str) -> Option<&'a BookEntry> {
+    collections
+        .iter()
+        .flat_map(|c| c.sections.iter())
+        .flat_map(|s| s.books.iter())
+        .find(|b| b.id == id)
+}
+
 /// Une fiche de lexique.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LexiconEntry {

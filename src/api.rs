@@ -99,6 +99,10 @@ pub struct BookDto {
     pub french: String,
     #[serde(rename = "hebreu")]
     pub hebrew: String,
+    /// Ce que le nom ONT veut dire — le second nom du registre ONT. Le texte
+    /// complet d'un livre ne le porte pas : il vient du sommaire.
+    #[serde(rename = "glose", default)]
+    pub gloss: Option<String>,
     #[serde(rename = "unites")]
     pub units: Vec<UnitDto>,
     #[serde(rename = "versets")]
@@ -113,9 +117,12 @@ pub struct BookDto {
 /// une pour l'hydratation.
 #[server(prefix = "/api", endpoint = "book")]
 pub async fn book(id: String) -> Result<Option<BookDto>, ServerFnError> {
-    let Some(book) = corpus()?.book(&id) else {
+    let corpus = corpus()?;
+    let Some(book) = corpus.book(&id) else {
         return Ok(None);
     };
+    let gloss = crate::domain::corpus::book_entry(corpus.table_of_contents(), &id)
+        .and_then(|entry| entry.gloss.clone());
 
     // L'introduction d'abord : c'est sa place dans le livre.
     let units = book
@@ -137,6 +144,7 @@ pub async fn book(id: String) -> Result<Option<BookDto>, ServerFnError> {
         title: book.title.clone(),
         french: book.french.clone(),
         hebrew: book.hebrew.clone(),
+        gloss,
         units,
         verses: book.verse_count(),
     }))
@@ -730,6 +738,9 @@ pub struct HighlightedVerse {
     /// « Bereshit » ne reconnaît pas la section où il a marqué.
     #[serde(rename = "livre_francais")]
     pub french_book: String,
+    /// Sa glose — le second nom quand le lecteur a éteint le français reçu.
+    #[serde(rename = "livre_glose", default)]
+    pub book_gloss: Option<String>,
     #[serde(rename = "unite_id")]
     pub unit_id: String,
     /// Le titre de l'unité — « Bereshit 1 ».
@@ -845,6 +856,8 @@ pub async fn my_verses() -> Result<Vec<HighlightedVerse>, ServerFnError> {
 
         found.push(HighlightedVerse {
             french_book: book.french.clone(),
+            book_gloss: crate::domain::corpus::book_entry(corpus.table_of_contents(), &book.id)
+                .and_then(|entry| entry.gloss.clone()),
             when_displayed: french_date(marked.updated_at),
             book_id: marked.book_id.clone(),
             book_title: book.title.clone(),
