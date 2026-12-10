@@ -4041,11 +4041,36 @@ select,
 .app-screen .chevron {
   color: var(--ont-label);
   opacity: 1;
-  width: 0.8em;
-  height: 0.8em;
-  /* Calibré sur la mesure, pas à l'œil : à 3, le trait faisait 5 px de large
-     contre 6 chez l'app — rapport 1,20, donc 3,6. */
-  stroke-width: 3.6;
+  /* **7 × 12 pt, like the app's** — measured on the Bible tab, 10 December
+     2026; at 0.8 em it was 6 × 9.5. The stroke keeps its absolute width (the
+     earlier calibration: 2 px, the app's 2.5 pt at the tip): 3.6 units of a
+     0.8 em box are 3 units of a 0.96 em one. */
+  width: 0.96em;
+  height: 0.96em;
+  stroke-width: 3;
+  /* The trace occupies the middle of its box: without this, the value and the
+     chevron stood 17.5 pt apart, where the app leaves 12 (−0.3 em still left 13). */
+  margin-inline-start: -0.36em;
+}
+
+/* ── Une rangée, et son en-tête, retraits mesurés sur l'app ────────────────────
+ *
+ * 10 December 2026, the Bible tab and the « Vous » sheet, 2 px per pt, from the
+ * card's left edge:
+ *
+ *                         app      the site before
+ *     row title, subtitle 20.5     17
+ *     section header      20.5     5      — the app aligns it on the rows
+ *
+ * The app's list puts one vertical line through the header, the title and the
+ * subtitle; the site had three. Scoped to the app's screens: the edition sets
+ * its lists its own way. */
+.app-screen .list-card > li {
+  padding-inline-start: 1.25rem;
+}
+
+.app-screen .section-header {
+  padding-inline-start: 1.25rem;
 }
 
 /* ── Le pli d'un rayon de la barre latérale, comme sur le Mac ─────────────────

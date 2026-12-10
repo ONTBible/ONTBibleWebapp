@@ -67,8 +67,11 @@ pub fn ResumeCard(position: Position) -> impl IntoView {
         <A
             href=path
             attr:class=if hero {
+                // **16 px, the app's `ONTHero`** — measured on the Bible tab,
+                // 10 December 2026: its text starts 17 pt from the slab's edge
+                // (16 and the « R »'s bearing), the site's started at 21.5.
                 "pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 \
-                 rounded-block bg-brand-ink px-5 py-4 text-on-brand-accent no-underline"
+                 rounded-block bg-brand-ink px-4 py-4 text-on-brand-accent no-underline"
             } else {
                 "pressed hover-lift hover-lift--raised list-card mb-8 flex items-center gap-4 \
                  rounded-block bg-surface px-5 py-4 no-underline"
@@ -108,7 +111,13 @@ pub fn ResumeCard(position: Position) -> impl IntoView {
                 viewBox="0 0 24 24"
                 // Sur l'aplat, la flèche prend l'encre du pavé : l'or sur de
                 // l'or ne se voit pas, et le hero n'a qu'une couleur.
-                class="size-5 shrink-0"
+                // **20 × 16.5 pt on the slab, as the app draws it**: the
+                // site's was 15 × 13, and proportionally narrower — a bigger
+                // box alone would not have made it the same arrow. The trace
+                // below is drawn to that ratio; the edition keeps its size.
+                class="shrink-0"
+                class=("size-[1.625rem]", hero)
+                class=("size-5", !hero)
                 class=("text-accent", !hero)
                 fill="none"
                 stroke="currentColor"
@@ -116,8 +125,8 @@ pub fn ResumeCard(position: Position) -> impl IntoView {
                 stroke-linecap="round"
                 stroke-linejoin="round"
             >
-                <path d="M4 5v7a3 3 0 0 0 3 3h13" />
-                <path d="m16 11 4 4-4 4" />
+                <path d="M3.7 5.3v6.4a3 3 0 0 0 3 3h13.6" />
+                <path d="m16.3 10.7 4 4-4 4" />
             </svg>
         </A>
     }
