@@ -258,8 +258,8 @@ fn Absente() -> impl IntoView {
             titre="Fiche introuvable"
             description="Ce terme n'a pas de fiche dans le lexique."
             chemin=crate::domaine::chemins::lexique(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
         />
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
 
         <PageDeLecture
                                 corpus=true

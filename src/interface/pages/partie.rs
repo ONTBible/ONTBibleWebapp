@@ -164,8 +164,8 @@ fn Introuvable() -> impl IntoView {
             titre="Partie introuvable"
             description="Cette partie du corpus n'existe pas."
             chemin=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
         />
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
 
         <PageDeLecture
             liste=true

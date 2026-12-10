@@ -719,8 +719,8 @@ fn Absent() -> impl IntoView {
             titre="Passage introuvable"
             description="Ce passage n'a pas encore été restitué."
             chemin=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
         />
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
 
         <PageDeLecture
                                 corpus=true

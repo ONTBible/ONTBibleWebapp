@@ -32,16 +32,16 @@ pub fn Reglages() -> impl IntoView {
     let preferences = fournir_preferences();
 
     view! {
+        // Ce n'est pas une page qu'un moteur doit servir : elle ne porte aucun
+        // contenu, seulement des interrupteurs, et elle est vide sans
+        // JavaScript.
         <Tete
             titre="Réglages de lecture"
             description="Thème, fonte, taille, interligne et niveaux du texte — la liseuse \
                          de La Bible ONT se règle sans compte."
             chemin=crate::domaine::chemins::reglages(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
         />
-        // Ce n'est pas une page qu'un moteur doit servir : elle ne porte aucun
-        // contenu, seulement des interrupteurs, et elle est vide sans
-        // JavaScript.
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
 
         // **Sous « Vous », et non sous la Bible.**
         //

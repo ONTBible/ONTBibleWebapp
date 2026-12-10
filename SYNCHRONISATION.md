@@ -8007,3 +8007,72 @@ vivent dans le binaire installé, et le dernier téléversement Play date du
 > ==Chez Apple, le fichier servi décide ; chez Google, il ne fait qu'autoriser,
 > et c'est le binaire qui décide.== La symétrie qu'on suppose entre les deux
 > plateformes n'existe pas ici.
+
+## Le 10 décembre 2026 — une balise robots par page, et une seule
+
+Le site servait **deux** balises `robots` contradictoires sur huit pages, depuis
+le 28 novembre. `Tete` en émet une pour toutes ; sept pages en ajoutaient une
+seconde, juste après l'appel.
+
+```text
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="robots" content="noindex, follow">
+```
+
+### Pourquoi personne ne l'a vu, et pourquoi ça comptait quand même
+
+Le référencement n'en souffrait pas : Google retient la plus restrictive. Donc
+les pages d'absence étaient bien retirées des index, et le défaut n'avait aucun
+symptôme.
+
+> ==Une garde qui tient par une règle d'arbitrage plutôt que par construction
+> tient jusqu'au jour où quelqu'un lit la première valeur.== Un robot qui
+> s'arrête à la première, un outil d'audit, un relevé à la main : trois
+> lecteurs pour qui la page disait l'inverse de ce qu'on voulait.
+
+Et il a été trouvé par une session voisine qui regardait `/admin` — la
+huitième page. Elle l'a relevé sur la sienne ; il était partout.
+
+### Le correctif est structurel, pas une correction de sept pages
+
+`Tete` prend un `hors_index`, et c'est lui qui choisit la balise. Les sept
+pages passent le drapeau et n'écrivent plus rien — leur justification remonte
+au-dessus de l'appel, elle ne se perd pas.
+
+`seule_tete_ecrit_la_balise_robots` parcourt tout `src/` et refuse qu'un autre
+fichier en émette une. **Éprouvée dans les deux sens** : injection d'une balise
+dans `livre.rs`, échec qui nomme le fichier, retrait, vert.
+
+Elle porte un plancher — `vus > 30` — parce qu'un relevé qui ne parcourt rien
+rend vert. C'est la faute du §8 terdecies, un étage plus bas.
+
+### Et la mesure du témoin a menti trois fois avant de dire vrai
+
+La première injection n'a rien modifié : le `replace` visait une ancre absente
+du fichier, **sans assertion**. La garde a donc passé, et ce vert se lisait
+comme une preuve.
+
+> ==Un `replace` sans assertion ne modifie rien et ne le dit pas. L'épreuve qui
+> suit mesure alors le fichier d'origine, et son vert se lit comme une
+> réussite.==
+
+C'est la troisième fois de la nuit, dont une sur du code livré. La parade est
+celle qu'on connaît : la chaîne cherchée et la chaîne affirmée sont la même, et
+l'on vérifie par `git diff`, jamais par le vert des épreuves.
+
+### `/admin` pose sa propre politique de cache
+
+Le site entier est en `no-cache`, avec sa raison : il autorise le bouton
+« précédent » et n'exige qu'une révalidation. Ce qu'il autorise aussi, c'est
+qu'un intermédiaire garde le **corps** — ce qui ne convient pas à une page qui
+rend qui porte quel droit.
+
+Elle pose `private, no-store` par `ResponseOptions`. Le filtre global rendait
+déjà la main devant un `cache-control` existant : c'est sa première ligne,
+écrite pour une autre raison, et elle n'a pas bougé.
+
+> ==Une règle générale avec sa raison ne se change pas pour une page : la page
+> pose la sienne, et la règle générale s'efface devant elle.==
+
+Mesuré sur le serveur local — `/admin` rend `private, no-store`, les autres le
+`no-store` du mode debug, et les trois une seule balise.
