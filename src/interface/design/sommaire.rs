@@ -438,7 +438,10 @@ fn ligne_de_livre_de_l_app(livre: EntreeDeLivre) -> AnyView {
             chemin=ecrit.then(|| crate::domaine::chemins::livre(crate::interface::arbre::arbre_maintenant(), &livre.id))
             titre=Box::new(move || {
                 view! {
-                    <span class="rang-de-livre">{rang}</span>
+                    // `livre-vide` : le livre recule en entier, comme chez l'app
+                    // (`book.empty ? .secondary : .primary`). Demandé par
+                    // l'auteur : « les livres vides sont un peu grisés ».
+                    <span class="rang-de-livre" class=("livre-vide", !ecrit)>{rang}</span>
                     {nom}
                 }
                     .into_any()

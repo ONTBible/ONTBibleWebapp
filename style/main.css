@@ -3761,3 +3761,11 @@ select,
 .ecran-app .a-venir {
   color: color-mix(in srgb, var(--ont-inkSoft) 70%, transparent);
 }
+
+/* Un livre sans rien à lire recule en entier — titre compris. C'est la règle
+ * de `BookRow` (`.secondary` pour un livre vide), et celle de l'édition : trois
+ * livres lisibles au milieu de soixante-sept atténués disent l'état du
+ * chantier sans une phrase. */
+.ecran-app .titre-de-ligne:has(> .livre-vide) {
+  color: var(--ont-inkSoft);
+}
