@@ -3988,6 +3988,20 @@ select,
   line-height: 1.25;
 }
 
+/* **L'en-tête sobre n'est pas un en-tête de corpus.** La règle ci-dessus vise
+ * « Kenesset », qui nomme une part du corpus et garde la fonte de la marque. Les
+ * en-têtes sobres — « Compte », « Lecture », « Le site » — sont, chez l'app, les
+ * en-têtes de liste d'iOS 26 : mesurés le 10 décembre 2026 dans la feuille du
+ * compte, leur capitale fait 12,5 pt (17 pt de corps, SF Pro demi-gras) et leur
+ * couleur vaut #98929A, le libellé secondaire du système au point près. Le site
+ * leur appliquait la règle du corpus — Jost à 15 px, en #61574C. */
+.ecran-app .entete-de-section .titre-d-entete.entete-sobre {
+  font-family: var(--police-systeme);
+  font-size: var(--ont-ui-headline-taille);
+  font-weight: 600;
+  color: var(--ont-label-2);
+}
+
 /* La pastille de renvoi parle aussi la langue du système : c'est une commande
  * de barre, pas une ligne du texte. */
 .ecran-app .pastille-de-lecture {

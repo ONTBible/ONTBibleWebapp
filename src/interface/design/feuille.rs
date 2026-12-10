@@ -214,8 +214,19 @@ pub fn Feuille(
          transition-opacity duration-200 motion-reduce:transition-none sm:items-center"
     };
     let carte = if pleine {
+        // **Aucun contour.** Gloire, devant les deux côte à côte : « je veux la
+        // même que iPadOS, ça inclut d'enlever le border ». Ce qu'il voyait
+        // n'était pas une bordure mais **l'anneau de focus** du site — or — que
+        // Safari pose sur la feuille quand elle reçoit le focus. La feuille est
+        // un conteneur, pas une commande : elle prend le focus pour que le
+        // clavier soit dedans, pas pour le montrer.
+        //
+        // Coins de 25 : iOS lisse les siens (une courbe continue, pas un arc),
+        // et un cercle de 25 s'y cale à un ou deux points près sur tout le
+        // profil mesuré.
         "relative flex h-[min(41rem,calc(100dvh-2rem))] w-[min(36.3125rem,calc(100vw-2rem))] \
-         flex-col overflow-hidden rounded-[1.3125rem] bg-nuit shadow-2xl"
+         flex-col overflow-hidden rounded-[1.5625rem] bg-nuit shadow-2xl outline-none \
+         focus:outline-none focus-visible:outline-none"
     } else {
         "verre relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
          overflow-y-auto rounded-feuille border border-filet p-5"
@@ -265,20 +276,16 @@ pub fn Feuille(
                 }
             >
                 {if pleine {
-                    // **La barre de titre de l'iPad** : la poignée, puis le
-                    // titre centré. Pas de croix — l'iPad n'en pose aucune ;
-                    // on referme par le voile, Échap ou le retour.
+                    // **La poignée seule.** Le titre n'est pas dans une barre :
+                    // l'iPad le pose en **grand titre**, à gauche, dans le
+                    // contenu — mesuré sur la feuille de l'app, ses capitales
+                    // commencent à 75 pt du haut, à 16,5 pt du bord.
                     view! {
-                        <div class="police-systeme sticky top-0 z-10 flex flex-col items-center \
-                                    bg-nuit/85 pt-2 pb-3 backdrop-blur-md">
-                            <span
-                                aria-hidden="true"
-                                class="mb-3 h-[5px] w-[3.6875rem] rounded-full bg-[var(--ont-label-3)]"
-                            ></span>
-                            <p class="m-0 text-[length:var(--ont-ui-headline-taille)] font-semibold encre-libelle">
-                                {titre_visible}
-                            </p>
-                        </div>
+                        <span
+                            aria-hidden="true"
+                            class="pointer-events-none absolute start-1/2 top-[5px] z-10 h-[4px] \
+                                   w-[3.75rem] -translate-x-1/2 rounded-full bg-[var(--ont-label-3)]"
+                        ></span>
                     }
                         .into_any()
                 } else {
@@ -307,7 +314,19 @@ pub fn Feuille(
                 // `PageDeLecture`, et sans cette classe les listes de l'onglet
                 // sortiraient en Jost et en encre crème au lieu de SF Pro et du
                 // libellé du système.
-                <div class=if pleine { "ecran-app flex-1 overflow-y-auto px-5 pb-6" } else { "pe-9" }>
+                <div class=if pleine { "ecran-app flex-1 overflow-y-auto px-4 pb-6" } else { "pe-9" }>
+                    // Le grand titre : `largeTitle`, Jost gras, au libellé du
+                    // système — celui de l'iPad, qui fait 34 pt et dont les
+                    // capitales mesurent 25.
+                    {pleine
+                        .then(|| {
+                            view! {
+                                <h2 class="m-0 pt-[69.5px] pb-3 font-titre text-[length:var(--ont-ui-largeTitle-taille)] \
+                                           font-bold leading-[1.1] encre-libelle">
+                                    {titre_visible}
+                                </h2>
+                            }
+                        })}
                     {children()}
                 </div>
             </div>
