@@ -31,7 +31,7 @@
 //! `scroll-behavior: smooth` est posé sur `html` (§5), et `scrollTo` en hérite.
 //! Sans `instant`, changer de page lancerait un défilement doux sur toute la
 //! hauteur du document qu'on vient de quitter — jusqu'à vingt-deux mille pixels
-//! pour un chapitre. C'est le piège que `door.rs` a payé en 2026 : *la position
+//! pour un chapitre. C'est le piège que `porte.rs` a payé en 2026 : *la position
 //! demandée doit redevenir la position obtenue.*
 
 // `Effect` et `window_event_listener` ne servent que du côté du navigateur :
@@ -54,7 +54,7 @@ use leptos::prelude::*;
 ///
 /// Le WASM meurt au démarrage, la page reste belle, et plus rien ne répond — le
 /// symptôme du §7 bis, pour la cinquième fois dans ce dépôt. Le banc l'a nommé
-/// en une passe : dix clics, et l'URL ne bougeait plus de `/fr/reader/bible`.
+/// en une passe : dix clics, et l'URL ne bougeait plus de `/fr/liseuse/bible`.
 ///
 /// Un composant qui ne rend rien **n'est pas gratuit** : il occupe une place
 /// dans le comptage des marqueurs, et Leptos n'en pose pas les mêmes des deux
@@ -100,7 +100,7 @@ pub fn scroll_to_top() {
                 return;
             }
             // Un nouvel écran, atteint en naviguant dans le site : la flèche de
-            // retour pourra y revenir (`history.rs`).
+            // retour pourra y revenir (`historique.rs`).
             crate::interface::history::go_forward();
 
             let Some(window) = web_sys::window() else {
@@ -161,7 +161,7 @@ pub fn scroll_to_top() {
         // un `scrollTo` qui hérite du `scroll-behavior: smooth` de la feuille,
         // donc sa descente était encore en cours quand le clic partait. Les deux
         // animations se battaient, et le relevé final rendait la position que
-        // l'instrument lui-même défendait — le piège de `door.rs`, rejoué par
+        // l'instrument lui-même défendait — le piège de `porte.rs`, rejoué par
         // l'outil au lieu du produit.
         //
         // La capture a ensuite été **retirée et mesurée à nouveau** : la bulle

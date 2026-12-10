@@ -6,7 +6,7 @@ use leptos_router::components::A;
 /// ## Deux capsules qui flottent, et non un bandeau
 ///
 /// C'est le dessin d'iOS 26, et il se lit dans le Swift plutôt que dans une
-/// capture : `ChapterView` pose `.ontVerre(path_in: Capsule())` **sur la pastille
+/// capture : `ChapterView` pose `.ontVerre(dans: Capsule())` **sur la pastille
 /// elle-même**, pas sur une barre qui la contiendrait. Le verre appartient à
 /// l'objet, le fond reste le texte. Un bandeau plein d'une largeur d'écran
 /// serait le dessin d'avant — et il couperait la page en deux là où l'app
@@ -145,7 +145,7 @@ pub fn ReadingBar(
 /// ## Un lien, pas une feuille
 ///
 /// L'app ouvre une `.ontFeuille`. Ici la recherche est une **page**, avec son
-/// adresse — `/fr/search?q=…` se partage, se met en signet, et le retour
+/// adresse — `/fr/rechercher?q=…` se partage, se met en signet, et le retour
 /// du navigateur la referme. Même arbitrage que la feuille de prononciation,
 /// et pour la même raison : ce qui ne demande rien n'a pas à être modal.
 ///

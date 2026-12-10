@@ -1,4 +1,4 @@
-//! `/fr/search` — chercher dans le corpus.
+//! `/fr/rechercher` — chercher dans le corpus.
 
 use leptos::prelude::*;
 use leptos_router::hooks::use_query_map;

@@ -84,7 +84,7 @@ pub enum Theme {
 ///
 /// ## Une table, et non deux qui disent la même chose
 ///
-/// Il y avait ici `LA_LISEUSE = ["/fr/webapp", "/fr/lexicon"]`, posée avant que
+/// Il y avait ici `LA_LISEUSE = ["/fr/webapp", "/fr/lexique"]`, posée avant que
 /// le site ne serve deux arbres. Elle répondait à la même question qu'[`Tree`]
 /// — *sommes-nous dans la liseuse ?* — avec une seconde liste à tenir d'accord.
 ///
@@ -103,7 +103,7 @@ impl Theme {
     /// Les bornes du corps, **reprises du curseur de l'app**.
     ///
     /// `Slider(in: 11...28, step: 1)`, défaut 19 — écrites une fois là-bas
-    /// dans `TaillesAuClavier.body`, pour qu'un raccourci ne puisse pas
+    /// dans `TaillesAuClavier.corps`, pour qu'un raccourci ne puisse pas
     /// atteindre une valeur que le curseur refuse. Même raison ici.
     pub const MIN_BODY_SIZE: u8 = 11;
     pub const MAX_BODY_SIZE: u8 = 28;
@@ -165,7 +165,7 @@ impl Theme {
 ///
 /// Georgia est fournie par la plateforme des deux côtés. L'app le note — « on
 /// ne contrôle pas ses fichiers » —, et un navigateur l'a aussi. Les six autres
-/// voyagent en woff2 par `scripts/fonts.sh`, **en trois coupes chacune** :
+/// voyagent en woff2 par `scripts/fontes.sh`, **en trois coupes chacune** :
 /// Regular, Italic, SemiBold.
 ///
 /// Les trois comptent, et l'app dit pourquoi : *une famille amputée de son
@@ -200,7 +200,7 @@ impl Font {
         Font::Georgia,
     ];
 
-    /// Ce que porte `<html data-font="…">`, et donc le sélecteur de la feuille.
+    /// Ce que porte `<html data-fonte="…">`, et donc le sélecteur de la feuille.
     ///
     /// La même chaîne sert des deux côtés du fil — elle voyage dans le JSON du
     /// navigateur *et* dans l'attribut que lit la feuille. Deux tables
@@ -307,7 +307,7 @@ impl Tree {
         }
     }
 
-    /// La racine, barre comprise — `/fr/reader` ou `/fr/webapp`.
+    /// La racine, barre comprise — `/fr/liseuse` ou `/fr/webapp`.
     ///
     /// Sans barre finale : elle se concatène avec une suite qui commence par la
     /// sienne, de sorte que la racine seule reste une adresse valide.
@@ -628,13 +628,13 @@ impl Default for Preferences {
             // à deux lignes de sa définition — « `Auto` : c'est le défaut » — et
             // que tout le §8 duodecies en dépend. Un lecteur neuf avait donc
             // « L'application » cochée dans « Vous », jamais « Selon
-            // l'appareil » : sur un grand écran, `/fr/reader/…` se faisait
+            // l'appareil » : sur un grand écran, `/fr/liseuse/…` se faisait
             // renvoyer vers la webapp, et la préférence se figeait au premier
             // chargement.
             //
-            // Les deux chemins divergeaient en silence : un `ont.reading`
+            // Les deux chemins divergeaient en silence : un `ont.lecture`
             // **sans** la clé retombe sur `Layout::default()`, donc `Auto` ;
-            // **aucun** `ont.reading` passe par ici, donc `Application`. Le même
+            // **aucun** `ont.lecture` passe par ici, donc `Application`. Le même
             // lecteur voyait deux sites selon qu'il avait déjà réglé autre
             // chose.
             //
@@ -825,7 +825,7 @@ mod tests {
     ///
     /// `Preferences::default()` posait `Application` quand le type dit `Auto`
     /// deux lignes sous sa définition. « Selon l'appareil » n'était donc jamais
-    /// en vigueur : sur un grand écran, `/fr/reader/…` se faisait renvoyer
+    /// en vigueur : sur un grand écran, `/fr/liseuse/…` se faisait renvoyer
     /// vers la webapp, et la préférence se figeait au premier chargement.
     ///
     /// Trouvé le 2 octobre 2026 en vidant le profil d'un simulateur et en
@@ -850,8 +850,8 @@ mod tests {
     /// Les deux chemins qui mènent à un habillage par défaut disent la même
     /// chose.
     ///
-    /// Un `ont.reading` **sans** la clé retombe sur `Layout::default()` ;
-    /// **aucun** `ont.reading` passe par `Preferences::default()`. Les deux
+    /// Un `ont.lecture` **sans** la clé retombe sur `Layout::default()` ;
+    /// **aucun** `ont.lecture` passe par `Preferences::default()`. Les deux
     /// valeurs ont divergé pendant tout le chantier des deux arbres, et le même
     /// lecteur voyait deux sites selon qu'il avait déjà réglé autre chose.
     ///
@@ -867,7 +867,7 @@ mod tests {
 
     /// La sérialisation d'un habillage **est** la clé que le script relit.
     ///
-    /// Le script d'avant-rendu lit `ont.reading` et compare `o.layout` aux
+    /// Le script d'avant-rendu lit `ont.lecture` et compare `o.habillage` aux
     /// clés qu'il connaît : si `serde` rendait « Auto » là où le script attend
     /// « auto », le lecteur retomberait sur le défaut sans qu'aucune erreur ne
     /// le dise — et la préférence paraîtrait ne pas tenir d'une visite à
@@ -1235,7 +1235,7 @@ mod body_tests {
 
     /// ## Les bornes du curseur sont celles de l'app, et c'est mesuré
     ///
-    /// L'app les écrit une fois, dans `TaillesAuClavier.body`, avec sa raison :
+    /// L'app les écrit une fois, dans `TaillesAuClavier.corps`, avec sa raison :
     ///
     /// > Les bornes du corps du texte — **les mêmes que le curseur des
     /// > réglages**, `Slider(in: 11...28, step: 1)`. Écrites une fois ici,
@@ -1277,7 +1277,7 @@ mod body_tests {
                 )
             });
 
-        // `static let body: ClosedRange<Double> = 11...28`
+        // `static let corps: ClosedRange<Double> = 11...28`
         let range = line.split('=').nth(1).expect("une affectation").trim();
         let (lower, upper) = range.split_once("...").unwrap_or_else(|| {
             panic!("  les bornes ne s'écrivent plus `bas...haut` : « {range} »")
@@ -1431,7 +1431,7 @@ mod body_tests {
 
     /// Le défaut laisse le site **exactement** tel qu'il était.
     ///
-    /// `--reading` vaut `body / 19`. Au défaut il vaut 1, donc `calc(x * 1)`
+    /// `--reading` vaut `corps / 19`. Au défaut il vaut 1, donc `calc(x * 1)`
     /// rend `x` : pas un pixel ne bouge tant que le lecteur n'a pas touché au
     /// réglage. C'est la même sûreté que le portage des couleurs, et c'est
     /// elle qui rend le changement sans risque.

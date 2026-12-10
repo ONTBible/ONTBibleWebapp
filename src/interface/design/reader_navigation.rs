@@ -50,7 +50,7 @@
 //! porte ; la barre naît de ce franchissement, et sa venue est lisible.
 //!
 //! **Le lecteur qui arrive par un lien partagé n'a franchi aucune porte.** Il
-//! tombe directement sur `/fr/webapp/{book}/{unité}`, et c'est le cas d'usage
+//! tombe directement sur `/fr/webapp/{livre}/{unité}`, et c'est le cas d'usage
 //! qui justifie toute cette route. La barre lui apparaît donc sans qu'il ait
 //! rien franchi — et c'est acceptable, parce que pour lui elle n'*apparaît*
 //! pas : elle est là depuis le premier pixel de sa première page.
@@ -893,7 +893,7 @@ fn Sidebar() -> impl IntoView {
                                                             // Le rang règle le
                                                             // décalage de la
                                                             // cascade
-                                                            // (`.rayon-de-bar`).
+                                                            // (`.rayon-de-barre`).
                                                             <li style:--rank=rank.to_string()>
                                                                 // **L'icône tient
                                                                 // l'aplomb**, et ce

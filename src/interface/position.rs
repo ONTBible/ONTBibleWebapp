@@ -35,7 +35,7 @@
 
 use crate::domain::highlight::Position;
 
-/// La clé du stockage. À côté de `ont.reading`, et séparée d'elle : les
+/// La clé du stockage. À côté de `ont.lecture`, et séparée d'elle : les
 /// réglages se perdent sans conséquence, une place se perd une fois.
 #[cfg(feature = "hydrate")]
 const KEY: &str = "ont.position";

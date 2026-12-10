@@ -142,7 +142,7 @@ pub fn Home() -> impl IntoView {
                 //
                 // Il était en dur — « Trois livres » — alors que le vault en
                 // porte cinq. Sur la phrase que le lecteur lit en premier.
-                // `design/digits.rs` portait l'avertissement à quelques
+                // `design/chiffres.rs` portait l'avertissement à quelques
                 // lignes de là.
                 //
                 // Ce qui manquait n'était pas la règle mais le **moyen** :

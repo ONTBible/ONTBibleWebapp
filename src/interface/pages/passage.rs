@@ -9,7 +9,7 @@ use crate::interface::design::{
 };
 use crate::interface::head::Head;
 
-/// `/fr/webapp/{book}/{unité}` — un passage.
+/// `/fr/webapp/{livre}/{unité}` — un passage.
 ///
 /// ## La route la plus sensible du site
 ///
@@ -181,7 +181,7 @@ pub fn Passage() -> impl IntoView {
                             .map(|v| (v.number, v.body()))
                             .collect();
                         // Le renvoi porte le titre du livre seul — « Bereshit »
-                        // et non « Bereshit 1 », que `chapter.title` contient
+                        // et non « Bereshit 1 », que `chapitre.titre` contient
                         // déjà. Les recoller donnerait « Bereshit 1 1:4 ».
                         let book_for_cross_reference = p.book_title.clone();
                         let rank = chapter.number;
@@ -697,7 +697,7 @@ fn truncate(text: &str, limit: usize) -> String {
 fn Absent() -> impl IntoView {
     // **Et elle répond 404.**
     //
-    // C'est la correction de `entry.rs`, portée à ses trois sœurs le
+    // C'est la correction de `fiche.rs`, portée à ses trois sœurs le
     // 28 novembre 2026. Là-bas le commentaire dit ce que son absence a coûté :
     // dix jours à ne pas voir que 2 878 liens menaient à des fiches vides,
     // « parce qu'un relevé par code voyait `200` sur chaque fiche et concluait
@@ -708,8 +708,8 @@ fn Absent() -> impl IntoView {
     // pour savoir ce qu'un site sert, et c'est le seul que personne ne pense à
     // vérifier.
     //
-    // Mesuré en production le 28 novembre : `/fr/read/henoch` et
-    // `/fr/read/bereshit/bereshit-99` rendaient `200`.
+    // Mesuré en production le 28 novembre : `/fr/lire/henoch` et
+    // `/fr/lire/bereshit/bereshit-99` rendaient `200`.
     //
     // ==Une page introuvable qui répond « tout va bien » est une garde
     // retournée contre celui qui mesure.==

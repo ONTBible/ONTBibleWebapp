@@ -110,7 +110,7 @@ pub fn Sheet(
     //
     //     [ /bible, /bible* ]  →  lien  →  [ /bible, /bible*, /profil ]
     //
-    // Retour depuis `/profile` atterrirait sur `/bible*` — la même page, feuille
+    // Retour depuis `/profil` atterrirait sur `/bible*` — la même page, feuille
     // fermée — et il faudrait **deux** retours pour revenir, le premier
     // semblant ne rien faire. On referme donc par `history.back()`, qui retire
     // l'entrée de la feuille, et la navigation part au `popstate` qui suit :

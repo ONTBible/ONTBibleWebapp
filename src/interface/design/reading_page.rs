@@ -72,7 +72,7 @@ pub fn ReadingPage(
     /// appareils de navigation pour un écran. Les écrans de liste gardent le
     /// fil, n'ayant pas de pastille.
     ///
-    /// Elle est rendue **hors de `.reader`**, comme le titre : c'est de la
+    /// Elle est rendue **hors de `.liseuse`**, comme le titre : c'est de la
     /// chrome, et une chrome qui enfle avec le réglage du corps mange la place
     /// du texte.
     ///
@@ -127,7 +127,7 @@ pub fn ReadingPage(
     // autrement qu'un chapitre — c'est l'app qui distingue une **liste** d'une
     // **lecture**, parce qu'une liste d'application se parcourt au pouce.
     //
-    // Éteint ici et une seule fois, plutôt que `list=!edition` chez les neuf
+    // Éteint ici et une seule fois, plutôt que `liste=!edition` chez les neuf
     // appelants : ==un drapeau qui ne vaut que sous une condition se borne là où
     // il est lu, jamais chez ceux qui le posent.== Sinon la dixième page
     // l'oublie, et rien ne le dit.
@@ -156,7 +156,7 @@ pub fn ReadingPage(
         // L'app ouvre au lancement. L'équivalent du lancement, ici, est
         // d'arriver sur la Bible — pas d'atterrir sur un verset.
         //
-        // Un lien partagé depuis l'app mène à `/fr/webapp/{book}/{unité}?v=1-3`,
+        // Un lien partagé depuis l'app mène à `/fr/webapp/{livre}/{unité}?v=1-3`,
         // et c'est **la raison d'être de cette route** (§4). Couvrir ce verset
         // cinq secondes et demie parce que le lecteur découvre le site serait
         // exactement l'inverse du service rendu : il n'a pas demandé le site,
@@ -195,14 +195,14 @@ pub fn ReadingPage(
         // ce dépôt et avec une quatrième cause.
         //
         // **Et `Header` / `Footer` ne se rendent pas ici.** Deuxième mesure
-        // du même soir, `block.rs:106`, sans enveloppe — donc ce n'est pas la même
+        // du même soir, `bloc.rs:106`, sans enveloppe — donc ce n'est pas la même
         // cause. `App` rend **déjà** le pied sous `<Show when=…>`, et la condition
         // ne vaut pas la même chose des deux côtés au moment où elle est lue.
         //
         // ==Un second rendu d'un composant que la racine gouverne déjà est un
         // désaccord qui attend son tour.==
         //
-        // Trouvé par `bench-erreurs.html` en trois passes, et la première a failli
+        // Trouvé par `banc-erreurs.html` en trois passes, et la première a failli
         // tromper : retirer `Header` et `Footer` n'avait rien changé, ce qui
         // les innocentait — à tort. Leur effet était masqué par la première
         // cause, qui tombait plus tôt dans l'arbre. *Un retrait qui ne change
@@ -422,7 +422,7 @@ pub fn ReadingPage(
                 // chapitre commence par son propre nom au lieu de commencer.
                 //
                 // En `calc` et non en `em` : ce titre est **hors** de
-                // `.reader`, parce qu'une chrome ne doit pas enfler avec le
+                // `.liseuse`, parce qu'une chrome ne doit pas enfler avec le
                 // réglage du corps. Il lit donc `--reading` lui-même, ce qui
                 // le fait suivre le curseur sans faire suivre le fil d'Ariane.
                 //
@@ -474,7 +474,7 @@ pub fn ReadingPage(
             // l'interface, seulement le corps du texte — j'ai vu que quand
             // j'augmentais le texte, les boutons OAuth grossissaient aussi ».*
             //
-            // `.reader` pose une **taille de police**, donc tout ce qu'elle
+            // `.liseuse` pose une **taille de police**, donc tout ce qu'elle
             // contient en hérite. Posée sur les douze pages du gabarit, elle
             // faisait enfler les boutons de connexion, les cartes de « Vous »,
             // les rangées de réglages — c'est-à-dire exactement la chrome que
@@ -485,7 +485,7 @@ pub fn ReadingPage(
             // qu'il y mettait n'était pas toujours du texte à lire.
             //
             // Le §8 undecies l'avait écrit et c'est resté vrai à moitié : *« il
-            // n'est lu que par `.reader`. Ni la navigation, ni le fil
+            // n'est lu que par `.liseuse`. Ni la navigation, ni le fil
             // d'Ariane, ni le panneau lui-même ne bougent — c'est la moitié du
             // sujet, et c'est la moitié qu'on oublie. »*
             <div

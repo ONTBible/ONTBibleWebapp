@@ -86,7 +86,7 @@ mod undeclared_file_is_not_code {
     //! **Un module que rien ne déclare n'est pas du code mort : c'est un
     //! fichier que le langage ne regarde pas.**
     //!
-    //! `sheet.rs` est entré dans le dépôt le 10 décembre 2026 sans ligne
+    //! `feuille.rs` est entré dans le dépôt le 10 décembre 2026 sans ligne
     //! `mod` — 6 021 octets, et une erreur de **syntaxe** dedans. Rien ne l'a
     //! signalé : ni `cargo build`, ni `cargo test`, ni la CI, ni l'œil. Rust
     //! ignore purement un fichier qu'aucun `mod` n'inclut, donc il n'y avait
@@ -100,7 +100,7 @@ mod undeclared_file_is_not_code {
     //! La garde couvre **tout `src/`** et pas seulement `design/` : le défaut
     //! n'a rien de particulier à ce dossier, et une garde posée là où le défaut
     //! est arrivé ne voit pas celui d'à côté — c'est le §8 terdecies, où
-    //! `entry.rs` posait son 404 pendant que ses trois sœurs rendaient 200.
+    //! `fiche.rs` posait son 404 pendant que ses trois sœurs rendaient 200.
 
     use std::collections::HashSet;
     use std::path::Path;

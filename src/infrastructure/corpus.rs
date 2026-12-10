@@ -60,7 +60,7 @@ const SHEMOT: &str = include_str!(concat!(
     "/../ONTBibleApp/dist/shemot.json"
 ));
 
-/// La feuille de prononciation — `lexicon/pronunciation.md`, passée en blocs.
+/// La feuille de prononciation — `lexique/prononciation.md`, passée en blocs.
 ///
 /// **Analysée au démarrage**, contrairement aux occurrences : six kilo-octets,
 /// et la carte qui y mène est en tête du lexique. Un `OnceLock` de plus
@@ -242,7 +242,7 @@ fn to_chapter(source: pipeline::Chapter) -> Chapter {
         // `device` depuis le 9 décembre 2026 (#412). Ce `match` cessera d'être
         // exhaustif le jour où `device` atteindra `dev`, et **pas avant** :
         // c'est `dev` que clonent `eprouver.yml`, `deployer.yml` et
-        // `watch_for.yml`. L'écrire aujourd'hui ne rendrait pas le site robuste,
+        // `veiller.yml`. L'écrire aujourd'hui ne rendrait pas le site robuste,
         // ça le rendrait incompilable — une variante inconnue échoue aussi
         // franchement qu'un `match` troué.
         //
@@ -307,7 +307,7 @@ fn to_book(source: pipeline::Book) -> Book {
 /// toujours.
 ///
 /// **Le lemme est la clé, et il est le même des deux côtés.** C'est ce qui
-/// permet à `/fr/lexicon/{lemma}` de servir les deux sans que le lecteur ait à
+/// permet à `/fr/lexique/{lemme}` de servir les deux sans que le lecteur ait à
 /// savoir lequel il consulte — et c'est ce que le corpus suppose déjà, puisque
 /// `Node::Shem` et `Node::Untranslatable` pointent la même route.
 fn entry_from_shem(source: pipeline::ShemEntry) -> LexiconEntry {

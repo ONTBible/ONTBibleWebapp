@@ -199,7 +199,7 @@ pub fn Row(
     /// **`optional_no_strip`**, et il a fallu deux essais pour trouver
     /// pourquoi. `optional` seul *déshabille* l'`Option` : le prop devient un
     /// `String`, et son absence vaut `None`. C'est juste quand on écrit
-    /// `path=crate::domain::paths::bible(crate::interface::tree::current_tree())` ; c'est faux ici, où l'appelant a déjà un
+    /// `chemin=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())` ; c'est faux ici, où l'appelant a déjà un
     /// `Option<String>` — « elle mène quelque part **si** le livre est écrit ».
     ///
     /// Avec `into` en plus, Rust demandait un `String: From<Option<String>>` et
@@ -269,7 +269,7 @@ pub fn Row(
             {match path {
                 Some(path) => {
                     view! {
-                        // **`<A>` et non `<a>`.** C'est la règle de `link.rs`,
+                        // **`<A>` et non `<a>`.** C'est la règle de `lien.rs`,
                         // et elle y est écrite depuis août : *un chemin du site
                         // passe par le routeur — sinon la page entière se
                         // recharge pour un lien interne.*
@@ -361,7 +361,7 @@ pub fn ListTitle(
 ///
 /// `<details>` et non un bouton à état : il plie sans script, au clavier, et il
 /// porte son état dans le document. Le geste — chevron sur le ressort de l'app,
-/// livres en cascade — est dans la feuille, sous `.rayon-de-list`.
+/// livres en cascade — est dans la feuille, sous `.rayon-de-liste`.
 #[component]
 pub fn ExpandableRow(
     /// Le titre — un `slot`, pour qu'il puisse porter un nom hébreu.

@@ -193,7 +193,7 @@ pub trait Administration: Send + Sync {
         token: &str,
     ) -> Result<Vec<crate::domain::administration::RegistrySubject>, AdministrationError>;
 
-    /// Les clés des droits **du porteur du jeton** — `GET /rights`.
+    /// Les clés des droits **du porteur du jeton** — `GET /droits`.
     ///
     /// Distinct de `registry` et pour la raison du backend : celle-ci répond
     /// pour soi, à tout compte, et sa réponse est « rien » pour presque tous ;

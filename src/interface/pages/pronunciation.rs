@@ -4,7 +4,7 @@ use crate::api::pronunciation;
 use crate::interface::design::{provide_preferences, Blocks, ReadingPage};
 use crate::interface::head::Head;
 
-/// `/fr/lexicon/pronunciation` — comment se prononce ce qui est écrit.
+/// `/fr/lexique/prononciation` — comment se prononce ce qui est écrit.
 ///
 /// ## Ce qu'elle répare
 ///
@@ -25,7 +25,7 @@ use crate::interface::head::Head;
 ///
 /// ## Elle ne compose rien
 ///
-/// Le titre et les blocs viennent de `lexicon/pronunciation.md`, par le
+/// Le titre et les blocs viennent de `lexique/prononciation.md`, par le
 /// pipeline. Écrire ici une explication de la prononciation en ferait une
 /// seconde source, qui divergerait du vault à la première correction — c'est
 /// mot pour mot la règle que l'app s'est donnée.
@@ -98,7 +98,7 @@ mod tests {
 
     /// ## La route statique ne doit masquer aucune fiche
     ///
-    /// `/fr/lexicon/pronunciation` passe **avant** `/fr/lexicon/{lemma}` : sans
+    /// `/fr/lexique/prononciation` passe **avant** `/fr/lexique/{lemme}` : sans
     /// cet ordre, le routeur prendrait la seconde et la page ne répondrait
     /// jamais. Le prix de cet ordre est qu'un lemme portant ce nom deviendrait
     /// injoignable — et il le deviendrait **en silence**, sa fiche existant

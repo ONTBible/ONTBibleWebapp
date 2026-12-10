@@ -225,7 +225,7 @@ async fn main() {
         // Servi par une **route** et non depuis `public/`, comme le fichier
         // d'association : le paquet Lambda ne porte que le binaire et
         // `hash.txt`, donc rien de `public/` n'y est joignable. Seuls `/pkg/`,
-        // `/images/`, `/fonts/` et `robots.txt` partent vers le seau.
+        // `/images/`, `/fontes/` et `robots.txt` partent vers le seau.
         //
         // Le fichier reste la source — `include_str!` le lit à la compilation.
         // L'écrire en Rust ferait deux endroits à tenir d'accord.
@@ -358,7 +358,7 @@ async fn main() {
         // l'ordre d'écriture des routes. Les deux mots disent la même
         // chose et se contredisent à la lecture.
         //
-        // Une couche et non une route : une route `/fr/lexicon/{lemma}` capterait
+        // Une couche et non une route : une route `/fr/lexique/{lemme}` capterait
         // *toutes* les fiches, et il faudrait lui faire rendre la main pour
         // celles qui existent. Une couche regarde, agit quand elle reconnaît, et
         // passe la requête sinon — c'est exactement ce qu'on demande.
@@ -379,10 +379,10 @@ async fn main() {
 
                     // **L'ancienne adresse de la liseuse.**
                     //
-                    // Elle a déménagé de `/fr/read` à `/fr/webapp` le
+                    // Elle a déménagé de `/fr/lire` à `/fr/webapp` le
                     // 29 septembre 2026. Tout ce qui pointe l'ancienne doit
                     // continuer d'arriver — et ce n'est pas une politesse :
-                    // `/fr/read/{book}/{unité}?v=1-3` est **la route des
+                    // `/fr/lire/{livre}/{unité}?v=1-3` est **la route des
                     // liens partagés depuis l'app** (§4), la raison d'être de
                     // toute cette page. Un lien envoyé hier dans une
                     // conversation doit ouvrir le passage, pas un 404.
@@ -405,7 +405,7 @@ async fn main() {
                     // entier là où le lien désignait trois lignes.
                     // ## Les anciennes adresses, et il y en a trois âges
                     //
-                    // `/fr/read/*` est la forme d'origine, celle des liens
+                    // `/fr/lire/*` est la forme d'origine, celle des liens
                     // partagés depuis l'app avant le 30 septembre. `/fr/webapp/*`
                     // sans `bible` est celle d'un seul jour — le 30 —, mais elle
                     // a circulé. Et les cinq onglets vivaient à la racine.
@@ -444,8 +444,8 @@ async fn main() {
                     }
 
                     // **Les anciens lemmes, sous les deux arbres.** Le préfixe
-                    // était `/fr/lexicon/` quand le lexique vivait à la racine,
-                    // puis `/fr/{tree}/lexicon/`, et il est composé par
+                    // était `/fr/lexique/` quand le lexique vivait à la racine,
+                    // puis `/fr/{arbre}/lexique/`, et il est composé par
                     // `paths::lexicon` depuis que les adresses sont passées à
                     // l'anglais — écrit à la main, il a rendu « adam »
                     // injoignable une seconde fois, le 10 décembre 2026. Chercher l'un
@@ -563,7 +563,7 @@ async fn main() {
 ///
 /// ## Pourquoi elle existe quand même, et c'est encore la même famille
 ///
-/// Le code d'avant écrivait `None => target`, donc il *visait* juste. Il ratait
+/// Le code d'avant écrivait `None => cible`, donc il *visait* juste. Il ratait
 /// un troisième cas qu'aucun serveur local ne produit : **`Some("")`**.
 ///
 /// En production, la requête traverse API Gateway, et la Lambda reconstruit
@@ -656,12 +656,12 @@ fn legacy_path(path: &str) -> Option<String> {
     // l'auteur, une adresse étant du code. Les trois âges ci-dessous rendent
     // une cible ; elle traverse ensuite la traduction, et un chemin qui n'avait
     // pas d'âge la traverse aussi. Un seul saut dans tous les cas : un lien
-    // `/fr/read/…` mène directement à `/fr/reader/bible/…`, jamais à une
+    // `/fr/lire/…` mène directement à `/fr/reader/bible/…`, jamais à une
     // adresse qui renverrait encore.
     let legacy = legacy_path_by_age(path);
     let origin = legacy.as_deref().unwrap_or(path);
     // Les routes du compte n'ont pas d'âge et ne se traduisent pas encore :
-    // `/fr/account/callback` est l'adresse enregistrée chez Google et GitHub.
+    // `/fr/compte/retour` est l'adresse enregistrée chez Google et GitHub.
     if origin == path && is_account_route(path) {
         return None;
     }
@@ -702,14 +702,14 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
     // exemption qui n'existe pas.==
     //
     // Elles restent où elles sont pour une raison qui ne se déplace pas :
-    // `/fr/account/callback` est l'adresse enregistrée chez Google et chez GitHub.
+    // `/fr/compte/retour` est l'adresse enregistrée chez Google et chez GitHub.
     if is_account_route(path) {
         return None;
     }
 
     let root = Tree::CANONICAL.root();
 
-    // Les deux formes du corpus. `/fr/read` d'abord, puis `/fr/webapp` sans
+    // Les deux formes du corpus. `/fr/lire` d'abord, puis `/fr/webapp` sans
     // `bible` — et l'ordre compte : la seconde est un préfixe des adresses
     // vivantes, donc on vérifie d'abord qu'on n'y est pas déjà.
     for legacy in ["/fr/lire", "/fr/webapp"] {
@@ -719,7 +719,7 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
         else {
             continue;
         };
-        // `/fr/webapp/bible…`, `/fr/webapp/account…` : déjà en place.
+        // `/fr/webapp/bible…`, `/fr/webapp/compte…` : déjà en place.
         if legacy == "/fr/webapp"
             && [
                 "/bible",
@@ -751,7 +751,7 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
         if path == old {
             return Some(target);
         }
-        // `/fr/lexicon/{lemma}` et `/fr/account/reading` gardent leur suite.
+        // `/fr/lexique/{lemme}` et `/fr/compte/lecture` gardent leur suite.
         if let Some(next) = path.strip_prefix(&format!("{old}/")) {
             return Some(format!("{target}/{next}"));
         }
@@ -835,8 +835,8 @@ mod redirect_tests {
 
     /// **Une chaîne de requête vide ne pose pas de point d'interrogation.**
     ///
-    /// Le défaut mesuré en production le 28 novembre 2026 : `/fr/read` rendait
-    /// `location: /fr/reader/bible?`. Aucune épreuve ne pouvait le voir, et
+    /// Le défaut mesuré en production le 28 novembre 2026 : `/fr/lire` rendait
+    /// `location: /fr/liseuse/bible?`. Aucune épreuve ne pouvait le voir, et
     /// aucun serveur local ne pouvait le produire — derrière API Gateway, une
     /// requête sans `?` arrive avec une chaîne de requête **vide mais
     /// présente**, quand un serveur local rend `None`.
@@ -862,14 +862,14 @@ mod redirect_tests {
     /// **Les trois routes du compte ne se renvoient nulle part.**
     ///
     /// Ce sont les seules qui *agissent* — elles écrivent des cookies —, et
-    /// `/fr/account/callback` est l'adresse enregistrée chez Google et chez
+    /// `/fr/compte/retour` est l'adresse enregistrée chez Google et chez
     /// GitHub. Les renvoyer casse la connexion : le lecteur part chez le
     /// fournisseur, revient, et tombe sur une adresse que rien ne sert.
     ///
     /// L'épreuve existe parce que le commentaire qui la remplaçait était faux.
     /// Il affirmait que ces routes n'atteignent jamais le middleware, étant
     /// déclarées avant lui — or `from_fn` enveloppe le routeur entier. Mesuré :
-    /// elles rendaient `308 /fr/reader/account/start/google`.
+    /// elles rendaient `308 /fr/liseuse/compte/aller/google`.
     ///
     /// ==Une exemption qu'on affirme sans la mesurer est une exemption qui
     /// n'existe pas.==
@@ -978,7 +978,7 @@ mod redirect_tests {
     ///
     /// C'est le piège du préfixe : `/fr/webapp` est à la fois une ancienne
     /// adresse et la racine d'un arbre vivant. Sans la garde, `/fr/webapp/bible`
-    /// deviendrait `/fr/reader/bible/bible`.
+    /// deviendrait `/fr/liseuse/bible/bible`.
     #[test]
     fn live_path_is_not_redirected() {
         for tree in Tree::ALL {
@@ -1027,7 +1027,7 @@ mod redirect_tests {
     ///
     /// Elles ont été servies jusqu'au 10 décembre 2026 : partagées, mises en
     /// signet, indexées. Chacune doit arriver, et directement — un lien
-    /// `/fr/read/…` ne doit pas passer par `/fr/reader/…` avant d'atteindre
+    /// `/fr/lire/…` ne doit pas passer par `/fr/liseuse/…` avant d'atteindre
     /// `/fr/reader/…`.
     #[test]
     fn french_paths_lead_to_their_english_form() {

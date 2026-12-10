@@ -39,7 +39,7 @@ pub enum Provider {
 }
 
 impl Provider {
-    /// Le nom que le backend attend dans son chemin — `/auth/{ce name}`.
+    /// Le nom que le backend attend dans son chemin — `/auth/{ce nom}`.
     ///
     /// Repris tel quel de `Provider::parse` côté backend. Une divergence ici
     /// donnerait un `UnknownProvider`, c'est-à-dire une connexion qui échoue

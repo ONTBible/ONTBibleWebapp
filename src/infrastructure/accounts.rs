@@ -398,7 +398,7 @@ mod sync_tests {
 /// Même client, même raison que les deux au-dessus : c'est le **serveur du
 /// site** qui parle au backend. Le jeton ne quitte jamais le cookie `HttpOnly`,
 /// donc aucun script de page ne peut l'atteindre — et personne ne peut appeler
-/// `/administration/rights` depuis une console de navigateur en reprenant la
+/// `/administration/droits` depuis une console de navigateur en reprenant la
 /// session de quelqu'un d'autre.
 pub struct BackendAdministration {
     client: reqwest::Client,
