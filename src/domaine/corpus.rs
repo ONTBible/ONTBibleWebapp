@@ -273,6 +273,19 @@ impl Ensemble {
 /// Une fiche de lexique.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Entree {
+    /// Combien de fois le corpus emploie ce terme.
+    ///
+    /// **Il vient du glossaire, pas des occurrences.** Le pipeline le compte
+    /// et l'écrit dans `glossary.json`, analysé au démarrage ; le fichier des
+    /// occurrences fait 472 Ko et n'est lu qu'à la première fiche. Afficher ce
+    /// nombre dans l'index ne coûte donc rien.
+    ///
+    /// ==Un compte qu'on a déjà ne se recalcule pas à partir de ce qu'il
+    /// résume.==
+    ///
+    /// Zéro pour un Shem : le pipeline ne compte pas les noms propres, et
+    /// l'app n'affiche rien quand le compte est nul.
+    pub occurrences: u32,
     pub lemme: String,
     pub titre: String,
     pub hebreu: String,
