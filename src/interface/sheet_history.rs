@@ -140,7 +140,11 @@ mod browser {
         if let Some(base) = base.filter(JsValue::is_object) {
             let _ = js_sys::Object::assign(&object, base.unchecked_ref());
         }
-        let _ = js_sys::Reflect::set(&object, &JsValue::from_str(DEPTH), &JsValue::from_f64(depth as f64));
+        let _ = js_sys::Reflect::set(
+            &object,
+            &JsValue::from_str(DEPTH),
+            &JsValue::from_f64(depth as f64),
+        );
         let _ = js_sys::Reflect::set(&object, &JsValue::from_str(OVER), &JsValue::from_bool(over));
         object.into()
     }
@@ -198,7 +202,10 @@ mod tests {
         assert!(within("/fr/webapp/account/", root));
         assert!(within("/fr/webapp/account/profile", root));
         assert!(within("/fr/webapp/account/profile/", root));
-        assert!(!within("/fr/webapp/accounts", root), "a prefix is not a scope");
+        assert!(
+            !within("/fr/webapp/accounts", root),
+            "a prefix is not a scope"
+        );
         assert!(!within("/fr/webapp/bible", root));
         assert!(!within("/fr/webapp", root));
         assert!(!within("/fr/reader/account", root));

@@ -1459,7 +1459,8 @@ pub fn AccountSheet() -> impl IntoView {
             }
         }
     };
-    let on_location = Callback::new(move |path: String| show(account_location(&path, tree).flatten()));
+    let on_location =
+        Callback::new(move |path: String| show(account_location(&path, tree).flatten()));
     let on_left = Callback::new(move |_: ()| {
         leaving.set(false);
         shown.set(None);

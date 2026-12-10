@@ -409,7 +409,10 @@ mod tests {
     fn other_addresses_are_not_the_account() {
         let tree = Tree::Webapp;
         assert_eq!(account_location(&bible(tree), tree), None);
-        assert_eq!(account_location(&format!("{}/xyz", account(tree)), tree), None);
+        assert_eq!(
+            account_location(&format!("{}/xyz", account(tree)), tree),
+            None
+        );
         assert_eq!(account_location(&account(Tree::Reader), tree), None);
         assert_eq!(account_location(&format!("{}s", account(tree)), tree), None);
     }

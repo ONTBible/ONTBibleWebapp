@@ -75,6 +75,7 @@ pub mod verse_selection;
 pub mod waiting;
 
 pub use animated_navigation::{direction, DirectionTracker};
+pub use avatar::Avatar;
 pub use block::Block;
 pub use blocks::Blocks;
 pub use button::Button;
@@ -87,7 +88,6 @@ pub use door::{traverse, Door};
 pub use draft_notice::DraftNotice;
 pub use exergue::Epigraph;
 pub use footer::Footer;
-pub use avatar::Avatar;
 pub use grouped_list::{
     Badge, Chevron, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader,
 };
