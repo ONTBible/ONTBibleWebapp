@@ -930,7 +930,7 @@ fn CapsuleDOnglets() -> impl IntoView {
 
     view! {
         <nav
-            class="chrome-d-app verre monter fixed inset-x-0 top-3 z-40 mx-auto hidden \
+            class="chrome-d-app verre verre--capsule monter fixed inset-x-0 top-3 z-40 mx-auto hidden \
                    w-fit max-w-[calc(100vw-2rem)] items-center gap-1 rounded-full \
                    border border-filet/50 p-1 lg:flex"
             aria-label="Navigation de la liseuse"
@@ -1040,7 +1040,7 @@ fn BarreDOnglets() -> impl IntoView {
             class="chrome-d-app barre-d-onglets pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-3 lg:hidden"
             style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
         >
-            <ul class="verre pointer-events-auto m-0 flex w-full max-w-md list-none items-stretch justify-around gap-1 rounded-full border border-filet/50 p-1">
+            <ul class="verre verre--capsule pointer-events-auto m-0 flex w-full max-w-md list-none items-stretch justify-around gap-1 rounded-full border border-filet/50 p-1">
                 {DESTINATIONS
                     .iter()
                     .chain(std::iter::once(&COMPTE))

@@ -206,6 +206,16 @@
      est au-dessus de `.verre--barre`. */
   --materiau-systeme: #708A9F;
 
+  /* **Et la capsule flottante n'est pas la même matière.** Mesurée sur les
+     quatre peaux, format iPhone, même protocole : un voile **blanc** à 14 %,
+     écart maximal 3,8 / 255.
+
+     Confondre les deux coûterait vingt points — bien au-dessus du seuil de
+     l'œil. ==Une barre latérale est une surface ancrée ; une capsule est un
+     objet qui flotte au-dessus du contenu.== iOS leur donne deux verres
+     différents, et c'est intentionnel.                                     */
+  --materiau-capsule: #FFFDFF;
+
 
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
@@ -658,6 +668,13 @@
  *
  * Ce qui est vrai : la page porte la nuit, les cartes portent `surface`.
  * Deux plans, mais pas ceux que j'avais posés.                            */
+
+/* La capsule flottante — celle du bas sous `lg`, et celle du repli au-dessus.
+ * Voir `--materiau-capsule` pour la mesure et pourquoi elle diffère de la
+ * barre latérale. */
+.verre--capsule {
+  background-color: color-mix(in srgb, var(--materiau-capsule) 14%, transparent);
+}
 
 .verre--barre {
   /* **La matière de la barre n'est pas dans notre rampe, et c'est une recette
