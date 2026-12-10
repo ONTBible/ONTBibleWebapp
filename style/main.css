@@ -4265,8 +4265,35 @@ select,
   to { transform: translateX(100%); }
 }
 
+/* No `both`: once in, the screen must let go of its transform — a finger
+   dragging it back sets one inline, and an animation that held its end state
+   would override it, frame after frame. */
 .sheet-page--enter {
-  animation: sheet-push-in 0.5s var(--ont-push) both;
+  animation: sheet-push-in 0.5s var(--ont-push);
+}
+
+/* The depth of the gesture, as UIKit draws it: a shadow along the screen's
+   left edge, and the root beneath dimmed, lightening as the screen leaves
+   (`--swipe` goes from 0 to 1 under the finger). Both live outside the
+   screen's box, so at rest the card clips them away. */
+.sheet-page {
+  box-shadow: -12px 0 32px rgb(0 0 0 / 0.35);
+}
+
+.sheet-page::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 100%;
+  width: 100%;
+  background: rgb(0 0 0 / 0.12);
+  opacity: calc(1 - var(--swipe, 0));
+  pointer-events: none;
+}
+
+.sheet-page--dragging {
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 /* After `--enter`, so that a screen on its way out plays its exit. */
