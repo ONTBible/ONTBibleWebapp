@@ -113,7 +113,7 @@ pub fn Bloc(
             // l'app laisse entre l'heure et sa barre de navigation. En bas, la
             // marge reste — la barre d'onglets flotte par-dessus.
             <div class=format!(
-                "mx-auto w-full px-6 {} {}",
+                "bloc-interieur mx-auto w-full px-6 {} {}",
                 if nu {
                     "pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-24 lg:pt-8"
                 } else {

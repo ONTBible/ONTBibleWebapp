@@ -53,6 +53,10 @@ SYMBOLES = {
     "strates": ("stack", "square.stack.3d.up.fill"),
     "compte": ("user-circle", "person.crop.circle.fill"),
     "loupe": ("magnifying-glass", "magnifyingglass"),
+    # La sortie d'une feuille. Chez l'app c'est le geste de glisser vers le bas,
+    # qui n'existe pas dans un navigateur : il faut donc un signe là où elle
+    # n'en a pas besoin.
+    "fermer": ("x", "xmark"),
     "signet": ("bookmark-simple", "bookmark.fill"),
     "feuillets": ("book-open", "book.pages"),
     "onde": ("waveform", "waveform"),

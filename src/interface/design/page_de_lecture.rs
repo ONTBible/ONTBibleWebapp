@@ -278,6 +278,10 @@ pub fn PageDeLecture(
             // `pointer-events-none` sur la rangée : sans ça, la largeur vide à
             // gauche du bouton prendrait les clics sur toute la colonne, et la
             // première ligne de la liste deviendrait inatteignable.
+            // La barre vide : sans elle, Qahal et Chuqqot remonteraient de la
+            // hauteur d'un bouton — l'écart que Gloire a vu.
+            {(sous_l_app && action.is_none())
+                .then(|| view! { <div class="h-9" aria-hidden="true"></div> })}
             {action.map(|action| {
                 view! {
                     // `pointer-events-none` pour que la largeur vide à gauche
@@ -306,7 +310,36 @@ pub fn PageDeLecture(
                     // ==Rendre en bloc ce qu'on a annulé en bloc suppose que
                     // tous les enfants voulaient la même chose.== Celui-ci
                     // comptait sur l'annulation.
-                    <div class="pointer-events-none sticky top-0 z-30 -mx-1 mb-2 flex justify-end py-2">
+                    // **Sous l'app, une barre de navigation — toujours.**
+                    //
+                    // Le 10 décembre 2026, Gloire a posé quatre captures : le
+                    // titre de Qahal et de Chuqqot à 328, celui de la Bible et
+                    // du Lexique à 403. Les deux derniers portaient la loupe, et
+                    // la rangée qui la porte n'existait que sur eux.
+                    //
+                    // Mon premier correctif a **écrasé** la rangée, pour que le
+                    // titre ne bouge plus. Les quatre pages s'alignaient — à la
+                    // mauvaise hauteur. Mesuré contre l'app : son grand titre
+                    // tombe à **72 pt** sous le haut du contenu, le nôtre à 36.
+                    // La loupe y est *au-dessus* du titre, pas à côté : en
+                    // grand titre, iOS pose sa barre de navigation sur une
+                    // rangée à elle, **sur tous les onglets**, bouton ou non.
+                    //
+                    // ==L'alignement n'était pas la cible, c'était le
+                    // symptôme.== Rendre les pages cohérentes entre elles ne
+                    // les rendait pas conformes à l'app.
+                    //
+                    // D'où une rangée haute du bouton exactement — `h-9`, sans
+                    // marge ni rembourrage — et vide là où il n'y a rien à y
+                    // mettre. L'écart mesuré valait 36 pt, et `size-9` vaut
+                    // 36 px : la rangée *est* la barre.
+                    //
+                    // Sous l'édition, la rangée d'avant, inchangée.
+                    <div class=if sous_l_app {
+                        "pointer-events-none sticky top-0 z-30 -mx-1 flex h-9 items-center justify-end"
+                    } else {
+                        "pointer-events-none sticky top-0 z-30 -mx-1 mb-2 flex justify-end py-2"
+                    }>
                         {action()}
                     </div>
                 }
@@ -375,7 +408,7 @@ pub fn PageDeLecture(
             // classe par rang ferait douze classes dans la feuille pour ce que
             // `calc` fait en une ligne.
             <h1
-                class="mt-0 text-balance"
+                class="titre-d-ecran mt-0 text-balance"
                 class=("arrivee", sous_l_app)
                 style:--rang="0"
                 // **Le titre d'unité suit le corps, comme chez l'app.**

@@ -159,7 +159,7 @@ pub fn BoutonDeRecherche() -> impl IntoView {
         <A
             href=crate::domaine::chemins::rechercher(crate::interface::arbre::arbre_maintenant())
             attr:aria-label="Rechercher dans le corpus"
-            attr:class="presse pointer-events-auto flex size-9 items-center justify-center rounded-full bg-marque-encre text-sur-marque no-underline"
+            attr:class="presse pointer-events-auto flex size-9 items-center justify-center rounded-full verre verre--capsule text-accent no-underline"
         >
             <svg
                 aria-hidden="true"

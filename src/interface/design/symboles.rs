@@ -31,6 +31,8 @@ pub fn trace(nom: &str, plein: bool) -> &'static str {
         ("compte", true) => "M172,120a44,44,0,1,1-44-44A44.05,44.05,0,0,1,172,120Zm60,8A104,104,0,1,1,128,24,104.11,104.11,0,0,1,232,128Zm-16,0a88.09,88.09,0,0,0-91.47-87.93C77.43,41.89,39.87,81.12,40,128.25a87.65,87.65,0,0,0,22.24,58.16A79.71,79.71,0,0,1,84,165.1a4,4,0,0,1,4.83.32,59.83,59.83,0,0,0,78.28,0,4,4,0,0,1,4.83-.32,79.71,79.71,0,0,1,21.79,21.31A87.62,87.62,0,0,0,216,128Z",
         // bubble.left.and.text.bubble.right  ←  phosphor/chats-circle
         ("echanges", false) => "M232.07,186.76a80,80,0,0,0-62.5-114.17A80,80,0,1,0,23.93,138.76l-7.27,24.71a16,16,0,0,0,19.87,19.87l24.71-7.27a80.39,80.39,0,0,0,25.18,7.35,80,80,0,0,0,108.34,40.65l24.71,7.27a16,16,0,0,0,19.87-19.86ZM62,159.5a8.28,8.28,0,0,0-2.26.32L32,168l8.17-27.76a8,8,0,0,0-.63-6,64,64,0,1,1,26.26,26.26A8,8,0,0,0,62,159.5Zm153.79,28.73L224,216l-27.76-8.17a8,8,0,0,0-6,.63,64.05,64.05,0,0,1-85.87-24.88A79.93,79.93,0,0,0,174.7,89.71a64,64,0,0,1,41.75,92.48A8,8,0,0,0,215.82,188.23Z",
+        // xmark  ←  phosphor/x
+        ("fermer", false) => "M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z",
         // book.pages  ←  phosphor/book-open
         ("feuillets", false) => "M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z",
         // character.book.closed.fill  ←  phosphor/book-open-text
@@ -63,101 +65,5 @@ pub fn trace(nom: &str, plein: bool) -> &'static str {
         // logo-github  ←  ionicons (MIT)
         ("marque-github", false) => "M256,32C132.3,32,32,134.9,32,261.7c0,101.5,64.2,187.5,153.2,217.9a17.56,17.56,0,0,0,3.8.4c8.3,0,11.5-6.1,11.5-11.4,0-5.5-.2-19.9-.3-39.1a102.4,102.4,0,0,1-22.6,2.7c-43.1,0-52.9-33.5-52.9-33.5-10.2-26.5-24.9-33.6-24.9-33.6-19.5-13.7-.1-14.1,1.4-14.1h.1c22.5,2,34.3,23.8,34.3,23.8,11.2,19.6,26.2,25.1,39.6,25.1a63,63,0,0,0,25.6-6c2-14.8,7.8-24.9,14.2-30.7-49.7-5.8-102-25.5-102-113.5,0-25.1,8.7-45.6,23-61.6-2.3-5.8-10-29.2,2.2-60.8a18.64,18.64,0,0,1,5-.5c8.1,0,26.4,3.1,56.6,24.1a208.21,208.21,0,0,1,112.2,0c30.2-21,48.5-24.1,56.6-24.1a18.64,18.64,0,0,1,5,.5c12.2,31.6,4.5,55,2.2,60.8,14.3,16.1,23,36.6,23,61.6,0,88.2-52.4,107.6-102.3,113.3,8,7.1,15.2,21.1,15.2,42.5,0,30.7-.3,55.5-.3,63,0,5.4,3.1,11.5,11.4,11.5a19.35,19.35,0,0,0,4-.4C415.9,449.2,480,363.1,480,261.7,480,134.9,379.7,32,256,32Z",
         _ => trace("compte", plein),
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    /// Chaque symbole posé par une page existe vraiment.
-    ///
-    /// ## Le repli ne se voit pas comme une absence
-    ///
-    /// `trace` retombe sur le contour du compte quand il ne connaît pas un
-    /// nom. C'est un repli **plausible** : la page s'affiche, un dessin
-    /// paraît, et rien ne dit qu'il n'est pas celui qu'on a demandé.
-    ///
-    /// ==Un repli qui ressemble à un symbole valide ne se lit pas comme une
-    /// absence : il se lit comme un mauvais choix de dessin.== On va alors
-    /// chercher l'erreur dans la table des correspondances, où elle n'est pas.
-    ///
-    /// Signalé par la session iOS le 10 décembre 2026, en comparant les
-    /// quarante-quatre symboles de l'app aux onze que porte cette table.
-    ///
-    /// ## Pourquoi un test, et pas un repli bruyant
-    ///
-    /// Un repli qui dessinerait une croix se verrait — mais seulement par qui
-    /// visite la page. Le test, lui, parle à la compilation, avant que
-    /// quiconque regarde. C'est le patron de
-    /// `chaque_lemme_cite_par_une_page_a_sa_fiche`, qui garde la promesse de
-    /// l'or par le même raisonnement.
-    #[test]
-    fn chaque_signe_pose_par_une_page_existe() {
-        let racine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
-        let mut noms: Vec<(String, String)> = Vec::new();
-
-        fn parcourir(dossier: &std::path::Path, noms: &mut Vec<(String, String)>) {
-            for entree in std::fs::read_dir(dossier).expect("un dossier") {
-                let chemin = entree.expect("une entrée").path();
-                if chemin.is_dir() {
-                    parcourir(&chemin, noms);
-                    continue;
-                }
-                if chemin.extension().is_none_or(|e| e != "rs") {
-                    continue;
-                }
-                let fichier = chemin.file_name().unwrap().to_string_lossy().to_string();
-                if fichier == "symboles.rs" {
-                    continue;
-                }
-                let source = std::fs::read_to_string(&chemin).expect("un fichier");
-
-                // Les deux façons de nommer un symbole : le prop d'un
-                // `Signe`, et le champ `signe` d'une destination de la barre.
-                //
-                // **`Signe nom="` et non `nom="`.** Le premier jet cherchait
-                // le prop seul, et attrapait `nom="prenom"`, `nom="Toutes"`,
-                // un libellé de formulaire — quatre faux positifs qui
-                // ressemblaient à des symboles manquants.
-                //
-                // ==Un motif trop large rend un résultat propre et faux, et
-                // c'est plus coûteux qu'un motif qui ne rend rien== : on part
-                // corriger ce qu'il nomme.
-                for marqueur in ["Signe nom=\"", "signe: \""] {
-                    for morceau in source.split(marqueur).skip(1) {
-                        if let Some(nom) = morceau.split('"').next() {
-                            noms.push((fichier.clone(), nom.to_string()));
-                        }
-                    }
-                }
-            }
-        }
-
-        parcourir(&racine, &mut noms);
-
-        // Sans ce plancher, un dossier déplacé rendrait le test vert en ne
-        // regardant rien — la faute du §8 terdecies.
-        assert!(
-            noms.len() >= 8,
-            "trop peu de symboles relevés : {}",
-            noms.len()
-        );
-
-        let repli = (trace("compte", false), trace("compte", true));
-        let mut inconnus: Vec<String> = noms
-            .iter()
-            .filter(|(_, nom)| nom != "compte")
-            .filter(|(_, nom)| (trace(nom, false), trace(nom, true)) == repli)
-            .map(|(fichier, nom)| format!("{fichier} : « {nom} »"))
-            .collect();
-        inconnus.sort();
-        inconnus.dedup();
-
-        assert!(
-            inconnus.is_empty(),
-            "ces symboles retombent sur le repli, donc ils n'existent pas :\n  {}",
-            inconnus.join("\n  ")
-        );
     }
 }

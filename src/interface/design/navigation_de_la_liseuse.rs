@@ -281,7 +281,7 @@ fn CompteDeLaBarre() -> impl IntoView {
         <Suspense fallback=|| {
             view! {
                 <Signe nom="compte" plein=true />
-                <span class="truncate">"Vous"</span>
+                <span class="truncate">"Compte"</span>
             }
         }>
             {move || {
@@ -291,7 +291,7 @@ fn CompteDeLaBarre() -> impl IntoView {
                     // l'app aussi, et il ne promet rien.
                     return view! {
                         <Signe nom="compte" plein=true />
-                        <span class="truncate">"Vous"</span>
+                        <span class="truncate">"Compte"</span>
                     }
                         .into_any();
                 };
@@ -556,13 +556,15 @@ fn BarreLaterale() -> impl IntoView {
                                         &p.chapter_id,
                                         &p.verse.to_string(),
                                     )
-                                    attr:class="presse--ligne survol mb-3 flex items-center gap-2.5 rounded-full px-3 py-2 font-titre text-sm text-encre-douce no-underline hover:text-encre"
+                                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full px-3 py-2 police-systeme text-[1.0625rem] encre-libelle [&>svg]:text-accent no-underline"
                                 >
                                     <Signe nom="signet" plein=true />
-                                    <span class="flex-1 truncate">"Reprendre"</span>
-                                    <span class="chiffres-tableau text-[0.7rem] opacity-70">
-                                        {ou}
-                                    </span>
+                                    // **Ni renvoi à droite, ni écart dessous** — la
+                                    // ligne de l'app ne porte que son libellé, et
+                                    // elle tombe au même pas que les autres. Le
+                                    // passage reste dans le titre de la ligne,
+                                    // pour qui le survole ou l'entend lire.
+                                    <span class="flex-1 truncate" title=ou>"Reprendre"</span>
                                 </A>
                             }
                                 .into_any()
@@ -652,8 +654,8 @@ fn BarreLaterale() -> impl IntoView {
                                         // C'est `ONTPresse(echelle: 0.985)`,
                                         // que l'app nomme `.ontLigne`.
                                         let base = "presse--ligne survol flex items-center \
-                                                    gap-2.5 rounded-full px-3 py-2 font-titre text-sm \
-                                                    no-underline";
+                                                    gap-2.5 rounded-full px-3 py-2 police-systeme \
+                                                    text-[1.0625rem] no-underline";
                                         // **L'aplat de marque, pas l'accent
                                         // voilé.** Relevé dans le Swift le
                                         // 10 décembre 2026, après que l'auteur
@@ -680,11 +682,13 @@ fn BarreLaterale() -> impl IntoView {
                                         // plateformes, deux règles, et c'est
                                         // l'iPad qu'on compare ici.
                                         if actif() {
-                                            format!("{base} bg-marque-encre text-sur-marque")
+                                            format!(
+                                                "{base} selection-de-barre encre-libelle \
+                                                 [&>svg]:text-accent"
+                                            )
                                         } else {
                                             format!(
-                                                "{base} text-encre [&>svg]:text-accent \
-                                                 hover:text-encre"
+                                                "{base} encre-libelle [&>svg]:text-accent"
                                             )
                                         }
                                     }
@@ -737,7 +741,7 @@ fn BarreLaterale() -> impl IntoView {
                                             // au corps de ses lignes, il cessait
                                             // d'être un en-tête — « Kenesset » se
                                             // lisait comme un livre de plus.
-                                            <summary class="survol flex cursor-pointer list-none items-center gap-2 rounded-full px-3 py-1.5 font-titre text-[0.72rem] text-encre-douce/70 hover:text-encre-douce marker:content-['']">
+                                            <summary class="survol flex cursor-pointer list-none items-center gap-2 rounded-full px-3 py-1.5 police-systeme text-[1.0625rem] encre-libelle-entete marker:content-['']">
                                                 <span class="flex-1 truncate">{ensemble.titre}</span>
                                                 // Le témoin est **toujours
                                                 // visible**, comme sur l'iPad —
@@ -798,7 +802,7 @@ fn BarreLaterale() -> impl IntoView {
                                                                         crate::interface::arbre::arbre_maintenant(),
                                                                         &id,
                                                                     )
-                                                                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full py-1.5 px-3 font-titre text-sm text-encre-douce no-underline hover:text-encre"
+                                                                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full py-1.5 px-3 police-systeme text-[1.0625rem] encre-libelle [&>svg]:text-accent no-underline"
                                                                 >
                                                                     <Signe nom="feuillets" />
                                                                     <span class="truncate">{titre}</span>
@@ -833,7 +837,7 @@ fn BarreLaterale() -> impl IntoView {
                     href=crate::domaine::chemins::compte(
                         crate::interface::arbre::arbre_maintenant(),
                     )
-                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full px-3 py-2 font-titre text-sm text-encre [&>svg]:text-accent no-underline hover:text-encre"
+                    attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full px-3 py-2 police-systeme text-[1.0625rem] text-encre [&>svg]:text-accent no-underline"
                 >
                     <CompteDeLaBarre />
                 </A>
@@ -962,7 +966,10 @@ fn CapsuleDOnglets() -> impl IntoView {
                                 let base = "presse survol flex items-center gap-2 rounded-full \
                                             px-3 py-1.5 font-titre text-sm no-underline";
                                 if actif() {
-                                    format!("{base} bg-marque-encre text-sur-marque")
+                                    format!(
+                                        "{base} pilule-d-onglet text-encre-vive \
+                                         [&>svg]:text-accent"
+                                    )
                                 } else {
                                     format!(
                                         "{base} text-encre [&>svg]:text-accent hover:text-encre"
@@ -1130,7 +1137,7 @@ fn BarreDOnglets() -> impl IntoView {
 /// justement ce que la barre latérale dit de lui.
 const COMPTE: Destination = Destination {
     segment: "compte",
-    nom: "Vous",
+    nom: "Compte",
     signe: "compte",
 };
 

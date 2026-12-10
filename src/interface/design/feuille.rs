@@ -44,6 +44,7 @@
 //! est un attribut booléen : il se rend **absent**, jamais « faux », sinon la
 //! feuille est inerte tout autant.
 
+use leptos::ev;
 use leptos::prelude::*;
 
 /// Une feuille modale, montée en permanence.
@@ -100,6 +101,60 @@ pub fn Feuille(
         au_retour.forget();
     }
 
+    // **Échap referme.** C'est le geste attendu de tout ce qui se pose
+    // par-dessus une page, et l'omettre enferme qui navigue au clavier. La
+    // feuille « aA » le fait depuis août ; celle-ci ne le faisait pas.
+    let _ = window_event_listener(ev::keydown, move |evenement| {
+        if evenement.key() == "Escape" && ouverte.get() {
+            ouverte.set(false);
+        }
+    });
+
+    // **Le focus entre, puis revient d'où il venait.**
+    //
+    // `aria-modal="true"` **déclare** aux technologies d'assistance que le
+    // reste de la page n'existe plus. Sans déplacer le focus, c'est une
+    // déclaration fausse : le lecteur d'écran annonce une boîte de dialogue,
+    // et le curseur du clavier est resté dans le chapitre derrière.
+    //
+    // ==Un attribut qui décrit un état que le code ne tient pas est pire
+    // qu'un attribut absent== : il demande à l'outil de faire confiance.
+    //
+    // Et le retour compte autant que l'aller. Un focus relâché retombe sur
+    // `<body>`, donc la tabulation suivante repart du haut de la page — après
+    // avoir lu une fiche au verset trente, on se retrouve sur le wordmark.
+    #[cfg(feature = "hydrate")]
+    {
+        let precedent = StoredValue::new(None::<web_sys::HtmlElement>);
+        Effect::new(move |avant: Option<bool>| {
+            let maintenant = ouverte.get();
+            let document = web_sys::window().and_then(|f| f.document());
+            if avant == Some(false) && maintenant {
+                // On retient **avant** de déplacer, sinon on retient la
+                // feuille elle-même.
+                precedent.set_value(document.as_ref().and_then(|d| d.active_element()).and_then(
+                    |e| leptos::wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok(),
+                ));
+                if let Some(feuille) = document
+                    .as_ref()
+                    .and_then(|d| d.query_selector("[data-feuille][aria-modal='true']").ok())
+                    .flatten()
+                    .and_then(|e| {
+                        leptos::wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok()
+                    })
+                {
+                    let _ = feuille.focus();
+                }
+            } else if avant == Some(true) && !maintenant {
+                if let Some(ancien) = precedent.get_value() {
+                    let _ = ancien.focus();
+                }
+                precedent.set_value(None);
+            }
+            maintenant
+        });
+    }
+
     view! {
         <div
             class="monter fixed inset-0 z-50 flex items-end justify-center bg-nuit/70 px-4 \
@@ -123,14 +178,44 @@ pub fn Feuille(
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-label=titre
-                class="verre max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
+                aria-label=titre.clone()
+                // `-1` et non `0` : la feuille se reçoit par programme, elle
+                // n'entre pas dans l'ordre de tabulation. Sinon une tabulation
+                // dans la page traverserait une feuille fermée.
+                tabindex="-1"
+                // Le point d'ancrage du focus — un attribut à nous, pour ne pas
+                // dépendre d'une classe de mise en page qui bougera.
+                data-feuille
+                class="verre relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
                        overflow-y-auto rounded-feuille border border-filet p-5"
                 // Le clic à l'intérieur ne doit pas remonter jusqu'au voile,
                 // sinon toucher le texte de la fiche la referme.
                 on:click=|evenement| evenement.stop_propagation()
             >
-                {children()}
+                // **Une sortie qu'on voit.** Échap, le voile et le retour
+                // referment tous les trois — et aucun des trois ne se voit.
+                // ==Une issue qu'il faut connaître n'est pas une issue==, et
+                // c'est la règle du pied : un signe dont l'usage est acquis
+                // n'a pas besoin d'être annoncé, mais il a besoin d'exister.
+                <button
+                    type="button"
+                    class="absolute end-3 top-3 grid size-9 place-items-center rounded-full \
+                           text-encre-douce transition-colors hover:text-encre \
+                           focus-visible:outline focus-visible:outline-2 \
+                           focus-visible:outline-offset-2 focus-visible:outline-accent \
+                           motion-reduce:transition-none"
+                    aria-label="Fermer"
+                    on:click=move |_| ouverte.set(false)
+                >
+                    // Le `Signe` de la barre est privé à son module, et il
+                    // n'a pas à devenir public pour une croix : il porte le
+                    // dimensionnement d'une ligne d'onglet, qui n'est pas
+                    // celui d'un bouton de fermeture.
+                    <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="size-[1.1rem]">
+                        <path d=crate::interface::design::symboles::trace("fermer", false) />
+                    </svg>
+                </button>
+                <div class="pe-9">{children()}</div>
             </div>
         </div>
     }
