@@ -434,6 +434,65 @@ pub enum RegistryRefusal {
     /// Le backend n'a pas pu répondre. Le message dit lequel des cas.
     #[serde(rename = "Indisponible")]
     Unavailable(String),
+    /// The backend refused the request itself — a subject it cannot read, a
+    /// key it does not know. Its sentence is for the person who typed.
+    Refused(String),
+}
+
+#[cfg(feature = "ssr")]
+fn registry_refusal(error: crate::application::ports::AdministrationError) -> RegistryRefusal {
+    use crate::application::ports::AdministrationError as Error;
+    match error {
+        Error::MissingRight => RegistryRefusal::MissingRight,
+        Error::Rejected => RegistryRefusal::NoSession,
+        Error::Refused(why) => RegistryRefusal::Refused(why),
+        other => RegistryRefusal::Unavailable(other.to_string()),
+    }
+}
+
+/// Grant or remove rights: what `subject` holds **by grant** from now on.
+///
+/// `subject` is `@name` or a full identifier, as typed or as the registry
+/// wrote it. `rights` is the whole desired list — the screen builds it from
+/// the granted list the server last returned, never from what it shows.
+#[server(prefix = "/api", endpoint = "set-rights")]
+pub async fn set_rights(
+    subject: String,
+    rights: Vec<String>,
+) -> Result<Result<crate::domain::administration::RightsChange, RegistryRefusal>, ServerFnError> {
+    let Some(session) = valid_session().await else {
+        return Ok(Err(RegistryRefusal::NoSession));
+    };
+    let administration =
+        use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
+            .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
+    Ok(administration
+        .set_rights(&session.access_token, subject.trim(), &rights)
+        .await
+        .map_err(registry_refusal))
+}
+
+/// The journal of right changes, most recent first.
+#[server(prefix = "/api", endpoint = "rights-journal")]
+pub async fn rights_journal(
+) -> Result<Result<Vec<crate::domain::administration::JournalEntry>, RegistryRefusal>, ServerFnError>
+{
+    let Some(session) = valid_session().await else {
+        return Ok(Err(RegistryRefusal::NoSession));
+    };
+    let administration =
+        use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
+            .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
+    Ok(administration
+        .journal(&session.access_token)
+        .await
+        .map(|mut entries| {
+            // RFC 3339 in UTC sorts as text; the screen promises newest first
+            // whatever order the backend keeps.
+            entries.sort_by(|a, b| b.when.cmp(&a.when));
+            entries
+        })
+        .map_err(registry_refusal))
 }
 
 #[server(prefix = "/api", endpoint = "registry")]
@@ -441,8 +500,6 @@ pub async fn registry() -> Result<
     Result<Vec<crate::domain::administration::RegistrySubject>, RegistryRefusal>,
     ServerFnError,
 > {
-    use crate::application::ports::AdministrationError as Error;
-
     // ## Un `Result` dans un `Result`, et ce n'est pas une maladresse
     //
     // Le `ServerFnError` extérieur est réservé à ce qui **ne devrait pas
@@ -464,12 +521,10 @@ pub async fn registry() -> Result<
         use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
             .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
 
-    match administration.registry(&session.access_token).await {
-        Ok(subjects) => Ok(Ok(subjects)),
-        Err(Error::MissingRight) => Ok(Err(RegistryRefusal::MissingRight)),
-        Err(Error::Rejected) => Ok(Err(RegistryRefusal::NoSession)),
-        Err(other) => Ok(Err(RegistryRefusal::Unavailable(other.to_string()))),
-    }
+    Ok(administration
+        .registry(&session.access_token)
+        .await
+        .map_err(registry_refusal))
 }
 
 /// Le compte connecté peut-il ouvrir l'écran d'administration ?

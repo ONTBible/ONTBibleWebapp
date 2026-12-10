@@ -59,6 +59,19 @@ pub struct RegistrySubject {
     #[serde(default)]
     #[serde(rename = "nom_actuel")]
     pub current_name: Option<String>,
+
+    /// The rights this subject holds from `ONT_DROITS` — the base no screen can
+    /// remove. Shown locked, never as a switch: the route would refuse to take
+    /// them away, and a switch would show a removal that did not happen.
+    #[serde(default)]
+    #[serde(rename = "socle")]
+    pub base: Vec<String>,
+
+    /// The rights granted from a screen, on top of the base. This is what a
+    /// `PUT` replaces.
+    #[serde(default)]
+    #[serde(rename = "accordes")]
+    pub granted: Vec<String>,
 }
 
 impl RegistrySubject {
@@ -86,6 +99,79 @@ impl RegistrySubject {
 /// installées » —, et c'est la seule dont la page « Vous » a besoin.
 pub const ADMINISTRATION_KEY: &str = "administration";
 
+/// The rights a screen can grant, with the label it shows.
+///
+/// **A list, against this module's rule of copying nothing from the backend —
+/// and the exception is safe in one direction only.** A screen must offer
+/// something to switch on; the backend has no route that lists its keys. If
+/// the backend gains a key, the screen simply does not offer it yet. If it
+/// loses one, a `PUT` carrying it is refused whole (422) and the screen says
+/// so: a stale list fails loudly, never silently.
+pub const KNOWN_RIGHTS: [(&str, &str); 2] = [
+    ("atelier", "Atelier — le texte non relu"),
+    (ADMINISTRATION_KEY, "Administration — cet écran"),
+];
+
+/// What a subject must hold **by grant** once a right is switched on or off.
+///
+/// The `PUT` carries a desired state, not a change: the whole granted list.
+/// Built from the granted list the server last returned — never from what the
+/// screen shows — so a click cannot send a state the server never had.
+pub fn granted_with(granted: &[String], key: &str, on: bool) -> Vec<String> {
+    let mut next: Vec<String> = granted
+        .iter()
+        .filter(|k| k.as_str() != key)
+        .cloned()
+        .collect();
+    if on {
+        next.push(key.to_string());
+    }
+    next.sort();
+    next
+}
+
+/// The server's answer to a `PUT /administration/droits`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct RightsChange {
+    #[serde(rename = "sujet")]
+    pub subject: String,
+    pub nature: String,
+    #[serde(rename = "avant")]
+    pub before: Vec<String>,
+    #[serde(rename = "accordes")]
+    pub granted: Vec<String>,
+    #[serde(rename = "socle")]
+    pub base: Vec<String>,
+}
+
+/// One line of `GET /administration/journal`: who changed what, and when.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct JournalEntry {
+    /// RFC 3339, as the backend writes it.
+    #[serde(rename = "quand")]
+    pub when: String,
+    /// The account that made the change — an identifier.
+    #[serde(rename = "par")]
+    pub by: String,
+    #[serde(rename = "sujet")]
+    pub subject: String,
+    pub nature: String,
+    #[serde(rename = "avant")]
+    pub before: Vec<String>,
+    #[serde(rename = "apres")]
+    pub after: Vec<String>,
+}
+
+/// The label of a right key, or the key itself when the screen does not know
+/// it — a key the backend added since is shown as it is, not hidden.
+pub fn right_label(key: &str) -> &str {
+    KNOWN_RIGHTS
+        .iter()
+        .find(|(k, _)| *k == key)
+        .map(|(_, label)| *label)
+        .unwrap_or(key)
+}
+
 /// Ces droits ouvrent-ils l'écran d'administration ?
 pub fn can_administer(rights: &[String]) -> bool {
     rights.iter().any(|d| d == ADMINISTRATION_KEY)
@@ -94,6 +180,52 @@ pub fn can_administer(rights: &[String]) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn switching_a_right_sends_the_whole_granted_list() {
+        let granted = vec!["atelier".to_string()];
+        assert_eq!(
+            granted_with(&granted, "administration", true),
+            vec!["administration", "atelier"]
+        );
+        assert_eq!(
+            granted_with(&granted, "atelier", false),
+            Vec::<String>::new()
+        );
+        // Idempotent, like the route: switching on what is on changes nothing.
+        assert_eq!(granted_with(&granted, "atelier", true), vec!["atelier"]);
+    }
+
+    #[test]
+    fn base_and_granted_are_read_when_served_and_default_to_empty() {
+        let before = r#"{"sujet":"x","nature":"nom","droits":["atelier"],"designe":true}"#;
+        let subject: RegistrySubject = serde_json::from_str(before).expect("réponse d'avant #453");
+        assert!(subject.base.is_empty() && subject.granted.is_empty());
+        let after = r#"{"sujet":"x","nature":"nom","droits":["atelier","administration"],"designe":true,"socle":["administration"],"accordes":["atelier"]}"#;
+        let subject: RegistrySubject = serde_json::from_str(after).expect("réponse de #453");
+        assert_eq!(subject.base, vec!["administration"]);
+        assert_eq!(subject.granted, vec!["atelier"]);
+    }
+
+    #[test]
+    fn change_and_journal_read_the_backend_names() {
+        let change: RightsChange = serde_json::from_str(
+            r#"{"sujet":"gloiiire_","nature":"nom","avant":[],"accordes":["atelier"],"socle":[]}"#,
+        )
+        .expect("réponse du PUT");
+        assert_eq!(change.granted, vec!["atelier"]);
+        let entry: JournalEntry = serde_json::from_str(
+            r#"{"quand":"2026-12-10T16:00:00Z","par":"edcd","sujet":"x","nature":"nom","avant":[],"apres":["atelier"]}"#,
+        )
+        .expect("entrée du journal");
+        assert_eq!(entry.after, vec!["atelier"]);
+    }
+
+    #[test]
+    fn unknown_key_is_shown_as_it_is() {
+        assert_eq!(right_label("archives"), "archives");
+        assert!(right_label("atelier").starts_with("Atelier"));
+    }
 
     #[test]
     fn only_admin_right_opens_screen() {
