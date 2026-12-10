@@ -192,8 +192,8 @@ fn Absent() -> impl IntoView {
             titre="Livre introuvable"
             description="Ce livre n'a pas encore été restitué."
             chemin=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
         />
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
 
         <PageDeLecture
             fil=vec![crate::interface::arbre::maillon_de_la_bible()]

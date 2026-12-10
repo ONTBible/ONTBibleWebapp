@@ -693,8 +693,8 @@ fn Introuvable() -> impl IntoView {
             titre="Page introuvable"
             description="Cette page n'existe pas."
             chemin="/fr"
+            hors_index=true
         />
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
 
         <Hero sobre=true>
             <p class="text-sm uppercase tracking-capitales text-accent">"Introuvable"</p>

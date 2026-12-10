@@ -47,13 +47,30 @@ pub fn Administration() -> impl IntoView {
     // JavaScript — pour une page dont tout le contenu est ce tableau.
     let registre = Resource::new_blocking(|| (), |_| async { le_registre().await });
 
-    view! {
-        <Tete
-            titre="Administration"
-            description="Qui porte quel droit sur La Bible ONT."
-            chemin="/admin"
-        />
+    // ## Cette page-ci ne se met en cache nulle part
+    //
+    // Tout le site est en `no-cache`, et c'est délibéré : il autorise le
+    // bouton « précédent » et n'exige qu'une révalidation. Ce qu'il autorise
+    // aussi, c'est qu'un intermédiaire **garde le corps** de la réponse.
+    //
+    // Pour une page qui rend qui porte quel droit, ça ne convient pas. Elle
+    // pose donc `private, no-store` — `private` interdit le stockage par un
+    // partagé, `no-store` interdit le stockage tout court.
+    //
+    // ==Une règle générale avec sa raison ne se change pas pour une page : la
+    // page pose la sienne, et la règle générale s'efface devant elle.== Le
+    // filtre de `main.rs::sans_cache` rend la main dès qu'un `cache-control`
+    // est déjà là — c'est sa toute première ligne, et elle existait avant ce
+    // besoin.
+    #[cfg(feature = "ssr")]
+    if let Some(reponse) = use_context::<leptos_axum::ResponseOptions>() {
+        reponse.insert_header(
+            axum::http::header::CACHE_CONTROL,
+            axum::http::HeaderValue::from_static("private, no-store"),
+        );
+    }
 
+    view! {
         // ## `noindex`, et surtout pas un `Disallow`
         //
         // La tentation serait d'écrire `Disallow: /admin` dans `robots.txt`.
@@ -68,7 +85,12 @@ pub fn Administration() -> impl IntoView {
         // `follow` et non `nofollow` : il n'y a rien à suivre d'ici, et
         // `nofollow` dirait quelque chose de faux sur des liens qui n'existent
         // pas.
-        <leptos_meta::Meta name="robots" content="noindex, follow" />
+        <Tete
+            titre="Administration"
+            description="Qui porte quel droit sur La Bible ONT."
+            chemin="/admin"
+            hors_index=true
+        />
 
         <Entete />
         <Bloc page=true>

@@ -154,6 +154,28 @@ pub fn Tete(
     /// passage.
     #[prop(into, optional)]
     argument_de_l_app: Option<String>,
+    /// La page se retire des index — et c'est **ici** que ça se décide.
+    ///
+    /// ## Deux balises qui se contredisent, pendant douze jours
+    ///
+    /// Sept pages posaient leur propre `<Meta name="robots">` juste après ce
+    /// composant, qui en émettait déjà une. Le document servi en portait donc
+    /// **deux**, dont l'une disait `index` et l'autre `noindex` — mesuré le
+    /// 10 décembre 2026 sur `/admin` et sur « Livre introuvable ».
+    ///
+    /// Google tranche en faveur de la plus restrictive, donc le référencement
+    /// était couvert. Ce qui ne l'était pas est tout le reste : un robot qui
+    /// lit la première et s'arrête, un outil d'audit, un relevé à la main.
+    ///
+    /// ==Une garde qui tient par une règle d'arbitrage plutôt que par
+    /// construction tient jusqu'au jour où quelqu'un lit la première valeur.==
+    ///
+    /// Le défaut datait du 28 novembre, où trois pages d'absence ont reçu leur
+    /// `noindex` — et il a été trouvé par une session voisine qui regardait
+    /// `/admin`, c'est-à-dire la huitième. Elle l'a relevé sur sa page ; il
+    /// était partout.
+    #[prop(optional)]
+    hors_index: bool,
 ) -> impl IntoView {
     // Le suffixe n'est ajouté qu'aux pages qui ne portent pas déjà le nom.
     //
@@ -222,7 +244,16 @@ pub fn Tete(
         <Link rel="alternate" hreflang="fr" href=canonique.clone() />
         <Link rel="alternate" hreflang="x-default" href=canonique.clone() />
 
-        <Meta name="robots" content="index, follow, max-image-preview:large" />
+        // **Une seule balise, et c'est la raison d'être de `hors_index`.**
+        //
+        // `follow` dans les deux cas : une page retirée des index garde des
+        // liens qui mènent ailleurs, et `nofollow` dirait quelque chose de faux
+        // à leur sujet.
+        {if hors_index {
+            view! { <Meta name="robots" content="noindex, follow" /> }
+        } else {
+            view! { <Meta name="robots" content="index, follow, max-image-preview:large" /> }
+        }}
 
         <Meta property="og:type" content="website" />
         <Meta property="og:site_name" content="La Bible ONT" />
@@ -365,6 +396,56 @@ mod tests {
         None
     }
 
+    /// Personne d'autre que `Tete` n'écrit de balise `robots`.
+    ///
+    /// C'est la garde qui manquait, et son absence a coûté douze jours de
+    /// documents portant **deux** balises contradictoires. Elle ne mesure pas
+    /// le rendu — elle mesure les sources, c'est-à-dire ce qui peut en émettre
+    /// une — et c'est ce qui la rend juste : une page qui n'existe pas encore
+    /// ne peut pas être oubliée par un relevé qui lit tout le dossier.
+    ///
+    /// ==Une règle qu'on énonce à un endroit ne vaut pas aux sept autres.==
+    #[test]
+    fn seule_tete_ecrit_la_balise_robots() {
+        let racine = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
+        let mut fautives = Vec::new();
+        let mut vus = 0;
+
+        fn parcourir(dossier: &std::path::Path, vus: &mut usize, fautives: &mut Vec<String>) {
+            for entree in std::fs::read_dir(dossier).expect("un dossier") {
+                let chemin = entree.expect("une entrée").path();
+                if chemin.is_dir() {
+                    parcourir(&chemin, vus, fautives);
+                    continue;
+                }
+                if chemin.extension().is_none_or(|e| e != "rs") {
+                    continue;
+                }
+                let nom = chemin.file_name().unwrap().to_string_lossy().to_string();
+                if nom == "tete.rs" {
+                    continue;
+                }
+                *vus += 1;
+                let source = std::fs::read_to_string(&chemin).expect("un fichier");
+                // La chaîne telle qu'elle s'écrit dans une vue Leptos : on
+                // cherche l'**émission**, pas la mention dans un commentaire.
+                if source.contains(r#"Meta name="robots""#) {
+                    fautives.push(nom);
+                }
+            }
+        }
+
+        parcourir(&racine, &mut vus, &mut fautives);
+
+        // Sans ce plancher, un dossier déplacé rendrait le test vert en ne
+        // regardant rien — la faute du §8 terdecies, un étage plus bas.
+        assert!(vus > 30, "trop peu de fichiers parcourus : {vus}");
+        assert!(
+            fautives.is_empty(),
+            "ces fichiers écrivent une balise robots hors de `Tete` : {fautives:?}"
+        );
+    }
+
     #[test]
     fn les_titres_et_descriptions_tiennent_dans_un_resultat() {
         let pages = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/interface/pages");
@@ -389,8 +470,11 @@ mod tests {
                 // reviendrait à étoffer une phrase que le test seul lira. Le
                 // `noindex` se pose juste après le `<Tete>`, d'où le regard sur
                 // ce qui suit plutôt que sur le bloc lui-même.
-                let suite: String = morceau.chars().take(400).collect();
-                if suite.contains("noindex") {
+                // Le `noindex` ne se pose plus **après** le composant mais
+                // **dedans**, depuis que les deux balises ont été fondues en
+                // une. Le témoin suit : il lit le prop au lieu de regarder la
+                // suite du fichier.
+                if bloc.contains("hors_index") {
                     continue;
                 }
 
