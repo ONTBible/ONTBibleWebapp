@@ -124,3 +124,123 @@
   --ont-surlignage-rose: #AB2B2B;
   --ont-surlignage-violet: #6A4297;
 }
+/* La forme — typographie, rayons, largeurs, espacements.
+ *
+ * Engendrée comme les couleurs : l'extracteur résout chaque `Font` de
+ * `ONTTypography` en `CTFont` et lit sa famille, sa coupe, sa taille.
+ * L'échelle est un rapport au corps du texte, pas une taille : le site
+ * compose son corps à 21 px là où l'app le compose à 19 pt (§5).
+ */
+:root {
+  --ont-type-accentuation-famille: var(--font-corps);
+  --ont-type-accentuation-graisse: 600;
+  --ont-type-accentuation-style: normal;
+  --ont-type-accentuation-echelle: 1.00;
+  --ont-type-accentuation-couleur: var(--ont-accentuation);
+  --ont-type-apparatus-famille: var(--font-corps);
+  --ont-type-apparatus-graisse: 400;
+  --ont-type-apparatus-style: normal;
+  --ont-type-apparatus-echelle: 0.86;
+  --ont-type-apparatus-couleur: var(--ont-inkSoft);
+  --ont-type-corpus-famille: var(--font-corps);
+  --ont-type-corpus-graisse: 400;
+  --ont-type-corpus-style: normal;
+  --ont-type-corpus-echelle: 1.00;
+  --ont-type-corpus-couleur: var(--ont-ink);
+  --ont-type-display-famille: var(--font-titre);
+  --ont-type-display-graisse: 600;
+  --ont-type-display-style: normal;
+  --ont-type-display-echelle: 1.70;
+  --ont-type-display-couleur: var(--ont-inkStrong);
+  --ont-type-gloss-famille: var(--font-corps);
+  --ont-type-gloss-graisse: 400;
+  --ont-type-gloss-style: normal;
+  --ont-type-gloss-echelle: 0.86;
+  --ont-type-gloss-couleur: var(--ont-inkSoft);
+  --ont-type-heading-famille: var(--font-titre);
+  --ont-type-heading-graisse: 600;
+  --ont-type-heading-style: normal;
+  --ont-type-heading-echelle: 1.25;
+  --ont-type-heading-couleur: var(--ont-brandInk);
+  --ont-type-hebrew-famille: var(--font-hebreu);
+  --ont-type-hebrew-graisse: 400;
+  --ont-type-hebrew-style: normal;
+  --ont-type-hebrew-echelle: 1.08;
+  --ont-type-hebrew-couleur: color-mix(in srgb, var(--ont-ink) 85%, transparent);
+  --ont-type-hebrewSmall-famille: var(--font-hebreu);
+  --ont-type-hebrewSmall-graisse: 400;
+  --ont-type-hebrewSmall-style: normal;
+  --ont-type-hebrewSmall-echelle: 0.93;
+  --ont-type-hebrewSmall-couleur: color-mix(in srgb, var(--ont-ink) 85%, transparent);
+  --ont-type-renvoi-famille: var(--font-corps);
+  --ont-type-renvoi-graisse: 400;
+  --ont-type-renvoi-style: normal;
+  --ont-type-renvoi-echelle: 1.00;
+  --ont-type-renvoi-couleur: var(--ont-renvoi);
+  --ont-type-shem-famille: var(--font-corps);
+  --ont-type-shem-graisse: 400;
+  --ont-type-shem-style: normal;
+  --ont-type-shem-echelle: 1.00;
+  --ont-type-shem-couleur: var(--ont-shem);
+  --ont-type-term-famille: var(--font-corps);
+  --ont-type-term-graisse: 400;
+  --ont-type-term-style: normal;
+  --ont-type-term-echelle: 1.00;
+  --ont-type-term-couleur: var(--ont-accent);
+  --ont-type-translit-famille: var(--font-corps);
+  --ont-type-translit-graisse: 400;
+  --ont-type-translit-style: italic;
+  --ont-type-translit-echelle: 0.86;
+  --ont-type-translit-couleur: var(--ont-inkSoft);
+  --ont-type-verseNumber-famille: var(--font-corps);
+  --ont-type-verseNumber-graisse: 400;
+  --ont-type-verseNumber-style: normal;
+  --ont-type-verseNumber-echelle: 0.62;
+  --ont-type-verseNumber-couleur: var(--ont-accent);
+  --ont-type-verseNumber-decalage: 0.34;
+
+  --ont-ui-largeTitle-taille: 2.125rem;
+  --ont-ui-largeTitle-graisse: 400;
+  --ont-ui-title-taille: 1.75rem;
+  --ont-ui-title-graisse: 400;
+  --ont-ui-title2-taille: 1.375rem;
+  --ont-ui-title2-graisse: 400;
+  --ont-ui-title3-taille: 1.25rem;
+  --ont-ui-title3-graisse: 400;
+  --ont-ui-headline-taille: 1.0625rem;
+  --ont-ui-headline-graisse: 600;
+  --ont-ui-body-taille: 1.0625rem;
+  --ont-ui-body-graisse: 400;
+  --ont-ui-callout-taille: 1rem;
+  --ont-ui-callout-graisse: 400;
+  --ont-ui-subheadline-taille: 0.9375rem;
+  --ont-ui-subheadline-graisse: 400;
+  --ont-ui-footnote-taille: 0.8125rem;
+  --ont-ui-footnote-graisse: 400;
+  --ont-ui-caption-taille: 0.75rem;
+  --ont-ui-caption-graisse: 400;
+  --ont-ui-caption2-taille: 0.6875rem;
+  --ont-ui-caption2-graisse: 400;
+
+  --ont-rayon-highlight: 6px;
+  --ont-rayon-block: 18px;
+  --ont-rayon-hero: 16px;
+  --ont-rayon-card: 22px;
+  --ont-rayon-feuille: 34px;
+  --ont-rayon-barreDActions: 26px;
+  --ont-rayon-pastilleDeCouleur: 9px;
+  --ont-rayon-rangee: 10px;
+  --ont-rayon-pied: 12px;
+  --ont-rayon-outil: 14px;
+  --ont-rayon-refus: 8px;
+  --ont-largeur-readingWidth: 43.75rem;
+  --ont-largeur-pageWidth: 53.125rem;
+  --ont-largeur-cardWidth: 22.625rem;
+  --ont-espace-xs: 0.25rem;
+  --ont-espace-s: 0.5rem;
+  --ont-espace-m: 0.75rem;
+  --ont-espace-l: 1rem;
+  --ont-espace-page: 1.375rem;
+  --ont-espace-xl: 1.5rem;
+  --ont-espace-xxl: 2rem;
+}

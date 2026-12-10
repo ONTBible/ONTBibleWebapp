@@ -37,6 +37,10 @@ js-sys = { version = "0.3", optional = true }
 # celles qu'on demande entrent dans le binaire wasm.
 web-sys = { version = "0.3", features = [
     "Storage",
+    # La flèche de retour de la barre de lecture dépile par `history.back()`.
+    # Le routeur active déjà ce drapeau pour lui-même ; on le déclare quand
+    # même, pour ne pas dépendre de ce qu'une dépendance choisit d'activer.
+    "History",
     # **La largeur d'écran et le cookie**, pour que le choix d'habillage
     # s'applique tout de suite et que le serveur le lise au chargement suivant.
     # Chaque interface du navigateur est derrière son propre drapeau : sans eux,

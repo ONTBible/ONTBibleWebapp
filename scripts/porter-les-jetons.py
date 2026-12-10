@@ -145,8 +145,8 @@ class Refus(Exception):
     """Un refus délibéré — pas une panne."""
 
 
-def interroger() -> dict[str, dict[str, str]]:
-    """Demande à l'app ses couleurs, thème par thème."""
+def interroger() -> tuple[dict[str, dict[str, str]], list[list[str]]]:
+    """Demande à l'app ses couleurs, thème par thème, et le reste de sa forme."""
     rendu = subprocess.run(
         ["swift", "run", "-c", "release", "extraire"],
         cwd=OUTIL,
@@ -162,7 +162,11 @@ def interroger() -> dict[str, dict[str, str]]:
         )
 
     jetons: dict[str, dict[str, str]] = {t: {} for t in THEMES}
+    forme: list[list[str]] = []
     for ligne in rendu.stdout.splitlines():
+        if ligne.count("\t") == 3:
+            forme.append(ligne.split("\t"))
+            continue
         if ligne.count("\t") != 2:
             continue
         theme, role, valeur = ligne.split("\t")
@@ -178,7 +182,7 @@ def interroger() -> dict[str, dict[str, str]]:
             "  L'outil a rendu moins de quinze rôles pour l'un d'eux — la liste\n"
             "  de `main.swift` a dû diverger de `ONTColors`."
         )
-    return jetons
+    return jetons, forme
 
 
 def verifier_le_temoin(jetons: dict[str, dict[str, str]]) -> None:
@@ -245,12 +249,127 @@ def composer(jetons: dict[str, dict[str, str]]) -> str:
     return "\n".join(lignes)
 
 
+# ── La forme : typographie, rayons, largeurs, espacements ────────────────────
+#
+# Les couleurs ne suffisaient pas. Comparée le 10 décembre 2026, l'app iOS et la
+# webapp différaient en quatorze points, dont sept **typographiques** : titres
+# maigres, gloses en italique, intertitre, compteurs. Tous portés à la main en
+# septembre, puis restés figés pendant que l'app bougeait. La forme passe donc
+# par le même chemin que la couleur : on demande, on ne recopie pas.
+
+# Les familles de l'app, et la variable du site qui les porte. Literata passe
+# par `--font-corps` et non par son nom : c'est **la fonte que le lecteur a
+# choisie** — l'app la résout ici en Literata parce qu'on l'interroge au défaut.
+FAMILLES = {
+    "Jost": "var(--font-titre)",
+    "Literata": "var(--font-corps)",
+    "Ezra SIL": "var(--font-hebreu)",
+}
+
+# Le témoin de la typographie : le corps est le seul rôle dont on connaît la
+# réponse sans rien extraire — Literata, regular, droit, à l'échelle 1. S'il
+# revient autrement, c'est l'extraction qui ment, pas l'app.
+TEMOIN_TYPO = {"famille": "Literata", "graisse": "400", "italique": "false", "echelle": "1.00"}
+
+# ── Les styles de texte d'iOS, et pourquoi ils sont gelés ici ────────────────
+#
+# Les listes de l'app — sommaire, Lexique, Vous — ne passent pas par
+# `ONTTypography` : elles composent en **police système** (SF Pro), aux styles
+# sémantiques `headline`, `caption`… C'est iOS qui en fixe la taille, selon le
+# réglage Dynamic Type du lecteur.
+#
+# L'extracteur tourne sur macOS, où `ONTUI.headline` rend les tailles **du
+# Mac** (13 pt) : il ne peut pas les demander. Mais ce ne sont pas des
+# décisions de l'app — ce sont des constantes d'Apple, au réglage par défaut
+# (« Large »), publiées dans les Human Interface Guidelines, section
+# Typography. Elles ne dérivent pas quand l'app bouge, et c'est ce qui permet
+# de les écrire ici sans recréer le défaut que ce script combat.
+STYLES_D_IOS = {
+    "largeTitle": (34, 400), "title": (28, 400), "title2": (22, 400),
+    "title3": (20, 400), "headline": (17, 600), "body": (17, 400),
+    "callout": (16, 400), "subheadline": (15, 400), "footnote": (13, 400),
+    "caption": (12, 400), "caption2": (11, 400),
+}
+
+
+def rem(points: float) -> str:
+    """Un point d'iOS vaut un pixel CSS ; on écrit en `rem` pour que le zoom
+    et la taille de police du navigateur commandent, comme Dynamic Type."""
+    return f"{points / 16:g}rem"
+
+
+def composer_la_forme(forme: list[list[str]]) -> str:
+    typo: dict[str, dict[str, str]] = {}
+    autres: list[tuple[str, str, str]] = []
+    for genre, nom, propriete, valeur in forme:
+        if genre == "type":
+            typo.setdefault(nom, {})[propriete] = valeur
+        else:
+            autres.append((genre, nom, valeur))
+
+    if len(typo) < 13:
+        raise Refus(f"  {len(typo)} styles de texte extraits, treize attendus.")
+    ecarts = {k: v for k, v in TEMOIN_TYPO.items() if typo["corpus"].get(k) != v}
+    if ecarts:
+        raise Refus(
+            f"  Le témoin de la typographie a bougé : corpus {typo['corpus']}.\n"
+            "  Le corps est Literata, regular, droit, à l'échelle 1 — s'il revient\n"
+            "  autrement, les fontes ne sont pas inscrites ou l'extraction ment."
+        )
+    inconnues = {s["famille"] for s in typo.values() if "famille" in s} - FAMILLES.keys()
+    if inconnues:
+        raise Refus(
+            f"  Familles inconnues : {sorted(inconnues)}.\n"
+            "  Une fonte introuvable se résout en fonte système : il faut savoir\n"
+            "  laquelle l'app voulait avant d'écrire quoi que ce soit."
+        )
+
+    lignes = [
+        "/* La forme — typographie, rayons, largeurs, espacements.",
+        " *",
+        " * Engendrée comme les couleurs : l'extracteur résout chaque `Font` de",
+        " * `ONTTypography` en `CTFont` et lit sa famille, sa coupe, sa taille.",
+        " * L'échelle est un rapport au corps du texte, pas une taille : le site",
+        " * compose son corps à 21 px là où l'app le compose à 19 pt (§5).",
+        " */",
+        ":root {",
+    ]
+    for nom in sorted(typo):
+        s = typo[nom]
+        couleur = s["couleur"]
+        if "/" in couleur:
+            role, alpha = couleur.split("/")
+            couleur = f"color-mix(in srgb, var(--ont-{role}) {float(alpha) * 100:g}%, transparent)"
+        else:
+            couleur = f"var(--ont-{couleur})"
+        lignes += [
+            f"  --ont-type-{nom}-famille: {FAMILLES[s['famille']]};",
+            f"  --ont-type-{nom}-graisse: {s['graisse']};",
+            f"  --ont-type-{nom}-style: {'italic' if s['italique'] == 'true' else 'normal'};",
+            f"  --ont-type-{nom}-echelle: {s['echelle']};",
+            f"  --ont-type-{nom}-couleur: {couleur};",
+        ]
+        if "decalage" in s:
+            lignes.append(f"  --ont-type-{nom}-decalage: {s['decalage']};")
+    lignes.append("")
+    for nom, (taille, graisse) in STYLES_D_IOS.items():
+        lignes += [f"  --ont-ui-{nom}-taille: {rem(taille)};", f"  --ont-ui-{nom}-graisse: {graisse};"]
+    lignes.append("")
+    for genre, nom, valeur in autres:
+        valeur_css = f"{valeur}px" if genre == "rayon" else rem(float(valeur))
+        lignes.append(f"  --ont-{genre}-{nom}: {valeur_css};")
+    lignes += ["}", ""]
+    print(f"  témoin typo : corpus = Literata 400 droit ×1,00")
+    print(f"  forme : {len(typo)} styles de texte, {len(STYLES_D_IOS)} styles d'iOS, {len(autres)} mesures")
+    return "\n".join(lignes)
+
+
 def main() -> None:
-    jetons = interroger()
+    jetons, forme = interroger()
     verifier_le_temoin(jetons)
     for palette in jetons.values():
         palette[DEDUIT] = deduire_la_surface_haute(palette)
-    SORTIE.write_text(composer(jetons))
+    SORTIE.write_text(composer(jetons) + composer_la_forme(forme))
     roles = len(jetons["parchemin"])
     print(f"  {roles} rôles × {len(THEMES)} thèmes = {roles * len(THEMES)} jetons")
     print(f"  → {SORTIE.relative_to(RACINE)}")

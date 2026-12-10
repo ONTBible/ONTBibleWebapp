@@ -3490,3 +3490,116 @@ select,
 .rail-horizontal::-webkit-scrollbar {
   display: none;
 }
+
+/* ══ La typographie de l'app, engendrée ═══════════════════════════════════════
+ *
+ * Comparée le 10 décembre 2026 au simulateur, la webapp différait de l'app iOS
+ * en quatorze points, dont sept typographiques. Tous venaient de la même
+ * source : des valeurs portées à la main en septembre, puis restées figées
+ * pendant que l'app bougeait — et parfois fausses dès le départ, avec un
+ * commentaire qui disait les tenir de l'app.
+ *
+ * Les valeurs viennent désormais de `style/jetons.css`, engendré depuis
+ * `ONTTypography` et `ONTUI` par `scripts/porter-les-jetons.py`. Cette section
+ * ne fait que **dire où elles s'appliquent**.
+ */
+
+/* ── Le niveau 2 : la glose ───────────────────────────────────────────────────
+ *
+ * Droite, comme `ONTTypography.gloss`. Sous l'édition elle reste en italique :
+ * c'est la composition de la production, que l'édition reproduit (§8 duodecies).
+ */
+.niveau-glose {
+  font-family: var(--ont-type-gloss-famille);
+  font-size: calc(var(--ont-type-gloss-echelle) * 1em);
+  font-style: var(--ont-type-gloss-style);
+  font-weight: var(--ont-type-gloss-graisse);
+  color: var(--ont-type-gloss-couleur);
+}
+
+.ecran-edition .niveau-glose {
+  font-style: italic;
+}
+
+/* ── Les titres de page ───────────────────────────────────────────────────────
+ *
+ * La règle `h1` du site les pose à 400 : le poids d'un titre d'essai sur une
+ * page d'édition. Dans l'app, le titre d'unité est `ONTTypography.display`, et
+ * le grand titre d'un onglet est celui de la barre de navigation —
+ * `ONTNavigationChrome`, en Jost demi-gras. Les deux à 600, et c'est la
+ * graisse qui fait la hiérarchie : un titre maigre pèse autant que la ligne
+ * qu'il annonce.
+ */
+.ecran-app h1 {
+  font-weight: var(--ont-type-display-graisse);
+  color: var(--ont-type-display-couleur);
+}
+
+/* Le grand titre d'un onglet : `largeTitle`, 34 pt. */
+.ecran-app h1.text-2xl {
+  font-size: var(--ont-ui-largeTitle-taille);
+  letter-spacing: -0.01em;
+}
+
+/* ── Les listes : la police du système ────────────────────────────────────────
+ *
+ * Les listes de l'app ne passent pas par Jost ni par Literata : elles composent
+ * en **police système**, aux styles sémantiques d'iOS — relevé au pixel sur la
+ * capture, l'`a` à deux étages et le `t` à fût plat de SF Pro. `system-ui`
+ * donne exactement SF Pro sur un appareil Apple, et la police native ailleurs,
+ * ce qui est le même geste : une liste parle la langue de la machine.
+ *
+ * Les rangées héritaient du corps du site, Literata à 21 px, et leurs tailles
+ * étaient en `em` : le compteur « 1/6 » en sortait à 18,5 px en serif, presque
+ * la taille du titre qu'il accompagne.
+ */
+.ecran-app .carte-de-liste,
+.ecran-app .entete-de-section {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--ont-ui-body-taille);
+}
+
+.ecran-app .titre-de-ligne {
+  font-family: inherit;
+  font-size: var(--ont-ui-headline-taille);
+  font-weight: var(--ont-ui-headline-graisse);
+  color: var(--ont-ink);
+}
+
+.ecran-app .sous-titre-de-ligne,
+.ecran-app .glose-d-entete {
+  font-size: var(--ont-ui-caption-taille);
+  margin-top: 0.15rem;
+  color: var(--ont-inkSoft);
+}
+
+.ecran-app .valeur-de-ligne {
+  font-size: var(--ont-ui-caption-taille);
+  font-variant-numeric: tabular-nums;
+  color: var(--ont-inkSoft);
+}
+
+/* L'en-tête d'un corpus : Jost demi-gras à 15 pt, en encre de marque —
+ * `BibleTab.enteteDeCorpus`. Le seul texte d'une liste qui garde la fonte de
+ * la marque, parce qu'il nomme une part du corpus. */
+.ecran-app .entete-de-section .titre-d-entete {
+  font-family: var(--font-titre);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* La pastille de renvoi parle aussi la langue du système : c'est une commande
+ * de barre, pas une ligne du texte. */
+.ecran-app .pastille-de-lecture {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--ont-ui-subheadline-taille);
+}
+
+/* Le chevron dit « on peut toucher » ; à 60 % d'encre douce il ne le disait
+ * plus qu'à qui le cherchait. */
+.ecran-app .chevron {
+  color: var(--ont-ink);
+  opacity: 0.7;
+  width: 0.8em;
+  height: 0.8em;
+}

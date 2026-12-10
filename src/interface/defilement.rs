@@ -80,6 +80,7 @@ pub fn remonter_en_haut() {
             let retour = retour.clone();
             let _ = window_event_listener(leptos::ev::popstate, move |_| {
                 retour.set(true);
+                crate::interface::historique::reculer();
             });
         }
 
@@ -98,6 +99,9 @@ pub fn remonter_en_haut() {
             if retour.replace(false) {
                 return;
             }
+            // Un nouvel écran, atteint en naviguant dans le site : la flèche de
+            // retour pourra y revenir (`historique.rs`).
+            crate::interface::historique::avancer();
 
             let Some(fenetre) = web_sys::window() else {
                 return;

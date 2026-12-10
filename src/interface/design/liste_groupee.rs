@@ -89,9 +89,9 @@ pub fn EnteteDeSection(
             "entete-de-section mt-8 mb-2 px-1 first:mt-0"
         }>
             <p class=if sobre {
-                "m-0 font-titre text-[0.95em] text-encre-douce"
+                "titre-d-entete m-0 font-titre text-[0.95em] text-encre-douce"
             } else {
-                "m-0 font-titre text-[1.05em] font-semibold text-marque-encre"
+                "titre-d-entete m-0 font-titre text-[1.05em] font-semibold text-marque-encre"
             }>{children()}</p>
             // **Un `div` et non un `p`, et ça a coûté l'hydratation entière.**
             //
@@ -112,7 +112,7 @@ pub fn EnteteDeSection(
             {glose
                 .map(|glose| {
                     view! {
-                        <div class="mt-0.5 text-[0.9em] text-encre-douce">{glose()}</div>
+                        <div class="glose-d-entete mt-0.5 text-[0.9em] text-encre-douce">{glose()}</div>
                     }
                 })}
         </div>
@@ -235,13 +235,13 @@ pub fn Ligne(
                     // coupé en deux lignes fait perdre à la liste son pas
                     // régulier, et c'est ce pas qui permet de balayer soixante
                     // entrées sans les lire.
-                    <div class="truncate font-titre text-[1.02em] font-semibold leading-tight">
+                    <div class="titre-de-ligne truncate font-titre text-[1.02em] font-semibold leading-tight">
                         {titre()}
                     </div>
                     {sous_titre
                         .map(|s| {
                             view! {
-                                <div class="truncate text-[0.86em] leading-tight text-encre-douce">
+                                <div class="sous-titre-de-ligne truncate text-[0.86em] leading-tight text-encre-douce">
                                     {s()}
                                 </div>
                             }
@@ -251,7 +251,7 @@ pub fn Ligne(
                 {valeur
                     .map(|v| {
                         view! {
-                            <span class="shrink-0 text-[0.88em] tabular-nums text-encre-douce">
+                            <span class="valeur-de-ligne shrink-0 text-[0.88em] tabular-nums text-encre-douce">
                                 {v()}
                             </span>
                         }

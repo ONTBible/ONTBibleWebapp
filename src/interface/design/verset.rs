@@ -332,11 +332,14 @@ fn rendre_un(noeud: &Noeud) -> AnyView {
         }
         .into_any(),
 
-        // 0,86 × le corps, et l'encre à 62 % : les deux valeurs de
-        // `ONTTypography`. Une glose composée autrement ici ferait deux
-        // niveaux 2 différents entre le site et l'app.
+        // La taille, la coupe et l'encre viennent de `ONTTypography.gloss`,
+        // engendrées dans `style/jetons.css` — voir `.niveau-glose`. Elles
+        // étaient écrites ici à la main, avec un commentaire qui disait les
+        // tenir de l'app ; la glose y était en italique, et l'app la compose
+        // droite. Une valeur recopiée garde l'air de sa source après l'avoir
+        // quittée.
         Noeud::Glose(enfants) => view! {
-            <span class="text-[0.86em] italic text-encre-douce">
+            <span class="niveau-glose">
                 "["{rendre(enfants)}"]"
             </span>
         }

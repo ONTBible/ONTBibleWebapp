@@ -269,7 +269,7 @@ fn Ferme() -> impl IntoView {
                 "."
             </p>
             <p class="mt-3 text-encre-douce">
-                "Tout le reste du site se vérifie ici : la lecture, le lexique, la recherche, "
+                "Tout le reste du site se vérifie ici : la lecture, le lexique, la recherche, "
                 "les réglages et les surlignages, qui fonctionnent sans compte."
             </p>
         }
