@@ -361,6 +361,15 @@ pub fn NavigationDeLaLiseuse() -> impl IntoView {
     let repli = RwSignal::new(Repli::Deploye);
     provide_context(EtatDuRepli(repli));
 
+    // **Le compte s'ouvre en feuille, fourni ici et pas plus bas.** La rangée
+    // « Compte » de la barre et la feuille sont deux **frères** dans cette
+    // vue ; un contexte ne descend qu'aux enfants de celui qui le fournit.
+    // Fourni par la feuille, la rangée ne le trouverait pas — et elle
+    // retomberait en silence sur la navigation, ce qui marche, mais n'est pas
+    // la feuille. ==Un contexte fourni par un frère est un contexte absent,
+    // et son absence se lit comme un comportement normal.==
+    crate::interface::pages::fournir_le_compte();
+
     Effect::new(move |_| repli.set(crate::interface::repli::lire()));
 
     // L'attribut va sur la **racine**, pas sur la barre : c'est le gabarit de
@@ -412,6 +421,12 @@ pub fn NavigationDeLaLiseuse() -> impl IntoView {
             <CapsuleDOnglets />
         </Show>
         <BarreDOnglets />
+        // La feuille du compte — la *form sheet* de l'iPad. Elle se place en
+        // `fixed`, donc sa place ici ne décide de rien ; et son corps n'est
+        // monté qu'à la première ouverture, pour que le serveur ne paie pas
+        // un aller-retour au backend sur chaque page pour un compte que
+        // personne n'a ouvert.
+        <crate::interface::pages::FeuilleDuCompte />
     }
 }
 
@@ -984,6 +999,27 @@ fn BarreLaterale() -> impl IntoView {
                         crate::interface::arbre::arbre_maintenant(),
                     )
                     attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full px-3 py-2 police-systeme text-[1.0625rem] text-encre [&>svg]:text-accent no-underline"
+                    // **Sur iPad, la ligne du compte ouvre une feuille, pas
+                    // un onglet** — `RootView`, `LigneDuCompte` en
+                    // `tabViewSidebarBottomBar`. Cette barre n'existe qu'à
+                    // `lg` et au-delà ; l'onglet du bas, en dessous, navigue.
+                    //
+                    // Le `href` reste : un clic du milieu, ⌘-clic ou un
+                    // navigateur sans JavaScript ouvrent la page du compte,
+                    // qui est aussi l'adresse du retour OAuth.
+                    on:click=move |evenement: leptos::ev::MouseEvent| {
+                        if evenement.button() != 0
+                            || evenement.meta_key()
+                            || evenement.ctrl_key()
+                            || evenement.shift_key()
+                            || evenement.alt_key()
+                        {
+                            return;
+                        }
+                        if crate::interface::pages::ouvrir_le_compte() {
+                            evenement.prevent_default();
+                        }
+                    }
                 >
                     <CompteDeLaBarre />
                 </A>

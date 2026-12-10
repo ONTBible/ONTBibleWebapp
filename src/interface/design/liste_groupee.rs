@@ -89,7 +89,7 @@ pub fn EnteteDeSection(
             "entete-de-section mt-8 mb-2 px-1 first:mt-0"
         }>
             <p class=if sobre {
-                "titre-d-entete m-0 font-titre text-[0.95em] text-encre-douce"
+                "titre-d-entete entete-sobre m-0 font-titre text-[0.95em] text-encre-douce"
             } else {
                 "titre-d-entete m-0 font-titre text-[1.05em] font-semibold text-marque-encre"
             }>{children()}</p>
