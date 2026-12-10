@@ -204,7 +204,7 @@
   /* Le voile d'une matière système — froid, et volontairement hors rampe.
      C'est la seule couleur du site qui ne dérive pas de 343°, et sa raison
      est au-dessus de `.verre--barre`. */
-  --materiau-systeme: #728194;
+  --materiau-systeme: #708A9F;
 
 
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
@@ -660,41 +660,62 @@
  * Deux plans, mais pas ceux que j'avais posés.                            */
 
 .verre--barre {
-  /* **La matière de la barre n'est pas dans notre rampe, et il a fallu trois
-     essais pour l'admettre.**
+  /* **La matière de la barre n'est pas dans notre rampe, et c'est une recette
+     mesurée sur les quatre peaux — pas une valeur calibrée sur une.**
 
-     Mesuré le 10 décembre 2026 sur deux captures prises au même instant,
-     l'app iPad et la webapp installée, toutes deux en mystique :
+     La session iOS a relevé huit prélèvements sur `BibleTab`, iPad, barre
+     dépliée, moyenne 3×3, en relançant l'app sur chaque thème :
 
-         l'app     barre #2A2128   sur un contenu #261016
-         le site   barre #32151E   sur un contenu #1D0E12
+         thème       la barre   la page
+         parchment   #E8E7E0    #FAF5EB
+         light       #E6EAEE    #FFFFFF
+         dark        #23252B    #171417
+         mystique    #2A2128    #1B0C10
 
-     Le premier essai corrigeait le **rapport** — la barre doit être plus
-     claire que son contenu — et le gardait dans la rampe. C'était la bonne
-     correction et elle ne suffisait pas : la sienne tient 307° à 18 % de
-     saturation, la nôtre 340° à 40 %.
+     **Le voile change de sens selon la peau** — il assombrit un fond clair et
+     éclaircit un fond sombre :
 
-     ==Une matière système n'est pas une couleur de palette : c'est un voile
-     froid posé sur ce qu'il y a derrière, et aucune teinte de notre rampe ne
-     la rejoint.== On cesse donc de l'approcher, et on la pose par l'équation.
+         parchment  [-18, -14, -11]      dark      [+12, +17, +20]
+         light      [-25, -21, -17]      mystique  [+15, +21, +24]
 
-     Le voile vaut `#728194` à 20 % sur le **jeton** `nuit`, ce qui rend
-     **exactement** `#2A2128` sur mystique — vérifié canal par canal.
+     ==Ce changement de sens n'est pas un obstacle à un voile unique : c'en est
+     la signature.== Un gris moyen translucide fait exactement cela, et nous en
+     avions tous deux conclu trop vite qu'aucun voile fixe ne pouvait.
 
-     ==Et le calcul part du jeton, pas de ce que l'écran rend.== Le premier
-     chiffre venait d'un fond **mesuré** à `#1D0E12`, qui est la nuit *plus le
-     grain* ; le `color-mix`, lui, ne voit que `#18090D`. Quatre points
-     d'écart sur chaque canal, invisibles à l'œil et faux par construction.
+     Le couple résolu est `#708A9F` à **15 %**, avec un écart maximal de
+     **3,6 / 255** sur les quatre peaux et tous les canaux — sous le seuil de
+     l'œil. C'est donc une recette.
 
-     Sur les
-     trois autres peaux, le même voile sur leur propre fond donne le même
-     effet : éclaircir et désaturer d'un cran, ce que fait la matière d'iPadOS
-     quelle que soit la page.
+     Mon premier essai posait `#728194` à 20 % : juste sur mystique, où je
+     l'avais calibré, et dérivant jusqu'à neuf points sur parchemin.
 
-     Et il n'y a plus de `backdrop-filter` ici. La barre couvre une page
-     opaque : il ne révélait rien, et c'est la pièce la plus chère du
-     défilement. */
-  background-color: color-mix(in srgb, var(--materiau-systeme) 20%, var(--color-nuit));
+     ==Une opacité calibrée sur une seule peau emporte la teinte avec elle :
+     les deux se compensent, et l'erreur se cache dans leur produit.== La
+     teinte était presque bonne ; c'est l'opacité qui était trop forte, et la
+     trop-forte opacité se payait d'un gris trop sombre.
+
+     ## Un voile, pas un aplat
+
+     `color-mix(…, transparent)` et non `color-mix(…, var(--color-nuit))` : on
+     pose une couleur **à 15 % d'alpha**, et c'est le navigateur qui compose
+     sur ce qu'il y a derrière.
+
+     Ce n'est pas une élégance. Sur mystique, la page porte le grain de
+     `grain-page` : composer sur le **jeton** donne `#251C23`, sur le **rendu**
+     `#281F25`, et c'est le second qui est à trois points du mesuré. ==Un
+     calcul qui part du jeton ignore ce que la page a peint par-dessus.==
+
+     ## Et pas de `backdrop-filter` ici, avec sa condition
+
+     `verre` pose `blur(20px) saturate(180%)`. La saturation ramènerait vers
+     l'aubergine une matière qui est précisément **désaturée** — elle
+     travaillerait contre la mesure.
+
+     Ce qui rendrait cette décision fausse : le jour où quelque chose doit se
+     voir **au travers** de la barre. L'aplat composé ne le permettrait pas, et
+     personne ne saurait pourquoi — c'est l'avertissement de la session iOS,
+     tiré de sa propre barre du Mac : *une vitre derrière un mur.*          */
+  background-color: color-mix(in srgb, var(--materiau-systeme) 15%, transparent);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
