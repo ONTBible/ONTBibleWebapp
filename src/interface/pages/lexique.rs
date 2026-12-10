@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 
 use crate::api::lexique;
-use crate::interface::design::{CarteDePrononciation, PageDeLecture};
+use crate::interface::design::{BoutonDeRecherche, CarteDePrononciation, PageDeLecture};
 use crate::interface::tete::Tete;
 
 /// `/fr/lexique` — l'index des intraduisibles.
@@ -40,6 +40,20 @@ pub fn Lexique() -> impl IntoView {
         // L'édition, elle, **présente** : le chevron n'y est pas, donc la phrase
         // reprend le travail qu'il faisait.
         <PageDeLecture
+            // **La loupe, comme sur la Bible.** L'app porte ici un champ de
+            // recherche entier — `.searchable`, qui **filtre la liste sur
+            // place**. Le site n'a pas ce geste : sa recherche est une page,
+            // qui cherche dans le corpus autant que dans le lexique.
+            //
+            // ==Un champ qui filtre et une page qui cherche ne sont pas deux
+            // formes du même geste== : l'un réduit ce qu'on voit, l'autre va
+            // chercher ailleurs. Poser un champ ici qui mènerait à la page
+            // mentirait sur ce qu'il fait.
+            //
+            // D'où la loupe, qui est déjà la porte de la recherche sur la
+            // Bible, et qui ne promet rien d'autre. Le champ qui filtre reste
+            // une fonctionnalité à décider.
+            action=Some(Box::new(|| view! { <BoutonDeRecherche /> }.into_any()) as leptos::children::Children)
             liste=true
             rappel=if edition { "Les mots laissés debout" } else { "" }
             titre="Lexique"
