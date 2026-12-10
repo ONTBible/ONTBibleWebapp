@@ -1655,9 +1655,16 @@ mène à sa forme anglaise en **un seul** 308, et ce pour toujours. La table est
 `domaine::chemins::MOTS_FRANCAIS` ; les noms du corpus (livres, unités, lemmes,
 `qahal`, `chuqqot`) ne s'y trouvent pas et ne se traduisent pas.
 
-Restent en français, en attente : l'association d'app (tant qu'aucune version en
-vente ne route `/fr/reader/`) et les trois routes OAuth `/fr/compte/{aller,
-retour,partir}` (l'adresse de retour est déclarée chez Google et GitHub).
+Restent en français, en attente : les trois routes OAuth `/fr/compte/{aller,
+retour,partir}` — l'adresse de retour est déclarée chez Google et GitHub.
+
+**L'association d'app n'a rien à suivre** : depuis le 9 décembre 2026 elle ne
+réclame aucun chemin (`association::CHEMINS` est vide) — la page se charge
+toujours, et c'est elle qui propose d'ouvrir l'app. Ce que l'app reçoit vraiment
+est l'`app-argument` de la bannière : `/fr/lire/…` sur un passage, que toutes
+les versions lisent, et l'adresse canonique ailleurs — `/fr/reader/…`, que le
+`Router` de l'app apprend dans une version à venir. D'ici là, une app installée
+ouverte depuis la page d'un livre arrive sur son accueil, pas sur le livre.
 
 ### L'accueil montre, il n'annonce pas
 

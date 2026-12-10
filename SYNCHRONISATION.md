@@ -8561,8 +8561,17 @@ serveur. Les noms du corpus ne bougent pas.
 |---|---|---|
 | le Router lit `reader` et `en` | iOS (`Router.swift`), Android (`LienProfond.kt`) | une PR à part, annoncée |
 | les liens de partage passent à `/fr/reader/…` | iOS, **dans la même version** | sinon une version plus ancienne recevrait des liens qu'elle ne lit pas |
-| l'AASA déclare `/fr/reader/*`, `/en/*` | le site | **quand la version qui route est en vente**, pas fusionnée |
 | la nouvelle adresse de retour OAuth | l'auteur, chez Google et GitHub | avant de déplacer `/fr/compte/retour` |
+
+**Et une correction, venue de la session iOS, vérifiée dans le code :** cette
+entrée annonçait d'abord que l'AASA « déclarerait `/fr/reader/*` quand la
+version qui route serait en vente ». Elle ne réclame **aucun** chemin depuis le
+9 décembre — `association::CHEMINS` est vide, et l'épreuve exige qu'aucune
+adresse de lecture n'ouvre l'app. Y ajouter `/fr/reader/*` renverserait cette
+décision ; ce serait une question pour l'auteur, pas une suite de ce chantier.
+
+> ==J'ai décrit le fichier de mémoire au lieu de le lire.== La constante
+> tient en une ligne, et elle disait le contraire.
 
 **Un défaut trouvé en le faisant, et il vaut pour toute table de
 traduction :** la première version traduisait tout segment qui ressemblait à
