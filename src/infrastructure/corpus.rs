@@ -950,6 +950,60 @@ mod tests {
         }
     }
 
+    /// La comparaison du registre rend, sur tout le corpus, le verdict du
+    /// pipeline — voir `domain::register::same_name`.
+    ///
+    /// Le navigateur compare les noms sans plier les accents : il n'a pas de
+    /// table Unicode, et le site ne lui en embarque pas pour une seule règle.
+    /// Le pipeline, lui, les plie (`ont::search::fold`, la normalisation de
+    /// l'index de l'app). Sur chaque nom réel, les deux doivent dire la même
+    /// chose. Le jour où un pont ne diffère de son nom que par un accent, ce
+    /// test rougit — et c'est le signal d'apprendre au navigateur à plier.
+    #[test]
+    fn the_register_comparison_agrees_with_the_pipeline_fold() {
+        let corpus = EmbeddedCorpus::load().unwrap();
+        let mut names: Vec<(&str, &str)> = Vec::new();
+        for collection in corpus.table_of_contents() {
+            names.push((&collection.title, &collection.french));
+            for section in &collection.sections {
+                names.push((&section.title, &section.french));
+                names.extend(
+                    section
+                        .containers
+                        .iter()
+                        .map(|c| (c.title.as_str(), c.french.as_str())),
+                );
+                names.extend(
+                    section
+                        .books
+                        .iter()
+                        .map(|b| (b.title.as_str(), b.french.as_str())),
+                );
+            }
+        }
+
+        let mut repeated = Vec::new();
+        for (ont, french) in names {
+            let pipeline = ont::search::fold(ont) == ont::search::fold(french);
+            assert_eq!(
+                crate::domain::register::same_name(ont, french),
+                pipeline,
+                "« {ont} » et son pont « {french} » : le navigateur et le pipeline ne \
+                 rendent pas le même verdict"
+            );
+            if pipeline {
+                repeated.push(ont);
+            }
+        }
+
+        // Sans un cas positif, l'épreuve ne prouverait rien. Le corpus en porte :
+        // *Amos*, *Ruth*, *Esther*, *Daniel* — et *Torah* depuis ONTBibleApp#488.
+        assert!(
+            !repeated.is_empty(),
+            "aucun pont ne redit son nom : l'épreuve ne compare plus rien"
+        );
+    }
+
     /// Le fichier d'occurrences s'analyse.
     ///
     /// `occurrences()` rend une liste vide quand il échoue — c'est le bon

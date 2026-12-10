@@ -65,6 +65,7 @@ pub fn Passage() -> impl IntoView {
     crate::interface::design::term_sheet::provide_open_term();
 
     let edition = crate::interface::tree::under_edition();
+    let register = crate::interface::design::register();
 
     // La sélection est installée **par la page**, comme les réglages, et pour
     // la même raison : c'est elle qui décide qu'on lit du corpus, donc c'est
@@ -200,10 +201,17 @@ pub fn Passage() -> impl IntoView {
                         //
                         // Une introduction n'a pas de rang : elle garde son
                         // titre, comme le `guard chapter.n > 0` de l'app.
+                        //
+                        // Le livre suit le registre, comme chez l'app depuis
+                        // #488 : « Genèse · 1 » quand le français reçu est en
+                        // titre.
                         let pill = if rank == 0 {
-                            chapter.title.clone()
+                            Signal::stored(chapter.title.clone())
                         } else {
-                            format!("{} · {rank}", p.book_title)
+                            let (ont, french) = (p.book_title.clone(), p.french_book.clone());
+                            Signal::derive(move || {
+                                format!("{} · {rank}", register.get().title(&ont, &french))
+                            })
                         };
                         let book_path = crate::domain::paths::book(crate::interface::tree::current_tree(), &p.book_id);
 

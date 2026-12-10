@@ -107,7 +107,7 @@ pub use reader_navigation::{Opening, ReaderNavigation};
 pub use reading_bar::{ReadingBar, SearchButton};
 pub use reading_page::ReadingPage;
 pub use reading_settings::{
-    preferences, provide_preferences, ReaderSkin, ReadingSettings, SettingsControls,
+    preferences, provide_preferences, register, ReaderSkin, ReadingSettings, SettingsControls,
 };
 pub use resume_card::ResumeCard;
 pub use section_title::SectionTitle;

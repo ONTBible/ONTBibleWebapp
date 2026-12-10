@@ -104,6 +104,20 @@ pub fn preferences() -> Signal<Preferences> {
     }
 }
 
+/// Le registre des noms pour la page : le réglage du lecteur, et l'habillage.
+///
+/// L'habillage se lit **une fois**, au montage — une page ne change pas
+/// d'arbre sans se remonter (`tree::under_edition`). Le réglage, lui, se suit :
+/// le lecteur le bascule sans recharger, et chaque nom suit.
+pub fn register() -> Signal<crate::domain::register::Register> {
+    let prefs = preferences();
+    let ont_title_kept = crate::interface::tree::under_edition();
+    Signal::derive(move || crate::domain::register::Register {
+        received_french: prefs.get().french,
+        ont_title_kept,
+    })
+}
+
 #[cfg(feature = "hydrate")]
 fn storage() -> Option<web_sys::Storage> {
     // `local_storage()` échoue quand le stockage est refusé — navigation

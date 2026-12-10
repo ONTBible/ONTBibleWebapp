@@ -422,9 +422,10 @@ fn Closed() -> impl IntoView {
 /// que j'ai marqué dans *Bereshit* », pas « ce que j'ai marqué mardi ». Et le
 /// texte de chaque verset est **recomposé depuis le corpus** — il n'est stocké
 /// nulle part, ce qui le garde juste quand une traduction est révisée.
-/// `seul` : l'écran « Surlignages » de la webapp, qui porte déjà son titre.
+/// `standalone` : l'écran « Surlignages » de la webapp, qui porte déjà son titre.
 #[component]
-fn MyVerses(#[prop(optional)] seul: bool) -> impl IntoView {
+fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
+    let register = crate::interface::design::register();
     let verses = Resource::new_blocking(|| (), |_| async { crate::api::my_verses().await });
 
     // Un surlignage posé sur le téléphone paraît ici sans qu'on recharge.
@@ -438,8 +439,8 @@ fn MyVerses(#[prop(optional)] seul: bool) -> impl IntoView {
     let (filter, set_filter) = signal(None::<String>);
 
     view! {
-        <div class=if seul { "" } else { "mt-14 border-t border-hairline pt-10" }>
-            {(!seul).then(|| view! { <h2 class="text-2xl">"Vos versets"</h2> })}
+        <div class=if standalone { "" } else { "mt-14 border-t border-hairline pt-10" }>
+            {(!standalone).then(|| view! { <h2 class="text-2xl">"Vos versets"</h2> })}
 
             <Transition fallback=|| {
                 view! {
@@ -485,21 +486,23 @@ fn MyVerses(#[prop(optional)] seul: bool) -> impl IntoView {
                         String,
                         String,
                         String,
+                        Option<String>,
                         Vec<crate::api::HighlightedVerse>,
                     )> = Vec::new();
                     for v in list {
                         match groups.last_mut() {
-                            Some((id, _, _, verses)) if *id == v.book_id => verses.push(v),
+                            Some((id, _, _, _, verses)) if *id == v.book_id => verses.push(v),
                             _ => groups.push((
                                 v.book_id.clone(),
                                 v.book_title.clone(),
                                 v.french_book.clone(),
+                                v.book_gloss.clone(),
                                 vec![v],
                             )),
                         }
                     }
 
-                    let count: usize = groups.iter().map(|(_, _, _, v)| v.len()).sum();
+                    let count: usize = groups.iter().map(|(_, _, _, _, v)| v.len()).sum();
 
                     view! {
                         // Le filtre ne paraît qu'à partir de deux couleurs : à
@@ -543,28 +546,38 @@ fn MyVerses(#[prop(optional)] seul: bool) -> impl IntoView {
 
                         {groups
                             .into_iter()
-                            .map(|(_, title, french, verses)| {
-                                // Le nom français **sous** le titre du corpus, et
-                                // jamais à sa place : c'est la règle du §8 octies —
-                                // « on ne remplace pas le nom, on le traduit à
-                                // côté » —, et c'est ce que fait l'en-tête de
-                                // l'app. Omis quand il redirait le titre.
-                                let second = (!french.is_empty() && french != title)
-                                    .then_some(french);
+                            .map(|(_, ont, french, gloss, verses)| {
+                                // **Le titre et le nom de dessous suivent le
+                                // registre**, comme l'en-tête de `MesSurlignages`
+                                // depuis #488 : le français reçu allumé met
+                                // « Genèse » en titre et *Bereshit* dessous.
+                                //
+                                // Le nom de dessous suivait jusqu'ici le pont seul,
+                                // quel que soit le réglage — la glose n'arrivait
+                                // jamais jusqu'à cet écran.
+                                let heading = {
+                                    let (ont, french) = (ont.clone(), french.clone());
+                                    move || register.get().title(&ont, &french)
+                                };
+                                let second = move || {
+                                    register.get().subtitle(&ont, &french, gloss.as_deref())
+                                };
                                 view! {
                                     <section class="mb-10">
                                         <h3 class="mb-4">
                                             <span class="block text-sm uppercase tracking-caps text-accent">
-                                                {title}
+                                                {heading}
                                             </span>
-                                            {second
-                                                .map(|f| {
-                                                    view! {
-                                                        <span class="block text-sm text-ink-soft">
-                                                            {f}
-                                                        </span>
-                                                    }
-                                                })}
+                                            {move || {
+                                                second()
+                                                    .map(|name| {
+                                                        view! {
+                                                            <span class="block text-sm text-ink-soft">
+                                                                {name}
+                                                            </span>
+                                                        }
+                                                    })
+                                            }}
                                         </h3>
                                         <ul class="m-0 list-none p-0">
                                             {verses
@@ -695,9 +708,9 @@ fn ColorFilter(
 /// celui qui existe, on relit sa valeur avant d'écrire le reste pour ne pas
 /// l'effacer, et à défaut on montre les initiales — ce que fait l'app quand un
 /// lecteur n'a pas posé d'image.
-/// `seul` : l'écran « Profil » de la webapp, qui porte déjà son titre.
+/// `standalone` : l'écran « Profil » de la webapp, qui porte déjà son titre.
 #[component]
-fn MyProfile(#[prop(optional)] seul: bool) -> impl IntoView {
+fn MyProfile(#[prop(optional)] standalone: bool) -> impl IntoView {
     // **`Transition` et non `Suspense`, et c'est tout le sujet de PRO-250.**
     //
     // Les deux attendent une ressource ; ils ne font pas la même chose quand
@@ -750,8 +763,8 @@ fn MyProfile(#[prop(optional)] seul: bool) -> impl IntoView {
     });
 
     view! {
-        <div class=if seul { "" } else { "mt-14 border-t border-hairline pt-10" }>
-            {(!seul).then(|| view! { <h2 class="text-2xl">"Vous"</h2> })}
+        <div class=if standalone { "" } else { "mt-14 border-t border-hairline pt-10" }>
+            {(!standalone).then(|| view! { <h2 class="text-2xl">"Vous"</h2> })}
 
             <Transition fallback=|| {
                 view! {
@@ -1557,12 +1570,12 @@ pub fn AccountSheet() -> impl IntoView {
 fn account_screen(screen: crate::domain::paths::AccountScreen) -> AnyView {
     use crate::domain::paths::AccountScreen;
     match screen {
-        AccountScreen::Profile => view! { <MyProfile seul=true /> }.into_any(),
+        AccountScreen::Profile => view! { <MyProfile standalone=true /> }.into_any(),
         AccountScreen::Reading => view! {
             <crate::interface::design::SettingsControls preferences=crate::interface::design::provide_preferences() />
         }
         .into_any(),
-        AccountScreen::Highlights => view! { <MyVerses seul=true /> }.into_any(),
+        AccountScreen::Highlights => view! { <MyVerses standalone=true /> }.into_any(),
     }
 }
 
@@ -1938,7 +1951,7 @@ pub fn Highlights() -> impl IntoView {
             no_index=true
         />
         <ReadingPage list=true title="Surlignages">
-            <MyVerses seul=true />
+            <MyVerses standalone=true />
         </ReadingPage>
     }
     .into_any()
@@ -1963,7 +1976,7 @@ pub fn Profile() -> impl IntoView {
             no_index=true
         />
         <ReadingPage list=true title="Profil">
-            <MyProfile seul=true />
+            <MyProfile standalone=true />
         </ReadingPage>
     }
     .into_any()

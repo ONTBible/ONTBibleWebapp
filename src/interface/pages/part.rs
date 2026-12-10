@@ -94,6 +94,19 @@ fn PartView(collection: Collection, section: Section) -> impl IntoView {
     let french = section.french.clone();
     let gloss = section.gloss.clone();
     let collection_name = collection.title.clone();
+    // Le titre et la ligne de dessous suivent le registre, comme la rangée de
+    // cette partie au sommaire : la même section ne s'appelle pas « La Loi »
+    // d'un côté et « Torah » de l'autre. La balise de titre, elle, garde le nom
+    // ONT — elle sert le référencement, qui ne connaît pas les réglages.
+    let register = crate::interface::design::register();
+    let heading = Signal::derive({
+        let (ont, french) = (title.clone(), french.clone());
+        move || register.get().title(&ont, &french)
+    });
+    let second_name = {
+        let (ont, french, gloss) = (title.clone(), french.clone(), gloss.clone());
+        move || register.get().subtitle(&ont, &french, gloss.as_deref())
+    };
     let written = section.books.iter().filter(|l| l.written).count();
     let total = section.books.len();
 
@@ -110,13 +123,16 @@ fn PartView(collection: Collection, section: Section) -> impl IntoView {
         <ReadingPage
             list=true
             fil=vec![crate::interface::tree::bible_breadcrumb()]
-            title=title.clone()
+            title=heading
             lede=Some(Box::new(move || {
                 view! {
                     <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                        <span class="text-[0.95em] text-ink-soft">
-                            {gloss.clone().unwrap_or_else(|| french.clone())}
-                        </span>
+                        {move || {
+                            second_name()
+                                .map(|name| {
+                                    view! { <span class="text-[0.95em] text-ink-soft">{name}</span> }
+                                })
+                        }}
                         <span class="tabular-figures text-sm text-ink-soft">
                             {written} " sur " {total} " traduits"
                         </span>

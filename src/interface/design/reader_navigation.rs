@@ -636,6 +636,9 @@ fn Sidebar() -> impl IntoView {
     // navigation inverserait les priorités.
     let plan = Resource::new(|| (), |_| async { crate::api::table_of_contents().await });
     let position = Resource::new(|| (), |_| async { crate::api::my_position().await });
+    // Créé ici, à la portée de la barre, et non dans la boucle des rayons : la
+    // barre survit aux pages, et ce qu'elle lit doit leur survivre aussi.
+    let register = crate::interface::design::register();
 
     view! {
         <nav
@@ -855,7 +858,7 @@ fn Sidebar() -> impl IntoView {
                                     .iter()
                                     .flat_map(|s| s.books.iter())
                                     .filter(|l| l.written)
-                                    .map(|l| (l.id.clone(), l.title.clone()))
+                                    .map(|l| (l.id.clone(), l.title.clone(), l.french.clone()))
                                     .collect();
                                 if books.is_empty() {
                                     return None;
@@ -870,7 +873,16 @@ fn Sidebar() -> impl IntoView {
                                             // d'être un en-tête — « Kenesset » se
                                             // lisait comme un livre de plus.
                                             <summary class="hover-lift flex cursor-pointer list-none items-center gap-2 rounded-full px-3 py-1.5 system-font text-[1.0625rem] label-ink-header marker:content-['']">
-                                                <span class="flex-1 truncate">{collection.title}</span>
+                                                // Le registre vaut ici comme
+                                                // dans le sommaire — la barre
+                                                // de l'iPad et du Mac le suit
+                                                // depuis #488.
+                                                <span class="flex-1 truncate">
+                                                    {
+                                                        let (ont, french) = (collection.title, collection.french);
+                                                        move || register.get().title(&ont, &french)
+                                                    }
+                                                </span>
                                                 // Le témoin est **toujours
                                                 // visible**, comme sur l'iPad —
                                                 // le Mac ne l'a que parce qu'il
@@ -892,7 +904,7 @@ fn Sidebar() -> impl IntoView {
                                                 {books
                                                     .into_iter()
                                                     .enumerate()
-                                                    .map(|(rank, (id, title))| {
+                                                    .map(|(rank, (id, ont, french))| {
                                                         view! {
                                                             // Le rang règle le
                                                             // décalage de la
@@ -933,7 +945,9 @@ fn Sidebar() -> impl IntoView {
                                                                     attr:class="pressed--row hover-lift flex items-center gap-2.5 rounded-full py-1.5 px-3 system-font text-[1.0625rem] label-ink [&>svg]:text-accent no-underline"
                                                                 >
                                                                     <Icon name="feuillets" />
-                                                                    <span class="truncate">{title}</span>
+                                                                    <span class="truncate">
+                                                                        {move || register.get().title(&ont, &french)}
+                                                                    </span>
                                                                 </A>
                                                             </li>
                                                         }

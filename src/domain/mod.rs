@@ -19,6 +19,7 @@ pub mod paths;
 pub mod pool;
 pub mod profile;
 pub mod reading;
+pub mod register;
 pub mod search;
 pub mod selection;
 pub mod text;

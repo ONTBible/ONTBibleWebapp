@@ -8770,3 +8770,43 @@ le bord de la carte : en-tête de section, titre et sous-titre d'une rangée sur
 > dont l'approche diffère d'un point. Sur la même lettre — l'en-tête
 > « Compte » des deux côtés —, l'écart était d'un demi-point, celui de la page
 > pleine.
+
+## 10 décembre 2026, le soir — le site met le français reçu en titre, et ne redouble plus *Amos*
+
+Pendant site de la PR iOS #488 et d'Android #491 — décision de Gloire,
+relayée par iOS, qui tient le dossier. Issue #218.
+
+**Sous la webapp, réglage allumé, le pont devient le titre** des livres et
+des sections (ensembles, sections, conteneurs), et le nom ONT passe dessous.
+Éteint, rien ne change. Les trois règles d'iOS vivent dans
+`domain/register.rs` — `Register::title`, `subtitle`, `french_is_title`, et
+`unit_title` pour « Reprendre » — et s'appliquent au sommaire, à la page d'un
+livre, à la pastille de lecture, à « Reprendre », à la barre latérale et à
+« Mes surlignages ».
+
+**L'édition garde le nom ONT en titre.** Elle reproduit la liseuse de la
+production ; le réglage n'y change que la ligne de dessous, comme avant. C'est
+la place que la vitrine tient dans l'app.
+
+**La règle 3 corrigeait déjà quelque chose.** Quatre livres ont un pont
+identique à leur nom — *Amos*, *Ruth*, *Esther*, *Daniel* —, et le site les
+affichait sous eux-mêmes, dans les deux habillages.
+
+**Sans accents, mais tenu par une épreuve.** L'app compare sans casse ni
+accents ; le navigateur compare sans casse, plier les accents demandant une
+table Unicode dans le wasm. Une épreuve tient l'écart : sur chaque nom du
+corpus réel, elle compare ce verdict à celui de `ont::search::fold`, et rougit
+le jour où un pont ne diffère de son nom que par un accent.
+
+> ==Une garde qui cherche un nom disparu ne peut plus rougir.==
+> `registry_cannot_be_bypassed` cherchait encore `.francais}` et `sous_titre(`
+> après le renommage en anglais : elle passait sans rien regarder. Elle
+> cherche `.french}` et `.title}`, et une seconde épreuve la fait rougir sur le
+> défaut d'origine.
+
+**L'ordre.** Le site lit le pipeline de `dev` à chaque déploiement : ce
+portage part donc en production **avant** la promotion device → dev qui
+portera #488. D'ici là, avec les ponts actuels, la webapp montre « La Loi » et
+« Le Rassemblement » en titre — ce qu'Android a mesuré chez lui.
+
+**Pour l'app et le vault** : rien.

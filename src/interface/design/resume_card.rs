@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
+use crate::domain::corpus::BookEntry;
 use crate::domain::highlight::Position;
 
 /// « Reprendre » — le retour à l'endroit qu'on avait quitté.
@@ -30,15 +31,34 @@ use crate::domain::highlight::Position;
 /// l'ouverture d'une unité et non au défilement, donc le verset vaut le plus
 /// souvent 1 : le lien le porte quand même, et il vaudra juste le jour où le
 /// suivi s'affinera, sans que cette carte bouge.
+///
+/// ## Le titre retenu se recompose
+///
+/// Une position garde le titre de son unité **en texte** — « Bereshit 3 ». Le
+/// relire tel quel figerait le registre du jour de la lecture : un lecteur qui
+/// a depuis mis le français reçu en titre lirait « Genèse » partout, sauf ici.
+/// `book`, l'entrée du sommaire, donne de quoi le renommer — c'est le
+/// `ReadingModel.unitTitle` de l'app.
 #[component]
-pub fn ResumeCard(position: Position) -> impl IntoView {
+pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView {
     let path = crate::domain::paths::unit_path_with_verses(
         crate::interface::tree::current_tree(),
         &position.book_id,
         &position.chapter_id,
         &position.verse.to_string(),
     );
-    let place = format!("{}:{}", position.chapter_title, position.verse);
+    let register = crate::interface::design::register();
+    let place = move || {
+        let unit = match &book {
+            Some(book) => {
+                register
+                    .get()
+                    .unit_title(&position.chapter_title, &book.title, &book.french)
+            }
+            None => position.chapter_title.clone(),
+        };
+        format!("{unit}:{}", position.verse)
+    };
 
     // **La DA du hero, mais sous la webapp seulement.**
     //
