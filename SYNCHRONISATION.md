@@ -8240,3 +8240,16 @@ Une épreuve tient la garde, et elle a été vue rougir sans elle.
 **Pour l'app et pour le vault : rien.** Aucun format, aucune donnée, aucun
 symbole de l'app touché — constaté, pas supposé. Ce que l'app peut en retenir :
 le site et elle répondent désormais au même réglage du lecteur.
+
+### Et le pli des rayons prend le ressort du Mac
+
+Demandé dans la même nuit : le pli d'un rayon de la barre latérale (« Kenesset »)
+prend le geste de `BarreLateraleONT` et de `CarteDeRayon`. Le CSS n'ayant pas
+de ressort, `linear()` reçoit **la réponse échantillonnée** de
+`ONTMouvement.ressort` et `.pop` — mesuré au banc : le chevron dépasse de 2,8°
+et revient, exactement les 3,1 % du ressort de l'app.
+
+**Pour l'app : ces deux ressorts ont maintenant un lecteur de plus.** Les
+retoucher dans `ONTMouvement.swift` ne se reportera pas tout seul : les
+courbes du site sont calculées depuis leurs deux paramètres, écrits dans le
+commentaire de `style/main.css`.

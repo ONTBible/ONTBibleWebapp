@@ -3603,3 +3603,63 @@ select,
   width: 0.8em;
   height: 0.8em;
 }
+
+/* ── Le pli d'un rayon de la barre latérale, comme sur le Mac ─────────────────
+ *
+ * Demandé par l'auteur le 10 décembre 2026 : « le site copie l'app ». Le geste
+ * est celui de `BarreLateraleONT` et de `CarteDeRayon` — le chevron pivote sur
+ * `ONTMouvement.ressort`, les livres entrent en cascade par `ontApparition`.
+ *
+ * **Les courbes sont les ressorts de l'app, échantillonnés, pas imités.** Le
+ * CSS n'a pas de ressort ; `linear()` accepte des points. Chaque courbe est la
+ * réponse d'un ressort de SwiftUI — masse 1, pulsation 2π/réponse, amortissement
+ * ζ —, échantillonnée tous les 24 ms jusqu'à ce que l'écart reste sous 0,001 :
+ *
+ *     ressort   réponse 0,38 s  ζ 0,74  → posé en 0.636 s, dépasse de 3,1 %
+ *     pop       réponse 0,32 s  ζ 0,66  → posé en 0.588 s, dépasse de 6,3 %
+ *
+ * Le dépassement est le « rebond assumé » choisi par l'auteur le 3 septembre
+ * 2026 (`ONTMouvement.swift`). Une `ease-out` ne le rendrait pas.
+ *
+ * **La fermeture n'est pas animée**, et ce n'est pas un oubli : un `<details>`
+ * qui se ferme retire son contenu d'un coup, et l'animer demanderait du script
+ * dans une barre qui a déjà payé deux pannes d'hydratation. Le chevron, lui,
+ * tourne dans les deux sens.
+ */
+:root {
+  --ont-ressort: linear(0.000 0.0%, 0.065 3.8%, 0.210 7.5%, 0.384 11.3%, 0.553 15.1%, 0.700 18.9%, 0.816 22.6%, 0.903 26.4%, 0.962 30.2%, 1.000 34.0%, 1.021 37.7%, 1.030 41.5%, 1.031 45.3%, 1.029 49.1%, 1.024 52.8%, 1.018 56.6%, 1.013 60.4%, 1.009 64.2%, 1.005 67.9%, 1.003 71.7%, 1.001 75.5%, 1.000 79.2%, 0.999 83.0%, 0.999 86.8%, 0.999 90.6%, 0.999 94.3%, 0.999 98.1%, 1);
+  --ont-ressort-duree: 0.636s;
+  --ont-pop: linear(0.000 0.0%, 0.090 4.1%, 0.285 8.2%, 0.507 12.2%, 0.705 16.3%, 0.860 20.4%, 0.966 24.5%, 1.028 28.6%, 1.057 32.7%, 1.063 36.7%, 1.056 40.8%, 1.043 44.9%, 1.030 49.0%, 1.017 53.1%, 1.008 57.1%, 1.002 61.2%, 0.998 65.3%, 0.996 69.4%, 0.996 73.5%, 0.997 77.6%, 0.997 81.6%, 0.998 85.7%, 0.999 89.8%, 1.000 93.9%, 1.000 98.0%, 1);
+  --ont-pop-duree: 0.588s;
+}
+
+.chevron-de-rayon {
+  transition: rotate var(--ont-ressort-duree) var(--ont-ressort);
+}
+
+/* `ontApparition` : un fondu et 8 pt de montée, décalés de 28 ms par rang et
+ * plafonnés au douzième — « une grille de soixante-dix cases n'a pas à se
+ * déplier pendant deux secondes » (`ONTMouvement.cascade`). L'animation se
+ * rejoue à chaque ouverture : un élément qui redevient affiché la relance. */
+.rayon-de-barre[open] > ul > li {
+  animation: apparition-de-livre var(--ont-pop-duree) var(--ont-pop) both;
+  animation-delay: calc(min(var(--rang, 0), 12) * 28ms);
+}
+
+@keyframes apparition-de-livre {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+/* « Pas d'animation » n'est pas ce que demande ce réglage : c'est « pas de
+ * mouvement » (`ONTMouvement.avec`). Rien ne pivote, rien ne monte. */
+@media (prefers-reduced-motion: reduce) {
+  .chevron-de-rayon {
+    transition: none;
+  }
+  .rayon-de-barre[open] > ul > li {
+    animation: none;
+  }
+}
