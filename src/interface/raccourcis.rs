@@ -249,3 +249,96 @@ mod tests {
         assert_eq!(maj("KeyT", "T"), Some(ThemeSuivant));
     }
 }
+
+/// **Ce que le site lit du code de l'app est un contrat, et il se garde.**
+///
+/// Relevé par la session macOS le 10 décembre 2026 : chaque lecture que le
+/// site fait de l'app transforme un réglage en contrat, et un contrat qu'aucun
+/// contrôle ne garde se brise en silence. Ces épreuves lisent le Swift — la CI
+/// clone l'app à côté du site, comme elle le fait pour `dist/` — et refusent
+/// toute divergence. Elles rougissent **ici**, au prochain `cargo test`, au
+/// lieu d'attendre qu'un lecteur remarque qu'un raccourci ne fait plus la même
+/// chose des deux côtés.
+#[cfg(test)]
+mod contrat_avec_l_app {
+    use std::path::PathBuf;
+
+    fn source(chemin: &str) -> String {
+        let fichier = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("../ONTBibleApp/app")
+            .join(chemin);
+        std::fs::read_to_string(&fichier).unwrap_or_else(|e| {
+            panic!(
+                "{} est illisible ({e}). Le site lit l'app à côté de lui, comme pour dist/.",
+                fichier.display()
+            )
+        })
+    }
+
+    /// Les menus du Mac, bouton par bouton : le libellé, puis son raccourci.
+    #[test]
+    fn la_table_du_site_est_celle_des_menus_du_mac() {
+        let mac = source("MacSources/ONTMacApp.swift");
+        let attendus = [
+            ("Reprendre", "\"1\", modifiers: .command"),
+            ("Qahal", "\"2\", modifiers: .command"),
+            ("Bible", "\"3\", modifiers: .command"),
+            ("Lexique", "\"4\", modifiers: .command"),
+            ("Chuqqot", "\"5\", modifiers: .command"),
+            ("Le compte", "\",\", modifiers: .command"),
+            ("Gloses", "\"2\", modifiers: [.command, .option]"),
+            (
+                "Translittération et hébreu",
+                "\"3\", modifiers: [.command, .option]",
+            ),
+            ("Le français reçu", "\"f\", modifiers: [.command, .option]"),
+            (
+                "Versets à la suite",
+                "\"v\", modifiers: [.command, .option]",
+            ),
+            ("Couper les mots", "\"c\", modifiers: [.command, .option]"),
+            ("Agrandir le texte", "\"=\", modifiers: [.command, .shift]"),
+            ("Réduire le texte", "\"-\", modifiers: [.command, .shift]"),
+            ("Thème suivant", "\"t\", modifiers: [.command, .shift]"),
+            ("Police suivante", "\"p\", modifiers: [.command, .option]"),
+        ];
+        let lignes: Vec<&str> = mac.lines().collect();
+        for (libelle, raccourci) in attendus {
+            let ouverture = [
+                format!("Button(\"{libelle}\")"),
+                format!("Toggle(\"{libelle}\""),
+            ];
+            let i = lignes
+                .iter()
+                .position(|l| ouverture.iter().any(|o| l.contains(o.as_str())))
+                .unwrap_or_else(|| panic!("« {libelle} » a disparu des menus du Mac"));
+            let suite = lignes[i..(i + 3).min(lignes.len())].join("\n");
+            assert!(
+                suite.contains(&format!(".keyboardShortcut({raccourci})")),
+                "« {libelle} » n'a plus le raccourci {raccourci} sur le Mac : \
+                 mettre `classer` d'accord, ou dire à la session macOS que le site le lit"
+            );
+        }
+    }
+
+    /// Les deux ressorts que `style/main.css` échantillonne en `linear()`.
+    /// Leurs courbes sont **calculées** depuis ces paramètres : s'ils bougent,
+    /// il faut recalculer, et rien d'autre ne le dirait.
+    #[test]
+    fn les_ressorts_du_site_sont_ceux_de_l_app() {
+        let mouvement =
+            source("Packages/ONTDesignSystem/Sources/ONTDesignSystem/Motion/ONTMouvement.swift");
+        for (nom, parametres) in [
+            ("ressort", "response: 0.38, dampingFraction: 0.74"),
+            ("pop", "response: 0.32, dampingFraction: 0.66"),
+        ] {
+            assert!(
+                mouvement.contains(&format!(
+                    "static let {nom} = Animation.spring({parametres})"
+                )),
+                "`ONTMouvement.{nom}` n'est plus ({parametres}) : recalculer les courbes \
+                 `--ont-{nom}` de style/main.css (la méthode est dans son commentaire)"
+            );
+        }
+    }
+}
