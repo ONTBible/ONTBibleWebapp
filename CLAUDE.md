@@ -3182,9 +3182,20 @@ iOS, et tenue par un cliquet à double sens — une valeur qui s'améliore fait
 **iOS** (`hebrew-strong-number-conflicts`) tient le responsive :
 
 - le Dynamic Type n'est pas un réglage de confort dans cette app — l'auteur
-  monte le curseur **pour voir**. Sur le web il n'y a pas d'équivalent système
-  qui remonte : le réglage doit exister dans la page, en `rem`, jamais en `px`
-  figés sur le corps ;
+  monte le curseur **pour voir**. Le réglage doit exister dans la page, en
+  `rem`, jamais en `px` figés sur le corps.
+
+  Ce paragraphe ajoutait « sur le web il n'y a pas d'équivalent système qui
+  remonte ». **C'était faux, mesuré le 10 décembre 2026** : sur iOS, Safari
+  donne à `font: -apple-system-body` la taille du réglage « Taille du texte »
+  — 17 px par défaut, 23 au plus grand cran ordinaire, 53 au plus grand
+  d'accessibilité. Le script d'avant-rendu (`app.rs::script_de_la_peau`) en
+  tire le rapport à 17 et l'applique à la racine : au défaut, le site est
+  identique au pixel ; au-delà, tout suit, comme l'app. **Sur écran tactile
+  seulement** — le Safari du Mac rend 13 px, et le site y rétrécirait.
+
+  ==Une impossibilité qu'on se transmet entre sessions doit être datée ou
+  revérifiée== — c'est la leçon de GitHub au §8 nonies, rejouée ici ;
 - la bonne question n'est pas « 17 pt ou 21 px » mais « le lecteur peut-il
   agrandir, et jusqu'où la mise en page tient-elle ». **C'est un test, pas un
   jeton** — et la décision « la mesure se hache à 34 rem », prise à une seule

@@ -8212,3 +8212,60 @@ Et il a fallu lire les sélecteurs de la feuille servie — `.appearance-none`,
 savoir que le correctif était là **avant** d'accuser Safari de l'ignorer.
 Trois mesures contre une image : quand elles se contredisent, elles ne portent
 pas sur le même objet.
+
+## Le 10 décembre 2026 — le site suit la taille du texte d'iOS
+
+L'app suit le Dynamic Type ; le site l'ignorait. Le `CLAUDE.md` du site le
+disait impossible : « sur le web il n'y a pas d'équivalent système qui
+remonte ». **Mesuré au simulateur, c'est faux pour Safari sur iOS** :
+
+```text
+réglage « Taille du texte »     font: -apple-system-body
+par défaut (Large)              17 px
+plus grand cran ordinaire        23 px
+plus grand cran d'accessibilité  53 px
+```
+
+La racine du site prend le **rapport** à 17 sur ses 16 px : au défaut il vaut
+1, et rien ne bouge d'un pixel ; au-delà, tout grandit comme dans l'app, et le
+curseur du corps s'y multiplie comme il se multiplie au Dynamic Type là-bas.
+
+**Sur écran tactile seulement.** Le Safari du Mac comprend la même valeur et y
+rend 13 px : sans la garde, le site rétrécirait d'un quart sur tous les Mac.
+Une épreuve tient la garde, et elle a été vue rougir sans elle.
+
+> ==Une impossibilité qu'on se transmet entre sessions doit être datée ou
+> revérifiée.==
+
+**Pour l'app et pour le vault : rien.** Aucun format, aucune donnée, aucun
+symbole de l'app touché — constaté, pas supposé. Ce que l'app peut en retenir :
+le site et elle répondent désormais au même réglage du lecteur.
+
+### Et le pli des rayons prend le ressort du Mac
+
+Demandé dans la même nuit : le pli d'un rayon de la barre latérale (« Kenesset »)
+prend le geste de `BarreLateraleONT` et de `CarteDeRayon`. Le CSS n'ayant pas
+de ressort, `linear()` reçoit **la réponse échantillonnée** de
+`ONTMouvement.ressort` et `.pop` — mesuré au banc : le chevron dépasse de 2,8°
+et revient, exactement les 3,1 % du ressort de l'app.
+
+**Pour l'app : ces deux ressorts ont maintenant un lecteur de plus.** Les
+retoucher dans `ONTMouvement.swift` ne se reportera pas tout seul : les
+courbes du site sont calculées depuis leurs deux paramètres, écrits dans le
+commentaire de `style/main.css`.
+
+### Et la Bible de la webapp déplie, comme l'app
+
+Le `CLAUDE.md` du site écrivait que « l'app navigue en quatre temps — la Bible,
+une partie, un livre, une unité ». **Le code de l'app dit le contraire** :
+`BibleTab.swift`, branche iOS, déplie chaque partie sur place par un
+`DisclosureGroup`. La webapp ouvrait donc une page de plus là où l'app n'en
+ouvre pas. Elle déplie désormais, sur les ressorts de l'app ; `/partie/…`
+reste servie pour les liens déjà partagés.
+
+Et une capture l'avait fait croire : les `>` à droite de « Torah 1/6 » sont des
+témoins de dépliement, pas des liens. ==Une image dit ce qu'on voit, pas ce que
+le geste fait== — c'est le code qui le dit.
+
+**Pour l'app : décision de l'auteur transmise à ONT iOS/iPadOS** — le
+`DisclosureGroup` d'iOS prend le ressort et la cascade du Mac.

@@ -496,7 +496,7 @@ fn BarreLaterale() -> impl IntoView {
                                 }
                                 Some(
                                     view! {
-                                        <details open class="mb-2 group">
+                                        <details open class="rayon-de-barre mb-2 group">
                                             // L'en-tête est **nettement plus
                                             // petit que ses lignes**, et c'est
                                             // une correction que l'app a payée :
@@ -512,7 +512,7 @@ fn BarreLaterale() -> impl IntoView {
                                                 <svg
                                                     aria-hidden="true"
                                                     viewBox="0 0 12 12"
-                                                    class="size-2.5 shrink-0 transition-transform duration-200 ease-out group-open:rotate-0 -rotate-90 motion-reduce:transition-none"
+                                                    class="chevron-de-rayon size-2.5 shrink-0 group-open:rotate-0 -rotate-90"
                                                     fill="none"
                                                     stroke="currentColor"
                                                     stroke-width="2.2"
@@ -525,9 +525,14 @@ fn BarreLaterale() -> impl IntoView {
                                             <ul class="m-0 mt-0.5 flex list-none flex-col p-0">
                                                 {livres
                                                     .into_iter()
-                                                    .map(|(id, titre)| {
+                                                    .enumerate()
+                                                    .map(|(rang, (id, titre))| {
                                                         view! {
-                                                            <li>
+                                                            // Le rang règle le
+                                                            // décalage de la
+                                                            // cascade
+                                                            // (`.rayon-de-barre`).
+                                                            <li style:--rang=rang.to_string()>
                                                                 // **L'icône tient
                                                                 // l'aplomb**, et ce
                                                                 // n'est pas qu'un

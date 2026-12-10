@@ -190,8 +190,33 @@ fn script_de_la_peau() -> String {
     // que dans la liseuse. Une valeur inerte hors de son lieu n'a pas besoin
     // d'être bornée, et la borner coûterait une seconde condition à tenir
     // d'accord avec la première.
+    // **La taille du texte d'iOS, comme l'app la suit.** Mesuré le 10 décembre
+    // 2026 au simulateur : `font: -apple-system-body` rend 17 px au réglage par
+    // défaut, 23 au plus grand cran ordinaire, 53 au plus grand d'accessibilité
+    // — la table de Dynamic Type pour `body`. Ce document disait qu'aucun
+    // réglage système ne remonte jusqu'au web ; Safari en remonte un.
+    //
+    // On n'en prend que le **rapport** à 17, appliqué aux 16 px de la racine :
+    // au défaut il vaut 1, et le site est identique au pixel près. Poser la
+    // police système telle quelle l'aurait grossi de 6 % pour tout le monde.
+    //
+    // **Sur écran tactile seulement.** Le Safari du Mac comprend aussi
+    // `-apple-system-body`, et y rend 13 px : sans la garde, le site
+    // rétrécirait d'un quart sur tous les Mac. Un `try` à part : un stockage
+    // bloqué plus bas ne doit pas priver de cette mesure.
+    //
+    // C'est la seconde échelle de l'app qui se multiplie au curseur du corps
+    // (`--lecture`), comme le Dynamic Type s'y multiplie là-bas.
     format!(
-        "try{{var o=JSON.parse(localStorage.getItem('ont.lecture')||'{{}}'),\
+        "try{{if(matchMedia('(pointer: coarse)').matches&&\
+         CSS.supports('font','-apple-system-body')){{\
+         var s=document.createElement('div');s.style.font='-apple-system-body';\
+         document.documentElement.appendChild(s);\
+         var t=parseFloat(getComputedStyle(s).fontSize);s.remove();\
+         if(t>0){{var k=Math.min(Math.max(t/17,0.75),3.2);\
+         if(k!==1)document.documentElement.style.fontSize=(k*100)+'%';}}}}\
+         }}catch(e){{}}\
+         try{{var o=JSON.parse(localStorage.getItem('ont.lecture')||'{{}}'),\
          r=document.documentElement,n=+o.corps;\
          if(n>={bas}&&n<={haut})r.style.setProperty('--lecture',n/{defaut});\
          var g=+o.interligne;\
@@ -759,6 +784,26 @@ mod epreuves_de_la_peau {
                  — une réponse plausible, donc une panne qu'on ne soupçonne pas."
             );
         }
+    }
+
+    /// Le Safari du Mac comprend `-apple-system-body` et y rend 13 px : sans la
+    /// garde tactile, le site rétrécirait d'un quart sur tous les Mac, et rien
+    /// ne le signalerait — la page resterait juste, seulement plus petite.
+    #[test]
+    fn la_taille_du_texte_d_ios_ne_s_applique_qu_au_toucher() {
+        let script = script_de_la_peau();
+        let mesure = script
+            .find("-apple-system-body")
+            .expect("le script ne lit plus la taille du texte d'iOS");
+        let garde = script
+            .find("(pointer: coarse)")
+            .expect("la mesure n'est plus gardée par le toucher");
+        assert!(garde < mesure, "la garde tactile doit précéder la mesure");
+        assert!(
+            script.contains("/17"),
+            "le rapport se prend à 17 px, la valeur d'iOS au réglage par défaut : \
+             sans lui, le site grossirait de 6 % pour tout le monde"
+        );
     }
 
     #[test]

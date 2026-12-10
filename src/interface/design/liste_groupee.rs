@@ -351,3 +351,74 @@ pub fn TitreDeListe(
         </div>
     }
 }
+
+/// Une ligne qui **se déplie** sur ses enfants — le `DisclosureGroup` de l'app.
+///
+/// Sur iOS, l'onglet Bible ne mène pas « Torah » à un autre écran : il la
+/// déplie sur place et montre ses livres (`BibleTab.swift`, branche iOS). La
+/// webapp ouvrait une page par partie ; comparé au code le 10 décembre 2026,
+/// et arbitré par l'auteur : « déplier sur place ».
+///
+/// `<details>` et non un bouton à état : il plie sans script, au clavier, et il
+/// porte son état dans le document. Le geste — chevron sur le ressort de l'app,
+/// livres en cascade — est dans la feuille, sous `.rayon-de-liste`.
+#[component]
+pub fn LigneDepliable(
+    /// Le titre — un `slot`, pour qu'il puisse porter un nom hébreu.
+    titre: Children,
+    /// La seconde ligne, sous le titre.
+    #[prop(optional)]
+    sous_titre: Option<Children>,
+    /// Ce qui s'aligne à droite — l'avancement, « 1/6 ».
+    #[prop(optional)]
+    valeur: Option<Children>,
+    /// Ce qu'elle déplie — des `Ligne`.
+    children: Children,
+) -> impl IntoView {
+    view! {
+        <li class="ps-4">
+            <details class="rayon-de-liste group">
+                <summary class="survol presse--ligne flex cursor-pointer list-none items-center gap-3 text-encre marker:content-['']">
+                    <div class="filet flex flex-1 items-center gap-3 border-b border-filet/50 py-2.5 pe-4">
+                        <div class="min-w-0 flex-1">
+                            <div class="titre-de-ligne truncate font-titre text-[1.02em] font-semibold leading-tight">
+                                {titre()}
+                            </div>
+                            {sous_titre
+                                .map(|s| {
+                                    view! {
+                                        <div class="sous-titre-de-ligne truncate text-[0.86em] leading-tight text-encre-douce">
+                                            {s()}
+                                        </div>
+                                    }
+                                })}
+                        </div>
+                        {valeur
+                            .map(|v| {
+                                view! {
+                                    <span class="valeur-de-ligne shrink-0 text-[0.88em] tabular-nums text-encre-douce">
+                                        {v()}
+                                    </span>
+                                }
+                            })}
+                        // Le témoin d'iOS : il pointe vers la droite plié, vers
+                        // le bas déplié — et il tourne sur le ressort de l'app.
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2.4"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            class="chevron chevron-de-rayon size-[0.72em] shrink-0 rotate-0 text-encre-douce/60 group-open:rotate-90"
+                        >
+                            <path d="m9 5 7 7-7 7" />
+                        </svg>
+                    </div>
+                </summary>
+                <ul class="m-0 list-none p-0">{children()}</ul>
+            </details>
+        </li>
+    }
+}
