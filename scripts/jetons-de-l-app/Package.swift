@@ -3,7 +3,7 @@ import PackageDescription
 
 let package = Package(
     name: "extraire",
-    platforms: [.macOS("14.0")],
+    platforms: [.macOS("26.0")],
     dependencies: [
         .package(path: "../../../ONTBibleApp/app/Packages/ONTDesignSystem")
     ],

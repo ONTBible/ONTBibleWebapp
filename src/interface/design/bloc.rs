@@ -75,8 +75,14 @@ pub fn Bloc(
             // spécificité égale, trois `class=(…)` se départagent par l'ordre
             // de la feuille — le piège de `max-w-mesure`, et celui que ce
             // fichier raconte déjà dix lignes plus bas.
+            // **Sous `nu`, l'écran commence en haut.** Un `Bloc` d'édition centre
+            // son contenu et le borde de 96 px : il s'ouvre comme une affiche.
+            // Un écran d'app ne s'ouvre pas, il **est là** — son titre se pose
+            // sous la barre d'état. Comparé au simulateur le 10 décembre 2026,
+            // le site laissait 85 pt de vide au-dessus de chaque écran de la
+            // webapp, là où l'app n'en laisse aucun.
             class=if nu {
-                "flex min-h-dvh flex-col justify-center"
+                "flex min-h-dvh flex-col"
             } else if eclaire {
                 "flex min-h-dvh flex-col justify-center border-t border-filet/50 voute"
             } else {
@@ -103,13 +109,24 @@ pub fn Bloc(
             // à la fois, et c'est encore l'ordre de la feuille qui trancherait.
             // `large` l'emporte, étant la plus large — un appel qui demande les
             // deux demande de la place.
-            <div class=if large {
-                "mx-auto w-full px-6 py-24 max-w-large"
-            } else if page {
-                "mx-auto w-full px-6 py-24 max-w-page"
-            } else {
-                "mx-auto w-full px-6 py-24 max-w-mesure"
-            }>
+            // En haut, la barre d'état puis `spacing.m` (12 pt) : ce que
+            // l'app laisse entre l'heure et sa barre de navigation. En bas, la
+            // marge reste — la barre d'onglets flotte par-dessus.
+            <div class=format!(
+                "mx-auto w-full px-6 {} {}",
+                if nu {
+                    "pt-[calc(env(safe-area-inset-top)+0.75rem)] pb-24 lg:pt-8"
+                } else {
+                    "py-24"
+                },
+                if large {
+                    "max-w-large"
+                } else if page {
+                    "max-w-page"
+                } else {
+                    "max-w-mesure"
+                },
+            )>
                 {children()}
             </div>
         </section>
