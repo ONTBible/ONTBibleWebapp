@@ -7,20 +7,20 @@
 //! style. La séparation tient tant qu'une page ne contient ni couleur, ni
 //! espacement, ni taille.
 
-pub mod app;
-pub mod arbre;
-pub mod association;
 #[cfg(feature = "ssr")]
-pub mod compte;
-pub mod compte_public;
+pub mod account;
+pub mod app;
+pub mod association;
 pub mod defilement;
 pub mod design;
-pub mod echantillon;
-pub mod historique;
-pub mod ouverture;
+pub mod fallback;
+pub mod head;
+pub mod history;
+pub mod opening;
 pub mod pages;
 pub mod position;
-pub mod raccourcis;
-pub mod repli;
-pub mod tete;
-pub mod veille;
+pub mod public_account;
+pub mod sample;
+pub mod shortcuts;
+pub mod tree;
+pub mod watch;

@@ -3,7 +3,7 @@
 //! ## Pourquoi ça existe
 //!
 //! Les feuilles et le WASM portent leur empreinte dans le nom du fichier —
-//! `ontbible.<empreinte>.css`. Un contenu nouveau a une adresse nouvelle, donc
+//! `ontbible.<digest>.css`. Un contenu nouveau a une adresse nouvelle, donc
 //! aucun cache ne peut servir l'ancien. C'est le §8 ter, et c'est la seule
 //! chose qui rende un cache long acceptable.
 //!
@@ -38,7 +38,7 @@
 //! `rerun-if-changed` de `build.rs` porte sur le dossier : une image ajoutée
 //! entre dans la table sans que personne n'ait à y penser.
 
-// `EMPREINTES: &[(&str, &str)]` — le nom du fichier et l'empreinte de son
+// `FINGERPRINTS: &[(&str, &str)]` — le nom du fichier et l'empreinte de son
 // contenu, engendrés par `build.rs`.
 include!(concat!(env!("OUT_DIR"), "/images.rs"));
 
@@ -47,10 +47,10 @@ include!(concat!(env!("OUT_DIR"), "/images.rs"));
 /// On passe le **nom du fichier**, pas le chemin : `image("wordmark.svg")`. Le
 /// dossier est une constante du site, et le répéter à chaque appel invite à
 /// écrire `/image/` un jour où l'on va vite.
-pub fn image(nom: &str) -> String {
-    match EMPREINTES.iter().find(|(fichier, _)| *fichier == nom) {
-        Some((_, empreinte)) => format!("/images/{nom}?v={empreinte}"),
-        None => format!("/images/{nom}"),
+pub fn image(name: &str) -> String {
+    match FINGERPRINTS.iter().find(|(file, _)| *file == name) {
+        Some((_, digest)) => format!("/images/{name}?v={digest}"),
+        None => format!("/images/{name}"),
     }
 }
 
@@ -59,17 +59,17 @@ mod tests {
     use super::*;
 
     #[test]
-    fn une_image_connue_porte_son_empreinte() {
-        let adresse = image("wordmark.svg");
-        assert!(adresse.starts_with("/images/wordmark.svg?v="), "{adresse}");
+    fn known_image_carries_its_fingerprint() {
+        let url = image("wordmark.svg");
+        assert!(url.starts_with("/images/wordmark.svg?v="), "{url}");
         assert!(
-            adresse.len() > "/images/wordmark.svg?v=".len(),
-            "empreinte vide : {adresse}"
+            url.len() > "/images/wordmark.svg?v=".len(),
+            "empreinte vide : {url}"
         );
     }
 
     #[test]
-    fn deux_images_differentes_ont_deux_empreintes() {
+    fn different_images_have_different_fingerprints() {
         // Une empreinte constante ne servirait à rien, et ça ne se verrait pas
         // en regardant une seule adresse.
         assert_ne!(image("wordmark.svg"), image("logomark.svg"));
@@ -81,9 +81,9 @@ mod tests {
     /// image ajoutée pourrait sortir sans empreinte, et personne ne le verrait
     /// — la page s'afficherait, elle serait simplement périmée un jour de plus.
     #[test]
-    fn le_dossier_entier_est_couvert() {
-        let dossier = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("public/images");
-        let fichiers: Vec<String> = std::fs::read_dir(&dossier)
+    fn whole_folder_is_covered() {
+        let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("public/images");
+        let files: Vec<String> = std::fs::read_dir(&directory)
             .expect("public/images illisible")
             .filter_map(Result::ok)
             .map(|e| e.path())
@@ -91,11 +91,11 @@ mod tests {
             .filter_map(|c| c.file_name()?.to_str().map(str::to_string))
             .collect();
 
-        assert!(!fichiers.is_empty(), "aucune image trouvée");
-        for fichier in fichiers {
+        assert!(!files.is_empty(), "aucune image trouvée");
+        for file in files {
             assert!(
-                image(&fichier).contains("?v="),
-                "« {fichier} » n'a pas d'empreinte — relancer une compilation propre"
+                image(&file).contains("?v="),
+                "« {file} » n'a pas d'empreinte — relancer une compilation propre"
             );
         }
     }

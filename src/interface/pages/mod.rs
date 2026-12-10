@@ -6,54 +6,54 @@
 //!
 //! Les pages légales font exception, et c'est assumé : un texte juridique est
 //! écrit en balises ordinaires, et exiger un composant par paragraphe le
-//! rendrait illisible à écrire comme à relire. `PageLegale` porte leur forme.
+//! rendrait illisible à écrire comme à relire. `LegalPage` porte leur forme.
 
-mod accessibilite;
-mod accueil;
+mod accessibility;
 mod assistance;
+mod home;
 // Compilé mais non routé : sa page attend une relecture. Voir `app.rs`.
+pub mod account;
 pub mod administration;
 pub mod application;
 #[allow(dead_code)]
-mod auteur;
+mod author;
+mod book;
 mod chuqqot;
-pub mod compte;
-mod conditions;
-pub mod confidentialite;
-mod fiche;
-mod lexique;
-mod lire;
-mod livre;
+mod entry;
+mod lexicon;
 mod negations;
-mod partie;
+mod part;
 mod passage;
-mod pourquoi;
-mod prononciation;
+pub mod privacy;
+mod pronunciation;
 mod qahal;
-pub mod recherche;
-mod reglages;
+mod read;
+mod reason;
+pub mod search;
+mod settings;
+mod terms;
 
-pub use accessibilite::Accessibilite;
-pub use accueil::Accueil;
+pub use accessibility::Accessibility;
+pub use account::{
+    open_account, provide_account, Account, AccountBody, AccountOpen, AccountSheet, Highlights,
+    Profile,
+};
 pub use administration::Administration;
 pub use application::Application;
-pub use assistance::Assistance;
+pub use assistance::Support;
+pub use book::Book;
 pub use chuqqot::Chuqqot;
-pub use compte::{
-    fournir_le_compte, ouvrir_le_compte, Compte, CompteOuvert, CorpsDuCompte, FeuilleDuCompte,
-    Profil, Surlignages,
-};
-pub use conditions::Conditions;
-pub use confidentialite::Confidentialite;
-pub use fiche::Fiche;
-pub use lexique::Lexique;
-pub use lire::Lire;
-pub use livre::Livre;
+pub use entry::Entry;
+pub use home::Home;
+pub use lexicon::Lexicon;
 pub use negations::Negations;
-pub use partie::Partie;
+pub use part::Part;
 pub use passage::Passage;
-pub use pourquoi::Pourquoi;
-pub use prononciation::Prononciation;
+pub use privacy::Privacy;
+pub use pronunciation::Pronunciation;
 pub use qahal::Qahal;
-pub use recherche::Recherche;
-pub use reglages::Reglages;
+pub use read::Read;
+pub use reason::Why;
+pub use search::Search;
+pub use settings::Settings;
+pub use terms::Terms;

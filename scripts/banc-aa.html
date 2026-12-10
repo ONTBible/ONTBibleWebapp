@@ -30,7 +30,7 @@ f.addEventListener('load',()=>setTimeout(()=>{
    const cx=rd.x+rd.width/2, cy=rd.y+Math.min(30,rd.height/2);
    const dessus=d.elementFromPoint(cx,cy);
    dire('  au-dessus de la feuille : '+(dessus?dessus.tagName+'.'+(dessus.className||'').toString().slice(0,60):'rien'));
-   const barre=d.querySelector('.barre-d-onglets');
+   const barre=d.querySelector('.tab-bar');
    if(barre) dire('  barre d\'onglets z='+w.getComputedStyle(barre).zIndex+
                   '  rect='+Math.round(barre.getBoundingClientRect().y));
    const collante=d.querySelector('.sticky');

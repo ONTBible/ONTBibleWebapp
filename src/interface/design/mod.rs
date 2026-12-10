@@ -1,7 +1,7 @@
 //! Le design system — la forme, sans le propos.
 //!
 //! Un composant par fichier, et un fichier par composant. Chacun ignore ce
-//! qu'il affiche : `Bloc` ne sait pas ce qu'il contient, `Portrait` ne sait pas
+//! qu'il affiche : `Block` ne sait pas ce qu'il contient, `Portrait` ne sait pas
 //! qui il montre. C'est ce qui permet de les composer sans les modifier — et
 //! c'est la seule discipline qui empêche un design system de devenir une
 //! collection de cas particuliers.
@@ -10,7 +10,7 @@
 //!
 //! Un composant que plus aucune page n'emploie est retiré, pas conservé « au
 //! cas où ». Sinon quelqu'un le retrouve six mois plus tard, le croit partie du
-//! système, et bâtit dessus. `TitreDePage`, `Filet` et `Mention` sont sortis
+//! système, et bâtit dessus. `TitreDePage`, `Rule` et `Mention` sont sortis
 //! comme ça, chacun après une refonte qui les avait rendus inutiles.
 //!
 //! Depuis Tailwind, la forme d'un composant vit **dans son fichier**, à côté de
@@ -20,113 +20,111 @@
 //!
 //! ## La mise en page
 //!
-//! `Hero` ouvre, `Bloc` fait tout le reste. Une seule primitive de mise en
+//! `Hero` ouvre, `Block` fait tout le reste. Une seule primitive de mise en
 //! page : deux finissent toujours par diverger sur un espacement, et personne
 //! ne sait plus laquelle fait foi.
 
-pub mod attente;
-mod barre_de_lecture;
-mod bloc;
-mod blocs;
-mod bouton;
-mod carte_de_prononciation;
-mod carte_de_reprise;
-mod carte_du_jour;
-mod carte_verset;
-mod chiffres;
-mod chronologie;
+pub mod animated_navigation;
+mod block;
+mod blocks;
+mod button;
 mod citation;
-mod comparaison;
-mod correspondances;
-mod entete;
+mod comparison;
+mod correspondences;
+mod daily_card;
+mod digits;
+mod door;
+mod draft_notice;
 mod exergue;
-pub mod feuille;
-pub mod feuille_du_terme;
+mod footer;
+mod grouped_list;
+mod header;
 mod hero;
 mod image;
-pub mod image_de_partage;
-mod legende_niveaux;
-mod lien;
-mod liste_affirmations;
-mod liste_groupee;
-mod liste_unites;
-mod marques;
-mod mention_brouillon;
-pub mod navigation_animee;
-mod navigation_de_la_liseuse;
+mod legal_page;
+mod levels_legend;
+mod link;
+mod marks;
 mod occurrences;
-pub mod ouvrir_dans_l_app;
-mod page_de_lecture;
-mod page_legale;
-mod pied;
-mod porte;
+pub mod open_in_app;
 mod portrait;
-mod principe;
-mod reglages_de_lecture;
+mod principle;
+mod pronunciation_card;
+mod reader_navigation;
+mod reading_bar;
+mod reading_page;
+mod reading_settings;
+mod resume_card;
+mod section_title;
 mod segments;
-pub mod selection_de_versets;
-mod sommaire;
-pub mod symboles;
+pub mod share_image;
+pub mod sheet;
+mod statements_list;
 #[cfg(test)]
-mod symboles_gardes;
-mod titre_de_section;
-pub mod verset;
+mod symbol_guards;
+pub mod symbols;
+mod table_of_contents;
+pub mod term_sheet;
+mod timeline;
+mod unit_list;
+pub mod verse;
+mod verse_card;
+pub mod verse_selection;
+pub mod waiting;
 
-pub use attente::Attente;
-pub use barre_de_lecture::{BarreDeLecture, BoutonDeRecherche};
-pub use bloc::Bloc;
-pub use blocs::Blocs;
-pub use bouton::Bouton;
-pub use carte_de_prononciation::CarteDePrononciation;
-pub use carte_de_reprise::CarteDeReprise;
-pub use carte_du_jour::CarteDuJour;
-pub use carte_verset::CarteVersetDuJour;
-pub use chiffres::Chiffres;
-pub use chronologie::{Chronologie, Jalon, Titre};
-pub use citation::Citation;
-pub use comparaison::Comparaison;
-pub use correspondances::{Correspondance, Correspondances};
-pub use entete::Entete;
-pub use exergue::Exergue;
+pub use animated_navigation::{direction, DirectionTracker};
+pub use block::Block;
+pub use blocks::Blocks;
+pub use button::Button;
+pub use citation::Quote;
+pub use comparison::Comparison;
+pub use correspondences::{Correspondence, Correspondences};
+pub use daily_card::DailyCard;
+pub use digits::Stats;
+pub use door::{traverse, Door};
+pub use draft_notice::DraftNotice;
+pub use exergue::Epigraph;
+pub use footer::Footer;
+pub use grouped_list::{Badge, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader};
+pub use header::Header;
 pub use hero::Hero;
 pub use image::image;
-pub use image_de_partage::ImageDePartage;
-pub use legende_niveaux::LegendeNiveaux;
-pub use lien::Lien;
-pub use liste_affirmations::ListeAffirmations;
-pub use liste_groupee::{
-    EnteteDeSection, Groupe, Ligne, LigneDepliable, Pastille, PiedDeSection, TitreDeListe,
-};
-pub use liste_unites::{nom_d_unite, ListeDUnites};
-pub use marques::{Nom, Terme};
-pub use mention_brouillon::MentionBrouillon;
-pub use navigation_animee::{sens, SuiviDuSens};
-pub use navigation_de_la_liseuse::{NavigationDeLaLiseuse, Ouverture};
+pub use legal_page::LegalPage;
+pub use levels_legend::LevelsLegend;
+pub use link::Link;
+pub use marks::{ProperName, Term};
 pub use occurrences::Occurrences;
-pub use ouvrir_dans_l_app::OuvrirDansLApp;
-pub use page_de_lecture::PageDeLecture;
-pub use page_legale::PageLegale;
-pub use pied::PiedDePage;
-pub use porte::{traverser, Porte};
+pub use open_in_app::OpenInApp;
 pub use portrait::Portrait;
-pub use principe::Principe;
-pub use reglages_de_lecture::{
-    fournir_preferences, preferences, LesReglages, PeauDeLaLiseuse, ReglagesDeLecture,
+pub use principle::Principle;
+pub use pronunciation_card::PronunciationCard;
+pub use reader_navigation::{Opening, ReaderNavigation};
+pub use reading_bar::{ReadingBar, SearchButton};
+pub use reading_page::ReadingPage;
+pub use reading_settings::{
+    preferences, provide_preferences, ReaderSkin, ReadingSettings, SettingsControls,
 };
-pub use segments::{RailDeLettres, Segments};
-pub use selection_de_versets::{
-    basculer, couleur_du_verset, fournir_marques, fournir_selection, marques, renvoi, selection,
-    BarreDeSelection, Marques, Selection,
+pub use resume_card::ResumeCard;
+pub use section_title::SectionTitle;
+pub use segments::{LetterRail, Segments};
+pub use share_image::ShareImage;
+pub use statements_list::AffirmationList;
+pub use table_of_contents::{PartTableOfContents, TableOfContents};
+pub use timeline::{Milestone, Timeline, Title};
+pub use unit_list::{unit_name, UnitList};
+pub use verse::Verse;
+pub use verse_card::VerseOfTheDayCard;
+pub use verse_selection::{
+    cross_reference, marks, provide_marks, provide_selection, selection, toggle, verse_color,
+    Marks, Selection, SelectionBar,
 };
-pub use sommaire::{Sommaire, SommaireDUnePartie};
-pub use titre_de_section::TitreDeSection;
-pub use verset::Verset;
+pub use waiting::Loading;
 
 #[cfg(test)]
 mod tests {
     /// La luminance relative d'une couleur, au sens de WCAG 2.
     fn luminance((r, g, b): (f64, f64, f64)) -> f64 {
-        fn canal(c: f64) -> f64 {
+        fn channel(c: f64) -> f64 {
             let c = c / 255.0;
             if c <= 0.03928 {
                 c / 12.92
@@ -134,10 +132,10 @@ mod tests {
                 ((c + 0.055) / 1.055).powf(2.4)
             }
         }
-        0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+        0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b)
     }
 
-    fn contraste(a: (f64, f64, f64), b: (f64, f64, f64)) -> f64 {
+    fn contrast(a: (f64, f64, f64), b: (f64, f64, f64)) -> f64 {
         let (x, y) = (luminance(a), luminance(b));
         (x.max(y) + 0.05) / (x.min(y) + 0.05)
     }
@@ -159,7 +157,7 @@ mod tests {
     /// non `encre`. C'est une table de moins à tenir : les noms du site ne
     /// servent qu'aux classes, et une seconde traduction ici n'aurait fait que
     /// donner une seconde occasion de se tromper.
-    const JETONS: &str = include_str!("../../../style/jetons.css");
+    const TOKENS: &str = include_str!("../../../style/jetons.css");
 
     /// Les couleurs d'un thème, composées sur leur propre fond.
     ///
@@ -169,51 +167,54 @@ mod tests {
     /// voit 6,5. On compose donc chaque couche sur le fond du thème avant de
     /// mesurer — ce que fait l'écran.
     fn palette(theme: &str) -> std::collections::HashMap<String, (f64, f64, f64)> {
-        let ouverture = format!("[data-theme='{theme}'] {{");
-        let bloc = JETONS
-            .split(&ouverture)
+        let opening = format!("[data-theme='{theme}'] {{");
+        let block = TOKENS
+            .split(&opening)
             .nth(1)
             .unwrap_or_else(|| panic!("le thème {theme} n'est pas dans style/jetons.css"))
             .split("\n}")
             .next()
             .expect("un bloc non vide rend au moins un fragment");
 
-        let brut: std::collections::HashMap<&str, &str> = bloc
+        let raw: std::collections::HashMap<&str, &str> = block
             .lines()
-            .filter_map(|ligne| ligne.trim().strip_prefix("--ont-"))
-            .filter_map(|ligne| ligne.split_once(": "))
-            .map(|(role, valeur)| (role, valeur.trim_end_matches(';')))
+            .filter_map(|line| line.trim().strip_prefix("--ont-"))
+            .filter_map(|line| line.split_once(": "))
+            .map(|(role, value)| (role, value.trim_end_matches(';')))
             .collect();
 
-        let lire = |valeur: &str| -> (f64, f64, f64, f64) {
-            let hexa = valeur.strip_prefix('#').expect("un jeton est hexadécimal");
-            let c = |i: usize| i64::from_str_radix(&hexa[i..i + 2], 16).expect("hexa") as f64;
-            let alpha = if hexa.len() == 8 { c(6) / 255.0 } else { 1.0 };
+        let read = |value: &str| -> (f64, f64, f64, f64) {
+            let hex = value.strip_prefix('#').expect("un jeton est hexadécimal");
+            let c = |i: usize| i64::from_str_radix(&hex[i..i + 2], 16).expect("hexa") as f64;
+            let alpha = if hex.len() == 8 { c(6) / 255.0 } else { 1.0 };
             (c(0), c(2), c(4), alpha)
         };
 
         // Le fond, lui, est toujours opaque : il n'a rien sous lui.
-        let fond = lire(brut["background"]);
-        let fond = (fond.0, fond.1, fond.2);
+        let background = read(raw["background"]);
+        let background = (background.0, background.1, background.2);
 
-        brut.iter()
-            .map(|(role, valeur)| {
-                let (r, v, b, a) = lire(valeur);
+        raw.iter()
+            .map(|(role, value)| {
+                let (r, v, b, a) = read(value);
                 // Une couche translucide se compose sur le fond de **son**
                 // thème, jamais sur celui d'un autre.
                 let m = |d: f64, s: f64| (d * a + s * (1.0 - a)).round();
-                (role.to_string(), (m(r, fond.0), m(v, fond.1), m(b, fond.2)))
+                (
+                    role.to_string(),
+                    (m(r, background.0), m(v, background.1), m(b, background.2)),
+                )
             })
             .collect()
     }
 
-    fn couleur(feuille: &str, nom: &str) -> (f64, f64, f64) {
-        let motif = format!("{nom}:");
-        let ligne = feuille
+    fn color(sheet: &str, name: &str) -> (f64, f64, f64) {
+        let pattern = format!("{name}:");
+        let line = sheet
             .lines()
-            .find(|l| l.trim_start().starts_with(&motif))
-            .unwrap_or_else(|| panic!("le jeton {nom} n'existe pas dans style/main.css"));
-        let valeur = ligne
+            .find(|l| l.trim_start().starts_with(&pattern))
+            .unwrap_or_else(|| panic!("le jeton {name} n'existe pas dans style/main.css"));
+        let value = line
             .split_once(':')
             .expect("un jeton porte un deux-points")
             .1
@@ -223,11 +224,11 @@ mod tests {
             .next()
             .expect("une ligne non vide rend au moins un fragment")
             .trim();
-        let hexa = valeur.strip_prefix('#').unwrap_or_else(|| {
-            panic!("{nom} vaut « {valeur} » — la garde ne lit qu'un littéral hexadécimal")
+        let hex = value.strip_prefix('#').unwrap_or_else(|| {
+            panic!("{name} vaut « {value} » — la garde ne lit qu'un littéral hexadécimal")
         });
-        assert_eq!(hexa.len(), 6, "{nom} doit s'écrire sur six chiffres");
-        let c = |i: usize| i64::from_str_radix(&hexa[i..i + 2], 16).expect("hexadécimal") as f64;
+        assert_eq!(hex.len(), 6, "{name} doit s'écrire sur six chiffres");
+        let c = |i: usize| i64::from_str_radix(&hex[i..i + 2], 16).expect("hexadécimal") as f64;
         (c(0), c(2), c(4))
     }
 
@@ -334,17 +335,17 @@ mod tests {
     /// s'améliore fait échouer le test aussi, pour que la table descende avec
     /// le défaut — ou que l'on sache que l'auteur a changé d'avis.
     #[test]
-    fn aucune_couleur_de_texte_ne_descend_sous_le_plancher_de_la_rampe() {
-        const PLANCHER: f64 = 6.4;
-        const PLANCHER_SUR_SURFACE: f64 = 4.5;
+    fn no_text_color_falls_below_the_ramp_floor() {
+        const FLOOR: f64 = 6.4;
+        const FLOOR_ON_SURFACE: f64 = 4.5;
         /// Ce qu'on tolère d'écart avant de demander la mise à jour de la table.
-        const JEU: f64 = 0.05;
+        const TOLERANCE: f64 = 0.05;
 
         /// Ce que l'auteur a **regardé et gardé** — thème, rôle, fond, mesure.
         ///
         /// Pas des dettes : des décisions. Trois versions réelles de l'app
         /// sous son œil le 21 septembre 2026, et il a gardé celle-ci.
-        const ASSUME: [(&str, &str, &str, f64); 4] = [
+        const ACCEPTED: [(&str, &str, &str, f64); 4] = [
             ("parchemin", "accent", "background", 3.12),
             ("parchemin", "accent", "surface", 3.31),
             ("clair", "accent", "background", 3.39),
@@ -356,55 +357,53 @@ mod tests {
         /// Des manques relevés, pas des cibles — mais on ne les efface pas en
         /// les inscrivant : ils attendent la même méthode que l'or, c'est-à-
         /// dire l'œil de l'auteur sur un rendu réel.
-        const DETTES: [(&str, &str, &str, f64); 4] = [
+        const DEBTS: [(&str, &str, &str, f64); 4] = [
             ("parchemin", "inkSoft", "background", 4.62),
             ("clair", "inkSoft", "background", 4.61),
-            ("sombre", "accentuation", "background", 6.16),
+            ("sombre", "emphasis", "background", 6.16),
             ("sombre", "shem", "background", 6.14),
         ];
 
-        const MARQUAGES: [&str; 7] = [
+        const MARKINGS: [&str; 7] = [
             "ink",
             "inkStrong",
             "inkSoft",
-            "accentuation",
+            "emphasis",
             "accent",
             "shem",
-            "renvoi",
+            "cross-ref",
         ];
 
-        let mut fautes = Vec::new();
-        let mut vues = Vec::new();
+        let mut faults = Vec::new();
+        let mut views = Vec::new();
 
         for theme in ["parchemin", "clair", "sombre", "mystique"] {
             let palette = palette(theme);
-            for nom in MARQUAGES {
-                let teinte = palette[nom];
-                for (fond, plancher) in
-                    [("background", PLANCHER), ("surface", PLANCHER_SUR_SURFACE)]
-                {
-                    let mesure = contraste(teinte, palette[fond]);
-                    let inscrite = ASSUME
+            for name in MARKINGS {
+                let tint = palette[name];
+                for (background, floor) in [("background", FLOOR), ("surface", FLOOR_ON_SURFACE)] {
+                    let measure = contrast(tint, palette[background]);
+                    let recorded = ACCEPTED
                         .iter()
-                        .map(|ligne| ("assumée", ligne))
-                        .chain(DETTES.iter().map(|ligne| ("dette", ligne)))
-                        .find(|(_, (t, r, f, _))| *t == theme && *r == nom && *f == fond);
+                        .map(|line| ("assumée", line))
+                        .chain(DEBTS.iter().map(|line| ("dette", line)))
+                        .find(|(_, (t, r, f, _))| *t == theme && *r == name && *f == background);
 
-                    match inscrite {
+                    match recorded {
                         // Inscrite, dans l'une ou l'autre table : elle ne doit
                         // ni empirer, ni s'améliorer sans qu'on le sache.
-                        Some((nature, (_, _, _, valeur))) => {
-                            vues.push((theme, nom, fond));
-                            if (mesure - valeur).abs() > JEU {
-                                fautes.push(format!(
-                                    "  {theme}/{nom} sur {fond} : {mesure:.2}:1, \
-                                     la table ({nature}) en inscrit {valeur:.2} — \
+                        Some((nature, (_, _, _, value))) => {
+                            views.push((theme, name, background));
+                            if (measure - value).abs() > TOLERANCE {
+                                faults.push(format!(
+                                    "  {theme}/{name} sur {background} : {measure:.2}:1, \
+                                     la table ({nature}) en inscrit {value:.2} — \
                                      mettre la table à jour"
                                 ));
                             }
                         }
-                        None if mesure < plancher => fautes.push(format!(
-                            "  {theme}/{nom} sur {fond} : {mesure:.2}:1, plancher {plancher}"
+                        None if measure < floor => faults.push(format!(
+                            "  {theme}/{name} sur {background} : {measure:.2}:1, plancher {floor}"
                         )),
                         None => {}
                     }
@@ -415,33 +414,29 @@ mod tests {
         // Une dette qui ne se rencontre plus est une dette payée — ou un rôle
         // renommé. Dans les deux cas la table ment, et le silence d'une ligne
         // morte est exactement ce qu'un cliquet ne doit pas permettre.
-        for (theme, nom, fond, _) in ASSUME.into_iter().chain(DETTES) {
+        for (theme, name, background, _) in ACCEPTED.into_iter().chain(DEBTS) {
             assert!(
-                vues.contains(&(theme, nom, fond)),
-                "la ligne {theme}/{nom} sur {fond} ne correspond à rien de mesuré"
+                views.contains(&(theme, name, background)),
+                "la ligne {theme}/{name} sur {background} ne correspond à rien de mesuré"
             );
         }
 
         assert!(
-            fautes.is_empty(),
+            faults.is_empty(),
             "des couleurs de texte passent sous le plancher :\n{}",
-            fautes.join("\n")
+            faults.join("\n")
         );
     }
 
     /// Compose une couleur sur un fond, à une opacité donnée.
-    fn poser(dessus: (f64, f64, f64), dessous: (f64, f64, f64), alpha: f64) -> (f64, f64, f64) {
+    fn apply(over: (f64, f64, f64), under: (f64, f64, f64), alpha: f64) -> (f64, f64, f64) {
         let m = |d: f64, s: f64| (d * alpha + s * (1.0 - alpha)).round();
-        (
-            m(dessus.0, dessous.0),
-            m(dessus.1, dessous.1),
-            m(dessus.2, dessous.2),
-        )
+        (m(over.0, under.0), m(over.1, under.1), m(over.2, under.2))
     }
 
     /// ## Le surlignage enfonce toutes les couleurs, et c'est une dette
     ///
-    /// Un verset surligné reçoit une des cinq couleurs à `--surlignage-opacite`,
+    /// Un verset surligné reçoit une des cinq couleurs à `--highlight-opacity`,
     /// soit 0,38. Le fond devient alors clair, et **aucune** couleur de texte du
     /// site n'y tient : le corps tombe à 4,01:1, l'or à 3,67, et les trois
     /// marquages du corpus autour de 2,3.
@@ -464,10 +459,10 @@ mod tests {
     /// Le fond retenu est le **pire des deux** : la nuit, et la `surface` d'un
     /// verset désigné, qu'un lien partagé peut cumuler avec un surlignage.
     #[test]
-    fn le_surlignage_n_enfonce_pas_les_couleurs_plus_qu_aujourd_hui() {
-        const FEUILLE: &str = include_str!("../../../style/main.css");
+    fn highlight_does_not_push_colors_further_than_today() {
+        const STYLESHEET: &str = include_str!("../../../style/main.css");
         /// Ce qu'on tolère d'écart avant de demander la mise à jour de la table.
-        const JEU: f64 = 0.05;
+        const TOLERANCE: f64 = 0.05;
 
         // **La dette est payée, et elle ne l'a pas été ici.**
         //
@@ -491,19 +486,19 @@ mod tests {
         // 4,46 là où l'app vise 4,6 sur ses deux fonds sombres. L'écart tient à
         // nos `surface` qui ne sont pas les leurs. On l'inscrit plutôt que de
         // l'arrondir — le cliquet dira si ça bouge.
-        let dettes = [
+        let debts = [
             ("ink", 7.77),
             ("inkStrong", 10.42),
             ("inkSoft", 4.43),
-            ("accentuation", 4.46),
+            ("emphasis", 4.46),
             ("accent", 7.10),
             ("shem", 4.44),
         ];
 
-        let opacite: f64 = FEUILLE
+        let opacity: f64 = STYLESHEET
             .lines()
-            .find_map(|l| l.trim_start().strip_prefix("--surlignage-opacite:"))
-            .expect("--surlignage-opacite doit exister")
+            .find_map(|l| l.trim_start().strip_prefix("--highlight-opacity:"))
+            .expect("--highlight-opacity doit exister")
             .split(';')
             .next()
             .expect("une ligne non vide rend au moins un fragment")
@@ -516,41 +511,41 @@ mod tests {
         // à lui seul, et l'étendre aux quatre peaux le jour du portage aurait
         // mêlé deux questions. Les trois autres viendront avec la correction.
         let mystique = palette("mystique");
-        let fonds = [mystique["background"], mystique["surface"]];
+        let backgrounds = [mystique["background"], mystique["surface"]];
         // Les cinq viennent des jetons depuis le portage, comme le reste — et
         // comme le reste, la garde a **refusé** de les lire dans `main.css`
         // plutôt que de mesurer autre chose. C'est la seconde fois de la
         // journée, et c'est la seconde fois qu'elle a raison.
-        let surlignages =
-            ["or", "olive", "ciel", "rose", "violet"].map(|n| mystique[&format!("surlignage-{n}")]);
+        let highlights =
+            ["gold", "olive", "sky", "pink", "violet"].map(|n| mystique[&format!("highlight-{n}")]);
 
-        let mut ecarts = Vec::new();
-        for (nom, dette) in dettes {
-            let teinte = mystique[nom];
-            let pire = surlignages
+        let mut deviations = Vec::new();
+        for (name, debt) in debts {
+            let tint = mystique[name];
+            let worst = highlights
                 .iter()
                 .flat_map(|s| {
-                    fonds
+                    backgrounds
                         .iter()
-                        .map(|f| contraste(teinte, poser(*s, *f, opacite)))
+                        .map(|f| contrast(tint, apply(*s, *f, opacity)))
                 })
                 .fold(f64::INFINITY, f64::min);
 
-            if pire < dette - JEU {
-                ecarts.push(format!(
-                    "  {nom} : {pire:.2}:1, alors que la dette inscrite est {dette:.2} — ça a empiré"
+            if worst < debt - TOLERANCE {
+                deviations.push(format!(
+                    "  {name} : {worst:.2}:1, alors que la dette inscrite est {debt:.2} — ça a empiré"
                 ));
-            } else if pire > dette + JEU {
-                ecarts.push(format!(
-                    "  {nom} : {pire:.2}:1, mieux que la dette inscrite ({dette:.2}) — \
-                     descends-la à {pire:.2} pour que le cliquet tienne le gain"
+            } else if worst > debt + TOLERANCE {
+                deviations.push(format!(
+                    "  {name} : {worst:.2}:1, mieux que la dette inscrite ({debt:.2}) — \
+                     descends-la à {worst:.2} pour que le cliquet tienne le gain"
                 ));
             }
         }
         assert!(
-            ecarts.is_empty(),
+            deviations.is_empty(),
             "le contraste sous un surlignage a bougé :\n{}",
-            ecarts.join("\n")
+            deviations.join("\n")
         );
     }
 }

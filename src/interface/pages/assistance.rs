@@ -1,8 +1,8 @@
 use leptos::prelude::*;
 
-use crate::interface::design::{Lien, PageLegale};
-use crate::interface::pages::confidentialite::CONTACT;
-use crate::interface::tete::Tete;
+use crate::interface::design::{LegalPage, Link};
+use crate::interface::head::Head;
+use crate::interface::pages::privacy::CONTACT;
 
 /// `/fr/assistance` — l'adresse d'assistance que l'App Store réclame.
 ///
@@ -22,19 +22,19 @@ use crate::interface::tete::Tete;
 /// une personne : annoncer une permanence serait une promesse qu'un mois chargé
 /// briserait.
 #[component]
-pub fn Assistance() -> impl IntoView {
+pub fn Support() -> impl IntoView {
     view! {
-        <Tete
-            titre="Assistance"
+        <Head
+            title="Assistance"
             description="Signaler une faute, poser une question, demander l'effacement \
                          de ses données — où écrire et quoi attendre."
-            chemin="/fr/support"
+            path="/fr/support"
         />
 
-        <PageLegale titre="Assistance" mise_a_jour="13 août 2026">
+        <LegalPage title="Assistance" last_updated="13 août 2026">
             <p>
                 "Une seule adresse, pour tout : "
-                <Lien href=format!("mailto:{CONTACT}")>{CONTACT}</Lien>"."
+                <Link href=format!("mailto:{CONTACT}")>{CONTACT}</Link>"."
             </p>
 
             <h2>"Signaler une faute dans le texte"</h2>
@@ -56,16 +56,16 @@ pub fn Assistance() -> impl IntoView {
             <h2>"Une unité manque, ou porte « brouillon »"</h2>
             <p>
                 "Ce n'est pas une panne. "
-                {crate::domaine::nombres::en_lettres_capitale(
+                {crate::domain::numbers::in_words_capitalized(
                     env!("CORPUS_LIVRES_ECRITS").parse().unwrap_or(0),
                 )}
                 " livres sur "
-                {crate::domaine::nombres::en_lettres(
+                {crate::domain::numbers::in_words(
                     env!("CORPUS_LIVRES").parse().unwrap_or(0),
                 )}
                 " sont traduits, et "
                 "une unité qui n'a pas été relue le dit — c'est délibéré. Le sommaire du "
-                <Lien href=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())>"corpus"</Lien>" montre ce qui se lit aujourd'hui."
+                <Link href=crate::domain::paths::bible(crate::interface::tree::current_tree())>"corpus"</Link>" montre ce qui se lit aujourd'hui."
             </p>
 
             <h2>"Un problème technique"</h2>
@@ -76,7 +76,7 @@ pub fn Assistance() -> impl IntoView {
             <p>
                 "L'application signale ses pannes toute seule, sans rien envoyer de ce "
                 "que vous lisez ni de ce que vous notez — voir la "
-                <Lien href="/fr/privacy">"politique de confidentialité"</Lien>"."
+                <Link href="/fr/privacy">"politique de confidentialité"</Link>"."
             </p>
 
             <h2>"Vos données"</h2>
@@ -96,6 +96,6 @@ pub fn Assistance() -> impl IntoView {
                 "annoncer une permanence serait une promesse qu'un mois chargé briserait. "
                 "Tout ce qui arrive est lu."
             </p>
-        </PageLegale>
+        </LegalPage>
     }
 }

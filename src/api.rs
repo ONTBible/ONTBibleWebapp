@@ -7,17 +7,20 @@
 //!
 //! La conversion est ce qui protège le domaine. Le jour où le fil demandera un
 //! champ de plus — un identifiant de fiche, un horodatage — c'est le transport
-//! qui l'apprendra, pas `VersetQuotidien`.
+//! qui l'apprendra, pas `DailyVerse`.
 
 use leptos::prelude::*;
 use serde::{Deserialize, Serialize};
 
 /// Le verset du jour, tel qu'il voyage.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct VersetDuJourDto {
-    pub renvoi: String,
-    pub texte: String,
-    pub chemin: String,
+pub struct VerseOfTheDayDto {
+    #[serde(rename = "renvoi")]
+    pub cross_reference: String,
+    #[serde(rename = "texte")]
+    pub text: String,
+    #[serde(rename = "chemin")]
+    pub path: String,
 }
 
 /// Le verset du jour.
@@ -30,26 +33,26 @@ pub struct VersetDuJourDto {
 /// `Ok(None)` et non une erreur quand le vivier est vide : ce n'est pas une
 /// panne, c'est un corpus qui n'a encore rien de verrouillé. La page se tait.
 #[server(prefix = "/api", endpoint = "verse-of-the-day")]
-pub async fn verset_du_jour() -> Result<Option<VersetDuJourDto>, ServerFnError> {
+pub async fn verse_of_the_day() -> Result<Option<VerseOfTheDayDto>, ServerFnError> {
     use std::sync::Arc;
 
-    use crate::application::ports::{Horloge, Vivier};
-    use crate::application::verset_du_jour::VersetDuJour;
+    use crate::application::ports::{Clock, Pool};
+    use crate::application::verse_of_the_day::VerseOfTheDay;
 
     // Les deux dépendances viennent de la racine de composition, jamais d'un
     // global : c'est `main.rs` qui décide de quelle horloge et de quel vivier
     // il s'agit, et personne d'autre.
-    let horloge = use_context::<Arc<dyn Horloge>>()
+    let clock = use_context::<Arc<dyn Clock>>()
         .ok_or_else(|| ServerFnError::new("horloge absente du contexte"))?;
-    let vivier = use_context::<Arc<dyn Vivier>>()
+    let pool = use_context::<Arc<dyn Pool>>()
         .ok_or_else(|| ServerFnError::new("vivier absent du contexte"))?;
 
-    Ok(VersetDuJour::new(horloge.as_ref(), vivier.as_ref())
-        .aujourd_hui()
-        .map(|v| VersetDuJourDto {
-            renvoi: v.renvoi.clone(),
-            texte: v.texte.clone(),
-            chemin: v.chemin(),
+    Ok(VerseOfTheDay::new(clock.as_ref(), pool.as_ref())
+        .today()
+        .map(|v| VerseOfTheDayDto {
+            cross_reference: v.cross_reference.clone(),
+            text: v.text.clone(),
+            path: v.path(),
         }))
 }
 
@@ -61,36 +64,45 @@ pub async fn verset_du_jour() -> Result<Option<VersetDuJourDto>, ServerFnError> 
 /// partie de ce que le site dit. Un sommaire qui ne montrerait que l'écrit
 /// laisserait croire que le corpus tient en trois livres.
 #[server(prefix = "/api", endpoint = "contents")]
-pub async fn sommaire() -> Result<Vec<crate::domaine::corpus::Ensemble>, ServerFnError> {
-    Ok(corpus()?.sommaire().to_vec())
+pub async fn table_of_contents() -> Result<Vec<crate::domain::corpus::Collection>, ServerFnError> {
+    Ok(corpus()?.table_of_contents().to_vec())
 }
 
 /// Une unité au sommaire d'un livre — sans son texte.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct UniteDto {
+pub struct UnitDto {
     pub id: String,
-    pub titre: String,
+    #[serde(rename = "titre")]
+    pub title: String,
     /// Le rang de l'unité dans son livre — 0 pour une introduction.
     ///
     /// La liste compose son libellé à partir de lui, au lieu de reprendre
-    /// `titre` : celui-ci porte le nom du livre — « Bereshit 7 » — répété à
+    /// `title` : celui-ci porte le nom du livre — « Bereshit 7 » — répété à
     /// chaque ligne alors qu'on est déjà dans *Bereshit*.
-    pub numero: u32,
+    #[serde(rename = "numero")]
+    pub number: u32,
     /// Le renvoi classique — « 1:1 — 2:3 ». Absent sur une introduction.
     pub reference: Option<String>,
-    pub brouillon: bool,
-    pub versets: u32,
+    #[serde(rename = "brouillon")]
+    pub draft: bool,
+    #[serde(rename = "versets")]
+    pub verses: u32,
 }
 
 /// Un livre et la liste de ses unités.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct LivreDto {
+pub struct BookDto {
     pub id: String,
-    pub titre: String,
-    pub francais: String,
-    pub hebreu: String,
-    pub unites: Vec<UniteDto>,
-    pub versets: u32,
+    #[serde(rename = "titre")]
+    pub title: String,
+    #[serde(rename = "francais")]
+    pub french: String,
+    #[serde(rename = "hebreu")]
+    pub hebrew: String,
+    #[serde(rename = "unites")]
+    pub units: Vec<UnitDto>,
+    #[serde(rename = "versets")]
+    pub verses: u32,
 }
 
 /// Le sommaire d'un livre.
@@ -100,64 +112,73 @@ pub struct LivreDto {
 /// lignes se paierait sur chaque visite, et deux fois — une pour le rendu,
 /// une pour l'hydratation.
 #[server(prefix = "/api", endpoint = "book")]
-pub async fn livre(id: String) -> Result<Option<LivreDto>, ServerFnError> {
-    let Some(livre) = corpus()?.livre(&id) else {
+pub async fn book(id: String) -> Result<Option<BookDto>, ServerFnError> {
+    let Some(book) = corpus()?.book(&id) else {
         return Ok(None);
     };
 
     // L'introduction d'abord : c'est sa place dans le livre.
-    let unites = livre
+    let units = book
         .intro
         .iter()
-        .chain(livre.chapitres.iter())
-        .map(|c| UniteDto {
+        .chain(book.chapters.iter())
+        .map(|c| UnitDto {
             id: c.id.clone(),
-            titre: c.titre.clone(),
-            numero: c.numero,
-            reference: c.sous_titre.as_ref().and_then(|s| s.reference.clone()),
-            brouillon: c.statut.est_provisoire(),
-            versets: c.nombre_de_versets,
+            title: c.title.clone(),
+            number: c.number,
+            reference: c.subtitle.as_ref().and_then(|s| s.reference.clone()),
+            draft: c.status.is_provisional(),
+            verses: c.verse_count,
         })
         .collect();
 
-    Ok(Some(LivreDto {
-        id: livre.id.clone(),
-        titre: livre.titre.clone(),
-        francais: livre.francais.clone(),
-        hebreu: livre.hebreu.clone(),
-        unites,
-        versets: livre.nombre_de_versets(),
+    Ok(Some(BookDto {
+        id: book.id.clone(),
+        title: book.title.clone(),
+        french: book.french.clone(),
+        hebrew: book.hebrew.clone(),
+        units,
+        verses: book.verse_count(),
     }))
 }
 
 /// Un voisin d'unité, pour la navigation de bas de page.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct VoisinDto {
-    pub chemin: String,
-    pub titre: String,
+pub struct NeighborDto {
+    #[serde(rename = "chemin")]
+    pub path: String,
+    #[serde(rename = "titre")]
+    pub title: String,
     /// Le rang de l'unité — pour la nommer dans le registre du lecteur.
     ///
     /// Le titre seul ne suffit pas : « Bereshit 2 » ne dit pas que c'est la
     /// deuxième, et la navigation afficherait le nom ONT là où le reste de la
     /// page suit le réglage.
-    pub numero: u32,
+    #[serde(rename = "numero")]
+    pub number: u32,
 }
 
 /// Un passage, avec ce qu'il faut pour le situer.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PassageDto {
-    pub livre_id: String,
-    pub livre_titre: String,
+    #[serde(rename = "livre_id")]
+    pub book_id: String,
+    #[serde(rename = "livre_titre")]
+    pub book_title: String,
     /// Le nom français du livre — « Genèse » pour *Bereshit*.
     ///
     /// Il voyage pour les **métadonnées**, pas pour la page : le corps du site
     /// nomme les livres par leur titre hébreu, et c'est une décision. Mais
     /// personne ne cherche « Bereshit 1 » sans connaître déjà le projet, et
     /// c'est précisément ceux qui ne le connaissent pas qu'un moteur amène.
-    pub livre_francais: String,
-    pub chapitre: crate::domaine::corpus::Chapitre,
-    pub precedent: Option<VoisinDto>,
-    pub suivant: Option<VoisinDto>,
+    #[serde(rename = "livre_francais")]
+    pub french_book: String,
+    #[serde(rename = "chapitre")]
+    pub chapter: crate::domain::corpus::Chapter,
+    #[serde(rename = "precedent")]
+    pub previous: Option<NeighborDto>,
+    #[serde(rename = "suivant")]
+    pub next: Option<NeighborDto>,
 }
 
 /// Un passage de la liseuse.
@@ -168,44 +189,44 @@ pub struct PassageDto {
 /// en brouillon : quelqu'un qui suit un lien vers un texte en cours doit voir
 /// ce texte et sa mention, pas une page d'erreur.
 #[server(prefix = "/api", endpoint = "passage")]
-pub async fn passage(livre: String, unite: String) -> Result<Option<PassageDto>, ServerFnError> {
-    let Some(ouvrage) = corpus()?.livre(&livre) else {
+pub async fn passage(book: String, unit: String) -> Result<Option<PassageDto>, ServerFnError> {
+    let Some(found_book) = corpus()?.book(&book) else {
         return Ok(None);
     };
-    let Some(chapitre) = ouvrage.chapitre(&unite) else {
+    let Some(chapter) = found_book.chapter(&unit) else {
         return Ok(None);
     };
 
     // Les voisins se prennent dans l'ordre de lecture — introduction comprise,
     // puisqu'elle se lit avant le premier chapitre.
-    let ordre: Vec<&crate::domaine::corpus::Chapitre> = ouvrage
+    let order: Vec<&crate::domain::corpus::Chapter> = found_book
         .intro
         .iter()
-        .chain(ouvrage.chapitres.iter())
+        .chain(found_book.chapters.iter())
         .collect();
-    let rang = ordre.iter().position(|c| c.id == unite);
+    let rank = order.iter().position(|c| c.id == unit);
 
-    let voisin = |indice: Option<usize>| {
-        indice
-            .and_then(|i| ordre.get(i))
-            .map(|c: &&crate::domaine::corpus::Chapitre| VoisinDto {
-                chemin: crate::domaine::chemins::unite(
-                    crate::domaine::lecture::Arbre::CANONIQUE,
-                    &livre,
+    let neighbor = |index: Option<usize>| {
+        index
+            .and_then(|i| order.get(i))
+            .map(|c: &&crate::domain::corpus::Chapter| NeighborDto {
+                path: crate::domain::paths::unit(
+                    crate::domain::reading::Tree::CANONICAL,
+                    &book,
                     &c.id,
                 ),
-                titre: c.titre.clone(),
-                numero: c.numero,
+                title: c.title.clone(),
+                number: c.number,
             })
     };
 
     Ok(Some(PassageDto {
-        livre_id: ouvrage.id.clone(),
-        livre_titre: ouvrage.titre.clone(),
-        livre_francais: ouvrage.francais.clone(),
-        chapitre: chapitre.clone(),
-        precedent: voisin(rang.and_then(|r| r.checked_sub(1))),
-        suivant: voisin(rang.map(|r| r + 1)),
+        book_id: found_book.id.clone(),
+        book_title: found_book.title.clone(),
+        french_book: found_book.french.clone(),
+        chapter: chapter.clone(),
+        previous: neighbor(rank.and_then(|r| r.checked_sub(1))),
+        next: neighbor(rank.map(|r| r + 1)),
     }))
 }
 
@@ -220,41 +241,46 @@ pub async fn passage(livre: String, unite: String) -> Result<Option<PassageDto>,
 /// jour où une unité serait renumérotée, la démonstration perdrait un verset —
 /// visible à la relecture, et sans page d'erreur pour le lecteur.
 #[server(prefix = "/api", endpoint = "verses")]
-pub async fn versets(
-    livre: String,
-    unite: String,
-    numeros: Vec<u32>,
-) -> Result<Vec<crate::domaine::texte::Verset>, ServerFnError> {
-    let Some(ouvrage) = corpus()?.livre(&livre) else {
+pub async fn verses(
+    book: String,
+    unit: String,
+    numbers: Vec<u32>,
+) -> Result<Vec<crate::domain::text::Verse>, ServerFnError> {
+    let Some(found_book) = corpus()?.book(&book) else {
         return Ok(Vec::new());
     };
-    let Some(chapitre) = ouvrage.chapitre(&unite) else {
+    let Some(chapter) = found_book.chapter(&unit) else {
         return Ok(Vec::new());
     };
 
-    // L'ordre est celui de `numeros` et non celui du chapitre : une
+    // L'ordre est celui de `numbers` et non celui du chapitre : une
     // démonstration cite parfois à rebours, et c'est elle qui décide.
-    Ok(numeros
+    Ok(numbers
         .into_iter()
-        .filter_map(|n| chapitre.verset(n).cloned())
+        .filter_map(|n| chapter.verse(n).cloned())
         .collect())
 }
 
 /// Le résumé d'une fiche, pour l'index du lexique.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct ResumeDto {
+pub struct SummaryDto {
     /// Combien de fois le corpus emploie ce terme — zéro pour un nom propre.
     pub occurrences: u32,
-    pub lemme: String,
-    pub titre: String,
-    pub hebreu: String,
-    pub rendu: String,
-    /// Vrai quand le corpus **marque** ce mot — `**mot**`, rendu en or.
+    #[serde(rename = "lemme")]
+    pub lemma: String,
+    #[serde(rename = "titre")]
+    pub title: String,
+    #[serde(rename = "hebreu")]
+    pub hebrew: String,
+    #[serde(rename = "rendu")]
+    pub rendering: String,
+    /// Vrai quand le corpus **marque** ce mot — `**word**`, rendu en or.
     ///
     /// Elle voyage jusqu'à l'index parce que le lexique y offre les segments de
     /// l'app : « Intraduisibles » sont les marqués, « Vocabulaire fixé » les
     /// autres. Sans ce champ, les deux segments montreraient la même liste.
-    pub marque: bool,
+    #[serde(rename = "marque")]
+    pub marked: bool,
     /// L'espèce de l'entrée — un nom propre, ou un intraduisible.
     ///
     /// Elle voyage jusqu'à l'index parce que **la teinte en dépend**, et que la
@@ -262,23 +288,24 @@ pub struct ResumeDto {
     /// promet un nom propre. Sans ce champ, l'index rendait les deux en or et
     /// apprenait au lecteur que l'or ne veut rien dire — sur la page même qui
     /// est censée le lui enseigner.
-    pub est_un_nom: bool,
+    #[serde(rename = "est_un_nom")]
+    pub is_name: bool,
 }
 
 /// L'index du lexique.
 #[server(prefix = "/api", endpoint = "lexicon")]
-pub async fn lexique() -> Result<Vec<ResumeDto>, ServerFnError> {
-    Ok(glossaire()?
-        .entrees()
+pub async fn lexicon() -> Result<Vec<SummaryDto>, ServerFnError> {
+    Ok(glossary()?
+        .entries()
         .iter()
-        .map(|e| ResumeDto {
+        .map(|e| SummaryDto {
             occurrences: e.occurrences,
-            lemme: e.lemme.clone(),
-            titre: e.titre.clone(),
-            hebreu: e.hebreu.clone(),
-            rendu: e.rendu.clone(),
-            marque: e.marque,
-            est_un_nom: e.est_un_nom,
+            lemma: e.lemma.clone(),
+            title: e.title.clone(),
+            hebrew: e.hebrew.clone(),
+            rendering: e.rendering.clone(),
+            marked: e.marked,
+            is_name: e.is_name,
         })
         .collect())
 }
@@ -288,21 +315,22 @@ pub async fn lexique() -> Result<Vec<ResumeDto>, ServerFnError> {
 /// **Elle traverse le domaine telle quelle**, comme l'arbre du corpus et pour
 /// la même raison (voir l'en-tête de ce module) : la recopier en transport
 /// ferait deux descriptions du même arbre de blocs à tenir d'accord, et une
-/// `Prononciation` n'a aucun invariant que la sérialisation pourrait violer.
+/// `Pronunciation` n'a aucun invariant que la sérialisation pourrait violer.
 ///
 /// `None` quand le pipeline ne l'émet pas encore — le site se compile contre
 /// le `dist/` qu'il trouve.
 #[server(prefix = "/api", endpoint = "pronunciation")]
-pub async fn prononciation() -> Result<Option<crate::domaine::corpus::Prononciation>, ServerFnError>
+pub async fn pronunciation() -> Result<Option<crate::domain::corpus::Pronunciation>, ServerFnError>
 {
-    Ok(glossaire()?.prononciation().cloned())
+    Ok(glossary()?.pronunciation().cloned())
 }
 
 /// Une fiche et ses renvois.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct FicheDto {
-    pub entree: crate::domaine::corpus::Entree,
-    pub occurrences: Vec<crate::domaine::corpus::Occurrence>,
+pub struct EntryDto {
+    #[serde(rename = "entree")]
+    pub entry: crate::domain::corpus::LexiconEntry,
+    pub occurrences: Vec<crate::domain::corpus::Occurrence>,
 }
 
 /// Une fiche du lexique.
@@ -311,11 +339,11 @@ pub struct FicheDto {
 /// partie : une fiche qui définit sans montrer où le terme paraît laisse le
 /// lecteur avec une définition et aucun moyen de la vérifier.
 #[server(prefix = "/api", endpoint = "entry")]
-pub async fn fiche(lemme: String) -> Result<Option<FicheDto>, ServerFnError> {
-    let lexique = glossaire()?;
-    Ok(lexique.entree(&lemme).map(|entree| FicheDto {
-        entree: entree.clone(),
-        occurrences: lexique.occurrences(&lemme),
+pub async fn entry(lemma: String) -> Result<Option<EntryDto>, ServerFnError> {
+    let lexicon = glossary()?;
+    Ok(lexicon.entry(&lemma).map(|entry| EntryDto {
+        entry: entry.clone(),
+        occurrences: lexicon.occurrences(&lemma),
     }))
 }
 
@@ -328,8 +356,8 @@ fn corpus() -> Result<std::sync::Arc<dyn crate::application::ports::Corpus>, Ser
 
 /// Le lexique, pris dans le contexte de la requête.
 #[cfg(feature = "ssr")]
-fn glossaire() -> Result<std::sync::Arc<dyn crate::application::ports::Lexique>, ServerFnError> {
-    use_context::<std::sync::Arc<dyn crate::application::ports::Lexique>>()
+fn glossary() -> Result<std::sync::Arc<dyn crate::application::ports::Lexicon>, ServerFnError> {
+    use_context::<std::sync::Arc<dyn crate::application::ports::Lexicon>>()
         .ok_or_else(|| ServerFnError::new("lexique absent du contexte"))
 }
 
@@ -343,8 +371,9 @@ fn glossaire() -> Result<std::sync::Arc<dyn crate::application::ports::Lexique>,
 /// l'adresse électronique du lecteur pour l'afficher serait une donnée de plus à
 /// protéger pour un gain d'affichage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
-pub struct EtatDuCompte {
-    pub connecte: bool,
+pub struct AccountState {
+    #[serde(rename = "connecte")]
+    pub signed_in: bool,
 }
 
 /// Le compte est-il ouvert ?
@@ -353,9 +382,9 @@ pub struct EtatDuCompte {
 /// le jeton d'accès ne vaut qu'une heure, et proposer « se déconnecter » à
 /// quelqu'un dont la session est morte l'enverrait vers une erreur.
 #[server(prefix = "/api", endpoint = "my-account")]
-pub async fn mon_compte() -> Result<EtatDuCompte, ServerFnError> {
-    Ok(EtatDuCompte {
-        connecte: session_valide().await.is_some(),
+pub async fn my_account() -> Result<AccountState, ServerFnError> {
+    Ok(AccountState {
+        signed_in: valid_session().await.is_some(),
     })
 }
 
@@ -365,9 +394,9 @@ pub async fn mon_compte() -> Result<EtatDuCompte, ServerFnError> {
 ///
 /// | | ce que l'écran en fait |
 /// |---|---|
-/// | `Ok(sujets)` | il affiche le registre |
-/// | `Err(SansSession)` | il invite à se connecter |
-/// | `Err(SansLeDroit)` | il dit que ce compte n'y a pas accès |
+/// | `Ok(subjects)` | il affiche le registre |
+/// | `Err(NoSession)` | il invite à se connecter |
+/// | `Err(MissingRight)` | il dit que ce compte n'y a pas accès |
 ///
 /// Les deux refus **ne se replient pas l'un sur l'autre**, et c'est la seule
 /// chose que cette fonction a à garder. Dire « connectez-vous » à quelqu'un
@@ -383,21 +412,24 @@ pub async fn mon_compte() -> Result<EtatDuCompte, ServerFnError> {
 /// `api.ontbible.com` depuis le navigateur devrait d'abord sortir le jeton du
 /// cookie — c'est-à-dire renoncer à la protection qui le met là.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub enum RefusDuRegistre {
+pub enum RegistryRefusal {
     /// Aucune session, ou une session périmée.
-    SansSession,
+    #[serde(rename = "SansSession")]
+    NoSession,
     /// Session valide, droit absent.
-    SansLeDroit,
+    #[serde(rename = "SansLeDroit")]
+    MissingRight,
     /// Le backend n'a pas pu répondre. Le message dit lequel des cas.
-    Indisponible(String),
+    #[serde(rename = "Indisponible")]
+    Unavailable(String),
 }
 
 #[server(prefix = "/api", endpoint = "registry")]
-pub async fn le_registre() -> Result<
-    Result<Vec<crate::domaine::administration::SujetDuRegistre>, RefusDuRegistre>,
+pub async fn registry() -> Result<
+    Result<Vec<crate::domain::administration::RegistrySubject>, RegistryRefusal>,
     ServerFnError,
 > {
-    use crate::application::ports::ErreurDAdministration as Erreur;
+    use crate::application::ports::AdministrationError as Error;
 
     // ## Un `Result` dans un `Result`, et ce n'est pas une maladresse
     //
@@ -412,19 +444,19 @@ pub async fn le_registre() -> Result<
     // n'avez pas ce droit ».
     //
     // > ==Un refus prévu n'est pas une panne.==
-    let Some(session) = session_valide().await else {
-        return Ok(Err(RefusDuRegistre::SansSession));
+    let Some(session) = valid_session().await else {
+        return Ok(Err(RegistryRefusal::NoSession));
     };
 
     let administration =
         use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
             .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
 
-    match administration.registre(&session.access_token).await {
-        Ok(sujets) => Ok(Ok(sujets)),
-        Err(Erreur::SansLeDroit) => Ok(Err(RefusDuRegistre::SansLeDroit)),
-        Err(Erreur::Refuse) => Ok(Err(RefusDuRegistre::SansSession)),
-        Err(autre) => Ok(Err(RefusDuRegistre::Indisponible(autre.to_string()))),
+    match administration.registry(&session.access_token).await {
+        Ok(subjects) => Ok(Ok(subjects)),
+        Err(Error::MissingRight) => Ok(Err(RegistryRefusal::MissingRight)),
+        Err(Error::Rejected) => Ok(Err(RegistryRefusal::NoSession)),
+        Err(other) => Ok(Err(RegistryRefusal::Unavailable(other.to_string()))),
     }
 }
 
@@ -439,17 +471,17 @@ pub async fn le_registre() -> Result<
 /// Et ce n'est pas une garde : `/admin` vérifie le droit elle-même, chez le
 /// backend, à chaque chargement. Cette fonction ne décide que d'un lien.
 #[server(prefix = "/api", endpoint = "can-administer")]
-pub async fn peut_administrer() -> Result<bool, ServerFnError> {
-    let Some(session) = session_valide().await else {
+pub async fn can_administer() -> Result<bool, ServerFnError> {
+    let Some(session) = valid_session().await else {
         return Ok(false);
     };
     let administration =
         use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
             .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
     Ok(administration
-        .mes_droits(&session.access_token)
+        .my_rights(&session.access_token)
         .await
-        .map(|droits| crate::domaine::administration::peut_administrer(&droits))
+        .map(|rights| crate::domain::administration::can_administer(&rights))
         .unwrap_or(false))
 }
 
@@ -459,23 +491,23 @@ pub async fn peut_administrer() -> Result<bool, ServerFnError> {
 /// est le cas normal du site, pas une panne. Une erreur ferait afficher un
 /// message d'échec à quelqu'un qui n'a rien demandé.
 #[server(prefix = "/api", endpoint = "my-highlights")]
-pub async fn mes_surlignages(
-    unite: String,
-) -> Result<Vec<crate::domaine::surlignage::Surlignage>, ServerFnError> {
-    let Some(session) = session_valide().await else {
+pub async fn my_highlights(
+    unit: String,
+) -> Result<Vec<crate::domain::highlight::Highlight>, ServerFnError> {
+    let Some(session) = valid_session().await else {
         return Ok(Vec::new());
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Syncing>>()
         .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
 
-    match sync.tirer(&session.access_token, None).await {
-        Ok(moisson) => Ok(moisson
+    match sync.pull(&session.access_token, None).await {
+        Ok(pulled) => Ok(pulled
             .highlights
             .into_iter()
             // On filtre sur l'unité **et** sur la visibilité : le backend rend
             // tout le corpus et les pierres tombales avec. Les garder ici
             // dessinerait des surlignages que le lecteur a effacés ailleurs.
-            .filter(|s| s.chapter_id == unite && s.visible())
+            .filter(|s| s.chapter_id == unit && s.visible())
             .collect()),
         // Une synchronisation qui échoue ne doit pas empêcher de lire : la page
         // s'affiche sans les marques, ce qui est exactement l'état de quelqu'un
@@ -486,7 +518,7 @@ pub async fn mes_surlignages(
 
 /// Pose, change ou retire un surlignage.
 ///
-/// `couleur` absente veut dire **retirer** — et c'est une pierre tombale qu'on
+/// `color` absente veut dire **retirer** — et c'est une pierre tombale qu'on
 /// envoie, pas une absence. Le commentaire de l'app dit pourquoi :
 ///
 /// > « Supprimer physiquement un surlignage ne se synchronise pas : l'appareil
@@ -494,42 +526,42 @@ pub async fn mes_surlignages(
 /// > manquant — indistinguable d'un objet qu'il n'a pas encore. Il le renvoie
 /// > donc, et le surlignage ressuscite au prochain échange. »
 #[server(prefix = "/api", endpoint = "set-highlight")]
-pub async fn poser_surlignage(
-    livre: String,
-    unite: String,
-    versets: Vec<u32>,
-    couleur: Option<String>,
+pub async fn set_highlight(
+    book: String,
+    unit: String,
+    verses: Vec<u32>,
+    color: Option<String>,
     note: Option<String>,
 ) -> Result<bool, ServerFnError> {
-    let Some(session) = session_valide().await else {
+    let Some(session) = valid_session().await else {
         return Ok(false);
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Syncing>>()
         .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
 
-    let maintenant = std::time::SystemTime::now()
+    let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0);
 
-    let marques: Vec<crate::domaine::surlignage::Surlignage> = versets
+    let marks: Vec<crate::domain::highlight::Highlight> = verses
         .into_iter()
-        .map(|verset| crate::domaine::surlignage::Surlignage {
+        .map(|verse| crate::domain::highlight::Highlight {
             // L'identifiant est composé et non tiré au hasard : le backend
             // apparie par `(chapter_id, verse)`, donc un identifiant neuf à
             // chaque envoi ne créerait pas de doublon — mais il rendrait deux
             // envois du même geste indiscernables dans les journaux.
-            id: format!("{unite}-{verset}"),
-            book_id: livre.clone(),
-            chapter_id: unite.clone(),
-            verse: verset,
+            id: format!("{unit}-{verse}"),
+            book_id: book.clone(),
+            chapter_id: unit.clone(),
+            verse: verse,
             // Une pierre tombale garde une couleur, et l'app note qu'elle n'a
             // plus d'importance : « si elle est inconnue, on retombe sur une
             // valeur quelconque plutôt que de perdre la suppression ».
-            color: couleur.clone().unwrap_or_else(|| "gold".to_string()),
+            color: color.clone().unwrap_or_else(|| "gold".to_string()),
             note: note.clone().filter(|n| !n.trim().is_empty()),
-            updated_at: maintenant,
-            deleted: couleur.is_none(),
+            updated_at: now,
+            deleted: color.is_none(),
         })
         .collect();
 
@@ -538,7 +570,7 @@ pub async fn poser_surlignage(
     // qu'elles vont ensemble — mêler les deux ferait avancer le signet du
     // lecteur chaque fois qu'il surligne un verset qu'il vient de retrouver.
     Ok(sync
-        .pousser(&session.access_token, &marques, None, None)
+        .push(&session.access_token, &marks, None, None)
         .await
         .is_ok())
 }
@@ -548,11 +580,11 @@ pub async fn poser_surlignage(
 /// Vide sans compte, et **pas une erreur** — même règle que pour les
 /// surlignages : lire sans compte est le cas normal du site.
 #[server(prefix = "/api", endpoint = "my-position")]
-pub async fn ma_position() -> Result<Option<crate::domaine::surlignage::Position>, ServerFnError> {
-    let Some(session) = session_valide().await else {
+pub async fn my_position() -> Result<Option<crate::domain::highlight::Position>, ServerFnError> {
+    let Some(session) = valid_session().await else {
         return Ok(None);
     };
-    Ok(moisson(&session, "ma-position")
+    Ok(pulled(&session, "ma-position")
         .await
         .and_then(|m| m.position))
 }
@@ -571,36 +603,36 @@ pub async fn ma_position() -> Result<Option<crate::domaine::surlignage::Position
 /// dernier chapitre ouvert plutôt qu'au verset exact. Un signet qui vise le
 /// chapitre juste vaut mieux qu'un signet précis qui coûte cinquante requêtes.
 #[server(prefix = "/api", endpoint = "save-position")]
-pub async fn retenir_la_position(
-    livre: String,
-    unite: String,
-    titre: String,
-    verset: u32,
+pub async fn remember_position(
+    book: String,
+    unit: String,
+    title: String,
+    verse: u32,
 ) -> Result<bool, ServerFnError> {
-    let Some(session) = session_valide().await else {
+    let Some(session) = valid_session().await else {
         return Ok(false);
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Syncing>>()
         .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
 
-    let maintenant = std::time::SystemTime::now()
+    let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0);
 
-    let position = crate::domaine::surlignage::Position {
-        book_id: livre,
-        chapter_id: unite,
-        chapter_title: titre,
-        verse: verset,
-        updated_at: maintenant,
+    let position = crate::domain::highlight::Position {
+        book_id: book,
+        chapter_id: unit,
+        chapter_title: title,
+        verse: verse,
+        updated_at: now,
     };
 
     // Aucun surlignage : on ne pousse que la position. Le backend accepte une
     // liste vide — son `highlights` porte `#[serde(default)]` — et une liste
     // vide ne supprime rien, elle n'apparie simplement avec rien.
     Ok(sync
-        .pousser(&session.access_token, &[], Some(&position), None)
+        .push(&session.access_token, &[], Some(&position), None)
         .await
         .is_ok())
 }
@@ -620,32 +652,42 @@ pub async fn retenir_la_position(
 /// qui la garde juste quand une traduction est révisée — la référence ne bouge
 /// pas, le texte suit.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct VersetSurligne {
-    pub livre_id: String,
+pub struct HighlightedVerse {
+    #[serde(rename = "livre_id")]
+    pub book_id: String,
     /// Le titre du livre, tel qu'on l'affiche — « Bereshit ».
-    pub livre_titre: String,
+    #[serde(rename = "livre_titre")]
+    pub book_title: String,
     /// Son nom français — « Genèse ». L'app le pose sous le titre dans l'en-tête
     /// de chaque livre ; sans lui, un lecteur qui connaît « Genèse » et pas
     /// « Bereshit » ne reconnaît pas la section où il a marqué.
-    pub livre_francais: String,
-    pub unite_id: String,
+    #[serde(rename = "livre_francais")]
+    pub french_book: String,
+    #[serde(rename = "unite_id")]
+    pub unit_id: String,
     /// Le titre de l'unité — « Bereshit 1 ».
-    pub unite_titre: String,
-    pub verset: u32,
+    #[serde(rename = "unite_titre")]
+    pub unit_title: String,
+    #[serde(rename = "verset")]
+    pub verse: u32,
     /// Le texte du verset, recomposé depuis le corpus.
-    pub texte: String,
+    #[serde(rename = "texte")]
+    pub text: String,
     /// La couleur, telle qu'elle voyage — `gold`, `olive`…
-    pub couleur: String,
+    #[serde(rename = "couleur")]
+    pub color: String,
     pub note: Option<String>,
     /// Millisecondes depuis l'époque, pour trier du plus récent au plus ancien.
-    pub quand: i64,
+    #[serde(rename = "quand")]
+    pub when: i64,
     /// La date, déjà écrite — « 12 août 2026 ».
     ///
     /// Composée **côté serveur** parce que `chrono` n'entre que sous `ssr` : le
     /// faire dans le navigateur demanderait de l'embarquer dans le wasm pour
     /// écrire cinq mots. Et le rendu du serveur porte alors la date, donc elle
     /// est là avant l'hydratation comme pour le reste de la page.
-    pub quand_affiche: String,
+    #[serde(rename = "quand_affiche")]
+    pub when_displayed: String,
 }
 
 /// Écrit une date française à partir d'un instant en millisecondes.
@@ -654,9 +696,9 @@ pub struct VersetSurligne {
 /// ligne de liste sur téléphone est étroite, le site a la place. Les deux
 /// disent la même date.
 #[cfg(feature = "ssr")]
-fn date_francaise(ms: i64) -> String {
+fn french_date(ms: i64) -> String {
     use chrono::Datelike;
-    const MOIS: [&str; 12] = [
+    const MONTHS: [&str; 12] = [
         "janvier",
         "février",
         "mars",
@@ -670,21 +712,21 @@ fn date_francaise(ms: i64) -> String {
         "novembre",
         "décembre",
     ];
-    let Some(quand) = chrono::DateTime::from_timestamp_millis(ms) else {
+    let Some(when) = chrono::DateTime::from_timestamp_millis(ms) else {
         return String::new();
     };
-    let jour = quand.day();
+    let day = when.day();
     // « 1er », et seulement le premier : c'est l'usage français, et « 1 août »
     // se lit comme une coquille.
-    let ordinal = if jour == 1 {
+    let ordinal = if day == 1 {
         "1ᵉʳ".to_string()
     } else {
-        jour.to_string()
+        day.to_string()
     };
     format!(
         "{ordinal} {} {}",
-        MOIS[(quand.month0() as usize).min(11)],
-        quand.year()
+        MONTHS[(when.month0() as usize).min(11)],
+        when.year()
     )
 }
 
@@ -701,74 +743,74 @@ fn date_francaise(ms: i64) -> String {
 /// qu'il n'y a rien, ce qui est faux mais inoffensif, là où un message d'échec
 /// inquiéterait pour un incident passager.
 #[server(prefix = "/api", endpoint = "my-verses")]
-pub async fn mes_versets() -> Result<Vec<VersetSurligne>, ServerFnError> {
-    let Some(session) = session_valide().await else {
+pub async fn my_verses() -> Result<Vec<HighlightedVerse>, ServerFnError> {
+    let Some(session) = valid_session().await else {
         return Ok(Vec::new());
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Syncing>>()
         .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
     let corpus = corpus()?;
 
-    let Ok(moisson) = sync.tirer(&session.access_token, None).await else {
+    let Ok(pulled) = sync.pull(&session.access_token, None).await else {
         return Ok(Vec::new());
     };
 
-    let mut trouves: Vec<VersetSurligne> = Vec::new();
-    for marque in moisson.highlights {
+    let mut found: Vec<HighlightedVerse> = Vec::new();
+    for marked in pulled.highlights {
         // Les pierres tombales et les couleurs inconnues n'entrent pas : la
         // première est une suppression venue d'un autre appareil, la seconde
         // vient d'une version plus récente de l'app.
-        if !marque.visible() {
+        if !marked.visible() {
             continue;
         }
-        let Some(livre) = corpus.livre(&marque.book_id) else {
+        let Some(book) = corpus.book(&marked.book_id) else {
             continue;
         };
-        let Some(unite) = livre.chapitre(&marque.chapter_id) else {
+        let Some(unit) = book.chapter(&marked.chapter_id) else {
             continue;
         };
         // Un verset qui n'existe plus — unité renumérotée, passage réécrit — est
         // **omis** plutôt que rendu vide. La marque survit côté serveur ; c'est
         // seulement la ligne qui n'a rien à montrer.
-        let Some(verset) = unite.verset(marque.verse) else {
+        let Some(verse) = unit.verse(marked.verse) else {
             continue;
         };
 
-        trouves.push(VersetSurligne {
-            livre_francais: livre.francais.clone(),
-            quand_affiche: date_francaise(marque.updated_at),
-            livre_id: marque.book_id.clone(),
-            livre_titre: livre.titre.clone(),
-            unite_id: marque.chapter_id.clone(),
-            unite_titre: unite.titre.clone(),
-            verset: marque.verse,
-            texte: verset.corps(),
-            couleur: marque.color.clone(),
-            note: marque.note.clone(),
-            quand: marque.updated_at,
+        found.push(HighlightedVerse {
+            french_book: book.french.clone(),
+            when_displayed: french_date(marked.updated_at),
+            book_id: marked.book_id.clone(),
+            book_title: book.title.clone(),
+            unit_id: marked.chapter_id.clone(),
+            unit_title: unit.title.clone(),
+            verse: marked.verse,
+            text: verse.body(),
+            color: marked.color.clone(),
+            note: marked.note.clone(),
+            when: marked.updated_at,
         });
     }
 
     // L'ordre du corpus : par livre tel qu'il est rangé, puis par unité, puis
     // par verset. On s'appuie sur le sommaire plutôt que sur l'alphabet — un
     // corpus n'est pas rangé par nom.
-    let rang_du_livre = |id: &str| {
+    let book_rank = |id: &str| {
         corpus
-            .sommaire()
+            .table_of_contents()
             .iter()
             .flat_map(|e| e.sections.iter())
-            .flat_map(|s| s.livres.iter())
+            .flat_map(|s| s.books.iter())
             .position(|l| l.id == id)
             .unwrap_or(usize::MAX)
     };
-    trouves.sort_by(|a, b| {
-        rang_du_livre(&a.livre_id)
-            .cmp(&rang_du_livre(&b.livre_id))
-            .then(a.unite_id.cmp(&b.unite_id))
-            .then(a.verset.cmp(&b.verset))
+    found.sort_by(|a, b| {
+        book_rank(&a.book_id)
+            .cmp(&book_rank(&b.book_id))
+            .then(a.unit_id.cmp(&b.unit_id))
+            .then(a.verse.cmp(&b.verse))
     });
 
-    Ok(trouves)
+    Ok(found)
 }
 
 /// La session du cookie, si elle vaut encore.
@@ -777,22 +819,22 @@ pub async fn mes_versets() -> Result<Vec<VersetSurligne>, ServerFnError> {
 /// cookie illisible, session périmée. Dans les trois cas le site se comporte
 /// comme s'il n'y avait pas de compte — le seul comportement qui ne ment pas.
 #[cfg(feature = "ssr")]
-async fn session_valide() -> Option<crate::domaine::compte::Session> {
-    use crate::interface::compte::{lire_cookie, COOKIE_SESSION};
+async fn valid_session() -> Option<crate::domain::account::Session> {
+    use crate::interface::account::{read_cookie, COOKIE_SESSION};
 
     // `extract` plutôt que le contexte : Leptos n'y met pas la requête, et
     // l'extracteur d'axum est le chemin prévu depuis une fonction serveur.
-    let entetes: axum::http::HeaderMap = leptos_axum::extract().await.ok()?;
-    let brut = lire_cookie(&entetes, COOKIE_SESSION)?;
-    let decode = percent_decode(&brut);
-    let session: crate::domaine::compte::Session = serde_json::from_str(&decode).ok()?;
+    let headers: axum::http::HeaderMap = leptos_axum::extract().await.ok()?;
+    let raw = read_cookie(&headers, COOKIE_SESSION)?;
+    let decoded = percent_decode(&raw);
+    let session: crate::domain::account::Session = serde_json::from_str(&decoded).ok()?;
 
-    let maintenant = std::time::SystemTime::now()
+    let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .ok()?
         .as_millis() as i64;
 
-    if !session.perimee(maintenant) {
+    if !session.expired(now) {
         return Some(session);
     }
 
@@ -807,7 +849,7 @@ async fn session_valide() -> Option<crate::domaine::compte::Session> {
     // permet d'ajouter un en-tête à la réponse, `Set-Cookie` compris. Éprouvé
     // en compilant avant d'écrire une ligne de ce bloc.
     //
-    // Le coût de cette phrase : `renouveler` était **déclaré au port et
+    // Le coût de cette phrase : `refresh` était **déclaré au port et
     // implémenté**, et appelé de nulle part. Une session mourait au bout d'une
     // heure alors que son cookie vit soixante jours — le lecteur se connectait
     // le matin, revenait l'après-midi, et ses surlignages ne suivaient plus
@@ -825,31 +867,31 @@ async fn session_valide() -> Option<crate::domaine::compte::Session> {
     // Ça ne coordonne pas deux **requêtes** parallèles du navigateur, et rien
     // ici ne le peut : elles ont deux contextes. Le pire cas reste une
     // déconnexion que le lecteur répare en se reconnectant — pas une perte.
-    if let Some(deja) = use_context::<SessionRenouvelee>() {
-        return Some(deja.0);
+    if let Some(existing) = use_context::<RenewedSession>() {
+        return Some(existing.0);
     }
 
-    renouveler_la_session(&session).await
+    refresh_session(&session).await
 }
 
 /// La session de cette requête, renouvelée **une seule fois** quelle que soit
 /// la raison — horloge dépassée, ou refus du backend.
 #[cfg(feature = "ssr")]
-async fn renouveler_une_fois(
-    session: &crate::domaine::compte::Session,
-) -> Option<crate::domaine::compte::Session> {
-    if let Some(deja) = use_context::<SessionRenouvelee>() {
+async fn refresh_once(
+    session: &crate::domain::account::Session,
+) -> Option<crate::domain::account::Session> {
+    if let Some(existing) = use_context::<RenewedSession>() {
         // Déjà renouvelée dans cette requête. La rendre de nouveau ferait
         // présenter deux fois le même jeton à usage unique, et le second appel
         // serait refusé — c'est la panne qu'on répare, pas celle qu'on rejoue.
-        return (deja.0.access_token != session.access_token).then_some(deja.0);
+        return (existing.0.access_token != session.access_token).then_some(existing.0);
     }
-    renouveler_la_session(session).await
+    refresh_session(session).await
 }
 
 /// Échange le jeton de rafraîchissement contre une session neuve.
 ///
-/// ## Pourquoi ce n'est plus une branche de `session_valide`
+/// ## Pourquoi ce n'est plus une branche de `valid_session`
 ///
 /// Parce que **le calcul local d'expiration s'est trompé**, le 9 décembre
 /// 2026. Le site tenait une session pour valide, le backend refusait son
@@ -860,10 +902,10 @@ async fn renouveler_une_fois(
 /// seulement sur une horloge. C'est le même geste ; il a maintenant deux
 /// appelants.
 #[cfg(feature = "ssr")]
-async fn renouveler_la_session(
-    session: &crate::domaine::compte::Session,
-) -> Option<crate::domaine::compte::Session> {
-    let comptes = use_context::<std::sync::Arc<dyn crate::application::ports::Comptes>>()?;
+async fn refresh_session(
+    session: &crate::domain::account::Session,
+) -> Option<crate::domain::account::Session> {
+    let accounts = use_context::<std::sync::Arc<dyn crate::application::ports::Accounts>>()?;
     // **Le renouvellement qui échoue est la panne la plus silencieuse du
     // compte**, et la plus probable : le commentaire ci-dessus dit lui-même que
     // deux requêtes parallèles du navigateur présentent le **même** jeton à
@@ -873,11 +915,11 @@ async fn renouveler_la_session(
     // On ne le répare pas ici — ça demande de coordonner deux requêtes, ce que
     // ce code ne peut pas. On le **nomme**, pour qu'il cesse d'être
     // indiscernable d'un compte neuf.
-    let fraiche = match comptes.renouveler(&session.refresh_token).await {
-        Ok(fraiche) => fraiche,
-        Err(erreur) => {
+    let fresh = match accounts.refresh(&session.refresh_token).await {
+        Ok(fresh) => fresh,
+        Err(error) => {
             eprintln!(
-                "session : le renouvellement a échoué — {erreur:?}. Le cookie \
+                "session : le renouvellement a échoué — {error:?}. Le cookie \
                  était là et la session périmée ; cette requête se comporte \
                  donc comme s'il n'y avait pas de compte."
             );
@@ -887,19 +929,19 @@ async fn renouveler_la_session(
 
     // Le cookie repart pour soixante jours — la durée du jeton de
     // rafraîchissement, pas celle du jeton d'accès. C'est ce que fait déjà
-    // `compte::retour`, et deux durées différentes pour un même cookie
+    // `account::callback`, et deux durées différentes pour un même cookie
     // finiraient par en faire deux comportements.
-    if let Some(reponse) = use_context::<leptos_axum::ResponseOptions>() {
-        if let Ok(serialisee) = serde_json::to_string(&fraiche) {
-            let biscuit = crate::interface::compte::cookie_de_session(&serialisee);
-            if let Ok(valeur) = axum::http::HeaderValue::from_str(&biscuit) {
-                reponse.append_header(axum::http::header::SET_COOKIE, valeur);
+    if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
+        if let Ok(serialized) = serde_json::to_string(&fresh) {
+            let biscuit = crate::interface::account::session_cookie(&serialized);
+            if let Ok(value) = axum::http::HeaderValue::from_str(&biscuit) {
+                response.append_header(axum::http::header::SET_COOKIE, value);
             }
         }
     }
 
-    provide_context(SessionRenouvelee(fraiche.clone()));
-    Some(fraiche)
+    provide_context(RenewedSession(fresh.clone()));
+    Some(fresh)
 }
 
 /// La session renouvelée pendant cette requête, s'il y en a eu une.
@@ -908,43 +950,50 @@ async fn renouveler_la_session(
 /// borne le renouvellement à un par requête sans rien retenir entre elles.
 #[cfg(feature = "ssr")]
 #[derive(Clone)]
-struct SessionRenouvelee(crate::domaine::compte::Session);
+struct RenewedSession(crate::domain::account::Session);
 
-/// Décodage d'un composant d'adresse — l'inverse de `interface::compte::encoder`.
+/// Décodage d'un composant d'adresse — l'inverse de `interface::account::encode`.
 #[cfg(feature = "ssr")]
-fn percent_decode(valeur: &str) -> String {
-    let octets = valeur.as_bytes();
-    let mut sortie = Vec::with_capacity(octets.len());
+fn percent_decode(value: &str) -> String {
+    let bytes = value.as_bytes();
+    let mut output = Vec::with_capacity(bytes.len());
     let mut i = 0;
-    while i < octets.len() {
-        if octets[i] == b'%' && i + 2 < octets.len() {
-            if let Ok(octet) = u8::from_str_radix(
-                std::str::from_utf8(&octets[i + 1..i + 3]).unwrap_or("zz"),
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            if let Ok(byte) = u8::from_str_radix(
+                std::str::from_utf8(&bytes[i + 1..i + 3]).unwrap_or("zz"),
                 16,
             ) {
-                sortie.push(octet);
+                output.push(byte);
                 i += 3;
                 continue;
             }
         }
-        sortie.push(octets[i]);
+        output.push(bytes[i]);
         i += 1;
     }
-    String::from_utf8_lossy(&sortie).into_owned()
+    String::from_utf8_lossy(&output).into_owned()
 }
 
 /// Une trouvaille, telle que la page l'affiche.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-pub struct TrouvailleDto {
-    pub livre_id: String,
-    pub livre_titre: String,
-    pub unite_id: String,
-    pub unite_titre: String,
+pub struct SearchHitDto {
+    #[serde(rename = "livre_id")]
+    pub book_id: String,
+    #[serde(rename = "livre_titre")]
+    pub book_title: String,
+    #[serde(rename = "unite_id")]
+    pub unit_id: String,
+    #[serde(rename = "unite_titre")]
+    pub unit_title: String,
     /// `0` hors d'un verset — un titre de section, une introduction.
-    pub verset: u32,
-    pub extrait: String,
+    #[serde(rename = "verset")]
+    pub verse: u32,
+    #[serde(rename = "extrait")]
+    pub excerpt: String,
     /// Vrai quand la trouvaille est dans une glose et non dans le corps.
-    pub dans_une_glose: bool,
+    #[serde(rename = "dans_une_glose")]
+    pub in_gloss: bool,
 }
 
 /// Cherche dans le corpus.
@@ -963,34 +1012,31 @@ pub struct TrouvailleDto {
 /// sommaire, et une trouvaille dont le livre a disparu est **omise** plutôt que
 /// rendue sans nom.
 #[server(prefix = "/api", endpoint = "search")]
-pub async fn rechercher(
-    requete: String,
-    portee: String,
-) -> Result<Vec<TrouvailleDto>, ServerFnError> {
-    use crate::domaine::recherche::{Niveau, Portee};
+pub async fn search(query: String, scope: String) -> Result<Vec<SearchHitDto>, ServerFnError> {
+    use crate::domain::search::{Level, Scope};
 
     let corpus = corpus()?;
-    let ou = Portee::depuis_cle(&portee);
+    let place = Scope::from_key(&scope);
 
-    let mut sortie = Vec::new();
-    for t in crate::infrastructure::recherche::chercher(&requete, ou) {
-        let Some(livre) = corpus.livre(&t.livre_id) else {
+    let mut output = Vec::new();
+    for t in crate::infrastructure::search::search(&query, place) {
+        let Some(book) = corpus.book(&t.book_id) else {
             continue;
         };
-        let Some(unite) = livre.chapitre(&t.unite_id) else {
+        let Some(unit) = book.chapter(&t.unit_id) else {
             continue;
         };
-        sortie.push(TrouvailleDto {
-            livre_titre: livre.titre.clone(),
-            unite_titre: unite.titre.clone(),
-            livre_id: t.livre_id,
-            unite_id: t.unite_id,
-            verset: t.verset,
-            extrait: t.extrait,
-            dans_une_glose: t.niveau == Niveau::Glose,
+        output.push(SearchHitDto {
+            book_title: book.title.clone(),
+            unit_title: unit.title.clone(),
+            book_id: t.book_id,
+            unit_id: t.unit_id,
+            verse: t.verse,
+            excerpt: t.excerpt,
+            in_gloss: t.level == Level::Gloss,
         });
     }
-    Ok(sortie)
+    Ok(output)
 }
 
 /// Tire la moisson du backend, et **dit pourquoi** quand elle ne vient pas.
@@ -1015,64 +1061,64 @@ pub async fn rechercher(
 /// n'est pas l'endroit où laisser traîner une session, et le profil est la
 /// donnée qu'on protège.
 #[cfg(feature = "ssr")]
-async fn moisson(
-    session: &crate::domaine::compte::Session,
-    ou: &str,
-) -> Option<crate::application::ports::Moisson> {
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()?;
+async fn pulled(
+    session: &crate::domain::account::Session,
+    place: &str,
+) -> Option<crate::application::ports::PullResult> {
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Syncing>>()?;
 
-    let erreur = match sync.tirer(&session.access_token, None).await {
+    let error = match sync.pull(&session.access_token, None).await {
         Ok(m) => return Some(m),
-        Err(erreur) => erreur,
+        Err(error) => error,
     };
 
     // ── Un refus du backend est une **mesure**, pas un accident ──────────────
     //
-    // `Refuse` est son `401` : il dit que ce jeton ne vaut plus rien, et c'est
-    // lui qui l'a émis. Notre `perimee` ne fait que le *prédire*, à partir
+    // `Rejected` est son `401` : il dit que ce jeton ne vaut plus rien, et c'est
+    // lui qui l'a émis. Notre `expired` ne fait que le *prédire*, à partir
     // d'une durée et d'un instant que nous avons notés nous-mêmes.
     //
     // ==On ne devine pas la validité d'un jeton : celui qui la connaît est
     // celui qui l'a émis.== Le 9 décembre 2026, la prédiction disait « encore
     // bon » pendant que le backend rendait trente `401` d'affilée — et comme
     // rien ne renouvelait sur un refus, la page restait vide indéfiniment.
-    if !matches!(erreur, crate::application::ports::ErreurDeCompte::Refuse) {
-        eprintln!("{ou} : le backend n'a pas rendu la moisson — {erreur:?}");
+    if !matches!(error, crate::application::ports::AccountError::Rejected) {
+        eprintln!("{place} : le backend n'a pas rendu la moisson — {error:?}");
         return None;
     }
 
-    let maintenant = std::time::SystemTime::now()
+    let now = std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|d| d.as_millis() as i64)
         .unwrap_or(0);
     // Les quatre nombres du calcul qui s'est trompé, et rien d'autre : ni le
     // jeton, ni le contenu.
     eprintln!(
-        "{ou} : jeton refusé alors que nous le croyions bon — reçu à {}, \
+        "{place} : jeton refusé alors que nous le croyions bon — reçu à {}, \
          valable {} s, fin calculée {}, maintenant {}. On renouvelle et on \
          retente une fois.",
-        session.recu_ms,
+        session.received_ms,
         session.expires_in,
-        session.fin_ms(),
-        maintenant
+        session.end_ms(),
+        now
     );
 
-    let Some(fraiche) = renouveler_une_fois(session).await else {
-        eprintln!("{ou} : le renouvellement n'a rien rendu — la session est finie");
+    let Some(fresh) = refresh_once(session).await else {
+        eprintln!("{place} : le renouvellement n'a rien rendu — la session est finie");
         return None;
     };
 
     // **Une seule reprise, jamais une boucle.** Si le jeton neuf est refusé à
     // son tour, le défaut n'est plus l'expiration, et réessayer ne ferait que
     // le répéter.
-    match sync.tirer(&fraiche.access_token, None).await {
+    match sync.pull(&fresh.access_token, None).await {
         Ok(m) => {
-            eprintln!("{ou} : la reprise après renouvellement a réussi");
+            eprintln!("{place} : la reprise après renouvellement a réussi");
             Some(m)
         }
-        Err(erreur) => {
+        Err(error) => {
             eprintln!(
-                "{ou} : refusé **aussi** avec un jeton neuf — {erreur:?}. \
+                "{place} : refusé **aussi** avec un jeton neuf — {error:?}. \
                  Ce n'est donc pas l'expiration."
             );
             None
@@ -1085,18 +1131,18 @@ async fn moisson(
 /// Vide sans compte, et **pas une erreur** : lire sans compte est le cas normal
 /// du site.
 #[server(prefix = "/api", endpoint = "my-profile")]
-pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, ServerFnError> {
-    let Some(session) = session_valide().await else {
+pub async fn my_profile() -> Result<Option<crate::domain::profile::Profile>, ServerFnError> {
+    let Some(session) = valid_session().await else {
         return Ok(None);
     };
-    let Some(m) = moisson(&session, "mon-profil").await else {
+    let Some(m) = pulled(&session, "mon-profil").await else {
         return Ok(None);
     };
     // **Une moisson reçue sans profil n'est pas la même panne.** Celle-ci dit
     // que le backend a répondu et que le compte n'en porte pas — ce qui se
     // répare chez lui, pas ici. Les deux lignes se distinguent au journal, et
     // c'est tout ce qu'on leur demande.
-    if m.profil.is_none() {
+    if m.profile.is_none() {
         eprintln!(
             "mon-profil : moisson reçue, et sans profil — {} surlignage(s), \
              position {}",
@@ -1108,7 +1154,7 @@ pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, Serv
             }
         );
     }
-    Ok(m.profil)
+    Ok(m.profile)
 }
 
 /// Écrit le profil.
@@ -1125,16 +1171,16 @@ pub async fn mon_profil() -> Result<Option<crate::domaine::profil::Profil>, Serv
 /// Un nom d'usage « gloire » et « gloire » ne sont pas le même aux yeux d'une
 /// comparaison, et l'un des deux vient d'un espace qu'on n'a pas vu en tapant.
 #[server(prefix = "/api", endpoint = "save-my-profile")]
-pub async fn enregistrer_mon_profil(
-    nom_dusage: String,
-    prenom: String,
-    nom: String,
+pub async fn save_my_profile(
+    username: String,
+    first_name: String,
+    name: String,
     bio: String,
 ) -> Result<bool, ServerFnError> {
-    let Some(session) = session_valide().await else {
+    let Some(session) = valid_session().await else {
         return Ok(false);
     };
-    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Synchronisation>>()
+    let sync = use_context::<std::sync::Arc<dyn crate::application::ports::Syncing>>()
         .ok_or_else(|| ServerFnError::new("synchronisation absente du contexte"))?;
 
     // **Trois champs que cette page ne montre pas, et qu'elle ne doit pas
@@ -1154,23 +1200,20 @@ pub async fn enregistrer_mon_profil(
     // s'écrase pas par effet de bord==. Le modifier depuis le site demanderait
     // une case dédiée avec son explication, ce qui est un chantier et non un
     // champ.
-    let ancien = moisson(&session, "enregistrer-mon-profil")
+    let old = pulled(&session, "enregistrer-mon-profil")
         .await
-        .and_then(|m| m.profil);
-    let portrait = ancien.as_ref().and_then(|p| p.portrait.clone());
-    let courriel = ancien
-        .as_ref()
-        .map(|p| p.courriel.clone())
-        .unwrap_or_default();
-    let courriels_consentis = ancien.as_ref().and_then(|p| p.courriels_consentis);
+        .and_then(|m| m.profile);
+    let portrait = old.as_ref().and_then(|p| p.portrait.clone());
+    let email = old.as_ref().map(|p| p.email.clone()).unwrap_or_default();
+    let consented_emails = old.as_ref().and_then(|p| p.consented_emails);
 
-    let profil = crate::domaine::profil::Profil {
-        nom_dusage: nom_dusage.trim().to_string(),
-        prenom: prenom.trim().to_string(),
-        nom: nom.trim().to_string(),
+    let profile = crate::domain::profile::Profile {
+        username: username.trim().to_string(),
+        first_name: first_name.trim().to_string(),
+        name: name.trim().to_string(),
         bio: bio.trim().to_string(),
-        courriel,
-        courriels_consentis,
+        email,
+        consented_emails,
         portrait,
         updated_at: std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -1179,7 +1222,7 @@ pub async fn enregistrer_mon_profil(
     };
 
     Ok(sync
-        .pousser(&session.access_token, &[], None, Some(&profil))
+        .push(&session.access_token, &[], None, Some(&profile))
         .await
         .is_ok())
 }

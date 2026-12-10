@@ -31,7 +31,7 @@
 //! `scroll-behavior: smooth` est posé sur `html` (§5), et `scrollTo` en hérite.
 //! Sans `instant`, changer de page lancerait un défilement doux sur toute la
 //! hauteur du document qu'on vient de quitter — jusqu'à vingt-deux mille pixels
-//! pour un chapitre. C'est le piège que `porte.rs` a payé en 2026 : *la position
+//! pour un chapitre. C'est le piège que `door.rs` a payé en 2026 : *la position
 //! demandée doit redevenir la position obtenue.*
 
 // `Effect` et `window_event_listener` ne servent que du côté du navigateur :
@@ -54,59 +54,59 @@ use leptos::prelude::*;
 ///
 /// Le WASM meurt au démarrage, la page reste belle, et plus rien ne répond — le
 /// symptôme du §7 bis, pour la cinquième fois dans ce dépôt. Le banc l'a nommé
-/// en une passe : dix clics, et l'URL ne bougeait plus de `/fr/liseuse/bible`.
+/// en une passe : dix clics, et l'URL ne bougeait plus de `/fr/reader/bible`.
 ///
 /// Un composant qui ne rend rien **n'est pas gratuit** : il occupe une place
 /// dans le comptage des marqueurs, et Leptos n'en pose pas les mêmes des deux
-/// côtés quand son corps est vide. `fournir_l_arbre()` est appelée dans un bloc
+/// côtés quand son corps est vide. `provide_tree()` est appelée dans un bloc
 /// `{ }` pour cette raison exacte, et c'est la forme à reprendre.
 ///
 /// ==Ce qui ne rend rien ne doit pas se rendre.== Un effet de bord s'appelle,
 /// il ne se monte pas.
-pub fn remonter_en_haut() {
+pub fn scroll_to_top() {
     #[cfg(feature = "hydrate")]
     {
         use std::cell::Cell;
         use std::rc::Rc;
 
-        let chemin = leptos_router::hooks::use_location().pathname;
+        let path = leptos_router::hooks::use_location().pathname;
 
         // **Vrai pendant qu'un retour d'historique se traite.** `popstate` est
         // émis avant que le routeur ne mette le chemin à jour, donc le drapeau
         // est déjà posé quand l'effet s'exécute. Il se consomme aussitôt : deux
         // navigations ordinaires ne doivent pas hériter d'un retour.
-        let retour = Rc::new(Cell::new(false));
+        let callback = Rc::new(Cell::new(false));
         {
-            let retour = retour.clone();
+            let callback = callback.clone();
             let _ = window_event_listener(leptos::ev::popstate, move |_| {
-                retour.set(true);
-                crate::interface::historique::reculer();
+                callback.set(true);
+                crate::interface::history::go_back();
             });
         }
 
         // Le premier passage de l'effet est le rendu initial : on ne remonte
         // pas une page que le navigateur vient de poser.
-        let premier = Cell::new(true);
+        let first = Cell::new(true);
 
         Effect::new(move |_| {
             // Lu pour s'abonner, même quand on ne s'en sert pas : un effet qui
             // sort avant sa lecture ne se réveille plus.
-            let _ = chemin.get();
+            let _ = path.get();
 
-            if premier.replace(false) {
+            if first.replace(false) {
                 return;
             }
-            if retour.replace(false) {
+            if callback.replace(false) {
                 return;
             }
             // Un nouvel écran, atteint en naviguant dans le site : la flèche de
-            // retour pourra y revenir (`historique.rs`).
-            crate::interface::historique::avancer();
+            // retour pourra y revenir (`history.rs`).
+            crate::interface::history::go_forward();
 
-            let Some(fenetre) = web_sys::window() else {
+            let Some(window) = web_sys::window() else {
                 return;
             };
-            if fenetre
+            if window
                 .location()
                 .hash()
                 .is_ok_and(|hash| !hash.is_empty() && hash != "#")
@@ -118,7 +118,7 @@ pub fn remonter_en_haut() {
             options.set_top(0.0);
             options.set_left(0.0);
             options.set_behavior(web_sys::ScrollBehavior::Instant);
-            fenetre.scroll_to_with_scroll_to_options(&options);
+            window.scroll_to_with_scroll_to_options(&options);
         });
 
         // ── Toucher la page où l'on est déjà remonte aussi ────────────────
@@ -161,7 +161,7 @@ pub fn remonter_en_haut() {
         // un `scrollTo` qui hérite du `scroll-behavior: smooth` de la feuille,
         // donc sa descente était encore en cours quand le clic partait. Les deux
         // animations se battaient, et le relevé final rendait la position que
-        // l'instrument lui-même défendait — le piège de `porte.rs`, rejoué par
+        // l'instrument lui-même défendait — le piège de `door.rs`, rejoué par
         // l'outil au lieu du produit.
         //
         // La capture a ensuite été **retirée et mesurée à nouveau** : la bulle
@@ -169,30 +169,30 @@ pub fn remonter_en_haut() {
         // correction prouvée ; il faut la retirer pour savoir.== Sans ce
         // retour en arrière, le dépôt aurait gardé une complexité et une raison
         // fausse — et la raison aurait été relue comme une mesure.
-        let _ = window_event_listener(leptos::ev::click, move |evenement| {
+        let _ = window_event_listener(leptos::ev::click, move |event| {
             use wasm_bindgen::JsCast;
 
-            let Some(ancre) = evenement
+            let Some(anchor) = event
                 .target()
-                .and_then(|cible| cible.dyn_into::<web_sys::Element>().ok())
+                .and_then(|target| target.dyn_into::<web_sys::Element>().ok())
                 .and_then(|element| element.closest("a").ok().flatten())
                 .and_then(|element| element.dyn_into::<web_sys::HtmlAnchorElement>().ok())
             else {
                 return;
             };
 
-            let Some(fenetre) = web_sys::window() else {
+            let Some(window) = web_sys::window() else {
                 return;
             };
-            let ici = fenetre.location();
+            let here = window.location();
 
-            let meme_hote = ancre.host() == ici.host().unwrap_or_default();
-            let meme_chemin = ancre.pathname() == ici.pathname().unwrap_or_default();
-            let meme_requete = ancre.search() == ici.search().unwrap_or_default();
-            let sans_ancre = ancre.hash().is_empty() || ancre.hash() == "#";
+            let same_host = anchor.host() == here.host().unwrap_or_default();
+            let same_path = anchor.pathname() == here.pathname().unwrap_or_default();
+            let same_query = anchor.search() == here.search().unwrap_or_default();
+            let without_anchor = anchor.hash().is_empty() || anchor.hash() == "#";
 
-            if meme_hote && meme_chemin && meme_requete && sans_ancre {
-                fenetre.scroll_to_with_x_and_y(0.0, 0.0);
+            if same_host && same_path && same_query && without_anchor {
+                window.scroll_to_with_x_and_y(0.0, 0.0);
             }
         });
     }

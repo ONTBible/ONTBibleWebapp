@@ -28,26 +28,26 @@ pub fn Portrait(
     /// qui convient à sa densité, sans qu'on ait à la deviner.
     #[prop(into)]
     source: String,
-    #[prop(into)] source_large: String,
-    #[prop(into)] texte: String,
+    #[prop(into)] wide_source: String,
+    #[prop(into)] text: String,
     /// Ce que le navigateur doit réserver comme largeur d'affichage.
     #[prop(into, default = "22rem".to_string())]
-    largeur_rendue: String,
+    rendered_width: String,
     /// Un portrait **rond**, pour une image carrée.
     ///
     /// Le découpé sur fond transparent se fond par le bas — c'est ce que
-    /// `fondu-bas` fait, et il suppose une image plus haute que large. Un
+    /// `fondu-lower` fait, et il suppose une image plus haute que large. Un
     /// dessin carré ne se fond pas : il se cadre. Les deux ne peuvent donc pas
     /// partager la même mise en forme, et un booléen vaut mieux ici qu'un
     /// second composant qui redirait le halo et le `srcset`.
     #[prop(default = false)]
-    cercle: bool,
+    circle: bool,
 ) -> impl IntoView {
-    let cote = if cercle { "640" } else { "892" };
-    let forme = if cercle {
+    let size = if circle { "640" } else { "892" };
+    let shape = if circle {
         "block aspect-square w-full rounded-full object-cover"
     } else {
-        "fondu-bas block h-auto w-full"
+        "fade-bottom block h-auto w-full"
     };
     view! {
         <figure class="relative isolate m-0">
@@ -56,16 +56,16 @@ pub fn Portrait(
             // lumière plutôt que comme forme.
             <div
                 aria-hidden="true"
-                class="pointer-events-none absolute inset-[-12%] -z-10 rounded-[50%] bg-[radial-gradient(ellipse_at_50%_42%,var(--color-surface-haute),transparent_68%)] blur-2xl"
+                class="pointer-events-none absolute inset-[-12%] -z-10 rounded-[50%] bg-[radial-gradient(ellipse_at_50%_42%,var(--color-surface-raised),transparent_68%)] blur-2xl"
             ></div>
             <img
                 src=source.clone()
-                srcset=format!("{source} 640w, {source_large} 1024w")
-                sizes=largeur_rendue
-                alt=texte
+                srcset=format!("{source} 640w, {wide_source} 1024w")
+                sizes=rendered_width
+                alt=text
                 width="640"
-                height=cote
-                class=forme
+                height=size
+                class=shape
             />
         </figure>
     }

@@ -1,8 +1,8 @@
 use leptos::prelude::*;
 
-use crate::api::verset_du_jour;
-use crate::interface::design::{fournir_preferences, CarteDuJour, PageDeLecture};
-use crate::interface::tete::Tete;
+use crate::api::verse_of_the_day;
+use crate::interface::design::{provide_preferences, DailyCard, ReadingPage};
+use crate::interface::head::Head;
 
 /// `/fr/qahal` — l'assemblée.
 ///
@@ -43,44 +43,44 @@ use crate::interface::tete::Tete;
 #[component]
 pub fn Qahal() -> impl IntoView {
     // La carte du verset rend du corpus, donc des niveaux.
-    let _preferences = fournir_preferences();
+    let _preferences = provide_preferences();
 
-    let verset = Resource::new_blocking(|| (), |_| async { verset_du_jour().await });
+    let verse = Resource::new_blocking(|| (), |_| async { verse_of_the_day().await });
 
     view! {
-        <Tete
-            titre="Qahal — l'assemblée des lecteurs"
+        <Head
+            title="Qahal — l'assemblée des lecteurs"
             description="Le verset du jour de La Bible ONT, et ce que l'assemblée des \
                          lecteurs portera."
-            chemin=crate::domaine::chemins::qahal(crate::interface::arbre::arbre_maintenant())
+            path=crate::domain::paths::qahal(crate::interface::tree::current_tree())
         />
 
-        <PageDeLecture liste=true titre="Qahal">
-            <div class="mx-auto max-w-mesure">
+        <ReadingPage list=true title="Qahal">
+            <div class="mx-auto max-w-measure">
                 <Suspense fallback=|| ()>
                     {move || Suspend::new(async move {
-                        match verset.await {
-                            Ok(Some(v)) => view! { <CarteDuJour verset=v /> }.into_any(),
+                        match verse.await {
+                            Ok(Some(v)) => view! { <DailyCard verse=v /> }.into_any(),
                             _ => ().into_any(),
                         }
                     })}
                 </Suspense>
 
-                <AVenir />
+                <Upcoming />
             </div>
-        </PageDeLecture>
+        </ReadingPage>
     }
 }
 
 /// Ce que le Qahal portera — annoncé, jamais simulé.
 #[component]
-fn AVenir() -> impl IntoView {
+fn Upcoming() -> impl IntoView {
     // Les trois de l'app, avec ses libellés : un lecteur qui passe du téléphone
     // au site doit retrouver les mêmes mots pour les mêmes choses.
     // Les trois de l'app, avec ses libellés **et ses symboles** : un lecteur
     // qui passe du téléphone au site doit retrouver les mêmes mots pour les
     // mêmes choses, et les mêmes signes.
-    let entrees = [
+    let entries = [
         (
             "retenu",
             "Ce que le Qahal a retenu",
@@ -91,17 +91,17 @@ fn AVenir() -> impl IntoView {
     ];
 
     view! {
-        <section class="mt-8 rounded-bloc bg-encre/[0.04] px-5 py-5">
+        <section class="mt-8 rounded-block bg-ink/[0.04] px-5 py-5">
             // **Une carte discrète**, pas une liste nue : `QuietBlock` chez
             // l'app. Ce qui est annoncé doit se lire comme un bloc à part de
             // ce qui existe, sinon on le touche.
-            <h2 class="m-0 mb-4 text-[0.78em] uppercase tracking-[0.08em] text-encre-douce">
+            <h2 class="m-0 mb-4 text-[0.78em] uppercase tracking-[0.08em] text-ink-soft">
                 "À venir"
             </h2>
             <ul class="m-0 flex list-none flex-col gap-4 p-0">
-                {entrees
+                {entries
                     .into_iter()
-                    .map(|(signe, titre, note)| {
+                    .map(|(symbol, title, note)| {
                         view! {
                             <li class="flex gap-3">
                                 // **Un signe par entrée**, comme l'app — et en
@@ -119,12 +119,12 @@ fn AVenir() -> impl IntoView {
                                     class="mt-0.5 shrink-0 text-accent"
                                 >
                                     <svg viewBox="0 0 256 256" fill="currentColor" class="size-5">
-                                        <path d=crate::interface::design::symboles::trace(signe, false) />
+                                        <path d=crate::interface::design::symbols::trace(symbol, false) />
                                     </svg>
                                 </span>
                                 <span>
-                                    <span class="block text-encre-douce">{titre}</span>
-                                    <span class="block text-sm text-encre-douce/70">{note}</span>
+                                    <span class="block text-ink-soft">{title}</span>
+                                    <span class="block text-sm text-ink-soft/70">{note}</span>
                                 </span>
                             </li>
                         }
@@ -136,7 +136,7 @@ fn AVenir() -> impl IntoView {
             // quinquies) : la lecture demande le réseau. Ce qu'elle ne demande
             // pas, c'est un compte — et c'est ce qui se dit à sa place, parce
             // que c'est la même promesse.
-            <p class="note-courte mt-5 mb-0 text-sm text-encre-douce/70">
+            <p class="short-note mt-5 mb-0 text-sm text-ink-soft/70">
                 "Ces fonctions demandent un serveur. La lecture, elle, ne demande aucun compte."
             </p>
         </section>

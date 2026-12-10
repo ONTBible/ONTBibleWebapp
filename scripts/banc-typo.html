@@ -9,7 +9,7 @@ iframe{width:100%;height:200px;border:1px solid #35151E}</style>
   ## Pourquoi il existe
 
   Une taille ne se lit pas dans le code : elle sort d'un `clamp` interpolé sur
-  la largeur, multiplié par `--lecture`, hérité à travers trois éléments. Et
+  la largeur, multiplié par `--reading-scale`, hérité à travers trois éléments. Et
   elle ne se juge pas à l'œil sur une comparaison — l'app et le site se
   capturent sur des appareils de largeurs différentes, donc le rapport apparent
   n'est pas le rapport réel.
@@ -45,20 +45,20 @@ f.addEventListener('load',()=>setTimeout(()=>{
  const cs=e=>e?w.getComputedStyle(e):null;
  L.push('racine  font-size = '+cs(d.documentElement).fontSize);
  L.push('body    font-size = '+cs(d.body).fontSize);
- const v=d.querySelector('.corps-de-lecture');
+ const v=d.querySelector('.reading-body');
  L.push('verset  font-size = '+(v?cs(v).fontSize:'—')+'   line-height = '+(v?cs(v).lineHeight:'—'));
- const li=d.querySelector('.liseuse');
+ const li=d.querySelector('.reader');
  L.push('liseuse font-size = '+(li?cs(li).fontSize:'—'));
- L.push('--lecture    = '+cs(d.documentElement).getPropertyValue('--lecture'));
- L.push('--interligne = '+cs(d.documentElement).getPropertyValue('--interligne'));
+ L.push('--reading-scale    = '+cs(d.documentElement).getPropertyValue('--reading-scale'));
+ L.push('--line-spacing = '+cs(d.documentElement).getPropertyValue('--line-spacing'));
  L.push('--text-base  = '+cs(d.documentElement).getPropertyValue('--text-base'));
  const m=(sel,nom)=>{const e=d.querySelector(sel);
    L.push((nom+'                ').slice(0,16)+'= '+(e?cs(e).fontSize:'—')+
           (e?'   '+cs(e).fontWeight+'   '+cs(e).fontFamily.split(',')[0]:''));};
- m('h1','h1 unité'); m('.liseuse h2','intertitre');
- m('.corps-de-lecture','verset'); m('.corps-de-lecture .italic','glose');
- m('.font-hebreu','hébreu'); m('.liseuse p.chiffres-tableau','renvoi');
- m('.barre-d-onglets a span','onglet');
+ m('h1','h1 unité'); m('.reader h2','intertitre');
+ m('.reading-body','verset'); m('.reading-body .italic','glose');
+ m('.font-hebreu','hébreu'); m('.reader p.chiffres-tableau','renvoi');
+ m('.tab-bar a span','onglet');
  L.push('largeur de la fenêtre = '+w.innerWidth+' px   dpr='+w.devicePixelRatio);
  j.textContent=L.join('\n');
 },1500));

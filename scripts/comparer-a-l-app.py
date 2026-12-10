@@ -97,7 +97,7 @@ def sans_ouverture(chemin: str) -> str:
     import urllib.request
 
     document = urllib.request.urlopen(SERVEUR + chemin).read().decode()
-    document = document.replace('<html lang="fr">', '<html lang="fr" class="deja-entre">', 1)
+    document = document.replace('<html lang="fr">', '<html lang="fr" class="already-entered">', 1)
     # Le nom ne porte que des lettres et des tirets : un `%2F` échappé s'y
     # redécoderait en barre à la requête suivante, et le serveur chercherait un
     # dossier qui n'existe pas. Mesuré — un 404 sans rapport avec la page.

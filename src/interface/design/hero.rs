@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use crate::interface::design::Entete;
+use crate::interface::design::Header;
 
 /// L'ouverture d'une page — on entre dans un lieu.
 ///
@@ -26,7 +26,7 @@ use crate::interface::design::Entete;
 /// puis un écran — et l'effet tombe.
 ///
 /// Le premier montage remontait l'ouverture *sous* l'en-tête, d'une marge
-/// négative égale à un jeton `--hauteur-entete`. Ça marchait sur un écran large
+/// négative égale à un jeton `--height-header`. Ça marchait sur un écran large
 /// et cassait sur un téléphone : la navigation y passe sur trois lignes, donc
 /// l'en-tête devient deux fois plus haut que le nombre inscrit, la bande
 /// réapparaît, et le contenu déborde sous la ligne de flottaison.
@@ -65,31 +65,31 @@ pub fn Hero(
     /// leur ouverture *et* le début du bloc suivant, ce qui détruit exactement
     /// l'unité recherchée.
     #[prop(optional)]
-    sobre: bool,
+    subdued: bool,
     children: Children,
 ) -> impl IntoView {
     view! {
         <section
             class="relative isolate flex min-h-dvh flex-col overflow-hidden pb-14 text-center sm:pb-20"
-            class=("voute", !sobre)
-            class=("voute-basse", sobre)
+            class=("vault", !subdued)
+            class=("low-vault", subdued)
         >
             <span
                 aria-hidden="true"
                 class="massif horizon pointer-events-none absolute left-1/2 -z-10 -translate-x-1/2 text-aubergine"
-                class=("-bottom-[6%]", !sobre)
-                class=("opacity-80", !sobre)
-                class=("-bottom-[14%]", sobre)
-                class=("[--part:150]", sobre)
-                class=("opacity-45", sobre)
+                class=("-bottom-[6%]", !subdued)
+                class=("opacity-80", !subdued)
+                class=("-bottom-[14%]", subdued)
+                class=("[--part:150]", subdued)
+                class=("opacity-45", subdued)
             ></span>
             <span
                 aria-hidden="true"
-                class="massif horizon pointer-events-none absolute -bottom-[13%] left-1/2 -z-10 [--part:200] -translate-x-1/2 text-or opacity-[0.055]"
-                class=("hidden", sobre)
+                class="massif horizon pointer-events-none absolute -bottom-[13%] left-1/2 -z-10 [--part:200] -translate-x-1/2 text-gold opacity-[0.055]"
+                class=("hidden", subdued)
             ></span>
 
-            <Entete />
+            <Header />
 
             // Le contenu occupe la hauteur restante et s'y centre.
             //
