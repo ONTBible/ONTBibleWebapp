@@ -183,6 +183,16 @@ fn TableDuRegistre(sujets: Vec<SujetDuRegistre>) -> impl IntoView {
                                 <tr class="border-b border-filet/30">
                                     <td class="py-3 pe-4">
                                         <code class="text-sm">{ecrit}</code>
+                                        {sujet
+                                            .nom_actuel
+                                            .map(|nom| {
+                                                view! {
+                                                    <span class="mt-1 block text-sm text-encre-douce">
+                                                        "aujourd'hui @"
+                                                        {nom}
+                                                    </span>
+                                                }
+                                            })}
                                     </td>
                                     <td class="py-3 pe-4 text-sm text-encre-douce">{nature}</td>
                                     <td class="py-3 pe-4 text-sm">{droits}</td>
