@@ -67,6 +67,8 @@ mod segments;
 pub mod selection_de_versets;
 mod sommaire;
 pub mod symboles;
+#[cfg(test)]
+mod symboles_gardes;
 mod titre_de_section;
 pub mod verset;
 

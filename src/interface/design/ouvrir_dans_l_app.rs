@@ -140,9 +140,17 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                         // comme la barre dont la popup porte maintenant la matière.
                         // La croix reste au gris secondaire — un bouton de
                         // fermeture d'iOS ne crie pas.
+                        //
+                        // **Et la police du système**, demandée le même jour :
+                        // « la typo de la popup n'est pas cohérente avec le
+                        // reste ». Elle était en Literata, à 21 px — le corps
+                        // de l'édition, au milieu d'une interface passée en SF
+                        // Pro. Les tailles sont celles d'une alerte d'iOS :
+                        // `headline` pour la question, `subheadline` pour le
+                        // reste.
                         class="monter fixed inset-x-0 bottom-24 z-[45] mx-auto lg:bottom-4 \
                                w-[min(22rem,calc(100vw-2rem))] \
-                               rounded-2xl border border-filet fond-de-barre p-4 \
+                               rounded-2xl border border-filet fond-de-barre police-systeme p-4 \
                                shadow-2xl shadow-nuit/60 \
                                mb-[env(safe-area-inset-bottom)]"
                         // ## Centrée, et par `mx-auto` plutôt qu'une translation
@@ -180,7 +188,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                         aria-label="Ouvrir dans l'application"
                     >
                         <div class="flex items-start gap-3">
-                            <p class="flex-1 text-base leading-snug encre-libelle">
+                            <p class="flex-1 text-[length:var(--ont-ui-headline-taille)] font-semibold leading-snug encre-libelle">
                                 "Ouvrir dans l\u{2019}application La Bible ONT ?"
                             </p>
                             // Le refus se donne d'un geste, et il est le
@@ -198,7 +206,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
 
                         // **Le repli, et il n'est pas décoratif.** Sans lui, qui
                         // n'a pas l'app touche « Ouvrir » et n'obtient rien.
-                        <p class="mt-1 text-sm encre-libelle">
+                        <p class="mt-1 text-[length:var(--ont-ui-subheadline-taille)] encre-libelle">
                             "Vous ne l\u{2019}avez pas ? "
                             <crate::interface::design::Lien href="/fr/l-app">
                                 "L\u{2019}installer"
@@ -206,7 +214,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                         </p>
 
                         <div class="mt-4 flex items-center justify-between gap-3">
-                            <label class="flex items-center gap-2 text-sm encre-libelle">
+                            <label class="flex items-center gap-2 text-[length:var(--ont-ui-subheadline-taille)] encre-libelle">
                                 // ## La case est dessinée, pas accentuée
                                 //
                                 // `accent-color` ne colore une case que là où
@@ -255,7 +263,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                             <a
                                 href=adresse
                                 class="shrink-0 rounded-full bg-marque-encre px-4 py-1.5 \
-                                       text-sm font-medium text-sur-marque-accent"
+                                       text-[length:var(--ont-ui-subheadline-taille)] font-semibold text-sur-marque-accent"
                                 on:click=move |_| {
                                     // **La case gouverne la mémoire, pas le
                                     // geste.** Cochée, le choix vaut pour la
