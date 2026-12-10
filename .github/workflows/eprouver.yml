@@ -48,6 +48,26 @@ name: Éprouver
 on:
   pull_request:
 
+  # **Et à la main**, posé le 10 décembre 2026 à 5 h du matin.
+  #
+  # Ce matin-là, GitHub a cessé de créer des exécutions sur les événements
+  # `pull_request` de ce dépôt. Mesuré avant de conclure : dépôt public,
+  # Actions activées, les cinq workflows actifs, rien en file d'attente, la
+  # facturation à zéro — et `ONTBibleApp` qui tournait encore à 03:46.
+  #
+  # Quatre tentatives n'ont rien déclenché : une poussée, une fermeture suivie
+  # d'une réouverture, un commit neuf, une pull request neuve. Un
+  # `workflow_dispatch` lancé à la main, lui, partait normalement.
+  #
+  # ==Quand un déclencheur tombe, ce n'est pas la CI qui est en panne : c'est
+  # la façon dont on la demande.== Et une branche protégée qui exige un
+  # contrôle sans qu'aucun moyen ne puisse le produire bloque tout le dépôt.
+  #
+  # Ce n'est pas un contournement : le contrôle porte le même nom, exécute les
+  # mêmes étapes, sur la même empreinte — c'est le même juge, convoqué
+  # autrement.
+  workflow_dispatch:
+
 # Une nouvelle poussée sur la même branche remplace la vérification en cours :
 # c'est l'inverse du déploiement, où le second attend parce que le premier a
 # peut-être déjà écrit. Ici rien n'est écrit nulle part.
