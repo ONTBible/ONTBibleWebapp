@@ -39,6 +39,22 @@ pub struct SujetDuRegistre {
     /// en accusation, et enverrait chercher une faute de frappe qui n'existe
     /// pas.
     pub designe: Option<bool>,
+
+    /// Le nom d'usage que porte **aujourd'hui** le compte que ce sujet désigne.
+    ///
+    /// C'est ce qui rend le renommage visible : le sujet est figé dans
+    /// `ONT_DROITS`, le nom du compte ne l'est pas. Le backend le remplit pour
+    /// une ligne `identifiant` ; pour une ligne `nom`, il vaut toujours `None`,
+    /// puisque la réponse serait le sujet lui-même.
+    ///
+    /// `None` ne veut donc pas dire « pas de nom » mais **« rien à montrer
+    /// ici »** — compte sans nom, ligne `nom`, ou table muette. `designe` porte
+    /// déjà la nuance pour ce qui en a besoin.
+    ///
+    /// `default`, parce que le champ arrive après la page : un backend qui ne le
+    /// sert pas encore doit continuer de rendre le registre, pas une erreur.
+    #[serde(default)]
+    pub nom_actuel: Option<String>,
 }
 
 impl SujetDuRegistre {
@@ -54,5 +70,24 @@ impl SujetDuRegistre {
         } else {
             self.sujet.clone()
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn une_reponse_sans_nom_actuel_se_lit_encore() {
+        let brut = r#"{"sujet":"gloiiire_","nature":"nom","droits":["atelier"],"designe":true}"#;
+        let sujet: SujetDuRegistre = serde_json::from_str(brut).expect("réponse d'avant le champ");
+        assert_eq!(sujet.nom_actuel, None);
+    }
+
+    #[test]
+    fn le_nom_actuel_est_lu_quand_le_backend_le_sert() {
+        let brut = r#"{"sujet":"edcd7cb1","nature":"identifiant","droits":["administration"],"designe":true,"nom_actuel":"gloiiire_"}"#;
+        let sujet: SujetDuRegistre = serde_json::from_str(brut).expect("réponse avec le champ");
+        assert_eq!(sujet.nom_actuel.as_deref(), Some("gloiiire_"));
     }
 }
