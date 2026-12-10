@@ -117,10 +117,41 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                     //   pas l'app ne fait rien de visible sur iOS, et rend une
                     //   page d'erreur sur Chrome Android.
                     <div
-                        class="monter fixed inset-x-0 bottom-24 z-50 mx-auto lg:bottom-4 \
+                        // **Le fond de la barre latérale, demandé par Gloire le
+                        // 10 décembre 2026.** Il était `surface-haute` à 95 %,
+                        // c'est-à-dire l'aubergine des cartes, flouté.
+                        //
+                        // « Le même fond » demande la même **pile**, pas la même
+                        // classe. La barre est un voile translucide posé sur la
+                        // page, **puis** le grain de `grain-page` par-dessus — un
+                        // calque fixe à `z-50`. La popup, à `z-50` et plus loin
+                        // dans le document, passait au-dessus du grain : même
+                        // voile, elle serait restée plus lisse et plus sombre.
+                        //
+                        // D'où `z-[45]` : au-dessus des barres (40), **sous** le
+                        // grain (50). Et un voile composé sur la nuit plutôt que
+                        // translucide — opaque, parce que la popup flotte
+                        // au-dessus de texte : un voile à 15 % laisserait lire
+                        // les versets au travers.
+                        // **Le texte en blanc**, demandé par Gloire le 10 décembre
+                        // 2026 une fois le fond passé à celui de la barre. Le
+                        // libellé du système et non un blanc écrit en dur : il
+                        // vaut blanc sur les peaux sombres, noir sur les claires,
+                        // comme la barre dont la popup porte maintenant la matière.
+                        // La croix reste au gris secondaire — un bouton de
+                        // fermeture d'iOS ne crie pas.
+                        //
+                        // **Et la police du système**, demandée le même jour :
+                        // « la typo de la popup n'est pas cohérente avec le
+                        // reste ». Elle était en Literata, à 21 px — le corps
+                        // de l'édition, au milieu d'une interface passée en SF
+                        // Pro. Les tailles sont celles d'une alerte d'iOS :
+                        // `headline` pour la question, `subheadline` pour le
+                        // reste.
+                        class="monter fixed inset-x-0 bottom-24 z-[45] mx-auto lg:bottom-4 \
                                w-[min(22rem,calc(100vw-2rem))] \
-                               rounded-2xl border border-filet bg-surface-haute/95 p-4 \
-                               shadow-2xl shadow-nuit/60 backdrop-blur-md \
+                               rounded-2xl border border-filet fond-de-barre police-systeme p-4 \
+                               shadow-2xl shadow-nuit/60 \
                                mb-[env(safe-area-inset-bottom)]"
                         // ## Centrée, et par `mx-auto` plutôt qu'une translation
                         //
@@ -157,7 +188,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                         aria-label="Ouvrir dans l'application"
                     >
                         <div class="flex items-start gap-3">
-                            <p class="flex-1 text-base leading-snug text-encre">
+                            <p class="flex-1 text-[length:var(--ont-ui-headline-taille)] font-semibold leading-snug encre-libelle">
                                 "Ouvrir dans l\u{2019}application La Bible ONT ?"
                             </p>
                             // Le refus se donne d'un geste, et il est le
@@ -165,7 +196,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                             <button
                                 type="button"
                                 class="-me-1 -mt-1 flex size-7 shrink-0 items-center \
-                                       justify-center rounded-full text-encre-douce"
+                                       justify-center rounded-full encre-libelle-2"
                                 aria-label="Continuer sur le site"
                                 on:click=move |_| repondre(Ouverture::Site)
                             >
@@ -175,7 +206,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
 
                         // **Le repli, et il n'est pas décoratif.** Sans lui, qui
                         // n'a pas l'app touche « Ouvrir » et n'obtient rien.
-                        <p class="mt-1 text-sm text-encre-douce">
+                        <p class="mt-1 text-[length:var(--ont-ui-subheadline-taille)] encre-libelle">
                             "Vous ne l\u{2019}avez pas ? "
                             <crate::interface::design::Lien href="/fr/l-app">
                                 "L\u{2019}installer"
@@ -183,7 +214,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                         </p>
 
                         <div class="mt-4 flex items-center justify-between gap-3">
-                            <label class="flex items-center gap-2 text-sm text-encre-douce">
+                            <label class="flex items-center gap-2 text-[length:var(--ont-ui-subheadline-taille)] encre-libelle">
                                 // ## La case est dessinée, pas accentuée
                                 //
                                 // `accent-color` ne colore une case que là où
@@ -232,7 +263,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                             <a
                                 href=adresse
                                 class="shrink-0 rounded-full bg-marque-encre px-4 py-1.5 \
-                                       text-sm font-medium text-sur-marque-accent"
+                                       text-[length:var(--ont-ui-subheadline-taille)] font-semibold text-sur-marque-accent"
                                 on:click=move |_| {
                                     // **La case gouverne la mémoire, pas le
                                     // geste.** Cochée, le choix vaut pour la

@@ -367,7 +367,7 @@ fn sous_titre(francais: String, glose: Option<String>, marge: &'static str) -> i
         };
         (!texte.is_empty()).then(|| {
             view! {
-                <p class=format!("m-0 text-[0.82em] text-encre-douce/70 {marge}")>
+                <p class=format!("nom-second m-0 text-[0.82em] text-encre-douce/70 {marge}")>
                     {texte.clone()}
                 </p>
             }

@@ -199,7 +199,11 @@
      trois constantes qui se ressemblent aujourd'hui.== Il le fallait de toute
      façon : repliée, la barre ne prend plus de place, et le contenu doit le
      savoir sans qu'aucun des trois ne connaisse l'état.                  */
-  --barre-laterale: 16.5rem;
+  /* **280 pt, mesurés sur l'iPad le 10 décembre 2026** — le bord de la barre
+     tombe à 559 px sur une capture à 2×. Il valait 16,5 rem sans source
+     écrite. C'est une largeur que `.sidebarAdaptable` décide, pas l'app :
+     iPadOS peut la changer, et on suit ce qu'on voit. */
+  --barre-laterale: 17.5rem;
 
   /* Le voile d'une matière système — froid, et volontairement hors rampe.
      C'est la seule couleur du site qui ne dérive pas de 343°, et sa raison
@@ -668,6 +672,59 @@
  *
  * Ce qui est vrai : la page porte la nuit, les cartes portent `surface`.
  * Deux plans, mais pas ceux que j'avais posés.                            */
+
+/* **La sélection de la barre latérale n'est pas un aplat de marque.**
+ *
+ * Je l'avais posée en or plein, libellé sombre — l'aplat que l'app réserve à
+ * « Reprendre » et à la prononciation. Mesuré sur l'iPad, au pixel, c'est
+ * l'inverse :
+ *
+ *     l'app      pastille #3E353C   icône #CDBE83   libellé #FFFFFF
+ *     le site    pastille or        icône sombre    libellé sombre
+ *
+ * La pastille est un **voile de l'encre du thème**, à 12 % : il s'éclaircit
+ * sur une peau sombre et s'assombrit sur une claire, comme la matière de la
+ * barre. Sur mystique il rend #3E3539 pour #3E353C — trois points. L'or reste
+ * **sur l'icône**, c'est-à-dire là où l'app le met.
+ *
+ * ==Un aplat de marque dit « ceci n'est pas du corpus, c'est l'app qui te
+ * parle ». Posé sur une sélection, il crie là où l'app murmure.==
+ *
+ * Et c'est une métrique de plateforme — `.sidebarAdaptable` la dessine, la
+ * session iOS ne l'écrit pas. On reproduit ce qu'on voit, en sachant qu'iPadOS
+ * pourra la changer sans prévenir. */
+/* **Le fond de la barre, en aplat** — pour ce qui flotte au-dessus de texte et
+ * doit pourtant porter la même matière que la barre : la popup « Ouvrir dans
+ * l'app ».
+ *
+ * La barre est un voile **translucide** ; ici on le compose sur la nuit, ce
+ * qui donne le même rendu là où la barre repose sur la page nue — c'est-à-dire
+ * partout où elle se voit. Le grain s'ajoute par-dessus des deux, à condition
+ * que l'élément reste sous `z-50`. */
+.fond-de-barre {
+  background-color: color-mix(in srgb, var(--materiau-systeme) 15%, var(--color-nuit));
+}
+
+.selection-de-barre {
+  background-color: color-mix(in srgb, var(--ont-ink) 12%, transparent);
+}
+
+/* **La pilule de l'onglet actif — mesurée, pas calculée.** La session iOS a
+ * cherché un voile unique et l'a refusé : le meilleur dérive à 9/255 sur
+ * mystique, où le rouge monte de 15 quand le vert ne monte que de 6. La
+ * pilule prend une teinte, pas seulement une clarté.
+ *
+ * ==Une formule qui prétendrait engendrer ces quatre valeurs serait une
+ * valeur déguisée en recette.== Donc quatre valeurs, nommées par thème. */
+:root,
+[data-theme='mystique'] { --pilule-d-onglet: #35161E; }
+[data-theme='parchemin'] { --pilule-d-onglet: #EBE8E0; }
+[data-theme='clair']     { --pilule-d-onglet: #EAEAEA; }
+[data-theme='sombre']    { --pilule-d-onglet: #292529; }
+
+.pilule-d-onglet {
+  background-color: var(--pilule-d-onglet);
+}
 
 /* La capsule flottante — celle du bas sous `lg`, et celle du repli au-dessus.
  * Voir `--materiau-capsule` pour la mesure et pourquoi elle diffère de la
@@ -3430,6 +3487,106 @@ select,
  * pour un lecteur sans JavaScript.
  */
 
+/* ── Sous l'app : la largeur d'une page ──────────────────────────────────────
+ *
+ * **Le `pageWidth` de l'app, et le retrait d'une carte d'iOS.** Mesuré le
+ * 10 décembre 2026 sur l'iPad, la carte de la Bible fait **808 pt** et se tient
+ * à **143 pt** de la barre. Les deux nombres tombent sur ce que l'app déclare :
+ *
+ *     pageWidth          850 pt     — la borne d'une page, liste ou réglages
+ *     retrait de carte    20 pt     — de chaque côté, en `.insetGrouped`
+ *     → carte           810 pt     (mesuré 808)
+ *     → marge   (1096 − 850)/2 + 20 = 143 pt   (mesuré 143)
+ *
+ * Le site bornait à 46 rem avec un retrait de 24 : une carte de 688 px. Le
+ * §8 undecies reprenait le *rapport* de l'app et non sa valeur, parce que le
+ * corps de l'édition vaut 21 px ; sous l'app le corps est celui du système, et
+ * c'est la valeur qui se reprend.                                             */
+.ecran-app {
+  --container-page: 53.125rem;
+}
+.ecran-app .bloc-interieur {
+  padding-inline: 1.25rem;
+}
+
+/* ── Sous l'app : les libellés du système ────────────────────────────────────
+ *
+ * **Mesuré le 10 décembre 2026, au pixel, les deux simulateurs côte à côte.**
+ * L'app ne peint pas ses listes avec `ONTColors.ink` : elle les peint avec les
+ * couleurs de libellé de **SwiftUI**, que le système choisit.
+ *
+ *     ce que l'app rend          le site rendait       la couleur d'iOS
+ *     « Torah », « Qahal »  #FFFFFF  #CEC4B9             label
+ *     « le Rassemblement »  #594F55  #746964             tertiaryLabel — à 0 point
+ *     « la Fondation »      #92878A  #736663             secondaryLabel
+ *
+ * Le site, lui, employait bien le jeton porté — `--ont-ink`, #CFC5B9. C'est
+ * l'app qui ne l'emploie pas là. ==Un portage fidèle au design system rend
+ * autre chose que l'app quand l'app ne suit pas son design system.==
+ *
+ * Gloire a tranché le même jour : « fais exactement ce que fait iPadOS ». Les
+ * valeurs sont donc celles qu'Apple publie pour ces trois couleurs, en sombre
+ * et en clair — le schéma suit la peau, comme chez l'app où parchemin et clair
+ * sont des peaux claires.
+ *
+ * ⚠ Le corps du corpus n'y est **pas** soumis : la liseuse de l'app compose
+ * ses versets avec `theme.ink`, et le site aussi. Ces trois couleurs ne valent
+ * que pour la chrome et les listes.                                          */
+:root,
+[data-theme='mystique'],
+[data-theme='sombre'] {
+  --ont-label: #FFFFFF;
+  --ont-label-2: rgb(235 235 245 / 0.6);
+  --ont-label-3: rgb(235 235 245 / 0.3);
+}
+[data-theme='parchemin'],
+[data-theme='clair'] {
+  --ont-label: #000000;
+  --ont-label-2: rgb(60 60 67 / 0.6);
+  --ont-label-3: rgb(60 60 67 / 0.3);
+}
+
+/* **Et la police du système.** La session iOS l'a relevé dans le Swift :
+ * `ONTUI.ligneDeListe` vaut `nil`, et `.font(nil)` **révoque** la police
+ * héritée — les listes, la barre et ses en-têtes sont donc en SF Pro. Jost ne
+ * reste qu'au grand titre. Sur un iPad, `-apple-system` *est* SF Pro ; ailleurs
+ * il rend la police d'interface du système, ce qui est le même geste. */
+:root {
+  --police-systeme: -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+}
+
+/* **L'en-tête de groupe de la barre, plus sombre que le secondaire.** Mesuré à
+ * taille et police égales : α 0,40 · 0,38 · 0,38 sur les trois canaux — une
+ * seule opacité, donc la même couleur de base, plus légère. C'est la vibrance
+ * de la barre d'iPadOS qui l'assourdit ; on reproduit ce qu'on voit, en
+ * sachant que le système peut la changer. Mesuré sur mystique seulement. */
+:root,
+[data-theme='mystique'],
+[data-theme='sombre'] { --ont-label-entete: rgb(235 235 245 / 0.39); }
+[data-theme='parchemin'],
+[data-theme='clair']  { --ont-label-entete: rgb(60 60 67 / 0.39); }
+.encre-libelle-entete { color: var(--ont-label-entete); }
+
+.encre-libelle   { color: var(--ont-label); }
+.encre-libelle-2 { color: var(--ont-label-2); }
+.encre-libelle-3 { color: var(--ont-label-3); }
+.police-systeme  { font-family: var(--police-systeme); }
+
+/* Les listes partagées entre les deux arbres : on ne les retouche que sous
+ * l'app, l'édition garde sa table des matières. */
+.ecran-app .titre-d-ecran {
+  color: var(--ont-label);
+  /* Le `h1` global est en 400. L'app pose un grand titre gras — mesuré : à
+     taille égale, ses fûts sont nettement plus épais. */
+  font-weight: 700;
+}
+/* Les rangées et en-têtes de liste ont **leurs** règles plus bas, sous « Les
+ * listes : la police du système ». J'en avais posé ici une seconde série sur
+ * les mêmes sélecteurs : à spécificité égale c'est l'ordre de la feuille qui
+ * tranche, et celles-ci, écrites plus haut, étaient mortes à la naissance —
+ * le piège du §5, `Bloc` et `max-w-mesure`. ==Une règle se corrige là où elle
+ * vit, pas en en posant une seconde ailleurs.== */
+
 /* ── Les listes : des filets, pas des cartes ─────────────────────────────────
  *
  * L'app groupe ses lignes dans une carte — un aplat de `surface`, des coins
@@ -3721,24 +3878,84 @@ select,
   font-size: var(--ont-ui-body-taille);
 }
 
+/* **Les espacements, mesurés ligne à ligne contre l'app** le 10 décembre 2026,
+ * en points depuis le haut de chaque texte :
+ *
+ *                              l'app   le site
+ *     pas d'une rangée            66      60
+ *     glose → première rangée     40      36
+ *
+ * Six points par rangée, sur une liste de huit, c'est une demi-rangée de
+ * décalage en bas de l'écran — exactement le « pas au même endroit » que
+ * Gloire voyait sans le chiffrer. */
+.ecran-app .carte-de-liste .filet {
+  /* 15 px et non 13 : le premier essai à 13 n'a gagné que 2 pt sur 6 — le
+     sous-titre avait perdu sa marge et sa taille dans le même passage. On
+     recalibre sur la mesure, pas sur le calcul. */
+  padding-block: 0.90625rem;
+}
+.ecran-app .entete-de-section {
+  margin-bottom: 0.5rem;
+}
+
 .ecran-app .titre-de-ligne {
   font-family: inherit;
   font-size: var(--ont-ui-headline-taille);
   font-weight: var(--ont-ui-headline-graisse);
-  color: var(--ont-ink);
+  /* Le libellé du système, pas `ink` : mesuré #FFFFFF chez l'app, et le site
+     rendait #CEC4B9 — voir « Sous l'app : les libellés du système ». */
+  color: var(--ont-label);
 }
 
+/* **`caption` était juste ; c'est un rétrécissement en plus qui ne l'était
+ * pas.** Mesuré le 10 décembre 2026 à police égale — SF Pro des deux côtés —
+ * par la hampe du « l » initial : l'app rend ces textes 1,2 fois plus grands
+ * que le site.
+ *
+ * Le jeton n'y était pour rien. Le texte ne vit pas dans cette boîte mais dans
+ * un `<p>` enfant, posé par `sommaire.rs::sous_titre`, qui porte **sa propre**
+ * taille — `0.82em` — et sa propre couleur. 12 px × 0,82 = 9,8 px, là où l'app
+ * compose à 12. D'où `.nom-second` plus bas : sous l'app, l'enfant hérite.
+ *
+ * Et deux couleurs : le sous-titre d'une rangée est le libellé **secondaire**
+ * du système, la glose d'un en-tête le **tertiaire** — mesurée à #594F55, soit
+ * le tertiaire d'iOS au point près. */
 .ecran-app .sous-titre-de-ligne,
 .ecran-app .glose-d-entete {
   font-size: var(--ont-ui-caption-taille);
-  margin-top: 0.15rem;
-  color: var(--ont-inkSoft);
+  /* Aucune marge **sous une rangée** : l'app pose le sous-titre à 21 pt
+     sous le titre, et la ligne seule les donne. Trois essais : 0,15 rem (24),
+     0 avant l'interligne (20), 2 px après (23). */
+  margin-top: 0;
+  color: var(--ont-label-2);
+}
+/* La glose d'un en-tête garde ses 2 px — la règle ci-dessus vise les deux, et
+ * retirer la marge du sous-titre avait aussi remonté la glose de 2 pt. ==Une
+ * règle partagée par deux éléments se corrige pour l'un en dérangeant
+ * l'autre.== */
+.ecran-app .glose-d-entete {
+  margin-top: 0.125rem;
+  color: var(--ont-label-3);
+}
+
+/* **Le second nom hérite de sa ligne.** `sommaire.rs::sous_titre` le rend dans
+ * un `<p>` à `0.82em` et en encre douce à 70 % — le dessin de l'édition, où il
+ * se lit sous un titre en or. Sous l'app, il prend la taille et la couleur de
+ * la boîte qui le porte : secondaire sous une rangée, tertiaire sous un
+ * en-tête.
+ *
+ * ==Une règle posée sur un parent ne voit pas l'enfant qui déclare sa propre
+ * valeur.== C'est ce qui l'avait fait passer à travers trois correctifs : on
+ * mesurait la boîte, et le texte était dedans. */
+.ecran-app .nom-second {
+  font-size: inherit;
+  color: inherit;
 }
 
 .ecran-app .valeur-de-ligne {
   font-size: var(--ont-ui-caption-taille);
   font-variant-numeric: tabular-nums;
-  color: var(--ont-inkSoft);
+  color: var(--ont-label-2);
 }
 
 /* L'en-tête d'un corpus : Jost demi-gras à 15 pt, en encre de marque —
@@ -3748,6 +3965,9 @@ select,
   font-family: var(--font-titre);
   font-size: 0.9375rem;
   font-weight: 600;
+  /* Il héritait l'interligne du corps, 1,68 : une ligne de 25 px pour un
+     texte de 15, et la glose tombait 3 pt trop bas. */
+  line-height: 1.25;
 }
 
 /* La pastille de renvoi parle aussi la langue du système : c'est une commande
@@ -3770,13 +3990,17 @@ select,
   display: none;
 }
 
-/* Le chevron dit « on peut toucher » ; à 60 % d'encre douce il ne le disait
- * plus qu'à qui le cherchait. */
+/* Le chevron dit « on peut toucher ». **Blanc plein et gras** chez l'app —
+ * mesuré #FFFFFF, et un trait nettement plus épais que le nôtre —, pas le gris
+ * à 70 % d'encre qu'il portait ici. */
 .ecran-app .chevron {
-  color: var(--ont-ink);
-  opacity: 0.7;
+  color: var(--ont-label);
+  opacity: 1;
   width: 0.8em;
   height: 0.8em;
+  /* Calibré sur la mesure, pas à l'œil : à 3, le trait faisait 5 px de large
+     contre 6 chez l'app — rapport 1,20, donc 3,6. */
+  stroke-width: 3.6;
 }
 
 /* ── Le pli d'un rayon de la barre latérale, comme sur le Mac ─────────────────
