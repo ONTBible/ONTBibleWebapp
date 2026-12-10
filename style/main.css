@@ -201,6 +201,21 @@
      savoir sans qu'aucun des trois ne connaisse l'état.                  */
   --barre-laterale: 16.5rem;
 
+  /* Le voile d'une matière système — froid, et volontairement hors rampe.
+     C'est la seule couleur du site qui ne dérive pas de 343°, et sa raison
+     est au-dessus de `.verre--barre`. */
+  --materiau-systeme: #708A9F;
+
+  /* **Et la capsule flottante n'est pas la même matière.** Mesurée sur les
+     quatre peaux, format iPhone, même protocole : un voile **blanc** à 14 %,
+     écart maximal 3,8 / 255.
+
+     Confondre les deux coûterait vingt points — bien au-dessus du seuil de
+     l'œil. ==Une barre latérale est une surface ancrée ; une capsule est un
+     objet qui flotte au-dessus du contenu.== iOS leur donne deux verres
+     différents, et c'est intentionnel.                                     */
+  --materiau-capsule: #FFFDFF;
+
 
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
@@ -630,8 +645,96 @@
   --barre-laterale: 0rem;
 }
 
+/* **Le fond d'un écran d'app reste la nuit — et j'ai failli le casser.**
+ *
+ * J'avais mesuré `#261016` sur une capture de `BibleTab`, reconnu notre jeton
+ * `surface` au bit près, et posé la règle « le contenu d'un écran d'app est
+ * surélevé ». La session iOS a objecté que l'app ne peint **aucun** fond à la
+ * racine sur iOS, et que `#261016` est le jeton des **cartes**.
+ *
+ * Vérifié sur la même capture, en traversant le contenu de haut en bas plutôt
+ * qu'en prélevant un point :
+ *
+ *     y=1500   #1B0D11   le fond de page
+ *     y=1700   #261016   une CARTE
+ *     y=2200   #1B0C10   le fond de page
+ *
+ * J'avais prélevé **sur une carte**. Le fond de page de l'app vaut `#1B0C10`,
+ * le nôtre `#1D0E12` — deux points d'écart par canal. Il était déjà juste.
+ *
+ * ==Un prélèvement ponctuel ne dit pas sur quoi il est tombé. Une traversée,
+ * si.== Et la règle que j'en avais tirée aurait cassé ce qui marchait, en
+ * paraissant corriger.
+ *
+ * Ce qui est vrai : la page porte la nuit, les cartes portent `surface`.
+ * Deux plans, mais pas ceux que j'avais posés.                            */
+
+/* La capsule flottante — celle du bas sous `lg`, et celle du repli au-dessus.
+ * Voir `--materiau-capsule` pour la mesure et pourquoi elle diffère de la
+ * barre latérale. */
+.verre--capsule {
+  background-color: color-mix(in srgb, var(--materiau-capsule) 14%, transparent);
+}
+
 .verre--barre {
-  background-color: color-mix(in srgb, var(--color-surface-haute) 76%, transparent);
+  /* **La matière de la barre n'est pas dans notre rampe, et c'est une recette
+     mesurée sur les quatre peaux — pas une valeur calibrée sur une.**
+
+     La session iOS a relevé huit prélèvements sur `BibleTab`, iPad, barre
+     dépliée, moyenne 3×3, en relançant l'app sur chaque thème :
+
+         thème       la barre   la page
+         parchment   #E8E7E0    #FAF5EB
+         light       #E6EAEE    #FFFFFF
+         dark        #23252B    #171417
+         mystique    #2A2128    #1B0C10
+
+     **Le voile change de sens selon la peau** — il assombrit un fond clair et
+     éclaircit un fond sombre :
+
+         parchment  [-18, -14, -11]      dark      [+12, +17, +20]
+         light      [-25, -21, -17]      mystique  [+15, +21, +24]
+
+     ==Ce changement de sens n'est pas un obstacle à un voile unique : c'en est
+     la signature.== Un gris moyen translucide fait exactement cela, et nous en
+     avions tous deux conclu trop vite qu'aucun voile fixe ne pouvait.
+
+     Le couple résolu est `#708A9F` à **15 %**, avec un écart maximal de
+     **3,6 / 255** sur les quatre peaux et tous les canaux — sous le seuil de
+     l'œil. C'est donc une recette.
+
+     Mon premier essai posait `#728194` à 20 % : juste sur mystique, où je
+     l'avais calibré, et dérivant jusqu'à neuf points sur parchemin.
+
+     ==Une opacité calibrée sur une seule peau emporte la teinte avec elle :
+     les deux se compensent, et l'erreur se cache dans leur produit.== La
+     teinte était presque bonne ; c'est l'opacité qui était trop forte, et la
+     trop-forte opacité se payait d'un gris trop sombre.
+
+     ## Un voile, pas un aplat
+
+     `color-mix(…, transparent)` et non `color-mix(…, var(--color-nuit))` : on
+     pose une couleur **à 15 % d'alpha**, et c'est le navigateur qui compose
+     sur ce qu'il y a derrière.
+
+     Ce n'est pas une élégance. Sur mystique, la page porte le grain de
+     `grain-page` : composer sur le **jeton** donne `#251C23`, sur le **rendu**
+     `#281F25`, et c'est le second qui est à trois points du mesuré. ==Un
+     calcul qui part du jeton ignore ce que la page a peint par-dessus.==
+
+     ## Et pas de `backdrop-filter` ici, avec sa condition
+
+     `verre` pose `blur(20px) saturate(180%)`. La saturation ramènerait vers
+     l'aubergine une matière qui est précisément **désaturée** — elle
+     travaillerait contre la mesure.
+
+     Ce qui rendrait cette décision fausse : le jour où quelque chose doit se
+     voir **au travers** de la barre. L'aplat composé ne le permettrait pas, et
+     personne ne saurait pourquoi — c'est l'avertissement de la session iOS,
+     tiré de sa propre barre du Mac : *une vitre derrière un mur.*          */
+  background-color: color-mix(in srgb, var(--materiau-systeme) 15%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 /* Sans `backdrop-filter`, le fond devient opaque plutôt que de laisser lire le
