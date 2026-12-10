@@ -8269,3 +8269,20 @@ le geste fait== — c'est le code qui le dit.
 
 **Pour l'app : décision de l'auteur transmise à ONT iOS/iPadOS** — le
 `DisclosureGroup` d'iOS prend le ressort et la cascade du Mac.
+
+## Le 10 décembre 2026 — « Vous », comme l'app
+
+L'auteur a demandé que la page « Vous » de la webapp soit **exactement**
+l'onglet Vous de l'app iOS, refaite de zéro, et que rien n'y reste de l'ancienne
+sauf le choix de l'habillage. Elle suit `YouTab.swift` section par section —
+Compte, Lecture, Le Corpus, les chiffres, Crédits —, avec ses mots ; les
+rangées à chevron ouvrent un écran à elles, comme ses `NavigationLink`
+(`/compte/surlignages`, `/compte/profil`). L'édition garde sa page.
+
+Trois écarts, arbitrés par l'auteur : pas de Notifications (le site n'en envoie
+pas), pas d'Options de partage (l'image n'a pas de réglages ici), et
+l'habillage dans sa propre section.
+
+**Pour l'app : un crédit est faux.** `YouTab` écrit « Titres — Frank Ruhl
+Libre » ; ses titres sont en Jost depuis août (`ONTFonts.display`). Le site écrit
+Jost, et l'écart est signalé à ONT iOS/iPadOS.

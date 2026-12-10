@@ -8,7 +8,7 @@ use leptos_router::{
 use crate::interface::arbre::sous_l_arbre;
 use crate::interface::design::{image, Bouton, Hero, PiedDePage};
 use crate::interface::pages::{
-    Accessibilite, Accueil, Administration, Application, Assistance, Chuqqot, Compte, Conditions,
+    Accessibilite, Accueil, Administration, Application, Assistance, Chuqqot, Compte, Conditions, Profil, Surlignages,
     Confidentialite, Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi,
     Prononciation, Qahal, Recherche, Reglages,
 };
@@ -516,6 +516,26 @@ pub fn App() -> impl IntoView {
                         path=(
                             StaticSegment("fr"),
                             StaticSegment("liseuse"),
+                            StaticSegment("compte"),
+                            StaticSegment("surlignages"),
+                        )
+                        view=Surlignages
+                        ssr=SsrMode::Async
+                    />
+                    <Route
+                        path=(
+                            StaticSegment("fr"),
+                            StaticSegment("liseuse"),
+                            StaticSegment("compte"),
+                            StaticSegment("profil"),
+                        )
+                        view=Profil
+                        ssr=SsrMode::Async
+                    />
+                    <Route
+                        path=(
+                            StaticSegment("fr"),
+                            StaticSegment("liseuse"),
                             StaticSegment("rechercher"),
                         )
                         view=Recherche
@@ -623,6 +643,26 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("compte"))
                         view=Compte
+                    />
+                    <Route
+                        path=(
+                            StaticSegment("fr"),
+                            StaticSegment("webapp"),
+                            StaticSegment("compte"),
+                            StaticSegment("surlignages"),
+                        )
+                        view=Surlignages
+                        ssr=SsrMode::Async
+                    />
+                    <Route
+                        path=(
+                            StaticSegment("fr"),
+                            StaticSegment("webapp"),
+                            StaticSegment("compte"),
+                            StaticSegment("profil"),
+                        )
+                        view=Profil
+                        ssr=SsrMode::Async
                     />
                     <Route
                         path=(

@@ -3692,3 +3692,31 @@ select,
     animation: none;
   }
 }
+
+/* ── Le pied de section, comme l'app ─────────────────────────────────────────
+ *
+ * `ONTUI.piedDeListe` : la police du système, au style `footnote` (13 pt). Le
+ * pied héritait du corps du site, Literata à 21 px réduite à 82 % — une note
+ * en serif presque aussi grande que la rangée qu'elle commente. Sous la
+ * webapp, elle parle comme une liste d'iOS : petite, grise, sans empattement.
+ */
+.ecran-app .note-courte {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--ont-ui-footnote-taille);
+  line-height: 1.35;
+}
+
+/* Les rangées de « Vous » sont des réglages, pas des titres : `body`, en
+ * graisse normale, comme `ontCarteDeLigne` dans `YouTab`. */
+.ecran-app .vous-de-l-app .titre-de-ligne {
+  font-size: var(--ont-ui-body-taille);
+  font-weight: var(--ont-ui-body-graisse);
+}
+
+/* La note sous un choix d'habillage parle comme un pied de section : c'est la
+ * seule section gardée de l'ancienne page, et elle prend la voix des autres. */
+.ecran-app .note-de-choix {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: var(--ont-ui-footnote-taille);
+  line-height: 1.35;
+}

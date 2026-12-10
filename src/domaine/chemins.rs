@@ -136,6 +136,16 @@ pub fn reglages(arbre: Arbre) -> String {
     format!("{}/compte/lecture", arbre.racine())
 }
 
+/// Les surlignages du lecteur, sous le compte.
+pub fn surlignages(arbre: Arbre) -> String {
+    format!("{}/compte/surlignages", arbre.racine())
+}
+
+/// Le profil du lecteur, sous le compte.
+pub fn profil(arbre: Arbre) -> String {
+    format!("{}/compte/profil", arbre.racine())
+}
+
 /// La recherche, vide.
 pub fn rechercher(arbre: Arbre) -> String {
     format!("{}/rechercher", arbre.racine())
