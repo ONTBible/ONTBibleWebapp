@@ -8752,3 +8752,21 @@ fassent la même chose :
 | un 422 montre le message du serveur (`{"error": …}`) | c'est lui qui sait ce qu'il a refusé |
 
 Rien à porter côté vault : il n'a pas d'écran.
+
+## 10 décembre 2026, le soir — les listes de la webapp au retrait de l'app, et le geste de retour
+
+**Rien ne traverse.** Deux changements de forme propres au site : les listes
+de la webapp prennent les retraits de l'app (#214, PRO-279), et un écran
+empilé dans la feuille du compte se glisse vers la droite pour revenir à la
+racine (#217, PRO-281). Ni l'app ni le vault n'ont rien à changer.
+
+**Les mesures de l'app, pour qui en aura besoin** — iPad, 2 px par pt, depuis
+le bord de la carte : en-tête de section, titre et sous-titre d'une rangée sur
+**une seule verticale**, à 20,5 pt ; chevron de 7 × 12 pt, à 21 pt du bord et à
+12 pt de la valeur ; `ONTHero` retrait de 16, flèche de 20 × 16,5 pt.
+
+> ==Une lettre n'est pas un repère.== Dans la feuille, le site paraissait
+> décalé de 2 pt : je comparais le « S » de l'app au « R » et au « L » du site,
+> dont l'approche diffère d'un point. Sur la même lettre — l'en-tête
+> « Compte » des deux côtés —, l'écart était d'un demi-point, celui de la page
+> pleine.
