@@ -59,8 +59,21 @@ where
                                             focus-visible:outline focus-visible:outline-2 \
                                             focus-visible:outline-offset-2 \
                                             focus-visible:outline-accent";
+                                // **L'aplat de marque, pas un voile.** Relevé
+                                // le 10 décembre 2026 en mettant quatre pages
+                                // côte à côte avec l'app sur iPad : elle peint
+                                // tout état choisi par `brandInk`, avec
+                                // `onBrand` dessus. Le site peignait un voile —
+                                // de l'accent à 18 %, de l'encre à 10 %, du
+                                // verre, selon l'endroit.
+                                //
+                                // ==Le même défaut à quatre endroits n'est pas
+                                // quatre défauts : c'est une règle qui
+                                // manquait.== Trois voiles différents pour dire
+                                // la même chose, c'est la preuve qu'aucun des
+                                // trois ne savait ce que disaient les autres.
                                 if actif.get() {
-                                    format!("{base} bg-encre/10 text-marque-encre")
+                                    format!("{base} bg-marque-encre text-sur-marque")
                                 } else {
                                     format!("{base} text-encre-douce hover:text-encre")
                                 }

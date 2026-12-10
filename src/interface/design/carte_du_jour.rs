@@ -91,7 +91,7 @@ fn BoutonDePartage(#[prop(into)] texte: String, #[prop(into)] renvoi: String) ->
     view! {
         <button
             type="button"
-            class="presse mt-[18px] rounded-full bg-or/18 px-4 py-2 text-[0.88em] font-semibold text-or"
+            class="presse mt-[18px] rounded-full bg-marque-encre px-4 py-2 text-[0.88em] font-medium text-sur-marque"
             on:click=move |_| {
                 #[cfg(feature = "hydrate")]
                 {
