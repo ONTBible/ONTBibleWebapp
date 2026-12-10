@@ -8076,3 +8076,77 @@ déjà la main devant un `cache-control` existant : c'est sa première ligne,
 
 Mesuré sur le serveur local — `/admin` rend `private, no-store`, les autres le
 `no-store` du mode debug, et les trois une seule balise.
+
+## Le 10 décembre 2026 — la forme de l'app s'engendre, comme ses couleurs
+
+L'auteur a mis la webapp à côté de celle de Notion : « aussi soignée que leur
+app macOS, elle-même aussi soignée que leur app iOS ». Chez nous, le Mac
+commençait à casser, et le site plus encore. Notion y arrive **par
+construction** : un seul moteur de rendu partout. Nous en avons trois — SwiftUI
+iOS, SwiftUI adapté au Mac, Leptos et CSS —, donc l'égalité ne tient que par
+portage, et un portage est une photo : l'original continue de vivre.
+
+Mesuré au simulateur, même écran, même thème : **quatorze écarts** entre l'app
+iOS et la webapp, dont sept typographiques. Tous portés à la main en septembre,
+puis figés.
+
+### Ce qui a changé
+
+`scripts/jetons-de-l-app` ne lit plus seulement `ONTColors`. Il résout chaque
+`Font` de `ONTTypography` en `CTFont` — famille, coupe, taille, rôle de couleur
+— et lit `ONTRadius`, `ONTLayout`, `ONTSpacing`. `style/jetons.css` porte
+désormais la forme, et la webapp la lit : titres en Jost 600, rangées de liste
+en police système, glose droite, barre de lecture avec sa flèche de retour.
+
+Trois choses qu'on ne devine pas :
+
+- **`resolve(in:)` arrondit au point entier.** Demandée à 30,6, une fonte
+  revient à 31. On interroge donc l'app au corps 100 : la taille rendue *est*
+  le rapport.
+- **Un rôle de couleur se reconnaît dans les quatre thèmes, jamais dans un
+  seul.** En parchemin, `ink` et `inkStrong` sont égaux ; le premier relevé
+  rendait `ink` pour le titre d'unité.
+- **Les listes de l'app sont en police système, pas en Jost.** Les tailles
+  d'iOS (`headline`, `caption`…) ne se lisent pas sur macOS, qui rend les
+  siennes : elles sont gelées dans `porter-les-jetons.py`, avec leur source —
+  des constantes d'Apple, pas des décisions de l'app.
+
+> ==Un portage à la main est une photo ; l'original continue de vivre.==
+
+### Un jeton peut être mort
+
+`ONTTypography.heading` déclare Jost demi-gras en `brandInk`. L'écran montrait
+du Literata en encre : `ONTTextRenderer.compose` pose sa fonte et sa couleur
+**sur chaque morceau**, et un attribut de morceau passe devant le `.font()` du
+`Text` qui l'entoure. **Arbitré par l'auteur** : l'intention gagne. Le correctif
+est dans le couloir d'ONT iOS/iPadOS ; le site suit déjà le jeton.
+
+> ==Lire les jetons ne suffit pas : il faut les comparer à l'écran, parce
+> qu'un jeton peut ne rien peindre.==
+
+### Ce que ça engage pour les deux autres dépôts
+
+**Pour l'app : ces symboles ont maintenant un lecteur de plus.** Renommer
+`ONTTypography`, l'un de ses treize styles, `ONTRadius`, `ONTLayout`,
+`ONTSpacing`, ou déplacer `app/Resources/Fonts`, casse le portage du site — et
+la CI de l'app ne le verra pas, l'extracteur n'y tournant pas. L'extracteur
+demande aussi **macOS 26** (`Font.resolve(in:)`).
+
+**L'alignement du Mac sur iOS est ouvert**, à la demande de l'auteur, après les
+animations de navigation. Premier écart relevé : `.insetGrouped` n'existe pas
+sur macOS, donc la liste groupée y est à reconstruire, pas à choisir.
+
+**Pour le vault : rien.** Aucun format de sortie ni contenu touché — constaté,
+pas supposé.
+
+### Deux instruments qui mentaient
+
+- `scripts/comparer-a-l-app.py` sert une copie de la page sous `/banc-….html`.
+  Le routeur ne connaît pas cette adresse : **la page ne s'hydrate pas**, et
+  tout ce que le navigateur ajoute après coup — « aA », les réglages —
+  manque de la planche. On a cru le bouton absent ; il était là.
+- `scripts/sim.sh` et `verifier-composition.py` visent le port 3000 en dur. À
+  deux sessions sur deux worktrees, la seconde mesure **le serveur de
+  l'autre**.
+
+> ==Un banc qui n'hydrate pas compare un rendu serveur à une app vivante.==
