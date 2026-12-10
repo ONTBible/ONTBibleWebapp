@@ -40,6 +40,8 @@ mod comparaison;
 mod correspondances;
 mod entete;
 mod exergue;
+pub mod feuille;
+pub mod feuille_du_terme;
 mod hero;
 mod image;
 pub mod image_de_partage;

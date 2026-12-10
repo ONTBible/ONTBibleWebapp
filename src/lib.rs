@@ -77,3 +77,119 @@ pub fn hydrate() {
     console_error_panic_hook::set_once();
     leptos::mount::hydrate_body(App);
 }
+
+#[cfg(test)]
+mod un_fichier_non_declare_nest_pas_du_code {
+    //! **Un module que rien ne déclare n'est pas du code mort : c'est un
+    //! fichier que le langage ne regarde pas.**
+    //!
+    //! `feuille.rs` est entré dans le dépôt le 10 décembre 2026 sans ligne
+    //! `mod` — 6 021 octets, et une erreur de **syntaxe** dedans. Rien ne l'a
+    //! signalé : ni `cargo build`, ni `cargo test`, ni la CI, ni l'œil. Rust
+    //! ignore purement un fichier qu'aucun `mod` n'inclut, donc il n'y avait
+    //! aucun compilateur pour le refuser.
+    //!
+    //! ==Le prochain qui l'ouvrira croira qu'il tourne.== C'est ce qui rend ce
+    //! défaut plus coûteux qu'un code mort ordinaire : un code mort compile,
+    //! donc il est au moins juste. Celui-ci n'était ni l'un ni l'autre, et
+    //! rien ne le disait.
+    //!
+    //! La garde couvre **tout `src/`** et pas seulement `design/` : le défaut
+    //! n'a rien de particulier à ce dossier, et une garde posée là où le défaut
+    //! est arrivé ne voit pas celui d'à côté — c'est le §8 terdecies, où
+    //! `fiche.rs` posait son 404 pendant que ses trois sœurs rendaient 200.
+
+    use std::collections::HashSet;
+    use std::path::Path;
+
+    /// Les trois noms que Rust ouvre de lui-même, donc qu'aucun `mod` n'a à
+    /// nommer.
+    const RACINES: [&str; 4] = ["lib.rs", "main.rs", "mod.rs", "build.rs"];
+
+    fn declarations(dossier: &Path) -> HashSet<String> {
+        let Ok(texte) = std::fs::read_to_string(dossier.join("mod.rs"))
+            .or_else(|_| std::fs::read_to_string(dossier.join("lib.rs")))
+        else {
+            return HashSet::new();
+        };
+        texte
+            .lines()
+            .filter_map(|l| {
+                let l = l.trim().strip_suffix(';')?;
+                // `pub mod x`, `mod x`, et les deux sous un `cfg` — on prend le
+                // dernier mot, qui est le nom du module dans tous les cas.
+                let l = l.strip_prefix("pub ").unwrap_or(l);
+                l.strip_prefix("mod ").map(|n| n.trim().to_string())
+            })
+            .collect()
+    }
+
+    fn parcourir(dossier: &Path, orphelins: &mut Vec<String>) {
+        let declares = declarations(dossier);
+        let Ok(entrees) = std::fs::read_dir(dossier) else {
+            return;
+        };
+        for entree in entrees.flatten() {
+            let chemin = entree.path();
+            let nom = entree.file_name().to_string_lossy().to_string();
+
+            if chemin.is_dir() {
+                // Un sous-dossier est lui-même un module : s'il n'est pas
+                // déclaré, tout ce qu'il contient est hors du langage.
+                if !declares.contains(&nom) {
+                    orphelins.push(format!("{}/ (le dossier entier)", chemin.display()));
+                    continue;
+                }
+                parcourir(&chemin, orphelins);
+            } else if nom.ends_with(".rs") && !RACINES.contains(&nom.as_str()) {
+                let module = nom.trim_end_matches(".rs");
+                if !declares.contains(module) {
+                    orphelins.push(chemin.display().to_string());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn chaque_fichier_de_src_est_declare_par_un_mod() {
+        let mut orphelins = Vec::new();
+        parcourir(Path::new("src"), &mut orphelins);
+        assert!(
+            orphelins.is_empty(),
+            "Ces fichiers ne sont déclarés par aucun `mod` : Rust ne les \
+             compile pas, et rien d'autre ne le dira.\n\n{}\n\nLes déclarer, \
+             ou les supprimer — mais ne pas les laisser : un fichier qu'on \
+             lit et que le langage ignore est pire qu'un fichier absent.",
+            orphelins.join("\n")
+        );
+    }
+
+    /// **Et la garde doit pouvoir rougir.** Un arbre sans `mod.rs` rend un
+    /// ensemble de déclarations vide, donc *tous* ses fichiers sont orphelins —
+    /// c'est le cas qui prouve que le parcours voit bien les fichiers.
+    #[test]
+    fn la_garde_voit_un_orphelin() {
+        let bac = std::env::temp_dir().join("ont-epreuve-des-modules");
+        let _ = std::fs::remove_dir_all(&bac);
+        std::fs::create_dir_all(bac.join("sous")).expect("créer le bac");
+        std::fs::write(bac.join("mod.rs"), "pub mod vu;\n").expect("le mod");
+        std::fs::write(bac.join("vu.rs"), "").expect("le vu");
+        std::fs::write(bac.join("orphelin.rs"), "").expect("l'orphelin");
+        std::fs::write(bac.join("sous").join("dedans.rs"), "").expect("le caché");
+
+        let mut orphelins = Vec::new();
+        parcourir(&bac, &mut orphelins);
+        let _ = std::fs::remove_dir_all(&bac);
+
+        assert_eq!(
+            orphelins.len(),
+            2,
+            "attendu le fichier orphelin et le dossier non déclaré, obtenu : {orphelins:?}"
+        );
+        assert!(orphelins.iter().any(|o| o.ends_with("orphelin.rs")));
+        // Le dossier est signalé **une fois**, et l'on ne descend pas dedans :
+        // nommer ses dix fichiers quand c'est le dossier qui manque noierait
+        // la cause sous ses conséquences.
+        assert!(orphelins.iter().any(|o| o.contains("le dossier entier")));
+    }
+}

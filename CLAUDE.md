@@ -1380,6 +1380,86 @@ des témoins relevés en **exécutant le Swift** :
 
 ## 7 bis. Voir le site
 
+### Deux `cargo` sur cette machine — **réglé le 10 décembre 2026**, et le témoin a disparu avec le défaut
+
+
+**Mesuré le 10 décembre 2026**, après une construction qui a échoué en
+accusant une cible installée ailleurs.
+
+```text
+/opt/homebrew/bin/cargo              rust autonome de Homebrew — pas de wasm32
+/opt/homebrew/opt/rustup/bin/cargo   rustup — wasm32 présent
+~/.cargo/bin/                        seulement les sous-commandes : cargo-leptos,
+                                     cargo-audit, cargo-make… et **pas** `cargo`
+```
+
+Le premier **masque** le second. `cargo leptos watch` échoue alors sur
+`can't find crate for core`, avec un conseil qui envoie dans le mur :
+*« consider downloading the target with rustup target add
+wasm32-unknown-unknown »* — elle **est** installée, mais pour l'autre chaîne.
+
+> ==Un message d'erreur décrit l'état de l'outil qui parle, pas celui de la
+> machine.== C'est la famille du « Adresse de sitemap incorrecte » de Google
+> (§8 septies) et du « Impossible de trouver le jeton » : juste sur ce qu'il
+> voit, trompeur sur la cause.
+
+**Ce n'est plus vrai.** L'auteur a demandé `brew uninstall rust` dans la
+matinée, après qu'une session eut retiré `depends_on "rust"` de `pommier` et
+isolé la chaîne de `vm`. Mesuré après coup :
+
+```text
+/opt/homebrew/bin/cargo     n'existe plus
+command -v cargo            /opt/homebrew/opt/rustup/bin/cargo
+rustc --print target-list   porte wasm32-unknown-unknown
+```
+
+Le geste de contournement — `export PATH="/opt/homebrew/opt/rustup/bin:$PATH"`
+— n'est donc **plus nécessaire**. Il reste sans danger, et il reste juste sur
+une machine neuve où Homebrew aurait les deux.
+
+**Si la panne revient**, c'est qu'un `brew install rust` a eu lieu : le
+diagnostic est `command -v cargo`, et la réponse attendue est le chemin sous
+`rustup`. ==Ne pas demander à `rustup target list --installed` : il répond
+« la cible est là » pour une chaîne dont le binaire n'est pas celui qui
+compilera.== La session iOS a eu exactement le même premier remède faux, à la
+même heure, sur `aarch64-unknown-linux-gnu` — *vérifier la cible n'est pas
+vérifier l'effet.*
+
+> ==Un remède appliqué efface le témoin en même temps que le défaut.== Cette
+> section a été écrite vraie et rendue fausse dans l'heure. Elle est gardée
+> parce que la *leçon* survit au défaut : c'est la règle du §8 quater sur le
+> relevé périmé, prise par l'autre bout — un paragraphe périmé dans un document
+> de reprise ne se lit pas comme périmé, il se lit comme une mesure.
+
+**Et `~/.cargo/bin/cargo` n'existe pas.** Une session a écrit
+`~/.cargo/bin/cargo check --features hydrate --target wasm32-unknown-unknown`
+pour contourner Homebrew, filtré la sortie sur `^error`, et lu « aucune
+erreur ». Le shell avait répondu `zsh: no such file or directory` — qui ne
+commence pas par `error`.
+
+> ==Un filtre qui ne connaît qu'une forme d'échec lit le silence comme un
+> succès.== C'est le motif de `veiller.yml` (§8 terdecies) appliqué à une
+> ligne de commande : la garde ne pouvait pas rougir, donc elle n'a rien dit.
+
+### Le contrôle wasm se borne au `--lib`
+
+`cargo check --features hydrate --target wasm32-unknown-unknown` **échoue
+toujours**, et pas pour une bonne raison : il construit aussi le binaire, où
+`main.rs` emploie `axum`, qui n'est pas dans l'arbre de `hydrate`. Deux
+erreurs `unresolved module axum` qui ne disent rien du wasm.
+
+C'est `--lib` qu'il faut — ce que `cargo leptos` fait de lui-même :
+
+```bash
+cargo check --lib --features hydrate --target wasm32-unknown-unknown
+```
+
+**Et ce contrôle n'est pas optionnel.** `cargo check --features ssr` ne
+regarde pas les blocs `cfg(feature = "hydrate")`, c'est-à-dire tout le code
+des gestes du navigateur. Un fichier peut passer les 244 épreuves et ne pas
+compiler du côté qui s'exécute chez le lecteur.
+
+
 Trois outils, et ils ne servent pas à la même chose.
 
 `scripts/apercu.py` rend une page avec QuickLook, qui embarque WebKit. Il suffit

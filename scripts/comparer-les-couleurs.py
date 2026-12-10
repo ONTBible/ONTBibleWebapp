@@ -1,5 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pillow"]
+# ///
+#
+# **L'en-tête PEP 723, posé le 10 décembre 2026.** Il déclare ce dont ce
+# script a besoin, et `uv run scripts/<ce fichier>` l'installe tout seul.
+#
+# Avant lui, il marchait — mais seulement parce que le python du `PATH` se
+# trouvait porter Pillow. Sur cette machine, `/opt/homebrew/bin/python3`
+# les a ; `/usr/bin/python3` ne les a pas, et le même script y meurt sur un
+# `ModuleNotFoundError`.
+#
+# ==Un script qui marche parce qu'un paquet se trouve là n'est pas un script
+# qui déclare ce qu'il lui faut.== C'est la forme du piège des deux chaînes
+# Rust de cette nuit : celui qui gagne le `PATH` décide, en silence, et ça ne
+# se voit que sur la machine suivante.
+#
+# Signalé par la session iOS, qui venait de se faire prendre par le même
+# défaut sur son propre script de mesure.
+
 """Comparer au pixel les couleurs de l'app et celles de la webapp.
 
 ## Pourquoi un instrument plutôt qu'un œil
