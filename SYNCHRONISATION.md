@@ -8212,3 +8212,31 @@ Et il a fallu lire les sélecteurs de la feuille servie — `.appearance-none`,
 savoir que le correctif était là **avant** d'accuser Safari de l'ignorer.
 Trois mesures contre une image : quand elles se contredisent, elles ne portent
 pas sur le même objet.
+
+## Le 10 décembre 2026 — le site suit la taille du texte d'iOS
+
+L'app suit le Dynamic Type ; le site l'ignorait. Le `CLAUDE.md` du site le
+disait impossible : « sur le web il n'y a pas d'équivalent système qui
+remonte ». **Mesuré au simulateur, c'est faux pour Safari sur iOS** :
+
+```text
+réglage « Taille du texte »     font: -apple-system-body
+par défaut (Large)              17 px
+plus grand cran ordinaire        23 px
+plus grand cran d'accessibilité  53 px
+```
+
+La racine du site prend le **rapport** à 17 sur ses 16 px : au défaut il vaut
+1, et rien ne bouge d'un pixel ; au-delà, tout grandit comme dans l'app, et le
+curseur du corps s'y multiplie comme il se multiplie au Dynamic Type là-bas.
+
+**Sur écran tactile seulement.** Le Safari du Mac comprend la même valeur et y
+rend 13 px : sans la garde, le site rétrécirait d'un quart sur tous les Mac.
+Une épreuve tient la garde, et elle a été vue rougir sans elle.
+
+> ==Une impossibilité qu'on se transmet entre sessions doit être datée ou
+> revérifiée.==
+
+**Pour l'app et pour le vault : rien.** Aucun format, aucune donnée, aucun
+symbole de l'app touché — constaté, pas supposé. Ce que l'app peut en retenir :
+le site et elle répondent désormais au même réglage du lecteur.
