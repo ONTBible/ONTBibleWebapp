@@ -91,6 +91,23 @@ web-sys = { version = "0.3", features = [
     # `visibilitychange` : l'instant où l'on quitte la page sans la fermer —
     # onglet changé, application mise en fond. C'est là qu'on écrit.
     "VisibilityState",
+    # **Les feuilles et la barre redimensionnable** — le 10 décembre 2026.
+    # Le focus qui entre dans une feuille et revient (`HtmlElement`), le tri
+    # des clics qu'elle intercepte (`MouseEvent`, `EventTarget`), le bord de
+    # la barre qu'on tire (`PointerEvent`, `KeyboardEvent`) et la largeur qu'il
+    # pose en style en ligne (`CssStyleDeclaration`, `DomTokenList`).
+    #
+    # Ça compilait sans eux : Leptos les active pour lui-même, et Cargo unifie
+    # les drapeaux d'une dépendance. C'est précisément ce que la règle de ce
+    # fichier refuse — le jour où Leptos cesse d'en avoir besoin, le site cesse
+    # de compiler pour une raison qu'aucune de nos lignes n'explique.
+    "HtmlElement",
+    "MouseEvent",
+    "EventTarget",
+    "PointerEvent",
+    "KeyboardEvent",
+    "CssStyleDeclaration",
+    "DomTokenList",
 ], optional = true }
 # Lire un fichier et lire l'heure sont deux besoins du serveur seul. Les
 # embarquer dans le paquet WASM l'alourdirait sans que rien ne s'en serve —

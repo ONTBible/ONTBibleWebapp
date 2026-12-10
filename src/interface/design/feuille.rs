@@ -89,6 +89,10 @@ pub fn Feuille(
     // ==Une entrée d'historique qu'on pose doit être retirée par celui qui l'a
     // posée, ou elle reste comme une marche fantôme.==
     let destination = StoredValue::new(None::<String>);
+    // **Une référence au nœud, pas une requête dans le document.** Avec deux
+    // feuilles dans la page — le compte et le terme —, `querySelector` rendait
+    // la première du document, qui n'était pas forcément la sienne.
+    let dialogue = NodeRef::<leptos::html::Div>::new();
 
     // **Le retour referme.** On pousse une entrée sur la même adresse à
     // l'ouverture, et `popstate` la referme — donc le bouton « précédent », le
@@ -175,16 +179,20 @@ pub fn Feuille(
                 precedent.set_value(document.as_ref().and_then(|d| d.active_element()).and_then(
                     |e| leptos::wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok(),
                 ));
-                if let Some(feuille) = document
-                    .as_ref()
-                    .and_then(|d| d.query_selector("[data-feuille][aria-modal='true']").ok())
-                    .flatten()
-                    .and_then(|e| {
-                        leptos::wasm_bindgen::JsCast::dyn_into::<web_sys::HtmlElement>(e).ok()
-                    })
-                {
-                    let _ = feuille.focus();
-                }
+                // **Différé d'une image.** À cet instant, le voile porte encore
+                // `inert` — l'attribut se retire au rendu qui suit — et un
+                // élément inerte **refuse le focus en silence** : `focus()` ne
+                // lève rien, le focus reste sur `<body>`. Relevé par un banc
+                // qui clique à la place d'une main : feuille visible, adresse
+                // inchangée, Échap fonctionnel — et le focus jamais entré.
+                //
+                // ==Un appel qui échoue sans erreur ne s'éprouve qu'en
+                // regardant son effet.==
+                request_animation_frame(move || {
+                    if let Some(noeud) = dialogue.get_untracked() {
+                        let _ = noeud.focus();
+                    }
+                });
             } else if avant == Some(true) && !maintenant {
                 if let Some(ancien) = precedent.get_value() {
                     let _ = ancien.focus();
@@ -237,6 +245,7 @@ pub fn Feuille(
                 // n'entre pas dans l'ordre de tabulation.
                 tabindex="-1"
                 data-feuille
+                node_ref=dialogue
                 class=carte
                 on:click=move |evenement: leptos::ev::MouseEvent| {
                     // Le clic à l'intérieur ne remonte pas jusqu'au voile —
@@ -248,6 +257,11 @@ pub fn Feuille(
                         destination.set_value(Some(chemin));
                         ouverte.set(false);
                     }
+                    // Le serveur ne voit pas de clic : la destination n'y sert à
+                    // rien, et le dire évite un avertissement qui en cacherait
+                    // un vrai.
+                    #[cfg(not(feature = "hydrate"))]
+                    let _ = destination;
                 }
             >
                 {if pleine {

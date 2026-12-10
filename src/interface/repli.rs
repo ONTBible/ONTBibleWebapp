@@ -94,6 +94,69 @@ pub fn ecrire(repli: Repli) {
     let _ = repli;
 }
 
+// ─────────────────────────── la largeur de la barre ──────────────────────────
+
+/// **La barre se redimensionne en tirant son bord**, demandé par Gloire le
+/// 10 décembre 2026 : « je veux pouvoir resize la largeur de la sidebar moi-même
+/// comme sur iPadOS ».
+///
+/// Le défaut est la largeur que l'iPad pose, **280 pt**, mesurée le même jour.
+/// Les bornes ne sont pas celles d'iPadOS — elles ne se mesurent pas sans
+/// tirer le bord à la main, et `.sidebarAdaptable` ne les déclare nulle part.
+/// Elles sont choisies pour le contenu :
+///
+/// - **220 px** : « Chazon Avraham » et « Sefar Gibbaraya » tiennent encore
+///   entiers ; en dessous, les livres se tronquent l'un après l'autre et la
+///   barre cesse de servir de sommaire ;
+/// - **420 px** : « Toledot Adam ve-Chavah », le plus long titre du corpus,
+///   s'y lit sans troncature, avec de la marge. Au-delà, la barre prend la
+///   place du texte qu'elle sert.
+pub const LARGEUR_MINIMALE: u32 = 220;
+pub const LARGEUR_MAXIMALE: u32 = 420;
+pub const LARGEUR_PAR_DEFAUT: u32 = 280;
+
+/// Une clé à part et non un champ de `ont.barre` : le repli et la largeur
+/// sont deux choix, et un format changé de l'un ne doit pas effacer l'autre.
+const CLE_LARGEUR: &str = "ont.barre.largeur";
+
+/// Ramener une position de pointeur à une largeur permise.
+///
+/// Arrondie au pixel : un nombre à virgule retenu dans le stockage se
+/// relirait sans fin avec sa queue de décimales, et deux largeurs égales à
+/// l'œil cesseraient de l'être pour le code.
+pub fn borner(px: f64) -> u32 {
+    if !px.is_finite() {
+        return LARGEUR_PAR_DEFAUT;
+    }
+    (px.round() as i64).clamp(LARGEUR_MINIMALE as i64, LARGEUR_MAXIMALE as i64) as u32
+}
+
+/// La largeur retenue, si le lecteur en a choisi une — et si elle est
+/// encore permise. Une valeur hors bornes vaut « pas encore choisie » : les
+/// bornes peuvent bouger, et une barre retenue à 600 ne doit pas revenir.
+pub fn lire_largeur() -> Option<u32> {
+    #[cfg(feature = "hydrate")]
+    {
+        let brut = stockage()?.get_item(CLE_LARGEUR).ok().flatten()?;
+        let n: u32 = brut.trim().parse().ok()?;
+        (LARGEUR_MINIMALE..=LARGEUR_MAXIMALE)
+            .contains(&n)
+            .then_some(n)
+    }
+    #[cfg(not(feature = "hydrate"))]
+    None
+}
+
+/// Retenir la largeur.
+pub fn ecrire_largeur(px: u32) {
+    #[cfg(feature = "hydrate")]
+    if let Some(s) = stockage() {
+        let _ = s.set_item(CLE_LARGEUR, &borner(f64::from(px)).to_string());
+    }
+    #[cfg(not(feature = "hydrate"))]
+    let _ = px;
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -134,5 +197,32 @@ mod tests {
     fn une_valeur_illisible_rend_le_defaut() {
         let relu: Repli = serde_json::from_str("\"nimportequoi\"").unwrap_or_default();
         assert_eq!(relu, Repli::Deploye);
+    }
+
+    #[test]
+    fn une_largeur_se_borne_aux_deux_bouts() {
+        assert_eq!(borner(100.0), LARGEUR_MINIMALE);
+        assert_eq!(borner(9_999.0), LARGEUR_MAXIMALE);
+        assert_eq!(borner(300.0), 300);
+    }
+
+    #[test]
+    fn une_largeur_s_arrondit_au_pixel() {
+        assert_eq!(borner(300.4), 300);
+        assert_eq!(borner(300.6), 301);
+    }
+
+    /// Un pointeur peut rendre une coordonnée absurde — hors de la fenêtre,
+    /// ou `NaN` d'un événement synthétique. La barre ne doit jamais en hériter.
+    #[test]
+    fn une_largeur_absurde_retombe_sur_le_defaut() {
+        assert_eq!(borner(f64::NAN), LARGEUR_PAR_DEFAUT);
+        assert_eq!(borner(f64::INFINITY), LARGEUR_PAR_DEFAUT);
+        assert_eq!(borner(-50.0), LARGEUR_MINIMALE);
+    }
+
+    #[test]
+    fn le_defaut_est_dans_les_bornes() {
+        assert!((LARGEUR_MINIMALE..=LARGEUR_MAXIMALE).contains(&LARGEUR_PAR_DEFAUT));
     }
 }

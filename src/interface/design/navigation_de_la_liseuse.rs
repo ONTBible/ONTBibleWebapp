@@ -415,6 +415,151 @@ pub fn NavigationDeLaLiseuse() -> impl IntoView {
     }
 }
 
+/// **Le bord de la barre, qu'on tire pour la redimensionner** — comme sur
+/// iPadOS, demandé par Gloire le 10 décembre 2026.
+///
+/// ## Un séparateur, au sens d'ARIA
+///
+/// `role="separator"` focalisable, avec sa valeur et ses bornes : c'est le
+/// patron du *window splitter*. Un lecteur d'écran l'annonce « séparateur,
+/// 280 », et les flèches le déplacent de 16 px — `Début` et `Fin` le mènent aux
+/// bornes. ==Un geste qui n'existe qu'à la souris n'existe pas pour tout le
+/// monde.==
+///
+/// ## La largeur se pose sans passer par un signal
+///
+/// Le style en ligne s'écrit **dans le gestionnaire**, au moment du geste.
+/// Le passer par un `Effect` ferait courir sa première exécution avec la
+/// valeur du serveur — 280 — avant que le stockage ne soit lu : un éclair à
+/// la largeur par défaut, à chaque chargement. Le signal ne sert qu'à ARIA.
+///
+/// Et il part du défaut des deux côtés, corrigé après l'hydratation : le
+/// serveur ne voit pas le stockage, et une valeur différente dans le HTML
+/// tuerait l'hydratation. C'est le patron du repli, deux cents lignes plus haut.
+#[component]
+fn PoigneeDeLaBarre() -> impl IntoView {
+    use crate::interface::repli::{
+        borner, ecrire_largeur, lire_largeur, LARGEUR_MAXIMALE, LARGEUR_MINIMALE,
+        LARGEUR_PAR_DEFAUT,
+    };
+
+    let largeur = RwSignal::new(LARGEUR_PAR_DEFAUT);
+    Effect::new(move |_| {
+        if let Some(retenue) = lire_largeur() {
+            largeur.set(retenue);
+        }
+    });
+    let en_cours = StoredValue::new(false);
+
+    let appliquer = move |px: u32| {
+        largeur.set(px);
+        #[cfg(feature = "hydrate")]
+        {
+            use leptos::wasm_bindgen::JsCast;
+            if let Some(racine) = web_sys::window()
+                .and_then(|f| f.document())
+                .and_then(|d| d.document_element())
+                .and_then(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+            {
+                let _ = racine
+                    .style()
+                    .set_property("--barre-laterale-ouverte", &format!("{px}px"));
+            }
+        }
+    };
+
+    // Pendant le geste, tout le document prend le curseur et cesse de
+    // sélectionner : le pointeur sort vite d'une poignée de 12 px, et sans ça
+    // il traînerait une sélection de texte sur toute la page.
+    let marquer_le_geste = move |actif: bool| {
+        #[cfg(feature = "hydrate")]
+        if let Some(racine) = web_sys::window()
+            .and_then(|f| f.document())
+            .and_then(|d| d.document_element())
+        {
+            let classes = racine.class_list();
+            let _ = if actif {
+                classes.add_1("redimensionne")
+            } else {
+                classes.remove_1("redimensionne")
+            };
+        }
+        #[cfg(not(feature = "hydrate"))]
+        let _ = actif;
+    };
+
+    view! {
+        <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Largeur de la barre latérale"
+            aria-valuemin=LARGEUR_MINIMALE
+            aria-valuemax=LARGEUR_MAXIMALE
+            aria-valuenow=move || largeur.get()
+            tabindex="0"
+            // 12 px de prise, à cheval sur le bord : un trait d'un pixel ne
+            // s'attrape pas, ni au doigt ni à la souris.
+            class="absolute inset-y-0 -end-1.5 z-10 w-3 cursor-col-resize touch-none \
+                   focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+            on:pointerdown=move |evenement: leptos::ev::PointerEvent| {
+                if evenement.button() != 0 {
+                    return;
+                }
+                evenement.prevent_default();
+                en_cours.set_value(true);
+                marquer_le_geste(true);
+                #[cfg(feature = "hydrate")]
+                {
+                    use leptos::wasm_bindgen::JsCast;
+                    // La capture garde le geste même quand le pointeur quitte
+                    // la poignée — ce qu'il fait au premier millimètre.
+                    if let Some(cible) = evenement
+                        .current_target()
+                        .and_then(|c| c.dyn_into::<web_sys::Element>().ok())
+                    {
+                        let _ = cible.set_pointer_capture(evenement.pointer_id());
+                    }
+                }
+            }
+            on:pointermove=move |evenement: leptos::ev::PointerEvent| {
+                if en_cours.get_value() {
+                    // La barre part du bord gauche de la fenêtre : la position
+                    // du pointeur *est* la largeur.
+                    appliquer(borner(f64::from(evenement.client_x())));
+                }
+            }
+            on:pointerup=move |_| {
+                if en_cours.get_value() {
+                    en_cours.set_value(false);
+                    marquer_le_geste(false);
+                    ecrire_largeur(largeur.get_untracked());
+                }
+            }
+            on:pointercancel=move |_| {
+                if en_cours.get_value() {
+                    en_cours.set_value(false);
+                    marquer_le_geste(false);
+                    ecrire_largeur(largeur.get_untracked());
+                }
+            }
+            on:keydown=move |evenement: leptos::ev::KeyboardEvent| {
+                let actuelle = f64::from(largeur.get_untracked());
+                let cible = match evenement.key().as_str() {
+                    "ArrowLeft" => borner(actuelle - 16.0),
+                    "ArrowRight" => borner(actuelle + 16.0),
+                    "Home" => LARGEUR_MINIMALE,
+                    "End" => LARGEUR_MAXIMALE,
+                    _ => return,
+                };
+                // `Début` et `Fin` feraient défiler la page.
+                evenement.prevent_default();
+                appliquer(cible);
+                ecrire_largeur(cible);
+            }
+        ></div>
+    }
+}
+
 /// L'état du repli, partagé entre la barre et sa capsule.
 ///
 /// Un contexte plutôt qu'un prop : les deux formes et le bouton sont des
@@ -520,6 +665,7 @@ fn BarreLaterale() -> impl IntoView {
             class="chrome-d-app verre verre--barre fixed inset-y-0 start-0 z-40 hidden \
                    w-[var(--barre-laterale)] flex-col border-e border-filet px-3 py-5 lg:flex"
         >
+            <PoigneeDeLaBarre />
             // **Pas de marque en tête — l'app n'en porte aucune.**
             //
             // Elle y était depuis septembre, et l'argument tenait : c'est la
