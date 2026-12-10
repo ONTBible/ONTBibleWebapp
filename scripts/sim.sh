@@ -119,7 +119,10 @@ xcrun simctl io "$APPAREIL" screenshot "$SORTIE" >/dev/null 2>&1
 
 # Une capture presque entièrement noire est une page qui n'a pas fini de
 # charger, pas une page sombre : le site n'a aucun écran vide.
-python3 - "$SORTIE" <<'PY'
+# `uv`, pas le python du système : il n'a ni numpy ni rien d'autre, et la
+# vérification plantait après la capture — la capture était là, la trace finale
+# ne l'était pas.
+uv run -q --with pillow --with numpy python3 -I - "$SORTIE" <<'PY'
 import sys
 from PIL import Image
 import numpy as np
