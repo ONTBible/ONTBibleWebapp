@@ -140,6 +140,10 @@ struct Destination {
 
 impl Destination {
     /// L'adresse de cette destination dans un arbre donné.
+    ///
+    /// Read by the browser (the remembered tab) and by the route guard test;
+    /// the server build alone never calls it.
+    #[cfg_attr(not(any(feature = "hydrate", test)), allow(dead_code))]
     fn path(&self, tree: crate::domain::reading::Tree) -> String {
         format!("{}/{}", tree.root(), self.segment)
     }

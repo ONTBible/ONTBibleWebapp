@@ -58,6 +58,8 @@ impl Collapse {
     }
 }
 
+// Read and written only in the browser; the server build sees it unused.
+#[cfg(feature = "hydrate")]
 const KEY: &str = "ont.barre";
 
 #[cfg(feature = "hydrate")]
@@ -119,6 +121,7 @@ pub const DEFAULT_WIDTH: u32 = 280;
 
 /// Une clé à part et non un champ de `ont.barre` : le repli et la largeur
 /// sont deux choix, et un format changé de l'un ne doit pas effacer l'autre.
+#[cfg(feature = "hydrate")]
 const WIDTH_KEY: &str = "ont.barre.largeur";
 
 /// Ramener une position de pointeur à une largeur permise.

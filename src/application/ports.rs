@@ -166,6 +166,10 @@ pub enum AdministrationError {
     Unavailable,
     /// La réponse n'avait pas la forme attendue — ça se corrige dans le code.
     BrokenContract(String),
+    /// The backend refused the request itself (422): a subject it cannot
+    /// read, or a key it does not know. Carries its message, which is meant
+    /// for the person who typed the subject.
+    Refused(String),
 }
 
 #[cfg(feature = "ssr")]
@@ -176,14 +180,15 @@ impl std::fmt::Display for AdministrationError {
             Self::MissingRight => write!(f, "ce compte n'a pas le droit d'administration"),
             Self::Unavailable => write!(f, "le backend ne répond pas"),
             Self::BrokenContract(what) => write!(f, "réponse inattendue du backend : {what}"),
+            Self::Refused(why) => write!(f, "{why}"),
         }
     }
 }
 
-/// Le registre des droits, lu chez le backend.
+/// Le registre des droits, lu et modifié chez le backend.
 ///
-/// Un seul geste, parce que le premier jet de l'écran est en **lecture seule**
-/// et qu'un port qui offrirait d'écrire promettrait une route qui n'existe pas.
+/// The write half arrived with ONTBibleApp #453 — the route exists now, so the
+/// port offers it. Granting and removing are one gesture: a desired state.
 #[cfg(feature = "ssr")]
 #[async_trait::async_trait]
 pub trait Administration: Send + Sync {
@@ -199,6 +204,22 @@ pub trait Administration: Send + Sync {
     /// pour soi, à tout compte, et sa réponse est « rien » pour presque tous ;
     /// l'autre répond pour les autres, et seulement à qui en a le droit.
     async fn my_rights(&self, token: &str) -> Result<Vec<String>, AdministrationError>;
+
+    /// `PUT /administration/droits` — what `subject` holds **by grant** from
+    /// now on. The whole list, not a change; an empty list removes every
+    /// grant. The base (`ONT_DROITS`) is untouched whatever is sent.
+    async fn set_rights(
+        &self,
+        token: &str,
+        subject: &str,
+        rights: &[String],
+    ) -> Result<crate::domain::administration::RightsChange, AdministrationError>;
+
+    /// `GET /administration/journal` — who changed what, and when.
+    async fn journal(
+        &self,
+        token: &str,
+    ) -> Result<Vec<crate::domain::administration::JournalEntry>, AdministrationError>;
 }
 
 /// La synchronisation des surlignages, telle que le site en a besoin.

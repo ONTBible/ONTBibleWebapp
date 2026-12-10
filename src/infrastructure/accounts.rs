@@ -460,6 +460,58 @@ impl crate::application::ports::Administration for BackendAdministration {
             .map_err(|error| Error::BrokenContract(error.to_string()))
     }
 
+    async fn set_rights(
+        &self,
+        token: &str,
+        subject: &str,
+        rights: &[String],
+    ) -> Result<
+        crate::domain::administration::RightsChange,
+        crate::application::ports::AdministrationError,
+    > {
+        // The backend's field names, which are its contract.
+        #[derive(serde::Serialize)]
+        struct Body<'a> {
+            #[serde(rename = "sujet")]
+            subject: &'a str,
+            #[serde(rename = "droits")]
+            rights: &'a [String],
+        }
+        let response = self
+            .client
+            .put(format!("{}/administration/droits", self.root))
+            .header(reqwest::header::AUTHORIZATION, BackendSync::bearer(token))
+            .json(&Body { subject, rights })
+            .send()
+            .await
+            .map_err(|_| crate::application::ports::AdministrationError::Unavailable)?;
+        read_administration_response(response).await
+    }
+
+    async fn journal(
+        &self,
+        token: &str,
+    ) -> Result<
+        Vec<crate::domain::administration::JournalEntry>,
+        crate::application::ports::AdministrationError,
+    > {
+        #[derive(serde::Deserialize)]
+        struct Body {
+            #[serde(rename = "entrees")]
+            entries: Vec<crate::domain::administration::JournalEntry>,
+        }
+        let response = self
+            .client
+            .get(format!("{}/administration/journal", self.root))
+            .header(reqwest::header::AUTHORIZATION, BackendSync::bearer(token))
+            .send()
+            .await
+            .map_err(|_| crate::application::ports::AdministrationError::Unavailable)?;
+        read_administration_response::<Body>(response)
+            .await
+            .map(|body| body.entries)
+    }
+
     async fn my_rights(
         &self,
         token: &str,
@@ -493,5 +545,37 @@ impl crate::application::ports::Administration for BackendAdministration {
             .await
             .map(|body| body.rights)
             .map_err(|error| Error::BrokenContract(error.to_string()))
+    }
+}
+
+/// The four answers of an administration route, read the same way for each.
+///
+/// **422 carries a sentence for a person** — a subject the backend cannot
+/// read, a key it does not know — and the screen shows it under the field.
+/// The two refusals stay apart, as everywhere else in this module.
+async fn read_administration_response<T: serde::de::DeserializeOwned>(
+    response: reqwest::Response,
+) -> Result<T, crate::application::ports::AdministrationError> {
+    use crate::application::ports::AdministrationError as Error;
+    match response.status() {
+        reqwest::StatusCode::UNAUTHORIZED => Err(Error::Rejected),
+        reqwest::StatusCode::FORBIDDEN => Err(Error::MissingRight),
+        reqwest::StatusCode::UNPROCESSABLE_ENTITY => {
+            #[derive(serde::Deserialize)]
+            struct Refusal {
+                error: String,
+            }
+            let why = response
+                .json::<Refusal>()
+                .await
+                .map(|r| r.error)
+                .unwrap_or_else(|_| "demande refusée par le serveur".to_string());
+            Err(Error::Refused(why))
+        }
+        status if !status.is_success() => Err(Error::Unavailable),
+        _ => response
+            .json::<T>()
+            .await
+            .map_err(|error| Error::BrokenContract(error.to_string())),
     }
 }
