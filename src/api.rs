@@ -243,6 +243,8 @@ pub async fn versets(
 /// Le résumé d'une fiche, pour l'index du lexique.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ResumeDto {
+    /// Combien de fois le corpus emploie ce terme — zéro pour un nom propre.
+    pub occurrences: u32,
     pub lemme: String,
     pub titre: String,
     pub hebreu: String,
@@ -270,6 +272,7 @@ pub async fn lexique() -> Result<Vec<ResumeDto>, ServerFnError> {
         .entrees()
         .iter()
         .map(|e| ResumeDto {
+            occurrences: e.occurrences,
             lemme: e.lemme.clone(),
             titre: e.titre.clone(),
             hebreu: e.hebreu.clone(),

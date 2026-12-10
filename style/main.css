@@ -191,6 +191,17 @@
      `jetons.css`, il ne manquait que la correspondance.                    */
   --color-sur-marque: var(--ont-onBrand);
 
+  /* **La colonne de la barre latérale, et le creux que le contenu lui
+     laisse.** Un seul nombre pour trois fichiers — la barre, le gabarit de
+     page et le pied — là où `16.5rem` était écrit trois fois.
+
+     ==Un nombre répété dans trois fichiers n'est pas une constante, c'est
+     trois constantes qui se ressemblent aujourd'hui.== Il le fallait de toute
+     façon : repliée, la barre ne prend plus de place, et le contenu doit le
+     savoir sans qu'aucun des trois ne connaisse l'état.                  */
+  --barre-laterale: 16.5rem;
+
+
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
      sur une teinte chaude —, de l'encre à 10 % sur du parchemin, où c'est le
@@ -585,6 +596,42 @@
     /* Le décollement : ce qui dit qu'il flotte au-dessus et non qu'il est posé
        dedans. Très basse et très large — on veut un soupçon, pas un relief. */
     0 4px 20px -6px color-mix(in srgb, black 30%, transparent);
+}
+
+/* **La barre latérale est une surface, pas un pan de page.**
+
+   Mesuré le 10 décembre 2026 sur deux captures prises au même instant,
+   l'app iPad et la webapp installée :
+
+       l'app     barre #2A2128   contenu #261016   la barre est PLUS CLAIRE
+       le site   barre #261017   contenu #281218   la barre était plus SOMBRE
+
+   ==Le rapport était inversé, et c'est lui qui compte : une surface se lit
+   comme détachée parce qu'elle est plus claire que ce qu'elle borde, pas
+   parce qu'elle a telle teinte.==
+
+   Sa couleur exacte n'est pas reproductible et il ne faut pas la chercher :
+   307° à 18 % de saturation, quand toute la rampe du site tient 343°. C'est
+   la matière système de l'iPad, qui **désature ce qu'elle floute**. La copier
+   au pixel sortirait la barre de la peau mystique pour la faire ressembler à
+   iPadOS — ce que la session macOS avait déjà déconseillé pour sa propre
+   barre, et pour la même raison.
+
+   On corrige donc le rapport, et la teinte reste à nous.                   */
+/* **Repliée, la colonne disparaît.** C'est tout ce que le reste du site a
+   besoin de savoir : il lit un creux, jamais un état.
+ *
+ * ==Hors du `@theme`, et ce n'est pas un rangement : Tailwind v4 le refuse.==
+ * Un bloc `@theme` ne porte que des propriétés personnalisées et des
+ * `@keyframes` ; une règle imbriquée dedans casse la compilation de la
+ * feuille entière — et donc le serveur de développement, silencieusement,
+ * puisqu'il garde la dernière feuille qui compilait. */
+:root[data-barre='repliee'] {
+  --barre-laterale: 0rem;
+}
+
+.verre--barre {
+  background-color: color-mix(in srgb, var(--color-surface-haute) 76%, transparent);
 }
 
 /* Sans `backdrop-filter`, le fond devient opaque plutôt que de laisser lire le
@@ -3605,6 +3652,19 @@ select,
 .ecran-app .pastille-de-lecture {
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-size: var(--ont-ui-subheadline-taille);
+}
+
+/* **Une liste peut refuser le chevron, même sous l'app.**
+ *
+ * L'app le garde sur la Bible et le retire du lexique — relevé dans
+ * `LexiconTab.swift`, dont la ligne porte le lemme, l'hébreu et un compte,
+ * et rien d'autre. Une ligne de livre mène à un texte ; une entrée de lexique
+ * ouvre une fiche *et* dit combien de fois le corpus l'emploie.
+ *
+ * ==Le même habillage peut vouloir deux choses différentes sur deux listes :
+ * c'est la liste qui sait, pas l'écran qui la porte.== */
+.liste-sans-chevron .chevron {
+  display: none;
 }
 
 /* Le chevron dit « on peut toucher » ; à 60 % d'encre douce il ne le disait

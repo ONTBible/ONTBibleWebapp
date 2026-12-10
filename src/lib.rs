@@ -23,7 +23,19 @@
 // branche rebasée, et l'étape « Les tests » du déploiement a échoué sur le même
 // contenu, avec la même commande. À cette profondeur-là, l'ordre de
 // monomorphisation suffit à faire basculer.
-#![recursion_limit = "256"]
+// **Relevée une seconde fois le 10 décembre 2026**, de 256 à 1024.
+//
+// 256 avait tenu une heure. Le dialogue d'ouverture, la capsule d'onglets et
+// le compteur du lexique ont remangé la marge — chaque composant ajouté
+// enfonce d'un cran le type unique dont Leptos fait la vue d'une page.
+//
+// ==Une limite relevée au plus juste se remange au prochain composant.== On
+// ne gagne rien à la serrer : ce n'est pas un budget qu'on dépense, c'est une
+// borne que `rustc` applique à la profondeur de ses propres requêtes, et elle
+// ne coûte rien tant qu'on ne l'atteint pas.
+//
+// 1024 donne de la marge pour un chantier entier plutôt que pour une heure.
+#![recursion_limit = "1024"]
 
 //! Le site de La Bible ONT.
 //!

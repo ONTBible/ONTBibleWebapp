@@ -21,5 +21,6 @@ pub mod ouverture;
 pub mod pages;
 pub mod position;
 pub mod raccourcis;
+pub mod repli;
 pub mod tete;
 pub mod veille;
