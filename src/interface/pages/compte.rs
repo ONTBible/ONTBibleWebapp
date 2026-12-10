@@ -1,4 +1,5 @@
 use leptos::prelude::*;
+use leptos_router::components::A;
 use leptos_router::hooks::use_query_map;
 
 use crate::api::mon_compte;
@@ -23,6 +24,20 @@ use crate::interface::tete::Tete;
 /// qui exigerait un compte pour lire ferait de cette lecture une donnée.
 #[component]
 pub fn Compte() -> impl IntoView {
+    // **Deux pages, une par arbre.** L'auteur a demandé le 10 décembre 2026
+    // que la page « Vous » de la webapp soit *exactement* l'onglet Vous de
+    // l'app iOS, et que rien n'y reste de l'ancienne sauf le choix de
+    // l'habillage. L'édition garde la sienne : elle reproduit la production.
+    if crate::interface::arbre::sous_l_edition() {
+        view! { <CompteDeLEdition /> }.into_any()
+    } else {
+        view! { <VousDeLApp /> }.into_any()
+    }
+}
+
+/// La page « Vous » de l'édition — celle d'avant le 10 décembre 2026.
+#[component]
+fn CompteDeLEdition() -> impl IntoView {
     let requete = use_query_map();
     let etat = Resource::new_blocking(|| (), |_| async { mon_compte().await });
 
@@ -395,8 +410,9 @@ fn Ferme() -> impl IntoView {
 /// que j'ai marqué dans *Bereshit* », pas « ce que j'ai marqué mardi ». Et le
 /// texte de chaque verset est **recomposé depuis le corpus** — il n'est stocké
 /// nulle part, ce qui le garde juste quand une traduction est révisée.
+/// `seul` : l'écran « Surlignages » de la webapp, qui porte déjà son titre.
 #[component]
-fn MesVersets() -> impl IntoView {
+fn MesVersets(#[prop(optional)] seul: bool) -> impl IntoView {
     let versets = Resource::new_blocking(|| (), |_| async { crate::api::mes_versets().await });
 
     // Un surlignage posé sur le téléphone paraît ici sans qu'on recharge.
@@ -410,8 +426,8 @@ fn MesVersets() -> impl IntoView {
     let (filtre, poser_filtre) = signal(None::<String>);
 
     view! {
-        <div class="mt-14 border-t border-filet pt-10">
-            <h2 class="text-2xl">"Vos versets"</h2>
+        <div class=if seul { "" } else { "mt-14 border-t border-filet pt-10" }>
+            {(!seul).then(|| view! { <h2 class="text-2xl">"Vos versets"</h2> })}
 
             <Transition fallback=|| {
                 view! {
@@ -667,8 +683,9 @@ fn FiltreCouleur(
 /// celui qui existe, on relit sa valeur avant d'écrire le reste pour ne pas
 /// l'effacer, et à défaut on montre les initiales — ce que fait l'app quand un
 /// lecteur n'a pas posé d'image.
+/// `seul` : l'écran « Profil » de la webapp, qui porte déjà son titre.
 #[component]
-fn MonProfil() -> impl IntoView {
+fn MonProfil(#[prop(optional)] seul: bool) -> impl IntoView {
     // **`Transition` et non `Suspense`, et c'est tout le sujet de PRO-250.**
     //
     // Les deux attendent une ressource ; ils ne font pas la même chose quand
@@ -721,8 +738,8 @@ fn MonProfil() -> impl IntoView {
     });
 
     view! {
-        <div class="mt-14 border-t border-filet pt-10">
-            <h2 class="text-2xl">"Vous"</h2>
+        <div class=if seul { "" } else { "mt-14 border-t border-filet pt-10" }>
+            {(!seul).then(|| view! { <h2 class="text-2xl">"Vous"</h2> })}
 
             <Transition fallback=|| {
                 view! {
@@ -974,7 +991,7 @@ fn LeRegistre() -> impl IntoView {
     let recu = Signal::derive(move || prefs.get().francais);
 
     view! {
-        <EnteteDeSection sobre=true>"Le corpus"</EnteteDeSection>
+        <EnteteDeSection sobre=true>"Le Corpus"</EnteteDeSection>
         <Groupe>
             <li>
                 <label class="group flex cursor-pointer items-center justify-between gap-6 px-4 py-3.5">
@@ -1047,7 +1064,7 @@ fn LHabillage() -> impl IntoView {
                             <label class="presse--ligne survol flex cursor-pointer items-start justify-between gap-5 px-4 py-3.5">
                                 <span class="min-w-0">
                                     <span class="block text-encre">{habillage.libelle()}</span>
-                                    <span class="mt-1 block text-sm text-encre-douce text-pretty">
+                                    <span class="note-de-choix mt-1 block text-sm text-encre-douce text-pretty">
                                         {habillage.note()}
                                     </span>
                                 </span>
@@ -1205,5 +1222,296 @@ fn Credits() -> impl IntoView {
                 valeur=Box::new(|| view! { "Ezra SIL — OFL" }.into_any())
             />
         </Groupe>
+    }
+}
+
+// ══ « Vous », comme l'app ═══════════════════════════════════════════════════
+//
+// L'onglet Vous de l'app iOS (`YouTab.swift`), section par section, dans son
+// ordre et avec ses mots. Trois écarts, tous arbitrés par l'auteur le
+// 10 décembre 2026 :
+//
+// - **pas de Notifications** : le site n'en envoie pas (§8 quinquies) ;
+// - **pas d'Options de partage** : l'image de partage n'a pas de réglages ici ;
+// - **l'habillage**, qui n'existe que sur le site, a sa propre section — c'est
+//   la seule chose gardée de l'ancienne page.
+
+#[component]
+fn VousDeLApp() -> impl IntoView {
+    let etat = Resource::new_blocking(|| (), |_| async { mon_compte().await });
+
+    view! {
+        <Tete
+            titre="Votre compte"
+            description="Ouvrir un compte pour retrouver vos surlignages et vos notes \
+                         d'un appareil à l'autre. La lecture, elle, n'en demande aucun."
+            chemin=crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant())
+        />
+
+        // **Sans `corpus`**, délibérément : le curseur de taille du corps ne
+        // doit pas faire enfler les boutons ni les cartes (§8 duodecies).
+        <PageDeLecture liste=true titre="Vous">
+            // `vous-de-l-app` : les rangées de cet onglet sont des réglages, en
+            // graisse normale (`ontCarteDeLigne`), là où celles de la Bible
+            // sont des titres en `headline`. La feuille fait la différence.
+            <div class="vous-de-l-app">
+            // `Transition` et non `Suspense` : c'est ce qui empêche la section
+            // de sauter quand l'état du compte arrive (PRO-250).
+            <Transition fallback=|| {
+                view! { <crate::interface::design::Attente lignes=3 bouton=true /> }
+            }>
+                {move || Suspend::new(async move {
+                    let connecte = etat.await.map(|e| e.connecte).unwrap_or(false);
+                    if connecte {
+                        view! { <CompteOuvertDeLApp /> }.into_any()
+                    } else {
+                        view! { <CompteFermeDeLApp /> }.into_any()
+                    }
+                })}
+            </Transition>
+
+            <EnteteDeSection sobre=true>"Lecture"</EnteteDeSection>
+            <Groupe>
+                <Ligne
+                    chemin=Some(crate::domaine::chemins::reglages(crate::interface::arbre::arbre_maintenant()))
+                    titre=Box::new(|| view! { "Réglages de lecture" }.into_any())
+                />
+                <Ligne
+                    chemin=Some(crate::domaine::chemins::surlignages(crate::interface::arbre::arbre_maintenant()))
+                    titre=Box::new(|| view! { "Surlignages" }.into_any())
+                />
+            </Groupe>
+
+            <LeRegistre />
+            <LeCorpusDeLApp />
+            <LHabillage />
+            <CreditsDeLApp />
+            </div>
+        </PageDeLecture>
+    }
+}
+
+/// Déconnecté — `AccountSection`, cas `.signedOut` et `.failed`.
+#[component]
+fn CompteFermeDeLApp() -> impl IntoView {
+    let disponibles: Vec<Fournisseur> = Fournisseur::tous()
+        .into_iter()
+        .filter(|f| crate::interface::compte_public::disponible(*f))
+        .collect();
+
+    view! {
+        <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
+        <Groupe>
+            // Les boutons **dans** la carte, empilés : la forme de l'app, où la
+            // section porte une pile de capsules et non une rangée.
+            <li class="flex flex-col gap-2 p-3">
+                {disponibles
+                    .iter()
+                    .map(|f| {
+                        let f = *f;
+                        view! {
+                            <a
+                                rel="external"
+                                href=format!("/fr/compte/aller/{}", f.cle())
+                                class="presse survol survol--souleve flex items-center justify-center gap-3 rounded-full bg-marque-encre px-6 py-3 text-center text-sur-marque-accent no-underline"
+                            >
+                                <svg
+                                    aria-hidden="true"
+                                    viewBox="0 0 512 512"
+                                    fill="currentColor"
+                                    class="size-[1.15em] shrink-0"
+                                >
+                                    <path d=crate::interface::design::symboles::trace(
+                                        &format!("marque-{}", f.cle()),
+                                        false,
+                                    ) />
+                                </svg>
+                                <span>"Continuer avec " {f.nom()}</span>
+                            </a>
+                        }
+                    })
+                    .collect_view()}
+            </li>
+        </Groupe>
+        <PiedDeSection>
+            {move || {
+                erreur_de_connexion()
+                    .map(|message| {
+                        view! {
+                            <span
+                                role="alert"
+                                class="mb-2 block rounded-bloc bg-accentuation/12 px-3 py-2 text-accentuation"
+                            >
+                                {message}
+                            </span>
+                        }
+                    })
+            }}
+            "La lecture, les surlignages et les notes fonctionnent entièrement sans compte. "
+            "La connexion ne sert qu'à les retrouver sur un autre appareil."
+            // **Le serveur local, dit au pied et non en tête.** La connexion
+            // ne peut pas y aboutir — l'adresse de retour déclarée chez les
+            // fournisseurs est `ontbible.com` (PRO-249). Le message occupait
+            // tout le haut de la page ; il en est la note, pas le sujet.
+            {cfg!(debug_assertions)
+                .then(|| {
+                    view! {
+                        <span class="mt-2 block">
+                            "Sur ce serveur local, la connexion ne peut pas aboutir\u{a0}: "
+                            "les fournisseurs renvoient vers "
+                            <Lien href="https://ontbible.com/fr/webapp/compte">"ontbible.com"</Lien>
+                            "."
+                        </span>
+                    }
+                })}
+        </PiedDeSection>
+    }
+}
+
+/// Connecté — `AccountSection`, cas `.signedIn`.
+///
+/// La section de synchronisation de l'app n'a pas d'équivalent : le site ne
+/// garde rien sur l'appareil qui demanderait d'être poussé, il lit et écrit au
+/// serveur directement.
+#[component]
+fn CompteOuvertDeLApp() -> impl IntoView {
+    view! {
+        <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
+        <Groupe>
+            <Ligne
+                chemin=Some(crate::domaine::chemins::profil(crate::interface::arbre::arbre_maintenant()))
+                titre=Box::new(|| view! { "Profil" }.into_any())
+                sous_titre=Box::new(|| view! { "Votre nom et votre portrait" }.into_any())
+            />
+        </Groupe>
+
+        <Groupe>
+            // `<a>` et non `<A>` : `partir` est une route du serveur, qui pose
+            // un cookie. Le routeur la chercherait parmi les pages.
+            <li class="survol ps-4">
+                <a
+                    rel="external"
+                    href="/fr/compte/partir"
+                    class="presse--ligne filet flex items-center border-b border-filet/50 py-2.5 pe-4 text-encre no-underline"
+                >
+                    "Se déconnecter"
+                </a>
+            </li>
+            <li class="survol ps-4">
+                <A
+                    href="/fr/confidentialite"
+                    attr:class="presse--ligne filet flex items-center py-2.5 pe-4 text-[var(--ont-danger)] no-underline"
+                >
+                    "Supprimer mon compte"
+                </A>
+            </li>
+        </Groupe>
+        <PiedDeSection>
+            "La suppression efface la copie sur le serveur. Vos annotations restent "
+            "sur cet appareil."
+        </PiedDeSection>
+    }
+}
+
+/// Les chiffres du corpus — les trois lignes de l'app, dans ses mots.
+#[component]
+fn LeCorpusDeLApp() -> impl IntoView {
+    view! {
+        <Groupe>
+            <Ligne
+                titre=Box::new(|| view! { "Slots rédigés" }.into_any())
+                valeur=Box::new(|| {
+                    view! {
+                        <span class="chiffres-tableau whitespace-nowrap">
+                            {env!("CORPUS_LIVRES_ECRITS")} " / " {env!("CORPUS_LIVRES")}
+                        </span>
+                    }
+                        .into_any()
+                })
+            />
+            <Ligne
+                titre=Box::new(|| view! { "Versets" }.into_any())
+                valeur=Box::new(|| {
+                    view! { <span class="chiffres-tableau">{env!("CORPUS_VERSETS")}</span> }
+                        .into_any()
+                })
+            />
+            <Ligne
+                titre=Box::new(|| view! { "Entrées de lexique" }.into_any())
+                valeur=Box::new(|| {
+                    view! { <span class="chiffres-tableau">{env!("CORPUS_LEXIQUE")}</span> }
+                        .into_any()
+                })
+            />
+        </Groupe>
+        <PiedDeSection>
+            "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que "
+            "les unités sont verrouillées."
+        </PiedDeSection>
+    }
+}
+
+/// Les crédits de l'app, et la fonte du corps qu'elle oublie.
+///
+/// L'app écrit « Titres — Frank Ruhl Libre » : ses titres sont en Jost depuis
+/// août (`ONTFonts.display`). On écrit ce qui est vrai, et l'écart est signalé
+/// à la session iOS. Literata reste nommée : la licence OFL veut que la
+/// licence parte avec la fonte, et la nommer satisfait ce que la lettre protège.
+#[component]
+fn CreditsDeLApp() -> impl IntoView {
+    view! {
+        <EnteteDeSection sobre=true>"Crédits"</EnteteDeSection>
+        <Groupe>
+            <Ligne
+                titre=Box::new(|| view! { "Traduction" }.into_any())
+                valeur=Box::new(|| view! { "Gloire Bikouta" }.into_any())
+            />
+            <Ligne
+                titre=Box::new(|| view! { "Hébreu" }.into_any())
+                valeur=Box::new(|| view! { "Ezra SIL — SIL Open Font License" }.into_any())
+            />
+            <Ligne
+                titre=Box::new(|| view! { "Titres" }.into_any())
+                valeur=Box::new(|| view! { "Jost — OFL" }.into_any())
+            />
+            <Ligne
+                titre=Box::new(|| view! { "Corps du texte" }.into_any())
+                valeur=Box::new(|| view! { "Literata — OFL" }.into_any())
+            />
+        </Groupe>
+    }
+}
+
+/// `/fr/<arbre>/compte/surlignages` — le `NavigationLink` « Surlignages ».
+#[component]
+pub fn Surlignages() -> impl IntoView {
+    view! {
+        <Tete
+            titre="Vos surlignages"
+            description="Les versets que vous avez marqués, par couleur. Ils suivent \
+                         votre compte entre le site et l'application."
+            chemin=crate::domaine::chemins::surlignages(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
+        />
+        <PageDeLecture liste=true titre="Surlignages">
+            <MesVersets seul=true />
+        </PageDeLecture>
+    }
+}
+
+/// `/fr/<arbre>/compte/profil` — l'en-tête du profil, et son écran.
+#[component]
+pub fn Profil() -> impl IntoView {
+    view! {
+        <Tete
+            titre="Votre profil"
+            description="Votre nom et votre portrait, tels qu'ils suivent votre compte \
+                         sur tous vos appareils."
+            chemin=crate::domaine::chemins::profil(crate::interface::arbre::arbre_maintenant())
+            hors_index=true
+        />
+        <PageDeLecture liste=true titre="Profil">
+            <MonProfil seul=true />
+        </PageDeLecture>
     }
 }
