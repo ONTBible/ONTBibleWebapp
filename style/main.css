@@ -635,34 +635,29 @@
   --barre-laterale: 0rem;
 }
 
-/* **Le fond d'un écran d'app est `surface`, pas `background`.**
+/* **Le fond d'un écran d'app reste la nuit — et j'ai failli le casser.**
  *
- * Mesuré le 10 décembre 2026, mêmes deux captures : le contenu de l'app rend
- * `#261016` — exactement notre jeton `surface` —, le nôtre `#1D0E12`, qui est
- * la nuit plus le grain.
+ * J'avais mesuré `#261016` sur une capture de `BibleTab`, reconnu notre jeton
+ * `surface` au bit près, et posé la règle « le contenu d'un écran d'app est
+ * surélevé ». La session iOS a objecté que l'app ne peint **aucun** fond à la
+ * racine sur iOS, et que `#261016` est le jeton des **cartes**.
  *
- * **La valeur est exacte, et mon premier motif était faux.** J'avais écrit
- * que le volet de détail d'un `NavigationSplitView` est surélevé d'un cran.
- * La session iOS l'a corrigé le 10 décembre 2026 : ce composant n'existe que
- * dans la cible **Mac**. Sur iPad, c'est un seul `TabView` en
- * `.sidebarAdaptable` — la bascule d'Apple Music —, jamais une vue scindée.
+ * Vérifié sur la même capture, en traversant le contenu de haut en bas plutôt
+ * qu'en prélevant un point :
  *
- * ==Une règle juste par sa valeur et fausse par son motif se tient jusqu'au
- * jour où le motif compte. Ce jour-là, rien dans l'énoncé ne dit où
- * regarder.==
+ *     y=1500   #1B0D11   le fond de page
+ *     y=1700   #261016   une CARTE
+ *     y=2200   #1B0C10   le fond de page
  *
- * Ce qui reste vrai, et qui suffit : la barre et le contenu doivent être
- * **deux plans**, et c'est le contenu surélevé qui le donne.
+ * J'avais prélevé **sur une carte**. Le fond de page de l'app vaut `#1B0C10`,
+ * le nôtre `#1D0E12` — deux points d'écart par canal. Il était déjà juste.
  *
- * ==Deux surfaces qui partagent un fond ne se lisent pas comme deux
- * surfaces.== On avait corrigé la barre ; le contenu manquait, et il porte la
- * moitié du rapport.
+ * ==Un prélèvement ponctuel ne dit pas sur quoi il est tombé. Une traversée,
+ * si.== Et la règle que j'en avais tirée aurait cassé ce qui marchait, en
+ * paraissant corriger.
  *
- * Seulement sous l'app : l'édition garde la nuit, qui est sa peau depuis
- * août et que le §5 a choisie en trois essais. */
-.ecran-app {
-  background-color: var(--color-surface);
-}
+ * Ce qui est vrai : la page porte la nuit, les cartes portent `surface`.
+ * Deux plans, mais pas ceux que j'avais posés.                            */
 
 .verre--barre {
   /* **La matière de la barre n'est pas dans notre rampe, et il a fallu trois
