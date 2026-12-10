@@ -247,6 +247,103 @@ fn Signe(
     }
 }
 
+/// Le portrait du bas de barre — photo, initiales, ou silhouette.
+///
+/// ## Trois états, et l'app n'en a que deux sur iPhone
+///
+/// Relevé par la session iOS le 10 décembre 2026 : en barre latérale, l'app
+/// fait **photo → initiales → silhouette** ; en barre d'onglets, seulement
+/// **photo → silhouette**.
+///
+/// Ce n'est pas un oubli, c'est une contrainte de plateforme : *une barre
+/// d'onglets veut une `Image`, pas une vue*, et des initiales demandent un
+/// texte sur un cercle. Lui en donner ne produit pas une erreur — ça produit
+/// un onglet **sans icône du tout**.
+///
+/// ==Le web n'a pas cette contrainte, donc les trois états valent partout.
+/// On est alors en avance sur l'app, pas conforme à elle== — et c'est dit
+/// plutôt que découvert.
+///
+/// ## La géométrie vient de l'app, le `cover` est la seule chose qui compte
+///
+/// `PortraitDOnglet` rend à **26 pt**, en cercle, avec `max` des deux
+/// rapports d'échelle — c'est-à-dire `object-fit: cover`. Avec `contain`, une
+/// photo non carrée laisserait des bords vides dans le rond.
+///
+/// La taille est en `em` et non en pixels : elle suit la taille du texte,
+/// comme tout le reste chez l'app. *Une icône qui ne grandit pas avec son
+/// texte casse à l'endroit où l'on en a le plus besoin.*
+#[component]
+fn CompteDeLaBarre() -> impl IntoView {
+    let profil = Resource::new(|| (), |_| async { crate::api::mon_profil().await });
+
+    view! {
+        <Suspense fallback=|| {
+            view! {
+                <Signe nom="compte" plein=true />
+                <span class="truncate">"Vous"</span>
+            }
+        }>
+            {move || {
+                let lu = profil.get().and_then(Result::ok).flatten();
+                let Some(p) = lu else {
+                    // Sans compte, la silhouette — c'est l'état par défaut de
+                    // l'app aussi, et il ne promet rien.
+                    return view! {
+                        <Signe nom="compte" plein=true />
+                        <span class="truncate">"Vous"</span>
+                    }
+                        .into_any();
+                };
+                let image = p
+                    .portrait
+                    .as_deref()
+                    .and_then(crate::domaine::profil::adresse_du_portrait);
+                let initiales = p.initiales();
+                let nom = p.nom_de_barre();
+                let avec = move |signe: leptos::prelude::AnyView| {
+                    view! {
+                        {signe}
+                        <span class="truncate">{nom.clone()}</span>
+                    }
+                        .into_any()
+                };
+                match (image, initiales.is_empty()) {
+                    (Some(adresse), _) => {
+                        avec(
+                            view! {
+                            <img
+                                src=adresse
+                                alt=""
+                                aria-hidden="true"
+                                class="size-[1.6em] shrink-0 rounded-full object-cover"
+                            />
+                            }
+                                .into_any(),
+                        )
+                    }
+                    (None, false) => {
+                        avec(
+                            view! {
+                            <span
+                                aria-hidden="true"
+                                class="flex size-[1.6em] shrink-0 items-center justify-center \
+                                       rounded-full bg-marque-encre text-[0.62em] font-medium \
+                                       text-sur-marque"
+                            >
+                                {initiales}
+                            </span>
+                            }
+                                .into_any(),
+                        )
+                    }
+                    (None, true) => avec(view! { <Signe nom="compte" plein=true /> }.into_any()),
+                }
+            }}
+        </Suspense>
+    }
+}
+
 /// La navigation de la liseuse, dans ses deux formes.
 ///
 /// Une seule déclaration rend les deux : la même liste, deux habillages, choisis
@@ -738,8 +835,7 @@ fn BarreLaterale() -> impl IntoView {
                     )
                     attr:class="presse--ligne survol flex items-center gap-2.5 rounded-full px-3 py-2 font-titre text-sm text-encre [&>svg]:text-accent no-underline hover:text-encre"
                 >
-                    <Signe nom="compte" plein=true />
-                    "Vous"
+                    <CompteDeLaBarre />
                 </A>
             </div>
         </nav>
