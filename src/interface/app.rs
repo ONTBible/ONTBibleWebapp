@@ -296,6 +296,9 @@ pub fn App() -> impl IntoView {
                 // le comptage des marqueurs. ==Ce qui ne rend rien ne doit pas
                 // se rendre.==
                 crate::interface::defilement::remonter_en_haut();
+                // Les raccourcis de l'app macOS — `raccourcis.rs`. Une fonction
+                // et non un composant, pour la même raison.
+                crate::interface::raccourcis::ecouter_le_clavier();
             }
             <crate::interface::design::SuiviDuSens />
             // Le segment de langue est délibéré (§4) : il épargne une migration

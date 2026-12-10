@@ -20,5 +20,6 @@ pub mod historique;
 pub mod ouverture;
 pub mod pages;
 pub mod position;
+pub mod raccourcis;
 pub mod tete;
 pub mod veille;
