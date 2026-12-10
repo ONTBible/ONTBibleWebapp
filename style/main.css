@@ -203,7 +203,14 @@
      tombe à 559 px sur une capture à 2×. Il valait 16,5 rem sans source
      écrite. C'est une largeur que `.sidebarAdaptable` décide, pas l'app :
      iPadOS peut la changer, et on suit ce qu'on voit. */
-  --barre-laterale: 17.5rem;
+  --barre-laterale: var(--barre-laterale-ouverte, 17.5rem);
+
+  /* **Deux variables, et il le faut.** La largeur tirée par le lecteur se
+     pose en style en ligne sur `<html>` — et un style en ligne gagne sur
+     toute règle de feuille. Posée directement sur `--barre-laterale`, elle
+     écraserait le repli, qui la met à zéro par une règle : la barre repliée
+     garderait sa place vide. La largeur *ouverte* vit donc à part, et
+     `--barre-laterale` reste celle qu'on lit, que le repli peut annuler. */
 
   /* Le voile d'une matière système — froid, et volontairement hors rampe.
      C'est la seule couleur du site qui ne dérive pas de 343°, et sa raison
@@ -703,6 +710,17 @@
  * que l'élément reste sous `z-50`. */
 .fond-de-barre {
   background-color: color-mix(in srgb, var(--materiau-systeme) 15%, var(--color-nuit));
+}
+
+/* **Pendant qu'on tire le bord de la barre.** Le pointeur quitte vite une
+ * poignée de 12 px : sans ces deux règles, il reprendrait le curseur de ce
+ * qu'il survole et traînerait une sélection de texte sur toute la page. Posé
+ * sur `<html>` le temps du geste seulement. */
+html.redimensionne,
+html.redimensionne * {
+  cursor: col-resize !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
 }
 
 .selection-de-barre {

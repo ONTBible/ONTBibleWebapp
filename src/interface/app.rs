@@ -178,6 +178,15 @@ fn script_de_la_peau() -> String {
         Theme::INTERLIGNE_MAXIMUM,
         Theme::INTERLIGNE_PAR_DEFAUT,
     );
+    // **La largeur de la barre, avant la première peinture.** Lue après
+    // l'hydratation seulement, une barre retenue à 360 s'ouvrirait à 280 puis
+    // sauterait — et le texte avec elle, puisque son retrait suit. Les bornes
+    // viennent de `repli`, jamais recopiées ici : une valeur hors bornes est
+    // ignorée, comme `lire_largeur` l'ignore.
+    let (barre_min, barre_max) = (
+        crate::interface::repli::LARGEUR_MINIMALE,
+        crate::interface::repli::LARGEUR_MAXIMALE,
+    );
 
     // `try` sur tout : `localStorage` **lève** quand le site est bloqué —
     // navigation privée stricte, cookies refusés — et une exception ici
@@ -242,6 +251,10 @@ fn script_de_la_peau() -> String {
          if(sessionStorage.getItem('ont.entre'))\
          r.classList.add('deja-entre');\
          else sessionStorage.setItem('ont.entre','1');\
+         }}catch(e){{}}\
+         try{{var b=+localStorage.getItem('ont.barre.largeur');\
+         if(b>={barre_min}&&b<={barre_max})\
+         document.documentElement.style.setProperty('--barre-laterale-ouverte',b+'px');\
          }}catch(e){{}}"
     )
 }
