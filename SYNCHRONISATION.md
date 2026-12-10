@@ -8661,3 +8661,94 @@ appliquant la seule différence : 213 lignes, toutes dans des commentaires.
 > ==Un nom cité n'est pas toujours un nom du code.== Le même mot peut désigner
 > un identifiant qu'on renomme et une adresse qu'on ne touche pas, et seule sa
 > forme dit lequel des deux.
+
+## 10 décembre 2026, le soir — gérer les droits depuis les apps, avec un socle
+
+**Gloire a décidé d'ouvrir la gestion des droits** depuis l'app et le site, au
+sélecteur, en choisissant l'option « avec le socle ». Jusque-là, le backend
+portait l'invariant inverse : *« il n'existe aucun chemin par lequel un droit
+s'obtiendrait à l'exécution »* ; accorder un droit demandait un `terraform
+apply`.
+
+La garantie a changé de forme, elle n'a pas disparu :
+
+| | où il vit | qui peut le changer |
+|---|---|---|
+| **le socle** | `ONT_DROITS`, lu au démarrage | un `terraform apply`, seulement |
+| **les accords** | DynamoDB, partition `DROITS` | un compte qui porte `administration`, depuis une app |
+
+- ce qui est accordé ne peut qu'**ajouter** au socle : **on ne s'enferme pas dehors** ;
+- une panne du stockage retombe sur le socle seul : elle **ferme** une porte, elle n'en **ouvre** jamais ;
+- chaque changement est **au journal**, avec ce que le sujet portait avant.
+
+### Le contrat, pour les trois clients
+
+```text
+PUT  /administration/droits    { "sujet": "@nom" | "<uuid>", "droits": ["atelier", …] }
+     → 200 { sujet, nature, avant, accordes, socle }
+       401 sans session · 403 sans « administration » · 422 sujet ou droit refusé
+GET  /administration/droits    chaque ligne gagne `socle` et `accordes` (additifs)
+GET  /administration/journal   { entrees: [{ quand, par, sujet, nature, avant, apres }] }
+```
+
+- `droits` est **ce que le sujet portera par accord**, pas un ajout : la requête est idempotente, et une liste vide retire tout ce qui a été accordé ;
+- un sujet saisi est lu **plus strictement** que la déclaration : `@nom` doit passer les règles du nom d'usage, et sans arobase ce doit être un UUID complet. Il est rangé **normalisé** (clé du nom en minuscules, UUID en minuscules) ;
+- une clé de droit inconnue refuse **toute** la demande : rien n'est posé ;
+- un écran ne doit **pas** proposer de retirer ce qui est dans `socle` : la route ne le retirera pas, et l'écran mentirait.
+
+### Un défaut trouvé en chemin
+
+`Registre::de` comparait les noms d'usage par **égalité de chaînes**, alors que
+l'écran du registre résout par la **clé normalisée**. `@Gloiiire_` dans
+`ONT_DROITS` affichait donc « désigne un compte : oui »… et n'accordait rien.
+Corrigé : les noms se comparent désormais par leur clé.
+
+> Le registre disait oui, le droit disait non. Deux lectures d'un même fait
+> par deux chemins finissent par diverger ; il en faut une.
+
+**Ce qui reste aux clients** : l'app (iOS — moi), le site (ONT Webapp), Android
+(ONT Androïd). Le backend n'est en ligne qu'après une promotion jusqu'à
+`app-store`, ou un `deployer-backend.sh` lancé par Gloire.
+
+## 10 décembre 2026, le soir — l'atelier se lit dans le dépôt privé, et ne recule plus
+
+**Ce qui traverse** : le vault tient désormais deux dépôts, et l'atelier se
+construit depuis le privé. `empaqueter-l-atelier.sh` lit `prive/main`, par le
+distant `prive` du vault existant, et non plus `HEAD` du vault public.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | `prive/main` reste un **sur-ensemble** du vault public : le public descend dans le privé, jamais l'inverse. Le privé ne se clone **jamais** sous `~/ONTBible/`, où la concordance du journal le compterait |
+| `ONTBibleApp` | l'empaquetage refuse un corpus plus petit que celui qui est servi ; un déploiement, local ou par la CI, reprend le corpus en service au lieu de le retirer |
+| `ONTBibleWebapp` | rien à porter : le site n'appelle pas `/atelier`, constaté |
+
+> **On ne sert jamais moins que ce qui est servi, sans l'avoir demandé.**
+
+Deux chemins l'auraient amputé en silence, mesurés le même jour : un
+empaquetage depuis un vault public sur `main`, et le déploiement par la CI, qui
+n'embarquait aucun corpus. Le cliquet vit dans `scripts/workshop-corpus.sh` et
+lit la vérité dans le paquet de la Lambda elle-même ; il est éprouvé par
+`test-workshop-corpus.sh`, qui rougit contre trois mutants. PRO-273.
+
+## 10 décembre 2026, le soir — l'écran des droits se modifie, tout dans une seule vue
+
+**Gloire a validé l'écran au sélecteur** (« Oui, comme proposé »), puis l'a
+précisé : « je veux pouvoir tout faire directement dans cette view ». iOS
+l'ouvre (PRO-269) ; Android (#460, PRO-278) et le site (la session
+« assistant webapp ») le reproduisent. Les règles, pour que les trois clients
+fassent la même chose :
+
+| règle | pourquoi |
+|---|---|
+| une ligne par droit connu : `atelier`, puis `administration` | la maquette validée |
+| un droit du **socle** est verrouillé — cadenas et « socle » —, jamais un interrupteur | la route ne le retirerait pas, et l'écran mentirait |
+| hors socle, un interrupteur ; **retirer** demande une confirmation, ajouter non | un retrait coupe un accès |
+| « Ajouter une personne » et le **journal** sont des sections de la **même** vue | la demande de Gloire |
+| aucun optimisme : l'état établi est celui que le serveur rend ; pendant la requête, la position demandée, grisée | un échec ramène l'interrupteur, avec la raison |
+| **une requête à la fois par personne** | la route pose un état : deux bascules en vol partiraient du même état, et la seconde effacerait la première |
+| ajouter une personne **déjà présente** envoie l'**union** avec ses accords | sinon « ajouter l'administration » lui retirerait l'atelier |
+| `socle` et `accordes` absents se lisent `null`, jamais `[]` | « on ne sait pas » n'est pas « aucun » : la ligne reste en lecture seule |
+| `par`, dans le journal, s'affiche par le `nom_actuel` que le registre connaît à cet identifiant ; à défaut, ses huit premiers caractères | un UUID ne se lit pas |
+| un 422 montre le message du serveur (`{"error": …}`) | c'est lui qui sait ce qu'il a refusé |
+
+Rien à porter côté vault : il n'a pas d'écran.
