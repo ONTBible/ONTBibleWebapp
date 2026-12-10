@@ -4,7 +4,7 @@
 //!
 //! Il ne porte **que la forme de la réponse** du backend. Pas de règle, pas de
 //! calcul : le site n'a aucune autorité sur les droits, il les affiche. Toute
-//! la logique vit dans `backend/src/domain/rights.rs`, et la redoubler ici
+//! la logique vit dans `backend/src/domain/droits.rs`, et la redoubler ici
 //! produirait deux vérités dont l'une vieillirait en silence.
 //!
 //! > ==Une liste recopiée d'un dépôt voisin ne se périme pas bruyamment : elle
@@ -26,7 +26,7 @@ pub struct RegistrySubject {
     #[serde(rename = "sujet")]
     pub subject: String,
 
-    /// `"name"` ou `"id"`. Chaîne libre à dessein : voir l'en-tête.
+    /// `"nom"` ou `"identifiant"`. Chaîne libre à dessein : voir l'en-tête.
     pub nature: String,
 
     /// Les clés des droits portés, dans l'ordre du backend.
@@ -78,7 +78,7 @@ impl RegistrySubject {
 }
 
 /// La clé du droit qui ouvre l'écran d'administration, telle que le backend
-/// la sert dans `GET /rights`.
+/// la sert dans `GET /droits`.
 ///
 /// **Une clé et non une liste** : l'en-tête de ce module refuse de recopier
 /// l'énumération du backend. Une clé est le contrat — `Droit::key()` le dit

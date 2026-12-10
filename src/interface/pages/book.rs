@@ -5,7 +5,7 @@ use crate::api::book;
 use crate::interface::design::{provide_preferences, ReadingPage, UnitList};
 use crate::interface::head::Head;
 
-/// `/fr/webapp/{book}` — les unités d'un livre.
+/// `/fr/webapp/{livre}` — les unités d'un livre.
 ///
 /// L'étage qui manquait entre le sommaire et le texte. Sans lui, la liseuse
 /// n'aurait que deux états : le plan des soixante-dix livres, et un chapitre
@@ -166,7 +166,7 @@ pub fn Book() -> impl IntoView {
 fn Absent() -> impl IntoView {
     // **Et elle répond 404.**
     //
-    // C'est la correction de `entry.rs`, portée à ses trois sœurs le
+    // C'est la correction de `fiche.rs`, portée à ses trois sœurs le
     // 28 novembre 2026. Là-bas le commentaire dit ce que son absence a coûté :
     // dix jours à ne pas voir que 2 878 liens menaient à des fiches vides,
     // « parce qu'un relevé par code voyait `200` sur chaque fiche et concluait
@@ -177,8 +177,8 @@ fn Absent() -> impl IntoView {
     // pour savoir ce qu'un site sert, et c'est le seul que personne ne pense à
     // vérifier.
     //
-    // Mesuré en production le 28 novembre : `/fr/read/henoch` et
-    // `/fr/read/bereshit/bereshit-99` rendaient `200`.
+    // Mesuré en production le 28 novembre : `/fr/lire/henoch` et
+    // `/fr/lire/bereshit/bereshit-99` rendaient `200`.
     //
     // ==Une page introuvable qui répond « tout va bien » est une garde
     // retournée contre celui qui mesure.==

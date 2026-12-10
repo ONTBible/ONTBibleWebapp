@@ -235,7 +235,7 @@ pub fn units_name() -> Signal<String> {
 /// ## Pourquoi il existe
 ///
 /// Le calcul vivait dans le seul sommaire. La page de lecture, elle, affichait
-/// `chapter.title` — le nom ONT brut. Un lecteur touchait donc « Chapitre 2 »
+/// `chapitre.titre` — le nom ONT brut. Un lecteur touchait donc « Chapitre 2 »
 /// et arrivait sur une page intitulée « Bereshit 2 » : deux écrans, un seul
 /// calcul, l'autre oublié. C'est le même défaut que la session de l'app a
 /// trouvé chez elle entre son sommaire et son sélecteur de renvoi.

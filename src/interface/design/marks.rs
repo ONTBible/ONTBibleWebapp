@@ -6,8 +6,8 @@ use crate::interface::design::Link;
 ///
 /// ## Pourquoi ces composants existent
 ///
-/// Le corpus porte ses marques dans le `.md` du vault : `**word**` devient un
-/// intraduisible, `==ProperName==` un nom propre, et [`crate::interface::design::verse`]
+/// Le corpus porte ses marques dans le `.md` du vault : `**mot**` devient un
+/// intraduisible, `==Nom==` un nom propre, et [`crate::interface::design::verse`]
 /// les rend en or et en bordeaux. La prose du site, elle, est écrite en
 /// littéraux Rust — elle ne traverse **aucun** de ces mécanismes.
 ///
@@ -23,7 +23,7 @@ use crate::interface::design::Link;
 ///
 /// ## Ils citent le corpus, ils ne le redéfinissent pas
 ///
-/// Les classes sont exactement celles de `verse.rs`. Le jour où l'or change de
+/// Les classes sont exactement celles de `verset.rs`. Le jour où l'or change de
 /// valeur, les deux changent ensemble — il n'y a pas de seconde table de
 /// correspondance à tenir d'accord.
 ///
@@ -51,7 +51,7 @@ pub fn Term(
 /// Un nom propre hébreu — bordeaux, inerte.
 ///
 /// Même rendu que `Node::Emphasis`, parce que c'est la même chose : depuis la
-/// généralisation du §2.5 bis, le vault balise tout nom propre en `==ProperName==`.
+/// généralisation du §2.5 bis, le vault balise tout nom propre en `==Nom==`.
 ///
 /// ## Les noms hébreux seulement
 ///

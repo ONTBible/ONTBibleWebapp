@@ -4,7 +4,7 @@ use leptos::prelude::*;
 ///
 /// ## Ce commentaire disait que c'était impossible
 ///
-/// `verse_selection.rs` écrivait : *« Image, qui rend un carré de
+/// `selection_de_versets.rs` écrivait : *« Image, qui rend un carré de
 /// 1080 px, demande un rendu que le navigateur ne fait pas gratuitement »*.
 /// C'est faux, et la phrase avait le tort d'avoir l'air d'une mesure : un
 /// `<canvas>` compose et `toBlob` rend un PNG, sans bibliothèque et sans
@@ -290,7 +290,7 @@ fn download(canvas: &web_sys::HtmlCanvasElement, cross_reference: &str) -> bool 
 /// fichier six mois plus tard ne sait plus s'il tient *Bereshit 3, versets 1 à
 /// 3* ou *Bereshit 3:1, verset 3*.
 ///
-/// C'est la faute de `digits.rs` rejouée : une forme juste dans son contexte
+/// C'est la faute de `chiffres.rs` rejouée : une forme juste dans son contexte
 /// — un identifiant sans espace — employée là où c'est la lisibilité qui
 /// compte.
 ///

@@ -24,7 +24,7 @@
 //!
 //! Relevé par la session Android : son filtre d'intention ne change que par
 //! une version du Play Store, donc une partie du parc continuera longtemps
-//! d'intercepter `/fr/read/…` sans jamais afficher cette bande. **Ce n'est pas
+//! d'intercepter `/fr/lire/…` sans jamais afficher cette bande. **Ce n'est pas
 //! un défaut, c'est l'ancien comportement qui survit** — mais rien ici ne doit
 //! supposer d'avoir été vu.
 
@@ -69,7 +69,7 @@ pub fn OpenInApp() -> impl IntoView {
         choice.set(Some(response));
     };
 
-    // Un passage est `/fr/<tree>/bible/<book>/<unité>` : cinq segments, le
+    // Un passage est `/fr/<arbre>/bible/<livre>/<unité>` : cinq segments, le
     // troisième valant « bible ». Toute autre page du lecteur ouvre l'app sans
     // destination — elle revient là où elle en était, ce qu'on demande d'un
     // bouton « ouvrir dans l'application » sur un écran qui n'est pas du texte.

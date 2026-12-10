@@ -82,7 +82,7 @@ pub fn shell(options: LeptosOptions) -> impl IntoView {
                 // La feuille de style est déclarée **ici**, dans l'enveloppe, et
                 // non dans `App` : `HashedStylesheet` a besoin des options, qui
                 // n'existent que de ce côté. Elle y écrit le nom avec son
-                // empreinte — `ontbible.<digest>.css` — au lieu d'un nom fixe
+                // empreinte — `ontbible.<empreinte>.css` — au lieu d'un nom fixe
                 // qu'un navigateur garderait en cache par-dessus une refonte.
                 <HashedStylesheet options=options.clone() id="leptos" />
 
@@ -195,7 +195,7 @@ fn skin_script() -> String {
     // **Les deux réglages ne se posent pas pareil, et ce n'est pas une
     // inattention.** La peau est bornée à la liseuse : posée ailleurs, elle
     // mettrait du parchemin sous un massif d'aubergine. La taille, elle, se
-    // pose partout — `--reading` n'est lue que par `.reader`, qui n'existe
+    // pose partout — `--reading` n'est lue que par `.liseuse`, qui n'existe
     // que dans la liseuse. Une valeur inerte hors de son lieu n'a pas besoin
     // d'être bornée, et la borner coûterait une seconde condition à tenir
     // d'accord avec la première.
@@ -309,7 +309,7 @@ pub fn App() -> impl IntoView {
                 // le comptage des marqueurs. ==Ce qui ne rend rien ne doit pas
                 // se rendre.==
                 crate::interface::defilement::scroll_to_top();
-                // Les raccourcis de l'app macOS — `shortcuts.rs`. Une fonction
+                // Les raccourcis de l'app macOS — `raccourcis.rs`. Une fonction
                 // et non un composant, pour la même raison.
                 crate::interface::shortcuts::listen_to_keyboard();
             }
@@ -324,7 +324,7 @@ pub fn App() -> impl IntoView {
             //
             // Il est rendu **ici et pas dans `ReadingPage`**, et ce n'est pas
             // une préférence de rangement : mesuré le 30 septembre 2026, posé
-            // là-bas il rompt l'hydratation à `block.rs:106`, parce que cette
+            // là-bas il rompt l'hydratation à `bloc.rs:106`, parce que cette
             // racine gouverne déjà le pied sous la condition voisine.
             //
             // ==Un second rendu d'un composant que la racine gouverne déjà est
@@ -338,7 +338,7 @@ pub fn App() -> impl IntoView {
             //
             // Rendu **ici et pas dans `ReadingPage`** : mesuré le 30
             // septembre 2026, posé là-bas il rompt l'hydratation à
-            // `block.rs:106`, parce que cette racine gouverne déjà le pied
+            // `bloc.rs:106`, parce que cette racine gouverne déjà le pied
             // sous une condition voisine.
             //
             // ==Un second rendu d'un composant que la racine gouverne déjà
@@ -394,7 +394,7 @@ pub fn App() -> impl IntoView {
                     // Son texte est un premier jet écrit d'après une source
                     // privée, et le document de reprise est formel : rien de
                     // cette page ne doit être mis en ligne avant qu'il l'ait
-                    // relue. Le composant reste dans `pages/author.rs` — c'est
+                    // relue. Le composant reste dans `pages/auteur.rs` — c'est
                     // la route qui manque, pas le travail.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("privacy"))
@@ -462,7 +462,7 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     // **Avant celle du livre, et l'ordre compte.** Sans quoi
-                    // `/fr/reader/bible/part` ressemble à un livre nommé
+                    // `/fr/liseuse/bible/partie` ressemble à un livre nommé
                     // « partie ». Aucun identifiant de livre n'est un mot
                     // français — ce sont des translittérations de l'hébreu.
                     <Route
@@ -512,7 +512,7 @@ pub fn App() -> impl IntoView {
                     // Le compte, et les réglages qui en dépendent. Les trois
                     // routes qui *agissent* — aller, retour, partir — restent
                     // dans `main.rs`, hors des arbres : elles écrivent des
-                    // cookies, et `/fr/account/callback` est l'adresse déclarée
+                    // cookies, et `/fr/compte/retour` est l'adresse déclarée
                     // chez Google et GitHub.
                     <Route
                         path=(
@@ -594,7 +594,7 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     // **Avant celle du livre, et l'ordre compte.** Sans quoi
-                    // `/fr/webapp/bible/part` ressemble à un livre nommé
+                    // `/fr/webapp/bible/partie` ressemble à un livre nommé
                     // « partie ». Aucun identifiant de livre n'est un mot
                     // français — ce sont des translittérations de l'hébreu.
                     <Route
@@ -644,7 +644,7 @@ pub fn App() -> impl IntoView {
                     // Le compte, et les réglages qui en dépendent. Les trois
                     // routes qui *agissent* — aller, retour, partir — restent
                     // dans `main.rs`, hors des arbres : elles écrivent des
-                    // cookies, et `/fr/account/callback` est l'adresse déclarée
+                    // cookies, et `/fr/compte/retour` est l'adresse déclarée
                     // chez Google et GitHub.
                     <Route
                         path=(
@@ -807,18 +807,18 @@ mod skin_tests {
     /// ## Une route statique passe avant la route à paramètre, ou elle ne
     /// passe jamais
     ///
-    /// `/fr/webapp/{book}` capte **tout** ce qui a trois segments. Une route
+    /// `/fr/webapp/{livre}` capte **tout** ce qui a trois segments. Une route
     /// statique déclarée après elle n'est donc jamais atteinte — et la panne
     /// ne dit pas son nom : le lecteur reçoit « Ce livre n'est pas encore
     /// là », c'est-à-dire une réponse **plausible**, celle qu'on ne soupçonne
     /// pas d'être une erreur de routage.
     ///
-    /// C'est arrivé le 29 septembre 2026 à `/fr/webapp/settings`, écrite au
+    /// C'est arrivé le 29 septembre 2026 à `/fr/webapp/reglages`, écrite au
     /// bon endroit dans le fichier mais après la route du livre. L'auteur l'a
     /// vue en cherchant ses réglages ; aucune épreuve ne pouvait la voir,
     /// `every_destination_has_its_route` ne contrôlant que les cinq onglets.
     ///
-    /// Le commentaire de `/fr/webapp/part` annonçait déjà le piège. Un
+    /// Le commentaire de `/fr/webapp/partie` annonçait déjà le piège. Un
     /// commentaire qui annonce un piège ne l'évite pas — il le documente au
     /// suivant, qui tombera dedans quand même.
     #[test]
@@ -829,7 +829,7 @@ mod skin_tests {
             .or_else(|| source.find("ParamSegment(\"livre\")"))
             .expect("la route du livre doit exister");
 
-        // `settings` est sorti de cette liste : il vit sous `/fr/account`,
+        // `settings` est sorti de cette liste : il vit sous `/fr/compte`,
         // où aucune route à paramètre ne le capte. Le garder ici aurait fait
         // une garde qui vérifie une contrainte disparue — et celles-là passent
         // au vert pour de mauvaises raisons.

@@ -226,7 +226,7 @@ pub fn ReaderSkin() -> impl IntoView {
         let under_tree = crate::interface::tree::in_tree();
 
         // **Changer d'habillage change d'adresse.** Le réglage vit dans
-        // `ont.reading` ; le cookie et le serveur s'en chargent aux chargements
+        // `ont.lecture` ; le cookie et le serveur s'en chargent aux chargements
         // suivants, mais celui qui vient de cliquer doit voir l'effet tout de
         // suite — et sur **la même page**, pas à l'accueil de l'autre arbre.
         //
@@ -283,11 +283,11 @@ pub fn ReaderSkin() -> impl IntoView {
 /// est chargée, `getComputedStyle` rend le `--ont-background` en vigueur.
 /// Pose le facteur de la seconde échelle sur la racine.
 ///
-/// `--reading` vaut `body / 19` — 1 au défaut, donc `calc(x * 1)` rend `x` et
+/// `--reading` vaut `corps / 19` — 1 au défaut, donc `calc(x * 1)` rend `x` et
 /// rien ne bouge d'un pixel tant que le lecteur n'a pas touché au réglage.
 ///
 /// **Elle ne se retire pas au démontage**, contrairement à la peau. La
-/// variable n'est lue que par `.reader`, qui n'existe que dans la liseuse :
+/// variable n'est lue que par `.liseuse`, qui n'existe que dans la liseuse :
 /// laissée sur la racine, elle est inerte partout ailleurs. La retirer
 /// coûterait une seconde condition sans rien protéger.
 #[cfg(feature = "hydrate")]
@@ -403,7 +403,7 @@ fn apply_skin(theme: Option<Theme>, font: Option<Font>) {
         }
     }
     // La fonte suit la même règle que la peau — posée dans la liseuse, retirée
-    // en sortant. Son sélecteur est déjà borné par `.reader`, mais laisser
+    // en sortant. Son sélecteur est déjà borné par `.liseuse`, mais laisser
     // l'attribut traîner dirait « ce lecteur a choisi ici », ce qui est faux.
     match font {
         Some(font) => {
@@ -787,7 +787,7 @@ fn ThemePicker(preferences: RwSignal<Preferences>) -> impl IntoView {
 ///
 /// ## Ce qu'il touche
 ///
-/// `--reading`, et rien d'autre. La variable n'est lue que par `.reader` : ni
+/// `--reading`, et rien d'autre. La variable n'est lue que par `.liseuse` : ni
 /// la navigation, ni le fil d'Ariane, ni ce panneau ne bougent. C'est la règle
 /// de l'app, et sa raison est écrite là-bas — *un lecteur atteint de
 /// kératocône monte le corps du texte très haut pour lire, et n'a aucune raison
@@ -1016,8 +1016,8 @@ fn Bascule(
 /// ## Pourquoi le relevé est transitif, et pourquoi c'est le fond du problème
 ///
 /// La correction du 25 août avait relevé qui appelait `preferences()`
-/// **directement** : `book.rs`, `entry.rs`, `passage.rs`. Elle a manqué
-/// `read.rs`, qui ne cite ni `preferences` ni `unit_name` — c'est `TableOfContents`
+/// **directement** : `livre.rs`, `fiche.rs`, `passage.rs`. Elle a manqué
+/// `lire.rs`, qui ne cite ni `preferences` ni `unit_name` — c'est `TableOfContents`
 /// qu'il compose, et c'est `TableOfContents` qui lit.
 ///
 /// Un relevé par appel direct ne peut pas voir ça, et aucune relecture non
@@ -1136,14 +1136,14 @@ mod contract {
 /// un seul écran.
 ///
 /// Le site a maintenant les deux aussi — la feuille dans un chapitre, la page
-/// `/fr/webapp/settings` ailleurs — et **un seul jeu de bascules**. Les
+/// `/fr/webapp/reglages` ailleurs — et **un seul jeu de bascules**. Les
 /// dupliquer aurait fait deux vérités à tenir d'accord, ce que ce dépôt paie
 /// chaque fois qu'il l'a laissé arriver.
 ///
 /// ## Et ils ne demandent aucun compte
 ///
 /// C'était la question de l'auteur : *« est-ce que c'est parce que je ne suis
-/// pas connecté ? »* Non. Tout vit dans `localStorage`, sous `ont.reading`,
+/// pas connecté ? »* Non. Tout vit dans `localStorage`, sous `ont.lecture`,
 /// depuis toujours — le compte ne sert qu'à retrouver ses surlignages d'un
 /// appareil à l'autre. Ce qui manquait était un **chemin**, pas un droit.
 #[component]

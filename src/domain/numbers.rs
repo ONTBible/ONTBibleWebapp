@@ -4,7 +4,7 @@
 //!
 //! Trois pages du site annonçaient « **Trois** livres sur soixante-dix » en
 //! dur, alors que le vault en porte cinq. Le compte était faux sur ce que le
-//! lecteur lit en premier — et `design/digits.rs` portait déjà
+//! lecteur lit en premier — et `design/chiffres.rs` portait déjà
 //! l'avertissement, à quelques lignes de là : *« un site qui annonce trois
 //! livres quand le vault en a cinq ment sans que personne ne le remarque »*.
 //!
@@ -184,7 +184,7 @@ mod guard {
     /// ## Aucune page n'écrit le compte du corpus à la main
     ///
     /// C'est la garde qui manquait. La **règle** était écrite — trois fois,
-    /// dans `digits.rs`, `build.rs` et `api.rs` — et le texte est resté en
+    /// dans `chiffres.rs`, `build.rs` et `api.rs` — et le texte est resté en
     /// dur quand même, sur la phrase que le lecteur voit en premier.
     ///
     /// Une règle qu'on énonce sans la tenir est pire qu'une règle absente :

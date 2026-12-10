@@ -3,7 +3,7 @@
 //! ## Pourquoi ça existe
 //!
 //! Les feuilles et le WASM portent leur empreinte dans le nom du fichier —
-//! `ontbible.<digest>.css`. Un contenu nouveau a une adresse nouvelle, donc
+//! `ontbible.<empreinte>.css`. Un contenu nouveau a une adresse nouvelle, donc
 //! aucun cache ne peut servir l'ancien. C'est le §8 ter, et c'est la seule
 //! chose qui rende un cache long acceptable.
 //!

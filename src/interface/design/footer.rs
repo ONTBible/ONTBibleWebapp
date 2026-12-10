@@ -21,7 +21,7 @@ pub fn Footer(
     /// **Elle ne s'enveloppe pas.** Un `<div>` posé autour de ce composant tue
     /// l'hydratation : Leptos compte des marqueurs, et une enveloppe les fait
     /// tomber ailleurs. Mesuré le 30 septembre 2026, deux fois de suite et à
-    /// deux endroits — `reader_navigation.rs:312`, puis `block.rs:106`.
+    /// deux endroits — `navigation_de_la_liseuse.rs:312`, puis `bloc.rs:106`.
     ///
     /// ==Un habillage se pose sur l'élément, jamais autour de lui.==
     #[prop(optional, into)]

@@ -213,7 +213,7 @@ pub fn Head(
     let full = composer(&full);
     let description = composer(&description);
     // **Le canonique ramène à l'arbre officiel.** Une page servie sous
-    // `/fr/webapp/…` déclare `/fr/reader/…` : sans quoi les moteurs voient
+    // `/fr/webapp/…` déclare `/fr/liseuse/…` : sans quoi les moteurs voient
     // deux adresses pour un même texte et tranchent eux-mêmes.
     let canonical = format!("{ORIGIN}{}", crate::domain::paths::canonical(&path));
 
@@ -312,11 +312,11 @@ pub fn Head(
 /// cents signes ; c'est leur garde à elles, et elle vit dans leur code.
 #[cfg(all(test, feature = "ssr"))]
 mod tests {
-    /// **`/fr/accessibility` ne peut plus être renommée.**
+    /// **`/fr/accessibilite` ne peut plus être renommée.**
     ///
     /// Son adresse est écrite **hors de ce dépôt** : la chaîne de publication de
     /// l'app la porte en constante — `ADRESSE` dans
-    /// `.github/scripts/accessibility.py` — et la pose dans le champ
+    /// `.github/scripts/accessibilite.py` — et la pose dans le champ
     /// *Accessibility URL* de la fiche App Store, qu'Apple affiche
     /// publiquement.
     ///

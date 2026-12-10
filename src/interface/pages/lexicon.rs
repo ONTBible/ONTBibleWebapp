@@ -4,7 +4,7 @@ use crate::api::lexicon;
 use crate::interface::design::{PronunciationCard, ReadingPage, SearchButton};
 use crate::interface::head::Head;
 
-/// `/fr/lexicon` — l'index des intraduisibles.
+/// `/fr/lexique` — l'index des intraduisibles.
 ///
 /// La liste de ce que la traduction a décidé de **ne pas** traduire. C'est
 /// peut-être la page qui dit le mieux ce qu'est l'ONT : cent cinq mots qu'une

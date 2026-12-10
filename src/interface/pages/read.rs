@@ -20,7 +20,7 @@ pub fn Read() -> impl IntoView {
     // fournisseur, `preferences()` retombait sur un signal constant : le
     // réglage n'avait aucun effet sur cette page, et rien ne le disait.
     //
-    // La correction du 25 août avait couvert `book.rs` et `entry.rs` en
+    // La correction du 25 août avait couvert `livre.rs` et `fiche.rs` en
     // relevant qui appelait `preferences()` **directement**. Celle-ci consomme
     // par composant interposé : `Read` ne cite ni `preferences` ni
     // `unit_name`, c'est `TableOfContents` qui les appelle. Un relevé par appel

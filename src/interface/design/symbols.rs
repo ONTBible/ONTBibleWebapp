@@ -1,6 +1,6 @@
 //! Les symboles de l'interface — **engendré, ne pas modifier à la main**.
 //!
-//! `scripts/porter-les-symbols.py` les tire de Phosphor Icons (MIT), et son
+//! `scripts/porter-les-symboles.py` les tire de Phosphor Icons (MIT), et son
 //! en-tête dit pourquoi ce n'est pas les SF Symbols de l'app : leur licence
 //! les réserve aux logiciels tournant sur les plateformes Apple.
 //!

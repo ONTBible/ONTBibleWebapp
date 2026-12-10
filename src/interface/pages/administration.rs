@@ -25,7 +25,7 @@
 //!
 //! | section | ce qui manque |
 //! |---|---|
-//! | l'atelier | `/workshop/manifest_path` exige `Droit::LireLAtelier`, qu'un administrateur n'a pas forcément |
+//! | l'atelier | `/atelier/manifeste` exige `Droit::LireLAtelier`, qu'un administrateur n'a pas forcément |
 //! | les identités | `GET /identites` ne rend que celles **du porteur du jeton** — elle ne répond pas à une question d'administration |
 //!
 //! Les dessiner vides aurait promis ce qui n'existe pas. On répare un texte
@@ -59,7 +59,7 @@ pub fn Administration() -> impl IntoView {
     //
     // ==Une règle générale avec sa raison ne se change pas pour une page : la
     // page pose la sienne, et la règle générale s'efface devant elle.== Le
-    // filtre de `main.rs::no_cache` rend la main dès qu'un `cache-control`
+    // filtre de `main.rs::sans_cache` rend la main dès qu'un `cache-control`
     // est déjà là — c'est sa toute première ligne, et elle existait avant ce
     // besoin.
     #[cfg(feature = "ssr")]

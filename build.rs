@@ -36,7 +36,7 @@ fn main() {
 /// ## Le défaut que ça corrige
 ///
 /// Les feuilles et le WASM portent une empreinte dans leur **nom** :
-/// `ontbible.<digest>.css`. Un contenu nouveau a donc une adresse nouvelle,
+/// `ontbible.<empreinte>.css`. Un contenu nouveau a donc une adresse nouvelle,
 /// et ne peut pas être servi depuis un cache. Voir le §8 ter.
 ///
 /// Les images n'ont jamais eu ce traitement. `wordmark.svg` reste
@@ -223,7 +223,7 @@ fn corpus_status() {
     }
 }
 
-/// Le premier entier qui suit `"key":` dans le document.
+/// Le premier entier qui suit `"cle":` dans le document.
 fn full(source: &str, key: &str) -> Option<u32> {
     let start = source.find(&format!("\"{key}\""))? + key.len() + 2;
     let remainder = &source[start..];

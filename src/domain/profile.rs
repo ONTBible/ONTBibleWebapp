@@ -68,7 +68,7 @@ pub struct Profile {
     /// Ce commentaire disait « une adresse d'image », et c'est **la racine du
     /// défaut corrigé le 3 décembre 2026** : la page posait la valeur telle
     /// quelle dans un `src=`, le navigateur y cherchait une URL, et Gloire
-    /// voyait une icône d'image cassée sur `/account` là où son iPhone montrait
+    /// voyait une icône d'image cassée sur `/compte` là où son iPhone montrait
     /// la photo.
     ///
     /// Le contrat est écrit à la source, dans `backend/src/domain/sync.rs` :

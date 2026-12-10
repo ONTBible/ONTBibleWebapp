@@ -92,7 +92,7 @@ pub fn available(provider: Provider) -> bool {
 ///
 /// Le routeur de Leptos intercepte tous les liens internes : il cherche le
 /// chemin dans ses pages, et rend sa page d'erreur s'il ne l'y trouve pas. Or
-/// `/fr/account/start/…` et `/fr/account/sign_out` sont posées **avant** lui, dans
+/// `/fr/compte/aller/…` et `/fr/compte/partir` sont posées **avant** lui, dans
 /// `main.rs` — ce sont des redirections qui écrivent des cookies, pas des pages.
 ///
 /// Le symptôme est déroutant : **la page ne s'affiche qu'au rechargement**. Au

@@ -17,9 +17,9 @@
 //!
 //! | route | ce qu'elle fait |
 //! |---|---|
-//! | `/fr/account/start/{provider}` | fabrique PKCE, pose le cookie d'aller, redirige |
-//! | `/fr/account/callback` | reçoit le code, échange, pose la session |
-//! | `/fr/account/sign_out` | efface les cookies |
+//! | `/fr/compte/aller/{fournisseur}` | fabrique PKCE, pose le cookie d'aller, redirige |
+//! | `/fr/compte/retour` | reçoit le code, échange, pose la session |
+//! | `/fr/compte/partir` | efface les cookies |
 //!
 //! Elles sont posées **avant** le routeur de Leptos, comme l'association d'app :
 //! ce sont des redirections et des en-têtes, pas des pages.
@@ -162,7 +162,7 @@ fn client_id(f: Provider) -> Option<&'static str> {
         // code bidon. Le `503` d'avant disait qu'elle n'était jamais partie.
         Provider::Apple => Some(APPLE_SERVICES_ID),
         // L'application `La Bible ONT` existante, à laquelle
-        // `https://ontbible.com/fr/account/callback` a été ajoutée : GitHub accepte
+        // `https://ontbible.com/fr/compte/retour` a été ajoutée : GitHub accepte
         // plusieurs adresses de retour, contrairement à ce qu'on avait cru.
         // L'identifiant n'est pas un secret ; le secret reste au backend.
         //
@@ -238,7 +238,7 @@ pub fn read_cookie(headers: &axum::http::HeaderMap, name: &str) -> Option<String
         .map(|(_, value)| value.to_string())
 }
 
-/// `/fr/account/start/{provider}` — on part chez le fournisseur.
+/// `/fr/compte/aller/{fournisseur}` — on part chez le fournisseur.
 pub async fn start(Path(key): Path<String>) -> Response {
     let Some(provider) = Provider::from_key(&key) else {
         return redirect(&account_page(Some("fournisseur")), None);
@@ -304,7 +304,7 @@ pub async fn start(Path(key): Path<String>) -> Response {
     redirect(&url, Some(cookie(START_COOKIE, &start, 600)))
 }
 
-/// `/fr/account/callback` — le fournisseur nous renvoie le lecteur.
+/// `/fr/compte/retour` — le fournisseur nous renvoie le lecteur.
 pub async fn callback(
     State(accounts): State<Arc<dyn Accounts>>,
     Query(params): Query<std::collections::HashMap<String, String>>,
@@ -443,7 +443,7 @@ pub async fn callback(
     }
 }
 
-/// `/fr/account/sign_out` — on se déconnecte.
+/// `/fr/compte/partir` — on se déconnecte.
 ///
 /// Le cookie est effacé, et rien n'est dit au backend : le jeton d'accès est
 /// **irrévocable** par construction — c'est pour ça qu'il ne vit qu'une heure.
@@ -454,7 +454,7 @@ pub async fn sign_out() -> Response {
 
 /// La page du compte, dans l'arbre canonique, avec la raison d'un échec.
 ///
-/// Elle visait `/fr/account`, l'adresse des onglets d'avant les deux arbres, que
+/// Elle visait `/fr/compte`, l'adresse des onglets d'avant les deux arbres, que
 /// le serveur renvoyait ensuite au canonique : deux sauts pour un retour de
 /// connexion. Composée ici, elle n'en fait plus qu'un — et elle suit l'arbre si
 /// son nom change, ce qu'une adresse écrite à la main ne fait pas.

@@ -1,8 +1,8 @@
-//! Les gardes de `symbols.rs` — **hors** de `symbols.rs`.
+//! Les gardes de `symboles.rs` — **hors** de `symboles.rs`.
 //!
 //! ## Pourquoi un fichier à part
 //!
-//! `symbols.rs` est **engendré** par `scripts/porter-les-symbols.py`, qui le
+//! `symboles.rs` est **engendré** par `scripts/porter-les-symboles.py`, qui le
 //! réécrit en entier. La garde ci-dessous y avait été posée à la main, au bas
 //! du fichier ; la régénération du 10 décembre 2026 — pour ajouter le seul
 //! symbole `fermer` — l'a effacée, et personne ne l'a vu : **les épreuves sont
@@ -60,7 +60,7 @@ fn every_symbol_used_by_a_page_exists() {
             let file = name.to_string_lossy().to_string();
             // **Les deux fichiers du symbole s'excluent.** La table, qui
             // définit les noms ; et cette garde-ci, dont les commentaires
-            // citent le motif qu'elle cherche. Déplacée hors de `symbols.rs`,
+            // citent le motif qu'elle cherche. Déplacée hors de `symboles.rs`,
             // elle s'est d'abord lue elle-même et a signalé un symbole nommé
             // « ` et non `nom= » — une garde qui se mesure ne mesure qu'elle.
             if file == "symbols.rs" || file == "symbol_guards.rs" {
@@ -71,8 +71,8 @@ fn every_symbol_used_by_a_page_exists() {
             // Les deux façons de nommer un symbole : le prop d'un
             // `Icon`, et le champ `symbol` d'une destination de la barre.
             //
-            // **`Icon name="` et non `name="`.** Le premier jet cherchait
-            // le prop seul, et attrapait `name="first_name"`, `name="Toutes"`,
+            // **`Signe nom="` et non `nom="`.** Le premier jet cherchait
+            // le prop seul, et attrapait `nom="prenom"`, `nom="Toutes"`,
             // un libellé de formulaire — quatre faux positifs qui
             // ressemblaient à des symboles manquants.
             //
