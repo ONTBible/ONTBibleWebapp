@@ -8,9 +8,9 @@ use leptos_router::{
 use crate::interface::arbre::sous_l_arbre;
 use crate::interface::design::{image, Bouton, Hero, PiedDePage};
 use crate::interface::pages::{
-    Accessibilite, Accueil, Administration, Application, Assistance, Chuqqot, Compte, Conditions, Profil, Surlignages,
-    Confidentialite, Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi,
-    Prononciation, Qahal, Recherche, Reglages,
+    Accessibilite, Accueil, Administration, Application, Assistance, Chuqqot, Compte, Conditions,
+    Confidentialite, Fiche, Lexique, Lire, Livre, Negations, Partie, Passage, Pourquoi, Profil,
+    Prononciation, Qahal, Recherche, Reglages, Surlignages,
 };
 use crate::interface::tete::{Tete, ORIGINE};
 
