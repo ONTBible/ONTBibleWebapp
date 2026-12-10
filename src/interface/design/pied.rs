@@ -27,27 +27,31 @@ pub fn PiedDePage(
     #[prop(optional, into)]
     classe: Option<&'static str>,
 ) -> impl IntoView {
-    // **Sous la webapp, il se range derrière les barres.**
+    // **Sous la webapp, il n'y a pas de pied du tout.**
     //
-    // Elles sont en `fixed` : la latérale occupe seize rem et demie à gauche
-    // au-delà de `lg`, les onglets flottent en bas en dessous. Le contenu s'en
-    // écarte lui-même — `pb-24 lg:ps-[var(--barre-laterale)] lg:pb-0` —, mais le pied est
-    // rendu par `App`, **hors** de ce conteneur : sans le même dégagement, il
-    // passe sous la barre latérale sur un grand écran et sous les onglets sur un
-    // téléphone.
+    // Il y était depuis octobre, et l'argument tenait : c'était la seule
+    // sortie vers l'accueil, « Le pourquoi » et les pages légales. L'auteur a
+    // tranché le 10 décembre 2026, et sa demande ne laisse pas de place :
+    // *« je veux vraiment une webapp clone de l'app iPadOS »*, et *« je ne
+    // veux plus de footer dans /fr/webapp »*.
     //
-    // ==Ce qu'un `fixed` libère, chacun doit se l'ajouter : il ne pousse
-    // personne.== Et c'est pourquoi la valeur est écrite deux fois — ici et sur
-    // le conteneur de `PageDeLecture`. Les deux décrivent la même géométrie,
-    // qui est celle des barres ; le jour où elle bouge, les deux bougent.
+    // ==Une app n'a pas de pied de page. En garder un, c'était avouer que la
+    // webapp est une partie d'un site — ce qu'elle est, et ce qu'elle ne doit
+    // plus montrer.==
+    //
+    // **La sortie n'est pas supprimée, elle est déplacée** : « Vous » porte
+    // désormais « Le site », là où l'app range tout ce qui parle d'elle-même.
+    // Retirer le pied sans cela aurait refait l'impasse d'octobre — on n'aurait
+    // plus pu quitter la webapp autrement qu'en tapant une adresse.
     let sous_l_app = crate::interface::arbre::sous_l_arbre(crate::domaine::lecture::Arbre::Webapp);
 
     view! {
+        <Show when=move || !sous_l_app.get()>
         <footer class=move || {
             format!(
                 "{} {} border-t border-filet px-6 py-12 text-sm text-encre-douce",
                 classe.unwrap_or_default(),
-                if sous_l_app.get() { "pb-24 lg:ps-[var(--barre-laterale)] lg:pb-12" } else { "" },
+                "",
             )
         }>
             <div class="mx-auto flex max-w-large flex-col items-center gap-8">
@@ -141,6 +145,7 @@ pub fn PiedDePage(
                 </div>
             </div>
         </footer>
+        </Show>
     }
 }
 
