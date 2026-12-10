@@ -4337,3 +4337,24 @@ select,
   backdrop-filter: blur(20px);
   border-bottom-color: color-mix(in srgb, var(--ont-label) 9%, transparent);
 }
+
+/* ── Une citation, et non plus un encart ─────────────────────────────────────
+ *
+ * ONTBible/ONTBibleApp#479, 10 December 2026. Gloire: « je veux que tu
+ * enlèves la barre jaune, juste une indentation c'est suffisant ». The app's
+ * `BlockView` drops its 3 pt gold bar and indents by `spacing.l` — 16 pt, a
+ * `@ScaledMetric`, so 1 rem here, which follows the text size the same way.
+ *
+ * It sets the quote like the body: no italic, the body's ink. **Its own
+ * emphasis stays**: the five questions that open the introductions are written
+ * `> *…*` in the vault, and the app sets that `em` in italics like any other —
+ * an italic quote here is the source speaking, not this rule failing.
+ *
+ * The edition keeps its gold rule, italic and soft ink — it reproduces the
+ * production reader, as it keeps the ONT name in title (`domain/register.rs`). */
+.app-screen .corpus-quote {
+  border-inline-start-width: 0;
+  padding-inline-start: 1rem;
+  font-style: normal;
+  color: var(--color-ink);
+}
