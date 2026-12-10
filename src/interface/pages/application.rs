@@ -60,7 +60,7 @@ pub fn Application() -> impl IntoView {
                 "La Bible ONT sur iPhone et iPad — le corpus hors ligne, les trois niveaux \
                  du texte, le verset du jour. Gratuite, sans publicité."
             }
-            chemin="/fr/l-app"
+            chemin="/fr/app"
         />
 
         <Hero sobre=true>
@@ -628,7 +628,7 @@ fn Beta(
                     <Atout titre="Elle peut casser">
                         "C'est une version en cours, et c'est la raison d'être d'une bêta. "
                         "Si quelque chose ne va pas, "
-                        <Lien href="/fr/assistance">"dites-le"</Lien>" : c'est le seul moyen que "
+                        <Lien href="/fr/support">"dites-le"</Lien>" : c'est le seul moyen que "
                         "ce soit corrigé."
                     </Atout>
                     <Atout titre="Le jour de la sortie">
@@ -652,9 +652,9 @@ fn Beta(
                     "Sans rien installer, "<Lien href=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())>"le corpus se lit ici même"</Lien>
                     " — les mêmes textes, les mêmes trois niveaux, "
                     <Lien href=crate::domaine::chemins::lexique(crate::interface::arbre::arbre_maintenant())>"le même lexique"</Lien>". "
-                    <Lien href="/fr/confidentialite">"La confidentialité"</Lien>" dit ce que "
+                    <Lien href="/fr/privacy">"La confidentialité"</Lien>" dit ce que "
                     "l'app garde sur l'appareil et ce qu'elle n'envoie nulle part ; "
-                    <Lien href="/fr/conditions">"les conditions"</Lien>" valent pour la bêta "
+                    <Lien href="/fr/terms">"les conditions"</Lien>" valent pour la bêta "
                     "comme pour la suite."
                 </p>
             </div>

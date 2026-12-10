@@ -58,7 +58,7 @@ pub fn Pourquoi() -> impl IntoView {
             description="Une chose n'existe pas parce qu'elle a une substance, mais parce \
                          qu'elle tient une fonction dans un ordre. Ce que l'hellénisation \
                          a recouvert."
-            chemin="/fr/le-pourquoi"
+            chemin="/fr/why"
         />
 
         <Hero sobre=true>
@@ -1241,7 +1241,7 @@ pub fn Pourquoi() -> impl IntoView {
 
             <div class="mt-12 flex flex-wrap gap-4">
                 <Lien href=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant())>"Entrer dans le corpus"</Lien>
-                <Lien href="/fr/ce-que-l-ont-n-est-pas">"Ce que l'ONT n'est pas"</Lien>
+                <Lien href="/fr/what-ont-is-not">"Ce que l'ONT n'est pas"</Lien>
             </div>
         </Bloc>
     }

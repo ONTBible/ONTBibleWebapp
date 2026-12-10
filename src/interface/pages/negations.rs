@@ -18,7 +18,7 @@ pub fn Negations() -> impl IntoView {
             titre="Ce que l'ONT n'est pas"
             description="Ni littéralisme, ni paraphrase, ni traduction confessionnelle. \
                          L'ONT affirme, il ne polémique pas."
-            chemin="/fr/ce-que-l-ont-n-est-pas"
+            chemin="/fr/what-ont-is-not"
         />
 
         <Hero sobre=true>

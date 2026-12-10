@@ -984,8 +984,8 @@ mod origines {
     #[test]
     fn un_chemin_n_est_pas_un_schema() {
         assert_eq!(
-            classer("/fr/lexique"),
-            Destination::Interne("/fr/lexique".into())
+            classer("/fr/lexicon"),
+            Destination::Interne("/fr/lexicon".into())
         );
         assert_eq!(
             classer("/fr/webapp/bereshit/bereshit-1?v=1:2"),

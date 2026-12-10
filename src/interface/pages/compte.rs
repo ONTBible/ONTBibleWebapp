@@ -121,7 +121,7 @@ fn CompteDeLEdition() -> impl IntoView {
                 <b>"Jamais le texte du verset"</b> ", qui est déjà là. Un surlignage se "
                 "rattache à un verset et non à une position dans le texte : c'est ce qui le "
                 "garde juste quand une traduction est révisée. Tout s'efface depuis "
-                <Lien href="/fr/confidentialite">"la page de confidentialité"</Lien>
+                <Lien href="/fr/privacy">"la page de confidentialité"</Lien>
                 ", immédiatement et complètement."
             </PiedDeSection>
 
@@ -936,14 +936,17 @@ fn LaLecture() -> impl IntoView {
             // d'écran de réglages à lui, et lui en fabriquer un ferait une
             // seconde copie des mêmes bascules.
             <Ligne
-                chemin=Some("/fr/compte/lecture".to_string())
+                chemin=Some(crate::domaine::chemins::reglages(crate::interface::arbre::arbre_maintenant()))
                 titre=Box::new(|| view! { "Réglages de lecture" }.into_any())
                 sous_titre=Box::new(|| {
                     view! { "Thème, fonte, taille, niveaux du texte" }.into_any()
                 })
             />
             <Ligne
-                chemin=Some("/fr/compte#versets".to_string())
+                chemin=Some(format!(
+                    "{}#versets",
+                    crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant())
+                ))
                 titre=Box::new(|| view! { "Surlignages" }.into_any())
                 sous_titre=Box::new(|| view! { "Ce que vous avez marqué" }.into_any())
             />
@@ -1521,7 +1524,7 @@ fn CompteOuvertDeLApp() -> impl IntoView {
             </li>
             <li class="survol ps-4">
                 <A
-                    href="/fr/confidentialite"
+                    href="/fr/privacy"
                     attr:class="presse--ligne filet flex items-center py-2.5 pe-4 text-[var(--ont-danger)] no-underline"
                 >
                     "Supprimer mon compte"

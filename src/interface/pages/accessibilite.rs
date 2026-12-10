@@ -81,7 +81,7 @@ pub fn Accessibilite() -> impl IntoView {
             titre="Accessibilité"
             description="Ce que l'application et le site tiennent, ce qui est en cours, \
                          et les deux écarts mesurés — avec leurs chiffres."
-            chemin="/fr/accessibilite"
+            chemin="/fr/accessibility"
         />
 
         <PageLegale titre="Accessibilité" mise_a_jour="8 décembre 2026">
@@ -303,9 +303,9 @@ pub fn Accessibilite() -> impl IntoView {
             </p>
             <p>
                 "Les autres pages utiles : l'"
-                <Lien href="/fr/assistance">"assistance"</Lien>" pour signaler une faute "
+                <Lien href="/fr/support">"assistance"</Lien>" pour signaler une faute "
                 "dans le texte, et la "
-                <Lien href="/fr/confidentialite">"politique de confidentialité"</Lien>
+                <Lien href="/fr/privacy">"politique de confidentialité"</Lien>
                 " pour ce que l'application fait de vos données."
             </p>
         </PageLegale>

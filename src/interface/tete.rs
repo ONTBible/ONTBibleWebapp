@@ -31,13 +31,13 @@ pub const PAGES: &[&str] = &[
     // Ces pages n'ont pas de jumelle : elles ne montrent pas de corpus, et
     // aucun habillage ne les regarde.
     "/fr",
-    "/fr/le-pourquoi",
-    "/fr/ce-que-l-ont-n-est-pas",
-    "/fr/l-app",
-    "/fr/accessibilite",
-    "/fr/assistance",
-    "/fr/confidentialite",
-    "/fr/conditions",
+    "/fr/why",
+    "/fr/what-ont-is-not",
+    "/fr/app",
+    "/fr/accessibility",
+    "/fr/support",
+    "/fr/privacy",
+    "/fr/terms",
 ];
 
 /// Les pages fixes d'un arbre — celles que le plan du site déclare.
@@ -350,7 +350,7 @@ mod tests {
     #[test]
     fn l_adresse_d_accessibilite_est_un_contrat_public() {
         assert!(
-            super::PAGES.contains(&"/fr/accessibilite"),
+            super::PAGES.contains(&"/fr/accessibility"),
             "la fiche App Store pointe cette adresse : la renommer casse un lien \
              chez Apple, et rien ici ne le dirait"
         );

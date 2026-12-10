@@ -38,7 +38,7 @@
   ## Comment s'en servir
 
       cp scripts/banc-pointeur.html target/site/
-      ATTENTE=30 ./scripts/sim.sh '/banc-pointeur.html?page=/fr/liseuse/bible'
+      ATTENTE=30 ./scripts/sim.sh '/banc-pointeur.html?page=/fr/reader/bible'
 
   Il porte son étiquette en rouge — règle du §7 bis : un outil qui imite le
   produit doit porter sa marque.
@@ -51,7 +51,7 @@ const lignes = [];
 function dire(t){ lignes.push(t); j.textContent = lignes.join('\n'); }
 
 const p = new URLSearchParams(location.search);
-const page = p.get('page') || '/fr/liseuse/bible';
+const page = p.get('page') || '/fr/reader/bible';
 // **Repartir d'un lecteur qui n'a jamais rien réglé.** Une préférence
 // enregistrée explique presque tout — et l'on ne sait pas qui l'a écrite. Vider
 // avant de charger est le seul moyen de distinguer *un choix du lecteur* de

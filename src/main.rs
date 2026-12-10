@@ -444,8 +444,11 @@ async fn main() {
                     }
 
                     // **Les anciens lemmes, sous les deux arbres.** Le préfixe
-                    // était `/fr/lexique/` quand le lexique vivait à la racine ;
-                    // il est maintenant `/fr/{arbre}/lexique/`. Chercher l'un
+                    // était `/fr/lexique/` quand le lexique vivait à la racine,
+                    // puis `/fr/{arbre}/lexique/`, et il est composé par
+                    // `chemins::lexique` depuis que les adresses sont passées à
+                    // l'anglais — écrit à la main, il a rendu « adam »
+                    // injoignable une seconde fois, le 10 décembre 2026. Chercher l'un
                     // sans l'autre laissait « adam » injoignable — trouvé par la
                     // garde de composition, qui visite les deux arbres depuis
                     // qu'il y en a deux.
@@ -453,7 +456,10 @@ async fn main() {
                         .into_iter()
                         .find_map(|arbre| {
                             chemin
-                                .strip_prefix(&format!("{}/lexique/", arbre.racine()))
+                                .strip_prefix(&format!(
+                                    "{}/",
+                                    ontbible::domaine::chemins::lexique(arbre)
+                                ))
                                 .map(|lemme| (arbre, lemme))
                         });
                     if let Some((arbre, lemme)) = sous_le_lexique {
@@ -466,8 +472,8 @@ async fn main() {
                             // un moteur qui la détient doit transférer son
                             // ancienneté à la nouvelle, ce qu'un 302 ne fait pas.
                             let cible = format!(
-                                "{}/lexique/{}",
-                                arbre.racine(),
+                                "{}/{}",
+                                ontbible::domaine::chemins::lexique(arbre),
                                 percent_encoding::utf8_percent_encode(
                                     vers,
                                     percent_encoding::NON_ALPHANUMERIC,
@@ -612,9 +618,16 @@ fn alignement(chemin: &str, entetes: &axum::http::HeaderMap) -> Option<String> {
         .split(';')
         .filter_map(|paire| paire.trim().strip_prefix("ont.habillage="))
         .find_map(|valeur| {
+            // `liseuse` : la valeur d'avant le 10 décembre 2026, qu'un
+            // navigateur garde un an. Le script la réécrit à la première
+            // page ; d'ici là, elle doit encore désigner l'édition.
+            let valeur = match valeur.trim() {
+                "liseuse" => Arbre::Liseuse.segment(),
+                autre => autre,
+            };
             Arbre::TOUS
                 .into_iter()
-                .find(|arbre| arbre.segment() == valeur.trim())
+                .find(|arbre| arbre.segment() == valeur)
         })?;
 
     (voulu != actuel).then(|| adresses::dans(voulu, chemin))
@@ -639,6 +652,37 @@ fn alignement(chemin: &str, entetes: &axum::http::HeaderMap) -> Option<String> {
 /// s'indexe ; ce que le lecteur préfère se règle à l'arrivée, pas dans le lien
 /// qu'on lui a envoyé.
 fn ancienne_adresse(chemin: &str) -> Option<String> {
+    // ## Les mots français, renvoyés à leur forme anglaise
+    //
+    // Les adresses sont passées à l'anglais le 10 décembre 2026 — décision de
+    // l'auteur, une adresse étant du code. Les trois âges ci-dessous rendent
+    // une cible ; elle traverse ensuite la traduction, et un chemin qui n'avait
+    // pas d'âge la traverse aussi. Un seul saut dans tous les cas : un lien
+    // `/fr/lire/…` mène directement à `/fr/reader/bible/…`, jamais à une
+    // adresse qui renverrait encore.
+    let ancienne = ancienne_adresse_d_un_age(chemin);
+    let depart = ancienne.as_deref().unwrap_or(chemin);
+    // Les routes du compte n'ont pas d'âge et ne se traduisent pas encore :
+    // `/fr/compte/retour` est l'adresse enregistrée chez Google et GitHub.
+    if depart == chemin && est_une_route_du_compte(chemin) {
+        return None;
+    }
+    ontbible::domaine::chemins::en_anglais(depart).or(ancienne)
+}
+
+/// Les trois routes OAuth, qui agissent et ne se renvoient nulle part.
+fn est_une_route_du_compte(chemin: &str) -> bool {
+    const OAUTH: [&str; 3] = [
+        "/fr/compte/aller/",
+        "/fr/compte/retour",
+        "/fr/compte/partir",
+    ];
+    OAUTH
+        .iter()
+        .any(|route| chemin == route.trim_end_matches('/') || chemin.starts_with(route))
+}
+
+fn ancienne_adresse_d_un_age(chemin: &str) -> Option<String> {
     use ontbible::domaine::chemins as adresses;
     use ontbible::domaine::lecture::Arbre;
 
@@ -661,15 +705,7 @@ fn ancienne_adresse(chemin: &str) -> Option<String> {
     //
     // Elles restent où elles sont pour une raison qui ne se déplace pas :
     // `/fr/compte/retour` est l'adresse enregistrée chez Google et chez GitHub.
-    const OAUTH: [&str; 3] = [
-        "/fr/compte/aller/",
-        "/fr/compte/retour",
-        "/fr/compte/partir",
-    ];
-    if OAUTH
-        .iter()
-        .any(|route| chemin == route.trim_end_matches('/') || chemin.starts_with(route))
-    {
+    if est_une_route_du_compte(chemin) {
         return None;
     }
 
@@ -690,10 +726,13 @@ fn ancienne_adresse(chemin: &str) -> Option<String> {
             && [
                 "/bible",
                 "/lexique",
+                "/lexicon",
                 "/qahal",
                 "/chuqqot",
                 "/compte",
+                "/account",
                 "/rechercher",
+                "/search",
             ]
             .iter()
             .any(|vivant| suite == *vivant || suite.starts_with(&format!("{vivant}/")))
@@ -973,14 +1012,74 @@ mod epreuves_des_renvois {
     fn les_pages_hors_arbre_ne_bougent_pas() {
         for fixe in [
             "/fr",
-            "/fr/l-app",
-            "/fr/le-pourquoi",
-            "/fr/ce-que-l-ont-n-est-pas",
-            "/fr/confidentialite",
-            "/fr/conditions",
-            "/fr/assistance",
+            "/fr/app",
+            "/fr/why",
+            "/fr/what-ont-is-not",
+            "/fr/privacy",
+            "/fr/terms",
+            "/fr/support",
+            "/fr/accessibility",
+            "/admin",
         ] {
             assert_eq!(ancienne_adresse(fixe), None, "{fixe} est renvoyée");
         }
+    }
+
+    /// **Les adresses françaises mènent à leur forme anglaise**, en un saut.
+    ///
+    /// Elles ont été servies jusqu'au 10 décembre 2026 : partagées, mises en
+    /// signet, indexées. Chacune doit arriver, et directement — un lien
+    /// `/fr/lire/…` ne doit pas passer par `/fr/liseuse/…` avant d'atteindre
+    /// `/fr/reader/…`.
+    #[test]
+    fn les_adresses_francaises_menent_a_leur_forme_anglaise() {
+        for (depuis, attendu) in [
+            ("/fr/l-app", "/fr/app"),
+            ("/fr/le-pourquoi", "/fr/why"),
+            ("/fr/ce-que-l-ont-n-est-pas", "/fr/what-ont-is-not"),
+            ("/fr/confidentialite", "/fr/privacy"),
+            ("/fr/conditions", "/fr/terms"),
+            ("/fr/assistance", "/fr/support"),
+            ("/fr/accessibilite", "/fr/accessibility"),
+            ("/fr/liseuse/bible", "/fr/reader/bible"),
+            (
+                "/fr/liseuse/bible/partie/torah",
+                "/fr/reader/bible/part/torah",
+            ),
+            (
+                "/fr/liseuse/bible/bereshit/bereshit-1",
+                "/fr/reader/bible/bereshit/bereshit-1",
+            ),
+            ("/fr/liseuse/lexique/bara", "/fr/reader/lexicon/bara"),
+            (
+                "/fr/webapp/lexique/prononciation",
+                "/fr/webapp/lexicon/pronunciation",
+            ),
+            ("/fr/webapp/compte/lecture", "/fr/webapp/account/reading"),
+            (
+                "/fr/webapp/compte/surlignages",
+                "/fr/webapp/account/highlights",
+            ),
+            ("/fr/webapp/compte/profil", "/fr/webapp/account/profile"),
+            ("/fr/liseuse/rechercher", "/fr/reader/search"),
+            (
+                "/fr/lire/bereshit/bereshit-1",
+                "/fr/reader/bible/bereshit/bereshit-1",
+            ),
+        ] {
+            assert_eq!(
+                ancienne_adresse(depuis).as_deref(),
+                Some(attendu),
+                "{depuis} ne mène pas à {attendu}"
+            );
+        }
+    }
+
+    /// **Une unité du corpus ne se traduit pas**, même si son nom ressemblait
+    /// à un mot de la table : seuls les segments de structure se traduisent.
+    #[test]
+    fn un_identifiant_du_corpus_ne_se_traduit_pas() {
+        assert_eq!(ancienne_adresse("/fr/reader/bible/compte/lecture"), None);
+        assert_eq!(ancienne_adresse("/fr/webapp/bible/bereshit/partie"), None);
     }
 }

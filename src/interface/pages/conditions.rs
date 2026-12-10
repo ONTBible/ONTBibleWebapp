@@ -12,7 +12,7 @@ pub fn Conditions() -> impl IntoView {
             titre="Conditions"
             description="Le site et l'application sont fournis tels quels. Le code est \
                          public ; le texte de la traduction reste la propriété de son auteur."
-            chemin="/fr/conditions"
+            chemin="/fr/terms"
         />
 
         <PageLegale titre="Conditions" mise_a_jour="12 août 2026">

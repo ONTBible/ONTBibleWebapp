@@ -107,7 +107,7 @@ pub fn PiedDePage(
                     <a href=crate::domaine::chemins::bible(crate::interface::arbre::arbre_maintenant()) class=LIEN>"Webapp"</a>
                     <a href=crate::domaine::chemins::lexique(crate::interface::arbre::arbre_maintenant()) class=LIEN>"Lexique"</a>
                     <a href=crate::domaine::chemins::rechercher(crate::interface::arbre::arbre_maintenant()) class=LIEN>"Rechercher"</a>
-                    <a href="/fr/l-app" class=LIEN>"L'app"</a>
+                    <a href="/fr/app" class=LIEN>"L'app"</a>
                 </nav>
 
                 <nav
@@ -120,10 +120,10 @@ pub fn PiedDePage(
                     // corpus — le mettre en tête laisserait croire qu'il faut
                     // s'inscrire pour lire.
                     <a href=crate::domaine::chemins::compte(crate::interface::arbre::arbre_maintenant()) class=LIEN>"Votre compte"</a>
-                    <a href="/fr/accessibilite" class=LIEN>"Accessibilité"</a>
-                    <a href="/fr/assistance" class=LIEN>"Assistance"</a>
-                    <a href="/fr/confidentialite" class=LIEN>"Confidentialité"</a>
-                    <a href="/fr/conditions" class=LIEN>"Conditions"</a>
+                    <a href="/fr/accessibility" class=LIEN>"Accessibilité"</a>
+                    <a href="/fr/support" class=LIEN>"Assistance"</a>
+                    <a href="/fr/privacy" class=LIEN>"Confidentialité"</a>
+                    <a href="/fr/terms" class=LIEN>"Conditions"</a>
                     <a href="https://github.com/ONTBible" rel="noopener" class=LIEN>
                         "GitHub"
                     </a>

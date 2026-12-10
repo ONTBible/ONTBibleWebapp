@@ -241,10 +241,10 @@ pub fn lire_cookie(entetes: &axum::http::HeaderMap, nom: &str) -> Option<String>
 /// `/fr/compte/aller/{fournisseur}` — on part chez le fournisseur.
 pub async fn aller(Path(cle): Path<String>) -> Response {
     let Some(fournisseur) = Fournisseur::depuis_cle(&cle) else {
-        return redirige("/fr/compte?erreur=fournisseur", None);
+        return redirige(&page_du_compte(Some("fournisseur")), None);
     };
     let Some(client) = identifiant_client(fournisseur) else {
-        return redirige("/fr/compte?erreur=indisponible", None);
+        return redirige(&page_du_compte(Some("indisponible")), None);
     };
 
     let pkce = Pkce::neuf();
@@ -336,7 +336,10 @@ pub async fn retour(
     // Un refus n'est pas une panne : le lecteur a pu changer d'avis sur l'écran
     // du fournisseur. On revient sans rien dire de plus.
     if params.contains_key("error") {
-        return redirige("/fr/compte?erreur=refus", Some(cookie_efface(COOKIE_ALLER)));
+        return redirige(
+            &page_du_compte(Some("refus")),
+            Some(cookie_efface(COOKIE_ALLER)),
+        );
     }
     let Some(code) = params.get("code") else {
         // Sans `code`, la réponse n'est pas celle qu'on attend. Le cas qui le
@@ -345,7 +348,7 @@ pub async fn retour(
         // voit rien.
         noter("aucun code dans l'adresse", &params);
         return redirige(
-            "/fr/compte?erreur=reponse",
+            &page_du_compte(Some("reponse")),
             Some(cookie_efface(COOKIE_ALLER)),
         );
     };
@@ -355,7 +358,7 @@ pub async fn retour(
     // session chez quelqu'un qui l'a simplement cliqué.
     let Some(aller) = lire_cookie(&entetes, COOKIE_ALLER) else {
         noter("cookie d'aller absent", &params);
-        return redirige("/fr/compte?erreur=expire", None);
+        return redirige(&page_du_compte(Some("expire")), None);
     };
     let mut morceaux = aller.splitn(3, '|');
     let (Some(cle), Some(verificateur), Some(etat_attendu)) =
@@ -366,7 +369,7 @@ pub async fn retour(
         // en dix minutes ; on refuse plutôt que de retomber sur l'ancien
         // comportement, qui est précisément celui qu'on corrige.
         return redirige(
-            "/fr/compte?erreur=expire",
+            &page_du_compte(Some("expire")),
             Some(cookie_efface(COOKIE_ALLER)),
         );
     };
@@ -380,14 +383,14 @@ pub async fn retour(
     if params.get("state").map(String::as_str) != Some(etat_attendu) {
         noter("l'état ne concorde pas", &params);
         return redirige(
-            "/fr/compte?erreur=expire",
+            &page_du_compte(Some("expire")),
             Some(cookie_efface(COOKIE_ALLER)),
         );
     }
     let Some(fournisseur) = Fournisseur::depuis_cle(cle) else {
         noter("fournisseur inconnu dans le cookie", &params);
         return redirige(
-            "/fr/compte?erreur=fournisseur",
+            &page_du_compte(Some("fournisseur")),
             Some(cookie_efface(COOKIE_ALLER)),
         );
     };
@@ -401,7 +404,7 @@ pub async fn retour(
             let Ok(serialisee) = serde_json::to_string(&session) else {
                 noter("session illisible à la sérialisation", &params);
                 return redirige(
-                    "/fr/compte?erreur=interne",
+                    &page_du_compte(Some("interne")),
                     Some(cookie_efface(COOKIE_ALLER)),
                 );
             };
@@ -413,7 +416,7 @@ pub async fn retour(
             (
                 StatusCode::FOUND,
                 [
-                    (header::LOCATION, "/fr/compte".to_string()),
+                    (header::LOCATION, page_du_compte(None)),
                     (header::SET_COOKIE, cookie_efface(COOKIE_ALLER)),
                     (header::SET_COOKIE, session_cookie),
                 ],
@@ -432,7 +435,7 @@ pub async fn retour(
                 crate::application::ports::ErreurDeCompte::ContratRompu(_) => "interne",
             };
             redirige(
-                &format!("/fr/compte?erreur={quoi}"),
+                &page_du_compte(Some(quoi)),
                 Some(cookie_efface(COOKIE_ALLER)),
             )
         }
@@ -446,6 +449,20 @@ pub async fn retour(
 /// Prétendre le révoquer donnerait une fausse assurance.
 pub async fn partir() -> Response {
     redirige("/fr", Some(cookie_efface(COOKIE_SESSION)))
+}
+
+/// La page du compte, dans l'arbre canonique, avec la raison d'un échec.
+///
+/// Elle visait `/fr/compte`, l'adresse des onglets d'avant les deux arbres, que
+/// le serveur renvoyait ensuite au canonique : deux sauts pour un retour de
+/// connexion. Composée ici, elle n'en fait plus qu'un — et elle suit l'arbre si
+/// son nom change, ce qu'une adresse écrite à la main ne fait pas.
+fn page_du_compte(erreur: Option<&str>) -> String {
+    let page = crate::domaine::chemins::compte(crate::domaine::lecture::Arbre::CANONIQUE);
+    match erreur {
+        Some(quoi) => format!("{page}?erreur={quoi}"),
+        None => page,
+    }
 }
 
 fn redirige(vers: &str, cookie: Option<String>) -> Response {
