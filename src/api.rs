@@ -428,6 +428,31 @@ pub async fn le_registre() -> Result<
     }
 }
 
+/// Le compte connecté peut-il ouvrir l'écran d'administration ?
+///
+/// **`false` dans tous les cas d'échec**, et c'est l'inverse du registre. Là,
+/// une panne doit se dire, parce qu'on est venu chercher l'écran. Ici, on ne
+/// demande rien : la page « Vous » montre une entrée de plus ou n'en montre
+/// pas. Un message d'erreur sur la page de presque tous les comptes, pour une
+/// section que presque aucun ne verra, serait une panne fabriquée.
+///
+/// Et ce n'est pas une garde : `/admin` vérifie le droit elle-même, chez le
+/// backend, à chaque chargement. Cette fonction ne décide que d'un lien.
+#[server(prefix = "/api", endpoint = "peut-administrer")]
+pub async fn peut_administrer() -> Result<bool, ServerFnError> {
+    let Some(session) = session_valide().await else {
+        return Ok(false);
+    };
+    let administration =
+        use_context::<std::sync::Arc<dyn crate::application::ports::Administration>>()
+            .ok_or_else(|| ServerFnError::new("administration absente du contexte"))?;
+    Ok(administration
+        .mes_droits(&session.access_token)
+        .await
+        .map(|droits| crate::domaine::administration::peut_administrer(&droits))
+        .unwrap_or(false))
+}
+
 /// Les surlignages du lecteur pour une unité.
 ///
 /// Vide quand il n'y a pas de compte — et **pas une erreur** : lire sans compte

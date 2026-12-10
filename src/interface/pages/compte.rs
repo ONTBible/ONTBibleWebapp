@@ -1273,7 +1273,11 @@ fn VousDeLApp() -> impl IntoView {
 
         // **Sans `corpus`**, délibérément : le curseur de taille du corps ne
         // doit pas faire enfler les boutons ni les cartes (§8 duodecies).
-        <PageDeLecture liste=true titre="Vous">
+        // **« Compte » et non plus « Vous »** — décision de l'auteur le
+        // 10 décembre 2026, portée d'abord dans l'app (« compte en FR, account
+        // en EN »). Le prénom de remplacement de la barre, lui, reste « Vous » :
+        // là, le mot s'adresse à la personne, il ne nomme pas l'écran.
+        <PageDeLecture liste=true titre="Compte">
             // `vous-de-l-app` : les rangées de cet onglet sont des réglages, en
             // graisse normale (`ontCarteDeLigne`), là où celles de la Bible
             // sont des titres en `headline`. La feuille fait la différence.
@@ -1399,6 +1403,7 @@ fn CompteFermeDeLApp() -> impl IntoView {
 #[component]
 fn CompteOuvertDeLApp() -> impl IntoView {
     view! {
+        <Administrer />
         <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
         <Groupe>
             <Ligne
@@ -1433,6 +1438,49 @@ fn CompteOuvertDeLApp() -> impl IntoView {
             "La suppression efface la copie sur le serveur. Vos annotations restent "
             "sur cet appareil."
         </PiedDeSection>
+    }
+}
+
+/// « Administration » — **seulement** pour un compte qui porte le droit
+/// `administration`. Demandé par l'auteur le 10 décembre 2026, juste au-dessus
+/// de « Compte », à l'identique dans l'app.
+///
+/// Un **nom** et non « Administrer », qu'avait demandé l'auteur : arbitrage de
+/// la session iOS, parce que tous les en-têtes de section de l'app sont des
+/// noms — « Lecture », « Compte », « Crédits ». Un verbe y serait le seul.
+///
+/// Pour tous les autres comptes, rien : ni section vide, ni titre, ni marge.
+/// Une entrée qu'on ne peut pas ouvrir ne s'annonce pas.
+///
+/// `new_blocking` : la réponse arrive avec le premier octet, donc la section
+/// est là dès le rendu du serveur au lieu de pousser la carte « Compte » vers
+/// le bas une fois la page affichée.
+#[component]
+fn Administrer() -> impl IntoView {
+    let ouvert = Resource::new_blocking(|| (), |_| async { crate::api::peut_administrer().await });
+
+    view! {
+        <Suspense fallback=|| ()>
+            {move || Suspend::new(async move {
+                ouvert
+                    .await
+                    .unwrap_or(false)
+                    .then(|| {
+                        view! {
+                            <EnteteDeSection sobre=true>"Administration"</EnteteDeSection>
+                            <Groupe>
+                                <Ligne
+                                    chemin=Some(crate::domaine::chemins::administration())
+                                    titre=Box::new(|| view! { "Registre des droits" }.into_any())
+                                    sous_titre=Box::new(|| {
+                                        view! { "Qui porte quel droit" }.into_any()
+                                    })
+                                />
+                            </Groupe>
+                        }
+                    })
+            })}
+        </Suspense>
     }
 }
 

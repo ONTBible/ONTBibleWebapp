@@ -195,6 +195,13 @@ pub trait Administration: Send + Sync {
         &self,
         jeton: &str,
     ) -> Result<Vec<crate::domaine::administration::SujetDuRegistre>, ErreurDAdministration>;
+
+    /// Les clés des droits **du porteur du jeton** — `GET /droits`.
+    ///
+    /// Distinct de `registre` et pour la raison du backend : celle-ci répond
+    /// pour soi, à tout compte, et sa réponse est « rien » pour presque tous ;
+    /// l'autre répond pour les autres, et seulement à qui en a le droit.
+    async fn mes_droits(&self, jeton: &str) -> Result<Vec<String>, ErreurDAdministration>;
 }
 
 /// La synchronisation des surlignages, telle que le site en a besoin.
