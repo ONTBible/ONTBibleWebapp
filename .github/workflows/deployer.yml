@@ -746,6 +746,12 @@ jobs:
         run: |
           id=$(printf '{"ref":"%s","environment":"site-production","description":"ontbible.com","auto_merge":false,"required_contexts":[]}' "$GITHUB_SHA" \
                | gh api --method POST "repos/$GH_REPO/deployments" --input - --jq .id)
+          # **Dire qu'on n'a rien inscrit.** `continue-on-error` garde le job vert —
+          # c'est voulu —, mais sans cette garde l'étape aurait aussi affiché une
+          # réussite sans rien avoir créé. Elle s'annote en échec, le job reste
+          # vert : la vitrine ne peint pas le déploiement en rouge, mais elle ne
+          # ment plus sur elle-même. Suggéré par la session iOS.
+          [ -n "$id" ] || { echo "::warning::Aucun déploiement inscrit : l'API n'a rendu aucun identifiant."; exit 1; }
           # `--method POST` écrit, pas déduit : `gh api` passe en POST quand on lui
           # donne des paramètres, et rien ne garantit que `--input` en soit un.
           gh api --method POST "repos/$GH_REPO/deployments/$id/statuses" \
