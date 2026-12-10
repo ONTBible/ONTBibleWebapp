@@ -8286,3 +8286,60 @@ l'habillage dans sa propre section.
 **Pour l'app : un crédit est faux.** `YouTab` écrit « Titres — Frank Ruhl
 Libre » ; ses titres sont en Jost depuis août (`ONTFonts.display`). Le site écrit
 Jost, et l'écart est signalé à ONT iOS/iPadOS.
+## Le 10 décembre 2026 — la barre latérale portée depuis l'iPad
+
+L'auteur a mis l'app iPad et la webapp installée côte à côte, en paysage, et
+tranché d'un mot : « regarde les sidebar, c'est pas les mêmes du tout ».
+
+### Ce que le Swift dit, et que l'œil ne disait pas
+
+La ligne choisie n'emploie **pas** l'accent :
+
+```swift
+if choisie { return ONTColors.brandInk(theme.mode) }   // le fond
+choisie ? ONTColors.onBrand(theme.mode) : theme.ink    // le texte
+```
+
+Le site peignait un voile d'accent à 15 % cerclé d'un filet. C'est une
+pastille ; l'app pose une **capsule pleine**.
+
+> ==Un état qui se dit par un voile se lit comme un survol ; un état qui se dit
+> par un aplat se lit comme un choix.==
+
+Le jeton manquait, et `main.css` avait prévu ce jour : *« le jour où un
+troisième demande le texte plein, il se prend dans `jetons.css`, qui l'a
+déjà »*. `--color-sur-marque` est ce troisième emploi.
+
+### L'icône dorée est une règle d'iPad, pas une règle de l'app
+
+`BarreLateraleONT.swift` met `.foregroundStyle(encre)` sur le `HStack` entier :
+sur **Mac**, l'icône et le libellé partagent la couleur. Sur **iPad**,
+`.sidebarAdaptable` peint le symbole avec la teinte de l'app et le libellé en
+encre — c'est ce que montre la capture, et c'est ce qu'on a reproduit.
+
+> ==Lire le code d'une plateforme pour en déduire le rendu d'une autre donne
+> une réponse exacte à la mauvaise question.== Le fichier lu est celui du Mac ;
+> la comparaison portait sur l'iPad.
+
+### Une mesure relayée, vérifiée, et fausse
+
+Le relevé reçu annonçait « texte des lignes nettement plus grand dans l'app,
+de l'ordre de 17 pt contre ~14 px ». Mesuré dans la feuille servie :
+
+```text
+--text-sm = 1rem = 16 px
+```
+
+L'écart vaut **un pixel**, pas trois points. La taille n'a pas bougé.
+
+### Ce qui reste
+
+Le **repli**. Sur iPad, la barre ne glisse pas hors de l'écran : elle se
+métamorphose en capsule d'onglets flottante en haut, et la liste se recentre
+**pendant** la transformation, pas après — le tout en deux dixièmes de
+seconde. C'est `TabView(.sidebarAdaptable)` : un composant, deux formes, et un
+bouton qui bascule.
+
+La webapp n'a que la forme dépliée, et aucun bouton. Les ressorts de l'app
+sont désormais dans la feuille (`--ont-ressort`, `--ont-pop`), échantillonnés
+depuis `ONTMouvement`.
