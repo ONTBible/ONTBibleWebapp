@@ -52,11 +52,44 @@ use leptos::prelude::*;
 pub fn Feuille(
     /// Ouverte ou fermée. La feuille ne décide pas — elle est pilotée.
     ouverte: RwSignal<bool>,
-    /// Ce qu'un lecteur d'écran annonce en y entrant.
+    /// Ce qu'un lecteur d'écran annonce en y entrant — et, en `pleine`, le
+    /// titre qu'on voit.
     #[prop(into)]
     titre: String,
+    /// **La feuille de l'iPad** : la *form sheet* d'UIKit, mesurée au pixel
+    /// sur l'enregistrement de Gloire le 10 décembre 2026.
+    ///
+    /// ```text
+    /// taille    581 × 656 pt, centrée à 2 px près sur les deux axes
+    /// coins     ≈ 21 pt
+    /// poignée   59 × 5 pt, au gris tertiaire
+    /// voile     noir à 52 %, sans flou — la barre restait nette derrière
+    /// fond      celui d'une page : l'onglet y est rendu tel quel
+    /// ```
+    ///
+    /// Sans lui, la petite feuille du terme : une carte qui épouse son contenu.
+    #[prop(optional)]
+    pleine: bool,
     children: Children,
 ) -> impl IntoView {
+    // **Un lien suivi depuis l'intérieur referme d'abord, puis navigue.**
+    //
+    // La feuille pousse une entrée à la même adresse en s'ouvrant. Un lien qui
+    // naviguerait directement l'empilerait par-dessus :
+    //
+    //     [ /bible, /bible* ]  →  lien  →  [ /bible, /bible*, /profil ]
+    //
+    // Retour depuis `/profil` atterrirait sur `/bible*` — la même page, feuille
+    // fermée — et il faudrait **deux** retours pour revenir, le premier
+    // semblant ne rien faire. On referme donc par `history.back()`, qui retire
+    // l'entrée de la feuille, et la navigation part au `popstate` qui suit :
+    //
+    //     [ /bible, /bible* ]  →  back  →  [ /bible ]  →  [ /bible, /profil ]
+    //
+    // ==Une entrée d'historique qu'on pose doit être retirée par celui qui l'a
+    // posée, ou elle reste comme une marche fantôme.==
+    let destination = StoredValue::new(None::<String>);
+
     // **Le retour referme.** On pousse une entrée sur la même adresse à
     // l'ouverture, et `popstate` la referme — donc le bouton « précédent », le
     // balayage de Safari et le geste du trackpad marchent tous les trois sans
@@ -86,10 +119,17 @@ pub fn Feuille(
             maintenant
         });
 
+        let naviguer = leptos_router::hooks::use_navigate();
         let au_retour = leptos::wasm_bindgen::closure::Closure::<dyn FnMut()>::new(move || {
             if ouverte.get_untracked() {
                 ferme_par_le_retour.set_value(true);
                 ouverte.set(false);
+            }
+            // L'entrée de la feuille vient d'être retirée : la voie est libre
+            // pour la page que le lien demandait.
+            if let Some(chemin) = destination.get_value() {
+                destination.set_value(None);
+                naviguer(&chemin, Default::default());
             }
         });
         if let Some(fenetre) = web_sys::window() {
@@ -155,21 +195,35 @@ pub fn Feuille(
         });
     }
 
+    // Deux voiles, deux feuilles. Celui de l'iPad est un noir à 52 % sans flou
+    // — mesuré : la barre derrière passait de #2A2128 à #141013, nette.
+    let voile = if pleine {
+        "fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 \
+         transition-opacity duration-200 motion-reduce:transition-none"
+    } else {
+        "monter fixed inset-0 z-50 flex items-end justify-center bg-nuit/70 px-4 \
+         pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm \
+         transition-opacity duration-200 motion-reduce:transition-none sm:items-center"
+    };
+    let carte = if pleine {
+        "relative flex h-[min(41rem,calc(100dvh-2rem))] w-[min(36.3125rem,calc(100vw-2rem))] \
+         flex-col overflow-hidden rounded-[1.3125rem] bg-nuit shadow-2xl"
+    } else {
+        "verre relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
+         overflow-y-auto rounded-feuille border border-filet p-5"
+    };
+    let titre_visible = titre.clone();
+
     view! {
         <div
-            class="monter fixed inset-0 z-50 flex items-end justify-center bg-nuit/70 px-4 \
-                   pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm \
-                   transition-opacity duration-200 motion-reduce:transition-none sm:items-center"
+            class=voile
             class=("pointer-events-none", move || !ouverte.get())
             class=("opacity-0", move || !ouverte.get())
             // **`inert` rendu absent, jamais « faux ».** C'est un attribut
             // booléen : `inert="false"` rend la feuille inerte tout autant.
-            // Sans lui, ses boutons restent dans l'ordre de tabulation et dans
-            // l'arbre d'accessibilité — invisibles et atteignables.
             // Et **sans `attr:`**, qui est la syntaxe des composants : sur un
             // élément natif, Leptos écrirait un attribut littéralement nommé
-            // `attr:inert`. C'est le défaut du §8 duodecies — sauf qu'ici il
-            // ne compile pas, et ce fichier n'avait jamais été compilé.
+            // `attr:inert` — le défaut du §8 duodecies.
             inert=move || (!ouverte.get()).then_some("")
             // Toucher le voile referme : c'est le geste qu'on essaie avant de
             // chercher une croix.
@@ -180,43 +234,112 @@ pub fn Feuille(
                 aria-modal="true"
                 aria-label=titre.clone()
                 // `-1` et non `0` : la feuille se reçoit par programme, elle
-                // n'entre pas dans l'ordre de tabulation. Sinon une tabulation
-                // dans la page traverserait une feuille fermée.
+                // n'entre pas dans l'ordre de tabulation.
                 tabindex="-1"
-                // Le point d'ancrage du focus — un attribut à nous, pour ne pas
-                // dépendre d'une classe de mise en page qui bougera.
                 data-feuille
-                class="verre relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
-                       overflow-y-auto rounded-feuille border border-filet p-5"
-                // Le clic à l'intérieur ne doit pas remonter jusqu'au voile,
-                // sinon toucher le texte de la fiche la referme.
-                on:click=|evenement| evenement.stop_propagation()
+                class=carte
+                on:click=move |evenement: leptos::ev::MouseEvent| {
+                    // Le clic à l'intérieur ne remonte pas jusqu'au voile —
+                    // sinon toucher le texte la refermerait.
+                    evenement.stop_propagation();
+                    #[cfg(feature = "hydrate")]
+                    if let Some(chemin) = lien_interne(&evenement) {
+                        evenement.prevent_default();
+                        destination.set_value(Some(chemin));
+                        ouverte.set(false);
+                    }
+                }
             >
-                // **Une sortie qu'on voit.** Échap, le voile et le retour
-                // referment tous les trois — et aucun des trois ne se voit.
-                // ==Une issue qu'il faut connaître n'est pas une issue==, et
-                // c'est la règle du pied : un signe dont l'usage est acquis
-                // n'a pas besoin d'être annoncé, mais il a besoin d'exister.
-                <button
-                    type="button"
-                    class="absolute end-3 top-3 grid size-9 place-items-center rounded-full \
-                           text-encre-douce transition-colors hover:text-encre \
-                           focus-visible:outline focus-visible:outline-2 \
-                           focus-visible:outline-offset-2 focus-visible:outline-accent \
-                           motion-reduce:transition-none"
-                    aria-label="Fermer"
-                    on:click=move |_| ouverte.set(false)
-                >
-                    // Le `Signe` de la barre est privé à son module, et il
-                    // n'a pas à devenir public pour une croix : il porte le
-                    // dimensionnement d'une ligne d'onglet, qui n'est pas
-                    // celui d'un bouton de fermeture.
-                    <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="size-[1.1rem]">
-                        <path d=crate::interface::design::symboles::trace("fermer", false) />
-                    </svg>
-                </button>
-                <div class="pe-9">{children()}</div>
+                {if pleine {
+                    // **La barre de titre de l'iPad** : la poignée, puis le
+                    // titre centré. Pas de croix — l'iPad n'en pose aucune ;
+                    // on referme par le voile, Échap ou le retour.
+                    view! {
+                        <div class="police-systeme sticky top-0 z-10 flex flex-col items-center \
+                                    bg-nuit/85 pt-2 pb-3 backdrop-blur-md">
+                            <span
+                                aria-hidden="true"
+                                class="mb-3 h-[5px] w-[3.6875rem] rounded-full bg-[var(--ont-label-3)]"
+                            ></span>
+                            <p class="m-0 text-[length:var(--ont-ui-headline-taille)] font-semibold encre-libelle">
+                                {titre_visible}
+                            </p>
+                        </div>
+                    }
+                        .into_any()
+                } else {
+                    // **Une sortie qu'on voit.** Échap, le voile et le retour
+                    // referment tous les trois — et aucun des trois ne se voit.
+                    // ==Une issue qu'il faut connaître n'est pas une issue.==
+                    view! {
+                        <button
+                            type="button"
+                            class="absolute end-3 top-3 grid size-9 place-items-center rounded-full \
+                                   text-encre-douce transition-colors hover:text-encre \
+                                   focus-visible:outline focus-visible:outline-2 \
+                                   focus-visible:outline-offset-2 focus-visible:outline-accent \
+                                   motion-reduce:transition-none"
+                            aria-label="Fermer"
+                            on:click=move |_| ouverte.set(false)
+                        >
+                            <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="size-[1.1rem]">
+                                <path d=crate::interface::design::symboles::trace("fermer", false) />
+                            </svg>
+                        </button>
+                    }
+                        .into_any()
+                }}
+                // En `pleine`, le corps porte `ecran-app` : il vit **hors** de
+                // `PageDeLecture`, et sans cette classe les listes de l'onglet
+                // sortiraient en Jost et en encre crème au lieu de SF Pro et du
+                // libellé du système.
+                <div class=if pleine { "ecran-app flex-1 overflow-y-auto px-5 pb-6" } else { "pe-9" }>
+                    {children()}
+                </div>
             </div>
         </div>
     }
+}
+
+/// Le chemin d'un lien **du site**, si le clic en vise un et ne demande rien
+/// d'autre qu'un clic simple.
+///
+/// On rend la main au navigateur pour tout ce qui n'est pas une navigation
+/// ordinaire : un clic du milieu, une touche de modification (nouvel onglet,
+/// téléchargement), une cible `_blank`, un `download`, une adresse d'un autre
+/// site, une ancre. ==Intercepter un geste qu'on ne sait pas rejouer, c'est le
+/// casser en silence.==
+#[cfg(feature = "hydrate")]
+fn lien_interne(evenement: &leptos::ev::MouseEvent) -> Option<String> {
+    use leptos::wasm_bindgen::JsCast;
+    if evenement.button() != 0
+        || evenement.meta_key()
+        || evenement.ctrl_key()
+        || evenement.shift_key()
+        || evenement.alt_key()
+    {
+        return None;
+    }
+    let cible = evenement.target()?.dyn_into::<web_sys::Element>().ok()?;
+    let lien = cible.closest("a[href]").ok().flatten()?;
+    if lien.has_attribute("download") {
+        return None;
+    }
+    if lien.get_attribute("target").is_some_and(|t| t != "_self") {
+        return None;
+    }
+    // **`rel="external"` : une route du serveur, pas une page.** « Se
+    // déconnecter » et « Continuer avec … » commencent par `/`, mais ils
+    // posent un cookie : il leur faut un chargement complet. Rejoués par le
+    // routeur, ils rendraient une page au lieu d'exécuter la route — la
+    // connexion se casserait sans un mot. Relevé par la session voisine en
+    // écrivant le corps du compte.
+    if lien
+        .get_attribute("rel")
+        .is_some_and(|r| r.split_whitespace().any(|mot| mot == "external"))
+    {
+        return None;
+    }
+    let chemin = lien.get_attribute("href")?;
+    (chemin.starts_with('/') && !chemin.starts_with("//")).then_some(chemin)
 }
