@@ -53,6 +53,9 @@ permissions:
   contents: read
   # Pour ouvrir l'incident quand le déploiement tombe — voir la dernière étape.
   issues: write
+  # Pour inscrire le déploiement au panneau « Deployments » du dépôt — voir
+  # « Inscrire le déploiement ».
+  deployments: write
 
 # Deux déploiements simultanés poseraient leurs fichiers dans le désordre. Le
 # second attend ; il n'annule pas le premier, qui a peut-être déjà écrit.
@@ -707,6 +710,49 @@ jobs:
       # Un seul incident par panne, et non un par exécution : on commente le
       # ticket ouvert s'il existe. Cinq tickets identiques se lisent comme du
       # bruit, et l'on cesse de les ouvrir.
+      # **Inscrire le déploiement au panneau « Deployments »**, demandé par
+      # Gloire le 10 décembre 2026 pour la page du dépôt.
+      #
+      # ## Par l'API, et surtout pas par `environment:`
+      #
+      # `environment: production` sur le job aurait été le geste évident, et il
+      # **bloquait tous les déploiements suivants**. Il change le sujet du jeton
+      # OIDC présenté à AWS : `…:environment:production` au lieu de
+      # `…:ref:refs/heads/main`. Or `infra/ci.tf` n'accepte, en `StringEquals`,
+      # que le second — STS aurait refusé le rôle. Relevé par la session iOS,
+      # qui avait lu le même verrou sur le backend avant d'écrire.
+      #
+      # ==Un réglage de présentation qui change une identité n'est pas un réglage
+      # de présentation.==
+      #
+      # ## Après la vérification, jamais avant
+      #
+      # `if: success()` : l'étape ne court que si « Vérifier » a vu le site
+      # répondre. Une coche verte sur un binaire qui ne répond pas serait pire
+      # qu'aucune coche. Et `continue-on-error` : une vitrine ne doit jamais
+      # peindre le déploiement en rouge.
+      #
+      # `required_contexts: []` — sans lui, l'API refuse d'inscrire dès qu'un
+      # contrôle du commit est rouge. Le corps part en JSON : un tableau vide ne
+      # se dit pas sûrement par `gh api -F`.
+      - name: Inscrire le déploiement
+        if: success()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Même raison que pour l'incident : la racine de l'espace de travail
+          # n'est pas un dépôt git, et `gh` ne devinerait rien.
+          GH_REPO: ${{ github.repository }}
+        run: |
+          id=$(printf '{"ref":"%s","environment":"site-production","description":"ontbible.com","auto_merge":false,"required_contexts":[]}' "$GITHUB_SHA" \
+               | gh api --method POST "repos/$GH_REPO/deployments" --input - --jq .id)
+          # `--method POST` écrit, pas déduit : `gh api` passe en POST quand on lui
+          # donne des paramètres, et rien ne garantit que `--input` en soit un.
+          gh api --method POST "repos/$GH_REPO/deployments/$id/statuses" \
+            -f state=success \
+            -f environment_url=https://ontbible.com \
+            -f log_url="$GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID"
+
       - name: Ouvrir l'incident
         if: failure()
         env:
