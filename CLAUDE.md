@@ -1380,6 +1380,64 @@ des témoins relevés en **exécutant le Swift** :
 
 ## 7 bis. Voir le site
 
+### Deux `cargo` sur cette machine, et c'est le mauvais qui gagne
+
+**Mesuré le 10 décembre 2026**, après une construction qui a échoué en
+accusant une cible installée ailleurs.
+
+```text
+/opt/homebrew/bin/cargo              rust autonome de Homebrew — pas de wasm32
+/opt/homebrew/opt/rustup/bin/cargo   rustup — wasm32 présent
+~/.cargo/bin/                        seulement les sous-commandes : cargo-leptos,
+                                     cargo-audit, cargo-make… et **pas** `cargo`
+```
+
+Le premier **masque** le second. `cargo leptos watch` échoue alors sur
+`can't find crate for core`, avec un conseil qui envoie dans le mur :
+*« consider downloading the target with rustup target add
+wasm32-unknown-unknown »* — elle **est** installée, mais pour l'autre chaîne.
+
+> ==Un message d'erreur décrit l'état de l'outil qui parle, pas celui de la
+> machine.== C'est la famille du « Adresse de sitemap incorrecte » de Google
+> (§8 septies) et du « Impossible de trouver le jeton » : juste sur ce qu'il
+> voit, trompeur sur la cause.
+
+Le geste :
+
+```bash
+export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+cargo leptos watch
+```
+
+**Et `~/.cargo/bin/cargo` n'existe pas.** Une session a écrit
+`~/.cargo/bin/cargo check --features hydrate --target wasm32-unknown-unknown`
+pour contourner Homebrew, filtré la sortie sur `^error`, et lu « aucune
+erreur ». Le shell avait répondu `zsh: no such file or directory` — qui ne
+commence pas par `error`.
+
+> ==Un filtre qui ne connaît qu'une forme d'échec lit le silence comme un
+> succès.== C'est le motif de `veiller.yml` (§8 terdecies) appliqué à une
+> ligne de commande : la garde ne pouvait pas rougir, donc elle n'a rien dit.
+
+### Le contrôle wasm se borne au `--lib`
+
+`cargo check --features hydrate --target wasm32-unknown-unknown` **échoue
+toujours**, et pas pour une bonne raison : il construit aussi le binaire, où
+`main.rs` emploie `axum`, qui n'est pas dans l'arbre de `hydrate`. Deux
+erreurs `unresolved module axum` qui ne disent rien du wasm.
+
+C'est `--lib` qu'il faut — ce que `cargo leptos` fait de lui-même :
+
+```bash
+cargo check --lib --features hydrate --target wasm32-unknown-unknown
+```
+
+**Et ce contrôle n'est pas optionnel.** `cargo check --features ssr` ne
+regarde pas les blocs `cfg(feature = "hydrate")`, c'est-à-dire tout le code
+des gestes du navigateur. Un fichier peut passer les 244 épreuves et ne pas
+compiler du côté qui s'exécute chez le lecteur.
+
+
 Trois outils, et ils ne servent pas à la même chose.
 
 `scripts/apercu.py` rend une page avec QuickLook, qui embarque WebKit. Il suffit
