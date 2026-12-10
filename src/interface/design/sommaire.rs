@@ -2,7 +2,7 @@ use leptos::prelude::*;
 
 use crate::domaine::corpus::{Conteneur, Ensemble, EntreeDeLivre, Section};
 use crate::interface::design::reglages_de_lecture::preferences;
-use crate::interface::design::{EnteteDeSection, Groupe, Ligne};
+use crate::interface::design::{EnteteDeSection, Groupe, Ligne, LigneDepliable};
 
 /// Le sommaire du corpus — les 70 livres, écrits ou non.
 ///
@@ -160,25 +160,33 @@ fn rayon_deplie(section: Section) -> AnyView {
 /// ce que le chapeau du sommaire disait en prose (« les titres se lisent, les
 /// autres attendent ») et que la forme dit mieux : un lecteur voit d'un coup
 /// où il y a du texte, sans lire une ligne.
+/// Une partie du corpus, qui se déplie sur ses livres — comme l'app.
+///
+/// Elle menait à `/partie/<id>`, en croyant suivre une app qui « navigue en
+/// quatre temps ». L'app ne navigue pas : son `DisclosureGroup` déplie sur
+/// place (`BibleTab.swift`, branche iOS). Relevé dans son code le 10 décembre
+/// 2026 et arbitré par l'auteur. La page de partie reste servie pour les liens
+/// déjà partagés.
+///
+/// Une partie sans aucun livre écrit se déplie quand même : son plan est le
+/// propos — « l'ampleur *est* le propos ».
 fn ligne_de_partie(section: Section) -> AnyView {
-    let id = section.id.clone();
     let titre = section.titre.clone();
     let ecrits = section.livres.iter().filter(|l| l.ecrit).count();
     let total = section.livres.len();
     let second = sous_titre(section.francais.clone(), section.glose.clone(), "");
+    let livres = disposer(section);
 
     view! {
-        <Ligne
-            // Une partie sans aucun livre écrit reste **atteignable** : son
-            // plan est le propos. C'est la règle du sommaire d'origine, et elle
-            // ne change pas — « l'ampleur *est* le propos ».
-            chemin=Some(crate::domaine::chemins::partie(crate::interface::arbre::arbre_maintenant(), &id))
+        <LigneDepliable
             titre=Box::new(move || titre.into_any())
             sous_titre=Box::new(move || second.into_any())
             valeur=Box::new(move || {
                 view! { <span class="chiffres-tableau">{ecrits} "/" {total}</span> }.into_any()
             })
-        />
+        >
+            {livres.into_iter().map(ligne_de_sommaire).collect_view()}
+        </LigneDepliable>
     }
     .into_any()
 }

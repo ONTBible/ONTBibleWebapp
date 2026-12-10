@@ -3641,7 +3641,8 @@ select,
  * plafonnés au douzième — « une grille de soixante-dix cases n'a pas à se
  * déplier pendant deux secondes » (`ONTMouvement.cascade`). L'animation se
  * rejoue à chaque ouverture : un élément qui redevient affiché la relance. */
-.rayon-de-barre[open] > ul > li {
+.rayon-de-barre[open] > ul > li,
+.rayon-de-liste[open] > ul > li {
   animation: apparition-de-livre var(--ont-pop-duree) var(--ont-pop) both;
   animation-delay: calc(min(var(--rang, 0), 12) * 28ms);
 }
@@ -3655,11 +3656,39 @@ select,
 
 /* « Pas d'animation » n'est pas ce que demande ce réglage : c'est « pas de
  * mouvement » (`ONTMouvement.avec`). Rien ne pivote, rien ne monte. */
+/* Les rangées d'une partie dépliée n'ont pas de rang posé par le balisage :
+ * `Ligne` sert aussi ailleurs, et un `--rang` n'y voudrait rien dire. Le rang
+ * se lit donc dans la position, jusqu'au douzième — au-delà, la cascade est
+ * bornée de toute façon. */
+.rayon-de-liste > ul > li:nth-child(2) { --rang: 1; }
+.rayon-de-liste > ul > li:nth-child(3) { --rang: 2; }
+.rayon-de-liste > ul > li:nth-child(4) { --rang: 3; }
+.rayon-de-liste > ul > li:nth-child(5) { --rang: 4; }
+.rayon-de-liste > ul > li:nth-child(6) { --rang: 5; }
+.rayon-de-liste > ul > li:nth-child(7) { --rang: 6; }
+.rayon-de-liste > ul > li:nth-child(8) { --rang: 7; }
+.rayon-de-liste > ul > li:nth-child(9) { --rang: 8; }
+.rayon-de-liste > ul > li:nth-child(10) { --rang: 9; }
+.rayon-de-liste > ul > li:nth-child(11) { --rang: 10; }
+.rayon-de-liste > ul > li:nth-child(12) { --rang: 11; }
+.rayon-de-liste > ul > li:nth-child(n + 13) { --rang: 12; }
+
+/* **Les filets d'une partie dépliée.** La carte retire celui de sa dernière
+ * rangée par `[&>li:last-child_.filet]` — une règle qui descend, donc qui
+ * retirait aussi ceux de tous les livres dépliés sous la dernière partie. On
+ * les rend : sous le titre quand il est ouvert, entre les livres sauf le
+ * dernier. */
+.rayon-de-liste[open] > summary .filet,
+.rayon-de-liste > ul > li:not(:last-child) .filet {
+  border-bottom-width: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chevron-de-rayon {
     transition: none;
   }
-  .rayon-de-barre[open] > ul > li {
+  .rayon-de-barre[open] > ul > li,
+.rayon-de-liste[open] > ul > li {
     animation: none;
   }
 }

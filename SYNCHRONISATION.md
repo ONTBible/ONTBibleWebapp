@@ -8253,3 +8253,19 @@ et revient, exactement les 3,1 % du ressort de l'app.
 retoucher dans `ONTMouvement.swift` ne se reportera pas tout seul : les
 courbes du site sont calculées depuis leurs deux paramètres, écrits dans le
 commentaire de `style/main.css`.
+
+### Et la Bible de la webapp déplie, comme l'app
+
+Le `CLAUDE.md` du site écrivait que « l'app navigue en quatre temps — la Bible,
+une partie, un livre, une unité ». **Le code de l'app dit le contraire** :
+`BibleTab.swift`, branche iOS, déplie chaque partie sur place par un
+`DisclosureGroup`. La webapp ouvrait donc une page de plus là où l'app n'en
+ouvre pas. Elle déplie désormais, sur les ressorts de l'app ; `/partie/…`
+reste servie pour les liens déjà partagés.
+
+Et une capture l'avait fait croire : les `>` à droite de « Torah 1/6 » sont des
+témoins de dépliement, pas des liens. ==Une image dit ce qu'on voit, pas ce que
+le geste fait== — c'est le code qui le dit.
+
+**Pour l'app : décision de l'auteur transmise à ONT iOS/iPadOS** — le
+`DisclosureGroup` d'iOS prend le ressort et la cascade du Mac.
