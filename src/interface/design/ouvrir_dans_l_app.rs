@@ -117,7 +117,7 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                     //   pas l'app ne fait rien de visible sur iOS, et rend une
                     //   page d'erreur sur Chrome Android.
                     <div
-                        class="monter fixed inset-x-0 bottom-4 z-50 mx-auto \
+                        class="monter fixed inset-x-0 bottom-24 z-50 mx-auto lg:bottom-4 \
                                w-[min(22rem,calc(100vw-2rem))] \
                                rounded-2xl border border-filet bg-surface-haute/95 p-4 \
                                shadow-2xl shadow-nuit/60 backdrop-blur-md \
@@ -136,6 +136,23 @@ pub fn OuvrirDansLApp() -> impl IntoView {
                         // gagne toujours.== `inset-x-0` plus `mx-auto` centre
                         // par la mise en page, et laisse `transform` entier à
                         // l'animation.
+                        // ## Au-dessus de la barre d'onglets, pas par-dessus
+                        //
+                        // Le dialogue est en `z-50` et la barre en `z-40` :
+                        // posé à `bottom-4`, il la **recouvre**, et tant qu'il
+                        // est là ses cinq onglets sont injoignables. Le banc du
+                        // pointeur l'a nommé — « premier lien : /fr/webapp/qahal
+                        // ✗ VOLÉ ».
+                        //
+                        // ==Une proposition qu'on peut refuser ne doit pas
+                        // désactiver ce qu'on refuserait pour.== Le lecteur à
+                        // qui l'on demande s'il veut partir doit pouvoir faire
+                        // autre chose que répondre.
+                        //
+                        // `bottom-24` est le retrait que le contenu s'accorde
+                        // déjà sous la barre (`pb-24`), et il retombe à
+                        // `bottom-4` au-delà de `lg`, où la barre devient
+                        // latérale.
                         role="dialog"
                         aria-label="Ouvrir dans l'application"
                     >
@@ -167,12 +184,49 @@ pub fn OuvrirDansLApp() -> impl IntoView {
 
                         <div class="mt-4 flex items-center justify-between gap-3">
                             <label class="flex items-center gap-2 text-sm text-encre-douce">
-                                <input
-                                    type="checkbox"
-                                    class="size-4 shrink-0 accent-[var(--color-marque-encre)]"
-                                    prop:checked=move || toujours.get()
-                                    on:change=move |_| toujours.update(|v| *v = !*v)
-                                />
+                                // ## La case est dessinée, pas accentuée
+                                //
+                                // `accent-color` ne colore une case que là où
+                                // le navigateur veut bien : **Safari sur iOS
+                                // l'ignore** et rend sa case native, qui est
+                                // un carré sombre plein — illisible sur
+                                // parchemin, et qui se lit comme déjà cochée
+                                // alors qu'elle ne l'est pas.
+                                //
+                                // ==Une propriété qui ne fait qu'« influencer »
+                                // un rendu natif n'est pas un style : c'est une
+                                // suggestion, et un navigateur a le droit de ne
+                                // pas l'entendre.==
+                                //
+                                // `appearance-none` retire le rendu natif, donc
+                                // il n'y a plus rien à suggérer : la boîte est
+                                // une bordure et un fond, tous deux du thème.
+                                //
+                                // La coche est un **frère**, pas un
+                                // pseudo-élément : un `<input>` est un élément
+                                // remplacé, et `::after` n'y est pas garanti.
+                                // `peer-checked` la révèle, et elle ne prend
+                                // pas le clic.
+                                <span class="relative inline-flex size-4 shrink-0 \
+                                             items-center justify-center">
+                                    <input
+                                        type="checkbox"
+                                        class="peer size-4 appearance-none rounded-[0.25rem] \
+                                               border border-filet bg-transparent \
+                                               checked:border-marque-encre \
+                                               checked:bg-marque-encre"
+                                        prop:checked=move || toujours.get()
+                                        on:change=move |_| toujours.update(|v| *v = !*v)
+                                    />
+                                    <span
+                                        class="pointer-events-none absolute text-[0.6rem] \
+                                               font-semibold text-sur-marque-accent opacity-0 \
+                                               peer-checked:opacity-100"
+                                        aria-hidden="true"
+                                    >
+                                        "\u{2713}"
+                                    </span>
+                                </span>
                                 "Toujours ouvrir dans l\u{2019}app"
                             </label>
                             <a

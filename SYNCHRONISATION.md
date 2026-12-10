@@ -8150,3 +8150,65 @@ pas supposé.
   l'autre**.
 
 > ==Un banc qui n'hydrate pas compare un rendu serveur à une app vivante.==
+## Le 10 décembre 2026 — une case qui se lisait cochée, et une barre volée
+
+Signalé par la session de typographie, capture à l'appui : dans le dialogue
+d'ouverture, « Toujours ouvrir dans l'app » s'affichait en **carré sombre
+plein** sur iPhone. Elle n'était pas cochée, et elle se lisait comme si elle
+l'était — le pire des deux états.
+
+### `accent-color` n'est pas un style
+
+Elle ne colore une case que là où le navigateur veut bien. **Safari sur iOS
+l'ignore** et rend la sienne, qui est un carré sombre — illisible sur
+parchemin.
+
+> ==Une propriété qui ne fait qu'« influencer » un rendu natif n'est pas un
+> style : c'est une suggestion, et un navigateur a le droit de ne pas
+> l'entendre.==
+
+`appearance-none` retire le rendu natif, donc il n'y a plus rien à suggérer :
+la boîte est une bordure et un fond, tous deux du thème. La coche est un
+**frère** et non un pseudo-élément — un `<input>` est un élément remplacé, où
+`::after` n'est pas garanti —, révélée par `peer-checked`.
+
+### Le banc a trouvé le second défaut, que personne ne cherchait
+
+```text
+premier lien : /fr/webapp/qahal
+  ✗ VOLÉ — le clic ne l'atteint pas
+```
+
+Le dialogue est en `z-50`, la barre d'onglets en `z-40`, tous deux en bas :
+posé à `bottom-4`, il **recouvrait les cinq onglets**.
+
+> ==Une proposition qu'on peut refuser ne doit pas désactiver ce qu'on
+> refuserait pour.== Le lecteur à qui l'on demande s'il veut partir doit
+> pouvoir faire autre chose que répondre.
+
+`bottom-24` est le retrait que le contenu s'accorde déjà sous la barre, et il
+retombe à `bottom-4` au-delà de `lg`, où la barre devient latérale.
+
+### Trois captures avant d'en obtenir une du site
+
+Les deux premières ne montraient pas ce que le serveur rendait, pour deux
+raisons différentes — et c'est le motif de la nuit, pris deux fois de plus.
+
+- **`simctl openurl` sur une adresse déjà ouverte** peut se contenter de
+  remettre l'onglet au premier plan. On photographie alors l'état d'avant,
+  avec un horodatage neuf. Le témoin qui l'a trahi n'est pas la case : c'est
+  la **barre d'onglets absente** d'une capture et présente de l'autre ;
+- **une réponse était enregistrée** sur `127.0.0.1:3000`, donc le dialogue ne
+  s'affichait plus du tout. Le défaut est pourtant « Demande » : quelqu'un
+  avait cliqué, et rien ne dit qui.
+
+==Une préférence enregistrée explique presque tout, et l'on ne sait pas qui
+l'a écrite.== D'où `?neuf=1` du banc du pointeur, qui vide le profil avant de
+charger — c'est le seul moyen de distinguer un choix du lecteur de quelque
+chose que le site écrit tout seul.
+
+Et il a fallu lire les sélecteurs de la feuille servie — `.appearance-none`,
+`.checked\:bg-marque-encre:checked`, `.peer-checked\:opacity-100` — pour
+savoir que le correctif était là **avant** d'accuser Safari de l'ignorer.
+Trois mesures contre une image : quand elles se contredisent, elles ne portent
+pas sur le même objet.
