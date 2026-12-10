@@ -274,7 +274,7 @@ pub struct SummaryDto {
     pub hebrew: String,
     #[serde(rename = "rendu")]
     pub rendering: String,
-    /// Vrai quand le corpus **marque** ce mot — `**word**`, rendu en or.
+    /// Vrai quand le corpus **marque** ce mot — `**mot**`, rendu en or.
     ///
     /// Elle voyage jusqu'à l'index parce que le lexique y offre les segments de
     /// l'app : « Intraduisibles » sont les marqués, « Vocabulaire fixé » les

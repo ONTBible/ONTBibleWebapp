@@ -162,7 +162,7 @@ fn expanded_shelf(section: Section) -> AnyView {
 /// où il y a du texte, sans lire une ligne.
 /// Une partie du corpus, qui se déplie sur ses livres — comme l'app.
 ///
-/// Elle menait à `/part/<id>`, en croyant suivre une app qui « navigue en
+/// Elle menait à `/partie/<id>`, en croyant suivre une app qui « navigue en
 /// quatre temps ». L'app ne navigue pas : son `DisclosureGroup` déplie sur
 /// place (`BibleTab.swift`, branche iOS). Relevé dans son code le 10 décembre
 /// 2026 et arbitré par l'auteur. La page de partie reste servie pour les liens
@@ -331,7 +331,7 @@ fn header(c: Container) -> impl IntoView {
             </p>
             // Le registre vaut ici comme ailleurs.
             //
-            // Cette ligne écrivait `{c.french}` en dur, donc un lecteur qui
+            // Cette ligne écrivait `{c.francais}` en dur, donc un lecteur qui
             // avait choisi la glose la voyait partout — sections, livres — sauf
             // sur *Trei Asar* et le *Ḥurban*. Un réglage qui s'applique presque
             // partout est pire qu'un réglage absent : on le croit cassé, et l'on
@@ -380,7 +380,7 @@ fn subtitle(french: String, gloss: Option<String>, margin: &'static str) -> impl
 /// ## Pourquoi un test, et pas une relecture
 ///
 /// Le défaut qu'il garde était invisible : l'en-tête d'un conteneur écrivait
-/// `{c.french}` en dur, si bien que le registre s'appliquait aux sections, aux
+/// `{c.francais}` en dur, si bien que le registre s'appliquait aux sections, aux
 /// livres, aux unités — **et pas là**. Un réglage qui vaut presque partout est
 /// pire qu'un réglage absent : on le croit cassé, et l'on ne sait pas où.
 ///

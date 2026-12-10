@@ -151,7 +151,7 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 /// > premier suppose que la page existe, le second l'empêche d'exister.==
 ///
 /// L'auteur a tranché le modèle de Notion : la page se charge **toujours**, et
-/// elle propose — `design/open_in_app.rs`, avec un schéma privé
+/// elle propose — `design/ouvrir_dans_l_app.rs`, avec un schéma privé
 /// `ont://read/…` que les deux liseuses reçoivent déjà. **Rien à livrer sur un
 /// magasin** : le dessin marche sur tout le parc installé.
 ///
@@ -160,7 +160,7 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 /// Tous les trois venaient de ce que ce fichier accordait, et aucun n'était
 /// visible depuis le dépôt qui le servait :
 ///
-/// * `/fr/reader/*` a avalé la **route d'authentification** — la connexion
+/// * `/fr/liseuse/*` a avalé la **route d'authentification** — la connexion
 ///   web de l'auteur ouvrait l'app macOS à sa place (#174) ;
 /// * les deux préfixes d'arbre réclamaient la **forme canonique**, que ni iOS
 ///   ni Android ne savent lire : `Router.swift:469` exige « lire » en second
@@ -172,13 +172,13 @@ pub const APP_ID: &str = "N49VNC2G57.com.labibleont.ONT";
 ///
 /// ## Ce qu'on perd, et qui a été pesé
 ///
-/// Un lien `/fr/read/…` partagé depuis l'app ouvrait l'app directement. Il
+/// Un lien `/fr/lire/…` partagé depuis l'app ouvrait l'app directement. Il
 /// ouvrira le site, qui demandera. **C'est un geste de plus contre un choix
 /// qu'on rend** — l'arbitrage est de l'auteur, posé avec son coût.
 ///
 /// ## Les trois âges ne sont plus gardés ici, et c'est voulu
 ///
-/// Ce commentaire exigeait que `/fr/read/*`, `/fr/reader/*` et `/fr/webapp/*`
+/// Ce commentaire exigeait que `/fr/lire/*`, `/fr/liseuse/*` et `/fr/webapp/*`
 /// restent déclarés, « parce qu'un lien partagé vit dans une conversation, un
 /// signet, un message archivé ». **L'argument tenait pour un lien universel**,
 /// et il tombe avec lui : ces liens continuent d'ouvrir *quelque chose* — la
@@ -215,13 +215,13 @@ pub const PATHS: [&str; 0] = [];
 /// en entier. Le dernier saut de la connexion web est donc un lien universel.
 ///
 /// ==Une autorisation donnée à un préfixe est donnée à tout ce qui finira
-/// dessous.== `/fr/reader/*` a été écrit pour des liens de lecture ; il a
+/// dessous.== `/fr/liseuse/*` a été écrit pour des liens de lecture ; il a
 /// avalé une route d'authentification qui n'existait pas encore à cet endroit
 /// quand on l'a écrit.
 ///
 /// ## Pourquoi une exclusion plutôt qu'une adresse de retour déplacée
 ///
-/// Déplacer le retour hors de la liseuse ne suffirait pas : `/fr/account/callback`
+/// Déplacer le retour hors de la liseuse ne suffirait pas : `/fr/compte/retour`
 /// **est déjà** hors de la liseuse, et c'est la page d'arrivée qui est prise.
 /// Il faudrait donc aussi sortir la page de compte des deux arbres — c'est-à-
 /// dire défaire l'habillage, pour un défaut qui est dans le fichier.
@@ -234,7 +234,7 @@ pub const PATHS: [&str; 0] = [];
 /// ## L'ordre est le mécanisme, pas une présentation
 ///
 /// Apple évalue les composants **dans l'ordre et s'arrête au premier qui
-/// accroche**. Une exclusion posée après `/fr/reader/*` ne serait jamais lue :
+/// accroche**. Une exclusion posée après `/fr/liseuse/*` ne serait jamais lue :
 /// elle aurait l'air d'une correction et n'en serait pas une. Elles sont donc
 /// émises en tête, et une épreuve tient ce rang.
 ///
@@ -328,14 +328,14 @@ pub const PAQUET_ANDROID: &str = "com.labibleont.ont";
 ///
 /// ## Pourquoi Android ne réclame pas ce que ce fichier-ci réclame
 ///
-/// Nous accordons `/fr/reader/*` et `/fr/webapp/*`. Android ne les prend pas,
+/// Nous accordons `/fr/liseuse/*` et `/fr/webapp/*`. Android ne les prend pas,
 /// et il a raison deux fois :
 ///
-/// * `/fr/reader/` **contient** `/fr/reader/account` — le préfixe même que
+/// * `/fr/liseuse/` **contient** `/fr/liseuse/compte` — le préfixe même que
 ///   les exclusions d'`EXCLUDED` viennent de retirer ;
 /// * et surtout, **aucune des deux liseuses ne sait lire la forme
-///   canonique**. Relevé dans `Router.swift:469` : `parts[1] == "read"`, là où
-///   le site annonce `og:url = /fr/reader/bible/<book>/<unité>`. Un lien
+///   canonique**. Relevé dans `Router.swift:469` : `parts[1] == "lire"`, là où
+///   le site annonce `og:url = /fr/liseuse/bible/<livre>/<unité>`. Un lien
 ///   copié depuis une barre d'adresse ouvre donc l'app **sur rien**.
 ///
 /// ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui
@@ -615,7 +615,7 @@ mod tests {
         //
         // ## Ce qu'on garde ici, et ce qu'on laisse à l'autre
         //
-        // `/fr/read/*` est l'invariant qui ne dépend de personne : il est dans
+        // `/fr/lire/*` est l'invariant qui ne dépend de personne : il est dans
         // les deux copies depuis le premier jour, et le retirer ferait cesser
         // d'ouvrir l'app à tous les liens partagés avant le déménagement — en
         // silence, iOS ne relisant ce fichier qu'à l'installation.

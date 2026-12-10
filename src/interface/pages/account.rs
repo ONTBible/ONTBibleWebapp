@@ -9,7 +9,7 @@ use crate::interface::design::{
 };
 use crate::interface::head::Head;
 
-/// `/fr/account` — ouvrir un compte, ou le fermer.
+/// `/fr/compte` — ouvrir un compte, ou le fermer.
 ///
 /// ## Ce que le compte apporte, et ce qu'il ne change pas
 ///
@@ -83,7 +83,7 @@ fn EditionAccount() -> impl IntoView {
         // exactement celles qui l'emploient » — donc s'en passer, c'est en
         // sortir.
         //
-        // **`list=true`**, comme l'app : `YouTab` est une `List` de sections,
+        // **`liste=true`**, comme l'app : `YouTab` est une `List` de sections,
         // pas un texte suivi. Le grand titre serré à gauche, et la liste
         // commence.
         //
@@ -258,7 +258,7 @@ fn Closed() -> impl IntoView {
 
     // **En local, aucun de ces boutons ne peut aboutir**, et il faut le dire.
     //
-    // `return_url()` vaut `ORIGIN + /fr/account/callback`, c'est-à-dire
+    // `return_url()` vaut `ORIGINE + /fr/compte/retour`, c'est-à-dire
     // `https://ontbible.com/…` — l'adresse enregistrée chez les trois
     // fournisseurs, et qu'on ne peut pas changer par hôte : chacun la
     // **recompare à l'octet** à l'échange.
@@ -1225,8 +1225,8 @@ fn CorpusSection() -> impl IntoView {
 ///
 /// Les six familles de lecture et les deux fontes hébraïques sont sous SIL
 /// Open Font License. Elle autorise la redistribution **à condition que la
-/// licence parte avec** — `scripts/fonts.sh` copie donc les fichiers de
-/// licence dans `public/fonts/`, et son en-tête dit pourquoi SBL Hebrew et
+/// licence parte avec** — `scripts/fontes.sh` copie donc les fichiers de
+/// licence dans `public/fontes/`, et son en-tête dit pourquoi SBL Hebrew et
 /// Taamey Frank CLM n'y entrent jamais.
 ///
 /// Un fichier posé à côté d'une fonte satisfait la lettre. Le nommer dans
@@ -1374,7 +1374,7 @@ pub fn open_account() -> bool {
 }
 
 /// Le compte en feuille centrée — l'iPad, `RootView.swift` :
-/// `.ontFeuille(presentee: $compteOuvert, title: "Account", paliers: .full)`.
+/// `.ontFeuille(presentee: $compteOuvert, titre: "Compte", paliers: .pleine)`.
 ///
 /// Demandé par l'auteur le 10 décembre 2026 : « la même popup que l'iPad
 /// plutôt que page fullscreen ». L'app en donne la raison : *un compte se
@@ -1919,7 +1919,7 @@ fn AppCredits() -> impl IntoView {
     }
 }
 
-/// `/fr/<tree>/account/highlights` — le `NavigationLink` « Surlignages ».
+/// `/fr/<arbre>/compte/surlignages` — le `NavigationLink` « Surlignages ».
 #[component]
 pub fn Highlights() -> impl IntoView {
     // **Sous la webapp, l'adresse n'a pas de page** : elle ouvre la feuille du
@@ -1944,7 +1944,7 @@ pub fn Highlights() -> impl IntoView {
     .into_any()
 }
 
-/// `/fr/<tree>/account/profile` — l'en-tête du profil, et son écran.
+/// `/fr/<arbre>/compte/profil` — l'en-tête du profil, et son écran.
 #[component]
 pub fn Profile() -> impl IntoView {
     // **Sous la webapp, l'adresse n'a pas de page** : elle ouvre la feuille du

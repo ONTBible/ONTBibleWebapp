@@ -242,8 +242,8 @@ fn Feature(title: &'static str, children: Children) -> impl IntoView {
 ///
 /// ## Elle périme sans que rien ne le dise
 ///
-/// La capture vient de `ONTBibleApp/app/Captures/raw/iphone-6.9/02.png`, et
-/// **ce chemin n'est dans aucun commit** : `raw/` est gitignoré là-bas, classé
+/// La capture vient de `ONTBibleApp/app/Captures/brut/iphone-6.9/02.png`, et
+/// **ce chemin n'est dans aucun commit** : `brut/` est gitignoré là-bas, classé
 /// « régénérable ». Le livrable, lui, est ici et versionné — c'est la
 /// *provenance* qui est fragile, pas l'image.
 ///

@@ -6,7 +6,7 @@ use crate::interface::design::verse::composer;
 use crate::interface::design::{provide_preferences, Blocks, Occurrences, ReadingPage};
 use crate::interface::head::Head;
 
-/// `/fr/lexicon/{lemma}` — la fiche d'un intraduisible.
+/// `/fr/lexique/{lemme}` — la fiche d'un intraduisible.
 ///
 /// ## C'est la page que l'or promet
 ///

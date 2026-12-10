@@ -7,9 +7,9 @@
 //! | dans le `.md` | niveau | rendu |
 //! |---|---|---|
 //! | texte nu | 1 — le corps | encre |
-//! | `**word**` | intraduisible | or, et **cliquable** vers sa fiche |
-//! | `==word==` | accentuation | bordeaux clair, et **inerte** |
-//! | `*[gloss]*` | 2 | plus petit, encre atténuée |
+//! | `**mot**` | intraduisible | or, et **cliquable** vers sa fiche |
+//! | `==mot==` | accentuation | bordeaux clair, et **inerte** |
+//! | `*[glose]*` | 2 | plus petit, encre atténuée |
 //! | `(*translit* / hébreu)` | 3 | italique + Ezra SIL |
 //!
 //! La distinction entre l'or et le bordeaux n'est pas décorative : **l'or
@@ -38,7 +38,7 @@ use serde::{Deserialize, Serialize};
 /// Ce qu'une translittération de niveau 3 ouvre.
 ///
 /// **Deux destinations qui ne se confondent pas.** Le site les mène toutes deux
-/// vers `/fr/lexicon/{lemma}` — l'adresse est la même —, mais la couleur les
+/// vers `/fr/lexique/{lemme}` — l'adresse est la même —, mais la couleur les
 /// sépare : l'accent pour un intraduisible, la teinte des Shemot pour un nom
 /// propre. C'est déjà la règle du corps du texte, et le niveau 3 la reprend.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -142,7 +142,7 @@ pub enum Node {
     /// ## Il ne mène nulle part, et c'est délibéré
     ///
     /// Le site n'a pas de section chuqqot : son espace d'adresses va de
-    /// `/fr/webapp` à `/fr/lexicon`, et rien entre les deux. Fabriquer un
+    /// `/fr/webapp` à `/fr/lexique`, et rien entre les deux. Fabriquer un
     /// `<a href="/fr/chuqqot/…">` donnerait un lien vers un 404 — un mot
     /// coloré qui n'ouvre rien, exactement le défaut que le pipeline refuse
     /// partout ailleurs en laissant une translittération inerte plutôt que de

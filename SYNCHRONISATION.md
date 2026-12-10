@@ -8641,3 +8641,23 @@ mécanismes : l'étiquette d'un `NavigationLink`, et `secondaryLabel`.
 > `reactive_graph` fait paniquer, en débogage comme en production. Établi dans
 > le code et dans la source de la bibliothèque ; pas reproduit dans un
 > navigateur.
+
+## 10 décembre 2026, le soir — 213 lignes de commentaires que le renommage avait rendues fausses
+
+Le renommage traduisait aussi ce que les commentaires citent entre accents
+graves. C'est juste pour un nom de code — `PageDeLecture` devient
+`ReadingPage` —, et faux pour tout le reste : `GET /droits` était devenu
+`GET /rights`, `ont.lecture` était devenu `ont.reading`, `"nom"` était devenu
+`"name"`, et `/fr/le-pourquoi` était devenu `/fr/le-reason`. Une route du
+backend, une clé du navigateur, une valeur JSON ou une adresse servie n'ont
+pas changé de nom, et le commentaire mentait.
+
+La règle : un passage cité ne suit le renommage que s'il est du **code pur**.
+Une barre oblique, un guillemet, un point, un `=` ou un `*` signalent qu'il
+nomme autre chose, et il garde son texte. La correction a été obtenue en
+rejouant le renommage avec cette règle sur le `main` d'avant, puis en
+appliquant la seule différence : 213 lignes, toutes dans des commentaires.
+
+> ==Un nom cité n'est pas toujours un nom du code.== Le même mot peut désigner
+> un identifiant qu'on renomme et une adresse qu'on ne touche pas, et seule sa
+> forme dit lequel des deux.

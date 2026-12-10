@@ -2,10 +2,10 @@
 //!
 //! ## Pourquoi un module pour ça
 //!
-//! Le site sert deux arbres, `/fr/reader/…` et `/fr/webapp/…`, et **un lien doit
+//! Le site sert deux arbres, `/fr/liseuse/…` et `/fr/webapp/…`, et **un lien doit
 //! rester dans l'arbre où l'on est** : cliquer un verset depuis l'édition ne doit
 //! pas jeter le lecteur dans l'app. Avant ce module, douze fichiers écrivaient
-//! `format!("/fr/webapp/{book}/{unit}")` chacun de son côté ; il aurait fallu
+//! `format!("/fr/webapp/{livre}/{unite}")` chacun de son côté ; il aurait fallu
 //! les tenir d'accord à la main, et le premier oublié aurait fait changer d'arbre
 //! en silence — une navigation qui marche, mais qui ne ramène pas où l'on était.
 //!
@@ -16,12 +16,12 @@
 //! ne devine pas où l'on est, il compose ce qu'on lui demande.
 //!
 //! Les pages qui n'appartiennent à aucun arbre n'y sont pas : `/fr`, `/fr/l-app`,
-//! `/fr/le-reason`, `/fr/ce-que-l-ont-n-est-step` et les légales sont des
+//! `/fr/le-pourquoi`, `/fr/ce-que-l-ont-n-est-pas` et les légales sont des
 //! adresses fixes, sans jumelle, et les écrire en clair est juste.
 //!
 //! ## Le domaine, et pas l'interface
 //!
-//! `domain/pool.rs` compose déjà le chemin du verset du jour, et `api.rs` celui
+//! `domaine/vivier.rs` compose déjà le chemin du verset du jour, et `api.rs` celui
 //! d'une unité : ce sont des données qui voyagent, pas des vues. Le domaine est
 //! donc le bon étage — il n'a besoin ni de Leptos ni d'un contexte, et il
 //! s'éprouve sans navigateur.
@@ -77,7 +77,7 @@ pub fn unit_path_with_verses(tree: Tree, book: &str, unit: &str, verses: &str) -
 /// ==Réclamer un chemin qu'on ne sait pas lire transforme un lien qui
 /// marchait en interruption.==
 ///
-/// `/fr/read/…` est la seule forme qui marche partout, et elle marche vraiment
+/// `/fr/lire/…` est la seule forme qui marche partout, et elle marche vraiment
 /// partout — mesuré en production :
 ///
 /// ```text
@@ -91,7 +91,7 @@ pub fn unit_path_with_verses(tree: Tree, book: &str, unit: &str, verses: &str) -
 /// ## Le segment de langue est en dur, et c'est voulu
 ///
 /// Les deux liseuses ignorent *laquelle* — elles vérifient le second segment,
-/// pas le premier. Mais `/en/read/` est déjà déclaré chez Android, et le jour
+/// pas le premier. Mais `/en/lire/` est déjà déclaré chez Android, et le jour
 /// d'une édition anglaise ce chemin devra suivre la langue de la page plutôt
 /// que de rester français.
 pub fn to_share(book: &str, unit: &str) -> String {
@@ -229,7 +229,7 @@ pub fn path_in(tree: Tree, path: &str) -> String {
 /// Le même chemin dans l'arbre **canonique**.
 ///
 /// Une page servie sous `/fr/webapp/…` déclare son canonique sous
-/// `/fr/reader/…`. Sans quoi les moteurs voient deux adresses pour le même
+/// `/fr/liseuse/…`. Sans quoi les moteurs voient deux adresses pour le même
 /// texte, choisissent eux-mêmes laquelle montrer, et la réputation des liens
 /// entrants se coupe en deux — le facteur qui décide vraiment du référencement,
 /// et le seul qu'aucune ligne de Rust ne fabrique.
@@ -311,7 +311,7 @@ pub fn to_english(path: &str) -> Option<String> {
     if matches!(segments.get(2), Some(&"reader") | Some(&"webapp")) {
         replace(&mut segments, 3);
         // Le segment 4 : une page nommée d'un onglet, et **seulement** les
-        // paires connues. Sous `bible/<book>`, le segment 4 est une unité du
+        // paires connues. Sous `bible/<livre>`, le segment 4 est une unité du
         // corpus, et une unité ne se traduit pas même si elle s'écrit
         // `reading`.
         let named_page = matches!(
@@ -334,7 +334,7 @@ mod tests {
     /// ## Ce que cette garde empêche, et pourquoi il le faut
     ///
     /// Elle rejoue **le `guard` des deux liseuses** plutôt que de comparer une
-    /// chaîne : `parts[1] == "read"`, relevé dans `Router.swift:469`. Une
+    /// chaîne : `parts[1] == "lire"`, relevé dans `Router.swift:469`. Une
     /// comparaison littérale casserait au premier renommage de livre et ne
     /// dirait rien de ce qui compte.
     ///
@@ -539,8 +539,8 @@ mod tests {
 
     /// Le corpus passe par `bible`, et pas directement sous la racine.
     ///
-    /// C'est la demande du 30 septembre — `/fr/webapp/bible/{book}` et non
-    /// `/fr/webapp/{book}` — et elle a une conséquence mécanique : sans ce
+    /// C'est la demande du 30 septembre — `/fr/webapp/bible/{livre}` et non
+    /// `/fr/webapp/{livre}` — et elle a une conséquence mécanique : sans ce
     /// segment, un livre nommé « compte » ou « lexique » entrerait en collision
     /// avec un onglet. ==Un paramètre à la racine d'un arbre rend tout segment
     /// statique ambigu.==
@@ -588,7 +588,7 @@ mod tests {
     /// **Toute page d'arbre déclare son canonique dans l'arbre canonique.**
     ///
     /// Mesuré en ligne le 1er octobre 2026 sur le serveur local — une page de
-    /// `/fr/webapp/…` porte bien `<link href="…/fr/reader/…" rel="canonical">`
+    /// `/fr/webapp/…` porte bien `<link href="…/fr/liseuse/…" rel="canonical">`
     /// — mais une mesure faite une fois ne garde rien. Celle-ci parcourt les
     /// treize adresses des deux arbres.
     ///
@@ -634,7 +634,7 @@ mod tests {
     /// La chaîne de requête survit à la bascule.
     ///
     /// Perdre `?v=1-3` rendrait le passage entier là où le lien désignait trois
-    /// lignes — le défaut que la redirection de `/fr/read` avait déjà eu à tenir.
+    /// lignes — le défaut que la redirection de `/fr/lire` avait déjà eu à tenir.
     #[test]
     fn designated_verse_survives_the_switch() {
         let origin = unit_path_with_verses(Tree::Webapp, "bereshit", "bereshit-1", "1-3");

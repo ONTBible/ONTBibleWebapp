@@ -3,7 +3,7 @@ use leptos::prelude::*;
 use crate::interface::design::{provide_preferences, ReadingPage, SettingsControls};
 use crate::interface::head::Head;
 
-/// `/fr/account/reading` — les réglages de lecture, en page.
+/// `/fr/compte/lecture` — les réglages de lecture, en page.
 ///
 /// ## Le chemin qui manquait
 ///
@@ -51,7 +51,7 @@ pub fn Settings() -> impl IntoView {
 
         // **Sous « Vous », et non sous la Bible.**
         //
-        // Elle était à `/fr/webapp/settings`, donc l'onglet **Bible**
+        // Elle était à `/fr/webapp/reglages`, donc l'onglet **Bible**
         // s'allumait en y arrivant — on partait de « Vous » et l'on se
         // retrouvait ailleurs. Et la mémoire de l'onglet Bible retenait cette
         // page comme sa dernière place : y revenir ramenait aux réglages au

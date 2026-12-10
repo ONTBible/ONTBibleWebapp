@@ -297,7 +297,7 @@ fn render_one(node: &Node) -> AnyView {
         // **Coloré, pas cliquable — et ce n'est pas un oubli.**
         //
         // Le site n'a pas de section chuqqot : son espace d'adresses va de
-        // `/fr/webapp` à `/fr/lexicon`, et rien entre les deux. Un
+        // `/fr/webapp` à `/fr/lexique`, et rien entre les deux. Un
         // `<a href="/fr/chuqqot/…">` mènerait à un 404 — un mot coloré qui
         // n'ouvre rien, exactement ce que le pipeline refuse en laissant une
         // translittération inerte plutôt que de l'envoyer vers une fiche
@@ -377,7 +377,7 @@ fn render_one(node: &Node) -> AnyView {
         .into_any(),
 
         // La taille, la coupe et l'encre viennent de `ONTTypography.gloss`,
-        // engendrées dans `style/jetons.css` — voir `.level-gloss`. Elles
+        // engendrées dans `style/jetons.css` — voir `.niveau-glose`. Elles
         // étaient écrites ici à la main, avec un commentaire qui disait les
         // tenir de l'app ; la glose y était en italique, et l'app la compose
         // droite. Une valeur recopiée garde l'air de sa source après l'avoir
@@ -627,7 +627,7 @@ mod liens {
     /// ## Chaque Shem du corpus a sa fiche
     ///
     /// `Node::Shem` est rendu **en or et cliquable**, vers
-    /// `/fr/lexicon/{lemma}`. La promesse est celle de l'intraduisible : un mot
+    /// `/fr/lexique/{lemme}`. La promesse est celle de l'intraduisible : un mot
     /// coloré ouvre quelque chose.
     ///
     /// Elle a été rompue dix jours. Le site publiait `shemot.json` pour les

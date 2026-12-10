@@ -4,7 +4,7 @@ use crate::interface::design::{LegalPage, Link};
 use crate::interface::head::Head;
 use crate::interface::pages::privacy::CONTACT;
 
-/// `/fr/accessibility` — ce qui est mesuré, et ce qui ne l'est pas.
+/// `/fr/accessibilite` — ce qui est mesuré, et ce qui ne l'est pas.
 ///
 /// ## Pourquoi elle existe
 ///
@@ -51,7 +51,7 @@ use crate::interface::pages::privacy::CONTACT;
 /// ```
 ///
 /// Et ce que « 8 » compte a été vérifié dans le script, pas supposé —
-/// `.github/scripts/accessibility.py` de `ONTBibleApp` :
+/// `.github/scripts/accessibilite.py` de `ONTBibleApp` :
 ///
 /// ```python
 /// decls = c.get(f"apps/{app}/accessibilityDeclarations")["data"]   # l. 83

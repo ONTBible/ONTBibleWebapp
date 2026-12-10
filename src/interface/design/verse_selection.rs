@@ -202,7 +202,7 @@ pub fn SelectionBar(
         let numbers: Vec<u32> = selection.with(|s| s.iter().copied().collect());
         let param = crate::domain::selection::param(&numbers);
         // **Pas le chemin de la page.** Voir `paths::to_share` : les deux
-        // liseuses ne savent lire que `/fr/read/…`, et un lien canonique
+        // liseuses ne savent lire que `/fr/lire/…`, et un lien canonique
         // ouvrirait l'app sur rien chez qui l'a installée.
         let path =
             book_id.with_value(|l| unit_id.with_value(|u| crate::domain::paths::to_share(l, u)));

@@ -6,7 +6,7 @@ use crate::domain::corpus::{Collection, Section};
 use crate::interface::design::{provide_preferences, PartTableOfContents, ReadingPage};
 use crate::interface::head::Head;
 
-/// `/fr/webapp/part/{id}` — les livres d'une section.
+/// `/fr/webapp/partie/{id}` — les livres d'une section.
 ///
 /// ## L'étage que le site n'avait pas
 ///
@@ -138,7 +138,7 @@ fn PartView(collection: Collection, section: Section) -> impl IntoView {
 fn NotFound() -> impl IntoView {
     // **Et elle répond 404.**
     //
-    // C'est la correction de `entry.rs`, portée à ses trois sœurs le
+    // C'est la correction de `fiche.rs`, portée à ses trois sœurs le
     // 28 novembre 2026. Là-bas le commentaire dit ce que son absence a coûté :
     // dix jours à ne pas voir que 2 878 liens menaient à des fiches vides,
     // « parce qu'un relevé par code voyait `200` sur chaque fiche et concluait
@@ -149,8 +149,8 @@ fn NotFound() -> impl IntoView {
     // pour savoir ce qu'un site sert, et c'est le seul que personne ne pense à
     // vérifier.
     //
-    // Mesuré en production le 28 novembre : `/fr/read/henoch` et
-    // `/fr/read/bereshit/bereshit-99` rendaient `200`.
+    // Mesuré en production le 28 novembre : `/fr/lire/henoch` et
+    // `/fr/lire/bereshit/bereshit-99` rendaient `200`.
     //
     // ==Une page introuvable qui répond « tout va bien » est une garde
     // retournée contre celui qui mesure.==

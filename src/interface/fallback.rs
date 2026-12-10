@@ -1,14 +1,14 @@
 //! Le repli de la barre latérale, retenu d'une visite à l'autre.
 //!
-//! ## Pourquoi une clé à part, et non un champ de `ont.reading`
+//! ## Pourquoi une clé à part, et non un champ de `ont.lecture`
 //!
-//! `ont.reading` porte les sept réglages du texte — les gloses, la fonte,
+//! `ont.lecture` porte les sept réglages du texte — les gloses, la fonte,
 //! l'interligne. Le repli n'en est pas un : il ne change rien à ce qu'on lit,
 //! seulement à la place dont on dispose pour le lire.
 //!
 //! Et la raison pratique pèse autant que la raison de fond : des réglages se
 //! perdent sans conséquence, une disposition se perd une fois et se remarque.
-//! C'est l'argument qui avait déjà séparé `ont.position` de `ont.reading`.
+//! C'est l'argument qui avait déjà séparé `ont.position` de `ont.lecture`.
 //!
 //! ## Ce que l'app fait, et qu'on reprend
 //!
@@ -40,7 +40,7 @@ impl Collapse {
     /// L'attribut posé sur la racine du document.
     ///
     /// `None` quand la barre est dépliée : un attribut absent vaut le défaut,
-    /// et laisser `data-bar="deploye"` traîner dirait « ce lecteur a choisi
+    /// et laisser `data-barre="deploye"` traîner dirait « ce lecteur a choisi
     /// de déplier », ce qui est faux tant qu'il n'a rien touché.
     pub fn attribute(self) -> Option<&'static str> {
         match self {
@@ -117,7 +117,7 @@ pub const MIN_WIDTH: u32 = 220;
 pub const MAX_WIDTH: u32 = 420;
 pub const DEFAULT_WIDTH: u32 = 280;
 
-/// Une clé à part et non un champ de `ont.bar` : le repli et la largeur
+/// Une clé à part et non un champ de `ont.barre` : le repli et la largeur
 /// sont deux choix, et un format changé de l'un ne doit pas effacer l'autre.
 const WIDTH_KEY: &str = "ont.barre.largeur";
 

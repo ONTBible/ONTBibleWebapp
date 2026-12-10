@@ -283,7 +283,7 @@ fn render_block(
                                 // avec un attribut dont le préfixe fait partie du nom.
                                 //
                                 // Rien ne s'en plaint. Le HTML est valide, la page s'affiche, et seul
-                                // `query_selector_all("[data-verse]")` rend une liste vide — donc
+                                // `query_selector_all("[data-verset]")` rend une liste vide — donc
                                 // `track_reading` ne relevait **jamais** la position, et
                                 // « Reprendre » ne pouvait pas se mettre à jour.
                                 //
@@ -368,7 +368,7 @@ fn render_block(
                     // l'attribut. Ça marche aujourd'hui et ça marchera jusqu'au
                     // jour où Tailwind rangera ses utilitaires autrement. C'est
                     // ce piège qui a fait rendre toute la comparaison de
-                    // l'accueil à la mauvaise largeur — voir `block.rs`.
+                    // l'accueil à la mauvaise largeur — voir `bloc.rs`.
                     <div
                         id=anchor
                         // **`data-verse`, et le préfixe `attr:` n'a rien à faire ici.**
@@ -379,7 +379,7 @@ fn render_block(
                         // avec un attribut dont le préfixe fait partie du nom.
                         //
                         // Rien ne s'en plaint. Le HTML est valide, la page s'affiche, et seul
-                        // `query_selector_all("[data-verse]")` rend une liste vide — donc
+                        // `query_selector_all("[data-verset]")` rend une liste vide — donc
                         // `track_reading` ne relevait **jamais** la position, et
                         // « Reprendre » ne pouvait pas se mettre à jour.
                         //
@@ -475,7 +475,7 @@ fn render_block(
             // des titres d'affiche.
             //
             // `1.25em` et non une valeur du barème : l'unité se mesure sur la
-            // taille **héritée**, donc sur `.reader`, donc sur le réglage du
+            // taille **héritée**, donc sur `.liseuse`, donc sur le réglage du
             // lecteur. Le rapport de l'app se tient alors à tous les crans,
             // sans que rien ne le recalcule.
             //

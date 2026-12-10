@@ -96,7 +96,7 @@ pub enum Block {
 ///
 /// ## Elle ne se compose pas ici
 ///
-/// Son titre et ses blocs viennent de `lexicon/pronunciation.md`, par le
+/// Son titre et ses blocs viennent de `lexique/prononciation.md`, par le
 /// pipeline. Le site les affiche et s'arrête là — c'est la règle que l'app
 /// s'est donnée, mot pour mot : *« écrire ici une explication de la
 /// prononciation en ferait une seconde source, qui divergerait du vault à la
@@ -351,7 +351,7 @@ pub struct LexiconEntry {
     /// Les formes attestées, quand elles diffèrent du lemme.
     #[serde(rename = "formes")]
     pub forms: Vec<String>,
-    /// Vrai quand le corpus **marque** ce mot — `**word**`, rendu en or.
+    /// Vrai quand le corpus **marque** ce mot — `**mot**`, rendu en or.
     ///
     /// C'est le `tagged` du pipeline, et il sépare les deux espèces que le
     /// lexique réunit : cent cinq mots laissés debout dans le texte, et

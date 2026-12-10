@@ -20,7 +20,7 @@
 //! ## Ce que le choix engage, et ce qu'il n'engage pas
 //!
 //! Il ne quitte **pas** l'appareil. Ce n'est pas un réglage de lecture — ceux-là
-//! vivent dans `ont.reading` et voyagent avec le compte ; celui-ci dit par quel
+//! vivent dans `ont.lecture` et voyagent avec le compte ; celui-ci dit par quel
 //! logiciel on ouvre un lien, ce qui n'a aucun sens sur un autre appareil.
 //!
 //! Il est rangé à côté de `ont.position` et séparé d'elle, pour la même raison
@@ -91,7 +91,7 @@ pub fn remember(choice: Opening) {
 /// L'adresse qui ouvre un passage dans l'application.
 ///
 /// **Un schéma privé, pas un lien universel** — c'est tout l'objet du
-/// changement. `ont://read/<book>/<unité>?v=…` est traité par
+/// changement. `ont://read/<livre>/<unité>?v=…` est traité par
 /// `Router.swift:385` et son équivalent Android, et il existe **sur toutes les
 /// versions déjà installées** : ce dessin ne demande rien à un magasin.
 ///
