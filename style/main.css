@@ -201,11 +201,6 @@
      savoir sans qu'aucun des trois ne connaisse l'état.                  */
   --barre-laterale: 16.5rem;
 
-  /* Repliée, la colonne disparaît. C'est tout ce que le reste du site a
-     besoin de savoir : il lit un creux, jamais un état. */
-  &:is([data-barre='repliee']) {
-    --barre-laterale: 0rem;
-  }
 
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
@@ -623,6 +618,18 @@
    barre, et pour la même raison.
 
    On corrige donc le rapport, et la teinte reste à nous.                   */
+/* **Repliée, la colonne disparaît.** C'est tout ce que le reste du site a
+   besoin de savoir : il lit un creux, jamais un état.
+ *
+ * ==Hors du `@theme`, et ce n'est pas un rangement : Tailwind v4 le refuse.==
+ * Un bloc `@theme` ne porte que des propriétés personnalisées et des
+ * `@keyframes` ; une règle imbriquée dedans casse la compilation de la
+ * feuille entière — et donc le serveur de développement, silencieusement,
+ * puisqu'il garde la dernière feuille qui compilait. */
+:root[data-barre='repliee'] {
+  --barre-laterale: 0rem;
+}
+
 .verre--barre {
   background-color: color-mix(in srgb, var(--color-surface-haute) 76%, transparent);
 }
