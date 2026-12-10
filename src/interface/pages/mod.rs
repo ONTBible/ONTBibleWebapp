@@ -39,7 +39,10 @@ pub use administration::Administration;
 pub use application::Application;
 pub use assistance::Assistance;
 pub use chuqqot::Chuqqot;
-pub use compte::{Compte, Profil, Surlignages};
+pub use compte::{
+    fournir_le_compte, ouvrir_le_compte, Compte, CompteOuvert, CorpsDuCompte, FeuilleDuCompte,
+    Profil, Surlignages,
+};
 pub use conditions::Conditions;
 pub use confidentialite::Confidentialite;
 pub use fiche::Fiche;

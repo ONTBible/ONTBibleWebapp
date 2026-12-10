@@ -1261,8 +1261,6 @@ fn Credits() -> impl IntoView {
 
 #[component]
 fn VousDeLApp() -> impl IntoView {
-    let etat = Resource::new_blocking(|| (), |_| async { mon_compte().await });
-
     view! {
         <Tete
             titre="Votre compte"
@@ -1278,10 +1276,33 @@ fn VousDeLApp() -> impl IntoView {
         // en EN »). Le prénom de remplacement de la barre, lui, reste « Vous » :
         // là, le mot s'adresse à la personne, il ne nomme pas l'écran.
         <PageDeLecture liste=true titre="Compte">
-            // `vous-de-l-app` : les rangées de cet onglet sont des réglages, en
-            // graisse normale (`ontCarteDeLigne`), là où celles de la Bible
-            // sont des titres en `headline`. La feuille fait la différence.
-            <div class="vous-de-l-app">
+            <CorpsDuCompte />
+        </PageDeLecture>
+    }
+}
+
+/// Ce que l'écran Compte contient — **sans** sa page autour.
+///
+/// Deux hôtes le rendent, et c'est pourquoi il est détaché :
+///
+/// | | où | pour qui |
+/// |---|---|---|
+/// | la page `/fr/webapp/compte` | `VousDeLApp` | l'iPhone, l'adresse directe, le retour OAuth |
+/// | la feuille centrée | [`FeuilleDuCompte`] | l'iPad, depuis la barre latérale |
+///
+/// C'est la forme de l'app : `YouTab` est le même écran dans l'onglet de
+/// l'iPhone et dans la feuille de l'iPad (`RootView.swift`). Deux copies
+/// finiraient par diverger, et celle qu'on ne regarde pas serait celle de la
+/// feuille.
+#[component]
+pub fn CorpsDuCompte() -> impl IntoView {
+    let etat = Resource::new_blocking(|| (), |_| async { mon_compte().await });
+
+    view! {
+        // `vous-de-l-app` : les rangées de cet onglet sont des réglages, en
+        // graisse normale (`ontCarteDeLigne`), là où celles de la Bible
+        // sont des titres en `headline`. La feuille fait la différence.
+        <div class="vous-de-l-app">
             // `Transition` et non `Suspense` : c'est ce qui empêche la section
             // de sauter quand l'état du compte arrive (PRO-250).
             <Transition fallback=|| {
@@ -1313,9 +1334,82 @@ fn VousDeLApp() -> impl IntoView {
             <LeCorpusDeLApp />
             <LHabillage />
             <CreditsDeLApp />
-            </div>
-        </PageDeLecture>
+        </div>
     }
+}
+
+/// Le compte est-il ouvert en feuille ? Un signal partagé entre la rangée qui
+/// l'ouvre — dans la barre latérale — et la feuille qui le montre.
+///
+/// Un **type** et non un `RwSignal<bool>` nu dans le contexte : Leptos range
+/// le contexte par type, et un second booléen fourni ailleurs écraserait
+/// celui-ci sans qu'aucune erreur ne le dise.
+#[derive(Clone, Copy)]
+pub struct CompteOuvert(pub RwSignal<bool>);
+
+/// Pose le signal. À appeler une fois, là où la chrome de l'app est montée —
+/// au-dessus de la barre latérale **et** de la feuille, pour que les deux le
+/// voient.
+pub fn fournir_le_compte() {
+    provide_context(CompteOuvert(RwSignal::new(false)));
+}
+
+/// Ouvre la feuille du compte. Rend `false` si personne ne l'a fournie : la
+/// rangée laisse alors son lien naviguer, et l'on arrive sur la page.
+///
+/// ==Un geste qui ne trouve pas sa feuille doit retomber sur l'adresse, pas sur
+/// rien.==
+pub fn ouvrir_le_compte() -> bool {
+    match use_context::<CompteOuvert>() {
+        Some(CompteOuvert(ouvert)) => {
+            ouvert.set(true);
+            true
+        }
+        None => false,
+    }
+}
+
+/// Le compte en feuille centrée — l'iPad, `RootView.swift` :
+/// `.ontFeuille(presentee: $compteOuvert, titre: "Compte", paliers: .pleine)`.
+///
+/// Demandé par l'auteur le 10 décembre 2026 : « la même popup que l'iPad
+/// plutôt que page fullscreen ». L'app en donne la raison : *un compte se
+/// consulte puis se referme, il n'est pas un endroit où l'on reste.*
+///
+/// ## Le corps n'existe qu'après la première ouverture
+///
+/// La feuille est montée en permanence — c'est ce qui lui permet d'animer sa
+/// fermeture. Si son corps l'était aussi, ses ressources `new_blocking`
+/// (l'état du compte, les droits) partiraient au backend **à chaque page
+/// rendue par le serveur**, pour un compte que presque personne n'ouvre.
+///
+/// Monté à la première ouverture, il ne coûte rien avant, et il **reste**
+/// après : rouvrir la feuille ne relance pas les requêtes, et la fermeture a
+/// encore quelque chose à animer.
+///
+/// Le serveur rend donc la feuille vide, et le navigateur aussi tant qu'on ne
+/// l'a pas ouverte : les deux côtés concordent, pas de désaccord
+/// d'hydratation.
+#[component]
+pub fn FeuilleDuCompte() -> impl IntoView {
+    let Some(CompteOuvert(ouvert)) = use_context::<CompteOuvert>() else {
+        return ().into_any();
+    };
+    let deja_ouverte = RwSignal::new(false);
+    Effect::new(move |_| {
+        if ouvert.get() {
+            deja_ouverte.set(true);
+        }
+    });
+
+    view! {
+        <crate::interface::design::feuille::Feuille ouverte=ouvert titre="Compte" pleine=true>
+            <Show when=move || deja_ouverte.get()>
+                <CorpsDuCompte />
+            </Show>
+        </crate::interface::design::feuille::Feuille>
+    }
+    .into_any()
 }
 
 /// Déconnecté — `AccountSection`, cas `.signedOut` et `.failed`.
