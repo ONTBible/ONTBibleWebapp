@@ -991,6 +991,29 @@ fn LeRegistre() -> impl IntoView {
     let recu = Signal::derive(move || prefs.get().francais);
 
     view! {
+        // **La sortie vers le site, depuis le 10 décembre 2026.**
+        //
+        // Le pied de page a disparu sous la webapp ce jour-là — l'auteur la
+        // veut clone de l'app iPadOS, et une app n'a pas de pied. Mais il
+        // était la seule porte vers l'accueil, « Le pourquoi » et les pages
+        // légales : la marque de la barre latérale était partie une heure
+        // plus tôt.
+        //
+        // ==Une sortie qu'on retire se déplace ; elle ne se supprime pas.==
+        // Sans ça on ne quitterait plus la webapp qu'en tapant une adresse,
+        // et c'est l'impasse d'octobre rouverte en silence.
+        //
+        // Ici, parce que c'est là que l'app range tout ce qui parle d'elle-
+        // même — le corpus, les crédits, les mentions.
+        <EnteteDeSection sobre=true>"Le site"</EnteteDeSection>
+        <Groupe>
+            <Ligne
+                chemin=Some("/fr".to_string())
+                titre=Box::new(|| view! { "La Bible ONT" }.into_any())
+                sous_titre=Box::new(|| view! { "Le propos, l'auteur, et ce que l'ONT n'est pas" }.into_any())
+            />
+        </Groupe>
+
         <EnteteDeSection sobre=true>"Le Corpus"</EnteteDeSection>
         <Groupe>
             <li>
