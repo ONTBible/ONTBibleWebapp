@@ -62,6 +62,11 @@ pub fn Passage() -> impl IntoView {
     // fiche est un commentaire, elle n'a pas d'appareil critique à retirer.
     let preferences = fournir_preferences();
 
+    // **Le terme ouvre sa fiche par-dessus le chapitre, il ne navigue pas.**
+    // Fourni ici et non dans la feuille : un contexte ne descend qu'à ses
+    // enfants, et la feuille est un frère des versets.
+    crate::interface::design::feuille_du_terme::fournir_le_terme_ouvert();
+
     let edition = crate::interface::arbre::sous_l_edition();
 
     // La sélection est installée **par la page**, comme les réglages, et pour
@@ -458,6 +463,8 @@ pub fn Passage() -> impl IntoView {
                                     livre_id=p.livre_id.clone()
                                     unite_id=chapitre_id.clone()
                                 />
+
+                                <crate::interface::design::feuille_du_terme::FeuilleDuTerme />
 
                                 <Blocs blocs=chapitre.blocs en_avant=en_avant />
 

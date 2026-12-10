@@ -73,11 +73,7 @@ pub fn Feuille(
             // pousser, et pousser quand même ajouterait une entrée fantôme.
             if precedent == Some(false) && maintenant {
                 if let Some(histoire) = web_sys::window().and_then(|f| f.history().ok()) {
-                    let _ = histoire.push_state_with_url(
-                        &wasm_bindgen::JsValue::NULL,
-                        "",
-                        None,
-                    );
+                    let _ = histoire.push_state_with_url(&wasm_bindgen::JsValue::NULL, "", None);
                 }
             }
             if precedent == Some(true) && !maintenant && !ferme_par_le_retour.get_value() {
@@ -115,7 +111,11 @@ pub fn Feuille(
             // booléen : `inert="false"` rend la feuille inerte tout autant.
             // Sans lui, ses boutons restent dans l'ordre de tabulation et dans
             // l'arbre d'accessibilité — invisibles et atteignables.
-            attr:inert=move || (!ouverte.get()).then_some("")
+            // Et **sans `attr:`**, qui est la syntaxe des composants : sur un
+            // élément natif, Leptos écrirait un attribut littéralement nommé
+            // `attr:inert`. C'est le défaut du §8 duodecies — sauf qu'ici il
+            // ne compile pas, et ce fichier n'avait jamais été compilé.
+            inert=move || (!ouverte.get()).then_some("")
             // Toucher le voile referme : c'est le geste qu'on essaie avant de
             // chercher une croix.
             on:click=move |_| ouverte.set(false)

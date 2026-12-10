@@ -231,6 +231,39 @@ fn rendre_la_translitteration(mot: &str, cible: Option<&CibleDuNiveauTrois>) -> 
     .into_any()
 }
 
+/// Le clic qui ouvre la fiche **par-dessus** la lecture, quand quelqu'un
+/// écoute — et qui laisse le lien naviguer sinon.
+///
+/// ## Trois gestes qu'il ne faut surtout pas prendre
+///
+/// `preventDefault` est appelé **en dernier**, et seulement si la feuille a
+/// bien pris la demande. Avant cela, on rend la main à chaque fois que le
+/// lecteur a demandé autre chose qu'un clic simple :
+///
+/// * un **clic du milieu** ou un bouton secondaire — `button != 0` ;
+/// * ⌘, Ctrl, Maj ou Alt enfoncés — « ouvrir dans un nouvel onglet », « dans
+///   une nouvelle fenêtre », « télécharger la cible ».
+///
+/// ==Un gestionnaire qui annule le défaut avant de savoir s'il peut faire le
+/// travail casse les gestes qu'il ne connaît pas.== Et il les casse en
+/// silence : le lecteur voit un lien qui ne fait rien, pas une
+/// fonctionnalité manquante.
+fn ouvrir_par_dessus(lemme: String) -> impl Fn(leptos::ev::MouseEvent) + 'static {
+    move |evenement| {
+        if evenement.button() != 0
+            || evenement.meta_key()
+            || evenement.ctrl_key()
+            || evenement.shift_key()
+            || evenement.alt_key()
+        {
+            return;
+        }
+        if crate::interface::design::feuille_du_terme::ouvrir_la_fiche(&lemme) {
+            evenement.prevent_default();
+        }
+    }
+}
+
 fn rendre_un(noeud: &Noeud) -> AnyView {
     match noeud {
         Noeud::Texte(t) => composer(t).into_any(),
@@ -239,6 +272,7 @@ fn rendre_un(noeud: &Noeud) -> AnyView {
             <a
                 href=crate::domaine::chemins::fiche(crate::interface::arbre::arbre_maintenant(), lemme)
                 class="font-semibold text-accent decoration-accent/40"
+                on:click=ouvrir_par_dessus(lemme.clone())
             >
                 {mot.clone()}
             </a>
@@ -253,6 +287,7 @@ fn rendre_un(noeud: &Noeud) -> AnyView {
             <a
                 href=crate::domaine::chemins::fiche(crate::interface::arbre::arbre_maintenant(), lemme)
                 class="font-semibold text-shem decoration-shem/40"
+                on:click=ouvrir_par_dessus(lemme.clone())
             >
                 {mot.clone()}
             </a>
