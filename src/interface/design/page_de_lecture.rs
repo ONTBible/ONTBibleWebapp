@@ -240,7 +240,7 @@ pub fn PageDeLecture(
                 // ==Dupliquer un rendu coûte ; le restyler ne coûte rien.==
                 "{} {} {}",
                 if sous_l_app { "ecran-app" } else { "ecran-edition" },
-                if sous_l_app { "pb-24 lg:ps-[16.5rem] lg:pb-0" } else { "" },
+                if sous_l_app { "pb-24 lg:ps-[var(--barre-laterale)] lg:pb-0" } else { "" },
                 // **Le sens de la navigation est une affaire d'app.** Il rejoue
                 // `ONTApparition` : l'écran glisse dans la direction d'où l'on
                 // vient, ce qui donne à une pile de vues la profondeur qu'une

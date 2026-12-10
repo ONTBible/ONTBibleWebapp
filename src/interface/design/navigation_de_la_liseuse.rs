@@ -121,7 +121,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-use crate::interface::design::image;
+use crate::interface::repli::Repli;
 
 /// Une destination de la liseuse.
 struct Destination {
@@ -254,10 +254,109 @@ fn Signe(
 /// d'accord — et c'est la forme de défaut que ce dépôt a payée le plus souvent.
 #[component]
 pub fn NavigationDeLaLiseuse() -> impl IntoView {
+    // **Un seul état pour les deux formes**, comme `TabView(.sidebarAdaptable)`
+    // chez l'app : ce n'est pas une barre qui disparaît et une autre qui
+    // paraît, c'est la même navigation, pliée.
+    //
+    // Il part du **défaut** des deux côtés — le serveur ne voit pas le
+    // stockage, et prétendre le contraire ferait un désaccord d'hydratation.
+    // C'est le patron du dialogue d'ouverture et du bouton « aA ».
+    let repli = RwSignal::new(Repli::Deploye);
+    provide_context(EtatDuRepli(repli));
+
+    Effect::new(move |_| repli.set(crate::interface::repli::lire()));
+
+    // L'attribut va sur la **racine**, pas sur la barre : c'est le gabarit de
+    // page et le pied qui lisent le creux, et ils ne sont pas nos descendants.
+    //
+    // ==Un état que trois composants doivent voir ne se passe pas de l'un à
+    // l'autre : il se pose là où les trois regardent déjà.== La feuille y lit
+    // `--barre-laterale`, et personne n'a besoin de connaître `Repli`.
+    Effect::new(move |_| {
+        let etat = repli.get();
+        #[cfg(feature = "hydrate")]
+        {
+            if let Some(racine) = web_sys::window()
+                .and_then(|f| f.document())
+                .and_then(|d| d.document_element())
+            {
+                match etat.attribut() {
+                    Some(valeur) => {
+                        let _ = racine.set_attribute("data-barre", valeur);
+                    }
+                    None => {
+                        let _ = racine.remove_attribute("data-barre");
+                    }
+                }
+            }
+        }
+        #[cfg(not(feature = "hydrate"))]
+        let _ = etat;
+    });
+
+    // Et l'attribut se retire en quittant la liseuse — même règle que la peau
+    // et la fonte : le laisser traîner décalerait les pages de l'édition d'une
+    // colonne qui n'existe pas chez elles.
+    on_cleanup(|| {
+        #[cfg(feature = "hydrate")]
+        if let Some(racine) = web_sys::window()
+            .and_then(|f| f.document())
+            .and_then(|d| d.document_element())
+        {
+            let _ = racine.remove_attribute("data-barre");
+        }
+    });
+
     view! {
-        <BarreLaterale />
+        <Show when=move || repli.get() == Repli::Deploye>
+            <BarreLaterale />
+        </Show>
+        <Show when=move || repli.get() == Repli::Replie>
+            <CapsuleDOnglets />
+        </Show>
         <BarreDOnglets />
     }
+}
+
+/// L'état du repli, partagé entre la barre et sa capsule.
+///
+/// Un contexte plutôt qu'un prop : les deux formes et le bouton sont des
+/// descendants de `NavigationDeLaLiseuse`, donc de la même portée réactive.
+/// ==Un signal traverse mal une frontière de composant quand les deux n'ont
+/// pas la même durée de vie== — ici ils l'ont, et c'est ce qui rend le
+/// contexte sûr là où un prop l'avait été moins pour le chemin.
+#[derive(Clone, Copy)]
+struct EtatDuRepli(RwSignal<Repli>);
+
+/// Le bouton qui plie et déplie, à la place que l'app lui donne.
+#[component]
+fn BoutonDeRepli() -> impl IntoView {
+    let Some(EtatDuRepli(repli)) = use_context::<EtatDuRepli>() else {
+        return None;
+    };
+
+    Some(view! {
+        <button
+            type="button"
+            class="presse survol flex size-9 items-center justify-center rounded-full \
+                   text-encre-douce hover:text-encre"
+            // Le libellé dit **ce que le geste fera**, pas l'état courant :
+            // « Replier » quand elle est ouverte. Un lecteur d'écran annonce
+            // alors une action, pas un constat.
+            aria-label=move || match repli.get() {
+                Repli::Deploye => "Replier la navigation",
+                Repli::Replie => "Déplier la navigation",
+            }
+            aria-expanded=move || (repli.get() == Repli::Deploye).to_string()
+            on:click=move |_| {
+                let suivant = repli.get().bascule();
+                repli.set(suivant);
+                crate::interface::repli::ecrire(suivant);
+            }
+        >
+            <Signe nom="barre" plein=false />
+        </button>
+    })
 }
 
 /// Vrai quand ce chemin est dans cette destination.
@@ -321,30 +420,28 @@ fn BarreLaterale() -> impl IntoView {
             // feuille. Les barres sont hors du conteneur `ecran-app`, donc la
             // règle ne les atteindrait pas — et un glissement sur les onglets
             // sélectionnerait « Qahal Bible Lexique ».
-            class="chrome-d-app verre fixed inset-y-0 start-0 z-40 hidden w-[16.5rem] flex-col border-e border-filet px-3 py-5 lg:flex"
+            class="chrome-d-app verre verre--barre fixed inset-y-0 start-0 z-40 hidden \
+                   w-[var(--barre-laterale)] flex-col border-e border-filet px-3 py-5 lg:flex"
         >
-            // La marque en tête, petite : on est dans la liseuse, elle rappelle
-            // où l'on est sans se proclamer. Elle mène à l'édition — c'est la
-            // porte dans l'autre sens.
+            // **Pas de marque en tête — l'app n'en porte aucune.**
             //
-            // **Elle a été réduite le 10 décembre 2026**, après avoir mis cette
-            // barre à côté de celle de l'app sur iPad. À `w-36` elle occupait
-            // **55 %** de la largeur de la barre — le défaut que le §5 avait
-            // corrigé sur l'ouverture en août, rejoué dans un cadre trois fois
-            // plus étroit : ==on voyait une enseigne là où il faut une
-            // signature.==
+            // Elle y était depuis septembre, et l'argument tenait : c'est la
+            // porte vers l'édition, et la convention la plus ancienne du web.
+            // L'auteur a tranché autrement le 10 décembre 2026, devant les
+            // deux barres côte à côte : « en plus regarde en haut pas de logo
+            // donc aligne-toi ».
             //
-            // L'app, elle, n'en porte **aucune** dans sa barre : elle sait où
-            // elle est. Ici il en faut une — c'est la porte vers l'édition et
-            // la convention la plus ancienne du web —, mais une signature
-            // suffit.
-            <A href="/fr" attr:class="mb-6 block px-3 no-underline">
-                <img
-                    src=image("wordmark.svg")
-                    alt="La Bible ONT"
-                    class="w-24 opacity-80 transition-opacity hover:opacity-100"
-                />
-            </A>
+            // ==Ce que la marque faisait ici est fait ailleurs depuis
+            // octobre== : le pied du site est rendu sous la webapp, et sa
+            // marque mène à l'accueil. Une sortie qui existe deux fois n'est
+            // pas deux sorties — c'est une qui se répète, et celle du haut
+            // coûtait 36 % de la largeur de la barre.
+            //
+            // À sa place, ce que l'app met : **le bouton de repli**, en haut à
+            // droite de la barre.
+            <div class="mb-4 flex justify-end px-1">
+                <BoutonDeRepli />
+            </div>
 
             // **Le signet, avant les lieux.** Il se tait sans compte et sans
             // rien de lu — il n'y a alors rien à reprendre, et le dire serait
@@ -712,6 +809,79 @@ fn place_retenue(racine: &str) -> String {
 #[cfg(not(feature = "hydrate"))]
 fn place_retenue(racine: &str) -> String {
     racine.to_string()
+}
+
+/// La forme repliée : une capsule d'onglets, en haut.
+///
+/// ## Ce n'est pas la barre du bas remontée
+///
+/// Celle du bas existe parce qu'il n'y a pas de place pour une colonne sous
+/// `lg`. Celle-ci existe parce qu'un lecteur a **choisi** de rendre sa place
+/// au texte. Les deux portent les mêmes destinations et se ressemblent, et
+/// c'est tout ce qu'elles partagent : l'une est une contrainte d'écran,
+/// l'autre une décision.
+///
+/// ==Deux formes qui se ressemblent pour deux raisons différentes ne se
+/// factorisent pas : le jour où l'une bouge, on ne saurait plus laquelle des
+/// deux raisons a bougé avec elle.==
+///
+/// Elle ne paraît qu'au-delà de `lg` — en dessous, la barre du bas tient déjà
+/// ce rôle, et deux capsules d'onglets à l'écran seraient deux fois la même
+/// proposition.
+#[component]
+fn CapsuleDOnglets() -> impl IntoView {
+    let chemin = leptos_router::hooks::use_location().pathname;
+
+    view! {
+        <nav
+            class="chrome-d-app verre monter fixed inset-x-0 top-3 z-40 mx-auto hidden \
+                   w-fit max-w-[calc(100vw-2rem)] items-center gap-1 rounded-full \
+                   border border-filet/50 p-1 lg:flex"
+            aria-label="Navigation de la liseuse"
+        >
+            // Le bouton d'abord, à la place que l'app lui donne quand elle est
+            // repliée : en tête de la capsule, pas au bout.
+            <BoutonDeRepli />
+
+            {DESTINATIONS
+                .iter()
+                .map(|destination| {
+                    let segment = destination.segment;
+                    // Même règle que la barre : le segment est fixe, l'arbre
+                    // ne l'est pas, et rien de réactif ne se crée dans une
+                    // boucle de rendu.
+                    let ici = move || {
+                        let arbre = chemin.with(|c| {
+                            crate::domaine::lecture::Arbre::du_chemin(c)
+                                .unwrap_or(crate::domaine::lecture::Arbre::CANONIQUE)
+                        });
+                        format!("{}/{segment}", arbre.racine())
+                    };
+                    let actif = move || chemin.with(|c| on_y_est(c, &ici()));
+                    view! {
+                        <A
+                            href=move || place_retenue(&ici())
+                            attr:aria-current=move || actif().then_some("page")
+                            attr:class=move || {
+                                let base = "presse survol flex items-center gap-2 rounded-full \
+                                            px-3 py-1.5 font-titre text-sm no-underline";
+                                if actif() {
+                                    format!("{base} bg-marque-encre text-sur-marque")
+                                } else {
+                                    format!(
+                                        "{base} text-encre [&>svg]:text-accent hover:text-encre"
+                                    )
+                                }
+                            }
+                        >
+                            <Signe nom=destination.signe plein=true />
+                            {destination.nom}
+                        </A>
+                    }
+                })
+                .collect_view()}
+        </nav>
+    }
 }
 
 /// La barre d'onglets — en dessous de `lg`.

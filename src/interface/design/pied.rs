@@ -31,7 +31,7 @@ pub fn PiedDePage(
     //
     // Elles sont en `fixed` : la latérale occupe seize rem et demie à gauche
     // au-delà de `lg`, les onglets flottent en bas en dessous. Le contenu s'en
-    // écarte lui-même — `pb-24 lg:ps-[16.5rem] lg:pb-0` —, mais le pied est
+    // écarte lui-même — `pb-24 lg:ps-[var(--barre-laterale)] lg:pb-0` —, mais le pied est
     // rendu par `App`, **hors** de ce conteneur : sans le même dégagement, il
     // passe sous la barre latérale sur un grand écran et sous les onglets sur un
     // téléphone.
@@ -47,7 +47,7 @@ pub fn PiedDePage(
             format!(
                 "{} {} border-t border-filet px-6 py-12 text-sm text-encre-douce",
                 classe.unwrap_or_default(),
-                if sous_l_app.get() { "pb-24 lg:ps-[16.5rem] lg:pb-12" } else { "" },
+                if sous_l_app.get() { "pb-24 lg:ps-[var(--barre-laterale)] lg:pb-12" } else { "" },
             )
         }>
             <div class="mx-auto flex max-w-large flex-col items-center gap-8">
