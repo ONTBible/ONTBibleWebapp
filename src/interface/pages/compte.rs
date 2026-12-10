@@ -1399,6 +1399,7 @@ fn CompteFermeDeLApp() -> impl IntoView {
 #[component]
 fn CompteOuvertDeLApp() -> impl IntoView {
     view! {
+        <Administrer />
         <EnteteDeSection sobre=true>"Compte"</EnteteDeSection>
         <Groupe>
             <Ligne
@@ -1433,6 +1434,45 @@ fn CompteOuvertDeLApp() -> impl IntoView {
             "La suppression efface la copie sur le serveur. Vos annotations restent "
             "sur cet appareil."
         </PiedDeSection>
+    }
+}
+
+/// « Administrer » — **seulement** pour un compte qui porte le droit
+/// `administration`. Demandé par l'auteur le 10 décembre 2026, juste au-dessus
+/// de « Compte », à l'identique dans l'app.
+///
+/// Pour tous les autres comptes, rien : ni section vide, ni titre, ni marge.
+/// Une entrée qu'on ne peut pas ouvrir ne s'annonce pas.
+///
+/// `new_blocking` : la réponse arrive avec le premier octet, donc la section
+/// est là dès le rendu du serveur au lieu de pousser la carte « Compte » vers
+/// le bas une fois la page affichée.
+#[component]
+fn Administrer() -> impl IntoView {
+    let ouvert = Resource::new_blocking(|| (), |_| async { crate::api::peut_administrer().await });
+
+    view! {
+        <Suspense fallback=|| ()>
+            {move || Suspend::new(async move {
+                ouvert
+                    .await
+                    .unwrap_or(false)
+                    .then(|| {
+                        view! {
+                            <EnteteDeSection sobre=true>"Administrer"</EnteteDeSection>
+                            <Groupe>
+                                <Ligne
+                                    chemin=Some(crate::domaine::chemins::administration())
+                                    titre=Box::new(|| view! { "Registre des droits" }.into_any())
+                                    sous_titre=Box::new(|| {
+                                        view! { "Qui porte quel droit" }.into_any()
+                                    })
+                                />
+                            </Groupe>
+                        }
+                    })
+            })}
+        </Suspense>
     }
 }
 

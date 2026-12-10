@@ -458,4 +458,41 @@ impl crate::application::ports::Administration for AdministrationDuBackend {
             .map(|corps| corps.sujets)
             .map_err(|erreur| Erreur::ContratRompu(erreur.to_string()))
     }
+
+    async fn mes_droits(
+        &self,
+        jeton: &str,
+    ) -> Result<Vec<String>, crate::application::ports::ErreurDAdministration> {
+        use crate::application::ports::ErreurDAdministration as Erreur;
+
+        // `compte` voyage aussi ; on ne le lit pas. Un champ qu'on ne montre
+        // pas n'a pas à traverser jusqu'à la page.
+        #[derive(serde::Deserialize)]
+        struct Corps {
+            droits: Vec<String>,
+        }
+
+        let reponse = self
+            .client
+            .get(format!("{}/droits", self.racine))
+            .header(
+                reqwest::header::AUTHORIZATION,
+                SyncDuBackend::porteur(jeton),
+            )
+            .send()
+            .await
+            .map_err(|_| Erreur::Indisponible)?;
+
+        match reponse.status() {
+            reqwest::StatusCode::UNAUTHORIZED => return Err(Erreur::Refuse),
+            statut if !statut.is_success() => return Err(Erreur::Indisponible),
+            _ => {}
+        }
+
+        reponse
+            .json::<Corps>()
+            .await
+            .map(|corps| corps.droits)
+            .map_err(|erreur| Erreur::ContratRompu(erreur.to_string()))
+    }
 }

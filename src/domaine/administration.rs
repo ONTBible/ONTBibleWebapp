@@ -73,9 +73,32 @@ impl SujetDuRegistre {
     }
 }
 
+/// La clé du droit qui ouvre l'écran d'administration, telle que le backend
+/// la sert dans `GET /droits`.
+///
+/// **Une clé et non une liste** : l'en-tête de ce module refuse de recopier
+/// l'énumération du backend. Une clé est le contrat — `Droit::cle()` le dit
+/// là-bas, « on ne renomme pas une clé sans casser les apps déjà
+/// installées » —, et c'est la seule dont la page « Vous » a besoin.
+pub const CLE_ADMINISTRATION: &str = "administration";
+
+/// Ces droits ouvrent-ils l'écran d'administration ?
+pub fn peut_administrer(droits: &[String]) -> bool {
+    droits.iter().any(|d| d == CLE_ADMINISTRATION)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn seul_le_droit_d_administration_ouvre_l_ecran() {
+        let atelier = vec!["atelier".to_string()];
+        let les_deux = vec!["atelier".to_string(), "administration".to_string()];
+        assert!(!peut_administrer(&[]));
+        assert!(!peut_administrer(&atelier));
+        assert!(peut_administrer(&les_deux));
+    }
 
     #[test]
     fn une_reponse_sans_nom_actuel_se_lit_encore() {

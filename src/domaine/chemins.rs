@@ -146,6 +146,12 @@ pub fn profil(arbre: Arbre) -> String {
     format!("{}/compte/profil", arbre.racine())
 }
 
+/// L'écran d'administration — **hors des arbres**, sans préfixe de langue :
+/// il ne porte aucun contenu traduit (voir `app.rs`).
+pub fn administration() -> String {
+    "/admin".to_string()
+}
+
 /// La recherche, vide.
 pub fn rechercher(arbre: Arbre) -> String {
     format!("{}/rechercher", arbre.racine())
