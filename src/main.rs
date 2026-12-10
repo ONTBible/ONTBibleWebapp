@@ -1,3 +1,18 @@
+// **La limite de récursion, ici aussi.**
+//
+// `recursion_limit` est un attribut **de crate**, et ce paquet en produit
+// deux : la bibliothèque et ce binaire. Posée sur `lib.rs` le 10 décembre
+// 2026, elle n'a jamais traversé jusqu'ici — et c'est le binaire qui a
+// débordé dès que la vue a grandi.
+//
+// ==Un attribut de crate ne franchit pas une frontière de crate, et deux
+// cibles d'un même paquet en sont deux.== L'erreur nomme pourtant le paquet,
+// `ontbible`, ce qui laisse croire qu'un seul endroit suffit.
+//
+// La même valeur des deux côtés, pour qu'on n'ait jamais à se demander
+// laquelle a mordu.
+#![recursion_limit = "1024"]
+
 //! La racine de composition — le seul endroit qui assemble les couches.
 //!
 //! C'est ici, et nulle part ailleurs, qu'on décide quelle réalisation concrète

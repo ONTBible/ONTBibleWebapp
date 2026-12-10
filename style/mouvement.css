@@ -1,9 +1,9 @@
 /* Engendré par scripts/porter-les-ressorts.py — ne pas éditer à la main.
  *
- * Les quatre ressorts de `ONTMouvement`, résolus et échantillonnés. Le web
+ * Les onze animations de `ONTMouvement`, résolues et échantillonnées. Le web
  * n'a pas de ressort ; `linear()` prend une suite de points, et un ressort
  * s'échantillonne. Approcher chaque courbe par une cubique choisie à l'œil
- * donnerait quatre mouvements qui ressemblent aux leurs sans en être.
+ * donnerait des mouvements qui ressemblent aux leurs sans en être.
  *
  * Chaque ressort donne **deux** jetons : sa courbe et sa durée. Un ressort
  * n'a pas de fin — il tend vers sa cible —, donc la durée est l'instant où
@@ -26,6 +26,32 @@
   /* un petit élément qui apparaît — vivant plutôt que posé là — response 0.32, amortissement 0.66 */
   --pop: linear(0.0000, 0.0139, 0.0513, 0.1064, 0.1741, 0.2501, 0.3306, 0.4125, 0.4934, 0.5713, 0.6448, 0.7127, 0.7744, 0.8296, 0.8780, 0.9198, 0.9553, 0.9846, 1.0084, 1.0271, 1.0413, 1.0514, 1.0581, 1.0619, 1.0633, 1.0627, 1.0605, 1.0572, 1.0530, 1.0482, 1.0432, 1.0380, 1.0329, 1.0279, 1.0232, 1.0188, 1.0149, 1.0113, 1.0082, 1.0055, 1.0032, 1.0012, 0.9997, 0.9984, 0.9975, 0.9968, 0.9964, 0.9961, 0.9960, 0.9960, 0.9961, 0.9963, 0.9966, 0.9969, 0.9972, 0.9975, 0.9979, 0.9982, 0.9985, 0.9988, 1.0000);
   --pop-duree: 529ms;
+
+  /* une carte qu'on repose — elle ne rebondit presque pas — response 0.3, amortissement 0.8 */
+  --retour-de-carte: linear(0.0000, 0.0093, 0.0343, 0.0716, 0.1179, 0.1705, 0.2274, 0.2865, 0.3464, 0.4058, 0.4638, 0.5197, 0.5728, 0.6228, 0.6694, 0.7125, 0.7519, 0.7879, 0.8203, 0.8494, 0.8753, 0.8982, 0.9182, 0.9357, 0.9508, 0.9637, 0.9746, 0.9838, 0.9914, 0.9976, 1.0026, 1.0066, 1.0096, 1.0118, 1.0134, 1.0144, 1.0150, 1.0152, 1.0150, 1.0147, 1.0141, 1.0134, 1.0126, 1.0117, 1.0109, 1.0099, 1.0090, 1.0082, 1.0073, 1.0065, 1.0057, 1.0050, 1.0044, 1.0038, 1.0032, 1.0027, 1.0023, 1.0019, 1.0016, 1.0013, 1.0000);
+  --retour-de-carte-duree: 405ms;
+
+  /* un pli qu'on arme puis qu'on relâche sans aller au bout — response 0.32, amortissement 0.86 */
+  --renoncement-du-pli: linear(0.0000, 0.0098, 0.0362, 0.0749, 0.1224, 0.1760, 0.2332, 0.2921, 0.3513, 0.4096, 0.4661, 0.5201, 0.5711, 0.6189, 0.6633, 0.7041, 0.7415, 0.7754, 0.8060, 0.8335, 0.8580, 0.8797, 0.8989, 0.9157, 0.9304, 0.9431, 0.9541, 0.9635, 0.9715, 0.9782, 0.9839, 0.9886, 0.9925, 0.9956, 0.9981, 1.0002, 1.0017, 1.0029, 1.0038, 1.0044, 1.0047, 1.0049, 1.0050, 1.0050, 1.0049, 1.0047, 1.0044, 1.0042, 1.0039, 1.0036, 1.0033, 1.0030, 1.0027, 1.0024, 1.0022, 1.0019, 1.0017, 1.0015, 1.0013, 1.0011, 1.0000);
+  --renoncement-du-pli-duree: 447ms;
+
+  /* la barre de sélection, qui doit suivre le doigt (un `snappy`, rebond 0,15) — response 0.14, amortissement 0.85 */
+  --barre-d-actions: linear(0.0000, 0.0099, 0.0364, 0.0754, 0.1233, 0.1773, 0.2350, 0.2945, 0.3543, 0.4131, 0.4702, 0.5247, 0.5762, 0.6244, 0.6691, 0.7102, 0.7477, 0.7818, 0.8125, 0.8400, 0.8644, 0.8860, 0.9051, 0.9217, 0.9362, 0.9486, 0.9593, 0.9684, 0.9761, 0.9826, 0.9880, 0.9924, 0.9959, 0.9988, 1.0011, 1.0028, 1.0041, 1.0050, 1.0057, 1.0061, 1.0063, 1.0063, 1.0062, 1.0060, 1.0057, 1.0054, 1.0051, 1.0047, 1.0043, 1.0039, 1.0036, 1.0032, 1.0029, 1.0026, 1.0023, 1.0020, 1.0017, 1.0015, 1.0013, 1.0011, 1.0000);
+  --barre-d-actions-duree: 196ms;
+
+  /* l'aperçu d'une image de partage (un `snappy`, rebond 0,15) — response 0.16, amortissement 0.85 */
+  --apercu-de-partage: linear(0.0000, 0.0098, 0.0361, 0.0748, 0.1224, 0.1760, 0.2334, 0.2926, 0.3522, 0.4108, 0.4677, 0.5221, 0.5735, 0.6217, 0.6664, 0.7075, 0.7452, 0.7793, 0.8101, 0.8377, 0.8623, 0.8841, 0.9033, 0.9201, 0.9347, 0.9473, 0.9582, 0.9674, 0.9753, 0.9818, 0.9873, 0.9918, 0.9955, 0.9984, 1.0008, 1.0026, 1.0039, 1.0049, 1.0056, 1.0060, 1.0062, 1.0063, 1.0062, 1.0060, 1.0058, 1.0055, 1.0051, 1.0048, 1.0044, 1.0040, 1.0037, 1.0033, 1.0030, 1.0026, 1.0023, 1.0021, 1.0018, 1.0016, 1.0014, 1.0012, 1.0000);
+  --apercu-de-partage-duree: 223ms;
+
+  /* La courbe d'`easeOut`, identique des deux côtés. */
+  --ease-out: cubic-bezier(0, 0, 0.58, 1);
+
+  /* l'armement d'un pli — court, et il ne dépasse pas */
+  --armement-du-pli-duree: 90ms;
+  /* l'entrée d'un écran */
+  --entree-de-page-duree: 200ms;
+  /* l'ouverture qui se referme */
+  --fermeture-de-l-ouverture-duree: 450ms;
 
   /* La cascade — le pas entre deux éléments qui se suivent,
      borné au 12ᵉ : une grille de soixante-dix cases n'a pas à se

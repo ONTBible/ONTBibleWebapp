@@ -70,6 +70,35 @@ NOMS = {
     "ressortVif": ("ressort-vif", "un survol, un petit témoin — ce qui répond sous le doigt"),
     "arrivee": ("arrivee", "une carte, une feuille — le dépassement se voit, un peu"),
     "pop": ("pop", "un petit élément qui apparaît — vivant plutôt que posé là"),
+    "retourDeCarte": ("retour-de-carte", "une carte qu'on repose — elle ne rebondit presque pas"),
+    "renoncementDuPli": ("renoncement-du-pli", "un pli qu'on arme puis qu'on relâche sans aller au bout"),
+}
+
+# **Les `snappy`, qui sont des ressorts déguisés.**
+#
+# SwiftUI définit `.snappy(duration:)` comme `spring(duration:, bounce: 0.15)`,
+# et le rebond se convertit en amortissement par `ζ = 1 − bounce`. Ce ne sont
+# donc pas des courbes à part : ce sont des ressorts à 0,85, et ils passent par
+# le même échantillonnage que les six autres.
+#
+# ==Une famille d'API n'est pas une famille de courbes.== Les traiter comme des
+# `easeOut` parce qu'ils portent une durée donnerait un mouvement qui freine au
+# lieu de se poser — l'écart exact que l'en-tête de `ONTMouvement` décrit entre
+# le Mac et l'iPhone.
+SNAPPY_AMORTISSEMENT = 0.85
+SNAPPY = {
+    "barreDActions": ("barre-d-actions", "la barre de sélection, qui doit suivre le doigt"),
+    "apercuDePartage": ("apercu-de-partage", "l'aperçu d'une image de partage"),
+}
+
+# **Les `easeOut`, qui sont vraiment des courbes.**
+#
+# Ceux-là se traduisent exactement : `easeOut` de SwiftUI est la cubique
+# `(0, 0, 0.58, 1)`, qui est aussi celle du web. Rien à échantillonner.
+EASE_OUT = {
+    "armementDuPli": ("armement-du-pli", "l'armement d'un pli — court, et il ne dépasse pas"),
+    "entreeDePage": ("entree-de-page", "l'entrée d'un écran"),
+    "fermetureDeLOuverture": ("fermeture-de-l-ouverture", "l'ouverture qui se referme"),
 }
 
 # Le pas de la cascade et sa borne, relus eux aussi.
@@ -92,7 +121,10 @@ def relever() -> tuple[dict[str, tuple[float, float]], int, float]:
     ressorts = {}
     for nom in NOMS:
         trouve = re.search(
-            rf"let {nom} = Animation\.spring\(response: ([\d.]+), dampingFraction: ([\d.]+)\)",
+            # `\s*` entre les morceaux : `renoncementDuPli` est déclaré sur
+            # deux lignes, et un motif qui exige une ligne unique ne le voit
+            # pas. ==Un relevé qui ne trouve pas croit qu'il n'y a rien.==
+            rf"let {nom} = Animation\.spring\(\s*response: ([\d.]+),\s*dampingFraction: ([\d.]+)\s*\)",
             source,
         )
         if trouve is None:
@@ -102,10 +134,31 @@ def relever() -> tuple[dict[str, tuple[float, float]], int, float]:
             )
         ressorts[nom] = (float(trouve.group(1)), float(trouve.group(2)))
 
+    # Les `snappy` deviennent des ressorts à 0,85 — voir `SNAPPY`.
+    for nom in SNAPPY:
+        trouve = re.search(rf"let {nom} = Animation\.snappy\(duration: ([\d.]+)\)", source)
+        if trouve is None:
+            raise Refus(
+                f"  `{nom}` a changé de forme dans ONTMouvement.swift.\n"
+                "  Les relever à la main et remettre ce script d'accord."
+            )
+        ressorts[nom] = (float(trouve.group(1)), SNAPPY_AMORTISSEMENT)
+
+    # Les `easeOut` ne portent qu'une durée : la courbe est fixe.
+    cubiques = {}
+    for nom in EASE_OUT:
+        trouve = re.search(rf"let {nom} = Animation\.easeOut\(duration: ([\d.]+)\)", source)
+        if trouve is None:
+            raise Refus(
+                f"  `{nom}` a changé de forme dans ONTMouvement.swift.\n"
+                "  Les relever à la main et remettre ce script d'accord."
+            )
+        cubiques[nom] = float(trouve.group(1))
+
     cascade = CASCADE.search(source)
     if cascade is None:
         raise Refus("  la cascade a changé de forme dans ONTMouvement.swift")
-    return ressorts, int(cascade.group(1)), float(cascade.group(2))
+    return ressorts, cubiques, int(cascade.group(1)), float(cascade.group(2))
 
 
 def reponse(t: float, omega: float, zeta: float) -> float:
@@ -137,14 +190,14 @@ def echantillonner(response: float, zeta: float, pas: int = 60) -> tuple[str, fl
     return ", ".join(f"{p:.4f}" for p in points), duree
 
 
-def composer(ressorts, borne: int, pas_cascade: float) -> str:
+def composer(ressorts, cubiques, borne: int, pas_cascade: float) -> str:
     lignes = [
         "/* Engendré par scripts/porter-les-ressorts.py — ne pas éditer à la main.",
         " *",
-        " * Les quatre ressorts de `ONTMouvement`, résolus et échantillonnés. Le web",
+        " * Les onze animations de `ONTMouvement`, résolues et échantillonnées. Le web",
         " * n'a pas de ressort ; `linear()` prend une suite de points, et un ressort",
         " * s'échantillonne. Approcher chaque courbe par une cubique choisie à l'œil",
-        " * donnerait quatre mouvements qui ressemblent aux leurs sans en être.",
+        " * donnerait des mouvements qui ressemblent aux leurs sans en être.",
         " *",
         " * Chaque ressort donne **deux** jetons : sa courbe et sa durée. Un ressort",
         " * n'a pas de fin — il tend vers sa cible —, donc la durée est l'instant où",
@@ -154,12 +207,32 @@ def composer(ressorts, borne: int, pas_cascade: float) -> str:
         ":root {",
     ]
     for nom, (response, zeta) in ressorts.items():
-        css, duree = NOMS[nom][0], None
+        # Les `snappy` sont dans leur propre table — ce sont des ressorts,
+        # mais l'app ne les déclare pas comme tels, et le dire dans le
+        # commentaire engendré évite qu'on les cherche au mauvais endroit.
+        css, motif = (NOMS | SNAPPY)[nom]
         courbe, duree = echantillonner(response, zeta)
-        lignes.append(f"  /* {NOMS[nom][1]} — response {response}, amortissement {zeta} */")
+        origine = " (un `snappy`, rebond 0,15)" if nom in SNAPPY else ""
+        lignes.append(
+            f"  /* {motif}{origine} — response {response}, amortissement {zeta} */"
+        )
         lignes.append(f"  --{css}: linear({courbe});")
         lignes.append(f"  --{css}-duree: {duree * 1000:.0f}ms;")
         lignes.append("")
+    # **Les `easeOut` : une seule courbe, trois durées.**
+    #
+    # `easeOut` de SwiftUI est la cubique (0, 0, 0.58, 1), qui est aussi celle
+    # du web — c'est la seule des trois familles qui se traduise sans perte.
+    # Elles ne donnent donc qu'un jeton de durée chacune, la courbe étant
+    # commune.
+    lignes.append("  /* La courbe d'`easeOut`, identique des deux côtés. */")
+    lignes.append("  --ease-out: cubic-bezier(0, 0, 0.58, 1);")
+    lignes.append("")
+    for nom, duree in cubiques.items():
+        css, motif = EASE_OUT[nom]
+        lignes.append(f"  /* {motif} */")
+        lignes.append(f"  --{css}-duree: {duree * 1000:.0f}ms;")
+    lignes.append("")
     lignes.append("  /* La cascade — le pas entre deux éléments qui se suivent,")
     lignes.append(f"     borné au {borne}ᵉ : une grille de soixante-dix cases n'a pas à se")
     lignes.append("     déplier pendant deux secondes. */")
@@ -171,11 +244,11 @@ def composer(ressorts, borne: int, pas_cascade: float) -> str:
 
 
 def main() -> None:
-    ressorts, borne, pas = relever()
-    SORTIE.write_text(composer(ressorts, borne, pas))
+    ressorts, cubiques, borne, pas = relever()
+    SORTIE.write_text(composer(ressorts, cubiques, borne, pas))
     for nom, (response, zeta) in ressorts.items():
         _, duree = echantillonner(response, zeta)
-        print(f"  {NOMS[nom][0]:<12} response {response}  ζ {zeta}  →  {duree * 1000:.0f} ms")
+        print(f"  {(NOMS | SNAPPY)[nom][0]:<20} response {response}  ζ {zeta}  →  {duree * 1000:.0f} ms")
     print(f"  cascade      {pas * 1000:.0f} ms, bornée au {borne}ᵉ")
     print(f"→ {SORTIE.relative_to(RACINE)}")
 
