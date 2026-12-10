@@ -186,6 +186,16 @@ fn ParLettre(entrees: Vec<crate::api::ResumeDto>) -> impl IntoView {
                     view! {
                         <div id=format!("lettre-{lettre}") class="mb-6 scroll-mt-6 last:mb-0">
                             <EnteteDeSection>{lettre.to_string()}</EnteteDeSection>
+                            // **Pas de chevron ici, et c'est une décision de
+                            // liste et non de chrome.** L'app garde le chevron
+                            // sur la Bible et le retire du lexique : une ligne
+                            // de livre mène à un texte, une entrée de lexique
+                            // ouvre une fiche *et* porte son compte.
+                            //
+                            // ==Le même habillage peut vouloir deux choses
+                            // différentes sur deux listes ; c'est la liste qui
+                            // sait, pas l'écran qui la porte.==
+                            <div class="liste-sans-chevron">
                             <Groupe>
                                 {entrees
                                     .into_iter()
@@ -194,6 +204,7 @@ fn ParLettre(entrees: Vec<crate::api::ResumeDto>) -> impl IntoView {
                                         let hebreu = entree.hebreu.clone();
                                         let rendu = entree.rendu.clone();
                                         let nom = entree.est_un_nom;
+                                        let occurrences = entree.occurrences;
                                         view! {
                                             <Ligne
                                                 chemin=Some(
@@ -230,15 +241,37 @@ fn ParLettre(entrees: Vec<crate::api::ResumeDto>) -> impl IntoView {
                                                 // écritures de sens opposés qui se
                                                 // touchent ne se lisent ni l'une ni
                                                 // l'autre.
+                                                // **L'hébreu et le compte, dans la
+                                                // même fente.** `Ligne` n'en a qu'une à
+                                                // droite, et l'app y met les deux —
+                                                // `LexiconTab.swift` les pose dans le
+                                                // même `HStack`.
                                                 valeur=Box::new(move || {
                                                     view! {
-                                                        <span
-                                                            aria-hidden="true"
-                                                            dir="rtl"
-                                                            lang="he"
-                                                            class="font-hebreu text-[1.05em]"
-                                                        >
-                                                            {hebreu}
+                                                        <span class="flex items-baseline gap-3">
+                                                            <span
+                                                                aria-hidden="true"
+                                                                dir="rtl"
+                                                                lang="he"
+                                                                class="font-hebreu text-[1.05em]"
+                                                            >
+                                                                {hebreu}
+                                                            </span>
+                                                            // **Rien quand il vaut zéro** —
+                                                            // un nom propre n'est pas compté,
+                                                            // et l'app n'affiche alors rien.
+                                                            // Un « 0 » dirait « jamais
+                                                            // employé », ce qui est faux.
+                                                            {(occurrences > 0)
+                                                                .then(|| {
+                                                                    view! {
+                                                                        <span class="chiffres-tableau min-w-7 \
+                                                                                     text-end text-[0.78em] \
+                                                                                     text-encre-douce/70">
+                                                                            {occurrences}
+                                                                        </span>
+                                                                    }
+                                                                })}
                                                         </span>
                                                     }
                                                         .into_any()
@@ -248,6 +281,7 @@ fn ParLettre(entrees: Vec<crate::api::ResumeDto>) -> impl IntoView {
                                     })
                                     .collect_view()}
                             </Groupe>
+                            </div>
                         </div>
                     }
                 })

@@ -305,6 +305,9 @@ fn livre(source: pipeline::Book) -> Livre {
 /// `Noeud::Shem` et `Noeud::Intraduisible` pointent la même route.
 fn entree_de_shem(source: pipeline::ShemEntry) -> Entree {
     Entree {
+        // Le pipeline ne compte pas les noms propres, et l'app n'affiche rien
+        // quand le compte est nul. Zéro dit donc la même chose des deux côtés.
+        occurrences: 0,
         lemme: source.lemma,
         titre: source.title,
         hebreu: String::new(),
@@ -320,6 +323,7 @@ fn entree_de_shem(source: pipeline::ShemEntry) -> Entree {
 
 fn entree(source: pipeline::GlossaryEntry) -> Entree {
     Entree {
+        occurrences: source.count,
         lemme: source.lemma,
         titre: source.title,
         hebreu: source.hebrew.unwrap_or_default(),

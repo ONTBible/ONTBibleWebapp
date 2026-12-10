@@ -3647,6 +3647,19 @@ select,
   font-size: var(--ont-ui-subheadline-taille);
 }
 
+/* **Une liste peut refuser le chevron, même sous l'app.**
+ *
+ * L'app le garde sur la Bible et le retire du lexique — relevé dans
+ * `LexiconTab.swift`, dont la ligne porte le lemme, l'hébreu et un compte,
+ * et rien d'autre. Une ligne de livre mène à un texte ; une entrée de lexique
+ * ouvre une fiche *et* dit combien de fois le corpus l'emploie.
+ *
+ * ==Le même habillage peut vouloir deux choses différentes sur deux listes :
+ * c'est la liste qui sait, pas l'écran qui la porte.== */
+.liste-sans-chevron .chevron {
+  display: none;
+}
+
 /* Le chevron dit « on peut toucher » ; à 60 % d'encre douce il ne le disait
  * plus qu'à qui le cherchait. */
 .ecran-app .chevron {
