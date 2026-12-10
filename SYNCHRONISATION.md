@@ -8343,3 +8343,74 @@ bouton qui bascule.
 La webapp n'a que la forme dépliée, et aucun bouton. Les ressorts de l'app
 sont désormais dans la feuille (`--ont-ressort`, `--ont-pop`), échantillonnés
 depuis `ONTMouvement`.
+
+## Le 10 décembre 2026 — la barre se replie, et un instrument pour les couleurs
+
+### Le repli
+
+`TabView(.sidebarAdaptable)` est **un composant à deux formes** : la barre
+dépliée, ou une capsule d'onglets flottante. Le site n'avait que la première.
+
+- `interface/repli.rs` — l'état, sous `ont.barre`, une clé à part. Le repli ne
+  change rien à *ce qu'on lit*, seulement à la place pour le lire ; et des
+  réglages se perdent sans conséquence, une disposition se perd une fois ;
+- `--barre-laterale` — un seul nombre là où `16.5rem` était écrit **trois
+  fois**, dans la barre, le gabarit de page et le pied.
+
+> ==Un nombre répété dans trois fichiers n'est pas une constante, c'est trois
+> constantes qui se ressemblent aujourd'hui.==
+
+L'attribut `data-barre` va sur la **racine**, pas sur la barre : le gabarit et
+le pied lisent un creux, jamais un état, et ne connaissent pas `Repli`. Il se
+retire en quittant la liseuse, comme la peau et la fonte.
+
+**Et la marque a quitté la tête de la barre.** L'app n'en porte aucune ; ce
+qu'elle faisait ici — la porte vers l'édition — est fait par le pied du site
+depuis octobre. À sa place, le bouton de repli, là où l'app le met.
+
+### L'instrument des couleurs
+
+L'auteur a demandé de mesurer « la couleur de chaque composant de chaque
+élément d'interface sans exception, et ça sur chaque page ».
+
+`scripts/comparer-les-couleurs.py` prélève les deux captures au même point et
+rend l'écart par canal. Sur une moyenne 3×3 : un pixel seul attrape un bord
+adouci et rend une teinte que personne n'a posée.
+
+Première mesure, sur Qahal :
+
+```text
+fond de page         #1B0D10  /  #1A0C10      1
+carte du verset      #421B26  /  #441D28      2
+carte « À venir »    #26171C  /  #211316      6  ✗
+fond de la barre     #2A2128  /  #261117     17  ✗
+```
+
+**La rampe portée tient** — un ou deux points d'écart sur le fond et les
+cartes. Ce qui diverge est ailleurs.
+
+### Le défaut qui revient quatre fois, et qui est une règle
+
+Mis côte à côte sur quatre pages, l'app peint **tout état choisi par un aplat
+de marque à texte sombre** — `brandInk` / `onBrand`. Le site peint un voile.
+
+```text
+la ligne choisie de la barre    corrigé
+le bouton « Partager »          pastille sombre
+le bouton loupe                 cercle sombre
+le segment choisi du lexique    capsule sombre
+```
+
+> ==Le même défaut à quatre endroits n'est pas quatre défauts : c'est une
+> règle qui manquait.==
+
+### Et ce que les captures ont montré sans qu'aucun nombre ne le dise
+
+- la barre de l'app est **plus claire** que son contenu ; la nôtre était plus
+  sombre. Le rapport était inversé, et c'est lui qui fait qu'une surface se
+  lit comme détachée ;
+- sa couleur exacte — 307° à 18 % de saturation — **n'est pas reproductible**
+  et ne doit pas l'être : c'est la matière système de l'iPad, qui désature ce
+  qu'elle floute, quand toute la rampe du site tient 343° ;
+- le bord droit de la barre tombe à **25,6 %** de la largeur d'écran chez
+  elle, **23,2 %** chez nous.

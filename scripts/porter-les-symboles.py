@@ -57,6 +57,11 @@ SYMBOLES = {
     "feuillets": ("book-open", "book.pages"),
     "onde": ("waveform", "waveform"),
     "taille": ("text-aa", "textformat.size"),
+    # Le repli de la barre latérale. L'app emploie `sidebar.leading`, et
+    # Phosphor nomme la sienne `sidebar-simple` : un cadre et une cloison,
+    # sans les trois traits de contenu que porte `sidebar`. C'est le dessin
+    # d'Apple, qui ne meuble pas le volet.
+    "barre": ("sidebar-simple", "sidebar.leading"),
     # Les trois du pavé « À venir » du Qahal.
     "retenu": ("heart-straight", "heart.text.square"),
     "echanges": ("chats-circle", "bubble.left.and.text.bubble.right"),

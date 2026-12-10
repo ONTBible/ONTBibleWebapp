@@ -18,6 +18,7 @@ pub mod design;
 pub mod echantillon;
 pub mod historique;
 pub mod ouverture;
+pub mod repli;
 pub mod pages;
 pub mod position;
 pub mod tete;
