@@ -8536,3 +8536,40 @@ Elle rend `false` sur toute panne — l'inverse du registre, et pour une raison 
 Ce n'est pas une garde : `/admin` revérifie le droit chez le backend à chaque
 chargement. La section de l'app est demandée à la session iOS, et c'est l'app
 qui fixe les libellés.
+
+## 10 décembre 2026 — les adresses du site passent à l'anglais, et /en/ s'annonce
+
+**Décision de l'auteur, au sélecteur :** les adresses en anglais, pages
+comprises ; tous les identifiants Rust en anglais, tout de suite ; `/en/`
+fonctionnel, avec **l'interface en anglais et le corpus en français** —
+aucune traduction anglaise de l'ONT n'existe ; les pages de prose, il les
+traduira lui-même.
+
+**Fait côté site** (branche `adresses-en-anglais`) : `liseuse → reader`,
+`lexique → lexicon`, `compte → account`, `rechercher → search`, `partie →
+part`, `le-pourquoi → why`, `confidentialite → privacy`… et les 19 fonctions
+serveur. Les noms du corpus ne bougent pas.
+
+> ==Une adresse qu'on a servie une heure doit être renvoyée pour toujours.==
+> Chaque adresse française mène à sa forme anglaise en **un** 308 — les trois
+> âges d'avant compris : `/fr/lire/…?v=1-3` arrive directement sur
+> `/fr/reader/bible/…?v=1-3`.
+
+**Ce que ça demande aux voisins :**
+
+| | qui | quand |
+|---|---|---|
+| le Router lit `reader` et `en` | iOS (`Router.swift`), Android (`LienProfond.kt`) | une PR à part, annoncée |
+| les liens de partage passent à `/fr/reader/…` | iOS, **dans la même version** | sinon une version plus ancienne recevrait des liens qu'elle ne lit pas |
+| l'AASA déclare `/fr/reader/*`, `/en/*` | le site | **quand la version qui route est en vente**, pas fusionnée |
+| la nouvelle adresse de retour OAuth | l'auteur, chez Google et GitHub | avant de déplacer `/fr/compte/retour` |
+
+**Un défaut trouvé en le faisant, et il vaut pour toute table de
+traduction :** la première version traduisait tout segment qui ressemblait à
+un mot de la table. Une unité nommée `compte` sous `bible/` serait devenue
+`account`. La traduction porte désormais sur les **segments de structure**
+seulement, et sur des **paires** connues au quatrième rang.
+
+> ==Une table qui traduit des mots ne doit pas toucher aux noms.== Un mot
+> désigne une fonction du site ; un nom désigne une chose du corpus — et la
+> forme d'une chaîne ne dit pas laquelle des deux elle est.
