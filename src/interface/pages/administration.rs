@@ -45,7 +45,9 @@
 use leptos::prelude::*;
 
 use crate::api::{registry, rights_journal, set_rights, RegistryRefusal};
-use crate::domain::administration::{granted_with, JournalEntry, RegistrySubject, KNOWN_RIGHTS};
+use crate::domain::administration::{
+    granted_with, journal_author, rights_to_add, JournalEntry, RegistrySubject, KNOWN_RIGHTS,
+};
 use crate::interface::design::waiting::Loading;
 use crate::interface::design::{Block, Header};
 use crate::interface::head::Head;
@@ -135,8 +137,8 @@ pub fn Administration() -> impl IntoView {
                     match registry.await {
                         Ok(Ok(subjects)) => view! {
                             {subjects.is_empty().then(|| view! { <EmptyRegistry /> })}
-                            <RegistryList subjects=subjects />
-                            <AddSubject />
+                            <RegistryList subjects=subjects.clone() />
+                            <AddSubject subjects=subjects />
                         }
                             .into_any(),
                         Ok(Err(refusal)) => view! { <Refusal refusal=refusal /> }.into_any(),
@@ -157,10 +159,16 @@ pub fn Administration() -> impl IntoView {
 
             <Transition fallback=|| view! { <Loading rows=3 /> }>
                 {move || Suspend::new(async move {
+                    // The registry names the authors (rule 9); without it, the
+                    // journal still reads, by the first characters.
+                    let subjects = match registry.await {
+                        Ok(Ok(subjects)) => subjects,
+                        _ => Vec::new(),
+                    };
                     match journal.await {
                         Ok(Ok(entries)) => view! {
                             <h2 class="mt-16 mb-4">"Journal des changements"</h2>
-                            <Journal entries=entries />
+                            <Journal entries=entries subjects=subjects />
                         }
                             .into_any(),
                         // The registry above already says why; saying it twice
@@ -207,12 +215,21 @@ fn SubjectCard(subject: RegistrySubject) -> impl IntoView {
     } else {
         "identifiant"
     };
-    // One request at a time per subject: while it runs, its switches are
-    // greyed (rule 6). The failure, if any, is said under the card.
-    let pending = RwSignal::new(None::<String>);
+    // One request at a time per subject — the route sets a state, and two
+    // switches in flight would start from the same state, the second erasing
+    // the first. `pending` holds the right and the position asked for: the
+    // switch shows that position, greyed, until the server answers.
+    let pending = RwSignal::new(None::<(String, bool)>);
     let failure = RwSignal::new(None::<String>);
-    let granted = StoredValue::new(subject.granted.clone());
+    let editable = subject
+        .editable()
+        .map(|(base, granted)| (base.to_vec(), granted.to_vec()));
     let written_for_rows = StoredValue::new(written.clone());
+    let rights_text = if subject.rights.is_empty() {
+        "aucun".to_string()
+    } else {
+        subject.rights.join(", ")
+    };
 
     view! {
         <li class="rounded-card border border-hairline bg-surface p-4">
@@ -227,28 +244,42 @@ fn SubjectCard(subject: RegistrySubject) -> impl IntoView {
             <p class="m-0 mt-1 text-sm">
                 "Désigne un compte : " <Designated state=subject.designated />
             </p>
-            <ul class="m-0 mt-3 list-none p-0">
-                {KNOWN_RIGHTS
-                    .iter()
-                    .map(|(key, label)| {
-                        let key = key.to_string();
-                        let in_base = subject.base.contains(&key);
-                        let on = in_base || subject.granted.contains(&key);
-                        view! {
-                            <RightRow
-                                key=key
-                                label=label
-                                on=on
-                                in_base=in_base
-                                subject=written_for_rows.get_value()
-                                granted=granted.get_value()
-                                pending=pending
-                                failure=failure
-                            />
-                        }
-                    })
-                    .collect_view()}
-            </ul>
+            {match editable {
+                Some((base, granted)) => view! {
+                    <ul class="m-0 mt-3 list-none p-0">
+                        {KNOWN_RIGHTS
+                            .iter()
+                            .map(|(key, label)| {
+                                let key = key.to_string();
+                                let in_base = base.contains(&key);
+                                let on = in_base || granted.contains(&key);
+                                view! {
+                                    <RightRow
+                                        key=key
+                                        label=label
+                                        on=on
+                                        in_base=in_base
+                                        subject=written_for_rows.get_value()
+                                        granted=granted.clone()
+                                        pending=pending
+                                        failure=failure
+                                    />
+                                }
+                            })
+                            .collect_view()}
+                    </ul>
+                }
+                    .into_any(),
+                // Rule 8: the backend did not say what is base and what is
+                // granted. « We do not know » is not « none » — no switch.
+                None => view! {
+                    <p class="m-0 mt-3 text-sm">"Droits : " {rights_text}</p>
+                    <p class="m-0 mt-1 text-sm text-ink-soft">
+                        "Le serveur n'a pas dit ce qui relève du socle : cette carte reste en lecture."
+                    </p>
+                }
+                    .into_any(),
+            }}
             {move || {
                 failure
                     .get()
@@ -268,11 +299,19 @@ fn RightRow(
     in_base: bool,
     subject: String,
     granted: Vec<String>,
-    pending: RwSignal<Option<String>>,
+    pending: RwSignal<Option<(String, bool)>>,
     failure: RwSignal<Option<String>>,
 ) -> impl IntoView {
     let key_for_click = key.clone();
     let busy = move || pending.get().is_some();
+    // The position shown: the one asked for while its request runs, the
+    // server's otherwise (rule 5). A failure clears `pending`, and the switch
+    // falls back to the server's position on its own.
+    let key_shown = StoredValue::new(key.clone());
+    let shown = move || match pending.get() {
+        Some((k, asked)) if key_shown.with_value(|key| *key == k) => asked,
+        _ => on,
+    };
     let toggle = move |_| {
         if pending.get_untracked().is_some() {
             return;
@@ -285,7 +324,7 @@ fn RightRow(
         let next = granted_with(&granted, &key_for_click, turning_on);
         let subject = subject.clone();
         let key = key_for_click.clone();
-        pending.set(Some(key));
+        pending.set(Some((key, turning_on)));
         failure.set(None);
         let version = use_context::<Version>();
         leptos::task::spawn_local(async move {
@@ -323,18 +362,19 @@ fn RightRow(
                     <button
                         type="button"
                         role="switch"
-                        aria-checked=if on { "true" } else { "false" }
+                        aria-checked=move || if shown() { "true" } else { "false" }
                         aria-label=label
+                        aria-busy=move || busy().then_some("true")
                         disabled=busy
                         on:click=toggle
                         class="relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border border-hairline transition-colors disabled:cursor-wait disabled:opacity-50"
-                        class=("bg-gold", on)
-                        class=("bg-surface-raised", !on)
+                        class=("bg-gold", shown)
+                        class=("bg-surface-raised", move || !shown())
                     >
                         <span
                             class="inline-block size-5 rounded-full bg-ink-strong shadow transition-transform motion-reduce:transition-none"
-                            class=("translate-x-6", on)
-                            class=("translate-x-1", !on)
+                            class=("translate-x-6", shown)
+                            class=("translate-x-1", move || !shown())
                         />
                     </button>
                 }
@@ -381,7 +421,8 @@ fn refusal_sentence(refusal: &RegistryRefusal) -> String {
 
 /// « Ajouter une personne » — a section of the same view (rule 5).
 #[component]
-fn AddSubject() -> impl IntoView {
+fn AddSubject(subjects: Vec<RegistrySubject>) -> impl IntoView {
+    let subjects = StoredValue::new(subjects);
     let typed = RwSignal::new(String::new());
     let chosen = RwSignal::new(Vec::<String>::new());
     let pending = RwSignal::new(false);
@@ -400,8 +441,10 @@ fn AddSubject() -> impl IntoView {
             ));
             return;
         }
-        let mut rights = chosen.get_untracked();
-        rights.sort();
+        // Rule 7: someone already in the registry keeps what they hold — the
+        // route sets a state, and sending only the chosen rights would take
+        // the others away.
+        let rights = subjects.with_value(|s| rights_to_add(s, &subject, &chosen.get_untracked()));
         pending.set(true);
         failure.set(None);
         leptos::task::spawn_local(async move {
@@ -502,7 +545,7 @@ fn AddSubject() -> impl IntoView {
 
 /// The journal, newest first, in the same view (rule 5).
 #[component]
-fn Journal(entries: Vec<JournalEntry>) -> impl IntoView {
+fn Journal(entries: Vec<JournalEntry>, subjects: Vec<RegistrySubject>) -> impl IntoView {
     if entries.is_empty() {
         return view! { <p class="text-ink-soft">"Aucun changement n'a encore été fait depuis un écran."</p> }
             .into_any();
@@ -528,10 +571,10 @@ fn Journal(entries: Vec<JournalEntry>) -> impl IntoView {
                     // backend writes UTC, and an hour without its zone is not
                     // an hour.
                     let when = e.when.get(..16).map(|w| format!("{} UTC", w.replace('T', " "))).unwrap_or(e.when.clone());
-                    let by: String = e.by.chars().take(8).collect();
+                    let by = journal_author(&e.by, &subjects);
                     view! {
                         <li class="border-t border-hairline/40 py-3 first:border-t-0">
-                            <p class="m-0 text-sm text-ink-soft">{when} " · par " <code>{by} "…"</code></p>
+                            <p class="m-0 text-sm text-ink-soft">{when} " · par " <code>{by}</code></p>
                             <p class="m-0 mt-1">
                                 <code class="text-sm">{subject}</code> " : " {list(&e.before)} " → " {list(&e.after)}
                             </p>

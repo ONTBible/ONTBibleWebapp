@@ -63,15 +63,69 @@ pub struct RegistrySubject {
     /// The rights this subject holds from `ONT_DROITS` — the base no screen can
     /// remove. Shown locked, never as a switch: the route would refuse to take
     /// them away, and a switch would show a removal that did not happen.
+    ///
+    /// **`None` when the backend does not say** — « we do not know » is not
+    /// « none », and the card stays read-only rather than offer switches over
+    /// an unknown base.
     #[serde(default)]
     #[serde(rename = "socle")]
-    pub base: Vec<String>,
+    pub base: Option<Vec<String>>,
 
     /// The rights granted from a screen, on top of the base. This is what a
     /// `PUT` replaces.
     #[serde(default)]
     #[serde(rename = "accordes")]
-    pub granted: Vec<String>,
+    pub granted: Option<Vec<String>>,
+}
+
+impl RegistrySubject {
+    /// Both halves known: only then can the card offer switches.
+    pub fn editable(&self) -> Option<(&[String], &[String])> {
+        Some((self.base.as_deref()?, self.granted.as_deref()?))
+    }
+
+    /// Is this the subject a person typed? `@Gloiiire_` and `gloiiire_` are
+    /// the same name — the backend normalises it the same way.
+    pub fn is_typed(&self, typed: &str) -> bool {
+        let typed = typed.trim();
+        match self.nature.as_str() {
+            "nom" => typed
+                .strip_prefix('@')
+                .is_some_and(|name| name.eq_ignore_ascii_case(&self.subject)),
+            _ => typed.eq_ignore_ascii_case(&self.subject),
+        }
+    }
+}
+
+/// What « Ajouter une personne » sends for `typed` with the rights `chosen`.
+///
+/// **The union with what the subject already holds by grant**, when it is
+/// already in the registry: the route sets a state, so sending only the
+/// chosen rights would *remove* the others — « add administration » would
+/// take the workshop away.
+pub fn rights_to_add(subjects: &[RegistrySubject], typed: &str, chosen: &[String]) -> Vec<String> {
+    let mut rights: Vec<String> = chosen.to_vec();
+    if let Some(existing) = subjects.iter().find(|s| s.is_typed(typed)) {
+        if let Some(granted) = &existing.granted {
+            rights.extend(granted.iter().cloned());
+        }
+    }
+    rights.sort();
+    rights.dedup();
+    rights
+}
+
+/// Who made a change, as the journal shows it.
+///
+/// The registry's current name for that identifier when it knows one — an
+/// identifier does not read —, otherwise its first eight characters.
+pub fn journal_author(by: &str, subjects: &[RegistrySubject]) -> String {
+    subjects
+        .iter()
+        .find(|s| s.nature == "identifiant" && s.subject == by)
+        .and_then(|s| s.current_name.as_ref())
+        .map(|name| format!("@{name}"))
+        .unwrap_or_else(|| format!("{}…", by.chars().take(8).collect::<String>()))
 }
 
 impl RegistrySubject {
@@ -200,11 +254,21 @@ mod tests {
     fn base_and_granted_are_read_when_served_and_default_to_empty() {
         let before = r#"{"sujet":"x","nature":"nom","droits":["atelier"],"designe":true}"#;
         let subject: RegistrySubject = serde_json::from_str(before).expect("réponse d'avant #453");
-        assert!(subject.base.is_empty() && subject.granted.is_empty());
+        assert!(subject.base.is_none() && subject.granted.is_none());
+        assert!(
+            subject.editable().is_none(),
+            "absent n'est pas vide : lecture seule"
+        );
         let after = r#"{"sujet":"x","nature":"nom","droits":["atelier","administration"],"designe":true,"socle":["administration"],"accordes":["atelier"]}"#;
         let subject: RegistrySubject = serde_json::from_str(after).expect("réponse de #453");
-        assert_eq!(subject.base, vec!["administration"]);
-        assert_eq!(subject.granted, vec!["atelier"]);
+        assert_eq!(
+            subject.base.as_deref(),
+            Some(&["administration".to_string()][..])
+        );
+        assert_eq!(
+            subject.granted.as_deref(),
+            Some(&["atelier".to_string()][..])
+        );
     }
 
     #[test]
@@ -219,6 +283,53 @@ mod tests {
         )
         .expect("entrée du journal");
         assert_eq!(entry.after, vec!["atelier"]);
+    }
+
+    fn subject(
+        name: &str,
+        nature: &str,
+        granted: &[&str],
+        current: Option<&str>,
+    ) -> RegistrySubject {
+        RegistrySubject {
+            subject: name.into(),
+            nature: nature.into(),
+            rights: vec![],
+            designated: Some(true),
+            current_name: current.map(Into::into),
+            base: Some(vec![]),
+            granted: Some(granted.iter().map(|s| s.to_string()).collect()),
+        }
+    }
+
+    #[test]
+    fn adding_someone_already_there_keeps_what_they_hold() {
+        let registry = [subject("gloiiire_", "nom", &["atelier"], None)];
+        let chosen = vec!["administration".to_string()];
+        // Case and arobase do not make another person.
+        assert_eq!(
+            rights_to_add(&registry, "@Gloiiire_", &chosen),
+            vec!["administration", "atelier"]
+        );
+        assert_eq!(
+            rights_to_add(&registry, "@quelquun", &chosen),
+            vec!["administration"]
+        );
+    }
+
+    #[test]
+    fn journal_names_an_author_the_registry_knows() {
+        let registry = [subject(
+            "edcd7cb1-c715-4007",
+            "identifiant",
+            &[],
+            Some("gloiiire_"),
+        )];
+        assert_eq!(
+            journal_author("edcd7cb1-c715-4007", &registry),
+            "@gloiiire_"
+        );
+        assert_eq!(journal_author("0123456789abcdef", &registry), "01234567…");
     }
 
     #[test]
