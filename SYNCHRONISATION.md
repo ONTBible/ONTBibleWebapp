@@ -8810,3 +8810,22 @@ portera #488. D'ici là, avec les ponts actuels, la webapp montre « La Loi » e
 « Le Rassemblement » en titre — ce qu'Android a mesuré chez lui.
 
 **Pour l'app et le vault** : rien.
+
+## 10 décembre 2026, le soir — sous la webapp, une citation perd sa barre
+
+Pendant site de ONTBible/ONTBibleApp#479 — décision de Gloire, relayée par
+iOS : « enlève la barre jaune, juste une indentation c'est suffisant ».
+Issue #224.
+
+**Sous la webapp**, une citation du corpus n'a plus de filet doré : un retrait
+de 1 rem — le `spacing.l` de l'app, 16 pt, qui suit comme lui la taille du
+texte —, et le texte composé comme le corps, en romain et à l'encre ordinaire.
+**L'édition garde son filet**, son italique et son encre atténuée : elle
+reproduit la liseuse de la production.
+
+Le corpus servi en porte cinq, les questions qui ouvrent les introductions de
+*Chanokh*, *Chazon Avraham*, *Sefar Gibbaraya* et *Toledot Adam ve-Chavah*.
+Aucune n'est numérotée : la seconde moitié de #479, la citation qui devient un
+verset, est sans objet ici.
+
+**Pour l'app et le vault** : rien.

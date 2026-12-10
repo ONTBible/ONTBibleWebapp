@@ -510,8 +510,11 @@ fn render_block(
         // Une citation détachée : un filet d'or dans la marge, du retrait, et
         // rien d'autre. Pas de guillemets dessinés — la ponctuation suspendue
         // du site les jetterait dans la marge par-dessus le filet.
+        //
+        // **Sous la webapp, plus de filet** : `.corpus-quote` dans la feuille,
+        // depuis ONTBibleApp#479.
         TextBlock::Quote(nodes) => view! {
-            <blockquote class="my-10 border-s-2 border-gold/30 ps-6 italic text-ink-soft">
+            <blockquote class="corpus-quote my-10 border-s-2 border-gold/30 ps-6 italic text-ink-soft">
                 {render(&prepare(&nodes, p))}
             </blockquote>
         }
