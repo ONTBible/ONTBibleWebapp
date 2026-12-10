@@ -212,6 +212,14 @@ fn ligne_de_sommaire(element: Element) -> AnyView {
         Element::Livre(l) => l,
     };
 
+    // **Sous l'app, la rangée de `BookRow`.** Le rang, le titre en italique,
+    // « 495 v. » ou « à venir » — et pas de nom hébreu : l'app n'en met pas
+    // dans ses listes. Arbitré par l'auteur le 10 décembre 2026, devant les
+    // deux iPad côte à côte. L'édition garde sa ligne, hébreu compris.
+    if !crate::interface::arbre::sous_l_edition() {
+        return ligne_de_livre_de_l_app(livre);
+    }
+
     let nom = livre.titre.clone();
     let hebreu = livre.hebreu.clone();
     // Le second nom suit le registre choisi. Un livre sans glose garde son
@@ -415,4 +423,38 @@ mod tests {
             fautes.join("\n  ")
         );
     }
+}
+
+/// La rangée d'un livre, comme `BookRow` dans `BibleTab.swift`.
+fn ligne_de_livre_de_l_app(livre: EntreeDeLivre) -> AnyView {
+    let rang = livre.rang;
+    let nom = livre.titre.clone();
+    let versets = livre.versets;
+    let ecrit = livre.ecrit;
+    let second = sous_titre(livre.francais.clone(), livre.glose.clone(), "");
+
+    view! {
+        <Ligne
+            chemin=ecrit.then(|| crate::domaine::chemins::livre(crate::interface::arbre::arbre_maintenant(), &livre.id))
+            titre=Box::new(move || {
+                view! {
+                    // `livre-vide` : le livre recule en entier, comme chez l'app
+                    // (`book.empty ? .secondary : .primary`). Demandé par
+                    // l'auteur : « les livres vides sont un peu grisés ».
+                    <span class="rang-de-livre" class=("livre-vide", !ecrit)>{rang}</span>
+                    {nom}
+                }
+                    .into_any()
+            })
+            sous_titre=Box::new(move || second.into_any())
+            valeur=Box::new(move || {
+                if ecrit {
+                    view! { <span class="chiffres-tableau">{versets} " v."</span> }.into_any()
+                } else {
+                    view! { <span class="a-venir">"à venir"</span> }.into_any()
+                }
+            })
+        />
+    }
+    .into_any()
 }

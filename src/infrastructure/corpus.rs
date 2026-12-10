@@ -428,7 +428,7 @@ impl CorpusEmbarque {
                                     .map(
                                         |pipeline::BookOutline {
                                              id,
-                                             slot: _,
+                                             slot,
                                              title,
                                              french,
                                              glose,
@@ -444,6 +444,8 @@ impl CorpusEmbarque {
                                             hebreu: hebrew.unwrap_or_default(),
                                             ecrit: !empty,
                                             unites: chapters.len() as u32,
+                                            rang: slot,
+                                            versets: chapters.iter().map(|c| c.verse_count).sum(),
                                             conteneur: group_id,
                                             glose,
                                         },

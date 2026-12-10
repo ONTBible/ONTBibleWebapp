@@ -207,6 +207,13 @@ pub struct EntreeDeLivre {
     pub ecrit: bool,
     /// Le nombre d'unités déjà traduites.
     pub unites: u32,
+    /// Sa place dans le canon — le « 1 » de Bereshit. L'app l'affiche devant
+    /// le titre d'un livre déplié (`BookRow`), et le pipeline le donne : on le
+    /// gardait, on le jetait.
+    pub rang: u32,
+    /// Le nombre de versets déjà traduits, toutes unités confondues — le
+    /// « 495 v. » de l'app.
+    pub versets: u32,
     /// Le conteneur auquel il appartient, s'il y en a un.
     pub conteneur: Option<String>,
     /// Ce que le nom ONT veut dire — absent quand il n'a rien à dire de plus

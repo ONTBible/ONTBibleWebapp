@@ -3732,3 +3732,52 @@ select,
   font-size: var(--ont-ui-footnote-taille);
   line-height: 1.35;
 }
+
+/* ── La rangée d'un livre, comme `BookRow` ────────────────────────────────────
+ *
+ * Reconnue à ce que son titre porte un rang, et non par une variante de
+ * `Ligne` : `Ligne` sert à toutes les listes, et seule celle-ci a cette forme.
+ *
+ * **Le rang se cherche en enfant direct, jamais dans la descendance.** Une
+ * partie dépliée *contient* ses livres : `li:has(.rang-de-livre)` l'attrapait
+ * aussi, et « Torah » passait en italique avec un sous-titre décalé.
+ *
+ *   rang          caption2, gris clair, aligné à droite sur 20 pt, puis 8 pt
+ *   titre         body, italique, graisse normale ; gris s'il n'est pas écrit
+ *   sous-titre    caption, décalé de 28 pt pour tomber sous le titre
+ *   à droite      « 495 v. » en chiffres fixes, ou « à venir » plus pâle
+ */
+.ecran-app .titre-de-ligne:has(> .rang-de-livre) {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-size: var(--ont-ui-body-taille);
+  font-weight: var(--ont-ui-body-graisse);
+  font-style: italic;
+}
+
+.ecran-app .rang-de-livre {
+  min-width: 1.25rem;
+  text-align: end;
+  font-style: normal;
+  font-size: var(--ont-ui-caption2-taille);
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ont-inkSoft) 70%, transparent);
+}
+
+.ecran-app div:has(> .titre-de-ligne > .rang-de-livre) > .sous-titre-de-ligne {
+  padding-inline-start: 1.75rem;
+  color: color-mix(in srgb, var(--ont-inkSoft) 70%, transparent);
+}
+
+.ecran-app .a-venir {
+  color: color-mix(in srgb, var(--ont-inkSoft) 70%, transparent);
+}
+
+/* Un livre sans rien à lire recule en entier — titre compris. C'est la règle
+ * de `BookRow` (`.secondary` pour un livre vide), et celle de l'édition : trois
+ * livres lisibles au milieu de soixante-sept atténués disent l'état du
+ * chantier sans une phrase. */
+.ecran-app .titre-de-ligne:has(> .livre-vide) {
+  color: var(--ont-inkSoft);
+}
