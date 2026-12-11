@@ -1,4 +1,6 @@
 use leptos::prelude::*;
+
+use crate::domain::register::BridgeLanguage;
 use leptos_router::components::A;
 use leptos_router::hooks::use_query_map;
 
@@ -1058,6 +1060,59 @@ fn RegistrySection() -> impl IntoView {
                     </span>
                 </label>
             </li>
+            // **La langue du pont, à part de celle de l'interface** —
+            // ONTBibleApp#587 : on peut lire en anglais et garder des ponts
+            // français. Éteint, il n'y a pas de pont, donc rien à choisir : la
+            // ligne disparaît, comme chez l'app.
+            {move || {
+                received
+                    .get()
+                    .then(|| {
+                        view! {
+                            <li>
+                                <label class="flex items-center justify-between gap-6 px-4 py-3.5">
+                                    <span class="text-ink">"Langue du pont"</span>
+                                    <select
+                                        class="max-w-[12rem] rounded-md bg-transparent text-end text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                                        on:change=move |event| {
+                                            let code = event_target_value(&event);
+                                            prefs
+                                                .update(|p| {
+                                                    p.bridge_language = BridgeLanguage::from_code(&code);
+                                                });
+                                        }
+                                    >
+                                        <option
+                                            value=""
+                                            selected=move || prefs.get().bridge_language.is_none()
+                                        >
+                                            "Comme l'interface"
+                                        </option>
+                                        {BridgeLanguage::ALL
+                                            .into_iter()
+                                            .map(|language| {
+                                                view! {
+                                                    // Chaque langue nommée dans la sienne, et
+                                                    // déclarée comme telle : `lang` choisit les
+                                                    // glyphes justes pour 日本語 et 简体中文.
+                                                    <option
+                                                        value=language.code()
+                                                        lang=language.code()
+                                                        selected=move || {
+                                                            prefs.get().bridge_language == Some(language)
+                                                        }
+                                                    >
+                                                        {language.endonym()}
+                                                    </option>
+                                                }
+                                            })
+                                            .collect_view()}
+                                    </select>
+                                </label>
+                            </li>
+                        }
+                    })
+            }}
         </Group>
         <SectionFooter>
             "Allumé, les livres portent le nom qu'on leur connaît — « Apocalypse », "

@@ -1,7 +1,6 @@
 use leptos::prelude::*;
 
 use crate::api::UnitDto;
-use crate::interface::design::reading_settings::preferences;
 use crate::interface::design::Term;
 use crate::interface::design::{Badge, Group, Row, SectionHeader};
 
@@ -144,14 +143,15 @@ pub fn UnitList(book: String, units: Vec<UnitDto>) -> impl IntoView {
 fn label(unit: &UnitDto) -> impl IntoView {
     let title = unit.title.clone();
     let n = unit.number;
-    let prefs = preferences();
+    let register = crate::interface::design::register();
     move || {
         if n == 0 {
             return view! { <span class="unit-name text-ink-strong">{title.clone()}</span> }
                 .into_any();
         }
-        if prefs.get().french {
-            return view! { <span class="unit-name text-ink-strong">{RECEIVED_WORD}" "{n}</span> }
+        let register = register.get();
+        if register.received_french {
+            return view! { <span class="unit-name text-ink-strong">{register.unit_word(n)}</span> }
                 .into_any();
         }
         view! {
@@ -202,7 +202,9 @@ fn label(unit: &UnitDto) -> impl IntoView {
 /// que le texte — et chacune les écrivait pour son compte. Deux copies d'un
 /// même mot finissent par diverger : c'est précisément ce qui venait de se
 /// produire d'un écran à l'autre, en plus grand.
-const RECEIVED_WORD: &str = "Chapitre";
+//
+// Le mot reçu — « Chapitre » — vient du registre depuis ONTBibleApp#587 : c'est
+// un pont, il suit la langue du pont (`Register::unit_word`).
 const ONT_WORD: &str = "Parashah";
 
 /// Les mêmes au pluriel, pour l'en-tête du groupe.
@@ -212,15 +214,15 @@ const ONT_WORD: &str = "Parashah";
 /// français. Écrire « Parashahs » franciserait un intraduisible — exactement
 /// ce que le réglage cherche à défaire. `LibelleDUnite.pluriel` dit la même
 /// chose côté app, avec le même commentaire.
-const RECEIVED_PLURAL: &str = "Chapitres";
 const ONT_PLURAL: &str = "Parashiot";
 
 /// L'en-tête du groupe des unités — « Chapitres » ou « Parashiot ».
 pub fn units_name() -> Signal<String> {
-    let prefs = preferences();
+    let register = crate::interface::design::register();
     Signal::derive(move || {
-        if prefs.get().french {
-            RECEIVED_PLURAL.to_string()
+        let register = register.get();
+        if register.received_french {
+            register.units_word()
         } else {
             ONT_PLURAL.to_string()
         }
@@ -254,15 +256,16 @@ pub fn units_name() -> Signal<String> {
 /// connaît pas les préférences, et elle sert le référencement et le partage —
 /// deux usages où un nom stable vaut mieux qu'un nom juste.
 pub fn unit_name(title: String, number: u32) -> Signal<String> {
-    let prefs = preferences();
+    let register = crate::interface::design::register();
     Signal::derive(move || {
         // Rang zéro : une introduction. Elle garde son titre — elle n'a pas de
         // rang, et « Chapitre 0 » ne voudrait rien dire.
         if number == 0 {
             return title.clone();
         }
-        if prefs.get().french {
-            format!("{RECEIVED_WORD} {number}")
+        let register = register.get();
+        if register.received_french {
+            register.unit_word(number)
         } else {
             format!("{ONT_WORD} {number}")
         }
