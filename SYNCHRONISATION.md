@@ -9000,3 +9000,29 @@ ONTBibleApp#617, en production. Site : issue #262.
 > épreuve, et chacune rougit quand on la retire.
 
 **Pour l'app** : l'écran des passkeys, côté iOS. **Pour le vault** : rien.
+
+## 11 décembre 2026, le soir — le voile des écrans
+
+Décision de Gloire, au sélecteur de la session iOS : le site prend le fond plus
+sombre que l'app adopte pour ses écrans (`ONTColors.screenVeil`, branche
+`recents-a-la-safari`, 9e5a350). « Ça crée un plus grand écart, ça augmente le
+contraste, et pour mes yeux ça me réussit de ouf. »
+
+- **Sous la webapp, en thème sombre, hors page de lecture** : le fond de la
+  page devient la nuit mêlée à 45 % de noir — (24, 9, 13) → (13, 5, 7), le même
+  calcul que l'app. Relevé au simulateur : (16, 9, 11) avec le grain, contre
+  (15, 7, 9) chez elle.
+- **La page de lecture garde la nuit d'origine** : les cartes de Récents en
+  sont les miniatures. `ReadingPage` porte `reading=true` sur un passage, et
+  c'est le seul écran épargné. L'édition n'a pas de voile : elle n'a pas
+  d'écrans d'onglet.
+- **La palette ne bouge pas** : aucun jeton n'est retouché, c'est un fond
+  calculé.
+
+> ==Une couche sous le contenu n'est sous le contenu que si rien ne peint
+> entre les deux.== Le premier jet posait un `body::after` noir en
+> `z-index: -1` : invisible, parce que `html` a son propre fond et que `body`
+> peint donc le sien par-dessus. Seul le relevé au pixel l'a dit — le HTML
+> portait la classe, la feuille portait la règle.
+
+**Pour l'app** : rien de plus, elle est la source. **Pour le vault** : rien.

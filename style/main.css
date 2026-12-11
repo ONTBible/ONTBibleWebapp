@@ -4358,3 +4358,30 @@ select,
   font-style: normal;
   color: var(--color-ink);
 }
+
+/* ── Le voile des écrans ──────────────────────────────────────────────────────
+ *
+ * `ONTColors.screenVeil` dans l'app : un noir à 45 % posé **sur** le fond du
+ * thème, en thème sombre seulement, sur tous les écrans — sauf la page de
+ * lecture, qui garde la nuit d'origine (les cartes de Récents en sont les
+ * miniatures, et doivent rester plus claires que le fond). Décision de Gloire
+ * du 11 décembre 2026 : « ça crée un plus grand écart, ça augmente le
+ * contraste, et pour mes yeux ça me réussit de ouf ».
+ *
+ * **Le fond se fonce, aucune couche ne s'ajoute.** Un premier jet posait un
+ * `body::after` noir à 45 % en `z-index: -1` : il ne se voyait pas, mesuré au
+ * pixel. `html` porte son propre fond, donc `body` peint le sien — et une
+ * couche négative passe *sous* le fond de `body`. ==Une couche sous le contenu
+ * n'est sous le contenu que si rien ne peint entre les deux.== Mélanger la
+ * nuit à 55 % avec du noir est le même calcul que le voile de l'app :
+ * (24, 9, 13) donne (13, 5, 7), comme chez elle avant grain. Le grain de
+ * `page-grain` reste par-dessus, et les cartes gardent leur teinte : elles se
+ * détachent davantage. La palette ne bouge pas.
+ *
+ * « Sombre » s'écrit **par exclusion des deux clairs** : sans attribut, la page
+ * est en `mystique` (le bloc du défaut porte `:root`), et un sélecteur qui
+ * nommerait les deux thèmes sombres manquerait le cas le plus courant. */
+:root:not([data-theme='parchemin'], [data-theme='clair']):has(.veiled-screen),
+:root:not([data-theme='parchemin'], [data-theme='clair']):has(.veiled-screen) body {
+  background-color: color-mix(in srgb, var(--color-night) 55%, black);
+}

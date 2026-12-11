@@ -384,6 +384,7 @@ pub fn Passage() -> impl IntoView {
 
                             <ReadingPage
                                 corpus=true
+                                reading=true
                                 fil=vec![
                                     crate::interface::tree::bible_breadcrumb(),
                                     (
