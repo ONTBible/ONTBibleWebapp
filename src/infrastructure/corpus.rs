@@ -377,6 +377,11 @@ impl EmbeddedCorpus {
             // **Ne jamais mettre `..` dans ces motifs** : ça rétablit
             // exactement le silence qu'on vient de supprimer.
             .map(
+                // **`..` dans chaque motif**, et c'est délibéré : le pipeline ajoute
+                // des champs (le nom court, `short`, ONTBibleApp#608), et un
+                // motif sans `..` cassait la compilation du site à chacun — avant
+                // même qu'il en ait l'usage. Un champ **retiré** ou **retypé**,
+                // lui, casse toujours : c'est celui-là que la veille doit voir.
                 |pipeline::CorpusOutline {
                      id,
                      title,
@@ -384,6 +389,7 @@ impl EmbeddedCorpus {
                      glose,
                      order: _,
                      modes,
+                     ..
                  }| Collection {
                     id,
                     // Le pont vers le français est **facultatif** dans le schéma, et
@@ -411,6 +417,7 @@ impl EmbeddedCorpus {
                                  order: _,
                                  groups,
                                  books,
+                                 ..
                              }| Section {
                                 id,
                                 french: french.unwrap_or_else(|| title.clone()),
@@ -425,6 +432,7 @@ impl EmbeddedCorpus {
                                              french,
                                              glose,
                                              rupture,
+                                             ..
                                          }| Container {
                                             id,
                                             title: title,
@@ -448,6 +456,7 @@ impl EmbeddedCorpus {
                                              empty,
                                              intro: _,
                                              chapters,
+                                             ..
                                          }| BookEntry {
                                             id,
                                             title: title,
