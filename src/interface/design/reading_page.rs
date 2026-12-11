@@ -109,6 +109,10 @@ pub fn ReadingPage(
     /// se voit ; dans l'autre, il passe pour une mise en page.
     #[prop(optional)]
     corpus: bool,
+    /// La page de lecture d'une unité — la seule que le voile des écrans
+    /// épargne (voir `.veiled-screen` dans la feuille).
+    #[prop(optional)]
+    reading: bool,
 ) -> impl IntoView {
     let path = leptos_router::hooks::use_location().pathname;
     // Relevé avant que `bar` ne soit consommée par le rendu — `Children` est
@@ -237,8 +241,11 @@ pub fn ReadingPage(
                 // par page. Ici il y a un seul rendu et deux feuilles.
                 //
                 // ==Dupliquer un rendu coûte ; le restyler ne coûte rien.==
-                "{} {} {}",
+                "{} {} {} {}",
                 if under_app { "app-screen" } else { "edition-screen" },
+                // **Le voile des écrans**, sous l'app et hors lecture — le
+                // `screenVeil` de l'app, décision de Gloire du 11 décembre 2026.
+                if under_app && !reading { "veiled-screen" } else { "" },
                 if under_app { "pb-24 lg:ps-[var(--sidebar)] lg:pb-0" } else { "" },
                 // **Le sens de la navigation est une affaire d'app.** Il rejoue
                 // `ONTApparition` : l'écran glisse dans la direction d'où l'on
