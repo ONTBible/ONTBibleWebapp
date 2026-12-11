@@ -13,6 +13,7 @@ mod assistance;
 mod home;
 // Compilé mais non routé : sa page attend une relecture. Voir `app.rs`.
 pub mod account;
+pub mod account_passkeys;
 pub mod administration;
 pub mod application;
 #[allow(dead_code)]

@@ -480,6 +480,133 @@ pub async fn set_rights(
         .map_err(registry_refusal))
 }
 
+/// Pourquoi une passkey n'a pas pu se faire — ce que l'écran doit dire.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum PasskeyRefusal {
+    /// Pas de session : on se connecte d'abord.
+    NoSession,
+    /// La passkey a été refusée.
+    Refused,
+    /// Ajouter une passkey demande une connexion de moins de dix minutes.
+    SignInAgain,
+    /// Le service ne répond pas. On réessaie.
+    Unavailable,
+}
+
+#[cfg(feature = "ssr")]
+fn passkey_refusal(error: crate::application::ports::PasskeyError) -> PasskeyRefusal {
+    use crate::application::ports::PasskeyError as Error;
+    match error {
+        Error::Rejected => PasskeyRefusal::Refused,
+        Error::SignInAgain => PasskeyRefusal::SignInAgain,
+        Error::Unavailable => PasskeyRefusal::Unavailable,
+        Error::BrokenContract(why) => {
+            eprintln!("passkeys : réponse inattendue du backend — {why}");
+            PasskeyRefusal::Unavailable
+        }
+    }
+}
+
+#[cfg(feature = "ssr")]
+fn passkeys_port() -> Result<std::sync::Arc<dyn crate::application::ports::Passkeys>, ServerFnError>
+{
+    use_context::<std::sync::Arc<dyn crate::application::ports::Passkeys>>()
+        .ok_or_else(|| ServerFnError::new("passkeys absentes du contexte"))
+}
+
+/// Les options d'une connexion par passkey. Anonyme : on n'est pas connecté.
+#[server(prefix = "/api", endpoint = "passkey-sign-in-options")]
+pub async fn passkey_sign_in_options() -> Result<Result<String, PasskeyRefusal>, ServerFnError> {
+    Ok(passkeys_port()?
+        .sign_in_options()
+        .await
+        .map_err(passkey_refusal))
+}
+
+/// Les options pour ajouter une passkey au compte ouvert.
+///
+/// Le nom proposé à l'authentificateur — ce que le trousseau affichera — est
+/// l'adresse du compte quand on la connaît.
+#[server(prefix = "/api", endpoint = "passkey-add-options")]
+pub async fn passkey_add_options() -> Result<Result<String, PasskeyRefusal>, ServerFnError> {
+    let Some(session) = valid_session().await else {
+        return Ok(Err(PasskeyRefusal::NoSession));
+    };
+    let display_name = session
+        .email
+        .clone()
+        .unwrap_or_else(|| "La Bible ONT".to_string());
+    Ok(passkeys_port()?
+        .add_options(&session.access_token, &display_name)
+        .await
+        .map_err(passkey_refusal))
+}
+
+/// Enregistre la passkey que le navigateur vient de créer.
+///
+/// Le nom qu'elle portera dans « Vous » dit d'où elle vient : elle suit
+/// ensuite le trousseau, mais c'est ici qu'elle est née.
+#[server(prefix = "/api", endpoint = "passkey-add")]
+pub async fn passkey_add(credential: String) -> Result<Result<(), PasskeyRefusal>, ServerFnError> {
+    let Some(session) = valid_session().await else {
+        return Ok(Err(PasskeyRefusal::NoSession));
+    };
+    let Ok(mut body) = serde_json::from_str::<serde_json::Value>(&credential) else {
+        return Ok(Err(PasskeyRefusal::Refused));
+    };
+    body["name"] = serde_json::Value::String("Ajoutée sur ontbible.com".to_string());
+    Ok(passkeys_port()?
+        .add(&session.access_token, &body.to_string())
+        .await
+        .map_err(passkey_refusal))
+}
+
+/// Une passkey telle que « Vous » l'affiche — dates déjà en français.
+///
+/// Mises en forme au serveur, qui a de quoi dater : le wasm n'embarque pas de
+/// bibliothèque de dates pour deux lignes.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PasskeyRow {
+    pub id: String,
+    pub name: String,
+    pub added: String,
+    pub used: Option<String>,
+}
+
+/// Les passkeys du compte ouvert.
+#[server(prefix = "/api", endpoint = "my-passkeys")]
+pub async fn my_passkeys() -> Result<Result<Vec<PasskeyRow>, PasskeyRefusal>, ServerFnError> {
+    let Some(session) = valid_session().await else {
+        return Ok(Err(PasskeyRefusal::NoSession));
+    };
+    Ok(passkeys_port()?
+        .list(&session.access_token)
+        .await
+        .map(|keys| {
+            keys.into_iter()
+                .map(|k| PasskeyRow {
+                    id: k.id,
+                    name: k.name,
+                    added: french_date(k.created_at * 1000),
+                    used: k.last_used_at.map(|at| french_date(at * 1000)),
+                })
+                .collect()
+        })
+        .map_err(passkey_refusal))
+}
+
+/// Retire une passkey du compte ouvert.
+#[server(prefix = "/api", endpoint = "passkey-remove")]
+pub async fn passkey_remove(id: String) -> Result<Result<(), PasskeyRefusal>, ServerFnError> {
+    let Some(session) = valid_session().await else {
+        return Ok(Err(PasskeyRefusal::NoSession));
+    };
+    Ok(passkeys_port()?
+        .remove(&session.access_token, &id)
+        .await
+        .map_err(passkey_refusal))
+}
+
 /// The journal of right changes, most recent first.
 #[server(prefix = "/api", endpoint = "rights-journal")]
 pub async fn rights_journal(

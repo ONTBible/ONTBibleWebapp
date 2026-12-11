@@ -3,8 +3,8 @@
 use base64::Engine;
 use sha2::{Digest, Sha256};
 
-use crate::application::ports::{AccountError, Accounts};
-use crate::domain::account::{Provider, Session};
+use crate::application::ports::{AccountError, Accounts, PasskeyError};
+use crate::domain::account::{PasskeySummary, Provider, Session};
 
 /// Un vérificateur PKCE et le défi qui en dérive.
 ///
@@ -196,6 +196,100 @@ impl Accounts for BackendAccounts {
 
         Self::read(response).await
     }
+}
+
+/// Les passkeys, sur le même backend et le même client que les connexions.
+#[async_trait::async_trait]
+impl crate::application::ports::Passkeys for BackendAccounts {
+    async fn sign_in_options(&self) -> Result<String, PasskeyError> {
+        let response = self
+            .client
+            .post(format!("{}/auth/passkey/login/start", self.root))
+            .json(&serde_json::json!({}))
+            .send()
+            .await
+            .map_err(|_| PasskeyError::Unavailable)?;
+        passkey_text(response).await
+    }
+
+    async fn sign_in(&self, credential: &str) -> Result<Session, PasskeyError> {
+        let response = self
+            .client
+            .post(format!("{}/auth/passkey/login/finish", self.root))
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(credential.to_string())
+            .send()
+            .await
+            .map_err(|_| PasskeyError::Unavailable)?;
+        Self::read(response).await.map_err(|error| match error {
+            AccountError::Rejected => PasskeyError::Rejected,
+            AccountError::Unavailable => PasskeyError::Unavailable,
+            AccountError::BrokenContract(why) => PasskeyError::BrokenContract(why),
+        })
+    }
+
+    async fn add_options(&self, token: &str, display_name: &str) -> Result<String, PasskeyError> {
+        let response = self
+            .client
+            .post(format!("{}/auth/passkey/register/start", self.root))
+            .header(reqwest::header::AUTHORIZATION, BackendSync::bearer(token))
+            .json(&serde_json::json!({ "display_name": display_name }))
+            .send()
+            .await
+            .map_err(|_| PasskeyError::Unavailable)?;
+        passkey_text(response).await
+    }
+
+    async fn add(&self, token: &str, credential: &str) -> Result<(), PasskeyError> {
+        let response = self
+            .client
+            .post(format!("{}/auth/passkey/register/finish", self.root))
+            .header(reqwest::header::AUTHORIZATION, BackendSync::bearer(token))
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(credential.to_string())
+            .send()
+            .await
+            .map_err(|_| PasskeyError::Unavailable)?;
+        passkey_text(response).await.map(|_| ())
+    }
+
+    async fn list(&self, token: &str) -> Result<Vec<PasskeySummary>, PasskeyError> {
+        let response = self
+            .client
+            .get(format!("{}/passkeys", self.root))
+            .header(reqwest::header::AUTHORIZATION, BackendSync::bearer(token))
+            .send()
+            .await
+            .map_err(|_| PasskeyError::Unavailable)?;
+        let text = passkey_text(response).await?;
+        serde_json::from_str(&text).map_err(|error| PasskeyError::BrokenContract(error.to_string()))
+    }
+
+    async fn remove(&self, token: &str, id: &str) -> Result<(), PasskeyError> {
+        // L'identifiant est du base64url : rien à échapper dans un chemin.
+        let response = self
+            .client
+            .delete(format!("{}/passkeys/{id}", self.root))
+            .header(reqwest::header::AUTHORIZATION, BackendSync::bearer(token))
+            .send()
+            .await
+            .map_err(|_| PasskeyError::Unavailable)?;
+        passkey_text(response).await.map(|_| ())
+    }
+}
+
+/// Le corps d'une réponse de passkey, ou ce que son statut veut dire.
+async fn passkey_text(response: reqwest::Response) -> Result<String, PasskeyError> {
+    match response.status() {
+        reqwest::StatusCode::UNAUTHORIZED => return Err(PasskeyError::Rejected),
+        reqwest::StatusCode::FORBIDDEN => return Err(PasskeyError::SignInAgain),
+        status if !status.is_success() => return Err(PasskeyError::Unavailable),
+        _ => {}
+    }
+    response
+        .text()
+        .await
+        .map_err(|error| PasskeyError::BrokenContract(error.to_string()))
 }
 
 #[cfg(test)]

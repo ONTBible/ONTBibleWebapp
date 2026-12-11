@@ -137,6 +137,51 @@ impl std::fmt::Display for AccountError {
     }
 }
 
+/// Ce qui peut arriver avec une passkey.
+///
+/// Un type à part, pour la raison d'[`AdministrationError`] : un `403`
+/// (« reconnexion requise ») n'est pas un `401`. Le premier veut une **vraie**
+/// connexion avant d'ajouter une passkey ; rafraîchir la session n'y changerait
+/// rien, et le replier sur « reconnecte-toi » ferait boucler.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PasskeyError {
+    /// Passkey refusée, ou session absente.
+    Rejected,
+    /// Ajouter une passkey demande une connexion de moins de dix minutes.
+    SignInAgain,
+    /// Le backend n'a pas répondu, ou a répondu une panne. On réessaie.
+    Unavailable,
+    /// La réponse n'avait pas la forme attendue — ça se corrige dans le code.
+    BrokenContract(String),
+}
+
+/// Les passkeys — ONTBibleApp#617.
+///
+/// Le site ne vérifie rien : il relaie. Les options et les réponses de
+/// l'authentificateur passent **telles quelles**, en JSON, entre le navigateur
+/// et le backend, qui seul vérifie. Le jeton, lui, ne quitte jamais le serveur
+/// du site.
+#[cfg(feature = "ssr")]
+#[async_trait::async_trait]
+pub trait Passkeys: Send + Sync {
+    /// Les options d'une connexion par passkey (anonyme).
+    async fn sign_in_options(&self) -> Result<String, PasskeyError>;
+    /// La connexion elle-même : la réponse de l'authentificateur contre une
+    /// session.
+    async fn sign_in(
+        &self,
+        credential: &str,
+    ) -> Result<crate::domain::account::Session, PasskeyError>;
+    /// Les options de création — `SignInAgain` sans connexion récente.
+    async fn add_options(&self, token: &str, display_name: &str) -> Result<String, PasskeyError>;
+    async fn add(&self, token: &str, credential: &str) -> Result<(), PasskeyError>;
+    async fn list(
+        &self,
+        token: &str,
+    ) -> Result<Vec<crate::domain::account::PasskeySummary>, PasskeyError>;
+    async fn remove(&self, token: &str, id: &str) -> Result<(), PasskeyError>;
+}
+
 /// Ce qui peut arriver en demandant le registre.
 ///
 /// # Pourquoi un type distinct d'[`AccountError`]

@@ -25,3 +25,4 @@ pub mod sheet_history;
 pub mod shortcuts;
 pub mod tree;
 pub mod watch;
+pub mod webauthn;

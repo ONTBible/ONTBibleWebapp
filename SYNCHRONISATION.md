@@ -8977,3 +8977,26 @@ raisonnement.
 les sorties ; la ligne « Apply complete » passe avant elles. Le plan complet,
 refait juste après avec l'environnement exact du script, a rendu « No changes »
 : c'est lui la preuve, pas le relevé.
+
+## 11 décembre 2026, l'après-midi — les passkeys sur le site
+
+Décision de Gloire : une passkey **s'ajoute** à un compte ouvert par Apple,
+Google ou GitHub, et vaut sur le site comme dans l'app. Backend :
+ONTBibleApp#617, en production. Site : issue #262.
+
+- **L'AASA déclare `webcredentials`** : l'app se sert des passkeys
+  d'`ontbible.com`. Une seule entrée — l'app Mac porte le même identifiant.
+- **« Se connecter avec une passkey »**, sous les fournisseurs, dans les deux
+  habillages ; **« Vous → Passkeys »** pour ajouter, lister, retirer.
+  Ajouter demande une connexion de moins de dix minutes : sur le `403` du
+  backend, l'écran renvoie vers les fournisseurs.
+- **Le site ne vérifie rien** : il relaie le JSON de WebAuthn entre le
+  navigateur et le backend, et le jeton ne quitte pas son serveur.
+
+> ==Une route qui pose une session sans en exiger une se garde contre la
+> CSRF de connexion.== `POST /fr/compte/passkey` exige l'origine
+> `https://ontbible.com` **et** un corps JSON : une page hostile ne peut pas
+> y connecter le visiteur au compte de l'attaquant. Les deux gardes ont leur
+> épreuve, et chacune rougit quand on la retire.
+
+**Pour l'app** : l'écran des passkeys, côté iOS. **Pour le vault** : rien.

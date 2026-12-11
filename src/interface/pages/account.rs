@@ -202,6 +202,7 @@ fn Open() -> impl IntoView {
         // `rel="external"` — et **c'est lui qui fait tout le travail**.
         //
         <MyProfile />
+        <crate::interface::pages::account_passkeys::PasskeysSection />
         <MyVerses />
 
         // Une ancre ordinaire ne suffisait pas : le routeur de Leptos intercepte
@@ -365,6 +366,7 @@ fn Closed() -> impl IntoView {
                     }
                 })
                 .collect_view()}
+            <crate::interface::pages::account_passkeys::PasskeySignIn />
         </div>
 
         {partial
@@ -1674,6 +1676,7 @@ fn AccountClosedInApp() -> impl IntoView {
                         }
                     })
                     .collect_view()}
+                <crate::interface::pages::account_passkeys::PasskeySignIn />
             </li>
         </Group>
         <SectionFooter>
@@ -1755,10 +1758,14 @@ fn IdentityCard() -> impl IntoView {
                     .as_ref()
                     .and_then(|a| a.provider.as_deref())
                     .and_then(Provider::from_key);
+                // Une session ouverte par passkey n'a ni fournisseur ni adresse :
+                // la carte le dit en clair, plutôt que de laisser la ligne vide.
+                let by_passkey = state.as_ref().and_then(|a| a.provider.as_deref()) == Some("passkey");
                 let third = state
                     .and_then(|a| a.email)
                     .filter(|e| !e.trim().is_empty())
-                    .or_else(|| provider.map(|f| f.name().to_string()));
+                    .or_else(|| provider.map(|f| f.name().to_string()))
+                    .or_else(|| by_passkey.then(|| "Connecté avec une passkey".to_string()));
                 let name = p.display_name();
                 let handle = (!p.username.is_empty()).then(|| format!("@{}", p.username));
                 let bio = Some(p.bio.trim().to_string()).filter(|b| !b.is_empty());
@@ -1845,6 +1852,7 @@ fn AccountOpenInApp() -> impl IntoView {
         // tab. It replaces the « Profil » row — it *is* the way to the profile.
         <IdentityCard />
         <AdministrationSection />
+        <crate::interface::pages::account_passkeys::PasskeysSection />
         <SectionHeader subdued=true>"Compte"</SectionHeader>
 
         <Group>
