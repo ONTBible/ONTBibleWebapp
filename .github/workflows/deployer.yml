@@ -103,7 +103,7 @@ jobs:
         with:
           path: ONTBibleWebapp
 
-      # **`dev`, et non la branche par défaut.**
+      # **Un palier de promotion, et non la branche par défaut.**
       #
       # Le pipeline sert deux consommateurs de cadences opposées. Le corpus
       # publié ici atteint les apps **déjà installées** en quelques minutes, par
@@ -122,11 +122,19 @@ jobs:
       #
       # Le garde-fou qui suit couvre la seule chose que cette accélération
       # pouvait casser.
+      #
+      # **`webapp` depuis le 11 décembre 2026**, un palier de l'app qui n'est
+      # qu'au site : `device → webapp → dev → beta-test → app-store`. Décision
+      # de Gloire (ONTBibleApp#598). Une correction de presse peut s'y arrêter
+      # sans rien livrer chez Apple ni aux testeurs. Elle atteint pourtant les
+      # apps installées, par `/corpus/` : `webapp` doit donc porter la garantie
+      # qui justifiait `dev`, et la bascule n'a été fusionnée qu'une fois sa
+      # protection posée.
       - name: Le pipeline
         uses: actions/checkout@v4
         with:
           repository: ONTBible/ONTBibleApp
-          ref: dev
+          ref: webapp
           path: ONTBibleApp
 
       # Le schéma publié doit être celui que l'app en vente sait lire.
@@ -142,7 +150,7 @@ jobs:
       # compare avant de construire quoi que ce soit.
       #
       # La référence est **`main` de l'app** — ce qui est en vente, non ce qui
-      # est en cours. Le clone ci-dessus est sur `dev` : on va chercher `main`
+      # est en cours. Le clone ci-dessus est sur `webapp` : on va chercher `main`
       # à part, en profondeur 1.
       # ── Le schéma de la liseuse en vente ────────────────────────────────
       #
