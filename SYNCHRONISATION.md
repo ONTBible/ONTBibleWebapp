@@ -8829,3 +8829,29 @@ Aucune n'est numérotée : la seconde moitié de #479, la citation qui devient u
 verset, est sans objet ici.
 
 **Pour l'app et le vault** : rien.
+
+## 11 décembre 2026, la nuit — le site lit la presse sur `webapp`
+
+Décision de Gloire, relayée par iOS (ONTBibleApp#598, #599) : l'app gagne un
+palier réservé au site, `device → webapp → dev → beta-test → app-store`. Les
+trois workflows du site qui clonent l'app — `deployer.yml`, `eprouver.yml`,
+`veiller.yml` — lisent `webapp` au lieu de `dev`. Issue #253.
+
+**Ce que ça change** : une correction de presse peut s'arrêter à `webapp`. Le
+site la publie sans qu'aucun build parte chez Apple ni chez les testeurs.
+#488 (les ponts), #551 (les astérisques) et #587 (la langue du pont) y
+monteront sur décision de Gloire.
+
+**Ce que ça ne change pas** : rien de ce qui est servi le jour de la bascule.
+`webapp` est née à la tête de `dev` (`92c2c4d`).
+
+> ==Un palier qui publie se garde comme celui qu'il remplace.== Le
+> déploiement du site publie aussi `/corpus/`, que les apps installées
+> téléchargent sans revue : ce que porte `webapp` atteint les lecteurs de
+> l'app en quelques minutes. La bascule n'a donc été fusionnée qu'une fois
+> `webapp` protégée comme `dev` — PR obligatoire, contrôles exigés,
+> signatures, ni suppression ni réécriture. Le 11 décembre, elle n'en portait
+> aucune.
+
+**Pour l'app** : la politique de branches et la protection de `webapp` (#599).
+**Pour le vault** : rien.

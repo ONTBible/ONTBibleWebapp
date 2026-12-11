@@ -2,7 +2,9 @@
 #
 # ## Pourquoi ce fichier existe
 #
-# Le site compile contre `pipeline/src/schema.rs` de l'app, cloné depuis `dev`.
+# Le site compile contre `pipeline/src/schema.rs` de l'app, cloné depuis la
+# branche que lit le déploiement — `webapp` depuis le 11 décembre 2026, `dev`
+# avant.
 # Ce schéma bouge sans que le site en soit averti : le 25 août 2026, deux champs
 # sont passés de `String` à `Option<String>`, et **`main` a cessé de compiler**.
 #
@@ -12,7 +14,7 @@
 # hasard.
 #
 # `eprouver.yml` regarde pourtant la bonne chose : il clone déjà le pipeline
-# depuis `dev`. Le trou n'est pas dans **ce** qu'il regarde, il est dans
+# depuis cette même branche. Le trou n'est pas dans **ce** qu'il regarde, il est dans
 # **quand** : seulement à l'ouverture d'une pull request. Entre deux, `main`
 # peut rester cassée des jours.
 #
@@ -71,10 +73,10 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: ONTBible/ONTBibleApp
-          # `dev`, comme `eprouver.yml` et `deployer.yml` — c'est ce pipeline
-          # que le déploiement emploie, donc c'est celui contre lequel le
-          # contrat doit tenir.
-          ref: dev
+          # La branche que clonent `eprouver.yml` et `deployer.yml` — `webapp`
+          # depuis le 11 décembre 2026 : c'est ce pipeline que le déploiement
+          # emploie, donc c'est celui contre lequel le contrat doit tenir.
+          ref: webapp
           path: ONTBibleApp
 
       - name: Le vault
@@ -226,10 +228,10 @@ jobs:
           # Les deux pannes ne se réparent pas de la même façon, et le
           # titre d'une issue est ce qu'on lit sans l'ouvrir.
           if [ "$CORPUS" = "failure" ]; then
-            CAUSE="le pipeline de \`dev\` refuse d'émettre le corpus"
+            CAUSE="le pipeline de \`webapp\` refuse d'émettre le corpus"
             SUJET="Le pipeline refuse d'émettre — $SHA"
           elif [ "$COMPILER" = "failure" ]; then
-            CAUSE="\`main\` du site ne compile plus contre le pipeline de \`dev\`"
+            CAUSE="\`main\` du site ne compile plus contre le pipeline de \`webapp\`"
             SUJET="Le contrat avec le pipeline est rompu — $SHA"
           else
             CAUSE="la veille elle-même n'a pas pu s'exécuter — donc elle ne veille plus"
