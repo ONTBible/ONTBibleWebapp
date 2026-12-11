@@ -687,14 +687,17 @@ fn legacy_path(path: &str) -> Option<String> {
     ontbible::domain::paths::to_english(origin).or(legacy)
 }
 
-/// Les trois routes OAuth, qui agissent et ne se renvoient nulle part.
+/// Les routes du compte, qui agissent et ne se renvoient nulle part : les trois
+/// d'OAuth, et la connexion par passkey (#265). Celle-ci a été renvoyée en
+/// `308` à sa mise en ligne — la leçon de l'épreuve d'à côté, rejouée.
 fn is_account_route(path: &str) -> bool {
-    const OAUTH: [&str; 3] = [
+    const ACCOUNT_ROUTES: [&str; 4] = [
         "/fr/compte/aller/",
         "/fr/compte/retour",
         "/fr/compte/partir",
+        "/fr/compte/passkey",
     ];
-    OAUTH
+    ACCOUNT_ROUTES
         .iter()
         .any(|route| path == route.trim_end_matches('/') || path.starts_with(route))
 }
@@ -901,6 +904,7 @@ mod redirect_tests {
             "/fr/compte/retour",
             "/fr/compte/retour?code=abc&state=xyz",
             "/fr/compte/partir",
+            "/fr/compte/passkey",
         ] {
             assert_eq!(
                 legacy_path(route.split('?').next().unwrap_or(route)),
