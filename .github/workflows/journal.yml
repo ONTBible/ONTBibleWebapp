@@ -51,7 +51,7 @@ jobs:
       - name: Aller chercher le journal à sa source
         run: |
           set -euo pipefail
-          SOURCE=https://raw.githubusercontent.com/ONTBible/ONTBibleTranslation/main/SYNCHRONISATION.md
+          SOURCE=https://raw.githubusercontent.com/ONTBible/ONTBibleTranslation/lambda-corpus/SYNCHRONISATION.md
 
           # `--fail` est ce qui rend cette étape honnête : sans lui, une 404
           # produit une page d'erreur HTML que `curl` écrit dans le fichier

@@ -288,7 +288,7 @@ mod app_contract {
                 "Translittération et hébreu",
                 "\"3\", modifiers: [.command, .option]",
             ),
-            ("Le français reçu", "\"f\", modifiers: [.command, .option]"),
+            ("Le nom reçu", "\"f\", modifiers: [.command, .option]"),
             (
                 "Versets à la suite",
                 "\"v\", modifiers: [.command, .option]",
