@@ -46,7 +46,8 @@ use leptos::prelude::*;
 
 use crate::api::{registry, rights_journal, set_rights, RegistryRefusal};
 use crate::domain::administration::{
-    granted_with, journal_author, rights_to_add, JournalEntry, RegistrySubject, KNOWN_RIGHTS,
+    granted_with, held_but_not_offered, journal_author, right_label, rights_to_add, JournalEntry,
+    RegistrySubject, KNOWN_RIGHTS,
 };
 use crate::interface::design::waiting::Loading;
 use crate::interface::design::{Block, Header};
@@ -228,7 +229,12 @@ fn SubjectCard(subject: RegistrySubject) -> impl IntoView {
     let rights_text = if subject.rights.is_empty() {
         "aucun".to_string()
     } else {
-        subject.rights.join(", ")
+        subject
+            .rights
+            .iter()
+            .map(|k| right_label(k))
+            .collect::<Vec<_>>()
+            .join(", ")
     };
 
     view! {
@@ -266,6 +272,10 @@ fn SubjectCard(subject: RegistrySubject) -> impl IntoView {
                                     />
                                 }
                             })
+                            .collect_view()}
+                        {held_but_not_offered(&base, &granted)
+                            .into_iter()
+                            .map(|key| view! { <HeldRow in_base=base.contains(&key) key=key /> })
                             .collect_view()}
                     </ul>
                 }
@@ -380,6 +390,21 @@ fn RightRow(
                 }
                     .into_any()
             }}
+        </li>
+    }
+}
+
+/// A right the account holds and the screen does not offer: named, never a
+/// switch — what it cannot grant, it does not offer to take away either.
+#[component]
+fn HeldRow(key: String, in_base: bool) -> impl IntoView {
+    view! {
+        <li class="flex items-center justify-between gap-4 border-t border-hairline/40 py-2.5 first:border-t-0">
+            <span>{right_label(&key).to_string()}</span>
+            <span class="flex items-center gap-2 text-sm text-ink-soft">
+                <span aria-hidden="true">"🔒"</span>
+                {if in_base { "socle" } else { "accordé" }}
+            </span>
         </li>
     }
 }
@@ -556,7 +581,7 @@ fn Journal(entries: Vec<JournalEntry>, subjects: Vec<RegistrySubject>) -> impl I
         } else {
             rights
                 .iter()
-                .map(|k| k.as_str())
+                .map(|k| right_label(k))
                 .collect::<Vec<_>>()
                 .join(", ")
         }

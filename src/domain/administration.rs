@@ -166,6 +166,27 @@ pub const KNOWN_RIGHTS: [(&str, &str); 2] = [
     (ADMINISTRATION_KEY, "Administration — cet écran"),
 ];
 
+/// Rights the screen names but does not offer to grant.
+///
+/// `atelier-essai` (the backend's `PreviewWorkshop`) is held by accounts
+/// today; whether this screen grants it is Gloire's call, not yet made. Until
+/// then it is shown — labelled, locked — wherever an account holds it: a right
+/// the screen cannot switch is still a right the account has. Label taken from
+/// the app's registry (ONTBibleApp#623), so both screens say the same words.
+pub const NAMED_ONLY_RIGHTS: [(&str, &str); 1] =
+    [("atelier-essai", "Essai — l'atelier avant les testeurs")];
+
+/// What a subject holds that the screen does not offer, in the server's order.
+pub fn held_but_not_offered(base: &[String], granted: &[String]) -> Vec<String> {
+    let mut held: Vec<String> = Vec::new();
+    for key in base.iter().chain(granted) {
+        if !KNOWN_RIGHTS.iter().any(|(k, _)| k == key) && !held.contains(key) {
+            held.push(key.clone());
+        }
+    }
+    held
+}
+
 /// What a subject must hold **by grant** once a right is switched on or off.
 ///
 /// The `PUT` carries a desired state, not a change: the whole granted list.
@@ -221,6 +242,7 @@ pub struct JournalEntry {
 pub fn right_label(key: &str) -> &str {
     KNOWN_RIGHTS
         .iter()
+        .chain(NAMED_ONLY_RIGHTS.iter())
         .find(|(k, _)| *k == key)
         .map(|(_, label)| *label)
         .unwrap_or(key)
@@ -336,6 +358,8 @@ mod tests {
     fn unknown_key_is_shown_as_it_is() {
         assert_eq!(right_label("archives"), "archives");
         assert!(right_label("atelier").starts_with("Atelier"));
+        assert!(right_label("atelier-essai").starts_with("Essai"));
+        assert_eq!(right_label("inconnu"), "inconnu");
     }
 
     #[test]
@@ -359,5 +383,20 @@ mod tests {
         let raw = r#"{"sujet":"edcd7cb1","nature":"identifiant","droits":["administration"],"designe":true,"nom_actuel":"gloiiire_"}"#;
         let subject: RegistrySubject = serde_json::from_str(raw).expect("réponse avec le champ");
         assert_eq!(subject.current_name.as_deref(), Some("gloiiire_"));
+    }
+
+    #[test]
+    fn a_held_right_the_screen_does_not_offer_is_still_listed() {
+        let base = vec!["administration".to_string(), "atelier-essai".to_string()];
+        let granted = vec![
+            "atelier".to_string(),
+            "atelier-essai".to_string(),
+            "futur".to_string(),
+        ];
+        assert_eq!(
+            held_but_not_offered(&base, &granted),
+            vec!["atelier-essai", "futur"]
+        );
+        assert!(held_but_not_offered(&[], &["atelier".to_string()]).is_empty());
     }
 }
