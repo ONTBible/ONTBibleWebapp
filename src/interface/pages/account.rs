@@ -1046,7 +1046,7 @@ fn RegistrySection() -> impl IntoView {
         <Group>
             <li>
                 <label class="group flex cursor-pointer items-center justify-between gap-6 px-4 py-3.5">
-                    <span class="text-ink">"Le français reçu"</span>
+                    <span class="text-ink">"Le nom reçu"</span>
                     <input
                         type="checkbox"
                         class="peer sr-only"
