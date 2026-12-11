@@ -495,6 +495,11 @@ pub struct Preferences {
     /// raconter.
     #[serde(rename = "francais")]
     pub french: bool,
+    /// La langue du pont — `None` : celle de l'interface. ONTBibleApp#587 :
+    /// on peut garder des ponts français sous une interface anglaise, ou
+    /// l'inverse. La glose, elle, ne se traduit jamais.
+    #[serde(rename = "langue_du_pont")]
+    pub bridge_language: Option<crate::domain::register::BridgeLanguage>,
     /// La taille du corps de la traduction, **dans l'unité de l'app**.
     ///
     /// ## Deux échelles, et les confondre est un contresens
@@ -614,6 +619,7 @@ impl Default for Preferences {
     fn default() -> Self {
         Self {
             french: true,
+            bridge_language: None,
             glosses: true,
             level_3: true,
             continuous: false,
@@ -667,6 +673,9 @@ impl Preferences {
             // hors contexte situe le lecteur ; « le machazeh de Yohanan » le
             // laisse devant un mot qu'aucune fiche n'accompagne plus.
             french: true,
+            // Le français : la signature d'un verset partagé reste « La Bible
+            // ONT » dans toutes les langues, et son renvoi avec elle.
+            bridge_language: None,
             glosses: false,
             level_3: false,
             continuous: false,

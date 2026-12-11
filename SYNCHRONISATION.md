@@ -8855,3 +8855,30 @@ monteront sur décision de Gloire.
 
 **Pour l'app** : la politique de branches et la protection de `webapp` (#599).
 **Pour le vault** : rien.
+
+## 11 décembre 2026, la nuit — « Le nom reçu », et la langue du pont
+
+Pendant site de ONTBible/ONTBibleApp#587, monté sur `webapp`. Issue #258.
+
+L'interrupteur « Le français reçu » s'appelle **« Le nom reçu »**. Quand il est
+allumé, une ligne **« Langue du pont »** propose « Comme l'interface » ou l'une
+des sept langues, chacune nommée dans la sienne. **Le pont se traduit, la glose
+jamais.** « Chapitre 7 » est un pont lui aussi : « Chapter 7 », « 第7章 ».
+
+La table n'est **pas recopiée** : `build.rs` lit `app/Resources/Ponts.xcstrings`
+et deux clés de `Localizable.xcstrings` dans le dépôt voisin, et en fait des
+constantes. Un pont absent de la table garde son français :
+« les Écrits apocalyptiques » n'y est pas encore.
+
+La règle 3 se juge sur le pont **français**, avant traduction, comme chez
+l'app : *Amos* reste sans ligne dessous, et devient « アモス書 » en titre.
+
+> ==Une épreuve de contrat rougit chez le consommateur, pas chez celui qui
+> change.== Le menu du Mac a pris le nouveau nom avec #587 ; dès que le site
+> a lu `webapp`, l'épreuve qui accorde ses raccourcis aux menus du Mac a
+> rougi, et le redéploiement de 01:47 UTC a échoué sur elle — avant de rien
+> publier. Le renommage est passé dans #257 pour que le site redevienne
+> déployable, le sélecteur ici.
+
+**Pour l'app et le vault** : rien. Une clé manque à la table de l'app,
+« les Écrits apocalyptiques » — signalé à iOS.

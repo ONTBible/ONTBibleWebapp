@@ -167,6 +167,11 @@ chrono-tz = { version = "0.10", default-features = false, optional = true }
 # donc jamais dans le wasm. `codegen` reste dehors, il n'a rien à faire ici.
 ont = { package = "ont-pipeline", path = "../ONTBibleApp/pipeline", default-features = false, features = ["parsers"], optional = true }
 
+[build-dependencies]
+# Pour lire, à la compilation, la table des ponts traduits de l'app
+# (`app/Resources/Ponts.xcstrings`) — un catalogue JSON qu'on ne recopie pas.
+serde_json = "1"
+
 [features]
 hydrate = [
   "leptos/hydrate",

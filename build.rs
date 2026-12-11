@@ -29,6 +29,7 @@ fn main() {
     corpus_status();
     corpus_books();
     image_fingerprints();
+    bridge_table();
 }
 
 /// L'empreinte de chaque image, en code.
@@ -263,4 +264,89 @@ fn year() -> i32 {
 
 fn is_leap_year(year: i32) -> bool {
     (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+}
+
+/// Les ponts traduits, lus dans le catalogue de l'app — **jamais recopiés**.
+///
+/// « Le nom reçu » peut se lire dans une autre langue que l'interface : « la
+/// Loi », *the Law*, 律法 (ONTBibleApp#587). La table vit chez l'app,
+/// `app/Resources/Ponts.xcstrings`, clé = le pont français du corpus. Le mot
+/// qui nomme une unité est un pont lui aussi — « Chapitre 7 » —, et vit dans
+/// son catalogue d'interface : on n'en prend que ces deux clés.
+///
+/// Engendrée en constantes Rust, et non lue au démarrage : le choix se fait
+/// dans le navigateur, et le wasm n'a ni fichier ni analyseur JSON à porter.
+fn bridge_table() {
+    let resources = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ONTBibleApp/app/Resources");
+    let read = |name: &str| -> serde_json::Value {
+        let path = resources.join(name);
+        println!("cargo:rerun-if-changed={}", path.display());
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|_| {
+            panic!(
+                "{} introuvable — le dépôt ONTBibleApp doit être à côté, sur une branche \
+                 qui porte ONTBibleApp#587 (`webapp` pour la CI)",
+                path.display()
+            )
+        });
+        serde_json::from_str(&text).unwrap_or_else(|e| panic!("{name} illisible : {e}"))
+    };
+    let translations = |entry: &serde_json::Value| -> Vec<(String, String)> {
+        let mut out: Vec<(String, String)> = entry["localizations"]
+            .as_object()
+            .map(|m| {
+                m.iter()
+                    .filter_map(|(lang, v)| {
+                        v["stringUnit"]["value"]
+                            .as_str()
+                            .map(|t| (lang.clone(), t.to_string()))
+                    })
+                    .collect()
+            })
+            .unwrap_or_default();
+        out.sort();
+        out
+    };
+    let literal = |pairs: &[(String, String)]| -> String {
+        let items: Vec<String> = pairs
+            .iter()
+            .map(|(l, t)| format!("({l:?}, {t:?})"))
+            .collect();
+        format!("&[{}]", items.join(", "))
+    };
+
+    let ponts = read("Ponts.xcstrings");
+    let strings = ponts["strings"]
+        .as_object()
+        .expect("Ponts.xcstrings sans « strings »");
+    let mut keys: Vec<&String> = strings.keys().collect();
+    keys.sort();
+    let mut code =
+        String::from("/// Engendré par `build.rs` depuis `Ponts.xcstrings` — ne pas modifier.\n");
+    code.push_str("pub const BRIDGES: &[(&str, &[(&str, &str)])] = &[\n");
+    for key in keys {
+        code.push_str(&format!(
+            "    ({key:?}, {}),\n",
+            literal(&translations(&strings[key.as_str()]))
+        ));
+    }
+    code.push_str("];\n");
+
+    let interface = read("Localizable.xcstrings");
+    for (constant, key) in [("UNIT_WORD", "Chapitre %lld"), ("UNITS_WORD", "Chapitres")] {
+        let entry = &interface["strings"][key];
+        assert!(
+            !entry.is_null(),
+            "Localizable.xcstrings ne porte plus « {key} »"
+        );
+        code.push_str(&format!(
+            "pub const {constant}: &[(&str, &str)] = {};\n",
+            literal(&translations(entry))
+        ));
+    }
+
+    std::fs::write(
+        PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("bridges.rs"),
+        code,
+    )
+    .expect("écriture de bridges.rs");
 }

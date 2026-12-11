@@ -27,14 +27,92 @@
 //! le réglage n'y change que la ligne de dessous, comme avant. C'est le rôle
 //! que la vitrine tient dans l'app, qui garde elle aussi l'hébreu en titre.
 
+use serde::{Deserialize, Serialize};
+
+// `BRIDGES`, `UNIT_WORD`, `UNITS_WORD` — engendrés par `build.rs` depuis le
+// catalogue de l'app, `app/Resources/Ponts.xcstrings`.
+include!(concat!(env!("OUT_DIR"), "/bridges.rs"));
+
+/// La langue du pont — ONTBibleApp#587, 10 décembre 2026.
+///
+/// **Le pont se traduit, la glose jamais.** Le pont est le nom que le lecteur
+/// connaît par sa tradition — « la Loi », *the Law*, 律法 ; la glose est la
+/// traduction ONT elle-même. Règle de Gloire.
+///
+/// Les sept langues de l'interface de l'app, chacune nommée **dans sa propre
+/// langue** : on cherche « 日本語 », pas « japonais ».
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
+pub enum BridgeLanguage {
+    #[serde(rename = "fr")]
+    French,
+    #[serde(rename = "en")]
+    English,
+    #[serde(rename = "ja")]
+    Japanese,
+    #[serde(rename = "de")]
+    German,
+    #[serde(rename = "es")]
+    Spanish,
+    #[serde(rename = "he")]
+    Hebrew,
+    #[serde(rename = "zh-Hans")]
+    SimplifiedChinese,
+}
+
+impl BridgeLanguage {
+    /// Dans l'ordre du sélecteur de l'app (`Registre.bridgeLanguages`).
+    pub const ALL: [Self; 7] = [
+        Self::French,
+        Self::English,
+        Self::Japanese,
+        Self::German,
+        Self::Spanish,
+        Self::Hebrew,
+        Self::SimplifiedChinese,
+    ];
+
+    /// Le code de langue du catalogue de l'app.
+    pub fn code(self) -> &'static str {
+        match self {
+            Self::French => "fr",
+            Self::English => "en",
+            Self::Japanese => "ja",
+            Self::German => "de",
+            Self::Spanish => "es",
+            Self::Hebrew => "he",
+            Self::SimplifiedChinese => "zh-Hans",
+        }
+    }
+
+    /// Son nom dans sa propre langue — l'endonyme.
+    pub fn endonym(self) -> &'static str {
+        match self {
+            Self::French => "Français",
+            Self::English => "English",
+            Self::Japanese => "日本語",
+            Self::German => "Deutsch",
+            Self::Spanish => "Español",
+            Self::Hebrew => "עברית",
+            Self::SimplifiedChinese => "简体中文",
+        }
+    }
+
+    pub fn from_code(code: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|l| l.code() == code)
+    }
+}
+
 /// Ce qui décide du nom affiché : le réglage du lecteur, et l'habillage.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Register {
-    /// « Le français reçu » — `Preferences::french`.
+    /// « Le nom reçu » — `Preferences::french`.
     pub received_french: bool,
     /// Vrai sous l'édition, où le nom ONT reste le titre quel que soit le
     /// réglage.
     pub ont_title_kept: bool,
+    /// La langue du pont — `None` : celle de l'interface, c'est-à-dire le
+    /// français tant que le site ne sert que lui.
+    pub bridge_language: Option<BridgeLanguage>,
 }
 
 impl Register {
@@ -45,7 +123,7 @@ impl Register {
     /// pour se lire *sous* le nom ONT, ils portent l'article en minuscule.
     pub fn title(self, ont: &str, french: &str) -> String {
         if self.french_is_title(french) {
-            with_capital_initial(french.trim())
+            with_capital_initial(&self.bridge(french.trim()))
         } else {
             ont.to_string()
         }
@@ -68,12 +146,59 @@ impl Register {
         if bridge.is_some() && self.french_titles() {
             return Some(ont.to_string());
         }
-        let shown = if self.received_french {
+        // La règle 3 se juge sur le pont **français**, comme chez l'app : c'est
+        // lui que le corpus compare au nom ONT. La traduction vient après.
+        let bridge = bridge.map(|b| self.bridge(b));
+        if self.received_french {
             bridge
         } else {
-            gloss.and_then(non_blank).or(bridge)
-        };
-        shown.map(str::to_string)
+            gloss.and_then(non_blank).map(str::to_string).or(bridge)
+        }
+    }
+
+    /// Le pont dans la langue choisie — sans traduction, le français.
+    ///
+    /// C'est `Registre.bridge` : la clé est le pont français du corpus. Une
+    /// section que la table ne porte pas encore garde son pont français
+    /// plutôt que de disparaître.
+    pub fn bridge(self, french: &str) -> String {
+        let language = self.language();
+        if language == BridgeLanguage::French {
+            return french.to_string();
+        }
+        lookup(
+            BRIDGES
+                .iter()
+                .find(|(key, _)| *key == french)
+                .map(|(_, t)| *t),
+            language,
+        )
+        .map_or_else(|| french.to_string(), str::to_string)
+    }
+
+    /// « Chapitre 7 » dans la langue du pont — c'en est un : le nom que la
+    /// tradition donne à la division, pas celui de l'ONT.
+    pub fn unit_word(self, number: u32) -> String {
+        match lookup(Some(UNIT_WORD), self.language()) {
+            Some(pattern) if self.language() != BridgeLanguage::French => {
+                pattern.replace("%lld", &number.to_string())
+            }
+            _ => format!("Chapitre {number}"),
+        }
+    }
+
+    /// Le même au pluriel, pour l'en-tête du groupe des unités.
+    pub fn units_word(self) -> String {
+        match lookup(Some(UNITS_WORD), self.language()) {
+            Some(word) if self.language() != BridgeLanguage::French => word.to_string(),
+            _ => "Chapitres".to_string(),
+        }
+    }
+
+    /// La langue dans laquelle un pont s'affiche — celle de l'interface, le
+    /// français, quand le lecteur n'en a pas choisi.
+    pub fn language(self) -> BridgeLanguage {
+        self.bridge_language.unwrap_or(BridgeLanguage::French)
     }
 
     /// Vrai quand le titre affiché est le pont, qui ne prend donc pas
@@ -136,6 +261,16 @@ fn fold(text: &str) -> String {
         .join(" ")
 }
 
+fn lookup(
+    table: Option<&'static [(&'static str, &'static str)]>,
+    language: BridgeLanguage,
+) -> Option<&'static str> {
+    table?
+        .iter()
+        .find(|(code, _)| *code == language.code())
+        .map(|(_, t)| *t)
+}
+
 fn non_blank(text: &str) -> Option<&str> {
     (!text.trim().is_empty()).then_some(text)
 }
@@ -157,14 +292,17 @@ mod tests {
     const ON: Register = Register {
         received_french: true,
         ont_title_kept: false,
+        bridge_language: None,
     };
     const OFF: Register = Register {
         received_french: false,
         ont_title_kept: false,
+        bridge_language: None,
     };
     const EDITION: Register = Register {
         received_french: true,
         ont_title_kept: true,
+        bridge_language: None,
     };
 
     #[test]
@@ -275,6 +413,71 @@ mod tests {
             EDITION.unit_title("Bereshit 3", "Bereshit", "Genèse"),
             "Bereshit 3"
         );
+    }
+
+    fn in_language(code: &str) -> Register {
+        Register {
+            bridge_language: BridgeLanguage::from_code(code),
+            ..ON
+        }
+    }
+
+    /// Les cas de `BridgeLanguageTests`, sur la table réelle de l'app.
+    #[test]
+    fn the_bridge_follows_its_language_and_the_gloss_never_does() {
+        assert_eq!(in_language("en").title("Bereshit", "Genèse"), "Genesis");
+        assert_eq!(in_language("de").title("Torah", "la Loi"), "Das Gesetz");
+        assert_eq!(in_language("ja").title("Torah", "la Loi"), "律法");
+        // Éteint, la glose — jamais traduite, quelle que soit la langue du pont.
+        let off = Register {
+            received_french: false,
+            ..in_language("en")
+        };
+        assert_eq!(
+            off.subtitle("Machazeh", "Apocalypse", Some("le machazeh"))
+                .as_deref(),
+            Some("le machazeh")
+        );
+        // Le nom ONT dessous ne se traduit pas non plus.
+        assert_eq!(
+            in_language("en")
+                .subtitle("Bereshit", "Genèse", None)
+                .as_deref(),
+            Some("Bereshit")
+        );
+    }
+
+    /// La règle 3 se juge sur le pont français, avant toute traduction.
+    #[test]
+    fn a_repeated_bridge_stays_absent_in_every_language() {
+        assert_eq!(in_language("ja").subtitle("Amos", "Amos", None), None);
+        assert_eq!(in_language("ja").title("Amos", "Amos"), "アモス書");
+    }
+
+    /// Un pont que la table ne porte pas garde son français plutôt que de
+    /// disparaître.
+    #[test]
+    fn an_untranslated_bridge_keeps_its_french() {
+        assert_eq!(
+            in_language("en").title("Nistarot", "les Écrits apocalyptiques"),
+            "Les Écrits apocalyptiques"
+        );
+    }
+
+    #[test]
+    fn the_unit_word_is_a_bridge() {
+        assert_eq!(ON.unit_word(7), "Chapitre 7");
+        assert_eq!(in_language("en").unit_word(7), "Chapter 7");
+        assert_eq!(in_language("ja").unit_word(7), "第7章");
+        assert_eq!(in_language("de").units_word(), "Kapitel");
+        assert_eq!(ON.units_word(), "Chapitres");
+    }
+
+    #[test]
+    fn every_language_has_its_code_and_back() {
+        for language in BridgeLanguage::ALL {
+            assert_eq!(BridgeLanguage::from_code(language.code()), Some(language));
+        }
     }
 
     /// Ce qui n'a pas la forme « livre rang » garde le titre retenu : une
