@@ -31,6 +31,9 @@ wasm-bindgen = { version = "0.2.106", optional = true }
 # réflexion de `js-sys`. Une méthode absente à la compilation est une erreur ;
 # absente à l'exécution, c'est un repli — et c'est ce qu'on veut ici.
 js-sys = { version = "0.3", optional = true }
+# Attendre les promesses de WebAuthn (`navigator.credentials`) — déjà dans
+# l'arbre par Leptos, nommée ici parce que le site l'emploie directement.
+wasm-bindgen-futures = { version = "0.4", optional = true }
 # Le stockage local pour les réglages de lecture, et de quoi mesurer le temps
 # et la page pour la traversée du seuil. Leptos réexporte `web_sys`, mais
 # chaque interface du navigateur est derrière son propre drapeau, et seules
@@ -178,6 +181,7 @@ hydrate = [
   "dep:console_error_panic_hook",
   "dep:wasm-bindgen",
   "dep:js-sys",
+  "dep:wasm-bindgen-futures",
   # Les réglages de lecture sont retenus en JSON dans le stockage local.
   "dep:serde_json",
   "dep:web-sys",

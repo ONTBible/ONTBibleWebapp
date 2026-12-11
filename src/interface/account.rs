@@ -27,10 +27,10 @@
 use std::sync::Arc;
 
 use axum::extract::{Path, Query, State};
-use axum::http::{header, StatusCode};
+use axum::http::{header, HeaderMap, StatusCode};
 use axum::response::{IntoResponse, Response};
 
-use crate::application::ports::Accounts;
+use crate::application::ports::{Accounts, PasskeyError, Passkeys};
 use crate::domain::account::Provider;
 use crate::infrastructure::accounts::Pkce;
 
@@ -443,6 +443,72 @@ pub async fn callback(
     }
 }
 
+/// La seule origine d'où une connexion par passkey peut venir.
+const SITE_ORIGIN: &str = "https://ontbible.com";
+
+/// La connexion par passkey : la réponse de l'authentificateur contre une
+/// session, posée en cookie comme après un fournisseur.
+///
+/// ## Une route, et non une fonction serveur
+///
+/// Pour la même raison que `retour` : elle pose `Set-Cookie`.
+///
+/// ## La CSRF de connexion, et les deux gardes qui la ferment
+///
+/// Cette route n'a besoin d'aucun cookie pour en poser un. Une page hostile
+/// pourrait donc y envoyer **sa propre** passkey signée, et connecter le
+/// visiteur au compte de l'attaquant — où il écrirait ses notes. Deux gardes :
+///
+/// - **l'origine** doit être `https://ontbible.com` — le navigateur la pose,
+///   et une page ne peut pas la falsifier ;
+/// - **le corps doit être du JSON** — un formulaire d'un autre site ne sait
+///   envoyer que des types « simples », et un `fetch` en JSON depuis ailleurs
+///   déclenche une requête préalable que le site ne permet pas.
+pub async fn passkey_sign_in(
+    State(passkeys): State<Arc<dyn Passkeys>>,
+    headers: HeaderMap,
+    body: String,
+) -> Response {
+    let origin = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok());
+    if origin != Some(SITE_ORIGIN) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let json = headers
+        .get(header::CONTENT_TYPE)
+        .and_then(|v| v.to_str().ok())
+        .is_some_and(|v| v.starts_with("application/json"));
+    if !json {
+        return StatusCode::UNSUPPORTED_MEDIA_TYPE.into_response();
+    }
+    // Une assertion fait quelques centaines d'octets ; au-delà, ce n'en est pas une.
+    if body.len() > 16 * 1024 {
+        return StatusCode::PAYLOAD_TOO_LARGE.into_response();
+    }
+    match passkeys.sign_in(&body).await {
+        Ok(mut session) => {
+            // Le « fournisseur » de cette session : la carte du compte dira
+            // « Connecté avec une passkey ».
+            session.provider = Some("passkey".to_string());
+            let Ok(serialized) = serde_json::to_string(&session) else {
+                return StatusCode::INTERNAL_SERVER_ERROR.into_response();
+            };
+            (
+                StatusCode::NO_CONTENT,
+                [(header::SET_COOKIE, session_cookie(&serialized))],
+            )
+                .into_response()
+        }
+        Err(PasskeyError::Rejected | PasskeyError::SignInAgain) => {
+            StatusCode::UNAUTHORIZED.into_response()
+        }
+        Err(PasskeyError::Unavailable) => StatusCode::SERVICE_UNAVAILABLE.into_response(),
+        Err(PasskeyError::BrokenContract(why)) => {
+            eprintln!("compte/passkey : réponse inattendue du backend — {why}");
+            StatusCode::BAD_GATEWAY.into_response()
+        }
+    }
+}
+
 /// `/fr/compte/partir` — on se déconnecte.
 ///
 /// Le cookie est effacé, et rien n'est dit au backend : le jeton d'accès est
@@ -599,5 +665,104 @@ mod tests {
             "Aa0-_.~",
             "les signes sûrs passent tels quels"
         );
+    }
+
+    /// La route qui pose une session par passkey, et ses deux gardes contre la
+    /// CSRF de connexion. Le faux backend accepte toute réponse : ce qui est
+    /// éprouvé ici, c'est la porte, pas la cryptographie — elle vit au backend.
+    mod passkey_sign_in_route {
+        use super::*;
+        use crate::application::ports::PasskeyError;
+        use crate::domain::account::{PasskeySummary, Session};
+
+        struct AcceptingBackend;
+
+        #[async_trait::async_trait]
+        impl Passkeys for AcceptingBackend {
+            async fn sign_in_options(&self) -> Result<String, PasskeyError> {
+                Ok("{}".into())
+            }
+            async fn sign_in(&self, _: &str) -> Result<Session, PasskeyError> {
+                Ok(serde_json::from_value(serde_json::json!({
+                    "access_token": "a",
+                    "refresh_token": "r",
+                    "expires_in": 3600,
+                    "created": false,
+                    "received_ms": 0,
+                }))
+                .expect("une session de test"))
+            }
+            async fn add_options(&self, _: &str, _: &str) -> Result<String, PasskeyError> {
+                Ok("{}".into())
+            }
+            async fn add(&self, _: &str, _: &str) -> Result<(), PasskeyError> {
+                Ok(())
+            }
+            async fn list(&self, _: &str) -> Result<Vec<PasskeySummary>, PasskeyError> {
+                Ok(Vec::new())
+            }
+            async fn remove(&self, _: &str, _: &str) -> Result<(), PasskeyError> {
+                Ok(())
+            }
+        }
+
+        async fn status_and_cookie(
+            origin: Option<&str>,
+            content_type: &str,
+        ) -> (StatusCode, Option<String>) {
+            let mut headers = HeaderMap::new();
+            if let Some(origin) = origin {
+                headers.insert(header::ORIGIN, origin.parse().unwrap());
+            }
+            headers.insert(header::CONTENT_TYPE, content_type.parse().unwrap());
+            let response = passkey_sign_in(
+                State(Arc::new(AcceptingBackend) as Arc<dyn Passkeys>),
+                headers,
+                "{}".to_string(),
+            )
+            .await;
+            let cookie = response
+                .headers()
+                .get(header::SET_COOKIE)
+                .and_then(|v| v.to_str().ok())
+                .map(str::to_string);
+            (response.status(), cookie)
+        }
+
+        #[tokio::test]
+        async fn without_the_site_origin_no_session_is_opened() {
+            for origin in [
+                None,
+                Some("https://evil.example"),
+                Some("https://labibleont.com"),
+            ] {
+                let (status, cookie) = status_and_cookie(origin, "application/json").await;
+                assert_eq!(status, StatusCode::FORBIDDEN, "{origin:?}");
+                assert!(cookie.is_none());
+            }
+        }
+
+        /// Un formulaire d'un autre site n'envoie pas de JSON.
+        #[tokio::test]
+        async fn a_form_post_is_refused() {
+            let (status, cookie) =
+                status_and_cookie(Some(SITE_ORIGIN), "application/x-www-form-urlencoded").await;
+            assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
+            assert!(cookie.is_none());
+        }
+
+        #[tokio::test]
+        async fn from_the_site_the_session_is_opened_and_says_passkey() {
+            let (status, cookie) = status_and_cookie(Some(SITE_ORIGIN), "application/json").await;
+            assert_eq!(status, StatusCode::NO_CONTENT);
+            let cookie = cookie.expect("un cookie de session");
+            assert!(cookie.contains("HttpOnly") && cookie.contains("Secure"));
+            // `encode` échappe tout sauf les non-réservés : la marque se lit
+            // sous sa forme échappée, `%22provider%22%3A%22passkey%22`.
+            assert!(
+                cookie.contains(&encode(r#""provider":"passkey""#)),
+                "{cookie}"
+            );
+        }
     }
 }

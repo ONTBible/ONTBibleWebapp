@@ -95,6 +95,14 @@ async fn main() {
             }),
         ));
 
+    // Les passkeys passent par le même backend que les connexions.
+    let passkeys: Arc<dyn ontbible::application::ports::Passkeys> =
+        Arc::new(ontbible::infrastructure::accounts::BackendAccounts::new(
+            std::env::var("ONT_API").unwrap_or_else(|_| {
+                "https://j451hq8d3k.execute-api.eu-west-3.amazonaws.com".to_string()
+            }),
+        ));
+
     let synchronisation: Arc<dyn ontbible::application::ports::Syncing> =
         Arc::new(ontbible::infrastructure::accounts::BackendSync::new(
             std::env::var("ONT_API").unwrap_or_else(|_| {
@@ -126,6 +134,7 @@ async fn main() {
         let accounts_for_pages = accounts.clone();
         let sync_for_pages = synchronisation.clone();
         let admin_for_pages = administration.clone();
+        let passkeys_for_pages = passkeys.clone();
         let pool = pool.clone();
         let clock = clock.clone();
         let corpus = corpus.clone();
@@ -138,6 +147,7 @@ async fn main() {
             provide_context(accounts_for_pages.clone());
             provide_context(sync_for_pages.clone());
             provide_context(admin_for_pages.clone());
+            provide_context(passkeys_for_pages.clone());
         }
     };
 
@@ -292,6 +302,15 @@ async fn main() {
                     axum::routing::get(ontbible::interface::account::sign_out),
                 )
                 .with_state(accounts.clone()),
+        )
+        // La connexion par passkey : elle pose la session, donc une route.
+        .merge(
+            axum::Router::new()
+                .route(
+                    "/fr/compte/passkey",
+                    axum::routing::post(ontbible::interface::account::passkey_sign_in),
+                )
+                .with_state(passkeys.clone()),
         )
         // La clé IndexNow — ce qui prouve à Bing que nous tenons ce domaine.
         //

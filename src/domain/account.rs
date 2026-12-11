@@ -105,6 +105,17 @@ impl Provider {
     }
 }
 
+/// Une passkey telle que « Vous » la liste — ce que le backend en rend
+/// (`GET /passkeys`). La clé et le compteur ne quittent pas le serveur.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct PasskeySummary {
+    pub id: String,
+    pub name: String,
+    pub created_at: i64,
+    #[serde(default)]
+    pub last_used_at: Option<i64>,
+}
+
 /// Ce que le backend rend après un échange réussi.
 ///
 /// Les noms des champs sont ceux du backend, à la lettre : c'est du JSON qui

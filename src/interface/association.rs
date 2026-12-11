@@ -272,8 +272,11 @@ pub fn body() -> String {
         .chain(PATHS.iter().map(|path| format!(r#"{{"/":"{path}"}}"#)))
         .collect::<Vec<_>>()
         .join(",");
+    // **`webcredentials`** : l'app peut se servir des passkeys d'`ontbible.com`
+    // — la même passkey ouvre le site et l'app (ONTBibleApp#617). Une seule
+    // entrée : l'app Mac porte le même identifiant que l'app iOS.
     format!(
-        r#"{{"applinks":{{"details":[{{"appIDs":["{APP_ID}"],"components":[{components}]}}]}}}}"#
+        r#"{{"applinks":{{"details":[{{"appIDs":["{APP_ID}"],"components":[{components}]}}]}},"webcredentials":{{"apps":["{APP_ID}"]}}}}"#
     )
 }
 
@@ -433,6 +436,8 @@ mod tests {
 
         let details = &value["applinks"]["details"][0];
         assert_eq!(details["appIDs"][0], APP_ID);
+        // Les passkeys d'`ontbible.com`, partagées avec l'app.
+        assert_eq!(value["webcredentials"]["apps"][0], APP_ID);
 
         // **Les exclusions d'abord**, puis les chemins. L'ordre est le
         // mécanisme : Apple s'arrête au premier composant qui accroche.
