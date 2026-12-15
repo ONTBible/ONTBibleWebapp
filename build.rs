@@ -30,6 +30,7 @@ fn main() {
     corpus_books();
     image_fingerprints();
     bridge_table();
+    spelling_renames();
 }
 
 /// L'empreinte de chaque image, en code.
@@ -349,4 +350,24 @@ fn bridge_table() {
         code,
     )
     .expect("écriture de bridges.rs");
+}
+
+/// La table des renommages de la graphie, recopiée dans `OUT_DIR`.
+///
+/// **Facultative**, comme la feuille de prononciation : le pipeline ne l'émet
+/// qu'à partir de l'étape 2 de la réforme (ONTBibleTranslation#195), et un
+/// `dist/` produit avant elle est un `dist/` légitime. Absente, elle vaut une
+/// table vide — et `include_str!` ne peut pas viser un fichier qui manque,
+/// d'où ce détour par `OUT_DIR`.
+fn spelling_renames() {
+    let dist = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ONTBibleApp/dist");
+    let source = dist.join("renames.json");
+    // Le dossier, pour voir le fichier **apparaître** ; le fichier, pour le voir
+    // changer — la leçon des empreintes d'images (§8 quinquies).
+    println!("cargo:rerun-if-changed={}", dist.display());
+    println!("cargo:rerun-if-changed={}", source.display());
+    let table =
+        fs::read_to_string(&source).unwrap_or_else(|_| r#"{"schema":1,"lexicon":[]}"#.to_string());
+    let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("renames.json");
+    fs::write(&output, table).expect("écriture de renames.json");
 }

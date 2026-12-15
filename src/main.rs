@@ -68,16 +68,23 @@ async fn main() {
     // Elle est **vide aujourd'hui**, et c'est voulu — voir
     // `lexicon_redirects`. Elle s'allumera d'elle-même quand le pipeline
     // portera les demi-anneaux jusqu'à la branche que la CI clone.
+    //
+    // Et **écrites aussi**, depuis la réforme de la graphie : `ḥesed` ne redonne
+    // `chesed` par aucun calcul. La table vient du vault par `dist/` ; une paire
+    // fautive est écartée ici et refusée par les épreuves, qui bloquent le
+    // déploiement.
+    let lemmas: Vec<String> = lexicon.entries().iter().map(|e| e.lemma.clone()).collect();
+    let renames = ontbible::infrastructure::corpus::spelling_renames().unwrap_or_else(|reason| {
+        eprintln!("  {reason} — aucun renommage écrit n'est appliqué");
+        Vec::new()
+    });
+    for problem in ontbible::domain::corpus::rename_problems(&lemmas, &renames) {
+        eprintln!("  renommage écarté : {problem:?}");
+    }
     let redirects: Arc<std::collections::HashMap<String, String>> = Arc::new(
-        ontbible::domain::corpus::lexicon_redirects(
-            &lexicon
-                .entries()
-                .iter()
-                .map(|e| e.lemma.clone())
-                .collect::<Vec<_>>(),
-        )
-        .into_iter()
-        .collect(),
+        ontbible::domain::corpus::lexicon_redirects(&lemmas, &renames)
+            .into_iter()
+            .collect(),
     );
     println!("  {} redirection(s) de lexique", redirects.len());
 

@@ -536,20 +536,108 @@ pub fn strip_lemma(lemma: &str) -> String {
 /// met en cache sans expiration : le lecteur qui l'a suivie une fois ne
 /// retrouverait plus jamais le verbe. On aurait reprise d'une main ce que le
 /// changement de clé venait de rendre possible.
-pub fn lexicon_redirects(lemmas: &[String]) -> Vec<(String, String)> {
-    let live_set: std::collections::HashSet<&str> = lemmas.iter().map(String::as_str).collect();
-    let mut table: Vec<(String, String)> = lemmas
+pub fn lexicon_redirects(lemmas: &[String], renames: &[Rename]) -> Vec<(String, String)> {
+    let live: std::collections::HashSet<&str> = lemmas.iter().map(String::as_str).collect();
+    let usable: Vec<&Rename> = {
+        let refused = rename_problems(lemmas, renames);
+        renames
+            .iter()
+            .filter(|r| !refused.iter().any(|p| p.concerns(&r.from)))
+            .collect()
+    };
+
+    // ── Écrit, puis déduit ───────────────────────────────────────────────────
+    //
+    // La table de la réforme passe **avant** la déduction : elle dit ce qu'une
+    // ancienne adresse servait, ce qu'aucun calcul sur la clé neuve ne retrouve.
+    // Et chaque source écrite apporte aussi **sa propre forme dépouillée** — la
+    // clé d'avant septembre. Sans elle, `leolam` mènerait à `leʿolam`, qui
+    // n'existe plus : une 301 vers une 404, ou une chaîne de deux 301. On va
+    // donc droit au lemme vivant, en un saut.
+    let mut table: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
+    for rename in &usable {
+        table.insert(rename.from.clone(), rename.to.clone());
+        table
+            .entry(strip_lemma(&rename.from))
+            .or_insert_with(|| rename.to.clone());
+    }
+
+    // La déduction de septembre. Deux lemmes vivants peuvent donner la même
+    // forme dépouillée (`roʾeh` et `roʿeh` → `roeh`) : le premier par ordre des
+    // codes l'emporte, comme avant — un ordre et non une règle, faute de mieux
+    // dans les données.
+    let mut deduced: Vec<(String, String)> = lemmas
         .iter()
         .filter(|l| l.chars().any(|c| HALF_RINGS.contains(&c)))
-        .filter_map(|l| {
-            let old = strip_lemma(l);
-            // L'exclusion, et c'est tout le sujet.
-            (!live_set.contains(old.as_str())).then(|| (old, l.clone()))
-        })
+        .map(|l| (strip_lemma(l), l.clone()))
         .collect();
-    table.sort();
-    table.dedup_by(|a, b| a.0 == b.0);
+    deduced.sort();
+    for (old, lemma) in deduced {
+        table.entry(old).or_insert(lemma);
+    }
+
+    // L'exclusion, et c'est tout le sujet : une redirection ne capte jamais un
+    // chemin qui est lui-même un lemme vivant.
     table
+        .into_iter()
+        .filter(|(old, target)| !live.contains(old.as_str()) && old != target)
+        .collect()
+}
+
+/// Un renommage de la réforme de la graphie : l'ancienne clé, la nouvelle.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Rename {
+    pub from: String,
+    pub to: String,
+}
+
+/// Ce qui rend une paire de la table inemployable. Chacune est **écartée** au
+/// démarrage — le site sert quand même — et **refusée** par l'épreuve
+/// `the_embedded_renames_are_consistent`, qui bloque le déploiement.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RenameProblem {
+    /// La cible n'a pas de fiche : la 301 mènerait à une 404.
+    TargetNotLive { from: String, to: String },
+    /// La source a encore sa fiche : la rediriger la rendrait injoignable,
+    /// et un 301 se met en cache sans expiration.
+    SourceIsLive { from: String },
+    /// Deux paires pour une même source : laquelle, personne ne le sait.
+    DuplicateSource { from: String },
+}
+
+impl RenameProblem {
+    fn concerns(&self, from: &str) -> bool {
+        match self {
+            Self::TargetNotLive { from: f, .. }
+            | Self::SourceIsLive { from: f }
+            | Self::DuplicateSource { from: f } => f == from,
+        }
+    }
+}
+
+pub fn rename_problems(lemmas: &[String], renames: &[Rename]) -> Vec<RenameProblem> {
+    let live: std::collections::HashSet<&str> = lemmas.iter().map(String::as_str).collect();
+    let mut seen: std::collections::HashSet<&str> = std::collections::HashSet::new();
+    let mut problems = Vec::new();
+    for rename in renames {
+        if !seen.insert(rename.from.as_str()) {
+            problems.push(RenameProblem::DuplicateSource {
+                from: rename.from.clone(),
+            });
+        }
+        if live.contains(rename.from.as_str()) {
+            problems.push(RenameProblem::SourceIsLive {
+                from: rename.from.clone(),
+            });
+        }
+        if !live.contains(rename.to.as_str()) {
+            problems.push(RenameProblem::TargetNotLive {
+                from: rename.from.clone(),
+                to: rename.to.clone(),
+            });
+        }
+    }
+    problems
 }
 
 #[cfg(test)]
@@ -558,7 +646,7 @@ mod redirects {
 
     fn table(lemmas: &[&str]) -> Vec<(String, String)> {
         let v: Vec<String> = lemmas.iter().map(|s| s.to_string()).collect();
-        lexicon_redirects(&v)
+        lexicon_redirects(&v, &[])
     }
 
     #[test]
@@ -609,5 +697,103 @@ mod redirects {
         let t = table(&["ʿani", "ʾani"]);
         assert_eq!(t.len(), 1, "{t:?}");
         assert_eq!(t[0].0, "ani");
+    }
+
+    fn renames(pairs: &[(&str, &str)]) -> Vec<Rename> {
+        pairs
+            .iter()
+            .map(|(f, t)| Rename {
+                from: f.to_string(),
+                to: t.to_string(),
+            })
+            .collect()
+    }
+
+    fn with(lemmas: &[&str], pairs: &[(&str, &str)]) -> Vec<(String, String)> {
+        let v: Vec<String> = lemmas.iter().map(|s| s.to_string()).collect();
+        lexicon_redirects(&v, &renames(pairs))
+    }
+
+    /// Le cas que la déduction ne peut pas voir : rien à dépouiller dans `ḥesed`
+    /// ne redonne `chesed`.
+    #[test]
+    fn a_written_rename_redirects_what_no_stripping_finds() {
+        assert_eq!(
+            with(&["ḥesed"], &[("chesed", "ḥesed")]),
+            vec![("chesed".into(), "ḥesed".into())]
+        );
+    }
+
+    /// La clé d'avant septembre va droit au lemme vivant, en un seul saut :
+    /// `leolam` ne passe pas par `leʿolam`, qui n'existe plus.
+    #[test]
+    fn the_september_key_of_a_renamed_lemma_jumps_straight_to_it() {
+        let t = with(&["le-ʿolam"], &[("leʿolam", "le-ʿolam")]);
+        assert!(t.contains(&("leʿolam".into(), "le-ʿolam".into())), "{t:?}");
+        assert!(t.contains(&("leolam".into(), "le-ʿolam".into())), "{t:?}");
+        assert!(
+            t.iter().all(|(_, target)| target == "le-ʿolam"),
+            "aucune redirection ne vise une clé morte : {t:?}"
+        );
+    }
+
+    /// La table écrite l'emporte sur la déduction pour une même ancienne clé :
+    /// elle sait ce que l'adresse servait, le calcul ne le sait pas.
+    #[test]
+    fn a_written_rename_wins_over_a_deduced_one() {
+        // `reshit` se déduirait de `reʾshit` ; la table l'envoie ailleurs.
+        let t = with(&["reʾshit", "reshit-autre"], &[("reshit", "reshit-autre")]);
+        assert!(
+            t.contains(&("reshit".into(), "reshit-autre".into())),
+            "{t:?}"
+        );
+    }
+
+    #[test]
+    fn a_rename_towards_a_missing_entry_is_refused_and_ignored() {
+        let lemmas = vec!["ḥesed".to_string()];
+        let pairs = renames(&[("chesed", "hesed")]);
+        assert_eq!(
+            rename_problems(&lemmas, &pairs),
+            vec![RenameProblem::TargetNotLive {
+                from: "chesed".into(),
+                to: "hesed".into()
+            }]
+        );
+        assert!(
+            lexicon_redirects(&lemmas, &pairs).is_empty(),
+            "une 301 vers une 404 est pire qu'une 404"
+        );
+    }
+
+    #[test]
+    fn a_rename_from_a_live_entry_is_refused_and_ignored() {
+        let lemmas = vec!["malakh".to_string(), "malʾakh".to_string()];
+        let pairs = renames(&[("malakh", "malʾakh")]);
+        assert_eq!(
+            rename_problems(&lemmas, &pairs),
+            vec![RenameProblem::SourceIsLive {
+                from: "malakh".into()
+            }]
+        );
+        assert!(lexicon_redirects(&lemmas, &pairs).is_empty());
+    }
+
+    #[test]
+    fn a_duplicated_source_is_refused_whole() {
+        let lemmas = vec!["ḥesed".to_string(), "ḥen".to_string()];
+        let pairs = renames(&[("chesed", "ḥesed"), ("chesed", "ḥen")]);
+        assert_eq!(
+            rename_problems(&lemmas, &pairs),
+            vec![RenameProblem::DuplicateSource {
+                from: "chesed".into()
+            }]
+        );
+        assert!(
+            lexicon_redirects(&lemmas, &pairs)
+                .iter()
+                .all(|(old, _)| old != "chesed"),
+            "deux cibles pour une source : aucune n'est sûre"
+        );
     }
 }
