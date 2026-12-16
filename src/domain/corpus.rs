@@ -511,7 +511,13 @@ mod tests {
 
     #[test]
     fn an_undivided_unit_fuses_but_headings_still_cut() {
-        let blocks = [verses(&[1]), verses(&[2]), title(), verses(&[3]), verses(&[4])];
+        let blocks = [
+            verses(&[1]),
+            verses(&[2]),
+            title(),
+            verses(&[3]),
+            verses(&[4]),
+        ];
         assert!(!is_paragraphed(&blocks));
         assert_eq!(
             shape(&continuous_reading_blocks(&blocks)),
