@@ -3028,6 +3028,31 @@ raison est mécanique : la variante `Renvoi` vit déjà dans le schéma de `dev`
 **sans** le champ `contrat`. Une garde sur la déclaration aurait laissé passer
 exactement le cas qu'elle prétend couvrir.
 
+### `/corpus/` est un format public — prévenir Pinkha
+
+**Décidé par Gloire le 16 décembre 2026.** Pinkha lit `/corpus/` pour insérer
+des versets ONT dans ses notes. C'est le premier client hors des trois dépôts,
+et l'ONT s'engage à ne pas le casser. Pinkha lit le manifeste puis
+`livres/<id>.<empreinte>.json`, garde des références `{livre}/{unité}?v=…`, met
+un lien vers `/fr/webapp/…`, et refuse un `contrat` qu'il ne connaît pas.
+
+**Prévenir la session « Pinkha » (`SendMessage`) avant tout changement qui
+touche :**
+
+- la forme du manifeste ou des nœuds ;
+- les identifiants de livres et d'unités ;
+- les chemins sous `/corpus/` ;
+- la forme `{livre}/{unité}?v=` ;
+- les liens `/fr/webapp/`.
+
+**La garde est `corpus-publie.py --forme`** (#275), dans `eprouver.yml` et à
+chaque publication. Elle compare le corpus à `scripts/forme-du-corpus.json` :
+
+- un champ ajouté sous un `schema` ou un `contrat` immobile fait **refuser** la
+  publication ;
+- quand un numéro monte, on relève la forme dans le même lot
+  (`--relever-la-forme`), et on prévient Pinkha.
+
 ### Deux types de nœuds arrivent, avec leur rendu déjà arbitré
 
 `renvoi` et `reference` sont sur une branche de l'app. **Le jour où ils
