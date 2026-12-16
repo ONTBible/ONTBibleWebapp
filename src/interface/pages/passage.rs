@@ -245,13 +245,45 @@ pub fn Passage() -> impl IntoView {
                         // sous un autre nom**. Le redire sous le nom qu'on
                         // vient de lire ne le construit pas.
                         let subtitle = chapter.subtitle.clone();
+                        // **Le second nom, selon le registre, sous l'app** —
+                        // `headerNames.second` depuis le 11 décembre 2026 : nom
+                        // reçu allumé, le nom ONT descend sous le numéro ;
+                        // éteint, la glose ou le pont. Une introduction garde
+                        // le nom que la presse lui donne. L'édition aussi.
+                        let second_name = {
+                            let ont = p.book_title.clone();
+                            let french = p.french_book.clone();
+                            let gloss = p.book_gloss.clone();
+                            let ranked = chapter.number > 0;
+                            move |recorded: String| -> String {
+                                if edition || !ranked {
+                                    return recorded;
+                                }
+                                register
+                                    .get()
+                                    .subtitle(&ont, &french, gloss.as_deref())
+                                    .unwrap_or(recorded)
+                            }
+                        };
                         let lede = Box::new(move || {
                             view! {
                                 {subtitle
                                     .map(|st| {
                                         view! {
-                                            <p class="mb-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-ink-soft">
-                                                <span class="italic">{st.french}</span>
+                                            <p
+                                                class="mb-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-ink-soft"
+                                                // Centré sous l'app, comme le
+                                                // nom et le numéro au-dessus.
+                                                class=("justify-center", !edition)
+                                                class=("text-center", !edition)
+                                            >
+                                                <span class="italic">
+                                                    {
+                                                        let second_name = second_name.clone();
+                                                        let recorded = st.french.clone();
+                                                        move || second_name(recorded.clone())
+                                                    }
+                                                </span>
                                                 // L'hébreu s'isole : sans
                                                 // `dir`, le renvoi latin qui le
                                                 // suit se réordonne autour de
@@ -276,13 +308,28 @@ pub fn Passage() -> impl IntoView {
                                             </p>
                                         }
                                     })}
-                                {draft.then(|| view! { <DraftNotice /> })}
-                                // **Le filet d'or**, que l'app pose sous son
-                                // en-tête — `GoldRule()`, juste après le
-                                // sous-titre et avant le premier bloc. C'est
-                                // lui qui fait de ces trois lignes un en-tête
-                                // et non le début du texte.
-                                <hr class="mt-6 border-0 border-t border-accent/40" />
+                                // Dans la colonne centrée sous l'app, comme le
+                                // libellé de statut de `ChapterView.header`.
+                                {draft
+                                    .then(|| {
+                                        view! {
+                                            <div class=("flex", !edition) class=("justify-center", !edition)>
+                                                <DraftNotice />
+                                            </div>
+                                        }
+                                    })}
+                                // **Le filet d'or, sous l'édition seulement.**
+                                // L'app l'a retiré le 16 décembre 2026
+                                // (ONTBibleApp#642) : le modèle que Gloire a
+                                // montré n'en a pas, et le nom puis le grand
+                                // numéro suffisent à faire un en-tête. L'édition
+                                // garde l'aspect de la production.
+                                {edition
+                                    .then(|| {
+                                        view! {
+                                            <hr class="mt-6 border-0 border-t border-accent/40" />
+                                        }
+                                    })}
                             }
                                 .into_any()
                         });
@@ -426,12 +473,32 @@ pub fn Passage() -> impl IntoView {
                                 title=if edition {
                                     unit_name(chapter.title.clone(), chapter.number)
                                 } else {
+                                    // Selon le registre, comme `headerNames.title`
+                                    // chez l'app depuis le 11 décembre 2026 :
+                                    // « Genèse 1 » nom reçu allumé. C'est ce que
+                                    // la voix lit sur l'en-tête en deux lignes ;
+                                    // une introduction, sans rang, garde son titre.
                                     Signal::derive({
                                         let title = chapter.title.clone();
-                                        move || title.clone()
+                                        let ont = p.book_title.clone();
+                                        let french = p.french_book.clone();
+                                        move || register.get().unit_title(&title, &ont, &french)
                                     })
                                 }
                                 lede=Some(lede)
+                                // **Le nom du livre, puis son numéro en grand** —
+                                // l'en-tête de l'app depuis ONTBibleApp#642. Une
+                                // introduction n'a pas de numéro : elle garde
+                                // son titre.
+                                unit_heading=(!edition && chapter.number > 0)
+                                    .then(|| crate::interface::design::UnitHeading {
+                                        book: Signal::derive({
+                                            let ont = p.book_title.clone();
+                                            let french = p.french_book.clone();
+                                            move || register.get().title(&ont, &french)
+                                        }),
+                                        number: chapter.number,
+                                    })
                                 // **Deux logements pour les mêmes outils.**
                                 //
                                 // Sous l'app, le « aA » vit dans la barre du
