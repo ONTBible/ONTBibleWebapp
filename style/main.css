@@ -248,6 +248,10 @@
      fonte du corps de l'app : un verset cité ici se lit exactement comme sur
      le téléphone.                                                           */
   --font-heading: "Jost", "Helvetica Neue", sans-serif;
+  /* Les noms hébreux — livres, unités, modes, intertitres. Literata et non
+     Jost : Jost ne dessine ni ʾ, ni ʿ, ni Ḥ, et le navigateur les
+     prenait dans une autre fonte. ONTBibleApp#690, `ONTFonts.names`. */
+  --font-names: "Literata", "Iowan Old Style", Georgia, serif;
   --font-body: "Literata", "Iowan Old Style", Georgia, serif;
   --font-hebrew: "Ezra SIL", serif;
 
@@ -3674,7 +3678,8 @@ select,
   color: var(--color-accent);
 }
 
-.edition-screen .list-card .hairline .font-heading {
+.edition-screen .list-card .hairline .font-heading,
+.edition-screen .list-card .hairline .font-names {
   font-family: var(--font-body);
   font-weight: 400;
   font-size: 1em;
@@ -3945,6 +3950,15 @@ select,
   color: var(--ont-label);
 }
 
+/* Un nom hébreu ne prend pas la police du système : SF Pro n'est pas la voix
+ * d'un livre, et Jost — celle des utilitaires `font-heading` — ne dessine ni ʾ,
+ * ni ʿ, ni Ḥ. Literata, à taille égale : × 1,0 face à SF Pro, le rapport de
+ * `ONTFonts.namesScale` (ONTBibleApp#690). La règle ci-dessus écrase les
+ * utilitaires de famille, donc celle-ci la suit. */
+.app-screen .row-title.font-names {
+  font-family: var(--font-names);
+}
+
 /* **`caption` était juste ; c'est un rétrécissement en plus qui ne l'était
  * pas.** Mesuré le 10 décembre 2026 à police égale — SF Pro des deux côtés —
  * par la hampe du « l » initial : l'app rend ces textes 1,2 fois plus grands
@@ -4006,6 +4020,14 @@ select,
   /* Il héritait l'interligne du corps, 1,68 : une ligne de 25 px pour un
      texte de 15, et la glose tombait 3 pt trop bas. */
   line-height: 1.25;
+}
+
+/* Un nom d'ensemble du corpus — « Kenesset », « Besorot » — est un nom hébreu :
+ * Literata demi-gras, × 0,90 pour la même hauteur d'x que Jost.
+ * `ONTUI.nomHebreuEtiquette`, ONTBibleApp#690. */
+.app-screen .collection-header .header-title {
+  font-family: var(--font-names);
+  font-size: 0.844rem;
 }
 
 /* **L'en-tête sobre n'est pas un en-tête de corpus.** La règle ci-dessus vise

@@ -491,7 +491,7 @@ fn render_block(
             // teinte : elle vaut l'aubergine sur les peaux claires et l'or sur
             // les sombres — l'app a mesuré qu'un bordeaux posé en dur y tombait
             // à 1,23:1. `--color-marked-encre` porte déjà le jeton porté.
-            let class = "mt-14 mb-5 font-heading text-[1.25em] font-semibold leading-snug text-brand-ink first:mt-0";
+            let class = "mt-14 mb-5 font-names text-[1.125em] font-semibold leading-snug text-brand-ink first:mt-0";
             match level {
                 0..=2 => view! { <h2 class=class>{content}</h2> }.into_any(),
                 3 => view! { <h3 class=class>{content}</h3> }.into_any(),
