@@ -555,9 +555,7 @@ struct CollapseState(RwSignal<Collapse>);
 /// Le bouton qui plie et déplie, à la place que l'app lui donne.
 #[component]
 fn CollapseButton() -> impl IntoView {
-    let Some(CollapseState(fallback)) = use_context::<CollapseState>() else {
-        return None;
-    };
+    let CollapseState(fallback) = use_context::<CollapseState>()?;
 
     Some(view! {
         <button

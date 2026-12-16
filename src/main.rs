@@ -556,9 +556,6 @@ async fn main() {
     }
 }
 
-/// Le binaire est aussi compilé pour le navigateur, où il n'a rien à démarrer :
-/// l'entrée côté client est `hydrate()`, dans `lib.rs`.
-
 /// Où mener une requête dont l'arbre diverge de la préférence du lecteur.
 ///
 /// Rend `None` quand tout est en place — le cas courant.
@@ -789,6 +786,8 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
     None
 }
 
+/// Le binaire est aussi compilé pour le navigateur, où il n'a rien à démarrer :
+/// l'entrée côté client est `hydrate()`, dans `lib.rs`.
 #[cfg(not(feature = "ssr"))]
 pub fn main() {}
 

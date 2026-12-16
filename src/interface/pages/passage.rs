@@ -86,7 +86,6 @@ pub fn Passage() -> impl IntoView {
     // compte, et c'est le comportement juste.
     let marking = provide_marks(Vec::new());
     {
-        let key = key;
         Effect::new(move |_| {
             let (_book, unit) = key();
             let for_marks = unit.clone();

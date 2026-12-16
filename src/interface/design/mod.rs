@@ -213,30 +213,6 @@ mod tests {
             .collect()
     }
 
-    fn color(sheet: &str, name: &str) -> (f64, f64, f64) {
-        let pattern = format!("{name}:");
-        let line = sheet
-            .lines()
-            .find(|l| l.trim_start().starts_with(&pattern))
-            .unwrap_or_else(|| panic!("le jeton {name} n'existe pas dans style/main.css"));
-        let value = line
-            .split_once(':')
-            .expect("un jeton porte un deux-points")
-            .1
-            // Le commentaire de fin de ligne fait partie de la ligne : sans
-            // cette coupe, la valeur relevée serait « #cfc5b9; /* le corps … */ ».
-            .split(';')
-            .next()
-            .expect("une ligne non vide rend au moins un fragment")
-            .trim();
-        let hex = value.strip_prefix('#').unwrap_or_else(|| {
-            panic!("{name} vaut « {value} » — la garde ne lit qu'un littéral hexadécimal")
-        });
-        assert_eq!(hex.len(), 6, "{name} doit s'écrire sur six chiffres");
-        let c = |i: usize| i64::from_str_radix(&hex[i..i + 2], 16).expect("hexadécimal") as f64;
-        (c(0), c(2), c(4))
-    }
-
     /// ## Aucune couleur de texte ne descend sous le plancher de la rampe
     ///
     /// Le site tient **6,5:1** — c'est la valeur de `encre-douce` et celle de

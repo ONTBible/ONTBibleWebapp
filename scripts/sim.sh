@@ -37,7 +37,9 @@ set -euo pipefail
 
 CHEMIN="${1:-/fr}"
 SORTIE="${2:-/tmp/ont-sim/$(echo "${CHEMIN#/}" | tr '/' '-' | sed 's/^$/accueil/').png}"
-SERVEUR="http://127.0.0.1:3000"
+# Un autre serveur que celui de développement se vise par `SERVEUR=…` : pour
+# comparer deux constructions côte à côte sans toucher au port 3000.
+SERVEUR="${SERVEUR:-http://127.0.0.1:3000}"
 
 # On prend le simulateur que `SIM` nomme — « Web » par défaut. **Et seulement
 # celui-là.**

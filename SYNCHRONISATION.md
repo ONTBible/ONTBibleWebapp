@@ -9057,3 +9057,30 @@ lemme n'y est conservée. **À l'étape 5** (identifiants de livres), si : les
 **À l'étape 2, la prose du site doit suivre** : elle cite 22 lemmes par
 `<Term lemma=…>`, et une épreuve exige que chacun ait sa fiche. L'ordre de
 fusion : le vault, puis aussitôt la reprise de la prose du site.
+
+## 16 décembre 2026, la nuit — zéro avertissement, Tailwind 4.3.5, Leptos 0.8.23
+
+Demandé par Gloire en relançant `cargo leptos watch` : « fixe tous les
+warnings, mets la nouvelle version de Tailwind aussi ».
+
+- **`proc-macro-error2`**, l'avertissement d'incompatibilité future (E0365,
+  `pub use proc_macro`), venait de quatre caisses de Leptos. Leptos passe de
+  0.8.20 à **0.8.23**, avec sa famille alignée, et la chaîne disparaît du
+  `Cargo.lock`. Ce n'est pas un `[patch]` : ce sont les versions publiées.
+- **Tailwind 4.2.1 → 4.3.5.** cargo-leptos ne lit la version **que dans
+  l'environnement** : il ignore délibérément `LEPTOS_TAILWIND_VERSION` dans
+  `.env` (config/dotenvs.rs, v0.3.7). Elle est donc posée dans `eprouver.yml`,
+  `deployer.yml`, `deployer.sh` et `~/.zshenv`, et ces quatre endroits se
+  déplacent ensemble.
+- **Zéro avertissement** de `cargo check` et de clippy, côté serveur comme côté
+  wasm. Vérifié par code de sortie avec `-D warnings`, et par un témoin (une
+  fonction morte ajoutée exprès fait rougir). Deux lints restent assumés par
+  `#[expect(…, reason)]` : les neuf arguments de `judge`, portés de l'app, et
+  l'absence de `Default` pour `Pkce`, qui est tiré au hasard.
+
+**Le rendu n'a pas bougé** : huit pages capturées sur la construction de `main`
+et sur la branche, identiques au pixel, la barre de Safari exceptée. Et
+l'hydratation tient : 10 navigations sur 10 par le routeur, dans les deux
+habillages.
+
+**Pour l'app et le vault** : rien.

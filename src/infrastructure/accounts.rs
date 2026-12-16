@@ -44,6 +44,10 @@ impl Pkce {
     /// de la spécification, et sous les cent vingt-huit maximum une fois
     /// encodés. Le tirage vient du système, pas d'une graine : un vérificateur
     /// prévisible ne protège de rien.
+    #[expect(
+        clippy::new_without_default,
+        reason = "un vérificateur PKCE est tiré au hasard : `Pkce::default()` laisserait croire à une valeur neutre"
+    )]
     pub fn new() -> Self {
         use rand::RngCore;
         let mut bytes = [0u8; 96];

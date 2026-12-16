@@ -486,27 +486,28 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                     // Groupé par livre, dans l'ordre où la fonction serveur les
                     // rend — elle a déjà trié selon le sommaire du corpus, donc
                     // il n'y a qu'à couper aux changements de livre.
-                    let mut groups: Vec<(
-                        String,
-                        String,
-                        String,
-                        Option<String>,
-                        Vec<crate::api::HighlightedVerse>,
-                    )> = Vec::new();
+                    struct BookGroup {
+                        book_id: String,
+                        ont_title: String,
+                        french: String,
+                        gloss: Option<String>,
+                        verses: Vec<crate::api::HighlightedVerse>,
+                    }
+                    let mut groups: Vec<BookGroup> = Vec::new();
                     for v in list {
                         match groups.last_mut() {
-                            Some((id, _, _, _, verses)) if *id == v.book_id => verses.push(v),
-                            _ => groups.push((
-                                v.book_id.clone(),
-                                v.book_title.clone(),
-                                v.french_book.clone(),
-                                v.book_gloss.clone(),
-                                vec![v],
-                            )),
+                            Some(group) if group.book_id == v.book_id => group.verses.push(v),
+                            _ => groups.push(BookGroup {
+                                book_id: v.book_id.clone(),
+                                ont_title: v.book_title.clone(),
+                                french: v.french_book.clone(),
+                                gloss: v.book_gloss.clone(),
+                                verses: vec![v],
+                            }),
                         }
                     }
 
-                    let count: usize = groups.iter().map(|(_, _, _, _, v)| v.len()).sum();
+                    let count: usize = groups.iter().map(|g| g.verses.len()).sum();
 
                     view! {
                         // Le filtre ne paraît qu'à partir de deux couleurs : à
@@ -550,7 +551,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
 
                         {groups
                             .into_iter()
-                            .map(|(_, ont, french, gloss, verses)| {
+                            .map(|BookGroup { ont_title: ont, french, gloss, verses, .. }| {
                                 // **Le titre et le nom de dessous suivent le
                                 // registre**, comme l'en-tête de `MesSurlignages`
                                 // depuis #488 : le français reçu allumé met

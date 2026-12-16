@@ -1355,8 +1355,8 @@ mod body_tests {
                 .collect()
         }
 
-        let labels = members(&source, "public var label: String {");
-        let notes = members(&source, "public var note: String {");
+        let labels = members(source, "public var label: String {");
+        let notes = members(source, "public var note: String {");
 
         assert_eq!(
             labels.len(),
