@@ -1,0 +1,13 @@
+direction: down
+main: "main.rs\nla racine de composition" {class: title}
+interface: "interface\ndesign/ la forme · pages/ le propos" {class: reader}
+infra: "infrastructure\ncorpus embarqué · backend · horloge\nssr seulement" {class: tool}
+app: "application\nles ports — des traits" {class: data}
+domaine: "domaine\npur · compile aussi en wasm\nni horloge, ni réseau" {class: source}
+main -> interface {class: arrow}
+main -> infra {class: arrow}
+interface -> app {class: arrow}
+infra -> app: "réalise" {class: arrow}
+app -> domaine {class: arrow-gold}
+interface -> domaine {class: arrow}
+infra -> domaine {class: arrow}
