@@ -3677,6 +3677,15 @@ select,
   padding-inline-start: 0;
 }
 
+/* Une rangée qui se replie : le nom passe sur plusieurs lignes au lieu de se
+ * couper, et la valeur reste à droite de la première — `BookRow`,
+ * ONTBibleApp#710. Hors des calques, donc au-dessus de `truncate`. */
+.row-wraps {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+}
+
 /* ── L'hébreu translittéré, partout ─────────────────────────────────────────
  * Décision de Gloire du 16 décembre 2026, « vraiment PARTOUT, j'insiste » :
  * tout mot hébreu écrit en lettres latines — intraduisible, Shem,

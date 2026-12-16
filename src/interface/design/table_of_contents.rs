@@ -511,6 +511,7 @@ fn app_book_row(book: BookEntry) -> AnyView {
     view! {
         <Row
             names=true
+            wrap=true
             path=written.then(|| crate::domain::paths::book(crate::interface::tree::current_tree(), &book.id))
             title=Box::new(move || {
                 view! {

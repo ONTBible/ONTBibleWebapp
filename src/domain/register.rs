@@ -109,14 +109,19 @@ impl BookNaming {
 }
 
 // `BRIDGES`, `UNIT_WORD`, `UNITS_WORD` — engendrés par `build.rs` depuis le
-// catalogue de l'app, `app/Resources/Ponts.xcstrings`.
+// catalogue de l'app, `app/Resources/Ponts.xcstrings` ; `GLOSSES` depuis
+// `Gloses.xcstrings`.
 include!(concat!(env!("OUT_DIR"), "/bridges.rs"));
 
 /// La langue du pont — ONTBibleApp#587, 10 décembre 2026.
 ///
-/// **Le pont se traduit, la glose jamais.** Le pont est le nom que le lecteur
-/// connaît par sa tradition — « la Loi », *the Law*, 律法 ; la glose est la
-/// traduction ONT elle-même. Règle de Gloire.
+/// **Le pont se traduit, et la glose aussi depuis le 16 décembre 2026.** Le
+/// pont est le nom que le lecteur connaît par sa tradition — « la Loi », *the
+/// Law*, 律法 ; la glose est la traduction ONT elle-même. La règle « la glose
+/// ne se traduit jamais » a été levée par Gloire, qui lisait « les Réalités
+/// voilées » sous une interface en anglais (ONTBibleApp#710). Les
+/// intraduisibles y restent en hébreu translittéré : « those who carry the
+/// davar ».
 ///
 /// Les sept langues de l'interface de l'app, chacune nommée **dans sa propre
 /// langue** : on cherche « 日本語 », pas « japonais ».
@@ -255,8 +260,28 @@ impl Register {
         if self.received_french {
             bridge
         } else {
-            gloss.and_then(non_blank).map(str::to_string).or(bridge)
+            gloss.and_then(non_blank).map(|g| self.gloss(g)).or(bridge)
         }
+    }
+
+    /// La glose dans la langue du pont — sans traduction, le français.
+    ///
+    /// `Registre.gloss` (ONTBibleApp#710) : la clé est la glose française du
+    /// corpus, comme le pont. Une glose que la table ne porte pas encore reste
+    /// en français plutôt que de disparaître.
+    pub fn gloss(self, french: &str) -> String {
+        let language = self.language();
+        if language == BridgeLanguage::French {
+            return french.to_string();
+        }
+        lookup(
+            GLOSSES
+                .iter()
+                .find(|(key, _)| *key == french)
+                .map(|(_, t)| *t),
+            language,
+        )
+        .map_or_else(|| french.to_string(), str::to_string)
     }
 
     /// Le pont dans la langue choisie — sans traduction, le français.
@@ -422,6 +447,50 @@ mod tests {
         assert!(same_name("ʿAmos", "Amos"));
         assert!(same_name("ʾEster", "Ester"));
         assert!(!same_name("Rut", "Ruth"));
+    }
+
+    /// Une glose que la table ne porte pas reste en français, et le français
+    /// ne passe jamais par la table — ONTBibleApp#710.
+    #[test]
+    fn a_gloss_falls_back_to_french() {
+        let english = Register {
+            received_french: false,
+            bridge_language: Some(BridgeLanguage::English),
+            ..ON
+        };
+        assert_eq!(
+            english.gloss("une glose qui n'existe pas"),
+            "une glose qui n'existe pas"
+        );
+        let french = Register {
+            bridge_language: None,
+            ..english
+        };
+        assert_eq!(french.gloss("aux Galatiyim"), "aux Galatiyim");
+    }
+
+    /// Quand la table est là, la glose suit la langue du pont, et le sous-titre
+    /// d'un livre aussi. Elle est absente tant que la branche de l'app lue
+    /// n'a pas reçu ONTBibleApp#710 : le cas se tait alors, il ne ment pas.
+    #[test]
+    fn a_gloss_follows_the_bridge_language() {
+        let Some((key, translations)) = GLOSSES.first() else {
+            return;
+        };
+        let Some((code, translated)) = translations.iter().find(|(code, _)| *code == "en") else {
+            return;
+        };
+        assert_eq!(*code, "en");
+        let english = Register {
+            received_french: false,
+            bridge_language: Some(BridgeLanguage::English),
+            ..ON
+        };
+        assert_eq!(english.gloss(key), *translated);
+        assert_eq!(
+            english.subtitle("Galatiyim", "", Some(key)).as_deref(),
+            Some(*translated)
+        );
     }
     use super::*;
 

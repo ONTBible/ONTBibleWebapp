@@ -230,6 +230,12 @@ pub fn Row(
     /// autre fonte. ONTBibleApp#690, `ONTUI.nomHebreu`.
     #[prop(optional)]
     names: bool,
+    /// Le titre et sa seconde ligne **se replient** au lieu de se couper, et la
+    /// valeur reste sur la première ligne, à droite. `BookRow` depuis
+    /// ONTBibleApp#710 : un nom long — « les igerot d'avant le Ḥurban » — se
+    /// lisait coupé. Gloire, 16 décembre 2026.
+    #[prop(optional)]
+    wrap: bool,
 ) -> impl IntoView {
     let inside = move || {
         view! {
@@ -242,19 +248,29 @@ pub fn Row(
             // titre au lieu d'aller au bord. Une colonne de compteurs qui ne
             // s'aligne pas cesse d'être une colonne : l'œil doit la chercher à
             // chaque ligne, ce qui est exactement ce qu'une liste évite.
-            <div class="hairline flex flex-1 items-center gap-3 border-b border-hairline/50 py-2.5 pe-4">
+            <div
+                class="hairline flex flex-1 gap-3 border-b border-hairline/50 py-2.5 pe-4"
+                class=("items-center", !wrap)
+                class=("items-baseline", wrap)
+            >
                 <div class="min-w-0 flex-1">
                     // `truncate` et non un retour à la ligne : « Chapitre 1 »
                     // coupé en deux lignes fait perdre à la liste son pas
                     // régulier, et c'est ce pas qui permet de balayer soixante
                     // entrées sans les lire.
-                    <div class=if names { ROW_TITLE_NAMES } else { ROW_TITLE }>
+                    <div
+                        class=if names { ROW_TITLE_NAMES } else { ROW_TITLE }
+                        class=("row-wraps", wrap)
+                    >
                         {title()}
                     </div>
                     {subtitle
                         .map(|s| {
                             view! {
-                                <div class="row-subtitle truncate text-[0.86em] leading-tight text-ink-soft">
+                                <div
+                                    class="row-subtitle truncate text-[0.86em] leading-tight text-ink-soft"
+                                    class=("row-wraps", wrap)
+                                >
                                     {s()}
                                 </div>
                             }
