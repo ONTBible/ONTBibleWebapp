@@ -44,7 +44,9 @@ pub fn Term(
             </Link>
         }
         .into_any(),
-        None => view! { <b class="hebrew-latin hebrew-text text-accent">{children()}</b> }.into_any(),
+        None => {
+            view! { <b class="hebrew-latin hebrew-text text-accent">{children()}</b> }.into_any()
+        }
     }
 }
 
