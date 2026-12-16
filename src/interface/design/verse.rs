@@ -36,7 +36,7 @@ pub fn Verse(verse: DomainVerse) -> impl IntoView {
             >
                 {verse.number}
             </span>
-            {render(&verse.nodes)}
+            {render(crate::domain::reading::without_edge_breaks(&verse.nodes))}
         </p>
     }
 }
