@@ -213,7 +213,11 @@ pub fn Entry() -> impl IntoView {
                                         .into_any()
                                 }))
                             >
-                                <Blocks blocks=e.definition />
+                                // `entry-definition` : sur téléphone, un tableau de
+                                // fiche se lit rangée par rangée (voir la feuille).
+                                <div class="entry-definition">
+                                    <Blocks blocks=e.definition />
+                                </div>
                                 {(!f.occurrences.is_empty())
                                     .then(|| view! { <Occurrences occurrences=f.occurrences /> })}
                             </ReadingPage>
