@@ -246,7 +246,7 @@ pub fn Why() -> impl IntoView {
                 "La Terre "
                 <i>"existait déjà"</i>
                 ". La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est "
-                <Term lemma="tohu-vavohu">"tohu vavohu"</Term>
+                <Term lemma="tohu-wa-ḇohu">"tohu wa-ḇohu"</Term>
                 " — sans ordre, sans fonction, sans habitant. Présente matériellement, "
                 "inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase "
                 "sans la casser\u{202f}: dans la substance, ce qui est là "
@@ -262,10 +262,10 @@ pub fn Why() -> impl IntoView {
 
             <p>
                 "Nommer n'est pas étiqueter une chose déjà là. C'est "
-                <Term lemma="qaraʾ">"qara"</Term>
+                <Term lemma="qaraʾ">"qaraʾ"</Term>
                 ", l'acte souverain par excellence\u{202f}: faire entrer dans l'existence "
                 "fonctionnelle. Ce qui était "
-                <Term lemma="tohu-vavohu">"tohu vavohu"</Term>
+                <Term lemma="tohu-wa-ḇohu">"tohu wa-ḇohu"</Term>
                 " au verset 2 entre dans son existence accomplie au verset 10, et rien n'a "
                 "été fabriqué entre les deux."
             </p>
@@ -315,10 +315,10 @@ pub fn Why() -> impl IntoView {
                 "est "
                 <i>"performative"</i>
                 "\u{202f}: elle accomplit ce qu'elle énonce. "
-                <Term lemma="ʾelohim">"Elohim"</Term>
+                <Term lemma="ʾelohim">"ʾElohim"</Term>
                 " ne dit pas que la Lumière est — il la formule, et elle advient. Nommer "
                 "n'étiquette pas ce qui se trouvait déjà là\u{202f}: "
-                <Term lemma="qaraʾ">"qara"</Term>
+                <Term lemma="qaraʾ">"qaraʾ"</Term>
                 " fait entrer dans l'existence. La parole ne vient pas après le réel pour en "
                 "rendre compte. Elle est le mouvement par lequel il tient."
             </p>
@@ -330,7 +330,7 @@ pub fn Why() -> impl IntoView {
             <p>
                 "Et la preuve n'est pas une interprétation\u{202f}: elle est dans le lexique. "
                 "En hébreu, "
-                <Term lemma="davar">"davar"</Term>
+                <Term lemma="daḇar">"daḇar"</Term>
                 " veut dire la parole "
                 <i>"et"</i>
                 " la chose — le même mot, sans métaphore. Il nous faut deux mots français "
@@ -377,14 +377,14 @@ pub fn Why() -> impl IntoView {
             </p>
             <p>
                 "C'est très exactement ce que le français ne sait pas faire. "
-                <Term lemma="ruach">"Ruach"</Term>
+                <Term lemma="ruaḥ">"Ruaḥ"</Term>
                 " est souffle, vent et esprit — non pas tour à tour selon le passage, mais "
                 "les trois "
                 <i>"ensemble"</i>
                 ", indissociablement. Quand le texte dit que le "
-                <Term lemma="ruach">"Ruach"</Term>
+                <Term lemma="ruaḥ">"Ruaḥ"</Term>
                 " d'"
-                <Term lemma="ʾelohim">"Elohim"</Term>
+                <Term lemma="ʾelohim">"ʾElohim"</Term>
                 " couvait la face des eaux, il dit un vent qui souffle et une présence qui "
                 "agit, dans le même mot et sans les distinguer. Le traducteur doit choisir. "
                 "Choisir, ici, c'est amputer."
@@ -397,7 +397,7 @@ pub fn Why() -> impl IntoView {
                 "De "
                 <i>"k-b-d"</i>
                 ", être lourd, viennent la "
-                <Term lemma="kavod">"kavod"</Term>
+                <Term lemma="kaḇod">"kaḇod"</Term>
                 " — le poids d'une réalité dans l'ordre — et "
                 <i>"kaved"</i>
                 ", le foie, l'organe lourd du corps. Un lecteur hébreu entend la parenté en "
@@ -540,7 +540,7 @@ pub fn Why() -> impl IntoView {
 
             <Timeline>
                 <Milestone date="586 av.">
-                    <Title slot>"La déportation à " <ProperName>"Bavel"</ProperName> " (Babylone)"</Title>
+                    <Title slot>"La déportation à " <ProperName>"Baḇel"</ProperName> " (Babylone)"</Title>
                     <p>
                         <ProperName>"Yehudah"</ProperName> " tombe, le Temple brûle, la population lettrée part en exil. "
                         "L'araméen s'installe comme langue parlée. Pour la première fois, la "
@@ -762,7 +762,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="טוֹב" transliteration="tov"
+                    hebrew="טוֹב" transliteration="toḇ"
                     direction="pleinement ajusté à sa destination dans l'ordre"
                     greek="καλόν" greek_transliteration="kalon"
                     french="bon"
@@ -771,12 +771,12 @@ pub fn Why() -> impl IntoView {
                         "En "
                         <ProperName>"Bereshit"</ProperName>
                         " 1:4, la Septante rend "
-                        <Term lemma="tov">"tov"</Term>
+                        <Term lemma="toḇ">"toḇ"</Term>
                         " par "
                         <i lang="grc">"kalon"</i>
                         " — «\u{202f}beau\u{202f}». D'un verdict d'inspection, on passe à un "
                         "jugement esthétique, puis, par le latin, à un jugement moral. "
-                        <Term lemma="tov">"Tov"</Term>
+                        <Term lemma="toḇ">"Toḇ"</Term>
                         " ne dit ni la beauté ni la vertu\u{202f}: il dit que la chose "
                         "accomplit sa fonction."
                     </p>
@@ -798,7 +798,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="כָּבוֹד" transliteration="kavod"
+                    hebrew="כָּבוֹד" transliteration="kaḇod"
                     direction="le poids — de kaved, être lourd\u{a0}: la pesanteur d'une réalité dans l'ordre"
                     greek="δόξα" greek_transliteration="doxa"
                     french="gloire"
@@ -812,38 +812,38 @@ pub fn Why() -> impl IntoView {
                         " pour traduire le mot de "
                         <i>"ce qui pèse"</i>
                         ". La "
-                        <Term lemma="kavod">"kavod"</Term>
+                        <Term lemma="kaḇod">"kaḇod"</Term>
                         " se mesure, elle ne se contemple pas."
                     </p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="שְׁאוֹל" transliteration="She'ol"
+                    hebrew="שְׁאוֹל" transliteration="Sheʾol"
                     direction="le domaine bas du silence et de l'attente, où descend tout mort"
                     greek="ᾅδης" greek_transliteration="hadēs"
                     french="l'enfer"
                 >
                     <p>
                         "Au "
-                        <Term lemma="sheʾol">"She'ol"</Term>
+                        <Term lemma="sheʾol">"Sheʾol"</Term>
                         ", les morts sont morts. Dans l'Hadès grec, les âmes des morts sont "
                         "vivantes. D'un trait de plume, des morts sont devenus des vivants — "
                         "et le lieu du silence est devenu, par le latin "
                         <i>"infernus"</i>
                         ", un lieu de tourment. On descend au "
-                        <Term lemma="sheʾol">"She'ol"</Term>
+                        <Term lemma="sheʾol">"Sheʾol"</Term>
                         "\u{202f}; on ne s'en envole pas."
                     </p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="עוֹלָם" transliteration="olam"
+                    hebrew="עוֹלָם" transliteration="ʿolam"
                     direction="l'horizon qui se dérobe — la limite que le regard ne discerne pas"
                     greek="αἰών" greek_transliteration="aiōn"
                     french="éternité"
                 >
                     <p>
-                        <Term lemma="ʿolam">"Olam"</Term>
+                        <Term lemma="ʿolam">"ʿOlam"</Term>
                         " vient d'une racine de dissimulation\u{202f}: ce qui est au-delà du "
                         "visible. Le latin "
                         <i>"aeternitas"</i>
@@ -900,13 +900,13 @@ pub fn Why() -> impl IntoView {
 
             <p class="mt-14">
                 "Neuf mots, et ce ne sont pas les seuls. "
-                <Term lemma="ruach">"Ruach"</Term>
+                <Term lemma="ruaḥ">"Ruaḥ"</Term>
                 ", "
                 <Term lemma="berith">"berith"</Term>
                 ", "
                 <Term lemma="kohen">"kohen"</Term>
                 ", "
-                <Term lemma="chesed">"chesed"</Term>
+                <Term lemma="ḥesed">"ḥesed"</Term>
                 ", "
                 <Term lemma="mishpat">"mishpat"</Term>
                 " ont suivi le même chemin. Voilà pourquoi l'ONT en laisse un certain nombre "
@@ -956,7 +956,7 @@ pub fn Why() -> impl IntoView {
             <p>
                 "Le corpus ne présente pas cela comme un progrès de la pensée. Il le présente "
                 "comme la fracture d'un cosmos intégré, où tout était "
-                <Term lemma="tov">"tov"</Term>
+                <Term lemma="toḇ">"toḇ"</Term>
                 " parce que tout tenait sa place. Restituer l'ontologie hébraïque, ce n'est "
                 "donc pas préférer une école à une autre. C'est revenir en deçà de la "
                 "fracture."
@@ -991,14 +991,14 @@ pub fn Why() -> impl IntoView {
 
             <ul class="mt-8 m-0 list-none p-0">
                 <li class="border-t border-hairline py-5 first:border-t-0">
-                    <Term lemma="baraʾ">"Bara"</Term>
+                    <Term lemma="baraʾ">"Baraʾ"</Term>
                     " — orchestrer. Inaugurer dans l'existence fonctionnelle, attribuer des "
                     "rôles. Son sujet est toujours "
-                    <Term lemma="ʾelohim">"Elohim"</Term>
+                    <Term lemma="ʾelohim">"ʾElohim"</Term>
                     ", et jamais aucune matière première n'est mentionnée."
                 </li>
                 <li class="border-t border-hairline py-5">
-                    <Term lemma="ʿasah">"Asah"</Term>
+                    <Term lemma="ʿasah">"ʿAsah"</Term>
                     " — mettre en place. La dimension structurelle de la parole\u{202f}: sa "
                     "réalisation concrète."
                 </li>
@@ -1010,7 +1010,7 @@ pub fn Why() -> impl IntoView {
             </ul>
 
             <p class="mt-10">
-                <Term lemma="baraʾ">"Bara"</Term>
+                <Term lemma="baraʾ">"Baraʾ"</Term>
                 " n'est pas un acte d'artisan. C'est un acte de roi\u{202f}: inaugurer un "
                 "espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une "
                 "usine — il est inauguré comme on inaugure un Temple. Et un Temple commence à "
@@ -1064,7 +1064,7 @@ pub fn Why() -> impl IntoView {
                 "L'être humain est le "
                 <Term lemma="tselem">"tselem"</Term>
                 " d'"
-                <Term lemma="ʾelohim">"Elohim"</Term>
+                <Term lemma="ʾelohim">"ʾElohim"</Term>
                 " sur la Terre."
             </p>
 
@@ -1148,7 +1148,7 @@ pub fn Why() -> impl IntoView {
 
             <p class="mt-12">
                 "S'y ajoute une décision qui surprend souvent\u{202f}: les noms propres "
-                "restent hébreux. " <ProperName>"Qayin"</ProperName> " et non Caïn, " <ProperName>"Noach"</ProperName>
+                "restent hébreux. " <ProperName>"Qayin"</ProperName> " et non Caïn, " <ProperName>"Noaḥ"</ProperName>
                 " et non Noé, " <ProperName>"Mitsrayim"</ProperName> " et non Égypte. Ce n'est pas une coquetterie\u{202f}: un nom hébreu est "
                 "sémantiquement chargé, son étymologie fait partie du récit, et le texte joue "
                 "constamment dessus. Traduire le nom efface l'argument."
@@ -1223,7 +1223,7 @@ pub fn Why() -> impl IntoView {
                 <ProperName>"Nistarot"</ProperName>
                 " — les réalités voilées, que ce découpage est seul à nommer — traversent "
                 "les structures invisibles. Là encore, c'est le principe de "
-                <Term lemma="qaraʾ">"qara"</Term>
+                <Term lemma="qaraʾ">"qaraʾ"</Term>
                 " appliqué\u{202f}: si une distinction fonctionnelle est réelle, elle mérite "
                 "un nom."
             </p>

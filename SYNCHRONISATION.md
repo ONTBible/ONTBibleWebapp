@@ -9167,3 +9167,43 @@ aucun ordre de fusion à tenir.**
 > toute seule.
 
 Pinkha est prévenu : un champ de plus, facultatif, sur `reference`.
+
+## 16 décembre 2026, au matin — le site suit la réforme de la graphie
+
+Étape 2 de la réforme (ONTBibleTranslation#197) : la table du vault renomme
+**148 clés** du lexique — le het en `ḥ`, le vav consonne en `w`, le bet sans
+dagesh en `ḇ`, l'alef et l'ayin marqués, les traits d'union. Décision de
+Gloire : la nouvelle graphie vaut **partout**, texte affiché compris.
+
+- **Les anciennes adresses du lexique redirigent**, d'un seul saut : 297
+  redirections au démarrage — les 148 paires, plus leur forme dépouillée de
+  septembre, composées. Éprouvé sur un banc à trois dépôts, la branche du vault
+  et la pipeline de `webapp` : `chesed`, `davar`, `tohu-vavohu` mènent à leur
+  fiche ; `keruvim` et `refaim` (Shemot) au glossaire ; `tsevoim` **et**
+  `tsevoyim` au même `tseḇoyim`.
+- **`moreh` n'a pas besoin de paire** : le site sert glossaire et Shemot à la
+  même adresse, et la fiche du glossaire y reste.
+- **La table se lit dans `dist/renames.json`, sinon dans le vault** cloné à
+  côté. La copie par le pipeline passe par la promotion vers `webapp`, qui a son
+  propre calendrier ; la réforme, elle, se fusionne au vault d'un coup.
+- **La prose suit** : les six `<Term>` dont la clé change (`ḥesed`, `daḇar`,
+  `kaḇod`, `ruaḥ`, `tohu-wa-ḇohu`, `toḇ`), leur texte, `Baḇel` et `Noaḥ`, et les
+  six termes dont la clé n'avait pas changé mais dont l'affichage omettait
+  l'alef ou l'ayin (`Baraʾ`, `qaraʾ`, `Sheʾol`, `ʾElohim`, `ʿAsah`, `ʿOlam`).
+  La forme affichée vient du titre de la fiche réformée, jamais d'une règle
+  devinée. Les commentaires gardent l'ancienne graphie : ce sont des récits.
+
+**Les fontes tiennent.** Literata n'a pas de `ḇ` précomposé (U+1E07), ni chez le
+site ni chez l'app — 984 glyphes, la version complète. WebKit le décompose en
+`b` + U+0331, que Literata porte et place : rendu identique au pixel, vérifié au
+simulateur. Jost n'a ni `ḥ`, ni `ḇ`, ni les demi-anneaux : le navigateur les
+compose ou les emprunte, et la marque tombe à sa place. Rien à changer.
+
+**Ce qui reste ouvert, demandé au vault** : les noms propres de la prose qui
+n'ont pas de fiche (`Nevi'im`, `Ketouvim`, `Berit Hadashah`, `Yerushalayim`,
+`Yehudah`…) et les libellés d'interface (« Chuqqot », que l'app garde aussi).
+
+**L'ordre de fusion** : le vault fusionne #197, puis ce dépôt aussitôt. Entre
+les deux, le déploiement du site déclenché par le vault rougit sur l'épreuve
+des lemmes cités — c'est voulu : la production reste sur l'état cohérent
+d'avant.

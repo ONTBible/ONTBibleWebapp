@@ -43,7 +43,7 @@ pub fn Pronunciation() -> impl IntoView {
         <Head
             title="Prononcer l'hébreu translittéré"
             description="Les cinq sons que le français n'a pas, et comment lire \
-                         chokhmah, malʾakh ou Chanokh sans se tromper."
+                         ḥokhmah, malʾakh ou Chanokh sans se tromper."
             path=crate::domain::paths::pronunciation(crate::interface::tree::current_tree())
         />
 

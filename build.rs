@@ -360,14 +360,34 @@ fn bridge_table() {
 /// table vide — et `include_str!` ne peut pas viser un fichier qui manque,
 /// d'où ce détour par `OUT_DIR`.
 fn spelling_renames() {
-    let dist = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ONTBibleApp/dist");
-    let source = dist.join("renames.json");
-    // Le dossier, pour voir le fichier **apparaître** ; le fichier, pour le voir
-    // changer — la leçon des empreintes d'images (§8 quinquies).
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let dist = root.join("../ONTBibleApp/dist");
+    let vault = root.join("../ONTBibleTranslation/context");
+    // **Deux sources, dans cet ordre.** La voie prévue est `dist/`, que le
+    // pipeline remplit en recopiant la table du vault telle quelle. Mais cette
+    // copie passe par la promotion de l'app vers `webapp`, qui a son propre
+    // calendrier, alors que la réforme se fusionne au vault d'un coup — et que
+    // le site se redéploie à chaque fusion du vault. Attendre la promotion,
+    // c'est servir le corpus renommé sans ses 301.
+    //
+    // Le vault est déjà cloné à côté du site, en local comme en CI (`dist/` en
+    // sort). Lire le même fichier à sa source ne crée pas de second original :
+    // c'est le même octet, et `dist/` l'emporte dès qu'il le porte.
+    let candidates = [
+        dist.join("renames.json"),
+        vault.join("renommages-de-la-graphie.json"),
+    ];
+    // Les dossiers, pour voir un fichier **apparaître** ; les fichiers, pour
+    // les voir changer — la leçon des empreintes d'images (§8 quinquies).
     println!("cargo:rerun-if-changed={}", dist.display());
-    println!("cargo:rerun-if-changed={}", source.display());
-    let table =
-        fs::read_to_string(&source).unwrap_or_else(|_| r#"{"schema":1,"lexicon":[]}"#.to_string());
+    println!("cargo:rerun-if-changed={}", vault.display());
+    for candidate in &candidates {
+        println!("cargo:rerun-if-changed={}", candidate.display());
+    }
+    let table = candidates
+        .iter()
+        .find_map(|candidate| fs::read_to_string(candidate).ok())
+        .unwrap_or_else(|| r#"{"schema":1,"lexicon":[]}"#.to_string());
     let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("renames.json");
     fs::write(&output, table).expect("écriture de renames.json");
 }
