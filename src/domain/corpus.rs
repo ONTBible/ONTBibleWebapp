@@ -84,6 +84,54 @@ pub enum Block {
     Rule,
 }
 
+/// **Does the text carry its paragraphs?** Agreed with the vault on
+/// 16 December 2026 (ONTBibleApp#658): a vault block is a paragraph, and the
+/// verses of one paragraph share a block. A unit is paragraphed when at least
+/// half of its verse blocks hold more than one verse.
+///
+/// Half, not « at least one »: four units have a single grouped block among
+/// lone verses, and reading them paragraph by paragraph would put them at one
+/// verse per line — worse than fusing. Port of `isParagraphed`, ONTKit
+/// `Corpus/Block.swift`.
+pub fn is_paragraphed(blocks: &[Block]) -> bool {
+    let sizes: Vec<usize> = blocks
+        .iter()
+        .filter_map(|block| match block {
+            Block::Verses(verses) => Some(verses.len()),
+            _ => None,
+        })
+        .collect();
+    !sizes.is_empty() && sizes.iter().filter(|&&n| n > 1).count() * 2 >= sizes.len()
+}
+
+/// The blocks of continuous reading: the text's own paragraphs when it carries
+/// them, otherwise consecutive verses fused into one — a unit the vault has
+/// not divided yet does not degrade while it catches up. Headings still cut:
+/// prose must not run across a section title. Port of
+/// `continuousReadingBlocks`, ONTKit `Corpus/Block.swift`.
+pub fn continuous_reading_blocks(blocks: &[Block]) -> Vec<Block> {
+    if is_paragraphed(blocks) {
+        return blocks.to_vec();
+    }
+    let mut fused = Vec::with_capacity(blocks.len());
+    let mut pending: Vec<Verse> = Vec::new();
+    for block in blocks {
+        match block {
+            Block::Verses(verses) => pending.extend(verses.iter().cloned()),
+            other => {
+                if !pending.is_empty() {
+                    fused.push(Block::Verses(std::mem::take(&mut pending)));
+                }
+                fused.push(other.clone());
+            }
+        }
+    }
+    if !pending.is_empty() {
+        fused.push(Block::Verses(pending));
+    }
+    fused
+}
+
 /// La feuille qui explique **comment se prononce ce qui est écrit**.
 ///
 /// ## Pourquoi elle existe
@@ -428,6 +476,59 @@ mod tests {
             number,
             nodes: vec![Node::Text(format!("verset {number}"))],
         }
+    }
+
+    fn verses(numbers: &[u32]) -> Block {
+        Block::Verses(numbers.iter().map(|&n| verse(n)).collect())
+    }
+
+    fn title() -> Block {
+        Block::Title {
+            level: 2,
+            nodes: vec![Node::Text("Les toledot".into())],
+        }
+    }
+
+    fn shape(blocks: &[Block]) -> Vec<Vec<u32>> {
+        blocks
+            .iter()
+            .map(|b| match b {
+                Block::Verses(v) => v.iter().map(|v| v.number).collect(),
+                _ => vec![0],
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_paragraphed_unit_keeps_its_paragraphs() {
+        let blocks = [verses(&[1, 2, 3]), verses(&[4]), verses(&[5, 6])];
+        assert!(is_paragraphed(&blocks));
+        assert_eq!(
+            shape(&continuous_reading_blocks(&blocks)),
+            vec![vec![1, 2, 3], vec![4], vec![5, 6]]
+        );
+    }
+
+    #[test]
+    fn an_undivided_unit_fuses_but_headings_still_cut() {
+        let blocks = [verses(&[1]), verses(&[2]), title(), verses(&[3]), verses(&[4])];
+        assert!(!is_paragraphed(&blocks));
+        assert_eq!(
+            shape(&continuous_reading_blocks(&blocks)),
+            vec![vec![1, 2], vec![0], vec![3, 4]]
+        );
+    }
+
+    #[test]
+    fn one_grouped_block_among_lone_verses_is_not_enough() {
+        let blocks = [verses(&[1]), verses(&[2, 3]), verses(&[4]), verses(&[5])];
+        assert!(!is_paragraphed(&blocks));
+    }
+
+    #[test]
+    fn exactly_half_grouped_counts_as_paragraphed() {
+        assert!(is_paragraphed(&[verses(&[1, 2]), verses(&[3])]));
+        assert!(!is_paragraphed(&[title()]));
     }
 
     fn chapter() -> Chapter {
