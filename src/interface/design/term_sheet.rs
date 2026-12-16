@@ -150,7 +150,7 @@ pub fn TermSheet() -> impl IntoView {
                             {crate::interface::design::verse::composer(&e.rendering)}
                         </p>
                         <div class="mt-4 text-sm text-ink-soft">
-                            <crate::interface::design::Blocks blocks=e.definition.clone() />
+                            <crate::interface::design::Blocks blocks=e.definition.clone() all_levels=true />
                         </div>
                         // **La page entière reste à un geste.** Une feuille
                         // répond court ; elle ne doit pas faire croire qu'elle

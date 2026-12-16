@@ -216,7 +216,7 @@ pub fn Entry() -> impl IntoView {
                                 // `entry-definition` : sur téléphone, un tableau de
                                 // fiche se lit rangée par rangée (voir la feuille).
                                 <div class="entry-definition">
-                                    <Blocks blocks=e.definition />
+                                    <Blocks blocks=e.definition all_levels=true />
                                 </div>
                                 {(!f.occurrences.is_empty())
                                     .then(|| view! { <Occurrences occurrences=f.occurrences /> })}

@@ -43,6 +43,14 @@ pub fn Blocks(
     /// Les numéros de versets que l'adresse a désignés.
     #[prop(optional)]
     spotlight: Vec<u32>,
+    /// Les gloses et l'hébreu restent visibles quels que soient les réglages.
+    ///
+    /// **Les réglages de niveaux ne valent que pour le corpus.** Une fiche du
+    /// lexique et l'introduction d'un livre les montrent toujours : « je ne
+    /// veux pas que ce paramètre impacte les intros et les ḥuqqot », a dit
+    /// Gloire le 16 décembre 2026 (ONTBibleApp#751).
+    #[prop(optional)]
+    all_levels: bool,
 ) -> impl IntoView {
     // `StoredValue` et non une capture : la vue est recalculée à chaque
     // changement de réglage, donc elle a besoin de retrouver le texte d'origine
@@ -62,7 +70,11 @@ pub fn Blocks(
     let marking = marks();
 
     move || {
-        let p = preferences.get();
+        let mut p = preferences.get();
+        if all_levels {
+            p.glosses = true;
+            p.level_3 = true;
+        }
         blocks.with_value(|blocks| {
             spotlight.with_value(|spotlight| {
                 // Continuous reading follows the text's paragraphs when the
