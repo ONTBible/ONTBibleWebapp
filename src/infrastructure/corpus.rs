@@ -75,6 +75,53 @@ const OCCURRENCES: &str = include_str!(concat!(
     "/../ONTBibleApp/dist/occurrences.json"
 ));
 
+/// La table des renommages de la réforme de la graphie (ONTBibleTranslation#195)
+/// — `dist/renames.json`, recopié par `build.rs`, vide quand le pipeline ne
+/// l'émet pas encore.
+const RENAMES: &str = include_str!(concat!(env!("OUT_DIR"), "/renames.json"));
+
+/// La seule forme de la table que ce site sait lire. Une autre est refusée
+/// plutôt que lue de travers : une ancienne adresse mal renvoyée est un 301,
+/// et un 301 ne se reprend pas.
+pub const RENAMES_SCHEMA: u32 = 1;
+
+#[derive(serde::Deserialize)]
+struct RenamesFile {
+    schema: u32,
+    #[serde(default)]
+    lexicon: Vec<RenamePair>,
+}
+
+#[derive(serde::Deserialize)]
+struct RenamePair {
+    from: String,
+    to: String,
+}
+
+/// Les renommages du lexique, tels que le pipeline les a recopiés du vault.
+pub fn spelling_renames() -> Result<Vec<crate::domain::corpus::Rename>, String> {
+    parse_renames(RENAMES)
+}
+
+fn parse_renames(source: &str) -> Result<Vec<crate::domain::corpus::Rename>, String> {
+    let file: RenamesFile =
+        serde_json::from_str(source).map_err(|e| format!("renames.json illisible : {e}"))?;
+    if file.schema != RENAMES_SCHEMA {
+        return Err(format!(
+            "renames.json porte le schéma {}, ce site ne lit que le {RENAMES_SCHEMA}",
+            file.schema
+        ));
+    }
+    Ok(file
+        .lexicon
+        .into_iter()
+        .map(|pair| crate::domain::corpus::Rename {
+            from: pair.from,
+            to: pair.to,
+        })
+        .collect())
+}
+
 // ───────────────────────────── la traduction ──────────────────────────────────
 //
 // Les formes du pipeline **ne sont plus décrites ici**. Elles viennent de
@@ -654,6 +701,58 @@ impl Lexicon for EmbeddedLexicon {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// **La table du vault est cohérente avec le glossaire qu'on embarque.**
+    ///
+    /// Au démarrage, une paire fautive est seulement écartée — le site doit
+    /// servir. Ici elle est refusée, et c'est ce qui bloque le déploiement :
+    /// une cible sans fiche ferait une 301 vers une 404, une source encore
+    /// vivante rendrait sa fiche injoignable.
+    #[test]
+    fn a_filled_table_reads_in_order() {
+        let renames = parse_renames(
+            r#"{"schema":1,"lexicon":[{"from":"chesed","to":"ḥesed"},{"from":"leʿolam","to":"le-ʿolam"}]}"#,
+        )
+        .expect("une table de schéma 1 se lit");
+        assert_eq!(
+            renames,
+            vec![
+                crate::domain::corpus::Rename {
+                    from: "chesed".into(),
+                    to: "ḥesed".into()
+                },
+                crate::domain::corpus::Rename {
+                    from: "leʿolam".into(),
+                    to: "le-ʿolam".into()
+                },
+            ]
+        );
+    }
+
+    /// Une forme inconnue est refusée, pas lue de travers.
+    #[test]
+    fn an_unknown_schema_is_refused() {
+        let refusal = parse_renames(r#"{"schema":2,"lexicon":[]}"#).expect_err("schéma 2 refusé");
+        assert!(refusal.contains("schéma 2"), "{refusal}");
+    }
+
+    /// Le pipeline peut omettre `lexicon` le jour où seule `books` existe.
+    #[test]
+    fn a_table_without_lexicon_reads_as_empty() {
+        assert_eq!(parse_renames(r#"{"schema":1}"#), Ok(vec![]));
+    }
+
+    #[test]
+    fn the_embedded_renames_are_consistent() {
+        let renames = spelling_renames().expect("la table des renommages se lit");
+        let lexicon = EmbeddedLexicon::load().expect("le lexique se charge");
+        let lemmas: Vec<String> = lexicon.entries().iter().map(|e| e.lemma.clone()).collect();
+        let problems = crate::domain::corpus::rename_problems(&lemmas, &renames);
+        assert!(
+            problems.is_empty(),
+            "table des renommages incohérente : {problems:?}"
+        );
+    }
 
     // Le test `tout_le_corpus_s_analyse_sans_type_inconnu` vivait ici.
     //

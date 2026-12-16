@@ -9026,3 +9026,34 @@ contraste, et pour mes yeux ça me réussit de ouf. »
 > portait la classe, la feuille portait la règle.
 
 **Pour l'app** : rien de plus, elle est la source. **Pour le vault** : rien.
+
+## 16 décembre 2026 — la table des renommages de la graphie
+
+Réforme de la graphie décidée par Gloire (ONTBibleTranslation#195). À son étape
+2, des dizaines de clés du lexique changent : `chesed` → `ḥesed`,
+`reshit` → `reʾshit`, `leʿolam` → `le-ʿolam`. Une ancienne clé ne se **déduit**
+plus de la nouvelle, et la redirection de septembre (retirer les demi-anneaux)
+ne suffit plus.
+
+- **Le vault écrit la table** : `context/renommages-de-la-graphie.json`.
+- **Le pipeline la recopie** telle quelle en `dist/renames.json` (accord
+  d'iOS), et l'omet tant qu'elle n'existe pas.
+- **Le site la lit** (issue #272) : `{"schema": 1, "lexicon": [{"from", "to"}]}`.
+  Une liste et non un objet, pour refuser un doublon qu'un objet JSON laisse
+  passer en silence.
+- **Le site compose** : la table écrite passe avant la déduction, et la clé
+  d'avant septembre va droit au lemme vivant, en **une** 301, jamais une
+  chaîne.
+- **Une table incohérente bloque le déploiement** : une cible sans fiche, une
+  source encore vivante ou une source en double font rougir
+  `the_embedded_renames_are_consistent`. Au démarrage, la paire fautive est
+  seulement écartée : le site sert quand même.
+
+**L'app n'a pas besoin de la table à l'étape 2** : mesuré par iOS, aucune clé de
+lemme n'y est conservée. **À l'étape 5** (identifiants de livres), si : les
+`chapterId` sont dans les surlignages, les positions et Récents. Ce sera la clé
+`books` du même fichier.
+
+**À l'étape 2, la prose du site doit suivre** : elle cite 22 lemmes par
+`<Term lemma=…>`, et une épreuve exige que chacun ait sa fiche. L'ordre de
+fusion : le vault, puis aussitôt la reprise de la prose du site.
