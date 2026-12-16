@@ -81,10 +81,10 @@ pub fn Author() -> impl IntoView {
             </p>
             <p>
                 "Et je laisse debout ce qui ne se traduit pas. "
-                <Term lemma="ʾelohim">"Elohim"</Term> ", "
-                <Term lemma="ruach">"ruach"</Term> ", "
+                <Term lemma="ʾelohim">"ʾElohim"</Term> ", "
+                <Term lemma="ruaḥ">"ruaḥ"</Term> ", "
                 <Term lemma="nefesh">"nefesh"</Term> ", "
-                <Term lemma="kavod">"kavod"</Term> ", "
+                <Term lemma="kaḇod">"kaḇod"</Term> ", "
                 <Term lemma="tsedaqah">"tsedaqah"</Term> ". "
                 "Un mot mal traduit vaut moins qu'un mot laissé en hébreu."
             </p>
@@ -113,7 +113,7 @@ pub fn Author() -> impl IntoView {
             <p>
                 "Si une réalité fonctionne d'une manière distincte, elle mérite un nom "
                 "distinct. C'est le principe de "
-                <Term lemma="qaraʾ">"qara"</Term>
+                <Term lemma="qaraʾ">"qaraʾ"</Term>
                 " : nommer, c'est faire entrer dans l'existence."
             </p>
         </Block>

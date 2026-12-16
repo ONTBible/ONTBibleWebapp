@@ -31,13 +31,13 @@ use crate::interface::head::Head;
 pub fn Chuqqot() -> impl IntoView {
     view! {
         <Head
-            title="Chuqqot — ce qui est gravé et demeure"
-            description="Les chuqqot de La Bible ONT — les régularités de l'ontologie \
+            title="Ḥuqqot — ce qui est gravé et demeure"
+            description="Les ḥuqqot de La Bible ONT — les régularités de l'ontologie \
                          hébraïque, énoncées comme des nécessités."
             path=crate::domain::paths::chuqqot(crate::interface::tree::current_tree())
         />
 
-        <ReadingPage list=true title="Chuqqot">
+        <ReadingPage list=true title="Ḥuqqot">
             <PendingValidation />
         </ReadingPage>
     }
@@ -95,7 +95,7 @@ fn PendingValidation() -> impl IntoView {
                 "Rien à lire pour l'instant"
             </h2>
             <p class="m-0 mb-4 text-ink-soft">
-                "Les chuqqot sont écrites et attendent leur validation. "
+                "Les ḥuqqot sont écrites et attendent leur validation. "
                 "Elles paraîtront ici une à une, dès qu'elles seront arrêtées."
             </p>
             <p class="m-0 text-sm text-ink-soft/80">

@@ -86,7 +86,7 @@ pub fn Search() -> impl IntoView {
                         // mot, et l'on cherche `ruach`, pas `Ruach`.
                         autocapitalize="none"
                         spellcheck="false"
-                        placeholder="ruach, tohu, ברא…"
+                        placeholder="ruaḥ, tohu, ברא…"
                         class="glass w-full rounded-full px-5 py-3 text-base text-ink placeholder:text-ink-soft/60 focus:outline focus:outline-2 focus:outline-accent"
                     />
                 </label>

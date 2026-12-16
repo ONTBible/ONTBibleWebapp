@@ -182,7 +182,7 @@ const DESTINATIONS: [Destination; 4] = [
     // ne rend — c'est l'état d'aujourd'hui, visible et éprouvable.
     Destination {
         segment: "chuqqot",
-        name: "Chuqqot",
+        name: "Ḥuqqot",
         symbol: "strates",
     },
 ];
