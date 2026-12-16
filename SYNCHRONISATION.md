@@ -9058,6 +9058,38 @@ lemme n'y est conservée. **À l'étape 5** (identifiants de livres), si : les
 `<Term lemma=…>`, et une épreuve exige que chacun ait sa fiche. L'ordre de
 fusion : le vault, puis aussitôt la reprise de la prose du site.
 
+## 16 décembre 2026 — `/corpus/` devient un format public, et il a son épreuve
+
+Décision de Gloire, relayée par Pinkha puis ONT MANAGER : **Pinkha lit
+`/corpus/`** pour insérer des versets ONT dans ses notes. C'est le premier client
+hors des trois dépôts, et l'ONT s'engage à ne pas le casser. Pinkha lit le
+manifeste puis `livres/<id>.<empreinte>.json`, garde des références
+`{livre}/{unité}?v=…`, met un lien vers `/fr/webapp/…`, et **refuse un `contrat`
+qu'il ne connaît pas**.
+
+Les gardes de `corpus-publie.py` voyaient un **type** de nœud inconnu. Aucune ne
+voyait un **champ** ajouté, et un client qui se fie aux numéros lisait alors de
+travers sous un `schema` et un `contrat` immobiles.
+
+- **`scripts/forme-du-corpus.json`** : la forme relevée, 32 étiquettes (le type
+  `t` d'un nœud, ou la clé qui porte un objet sans type), avec `schema 2` et
+  `contrat 4`.
+- **Un champ ajouté sous un numéro immobile → refus** (code 2) : la
+  publication pour les apps s'arrête, le site se déploie. Sur une PR,
+  `eprouver.yml` rougit.
+- **Un numéro qui monte → pas de comparaison**, et l'ordre de relever la forme
+  (`--relever-la-forme`) dans le même lot.
+- **Un champ disparu → avertissement seulement** : rien ne distingue un champ
+  facultatif absent d'un champ retiré, et un faux refus a déjà figé la
+  production du 16 au 18 septembre.
+
+**La règle qui suit, et qui vaut pour toute session** : prévenir la session
+« Pinkha » de tout changement qui touche la forme du manifeste ou des nœuds,
+les identifiants de livres et d'unités, les chemins sous `/corpus/`, la forme
+`{livre}/{unité}?v=`, ou les liens `/fr/webapp/`. À l'étape 5 de la réforme de
+la graphie, les identifiants de livres changent (`be-reshit`, `hazon-avraham`) :
+c'est exactement ce cas.
+
 ## 16 décembre 2026, la nuit — zéro avertissement, Tailwind 4.3.5, Leptos 0.8.23
 
 Demandé par Gloire en relançant `cargo leptos watch` : « fixe tous les

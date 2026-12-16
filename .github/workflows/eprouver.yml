@@ -152,6 +152,15 @@ jobs:
         # qui ne parle ni du site ni du vault.
         run: cargo run --manifest-path pipeline/Cargo.toml --bin ont-pipeline --release --quiet
 
+      # **`/corpus/` est un format public** : Pinkha le lit, hors de nos trois
+      # dépôts. Une forme qui change sous des numéros immobiles fait lire de
+      # travers un client qui s'y fie. Au déploiement, ce refus n'arrête que la
+      # publication pour les apps ; ici il rougit la PR, pour qu'on le voie
+      # avant la fusion et non après.
+      - name: La forme de /corpus/
+        working-directory: ONTBibleWebapp
+        run: ./scripts/corpus-publie.py --forme
+
       # Les tests d'abord : ils tiennent en moins d'une seconde, et rien ne
       # sert de construire dix minutes si le portage du verset du jour ne
       # tombe plus sur le même verset que l'app.

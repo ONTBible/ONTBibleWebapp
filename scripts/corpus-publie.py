@@ -3,6 +3,8 @@
 """Prépare le corpus pour la diffusion, à destination de l'app.
 
     ./scripts/corpus-publie.py            # écrit dans target/corpus/
+    ./scripts/corpus-publie.py --forme    # vérifie la forme publique, n'écrit rien
+    ./scripts/corpus-publie.py --relever-la-forme   # après une montée de schema ou de contrat
 
 ## Pourquoi le corpus sort du bundle de l'app
 
@@ -442,6 +444,154 @@ def verifier_les_types_emis() -> None:
     print(f"  {vus} nœuds lus, tous connus du schéma {SCHEMA_DU_MANIFESTE}")
 
 
+# ── La forme, parce que /corpus/ est un format public ─────────────────────────
+#
+# Décision de Gloire, le 16 décembre 2026 : `/corpus/` est lu hors de nos trois
+# dépôts — Pinkha y prend des versets pour ses notes — et l'ONT s'engage à ne
+# pas le casser. Un client extérieur ne lit pas notre code : il fait confiance
+# aux deux numéros, `schema` pour le manifeste et `contrat` pour les nœuds.
+#
+# Les gardes d'au-dessus voient un **type** nouveau ; aucune ne voyait un
+# **champ** nouveau. Une forme pouvait donc changer sous un numéro immobile, et
+# le client qui s'y fiait lisait de travers sans rien savoir.
+#
+# La forme se relève par **étiquette** : le type `t` d'un nœud, ou, pour ce
+# qui n'en a pas, la clé qui le porte (`chapters`, `verses`, `livre` pour la
+# racine d'un livre). Chaque étiquette a l'ensemble de ses champs.
+#
+# Trois cas, et le choix de chacun :
+#
+# - un champ **ajouté**, numéro immobile : refus. C'est le défaut que l'épreuve
+#   existe pour attraper ;
+# - le numéro a **monté** : on ne compare pas. La montée est l'annonce faite aux
+#   clients, et la forme se relève dans le même lot ;
+# - un champ **disparu** : un avertissement, pas un refus. Rien ne distingue un
+#   champ facultatif que le corpus du jour ne porte plus d'un champ retiré, et
+#   un faux refus a déjà tenu la production figée du 16 au 18 septembre.
+FORME = RACINE / "scripts" / "forme-du-corpus.json"
+CHAMPS_DU_MANIFESTE = {"schema", "genere", "fichiers", "livres", "contrat"}
+CHAMPS_D_UN_FICHIER_PUBLIE = {"chemin", "empreinte", "octets"}
+
+
+def relever_la_forme() -> dict[str, set[str]]:
+    """Les champs de chaque étiquette, sur tout ce qui porte des nœuds."""
+    formes: dict[str, set[str]] = {}
+
+    def parcourir(x, etiquette: str, autre_type: bool = False) -> None:
+        if isinstance(x, dict):
+            t = x.get("t")
+            if isinstance(t, str) and len(t) <= 40 and " " not in t:
+                # Dans `portee` ou `cible`, `t` nomme une variante de ce champ,
+                # pas un type de nœud — on la préfixe pour ne pas les mêler.
+                etiquette = f"{etiquette}:{t}" if autre_type else t
+            formes.setdefault(etiquette, set()).update(x.keys())
+            for cle, y in x.items():
+                parcourir(y, cle, cle in CHAMPS_D_UN_AUTRE_TYPE)
+        elif isinstance(x, list):
+            for y in x:
+                parcourir(y, etiquette, autre_type)
+
+    racines = {"books": "livre", "glossary.json": "glossaire", "shemot.json": "shemot"}
+    for nom in PORTEURS_DE_NOEUDS:
+        chemin = SOURCE / nom
+        fichiers = sorted(chemin.glob("*.json")) if chemin.is_dir() else [chemin]
+        for fichier in fichiers:
+            if fichier.exists():
+                parcourir(json.loads(fichier.read_text()), racines[nom])
+    return formes
+
+
+def ecrire_la_forme(contrat: int | None) -> None:
+    formes = relever_la_forme()
+    FORME.write_text(
+        json.dumps(
+            {
+                "schema": SCHEMA_DU_MANIFESTE,
+                "contrat": contrat,
+                "manifeste": sorted(CHAMPS_DU_MANIFESTE),
+                "fichier_publie": sorted(CHAMPS_D_UN_FICHIER_PUBLIE),
+                "formes": {k: sorted(v) for k, v in sorted(formes.items())},
+            },
+            ensure_ascii=False,
+            indent=1,
+        )
+        + "\n"
+    )
+    print(f"  forme relevée : {len(formes)} étiquettes → {FORME.name}")
+
+
+def verifier_la_forme(contrat: int | None) -> None:
+    """Refuse une forme qui a changé sous des numéros immobiles."""
+    if not FORME.exists():
+        raise Refus(
+            f"  {FORME.name} manque. Le format public n'a plus de référence :\n"
+            "  ./scripts/corpus-publie.py --relever-la-forme"
+        )
+    reference = json.loads(FORME.read_text())
+    ajouts: list[str] = []
+
+    if reference["schema"] == SCHEMA_DU_MANIFESTE:
+        for nom, attendus in (
+            ("manifeste", CHAMPS_DU_MANIFESTE),
+            ("fichier_publie", CHAMPS_D_UN_FICHIER_PUBLIE),
+        ):
+            neufs = attendus - set(reference[nom])
+            if neufs:
+                ajouts.append(f"{nom} : {', '.join(sorted(neufs))}")
+    else:
+        print(
+            f"  ⚠ schema {reference['schema']} → {SCHEMA_DU_MANIFESTE} : le manifeste n'est pas\n"
+            "    comparé. Relever la forme dans le même lot, et prévenir Pinkha."
+        )
+
+    if reference["contrat"] == contrat:
+        connues = {k: set(v) for k, v in reference["formes"].items()}
+        disparus: list[str] = []
+        for etiquette, champs in sorted(relever_la_forme().items()):
+            neufs = champs - connues.get(etiquette, set())
+            if neufs:
+                ajouts.append(f"{etiquette} : {', '.join(sorted(neufs))}")
+        observees = relever_la_forme()
+        for etiquette, champs in sorted(connues.items()):
+            manquants = champs - observees.get(etiquette, set())
+            if manquants:
+                disparus.append(f"{etiquette} : {', '.join(sorted(manquants))}")
+        if disparus:
+            print(
+                "  ⚠ Champs absents du corpus du jour (facultatifs, ou retirés ?) :\n    "
+                + "\n    ".join(disparus)
+            )
+    else:
+        print(
+            f"  ⚠ contrat {reference['contrat']} → {contrat} : les nœuds ne sont pas comparés.\n"
+            "    Relever la forme dans le même lot, et prévenir Pinkha."
+        )
+
+    if ajouts:
+        raise Refus(
+            "  La forme de /corpus/ a changé sans que son numéro monte :\n    "
+            + "\n    ".join(ajouts)
+            + "\n  /corpus/ est un format public (Pinkha le lit). Un champ ajouté\n"
+            "  sous un numéro immobile est lu de travers par un client qui s'y fie.\n"
+            "  Monter `contrat` (pipeline) ou SCHEMA_DU_MANIFESTE (ici), puis\n"
+            "  ./scripts/corpus-publie.py --relever-la-forme, et prévenir Pinkha."
+        )
+    # Ne dire « conforme » que de ce qu'on a comparé : un message qui rassure
+    # là où il n'a pas regardé est le défaut que cette garde combat.
+    comparees = [
+        nom
+        for nom, compare in (
+            ("manifeste", reference["schema"] == SCHEMA_DU_MANIFESTE),
+            ("nœuds", reference["contrat"] == contrat),
+        )
+        if compare
+    ]
+    if comparees:
+        print(f"  forme conforme ({', '.join(comparees)}) — schema {SCHEMA_DU_MANIFESTE}, contrat {contrat}")
+    else:
+        print("  forme NON comparée : les deux numéros ont monté")
+
+
 def verifier_l_accord_des_liseuses() -> None:
     """Refuse de publier un manifeste que les liseuses ne savent pas lire.
 
@@ -545,6 +695,21 @@ def main() -> None:
     # garde ne doit pas dépendre du soin de celui qui l'appelle. Échouer avant
     # d'agir ne laisse rien à rattraper.
     manifeste_du_pipeline = json.loads((SOURCE / "manifest.json").read_text())
+
+    # Vérifier ou relever la forme : deux gestes qui ne publient rien, donc qui
+    # n'ont pas besoin de la date. Placés après elle, ils échouaient dans
+    # `eprouver.yml`, où le pipeline ne date pas le corpus — c'est le
+    # déploiement qui le fait, par `ONT_GENERE`. Une garde de forme qui tombe
+    # sur une question de date accuse le mauvais coupable.
+    if "--forme" in sys.argv or "--relever-la-forme" in sys.argv:
+        verifier_les_types_emis()
+        contrat = lire_le_contrat(manifeste_du_pipeline)
+        if "--relever-la-forme" in sys.argv:
+            ecrire_la_forme(contrat)
+        else:
+            verifier_la_forme(contrat)
+        return
+
     genere = manifeste_du_pipeline.get("generatedAt", "")
     verifier_la_date(genere)
 
@@ -556,8 +721,9 @@ def main() -> None:
     # pas : l'une regarde ce que le corpus **contient**, l'autre ce que les
     # liseuses **acceptent**, la troisième ne fait que recopier une déclaration.
     verifier_les_types_emis()
-    verifier_l_accord_des_liseuses()
     contrat = lire_le_contrat(manifeste_du_pipeline)
+    verifier_la_forme(contrat)
+    verifier_l_accord_des_liseuses()
 
     if SORTIE.exists():
         shutil.rmtree(SORTIE)
@@ -586,6 +752,14 @@ def main() -> None:
     }
     if contrat is not None:
         manifeste["contrat"] = contrat
+    # Le manifeste se compare à la forme qu'on a déclarée — c'est ce qui rend
+    # `CHAMPS_DU_MANIFESTE` vrai et non seulement écrit.
+    hors_forme = set(manifeste) - CHAMPS_DU_MANIFESTE
+    if hors_forme:
+        raise Refus(
+            f"  Le manifeste porte des champs hors de sa forme : {', '.join(sorted(hors_forme))}.\n"
+            "  Les ajouter à CHAMPS_DU_MANIFESTE, monter SCHEMA_DU_MANIFESTE, relever la forme."
+        )
     (SORTIE / "manifeste.json").write_text(
         json.dumps(manifeste, ensure_ascii=False, separators=(",", ":"))
     )
