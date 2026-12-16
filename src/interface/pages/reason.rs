@@ -236,11 +236,11 @@ pub fn Why() -> impl IntoView {
             <p>
                 "Cette phrase paraît absurde en français. Le texte, lui, l'écrit noir sur "
                 "blanc, dès le deuxième verset de "
-                <ProperName>"Bereshit"</ProperName>
+                <ProperName>"Be-reʾshit"</ProperName>
                 " — le livre que le français appelle la Genèse\u{202f}:"
             </p>
 
-            {citer("Bereshit 1:2", "bereshit", "bereshit-1", vec![2])}
+            {citer("Be-reʾshit 1:2", "bereshit", "bereshit-1", vec![2])}
 
             <p>
                 "La Terre "
@@ -258,7 +258,7 @@ pub fn Why() -> impl IntoView {
                 "des rôles — et des noms."
             </p>
 
-            {citer("Bereshit 1:10", "bereshit", "bereshit-1", vec![10])}
+            {citer("Be-reʾshit 1:10", "bereshit", "bereshit-1", vec![10])}
 
             <p>
                 "Nommer n'est pas étiqueter une chose déjà là. C'est "
@@ -769,7 +769,7 @@ pub fn Why() -> impl IntoView {
                 >
                     <p>
                         "En "
-                        <ProperName>"Bereshit"</ProperName>
+                        <ProperName>"Be-reʾshit"</ProperName>
                         " 1:4, la Septante rend "
                         <Term lemma="tov">"tov"</Term>
                         " par "
@@ -902,7 +902,7 @@ pub fn Why() -> impl IntoView {
                 "Neuf mots, et ce ne sont pas les seuls. "
                 <Term lemma="ruaḥ">"Ruaḥ"</Term>
                 ", "
-                <Term lemma="berith">"berith"</Term>
+                <Term lemma="berit">"berit"</Term>
                 ", "
                 <Term lemma="kohen">"kohen"</Term>
                 ", "
@@ -927,7 +927,7 @@ pub fn Why() -> impl IntoView {
                 "chapitre, et il y est décrit comme une rupture."
             </p>
 
-            {citer("Bereshit 2:6", "bereshit", "bereshit-2", vec![6])}
+            {citer("Be-reʾshit 2:6", "bereshit", "bereshit-2", vec![6])}
 
             <p>
                 "Il faut savoir ce que "
@@ -978,7 +978,7 @@ pub fn Why() -> impl IntoView {
             </p>
 
             <Comparison
-                cross_reference="Bereshit 1:1"
+                cross_reference="Be-reʾshit 1:1"
                 classic=SEGOND_1910
                 source=SEGOND_SOURCE
                 ont=bereshit_1_1()
@@ -1052,7 +1052,7 @@ pub fn Why() -> impl IntoView {
                 "passe la ligne."
             </p>
 
-            {citer("Bereshit 1:26", "bereshit", "bereshit-1", vec![26])}
+            {citer("Be-reʾshit 1:26", "bereshit", "bereshit-1", vec![26])}
 
             <p>
                 "Elle passe par le "
