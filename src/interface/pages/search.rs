@@ -195,10 +195,25 @@ pub fn Search() -> impl IntoView {
 fn SearchHitRow(t: crate::api::SearchHitDto) -> impl IntoView {
     // Un renvoi sans numéro pour un titre de section : « Bereshit 1:0 »
     // désignerait un verset qui n'existe pas.
-    let cross_reference = if t.verse == 0 {
-        t.unit_title.clone()
-    } else {
-        format!("{} : {}", t.unit_title, t.verse)
+    let cross_reference = {
+        let register = crate::interface::design::register();
+        let (recorded, ont, short, french, verse) = (
+            t.unit_title.clone(),
+            t.book_title.clone(),
+            t.book_short.clone(),
+            t.french_book.clone(),
+            t.verse,
+        );
+        move || {
+            let unit = register
+                .get()
+                .unit_title(&recorded, &ont, short.as_deref(), &french);
+            if verse == 0 {
+                unit
+            } else {
+                format!("{unit} : {verse}")
+            }
+        }
     };
     let path = if t.verse == 0 {
         crate::domain::paths::unit(

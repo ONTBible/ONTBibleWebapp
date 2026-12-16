@@ -607,6 +607,14 @@ pub struct Preferences {
     /// rend la bascule sûre — elle ne peut pas faire disparaître un mot.
     #[serde(rename = "habillage")]
     pub layout: Layout,
+    /// The vault's full book names rather than the short ones — « El Titos »
+    /// rather than « Titos ». Off by default: Gloire, 16 December 2026.
+    #[serde(rename = "noms_complets")]
+    pub full_book_names: bool,
+    /// How a numbered book writes its number: *Qorintiyim Alef* or
+    /// *1 Qorintiyim*.
+    #[serde(rename = "numerotation")]
+    pub book_numbering: crate::domain::register::BookNumbering,
 }
 
 impl Default for Preferences {
@@ -652,11 +660,21 @@ impl Default for Preferences {
             // la même lecture : *« j'ai l'impression que par défaut on est
             // application dans les settings et pas en selon appareil »*.
             layout: Layout::Auto,
+            full_book_names: false,
+            book_numbering: crate::domain::register::BookNumbering::Hebrew,
         }
     }
 }
 
 impl Preferences {
+    /// How books are named, from the two settings.
+    pub fn book_naming(self) -> crate::domain::register::BookNaming {
+        crate::domain::register::BookNaming {
+            full: self.full_book_names,
+            numbering: self.book_numbering,
+        }
+    }
+
     /// Le corps seul — ni glose, ni translittération.
     ///
     /// C'est ce qu'emploie une citation hors de la liseuse : un aperçu de
@@ -693,6 +711,8 @@ impl Preferences {
             // là parce que la structure l'exige, et le défaut est le bon —
             // c'est-à-dire celui du type, depuis qu'il l'est aussi plus haut.
             layout: Layout::Auto,
+            full_book_names: false,
+            book_numbering: crate::domain::register::BookNumbering::Hebrew,
         }
     }
 }

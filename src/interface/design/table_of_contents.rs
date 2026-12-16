@@ -97,13 +97,13 @@ pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
     collections
         .into_iter()
         .map(|collection| {
-            let heading = title_of(collection.title.clone(), collection.french.clone());
+            let heading = title_of(collection.title.clone(), None, collection.french.clone());
             let (ont, french, gloss) = (collection.title, collection.french, collection.gloss);
             let sections = collection.sections;
             view! {
                 <section class="corpus-collection mb-8 last:mb-0">
                     <SectionHeader collection=true gloss=Box::new(move || {
-                        second_name(ont, french, gloss, "", false).into_any()
+                        second_name(ont, None, french, gloss, "", false).into_any()
                     })>{heading}</SectionHeader>
                     {if edition {
                         sections
@@ -136,9 +136,10 @@ pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
 /// d'une partie : les en-têtes de conteneur et la césure du *Ḥurban* viennent
 /// avec, sans qu'on ait à les redire.
 fn expanded_shelf(section: Section) -> AnyView {
-    let heading = title_of(section.title.clone(), section.french.clone());
+    let heading = title_of(section.title.clone(), None, section.french.clone());
     let second = second_name(
         section.title.clone(),
+        None,
         section.french.clone(),
         section.gloss.clone(),
         "mb-5",
@@ -174,11 +175,12 @@ fn expanded_shelf(section: Section) -> AnyView {
 /// Une partie sans aucun livre écrit se déplie quand même : son plan est le
 /// propos — « l'ampleur *est* le propos ».
 fn part_row(section: Section) -> AnyView {
-    let heading = title_of(section.title.clone(), section.french.clone());
+    let heading = title_of(section.title.clone(), None, section.french.clone());
     let written = section.books.iter().filter(|l| l.written).count();
     let total = section.books.len();
     let second = second_name(
         section.title.clone(),
+        None,
         section.french.clone(),
         section.gloss.clone(),
         "",
@@ -229,10 +231,11 @@ fn summary_row(element: Element) -> AnyView {
         return app_book_row(book);
     }
 
-    let name = title_of(book.title.clone(), book.french.clone());
+    let name = title_of(book.title.clone(), book.short.clone(), book.french.clone());
     let hebrew = book.hebrew.clone();
     let second = second_name(
         book.title.clone(),
+        book.short.clone(),
         book.french.clone(),
         book.gloss.clone(),
         "",
@@ -317,7 +320,7 @@ fn lay_out(section: Section) -> Vec<Element> {
 /// qui distingue *Trei Asar* — douze livres rangés ensemble — du *Ḥurban*, où
 /// le monde du texte a cessé d'exister entre deux lignes.
 fn header(c: Container) -> impl IntoView {
-    let heading = title_of(c.title.clone(), c.french.clone());
+    let heading = title_of(c.title.clone(), None, c.french.clone());
     let divider = c.divider.map(|text| {
         view! {
             // **Le filet est en or, et c'est un revirement.**
@@ -356,16 +359,23 @@ fn header(c: Container) -> impl IntoView {
             // ton dépôt, je signale seulement » — et elle a bien fait : la glose
             // d'un conteneur est facultative, donc l'écart ne se voyait que sur
             // ceux qui en ont une.
-            {second_name(c.title, c.french, c.gloss, "mb-2", false)}
+            {second_name(c.title, None, c.french, c.gloss, "mb-2", false)}
         </li>
     }
 }
 
 /// Le titre d'un livre ou d'une section, dans le registre du lecteur — voir
 /// [`Register::title`](crate::domain::register::Register::title).
-fn title_of(ont: String, french: String) -> impl Fn() -> String + Send + Sync + 'static {
+///
+/// `short` is the vault's short name of a **book**; a section has none, and
+/// passes `None`.
+fn title_of(
+    ont: String,
+    short: Option<String>,
+    french: String,
+) -> impl Fn() -> String + Send + Sync + 'static {
     let register = register();
-    move || register.get().title(&ont, &french)
+    move || register.get().book_title(&ont, short.as_deref(), &french)
 }
 
 /// Le nom sous le titre, dans le registre du lecteur — voir
@@ -381,6 +391,7 @@ fn title_of(ont: String, french: String) -> impl Fn() -> String + Send + Sync + 
 /// jamais eu, comme chez l'app.
 fn second_name(
     ont: String,
+    short: Option<String>,
     french: String,
     gloss: Option<String>,
     margin: &'static str,
@@ -389,7 +400,7 @@ fn second_name(
     let register = register();
     move || {
         let register = register.get();
-        let text = register.subtitle(&ont, &french, gloss.as_deref())?;
+        let text = register.book_subtitle(&ont, short.as_deref(), &french, gloss.as_deref())?;
         let italic = book && register.french_is_title(&french);
         Some(view! {
             <p
@@ -476,7 +487,7 @@ mod tests {
 /// La rangée d'un livre, comme `BookRow` dans `BibleTab.swift`.
 fn app_book_row(book: BookEntry) -> AnyView {
     let rank = book.rank;
-    let name = title_of(book.title.clone(), book.french.clone());
+    let name = title_of(book.title.clone(), book.short.clone(), book.french.clone());
     let upright = {
         let register = register();
         let french = book.french.clone();
@@ -486,6 +497,7 @@ fn app_book_row(book: BookEntry) -> AnyView {
     let written = book.written;
     let second = second_name(
         book.title.clone(),
+        book.short.clone(),
         book.french.clone(),
         book.gloss.clone(),
         "",

@@ -29,6 +29,85 @@
 
 use serde::{Deserialize, Serialize};
 
+/// How the number of a numbered book is written.
+///
+/// The vault writes it in Hebrew, **as the last word**: *Qorintiyim Alef*,
+/// *Yohanan Gimel*. A reader may prefer the digit first, as in the Bibles they
+/// know: *1 Qorintiyim*. Port of `BookNumbering`, ONTKit
+/// `Corpus/BookNaming.swift` (ONTBibleApp#674).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+// Stored in the browser under these names, which therefore never translate.
+#[serde(rename_all = "lowercase")]
+pub enum BookNumbering {
+    /// *Qorintiyim Alef* — the vault's writing.
+    #[default]
+    Hebrew,
+    /// *1 Qorintiyim*.
+    Digits,
+}
+
+/// The ONT name of a book, as the reader chose to read it.
+///
+/// Gloire, 16 December 2026: a **short** name by default — the addressee or
+/// the author, without the genre prefix: *El Titos* → *Titos*, *Igeret
+/// Yohanan Alef* → *Yohanan Alef* —, and the full name for whoever turns it
+/// on. The short name comes from the vault (the `Court` column of
+/// `corpus-order.md`); a book that declares none keeps its title.
+///
+/// Only the **ONT name** changes. With the bridge on, the French stays the
+/// title and this name goes underneath.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct BookNaming {
+    /// The vault's full name rather than the short one.
+    pub full: bool,
+    pub numbering: BookNumbering,
+}
+
+impl BookNaming {
+    /// The words the vault writes as a final number. The corpus uses none
+    /// past *Gimel*; *Dalet* waits for the next book in four. *He* is left out:
+    /// it is also a word, and a fifth part exists nowhere.
+    const HEBREW_ORDINALS: [(&'static str, u32); 4] =
+        [("Alef", 1), ("Bet", 2), ("Gimel", 3), ("Dalet", 4)];
+
+    /// The name to show, from the vault's title and its short name.
+    pub fn name(self, title: &str, short: Option<&str>) -> String {
+        let chosen = match short.filter(|s| !self.full && !s.trim().is_empty()) {
+            Some(short) => short,
+            None => title,
+        };
+        match self.numbering {
+            BookNumbering::Hebrew => chosen.to_string(),
+            BookNumbering::Digits => Self::digits_first(chosen),
+        }
+    }
+
+    /// *Qorintiyim Alef* → *1 Qorintiyim*. A name without a final number stays
+    /// as it is, and so does a name made of the number alone: it would have
+    /// nothing to precede.
+    fn digits_first(name: &str) -> String {
+        let Some((rest, last)) = name.rsplit_once(' ') else {
+            return name.to_string();
+        };
+        let rest = rest.trim();
+        // « alef » as well as « Alef »: the vault writes both in its titles.
+        // Only the first letter is raised, exactly as the app does.
+        let mut letters = last.chars();
+        let capitalized: String = letters
+            .next()
+            .map(|first| first.to_uppercase().chain(letters).collect())
+            .unwrap_or_default();
+        let number = Self::HEBREW_ORDINALS
+            .iter()
+            .find(|(word, _)| *word == capitalized)
+            .map(|(_, n)| n);
+        match number {
+            Some(n) if !rest.is_empty() => format!("{n} {rest}"),
+            _ => name.to_string(),
+        }
+    }
+}
+
 // `BRIDGES`, `UNIT_WORD`, `UNITS_WORD` — engendrés par `build.rs` depuis le
 // catalogue de l'app, `app/Resources/Ponts.xcstrings`.
 include!(concat!(env!("OUT_DIR"), "/bridges.rs"));
@@ -113,9 +192,33 @@ pub struct Register {
     /// La langue du pont — `None` : celle de l'interface, c'est-à-dire le
     /// français tant que le site ne sert que lui.
     pub bridge_language: Option<BridgeLanguage>,
+    /// Short or full book names, and how their number is written.
+    pub naming: BookNaming,
 }
 
 impl Register {
+    /// The ONT name of a **book**, as the reader chose it. Sections keep their
+    /// name: only books have a short name and a number.
+    pub fn book_name(self, title: &str, short: Option<&str>) -> String {
+        self.naming.name(title, short)
+    }
+
+    /// [`Self::title`] for a book: its ONT name goes through the naming first.
+    pub fn book_title(self, title: &str, short: Option<&str>, french: &str) -> String {
+        self.title(&self.book_name(title, short), french)
+    }
+
+    /// [`Self::subtitle`] for a book.
+    pub fn book_subtitle(
+        self,
+        title: &str,
+        short: Option<&str>,
+        french: &str,
+        gloss: Option<&str>,
+    ) -> Option<String> {
+        self.subtitle(&self.book_name(title, short), french, gloss)
+    }
+
     /// Le titre d'un livre ou d'une section.
     ///
     /// En titre, un pont prend sa majuscule initiale, et elle seule. Les ponts
@@ -218,13 +321,19 @@ impl Register {
     /// relire tel quel figerait le registre du jour de la lecture. C'est le
     /// `ReadingModel.unitTitle` de l'app. Une introduction, ou un titre qui
     /// n'a pas la forme « livre rang », garde le titre retenu.
-    pub fn unit_title(self, recorded: &str, ont: &str, french: &str) -> String {
+    pub fn unit_title(
+        self,
+        recorded: &str,
+        ont: &str,
+        short: Option<&str>,
+        french: &str,
+    ) -> String {
         let rank = recorded
             .strip_prefix(ont)
             .and_then(|rest| rest.strip_prefix(' '))
             .filter(|n| n.bytes().all(|b| b.is_ascii_digit()) && n.bytes().any(|b| b != b'0'));
         match rank {
-            Some(n) => format!("{} {n}", self.title(ont, french)),
+            Some(n) => format!("{} {n}", self.book_title(ont, short, french)),
             None => recorded.to_string(),
         }
     }
@@ -293,17 +402,101 @@ mod tests {
         received_french: true,
         ont_title_kept: false,
         bridge_language: None,
+        naming: BookNaming {
+            full: false,
+            numbering: BookNumbering::Hebrew,
+        },
     };
     const OFF: Register = Register {
         received_french: false,
         ont_title_kept: false,
         bridge_language: None,
+        naming: BookNaming {
+            full: false,
+            numbering: BookNumbering::Hebrew,
+        },
     };
     const EDITION: Register = Register {
         received_french: true,
         ont_title_kept: true,
         bridge_language: None,
+        naming: BookNaming {
+            full: false,
+            numbering: BookNumbering::Hebrew,
+        },
     };
+
+    #[test]
+    fn a_recorded_unit_title_takes_the_short_name() {
+        assert_eq!(
+            OFF.unit_title("El Titos 2", "El Titos", Some("Titos"), "Tite"),
+            "Titos 2"
+        );
+        assert_eq!(
+            ON.unit_title("El Titos 2", "El Titos", Some("Titos"), "Tite"),
+            "Tite 2"
+        );
+        assert_eq!(
+            OFF.book_subtitle("El Titos", Some("Titos"), "Tite", None)
+                .as_deref(),
+            Some("Tite")
+        );
+        assert_eq!(
+            ON.book_subtitle("El Titos", Some("Titos"), "Tite", None)
+                .as_deref(),
+            Some("Titos")
+        );
+    }
+
+    /// `BookNamingTests`, case by case.
+    #[test]
+    fn the_short_name_is_the_default_and_the_title_its_fallback() {
+        let standard = BookNaming::default();
+        assert_eq!(standard.name("El Titos", Some("Titos")), "Titos");
+        assert_eq!(standard.name("Bereshit", None), "Bereshit");
+        assert_eq!(standard.name("El Titos", Some("")), "El Titos");
+        let full = BookNaming {
+            full: true,
+            ..standard
+        };
+        assert_eq!(full.name("El Titos", Some("Titos")), "El Titos");
+    }
+
+    #[test]
+    fn digits_move_the_final_hebrew_number_first() {
+        let digits = BookNaming {
+            full: false,
+            numbering: BookNumbering::Digits,
+        };
+        assert_eq!(digits.name("Qorintiyim Alef", None), "1 Qorintiyim");
+        assert_eq!(
+            digits.name("Igeret Yohanan Gimel", Some("Yohanan Gimel")),
+            "3 Yohanan"
+        );
+        assert_eq!(digits.name("Shemuel alef", None), "1 Shemuel");
+        // Digits apply to full names too.
+        let full = BookNaming {
+            full: true,
+            ..digits
+        };
+        assert_eq!(
+            full.name("Igeret Yohanan Alef", Some("Yohanan Alef")),
+            "1 Igeret Yohanan"
+        );
+    }
+
+    #[test]
+    fn a_name_without_a_final_number_is_left_alone() {
+        let digits = BookNaming {
+            full: false,
+            numbering: BookNumbering::Digits,
+        };
+        assert_eq!(digits.name("Bereshit", None), "Bereshit");
+        assert_eq!(digits.name("Alef", None), "Alef");
+        assert_eq!(digits.name("Divrei He", None), "Divrei He");
+        assert_eq!(digits.name("Divrei Hayamim", None), "Divrei Hayamim");
+        assert_eq!(digits.name("Shir Hashirim", None), "Shir Hashirim");
+    }
 
     #[test]
     fn french_on_puts_the_bridge_in_title() {
@@ -402,15 +595,15 @@ mod tests {
     #[test]
     fn a_recorded_unit_title_follows_the_register_of_the_day() {
         assert_eq!(
-            ON.unit_title("Bereshit 3", "Bereshit", "Genèse"),
+            ON.unit_title("Bereshit 3", "Bereshit", None, "Genèse"),
             "Genèse 3"
         );
         assert_eq!(
-            OFF.unit_title("Bereshit 3", "Bereshit", "Genèse"),
+            OFF.unit_title("Bereshit 3", "Bereshit", None, "Genèse"),
             "Bereshit 3"
         );
         assert_eq!(
-            EDITION.unit_title("Bereshit 3", "Bereshit", "Genèse"),
+            EDITION.unit_title("Bereshit 3", "Bereshit", None, "Genèse"),
             "Bereshit 3"
         );
     }
@@ -490,7 +683,10 @@ mod tests {
             "Bereshit",
             "Shemot 2",
         ] {
-            assert_eq!(ON.unit_title(recorded, "Bereshit", "Genèse"), recorded);
+            assert_eq!(
+                ON.unit_title(recorded, "Bereshit", None, "Genèse"),
+                recorded
+            );
         }
     }
 }

@@ -116,6 +116,7 @@ pub fn register() -> Signal<crate::domain::register::Register> {
         received_french: prefs.get().french,
         ont_title_kept,
         bridge_language: prefs.get().bridge_language,
+        naming: prefs.get().book_naming(),
     })
 }
 

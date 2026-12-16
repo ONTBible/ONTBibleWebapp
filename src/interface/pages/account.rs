@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use crate::domain::register::BridgeLanguage;
+use crate::domain::register::{BookNumbering, BridgeLanguage};
 use leptos_router::components::A;
 use leptos_router::hooks::use_query_map;
 
@@ -489,6 +489,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                     struct BookGroup {
                         book_id: String,
                         ont_title: String,
+                        short: Option<String>,
                         french: String,
                         gloss: Option<String>,
                         verses: Vec<crate::api::HighlightedVerse>,
@@ -500,6 +501,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                             _ => groups.push(BookGroup {
                                 book_id: v.book_id.clone(),
                                 ont_title: v.book_title.clone(),
+                                short: v.book_short.clone(),
                                 french: v.french_book.clone(),
                                 gloss: v.book_gloss.clone(),
                                 verses: vec![v],
@@ -551,7 +553,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
 
                         {groups
                             .into_iter()
-                            .map(|BookGroup { ont_title: ont, french, gloss, verses, .. }| {
+                            .map(|BookGroup { ont_title: ont, short, french, gloss, verses, .. }| {
                                 // **Le titre et le nom de dessous suivent le
                                 // registre**, comme l'en-tête de `MesSurlignages`
                                 // depuis #488 : le français reçu allumé met
@@ -561,11 +563,17 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                                 // quel que soit le réglage — la glose n'arrivait
                                 // jamais jusqu'à cet écran.
                                 let heading = {
-                                    let (ont, french) = (ont.clone(), french.clone());
-                                    move || register.get().title(&ont, &french)
+                                    let (ont, short, french) =
+                                        (ont.clone(), short.clone(), french.clone());
+                                    move || register.get().book_title(&ont, short.as_deref(), &french)
                                 };
                                 let second = move || {
-                                    register.get().subtitle(&ont, &french, gloss.as_deref())
+                                    register.get().book_subtitle(
+                                        &ont,
+                                        short.as_deref(),
+                                        &french,
+                                        gloss.as_deref(),
+                                    )
                                 };
                                 view! {
                                     <section class="mb-10">
@@ -619,6 +627,23 @@ fn VerseItem(v: crate::api::HighlightedVerse) -> impl IntoView {
         &v.verse.to_string(),
     );
 
+    // The reference follows the reader's naming and register, as
+    // `MesSurlignages` does since ONTBibleApp#674.
+    let reference = {
+        let register = crate::interface::design::register();
+        let (recorded, ont, short, french) = (
+            v.unit_title.clone(),
+            v.book_title.clone(),
+            v.book_short.clone(),
+            v.french_book.clone(),
+        );
+        move || {
+            register
+                .get()
+                .unit_title(&recorded, &ont, short.as_deref(), &french)
+        }
+    };
+
     view! {
         <li class="mb-6 border-s-2 ps-4" style=format!("border-color: {tint}")>
             // Le renvoi à gauche, la date à droite — la disposition de
@@ -627,7 +652,7 @@ fn VerseItem(v: crate::api::HighlightedVerse) -> impl IntoView {
             <div class="flex items-baseline justify-between gap-4">
                 <Link href=path>
                     <span class="tabular-figures text-sm text-ink-soft">
-                        {v.unit_title} ":" {v.verse}
+                        {reference} ":" {v.verse}
                     </span>
                 </Link>
                 <span class="tabular-figures shrink-0 text-sm text-ink-soft/70">
@@ -1116,6 +1141,58 @@ fn RegistrySection() -> impl IntoView {
                         }
                     })
             }}
+            // **Short names by default, full ones for whoever turns them on**
+            // — Gloire, 16 December 2026 (ONTBibleApp#674): « Titos » rather
+            // than « El Titos ». Shown with the bridge on too: the ONT name
+            // then goes under the French, and that is what this changes.
+            <li>
+                <label class="group flex cursor-pointer items-center justify-between gap-6 px-4 py-3.5">
+                    <span class="text-ink">"Noms complets"</span>
+                    <input
+                        type="checkbox"
+                        class="peer sr-only"
+                        prop:checked=move || prefs.get().full_book_names
+                        on:change=move |_| prefs.update(|p| p.full_book_names = !p.full_book_names)
+                    />
+                    <span class="relative h-6 w-11 shrink-0 rounded-full bg-ink-soft/25 transition-colors peer-checked:bg-accent/40 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-accent motion-reduce:transition-none">
+                        <span class="absolute top-1/2 start-0.5 size-5 -translate-y-1/2 rounded-full bg-ink-soft transition-transform group-has-[:checked]:translate-x-5 group-has-[:checked]:bg-accent motion-reduce:transition-none"></span>
+                    </span>
+                </label>
+            </li>
+            <li>
+                <label class="flex items-center justify-between gap-6 px-4 py-3.5">
+                    <span class="text-ink">"Numérotation des livres"</span>
+                    <select
+                        class="max-w-[12rem] rounded-md bg-transparent text-end text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
+                        on:change=move |event| {
+                            let digits = event_target_value(&event) == "digits";
+                            prefs
+                                .update(|p| {
+                                    p.book_numbering = if digits {
+                                        BookNumbering::Digits
+                                    } else {
+                                        BookNumbering::Hebrew
+                                    };
+                                });
+                        }
+                    >
+                        // The Hebrew words as the vault writes them, then
+                        // digits: neither translates.
+                        <option
+                            value="hebrew"
+                            selected=move || prefs.get().book_numbering == BookNumbering::Hebrew
+                        >
+                            "Alef, Bet"
+                        </option>
+                        <option
+                            value="digits"
+                            selected=move || prefs.get().book_numbering == BookNumbering::Digits
+                        >
+                            "1, 2"
+                        </option>
+                    </select>
+                </label>
+            </li>
         </Group>
         <SectionFooter>
             "Allumé, les livres portent le nom qu'on leur connaît — « Apocalypse », "

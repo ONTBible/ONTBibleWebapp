@@ -103,6 +103,9 @@ pub struct BookDto {
     /// complet d'un livre ne le porte pas : il vient du sommaire.
     #[serde(rename = "glose", default)]
     pub gloss: Option<String>,
+    /// The vault's short name — `Register::book_name`.
+    #[serde(rename = "court", default)]
+    pub short: Option<String>,
     #[serde(rename = "unites")]
     pub units: Vec<UnitDto>,
     #[serde(rename = "versets")]
@@ -145,6 +148,7 @@ pub async fn book(id: String) -> Result<Option<BookDto>, ServerFnError> {
         french: book.french.clone(),
         hebrew: book.hebrew.clone(),
         gloss,
+        short: book.short.clone(),
         units,
         verses: book.verse_count(),
     }))
@@ -185,6 +189,9 @@ pub struct PassageDto {
     /// est éteint — `Register::subtitle`, comme `headerNames` chez l'app.
     #[serde(rename = "livre_glose", default)]
     pub book_gloss: Option<String>,
+    /// The book's short name — `Register::book_name`.
+    #[serde(rename = "livre_court", default)]
+    pub book_short: Option<String>,
     #[serde(rename = "chapitre")]
     pub chapter: crate::domain::corpus::Chapter,
     #[serde(rename = "precedent")]
@@ -235,6 +242,7 @@ pub async fn passage(book: String, unit: String) -> Result<Option<PassageDto>, S
     Ok(Some(PassageDto {
         book_id: found_book.id.clone(),
         book_title: found_book.title.clone(),
+        book_short: found_book.short.clone(),
         french_book: found_book.french.clone(),
         book_gloss: crate::domain::corpus::book_entry(
             corpus()?.table_of_contents(),
@@ -877,6 +885,9 @@ pub struct HighlightedVerse {
     /// Sa glose — le second nom quand le lecteur a éteint le français reçu.
     #[serde(rename = "livre_glose", default)]
     pub book_gloss: Option<String>,
+    /// Its short name — `Register::book_name`.
+    #[serde(rename = "livre_court", default)]
+    pub book_short: Option<String>,
     #[serde(rename = "unite_id")]
     pub unit_id: String,
     /// Le titre de l'unité — « Bereshit 1 ».
@@ -997,6 +1008,7 @@ pub async fn my_verses() -> Result<Vec<HighlightedVerse>, ServerFnError> {
             when_displayed: french_date(marked.updated_at),
             book_id: marked.book_id.clone(),
             book_title: book.title.clone(),
+            book_short: book.short.clone(),
             unit_id: marked.chapter_id.clone(),
             unit_title: unit.title.clone(),
             verse: marked.verse,
@@ -1209,6 +1221,12 @@ pub struct SearchHitDto {
     pub book_id: String,
     #[serde(rename = "livre_titre")]
     pub book_title: String,
+    /// The book's short name and French bridge, so that the reference follows
+    /// the reader's naming and register (ONTBibleApp#674).
+    #[serde(rename = "livre_court", default)]
+    pub book_short: Option<String>,
+    #[serde(rename = "livre_francais", default)]
+    pub french_book: String,
     #[serde(rename = "unite_id")]
     pub unit_id: String,
     #[serde(rename = "unite_titre")]
@@ -1255,6 +1273,8 @@ pub async fn search(query: String, scope: String) -> Result<Vec<SearchHitDto>, S
         };
         output.push(SearchHitDto {
             book_title: book.title.clone(),
+            book_short: book.short.clone(),
+            french_book: book.french.clone(),
             unit_title: unit.title.clone(),
             book_id: t.book_id,
             unit_id: t.unit_id,

@@ -856,7 +856,7 @@ fn Sidebar() -> impl IntoView {
                                     .iter()
                                     .flat_map(|s| s.books.iter())
                                     .filter(|l| l.written)
-                                    .map(|l| (l.id.clone(), l.title.clone(), l.french.clone()))
+                                    .map(|l| (l.id.clone(), (l.title.clone(), l.short.clone()), l.french.clone()))
                                     .collect();
                                 if books.is_empty() {
                                     return None;
@@ -944,7 +944,12 @@ fn Sidebar() -> impl IntoView {
                                                                 >
                                                                     <Icon name="feuillets" />
                                                                     <span class="truncate">
-                                                                        {move || register.get().title(&ont, &french)}
+                                                                        {move || {
+                                                                            let (title, short) = &ont;
+                                                                            register
+                                                                                .get()
+                                                                                .book_title(title, short.as_deref(), &french)
+                                                                        }}
                                                                     </span>
                                                                 </A>
                                                             </li>
