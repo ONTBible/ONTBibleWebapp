@@ -521,12 +521,23 @@ fn render_block(
         //
         // **Sous la webapp, plus de filet** : `.corpus-quote` dans la feuille,
         // depuis ONTBibleApp#479.
-        TextBlock::Quote(nodes) => view! {
-            <blockquote class="corpus-quote my-10 border-s-2 border-gold/30 ps-6 italic text-ink-soft">
-                {render(&prepare(&nodes, p))}
-            </blockquote>
+        TextBlock::Quote(nodes) => {
+            // Une citation de fiche se pose entre « », sauf si elle s'ouvre
+            // déjà sur un guillemet (`BlocDeFiche.entreGuillemets`,
+            // ONTBibleApp#745). La feuille ne les pose que dans une fiche.
+            let quoted = crate::domain::reading::body(&nodes)
+                .trim_start()
+                .starts_with('«');
+            view! {
+                <blockquote
+                    class="corpus-quote my-10 border-s-2 border-gold/30 ps-6 italic text-ink-soft"
+                    class=("needs-guillemets", !quoted)
+                >
+                    {render(&prepare(&nodes, p))}
+                </blockquote>
+            }
+            .into_any()
         }
-        .into_any(),
 
         // Le tableau déborde par le bas plutôt que d'élargir la page : sur un
         // téléphone, trois colonnes de prose ne tiennent pas dans la mesure, et

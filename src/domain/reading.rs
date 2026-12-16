@@ -840,7 +840,11 @@ fn tighten(nodes: Vec<Node>) -> Vec<Node> {
         .into_iter()
         .enumerate()
         .map(|(rank, node)| match node {
-            Node::Text(text) => Node::Text(tighten_text(&text, rank == 0, rank == last)),
+            Node::Text(text) => Node::Text(tighten_text(
+                &without_empty_parentheses(&text),
+                rank == 0,
+                rank == last,
+            )),
             Node::Gloss(children) => Node::Gloss(tighten(children)),
             Node::Emphasis(children) => Node::Emphasis(tighten(children)),
             Node::Em(children) => Node::Em(tighten(children)),
@@ -854,6 +858,31 @@ fn tighten(nodes: Vec<Node>) -> Vec<Node> {
         // de texte sans texte, que le rendu traduirait en balise vide.
         .filter(|node| !matches!(node, Node::Text(t) if t.is_empty()))
         .collect()
+}
+
+/// Les parenthèses qu'un niveau 3 éteint laisse vides, et le blanc qui les
+/// précède : « basar () » redevient « basar ».
+///
+/// Le nœud hébreu part, mais quand ses parenthèses vivent dans le texte
+/// voisin, elles restent — et la fusion des fragments les rapproche en
+/// « () ». ONTBibleApp#751 : `\s*\(\s*\)` tombe après la fusion. Écrit à la
+/// main : le domaine compile aussi en wasm, sans `regex`.
+fn without_empty_parentheses(text: &str) -> String {
+    let mut output = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(open) = rest.find('(') {
+        let after = &rest[open + 1..];
+        let inner = after.len() - after.trim_start().len();
+        if after[inner..].starts_with(')') {
+            output.push_str(rest[..open].trim_end());
+            rest = &after[inner + 1..];
+        } else {
+            output.push_str(&rest[..=open]);
+            rest = after;
+        }
+    }
+    output.push_str(rest);
+    output
 }
 
 fn tighten_text(text: &str, first: bool, last: bool) -> String {
@@ -892,6 +921,15 @@ fn tighten_text(text: &str, first: bool, last: bool) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    /// Un niveau 3 éteint ne laisse pas « () » derrière lui.
+    #[test]
+    fn empty_parentheses_fall() {
+        assert_eq!(without_empty_parentheses("basar () et"), "basar et");
+        assert_eq!(without_empty_parentheses("basar ( )."), "basar.");
+        assert_eq!(without_empty_parentheses("(texte) reste"), "(texte) reste");
+        assert_eq!(without_empty_parentheses("rien"), "rien");
+    }
 
     /// Le saut qui coud deux versets d'un paragraphe tombe ; celui qui coupe
     /// un parallélisme reste.
