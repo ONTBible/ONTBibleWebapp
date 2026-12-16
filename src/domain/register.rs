@@ -245,7 +245,7 @@ impl Register {
     /// pont identique à leur nom, *Amos*, *Ruth*, *Esther* et *Daniel*, et le
     /// site les doublait.
     pub fn subtitle(self, ont: &str, french: &str, gloss: Option<&str>) -> Option<String> {
-        let bridge = non_blank(french).filter(|bridge| !same_name(bridge, ont));
+        let bridge = non_blank(french).filter(|bridge| !same_name(without_article(bridge), ont));
         if bridge.is_some() && self.french_titles() {
             return Some(ont.to_string());
         }
@@ -351,6 +351,21 @@ impl Register {
 /// tient l'écart (`infrastructure::corpus`) : sur chaque nom du corpus réel,
 /// elle compare ce verdict à celui du repli du pipeline, `ont::search::fold`,
 /// et rougit le jour où un pont ne diffère de son nom que par un accent.
+/// The bridge without its French article: « la Torah » repeats *Torah*.
+/// Gloire wanted the article (16 December 2026: « la Torah, comme les
+/// Évangiles »); without this, « Torah » would sit under « La Torah ». Port of
+/// `withoutArticle`, ONTKit `Registre.swift` (ONTBibleApp#679).
+fn without_article(text: &str) -> &str {
+    // The articles of the French bridge, which are removed — never translated.
+    const ARTICLES: [&str; 5] = ["la ", "le ", "les ", "l'", "l\u{2019}"];
+    let lowered = text.to_lowercase();
+    ARTICLES
+        .iter()
+        .find(|article| lowered.starts_with(*article))
+        .and_then(|article| text.get(article.len()..))
+        .unwrap_or(text)
+}
+
 pub fn same_name(a: &str, b: &str) -> bool {
     fold(a) == fold(b)
 }
@@ -445,6 +460,22 @@ mod tests {
             ON.book_subtitle("El Titos", Some("Titos"), "Tite", None)
                 .as_deref(),
             Some("Titos")
+        );
+    }
+
+    #[test]
+    fn a_bridge_that_only_adds_its_article_is_not_repeated() {
+        assert_eq!(ON.title("Torah", "la Torah"), "La Torah");
+        assert_eq!(ON.subtitle("Torah", "la Torah", None), None);
+        assert_eq!(
+            OFF.subtitle("Torah", "la Torah", Some("l'instruction"))
+                .as_deref(),
+            Some("l'instruction")
+        );
+        // A bridge that says something else keeps its place.
+        assert_eq!(
+            ON.subtitle("Torah", "la Loi", None).as_deref(),
+            Some("Torah")
         );
     }
 
