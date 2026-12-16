@@ -695,6 +695,21 @@ def main() -> None:
     # garde ne doit pas dépendre du soin de celui qui l'appelle. Échouer avant
     # d'agir ne laisse rien à rattraper.
     manifeste_du_pipeline = json.loads((SOURCE / "manifest.json").read_text())
+
+    # Vérifier ou relever la forme : deux gestes qui ne publient rien, donc qui
+    # n'ont pas besoin de la date. Placés après elle, ils échouaient dans
+    # `eprouver.yml`, où le pipeline ne date pas le corpus — c'est le
+    # déploiement qui le fait, par `ONT_GENERE`. Une garde de forme qui tombe
+    # sur une question de date accuse le mauvais coupable.
+    if "--forme" in sys.argv or "--relever-la-forme" in sys.argv:
+        verifier_les_types_emis()
+        contrat = lire_le_contrat(manifeste_du_pipeline)
+        if "--relever-la-forme" in sys.argv:
+            ecrire_la_forme(contrat)
+        else:
+            verifier_la_forme(contrat)
+        return
+
     genere = manifeste_du_pipeline.get("generatedAt", "")
     verifier_la_date(genere)
 
@@ -707,16 +722,7 @@ def main() -> None:
     # liseuses **acceptent**, la troisième ne fait que recopier une déclaration.
     verifier_les_types_emis()
     contrat = lire_le_contrat(manifeste_du_pipeline)
-
-    # Relever ou seulement vérifier la forme : deux gestes de mainteneur, qui
-    # n'écrivent rien sous target/.
-    if "--relever-la-forme" in sys.argv:
-        ecrire_la_forme(contrat)
-        return
     verifier_la_forme(contrat)
-    if "--forme" in sys.argv:
-        return
-
     verifier_l_accord_des_liseuses()
 
     if SORTIE.exists():
