@@ -84,7 +84,7 @@ pub fn Author() -> impl IntoView {
                 <Term lemma="ʾelohim">"ʾElohim"</Term> ", "
                 <Term lemma="ruaḥ">"ruaḥ"</Term> ", "
                 <Term lemma="nefesh">"nefesh"</Term> ", "
-                <Term lemma="kaḇod">"kaḇod"</Term> ", "
+                <Term lemma="kavod">"kavod"</Term> ", "
                 <Term lemma="tsedaqah">"tsedaqah"</Term> ". "
                 "Un mot mal traduit vaut moins qu'un mot laissé en hébreu."
             </p>
