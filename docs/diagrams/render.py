@@ -20,10 +20,10 @@ import pathlib
 import subprocess
 import sys
 
-# The app's palette (ONTBibleWebapp/style/main.css): night page, card, ivory
+# The app's palette (ONTBibleWebapp/style/jetons.css, --ont-background for the page): night page, card, ivory
 # text, gold. Light: parchment and aubergine.
 THEMES = {
-    "dark": dict(page="#1B0C10", card="#261016", text="#EDE3D6", gold="#CDBE83",
+    "dark": dict(page="#18090D", card="#261016", text="#EDE3D6", gold="#CDBE83",
                  copper="#BA8C6C", line="#CDBE83", group="#2A2128", muted="#9D948B"),
     "light": dict(page="#FAF5EB", card="#FFFDF8", text="#421B26", gold="#7A5F22",
                   copper="#862742", line="#421B26", group="#F1E8D8", muted="#6B5A4E"),
