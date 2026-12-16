@@ -9070,8 +9070,9 @@ warnings, mets la nouvelle version de Tailwind aussi ».
 - **Tailwind 4.2.1 → 4.3.5.** cargo-leptos ne lit la version **que dans
   l'environnement** : il ignore délibérément `LEPTOS_TAILWIND_VERSION` dans
   `.env` (config/dotenvs.rs, v0.3.7). Elle est donc posée dans `eprouver.yml`,
-  `deployer.yml`, `deployer.sh` et `~/.zshenv`, et ces quatre endroits se
-  déplacent ensemble.
+  `deployer.yml` et `deployer.sh`. Sur le Mac, elle se pose à la main —
+  `export LEPTOS_TAILWIND_VERSION=v4.3.5` dans `~/.zshenv` —, une session
+  n'ayant pas à écrire dans la configuration du shell de Gloire.
 - **Zéro avertissement** de `cargo check` et de clippy, côté serveur comme côté
   wasm. Vérifié par code de sortie avec `-D warnings`, et par un témoin (une
   fonction morte ajoutée exprès fait rougir). Deux lints restent assumés par

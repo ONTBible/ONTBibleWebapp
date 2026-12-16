@@ -75,8 +75,8 @@ env:
   # version par défaut (4.2.1 pour cargo-leptos 0.3.7) et le signale. La valeur
   # vit dans l'**environnement** et nulle part ailleurs : cargo-leptos ignore
   # délibérément cette clé dans `.env` (config/dotenvs.rs, v0.3.7). Les mêmes
-  # quatre endroits la portent — eprouver.yml, deployer.yml, deployer.sh, et
-  # `~/.zshenv` sur le Mac — et se déplacent ensemble.
+  # endroits la portent — eprouver.yml, deployer.yml, deployer.sh, et
+  # l'environnement du Mac (`export` dans `~/.zshenv`) — et se déplacent ensemble.
   LEPTOS_TAILWIND_VERSION: v4.3.5
   # Épinglée, et pas `stable`.
   #
