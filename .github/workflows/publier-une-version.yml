@@ -49,7 +49,7 @@ jobs:
   publier:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           # L'historique entier : `gh release --generate-notes` compose ses
           # notes depuis les commits depuis la release précédente, et un clone

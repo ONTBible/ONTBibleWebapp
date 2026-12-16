@@ -9111,6 +9111,13 @@ warnings, mets la nouvelle version de Tailwind aussi ».
   `#[expect(…, reason)]` : les neuf arguments de `judge`, portés de l'app, et
   l'absence de `Default` pour `Pkce`, qui est tiré au hasard.
 
+- **Le dernier avertissement était dans la CI** : « Node.js 20 is deprecated »,
+  porté par `actions/checkout@v4` et `configure-aws-credentials@v4`. Ils passent
+  à `checkout@v5` et `configure-aws-credentials@v6`, la plus petite version qui
+  tourne sous Node 24 : `runs.using` lu dans chaque `action.yml`, et notes de
+  version lues — v5 de checkout ne change **que** Node ; v6 d'AWS ajoute Node
+  24 à la gestion des booléens de v5, et le déploiement n'en passe aucun.
+
 **Le rendu n'a pas bougé** : huit pages capturées sur la construction de `main`
 et sur la branche, identiques au pixel, la barre de Safari exceptée. Et
 l'hydratation tient : 10 navigations sur 10 par le routeur, dans les deux

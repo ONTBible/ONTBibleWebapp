@@ -106,7 +106,7 @@ jobs:
 
     steps:
       - name: Le site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ONTBibleWebapp
 
@@ -138,7 +138,7 @@ jobs:
       # qui justifiait `dev`, et la bascule n'a été fusionnée qu'une fois sa
       # protection posée.
       - name: Le pipeline
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ONTBible/ONTBibleApp
           ref: webapp
@@ -217,7 +217,7 @@ jobs:
           echo "  la liseuse en vente lit le schéma $en_vente"
 
       - name: Le vault
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ONTBible/ONTBibleTranslation
           # `lambda-corpus` depuis le 11 décembre 2026 (`main` avant), **nommée**.
@@ -433,7 +433,7 @@ jobs:
           cd target/lambda/ontbible && zip -q paquet.zip bootstrap hash.txt
 
       - name: AWS
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::274399924176:role/ont-site-github
           aws-region: ${{ env.REGION }}

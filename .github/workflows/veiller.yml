@@ -65,12 +65,12 @@ jobs:
 
     steps:
       - name: Le site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ONTBibleWebapp
 
       - name: Le pipeline
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ONTBible/ONTBibleApp
           # La branche que clonent `eprouver.yml` et `deployer.yml` — `webapp`
@@ -80,7 +80,7 @@ jobs:
           path: ONTBibleApp
 
       - name: Le vault
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ONTBible/ONTBibleTranslation
           # `lambda-corpus` depuis le 11 décembre 2026 (`main` avant), **nommée**.
