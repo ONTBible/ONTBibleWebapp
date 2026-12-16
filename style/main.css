@@ -3686,6 +3686,60 @@ select,
   white-space: normal;
 }
 
+/* **Un tableau de fiche se lit rangée par rangée sur téléphone** — la
+ * première cellule en titre, les autres dessous. C'est le dessin de l'app
+ * depuis ONTBibleApp#745 : la grille débordait, et la faire défiler de côté
+ * cache la moitié de ce qu'une rangée dit. Sur grand écran, la vraie table
+ * reste. Les en-têtes tombent avec la grille : sans colonnes, ils ne
+ * désignent plus rien. */
+@media (width < 40rem) {
+  .entry-definition table,
+  .entry-definition tbody,
+  .entry-definition tr,
+  .entry-definition td {
+    display: block;
+    width: auto;
+    min-width: 0;
+  }
+  .entry-definition thead {
+    display: none;
+  }
+  .entry-definition tr {
+    padding-block: 0.9rem;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-hairline) 40%, transparent);
+  }
+  .entry-definition td {
+    padding: 0;
+    border: 0;
+  }
+  .entry-definition td:first-child {
+    font-weight: 600;
+    color: var(--color-ink-strong);
+  }
+  .entry-definition td + td {
+    margin-top: 0.3rem;
+    color: var(--color-ink-soft);
+  }
+}
+
+/* **Une citation de fiche se lit comme dans un livre du corpus** : en retrait,
+ * en romain, sans barre, entre « » tenus par une espace insécable — un « ne
+ * reste jamais seul en bout de ligne. `BlocDeFiche`, ONTBibleApp#745, demandé
+ * par Gloire le 16 décembre 2026 sur une ḥuqqah. Les guillemets ne sont posés
+ * que si le texte ne s'ouvre pas déjà sur un « (`needs-guillemets`). */
+.entry-definition .corpus-quote {
+  border-inline-start-width: 0;
+  padding-inline-start: 1.375rem;
+  font-style: normal;
+  color: var(--color-ink);
+}
+.entry-definition .corpus-quote.needs-guillemets::before {
+  content: "«\00A0";
+}
+.entry-definition .corpus-quote.needs-guillemets::after {
+  content: "\00A0»";
+}
+
 /* ── L'hébreu translittéré, partout ─────────────────────────────────────────
  * Décision de Gloire du 16 décembre 2026, « vraiment PARTOUT, j'insiste » :
  * tout mot hébreu écrit en lettres latines — intraduisible, Shem,

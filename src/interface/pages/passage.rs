@@ -577,7 +577,9 @@ pub fn Passage() -> impl IntoView {
 
                                 <crate::interface::design::term_sheet::TermSheet />
 
-                                <Blocks blocks=chapter.blocks spotlight=spotlight />
+                                // Une introduction n'est pas du corpus : ses niveaux
+                                // restent visibles (ONTBibleApp#751).
+                                <Blocks blocks=chapter.blocks spotlight=spotlight all_levels=rank == 0 />
 
                                 // Les notes de bas d'unité : les décisions de
                                 // traduction que le vault consigne. Elles sont

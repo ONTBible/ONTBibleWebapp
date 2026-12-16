@@ -43,6 +43,14 @@ pub fn Blocks(
     /// Les numéros de versets que l'adresse a désignés.
     #[prop(optional)]
     spotlight: Vec<u32>,
+    /// Les gloses et l'hébreu restent visibles quels que soient les réglages.
+    ///
+    /// **Les réglages de niveaux ne valent que pour le corpus.** Une fiche du
+    /// lexique et l'introduction d'un livre les montrent toujours : « je ne
+    /// veux pas que ce paramètre impacte les intros et les ḥuqqot », a dit
+    /// Gloire le 16 décembre 2026 (ONTBibleApp#751).
+    #[prop(optional)]
+    all_levels: bool,
 ) -> impl IntoView {
     // `StoredValue` et non une capture : la vue est recalculée à chaque
     // changement de réglage, donc elle a besoin de retrouver le texte d'origine
@@ -62,7 +70,11 @@ pub fn Blocks(
     let marking = marks();
 
     move || {
-        let p = preferences.get();
+        let mut p = preferences.get();
+        if all_levels {
+            p.glosses = true;
+            p.level_3 = true;
+        }
         blocks.with_value(|blocks| {
             spotlight.with_value(|spotlight| {
                 // Continuous reading follows the text's paragraphs when the
@@ -521,12 +533,23 @@ fn render_block(
         //
         // **Sous la webapp, plus de filet** : `.corpus-quote` dans la feuille,
         // depuis ONTBibleApp#479.
-        TextBlock::Quote(nodes) => view! {
-            <blockquote class="corpus-quote my-10 border-s-2 border-gold/30 ps-6 italic text-ink-soft">
-                {render(&prepare(&nodes, p))}
-            </blockquote>
+        TextBlock::Quote(nodes) => {
+            // Une citation de fiche se pose entre « », sauf si elle s'ouvre
+            // déjà sur un guillemet (`BlocDeFiche.entreGuillemets`,
+            // ONTBibleApp#745). La feuille ne les pose que dans une fiche.
+            let quoted = crate::domain::reading::body(&nodes)
+                .trim_start()
+                .starts_with('«');
+            view! {
+                <blockquote
+                    class="corpus-quote my-10 border-s-2 border-gold/30 ps-6 italic text-ink-soft"
+                    class=("needs-guillemets", !quoted)
+                >
+                    {render(&prepare(&nodes, p))}
+                </blockquote>
+            }
+            .into_any()
         }
-        .into_any(),
 
         // Le tableau déborde par le bas plutôt que d'élargir la page : sur un
         // téléphone, trois colonnes de prose ne tiennent pas dans la mesure, et
