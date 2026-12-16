@@ -90,15 +90,17 @@ pub fn Lexicon() -> impl IntoView {
 
 /// Les quatre segments de l'app — `LexiconModel.Scope`.
 ///
-/// « Tout » avait été retiré chez elle, puis rendu sur demande de l'auteur, et
-/// son commentaire vaut ici : *lu à sa place, entre « Vocabulaire fixé » et
-/// « Shemot », il se comprend comme tout le vocabulaire, ce qui est exact.*
+/// « Tout » avait été retiré chez elle, puis rendu sur demande de l'auteur : il
+/// montre tout le vocabulaire du glossaire, pas les Shemot. **Shemot passe en
+/// troisième depuis le 16 décembre 2026** — « ce n'est pas logique de le mettre
+/// après Tout », a dit Gloire (ONTBibleApp#733). Les trois premiers sont les
+/// trois espèces ; « Tout » ferme la rangée.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Segment {
     Marks,
     Fixed,
-    All,
     Shemot,
+    All,
 }
 
 impl Segment {
@@ -180,8 +182,8 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
             parts=vec![
                 (Segment::Marks, "Intraduisibles"),
                 (Segment::Fixed, "Vocabulaire fixé"),
-                (Segment::All, "Tout"),
                 (Segment::Shemot, "Shemot"),
+                (Segment::All, "Tout"),
             ]
         />
 
