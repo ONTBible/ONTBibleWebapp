@@ -322,7 +322,7 @@ fn Screen() -> impl IntoView {
                         alt="Bereshit 3 dans l'application : le texte, ses gloses en retrait, \
                              les intraduisibles en or, l'hébreu vocalisé, les renvois \
                              soulignés vers les passages cités, et la barre des cinq \
-                             onglets — Qahal, Bible, Lexique, Chuqqot, Vous."
+                             onglets — Qahal, Bible, Lexique, Ḥuqqot, Vous."
                         width="880"
                         height="1912"
                         // `loading=eager` : elle est le sujet du bloc, et la charger

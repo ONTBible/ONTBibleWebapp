@@ -9199,9 +9199,15 @@ site ni chez l'app — 984 glyphes, la version complète. WebKit le décompose e
 simulateur. Jost n'a ni `ḥ`, ni `ḇ`, ni les demi-anneaux : le navigateur les
 compose ou les emprunte, et la marque tombe à sa place. Rien à changer.
 
-**Ce qui reste ouvert, demandé au vault** : les noms propres de la prose qui
-n'ont pas de fiche (`Nevi'im`, `Ketouvim`, `Berit Hadashah`, `Yerushalayim`,
-`Yehudah`…) et les libellés d'interface (« Chuqqot », que l'app garde aussi).
+**Répondu par le vault, le même matin :**
+
+- `Yerushalayim`, `Yehudah`, `Shomron`, `Lashon ha-Qodesh` ne changent pas :
+  rien à convertir sous les règles ;
+- `Neviʾim`, `Ketouvim`, `Berit Hadashah`, `Kenesset` gardent leur forme : ce
+  sont des noms du corpus, comme les livres, et ils attendent l'étape 5 ;
+- **le libellé affiché « Chuqqot » devient « Ḥuqqot »** — l'onglet, le titre et
+  le texte de la page. La route (`/chuqqot`), le raccourci et les clés restent en
+  ASCII jusqu'à l'étape 5. L'app suivra, par iOS.
 
 **L'ordre de fusion** : le vault fusionne #197, puis ce dépôt aussitôt. Entre
 les deux, le déploiement du site déclenché par le vault rougit sur l'épreuve
