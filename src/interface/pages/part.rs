@@ -107,6 +107,12 @@ fn PartView(collection: Collection, section: Section) -> impl IntoView {
         let (ont, french, gloss) = (title.clone(), french.clone(), gloss.clone());
         move || register.get().subtitle(&ont, &french, gloss.as_deref())
     };
+    // Le français en titre met le nom ONT dessous : de l'hébreu, donc le jeton
+    // (ONTBibleApp#705).
+    let second_is_hebrew = Signal::derive({
+        let french = french.clone();
+        move || register.get().french_is_title(&french)
+    });
     let written = section.books.iter().filter(|l| l.written).count();
     let total = section.books.len();
 
@@ -124,13 +130,24 @@ fn PartView(collection: Collection, section: Section) -> impl IntoView {
             list=true
             fil=vec![crate::interface::tree::bible_breadcrumb()]
             title=heading
+            hebrew_title=Signal::derive({
+                let french = french.clone();
+                move || !register.get().french_is_title(&french)
+            })
             lede=Some(Box::new(move || {
                 view! {
                     <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                         {move || {
                             second_name()
                                 .map(|name| {
-                                    view! { <span class="text-[0.95em] text-ink-soft">{name}</span> }
+                                    view! {
+                                        <span
+                                            class="text-[0.95em] text-ink-soft"
+                                            class=("hebrew-latin", second_is_hebrew.get())
+                                        >
+                                            {name}
+                                        </span>
+                                    }
                                 })
                         }}
                         <span class="tabular-figures text-sm text-ink-soft">

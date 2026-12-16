@@ -85,6 +85,12 @@ pub fn Book() -> impl IntoView {
                                 )
                             }
                         };
+                        // Le français en titre met le nom ONT dessous : de
+                        // l'hébreu, donc le jeton (ONTBibleApp#705).
+                        let second_is_hebrew = Signal::derive({
+                            let french = book.french.clone();
+                            move || register.get().french_is_title(&french)
+                        });
                         let units = book.units.len();
                         let verses = book.verses;
                         view! {
@@ -130,6 +136,10 @@ pub fn Book() -> impl IntoView {
                                     String::new()
                                 }
                                 title=heading
+                                hebrew_title=Signal::derive({
+                                    let french = book.french.clone();
+                                    move || !register.get().french_is_title(&french)
+                                })
                                 // **Le chapeau tient sur une ligne**, comme
                                 // chez l'app. Il portait le nom hébreu en corps
                                 // 2xl sur sa propre ligne, puis le compte sur
@@ -150,7 +160,10 @@ pub fn Book() -> impl IntoView {
                                                         second_name()
                                                             .map(|name| {
                                                                 view! {
-                                                                    <span class="italic text-ink-soft">
+                                                                    <span
+                                                                        class="italic text-ink-soft"
+                                                                        class=("hebrew-latin", second_is_hebrew.get())
+                                                                    >
                                                                         {name}
                                                                     </span>
                                                                 }

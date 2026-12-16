@@ -236,10 +236,12 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
                                                     // **enseigne** au lieu de signaler
                                                     // qu'on peut toucher.
                                                     view! {
+                                                        // Le terme est de l'hébreu : le
+                                                        // jeton (ONTBibleApp#705).
                                                         <span class=if name {
-                                                            "text-shem"
+                                                            "hebrew-latin text-shem"
                                                         } else {
-                                                            "text-accent"
+                                                            "hebrew-latin text-accent"
                                                         }>{title}</span>
                                                     }
                                                         .into_any()

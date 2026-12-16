@@ -270,6 +270,15 @@ pub fn Passage() -> impl IntoView {
                                     .unwrap_or(recorded)
                             }
                         };
+                        let second_is_hebrew = {
+                            let french = p.french_book.clone();
+                            let ranked = chapter.number > 0;
+                            move || !edition && ranked && register.get().french_is_title(&french)
+                        };
+                        let pill_book_hebrew = {
+                            let french = p.french_book.clone();
+                            Signal::derive(move || rank > 0 && !register.get().french_is_title(&french))
+                        };
                         let lede = Box::new(move || {
                             view! {
                                 {subtitle
@@ -282,7 +291,14 @@ pub fn Passage() -> impl IntoView {
                                                 class=("justify-center", !edition)
                                                 class=("text-center", !edition)
                                             >
-                                                <span class="italic">
+                                                // Le second nom est le nom ONT
+                                                // quand le français est en
+                                                // titre : de l'hébreu, donc le
+                                                // jeton (ONTBibleApp#705).
+                                                <span
+                                                    class="italic"
+                                                    class=("hebrew-latin", second_is_hebrew)
+                                                >
                                                     {
                                                         let second_name = second_name.clone();
                                                         let recorded = st.french.clone();
@@ -409,6 +425,7 @@ pub fn Passage() -> impl IntoView {
                                         <ReadingBar
                                             path=book_path
                                             pill=pill
+                                            pill_book_hebrew=pill_book_hebrew
                                         >
                                             {tools()}
                                         </ReadingBar>
@@ -514,6 +531,10 @@ pub fn Passage() -> impl IntoView {
                                                     .get()
                                                     .book_title(&ont, short.as_deref(), &french)
                                             }
+                                        }),
+                                        hebrew: Signal::derive({
+                                            let french = p.french_book.clone();
+                                            move || !register.get().french_is_title(&french)
                                         }),
                                         number: chapter.number,
                                     })

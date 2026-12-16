@@ -567,6 +567,12 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                                         (ont.clone(), short.clone(), french.clone());
                                     move || register.get().book_title(&ont, short.as_deref(), &french)
                                 };
+                                // Le nom ONT est de l'hébreu, en titre comme
+                                // dessous : le jeton (ONTBibleApp#705).
+                                let french_title = Signal::derive({
+                                    let french = french.clone();
+                                    move || register.get().french_is_title(&french)
+                                });
                                 let second = move || {
                                     register.get().book_subtitle(
                                         &ont,
@@ -578,14 +584,20 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                                 view! {
                                     <section class="mb-10">
                                         <h3 class="mb-4">
-                                            <span class="block text-sm uppercase tracking-caps text-accent">
+                                            <span
+                                                class="block text-sm uppercase tracking-caps text-accent"
+                                                class=("hebrew-latin", move || !french_title.get())
+                                            >
                                                 {heading}
                                             </span>
                                             {move || {
                                                 second()
                                                     .map(|name| {
                                                         view! {
-                                                            <span class="block text-sm text-ink-soft">
+                                                            <span
+                                                                class="block text-sm text-ink-soft"
+                                                                class=("hebrew-latin", french_title.get())
+                                                            >
                                                                 {name}
                                                             </span>
                                                         }

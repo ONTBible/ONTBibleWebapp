@@ -40,11 +40,13 @@ pub fn Term(
     match lemma {
         Some(lemma) => view! {
             <Link href=crate::domain::paths::entry(crate::interface::tree::current_tree(), &lemma)>
-                <span class="font-semibold text-accent">{children()}</span>
+                <span class="hebrew-latin hebrew-text text-accent">{children()}</span>
             </Link>
         }
         .into_any(),
-        None => view! { <b class="font-semibold text-accent">{children()}</b> }.into_any(),
+        None => {
+            view! { <b class="hebrew-latin hebrew-text text-accent">{children()}</b> }.into_any()
+        }
     }
 }
 
@@ -62,7 +64,7 @@ pub fn Term(
 /// diluerait le signal jusqu'à le rendre muet.
 #[component]
 pub fn ProperName(children: Children) -> impl IntoView {
-    view! { <b class="font-semibold text-emphasis">{children()}</b> }
+    view! { <b class="hebrew-latin hebrew-text text-emphasis">{children()}</b> }
 }
 
 /// Chaque `lemma` posé dans une page mène à une fiche qui existe.

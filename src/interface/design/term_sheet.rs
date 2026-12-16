@@ -136,7 +136,7 @@ pub fn TermSheet() -> impl IntoView {
                     );
                     view! {
                         <p class="flex items-baseline gap-3">
-                            <span class="font-heading text-lg text-accent">{e.title.clone()}</span>
+                            <span class="hebrew-latin text-lg text-accent">{e.title.clone()}</span>
                             <span
                                 aria-hidden="true"
                                 dir="rtl"

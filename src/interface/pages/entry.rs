@@ -166,6 +166,7 @@ pub fn Entry() -> impl IntoView {
                                 // se lit, et le seul qui ne la lisait pas.
                                 kicker=if e.is_name { "Nom propre" } else { "Intraduisible" }
                                 title=title
+                                hebrew_title=true
                                 lede=Some(Box::new(move || {
                                     view! {
                                         {(!hebrew.is_empty())

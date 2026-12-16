@@ -155,8 +155,10 @@ fn label(unit: &UnitDto) -> impl IntoView {
             return view! { <span class="unit-name text-ink-strong">{register.unit_word(n)}</span> }
                 .into_any();
         }
+        // « Parashah 7 » est de l'hébreu, numéro compris : le jeton porte la
+        // ligne entière, comme `ONTUI.nom(.ligne, hebreu:)` (ONTBibleApp#705).
         view! {
-            <span class="unit-name text-ink-strong">
+            <span class="unit-name hebrew-latin text-ink-strong">
                 <Term lemma="parashah">{ONT_WORD}</Term>
                 " " {n}
             </span>

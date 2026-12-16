@@ -43,6 +43,11 @@ pub fn ReadingBar(
     /// bascule sans recharger.
     #[prop(into)]
     pill: Signal<String>,
+    /// Le livre de la pastille — ce qui précède « · » — est-il son nom ONT ?
+    /// Il prend alors le jeton de l'hébreu, même ici : « PARTOUT », a dit
+    /// Gloire (ONTBibleApp#705). Le rang reste dans la fonte de la capsule.
+    #[prop(optional, into)]
+    pill_book_hebrew: Signal<bool>,
     /// Ce qui se pose à droite — le bouton « aA ».
     #[prop(optional)]
     children: Option<Children>,
@@ -101,7 +106,19 @@ pub fn ReadingBar(
                 // `truncate` plutôt qu'un retour à la ligne : une pastille est
                 // une adresse, et une adresse sur deux lignes cesse d'être une
                 // capsule. L'app tient la même règle par `lineLimit(1)`.
-                <span class="truncate">{move || pill.get()}</span>
+                <span class="truncate">
+                    {move || {
+                        let text = pill.get();
+                        match text.split_once(" · ").filter(|_| pill_book_hebrew.get()) {
+                            Some((book, rank)) => view! {
+                                <span class="hebrew-latin">{book.to_string()}</span>
+                                {format!(" · {rank}")}
+                            }
+                            .into_any(),
+                            None => text.into_any(),
+                        }
+                    }}
+                </span>
                 <svg
                     aria-hidden="true"
                     viewBox="0 0 12 12"
