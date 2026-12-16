@@ -105,7 +105,7 @@ pub use principle::Principle;
 pub use pronunciation_card::PronunciationCard;
 pub use reader_navigation::{Opening, ReaderNavigation};
 pub use reading_bar::{ReadingBar, SearchButton};
-pub use reading_page::ReadingPage;
+pub use reading_page::{ReadingPage, UnitHeading};
 pub use reading_settings::{
     preferences, provide_preferences, register, ReaderSkin, ReadingSettings, SettingsControls,
 };

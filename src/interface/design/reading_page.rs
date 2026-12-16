@@ -21,6 +21,14 @@ use crate::interface::design::Block;
 /// **profondes** — un verset est à trois niveaux du sommaire — et quelqu'un qui
 /// arrive par un lien partagé n'a pas d'historique à remonter. Le fil est sa
 /// seule façon de savoir dans quel livre il se trouve.
+/// Le haut d'une unité sous l'app — `ChapterView.header` depuis
+/// ONTBibleApp#642 : le nom du livre selon le registre, puis le numéro.
+#[derive(Clone, Copy)]
+pub struct UnitHeading {
+    pub book: Signal<String>,
+    pub number: u32,
+}
+
 #[component]
 pub fn ReadingPage(
     /// Le fil d'Ariane, du plus général au plus précis. La page courante n'y
@@ -113,6 +121,10 @@ pub fn ReadingPage(
     /// épargne (voir `.veiled-screen` dans la feuille).
     #[prop(optional)]
     reading: bool,
+    /// Le haut d'une unité à la manière de l'app : le nom du livre, puis son
+    /// numéro en grand. Lu sous l'app seulement — l'édition garde son titre.
+    #[prop(optional_no_strip)]
+    unit_heading: Option<UnitHeading>,
 ) -> impl IntoView {
     let path = leptos_router::hooks::use_location().pathname;
     // Relevé avant que `bar` ne soit consommée par le rendu — `Children` est
@@ -439,7 +451,7 @@ pub fn ReadingPage(
                 // mesuré. Un titre de page d'édition ouvre un écran ; il n'a
                 // pas à suivre le curseur du corps.
                 style:font-size=move || {
-                    (under_app && !list)
+                    (under_app && !list && unit_heading.is_none())
                         .then_some("calc(var(--text-base) * var(--reading-scale, 1) * 1.7)")
                 }
                 class=("mb-4", !under_app || !list)
@@ -448,8 +460,29 @@ pub fn ReadingPage(
                 class=("mb-6", under_app && list)
                 class=("text-2xl", under_app && list)
                 class=("leading-none", under_app && list)
+                class=("unit-heading", under_app && unit_heading.is_some())
+                // Toute la colonne d'une lecture est centrée sous l'app, le
+                // titre d'une introduction compris — `VStack(alignment:
+                // .center)` dans `ChapterView.header`.
+                class=("text-center", under_app && reading)
+                // La voix lit « Genèse 4 » d'un tenant, pas « Genèse », puis
+                // « 4 » : le titre entier, comme `accessibilityLabel` chez l'app.
+                aria-label=move || (under_app && unit_heading.is_some()).then(|| title.get())
             >
-                {move || title.get()}
+                {match unit_heading.filter(|_| under_app) {
+                    Some(UnitHeading { book, number }) => {
+                        view! {
+                            <span aria-hidden="true" class="unit-heading__book">
+                                {move || book.get()}
+                            </span>
+                            <span aria-hidden="true" class="unit-heading__number">
+                                {number}
+                            </span>
+                        }
+                            .into_any()
+                    }
+                    None => view! { {move || title.get()} }.into_any(),
+                }}
             </h1>
 
             {lede

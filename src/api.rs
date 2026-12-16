@@ -181,6 +181,10 @@ pub struct PassageDto {
     /// c'est précisément ceux qui ne le connaissent pas qu'un moteur amène.
     #[serde(rename = "livre_francais")]
     pub french_book: String,
+    /// La glose du livre, pour le second nom de l'en-tête quand le nom reçu
+    /// est éteint — `Register::subtitle`, comme `headerNames` chez l'app.
+    #[serde(rename = "livre_glose", default)]
+    pub book_gloss: Option<String>,
     #[serde(rename = "chapitre")]
     pub chapter: crate::domain::corpus::Chapter,
     #[serde(rename = "precedent")]
@@ -232,6 +236,11 @@ pub async fn passage(book: String, unit: String) -> Result<Option<PassageDto>, S
         book_id: found_book.id.clone(),
         book_title: found_book.title.clone(),
         french_book: found_book.french.clone(),
+        book_gloss: crate::domain::corpus::book_entry(
+            corpus()?.table_of_contents(),
+            &found_book.id,
+        )
+        .and_then(|entry| entry.gloss.clone()),
         chapter: chapter.clone(),
         previous: neighbor(rank.and_then(|r| r.checked_sub(1))),
         next: neighbor(rank.map(|r| r + 1)),

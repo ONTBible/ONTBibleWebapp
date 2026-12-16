@@ -1530,31 +1530,38 @@ select,
    l'autre.                                                                   */
 
 [data-fonte='literata'].reader,
-[data-fonte='literata'] .reader {
+[data-fonte='literata'] .reader,
+[data-fonte='literata'] .unit-heading {
   --font-body: "Literata", "Iowan Old Style", Georgia, serif;
 }
 [data-fonte='eb-garamond'].reader,
-[data-fonte='eb-garamond'] .reader {
+[data-fonte='eb-garamond'] .reader,
+[data-fonte='eb-garamond'] .unit-heading {
   --font-body: "EB Garamond", "Iowan Old Style", Georgia, serif;
 }
 [data-fonte='spectral'].reader,
-[data-fonte='spectral'] .reader {
+[data-fonte='spectral'] .reader,
+[data-fonte='spectral'] .unit-heading {
   --font-body: "Spectral", "Iowan Old Style", Georgia, serif;
 }
 [data-fonte='source-serif'].reader,
-[data-fonte='source-serif'] .reader {
+[data-fonte='source-serif'] .reader,
+[data-fonte='source-serif'] .unit-heading {
   --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
 }
 [data-fonte='newsreader'].reader,
-[data-fonte='newsreader'] .reader {
+[data-fonte='newsreader'] .reader,
+[data-fonte='newsreader'] .unit-heading {
   --font-body: "Newsreader", "Iowan Old Style", Georgia, serif;
 }
 [data-fonte='jost'].reader,
-[data-fonte='jost'] .reader {
+[data-fonte='jost'] .reader,
+[data-fonte='jost'] .unit-heading {
   --font-body: "Jost", "Helvetica Neue", sans-serif;
 }
 [data-fonte='georgia'].reader,
-[data-fonte='georgia'] .reader {
+[data-fonte='georgia'] .reader,
+[data-fonte='georgia'] .unit-heading {
   --font-body: Georgia, "Iowan Old Style", serif;
 }
 
@@ -4385,3 +4392,41 @@ select,
 :root:not([data-theme='parchemin'], [data-theme='clair']):has(.veiled-screen) body {
   background-color: color-mix(in srgb, var(--color-night) 55%, black);
 }
+
+/* ── Le haut d'une unité, sous l'app ──────────────────────────────────────────
+ *
+ * ONTBibleApp#642, demandé par Gloire le 16 décembre 2026, image d'une Bible à
+ * l'appui (« Hebrews », puis un grand « 11 ») : le nom du livre selon le
+ * registre, puis son numéro en grand, centrés.
+ *
+ * Les rapports sont ceux d'`ONTTypography` — `unitBook` à 1,45 fois le corps,
+ * `unitNumber` à 4,2 fois, en gras — et ils portent sur le corps **avec** le
+ * réglage du lecteur, comme chez l'app. Le titre vit hors de `.reader`, donc il
+ * lit `--reading-scale` lui-même, comme le titre à 1,7 qu'il remplace.
+ *
+ * La fonte est celle du corps, donc celle que le lecteur a choisie : les règles
+ * `[data-fonte]` plus haut visent aussi `.unit-heading`. */
+.unit-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  font-family: var(--font-body);
+  /* Pas d'interlettrage de titre : ce sont des mots et un nombre de livre. */
+  letter-spacing: normal;
+}
+.unit-heading__book {
+  font-size: calc(var(--text-base) * var(--reading-scale, 1) * 1.45);
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--color-ink);
+}
+.unit-heading__number {
+  font-size: calc(var(--text-base) * var(--reading-scale, 1) * 4.2);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-ink-strong);
+  /* `.monospacedDigit()` chez l'app : « 11 » et « 12 » ont la même chasse. */
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
