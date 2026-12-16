@@ -192,6 +192,12 @@ pub fn Chevron() -> impl IntoView {
 /// forme d'un livre annoncé mais pas encore traduit. **Le chevron promet, comme
 /// l'or promet une fiche** — en poser un sur une ligne inerte serait la même
 /// faute que d'écrire un intraduisible en or sans lui donner de fiche.
+const ROW_TITLE: &str = "row-title truncate font-heading text-[1.02em] font-semibold leading-tight";
+/// Jost demi-gras → Literata demi-gras, à hauteur d'x égale : × 0,90 —
+/// le rapport de `ONTFonts.namesStrongScale`.
+const ROW_TITLE_NAMES: &str =
+    "row-title truncate font-names text-[0.918em] font-semibold leading-tight";
+
 #[component]
 pub fn Row(
     /// Où elle mène. Absent : la ligne est inerte, et se lit en encre douce.
@@ -217,6 +223,13 @@ pub fn Row(
     /// Une pastille dans la ligne, avant la valeur.
     #[prop(optional)]
     pill: Option<Children>,
+    /// Le titre est un **nom hébreu** — livre, unité, mode du corpus.
+    ///
+    /// Il se compose alors en Literata (`font-names`) et non en Jost, qui
+    /// ne dessine ni ʾ, ni ʿ, ni Ḥ : le navigateur les empruntait à une
+    /// autre fonte. ONTBibleApp#690, `ONTUI.nomHebreu`.
+    #[prop(optional)]
+    names: bool,
 ) -> impl IntoView {
     let inside = move || {
         view! {
@@ -235,7 +248,7 @@ pub fn Row(
                     // coupé en deux lignes fait perdre à la liste son pas
                     // régulier, et c'est ce pas qui permet de balayer soixante
                     // entrées sans les lire.
-                    <div class="row-title truncate font-heading text-[1.02em] font-semibold leading-tight">
+                    <div class=if names { ROW_TITLE_NAMES } else { ROW_TITLE }>
                         {title()}
                     </div>
                     {subtitle
@@ -374,6 +387,9 @@ pub fn ExpandableRow(
     value: Option<Children>,
     /// Ce qu'elle déplie — des `Row`.
     children: Children,
+    /// Le titre est un nom hébreu — voir `Row::names`.
+    #[prop(optional)]
+    names: bool,
 ) -> impl IntoView {
     view! {
         <li class="ps-4">
@@ -381,7 +397,7 @@ pub fn ExpandableRow(
                 <summary class="hover-lift pressed--row flex cursor-pointer list-none items-center gap-3 text-ink marker:content-['']">
                     <div class="hairline flex flex-1 items-center gap-3 border-b border-hairline/50 py-2.5 pe-4">
                         <div class="min-w-0 flex-1">
-                            <div class="row-title truncate font-heading text-[1.02em] font-semibold leading-tight">
+                            <div class=if names { ROW_TITLE_NAMES } else { ROW_TITLE }>
                                 {title()}
                             </div>
                             {subtitle

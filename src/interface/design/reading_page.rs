@@ -452,7 +452,7 @@ pub fn ReadingPage(
                 // pas à suivre le curseur du corps.
                 style:font-size=move || {
                     (under_app && !list && unit_heading.is_none())
-                        .then_some("calc(var(--text-base) * var(--reading-scale, 1) * 1.7)")
+                        .then_some("calc(var(--text-base) * var(--reading-scale, 1) * 1.53)")
                 }
                 class=("mb-4", !under_app || !list)
                 // Le titre d'une liste est celui de l'app : serré, à gauche, et
@@ -461,6 +461,11 @@ pub fn ReadingPage(
                 class=("text-2xl", under_app && list)
                 class=("leading-none", under_app && list)
                 class=("unit-heading", under_app && unit_heading.is_some())
+                // Le titre d'une lecture est un nom hébreu : Literata, pas
+                // Jost, qui n'a ni ʾ ni ʿ. `display` chez l'app depuis
+                // ONTBibleApp#690, à 1,7 × 0,90 pour la même hauteur d'x. L'en-tête
+                // d'unité garde la fonte du lecteur, qu'il porte lui-même.
+                class=("font-names", reading && !(under_app && unit_heading.is_some()))
                 // Toute la colonne d'une lecture est centrée sous l'app, le
                 // titre d'une introduction compris — `VStack(alignment:
                 // .center)` dans `ChapterView.header`.

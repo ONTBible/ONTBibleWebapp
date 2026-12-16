@@ -63,6 +63,7 @@ pub fn UnitList(book: String, units: Vec<UnitDto>) -> impl IntoView {
                     let name = label(&unit);
                     view! {
                         <Row
+                            names=true
                             path=Some(crate::domain::paths::unit(crate::interface::tree::current_tree(), &book, &unit.id))
                             title=Box::new(move || name.into_any())
                             subtitle=Box::new(move || {

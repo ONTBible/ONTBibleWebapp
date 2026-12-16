@@ -190,6 +190,7 @@ fn part_row(section: Section) -> AnyView {
 
     view! {
         <ExpandableRow
+            names=true
             title=Box::new(move || view! { {heading} }.into_any())
             subtitle=Box::new(move || second.into_any())
             value=Box::new(move || {
@@ -244,6 +245,7 @@ fn summary_row(element: Element) -> AnyView {
 
     view! {
         <Row
+            names=true
             path=book.written.then(|| crate::domain::paths::book(crate::interface::tree::current_tree(), &book.id))
             title=Box::new(move || {
                 view! {
@@ -506,6 +508,7 @@ fn app_book_row(book: BookEntry) -> AnyView {
 
     view! {
         <Row
+            names=true
             path=written.then(|| crate::domain::paths::book(crate::interface::tree::current_tree(), &book.id))
             title=Box::new(move || {
                 view! {
