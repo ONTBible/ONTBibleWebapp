@@ -207,9 +207,13 @@ pub fn Passage() -> impl IntoView {
                         let pill = if rank == 0 {
                             Signal::stored(chapter.title.clone())
                         } else {
-                            let (ont, french) = (p.book_title.clone(), p.french_book.clone());
+                            let (ont, short, french) =
+                                (p.book_title.clone(), p.book_short.clone(), p.french_book.clone());
                             Signal::derive(move || {
-                                format!("{} · {rank}", register.get().title(&ont, &french))
+                                format!(
+                                    "{} · {rank}",
+                                    register.get().book_title(&ont, short.as_deref(), &french)
+                                )
                             })
                         };
                         let book_path = crate::domain::paths::book(crate::interface::tree::current_tree(), &p.book_id);
@@ -252,6 +256,7 @@ pub fn Passage() -> impl IntoView {
                         // le nom que la presse lui donne. L'édition aussi.
                         let second_name = {
                             let ont = p.book_title.clone();
+                            let short = p.book_short.clone();
                             let french = p.french_book.clone();
                             let gloss = p.book_gloss.clone();
                             let ranked = chapter.number > 0;
@@ -261,7 +266,7 @@ pub fn Passage() -> impl IntoView {
                                 }
                                 register
                                     .get()
-                                    .subtitle(&ont, &french, gloss.as_deref())
+                                    .book_subtitle(&ont, short.as_deref(), &french, gloss.as_deref())
                                     .unwrap_or(recorded)
                             }
                         };
@@ -481,8 +486,16 @@ pub fn Passage() -> impl IntoView {
                                     Signal::derive({
                                         let title = chapter.title.clone();
                                         let ont = p.book_title.clone();
+                                        let short = p.book_short.clone();
                                         let french = p.french_book.clone();
-                                        move || register.get().unit_title(&title, &ont, &french)
+                                        move || {
+                                            register.get().unit_title(
+                                                &title,
+                                                &ont,
+                                                short.as_deref(),
+                                                &french,
+                                            )
+                                        }
                                     })
                                 }
                                 lede=Some(lede)
@@ -494,8 +507,13 @@ pub fn Passage() -> impl IntoView {
                                     .then(|| crate::interface::design::UnitHeading {
                                         book: Signal::derive({
                                             let ont = p.book_title.clone();
+                                            let short = p.book_short.clone();
                                             let french = p.french_book.clone();
-                                            move || register.get().title(&ont, &french)
+                                            move || {
+                                                register
+                                                    .get()
+                                                    .book_title(&ont, short.as_deref(), &french)
+                                            }
                                         }),
                                         number: chapter.number,
                                     })

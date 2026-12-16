@@ -50,11 +50,12 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
     let register = crate::interface::design::register();
     let place = move || {
         let unit = match &book {
-            Some(book) => {
-                register
-                    .get()
-                    .unit_title(&position.chapter_title, &book.title, &book.french)
-            }
+            Some(book) => register.get().unit_title(
+                &position.chapter_title,
+                &book.title,
+                book.short.as_deref(),
+                &book.french,
+            ),
             None => position.chapter_title.clone(),
         };
         format!("{unit}:{}", position.verse)

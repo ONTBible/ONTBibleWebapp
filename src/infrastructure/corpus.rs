@@ -328,6 +328,7 @@ fn to_book(source: pipeline::Book) -> Book {
     Book {
         id: source.id,
         title: source.title,
+        short: source.short,
         // `french` est un `String` dans le contrat, et non un `Option` : le
         // pipeline en garantit un pour les soixante-dix slots. C'était un
         // `Option` ici, par prudence — une prudence que le contrat rend
@@ -496,6 +497,7 @@ impl EmbeddedCorpus {
                                              title,
                                              french,
                                              glose,
+                                             short,
                                              hebrew,
                                              group_id,
                                              empty,
@@ -505,6 +507,7 @@ impl EmbeddedCorpus {
                                          }| BookEntry {
                                             id,
                                             title,
+                                            short,
                                             french,
                                             hebrew: hebrew.unwrap_or_default(),
                                             written: !empty,

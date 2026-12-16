@@ -236,6 +236,10 @@ pub struct Book {
     #[serde(rename = "titre")]
     pub title: String,
     /// Le nom reçu en français — « Genèse ».
+    /// The vault's short name — « Titos » for « El Titos » —, absent when
+    /// the book declares none (ONTBibleApp#608, #674).
+    #[serde(rename = "court", default)]
+    pub short: Option<String>,
     #[serde(rename = "francais")]
     pub french: String,
     #[serde(rename = "hebreu")]
@@ -273,6 +277,10 @@ pub struct BookEntry {
     pub id: String,
     #[serde(rename = "titre")]
     pub title: String,
+    /// The vault's short name — « Titos » for « El Titos » —, absent when
+    /// the book declares none (ONTBibleApp#608, #674).
+    #[serde(rename = "court", default)]
+    pub short: Option<String>,
     #[serde(rename = "francais")]
     pub french: String,
     #[serde(rename = "hebreu")]
@@ -583,6 +591,7 @@ mod tests {
         let book = Book {
             id: "bereshit".into(),
             title: "Bereshit".into(),
+            short: None,
             french: "Genèse".into(),
             hebrew: "בְּרֵאשִׁית".into(),
             intro: Some(intro),

@@ -65,13 +65,25 @@ pub fn Book() -> impl IntoView {
                         // reçu allumé met « Genèse » en titre et *Bereshit*
                         // dessous ; éteint, *Bereshit* et sa glose.
                         let heading = Signal::derive({
-                            let (ont, french) = (book.title.clone(), book.french.clone());
-                            move || register.get().title(&ont, &french)
+                            let (ont, short, french) =
+                                (book.title.clone(), book.short.clone(), book.french.clone());
+                            move || register.get().book_title(&ont, short.as_deref(), &french)
                         });
                         let second_name = {
-                            let (ont, french, gloss) =
-                                (book.title.clone(), book.french.clone(), book.gloss.clone());
-                            move || register.get().subtitle(&ont, &french, gloss.as_deref())
+                            let (ont, short, french, gloss) = (
+                                book.title.clone(),
+                                book.short.clone(),
+                                book.french.clone(),
+                                book.gloss.clone(),
+                            );
+                            move || {
+                                register.get().book_subtitle(
+                                    &ont,
+                                    short.as_deref(),
+                                    &french,
+                                    gloss.as_deref(),
+                                )
+                            }
                         };
                         let units = book.units.len();
                         let verses = book.verses;
