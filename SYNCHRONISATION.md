@@ -44,7 +44,8 @@ Un seul projet, découpé par la technique, pas par le sujet. Org GitHub :
 | [`ONTBibleApp`](https://github.com/ONTBible/ONTBibleApp) | le pipeline Rust, la liseuse iOS, le backend AWS |
 | [`ONTBibleWebapp`](https://github.com/ONTBible/ONTBibleWebapp) | `ontbible.com` — Leptos et Axum, et **les originaux de la marque** |
 
-Tous portent le même ruleset : `main` protégée, passage par pull request,
+Tous portent le même ruleset : la branche par défaut protégée — `lambda-corpus`
+pour le vault, `main` pour le site, `app-store` pour l'app —, passage par pull request,
 **signatures exigées**, suppression de la branche après fusion.
 
 ---
@@ -64,7 +65,7 @@ aval, jamais l'inverse.
 | la palette | `Webapp/style/main.css` — `--color-nuit`, `--color-or`, `--color-accentuation` | `App/…/ONTDesignSystem/Tokens/ONTColors.swift`, qui les réécrit à la main |
 | le wordmark et la montagne | `Webapp/public/images/*.svg` | `App/app/Marque/wordmark.svg`, **copie versée** ; l'icône de l'app |
 | les captures de l'app | `App/app/Captures/` | le site, pour `public/images/app-lecture.webp` |
-| le nom public de l'auteur | partout | **Gloire Bikouta.** Jamais « Sha'eliel », qui est interne au vault |
+| le nom public de l'auteur | partout | **Gloire Bikouta.** Jamais « Shaʾeliel », qui est interne au vault |
 | les domaines | partout | `ontbible.com` porte le projet, `labibleont.com` redirige, le bundle reste `com.labibleont.ONT` |
 
 ---
@@ -83,6 +84,78 @@ Chacune est une divergence en attente. Les toucher d'un côté oblige à l'autre
 
 ---
 
+## Ce qui consomme ces dépôts du dehors
+
+**Posé le 9 décembre 2026, retourné le lendemain.** Les sections précédentes
+décrivent ce qui circule *entre* les trois dépôts. Celle-ci décrit ce qui
+franchit leur bord.
+
+Jusqu'au 10 décembre 2026, `ONTBibleApp/.github/scripts/` — neuf fichiers,
+3 233 lignes, tous important `asc.py` — était une bibliothèque sans l'avoir
+décidé, avec deux lecteurs hors de `~/ONTBible/` : Pinkha, qui en avait porté
+huit fichiers, et `pommier`, qui les réécrivait en Rust. **PR #431 l'a
+retirée** : l'app ne fournit plus ce code, elle **consomme** `pommier`.
+
+**La flèche s'est retournée.**
+
+    avant   App/.github/scripts ──► pinkha (copie) · pommier (réécriture)
+    après   pommier ──► App         épinglé : action à son commit, binaire à son SHA-256
+            pinkha                  sa copie, sans ancêtre à suivre
+
+| qui | où il vit | ce qui le lie à l'app, maintenant |
+|---|---|---|
+| `pommier` | `/Volumes/Workspace/Projectground/Doneground/pommier`, public | **un fournisseur** : `uses: gloiiire/pommier@<commit> # v1.0.4` dans `livraison.yml`, `fiche.yml` et `signature-diagnostic.yml` ; la fiche qu'il lit est `app/AppStore/fiche.json` |
+| [`pinkha-app/pinkha`](https://github.com/pinkha-app/pinkha) | branche `app-store`, `.github/scripts/` | **plus rien côté scripts** — depuis le 16 décembre 2026, il **lit `/corpus/`** (ci-dessous). Huit fichiers portés le 1ᵉʳ décembre 2026 (pinkha #278), divergents depuis, et désormais sans ancêtre — `pommier` lui est destiné aussi |
+
+**Monter `pommier` est un commit de l'app**, relu comme les autres : le
+commit de l'action et `version:` ensemble, dans chaque workflow. Une version
+de `pommier` n'est taguée qu'après un passage réel contre Apple.
+
+`consommateurs-des-scripts.yml`, qui annotait toute PR touchant
+`.github/scripts/`, est parti dans la même PR : il n'avait plus rien à
+surveiller, et il aurait nommé des lecteurs de fichiers disparus.
+
+### Ce que ça n'autorise pas
+
+**L'API d'Apple n'est pas le seul lien avec Pinkha.** Les deux projets partagent
+la même équipe Apple — `N49VNC2G57` —, donc le plafond de vingt certificats et
+la portée d'une révocation. Un ramassage de certificats fait ici casse les
+signatures là-bas. Ce fait-là ne relève pas de ce fichier ; il est noté ici
+seulement pour qu'on ne lise pas « deux projets indépendants qui partagent du
+code ».
+
+### `/corpus/` — Pinkha lit le texte, depuis le 16 décembre 2026
+
+**Décision de l'auteur, le 16 décembre 2026** (relayée par la session Pinkha) :
+`/corpus/` devient un **format public**, que l'ONT s'engage à ne pas casser.
+Pinkha insère des versets dans ses notes, et c'est le premier client hors de nos
+trois dépôts — le casser ne fait rougir aucune épreuve chez nous.
+
+| ce qu'il lit | la forme |
+|---|---|
+| le point d'entrée | `https://ontbible.com/corpus/manifeste.json`, puis `livres/<id>.<empreinte>.json` |
+| la référence stockée | `{livre}/{unité}?v=…`, où `{unité}` est l'**identifiant** `chapters[].id` et non le numéro — `bereshit/bereshit-1?v=1-3` ; `bereshit/1` rend 404 |
+| le lien posé sur chaque bloc | `https://ontbible.com/fr/lire/{livre}/{unité}?v=…`, la forme de partage (`paths.rs::to_share`) ; `/fr/webapp/…` y redirige |
+
+Pinkha refuse un `contrat` inconnu et garde son cache, comme la liseuse. Chaque
+bloc porte la mention « La Bible ONT » et un lien vers le passage : c'est
+l'autorisation que l'auteur s'accorde, la `LICENSE` du vault réservant tout le
+reste. L'épreuve de contrat qui garde la forme est côté site (site #275).
+
+**Prévenir Pinkha, par `SendMessage` à la session « Pinkha », avant de fusionner**
+tout ce qui touche :
+
+- la forme du manifeste (`schema`) ou des nœuds (`contrat`) ;
+- les identifiants de livres ou d'unités — avec la table ancien → nouveau
+  (la graphie, `ONTBibleTranslation#195`, étape 5) ;
+- les chemins ou les noms de fichiers sous `/corpus/` ;
+- le format de référence `{livre}/{unité}?v=…` et les liens `/fr/lire/…`.
+
+Si aucune session Pinkha n'est là : une issue sur `pinkha-app/pinkha`. Le dépôt
+est **public** — rien de privé dedans.
+
+---
+
 ## Ajouter un dépôt
 
 Un nouveau dépôt qui n'est pas raccordé n'est pas un quatrième dépôt : c'est un
@@ -98,7 +171,7 @@ l'ordre :
 4. **L'inscrire ici** : dans le tableau des dépôts, dans le schéma des
    dépendances, et dans les copies à resynchroniser s'il en introduit.
    Répercuter le fichier partout, racine comprise.
-5. **Lui donner le même ruleset** sur GitHub : `main` protégée, pull request,
+5. **Lui donner le même ruleset** sur GitHub : sa branche par défaut protégée, pull request,
    signatures, suppression de branche après fusion.
 
 ---
@@ -206,7 +279,7 @@ et un oubli coûte une journée.
    sur le distant, et il n'y a plus rien à retenir.
 
 6. **Ne jamais écrire dans la copie de la racine puis diffuser.**
-   `~/ONTBible/SYNCHRONISATION.md` se présente comme la source des quatre, et
+   `~/ONTBible/SYNCHRONISATION.md` se présente comme la source de toutes, et
    c'est la seule que **rien** ne synchronise : la racine n'est pas un dépôt,
    aucun `pull` ne l'atteint, aucune fusion ne la corrige. Elle dérive donc en
    silence, et la recopier dans les dépôts n'y perd rien — elle y **impose un
@@ -233,6 +306,29 @@ et un oubli coûte une journée.
    avant d'y écrire. La parade : `git fetch` puis `git rev-list --left-right
    --count origin/<branche>...HEAD` avant de toucher un arbre qu'on ne vient pas
    de quitter — et `git pull --ff-only` après toute commande `gh` qui écrit.
+
+8. **Le monter sous `~/ONTBible/`, jamais ailleurs.** Le contrôle de concordance
+   du vault — `scripts/concorder-la-synchronisation.py` — **balaie
+   `~/ONTBible/`**. C'est ce qui le rend meilleur qu'une liste en dur : il voit
+   les worktrees, et ils sont un exemplaire de plus chacun. Mesuré le 12
+   septembre : **seize copies de ce fichier** vivent sous ce dossier, dont dix
+   worktrees de l'app.
+
+   Mais son balayage a un bord, et **ce bord est un chemin, pas une propriété du
+   dépôt**. Un worktree monté ailleurs — `/tmp`, un dossier de session, n'importe
+   où hors de `~/ONTBible/` — porte son `SYNCHRONISATION.md` comme les autres et
+   n'apparaît dans aucun relevé. `git worktree list` les montre tous ; le
+   balayage n'en voit qu'une partie. **Les deux outils sont justes et ne mesurent
+   pas le même ensemble.**
+
+   Trouvé le 12 septembre, en en fabriquant trois — dans la soirée même où l'on
+   écrivait qu'un instrument ne voit pas ce qui n'est pas là où il regarde. Le
+   piège est sans douleur : rien ne signale l'exemplaire invisible, et le
+   contrôle annonce une concordance qui ne porte pas sur lui.
+
+   `git worktree add ../ONTBibleApp-<sujet> <branche>` depuis un dépôt met le
+   dossier au bon endroit sans y penser. C'est la forme à employer, et c'est
+   pourquoi l'exemple plus haut est écrit avec `../`.
 
 **Ce que ça ne remplace pas.** Se parler. Le worktree protège les fichiers, pas
 les décisions : deux sessions qui refondent le même module chacune de leur côté
@@ -284,7 +380,7 @@ depuis quel annuaire on nomme.
   communes). À joindre pour : tout ce qui traverse plus d'un dépôt, un registre
   ou une carte à diffuser, une règle commune (rulesets, CI exigée), le disque.
 
-- **Le vault** — `ONTBibleTranslation` sur `main` : le `CLAUDE.md` (balisage
+- **Le vault** — `ONTBibleTranslation` sur `lambda-corpus` : le `CLAUDE.md` (balisage
   §2.5 / §2.5 bis / §2.10, glossaire §3), les fiches de `lexique/`,
   `corpus-order.md`, la rédaction des **parashiot**, des introductions et des
   fiches ; l'index `DECISIONS.md` (`scripts/decisions.py`) et les contrôles de
@@ -417,8 +513,52 @@ branches et les PR non — celles-ci sont des mesures, pas une identité.
 
 ### Déclarer son worktree — 21 septembre 2026
 
-**Décision de l'auteur.** Une session qui crée un `git worktree` ==l'inscrit
-ici==, dans le même tour. Une session qui le démonte ==retire sa ligne==.
+**Décision de l'auteur.** Une session qui crée un `git worktree` ==le
+déclare dans le même tour==. Une session qui le démonte ==retire sa
+déclaration==.
+
+#### Deux artefacts, et il faut les deux — 30 septembre 2026
+
+==« Dans le même tour » était infaisable, et c'est mesuré.== `main` est
+protégée : la déclaration n'atteignait le journal qu'à la fusion — une heure
+d'ordinaire, ==une journée entière== quand la PR attend l'auteur. Or c'est
+exactement la fenêtre que la règle existe pour fermer.
+
+**Et le défaut était pire que le délai.** Le contrôle lisait la copie du
+journal *dans le worktree*, donc il se taisait dès qu'une session avait
+déclaré — ==y compris quand sa ligne n'était que dans une branche que personne
+d'autre ne lirait== :
+
+    poste déclaré et fusionné      main a la ligne · contrôle muet · sûr
+    poste déclaré, PR en attente   main n'a rien   · contrôle muet · EN DANGER
+    poste jamais déclaré           main n'a rien   · contrôle crie · protégé
+
+==Le cas dangereux et le cas sûr rendaient le même silence==, et le seul qui
+criait était celui où la session avait été négligente — donc celui où elle
+savait déjà. ==La garde était rassurée par la chose même qui créait le
+risque.==
+
+**Décision de l'auteur du 30 septembre 2026 :** ==le durable et l'immédiat
+n'ont pas à être le même artefact==. Ce qui crée le délai est le
+versionnement ; la déclaration immédiate n'a pas besoin d'être versionnée, elle
+a besoin d'être ==lisible sur la machine, tout de suite==.
+
+    python3 scripts/declarer-son-poste.py --poser "pourquoi ce poste existe"
+    python3 scripts/declarer-son-poste.py --dire
+    python3 scripts/declarer-son-poste.py --retirer
+
+| | ce qu'il porte |
+|---|---|
+| `~/ONTBible/.postes` | ==l'immédiat== — hors de tout dépôt, donc sans PR ni délai. **C'est lui qui décide si un poste est déclaré**, et c'est lui qu'on lit ==avant tout démontage== |
+| la table ci-dessous | ==le durable== — le *pourquoi* pour la postérité, et il rattrape à la fusion |
+
+==Un poste déclaré à l'immédiat et pas encore au durable n'est pas un
+manquement== : c'est l'état normal entre la création et la fusion. Le contrôle
+le dit sans le reprocher.
+
+Précédent dans le dépôt : `~/ONTBible/.espace-disque`, que la veille écrit et
+qu'on lit ==sans rien lancer== — ce qui compte précisément quand plus rien ne
+se lance.
 
 **Pourquoi une déclaration, et non un relevé.** Parce que ==rien ne prouve
 qu'une session tient un worktree==. Trois pistes ont été éprouvées le
@@ -441,25 +581,53 @@ même sans voir qu'un worktree y pendait. Et ==un banc de mesure de 229 lignes==
 qui vivait en fichier non suivi, dont les deux « exemplaires de réserve »
 étaient la version d'avant.
 
+**Une leadeuse n'a rien à créer, et sa ligne n'est pas une déclaration.** La
+décision ci-dessus vise ==celle qui crée un worktree==. La leadeuse d'un dépôt
+n'en crée pas : elle tient ==l'arbre principal==, qui existait avant elle et
+qui existera après. Sa ligne figure quand même dans la table — ==le poste est
+un fait du dépôt, pas un acte de session==.
+
+==Sans cette clause, l'absence se lit comme un manquement== : quelqu'un qui
+vérifie la table contre `git worktree list` trouve l'arbre principal, cherche
+qui l'a déclaré, et conclut que la leadeuse ne l'a pas fait. ==Elle n'avait rien
+à déclarer.== Relevé par le vault le 29 septembre 2026, le jour même où la table
+est entrée dans `main` — et c'est le bon moment pour le dire, avant que
+quelqu'un tire la mauvaise conclusion.
+
+C'est la même distinction que partout ailleurs dans ce fichier : ==ce qui se
+mesure ne se déclare pas, ce qui ne se mesure pas se déclare==. `git worktree
+list` prouve l'arbre principal ; il ne prouve pas ==à qui== est un worktree, ni
+==pourquoi== il existe. Les deux colonnes de droite sont là pour ça, et elles
+seules demandent une main.
+
 #### La table — elle déclare un poste, non une branche
 
 | worktree | qui | pourquoi |
 |---|---|---|
 | `ONTBibleTranslation` | **le vault** | arbre principal — leadeuse du dépôt |
 | `.herdr/worktrees/…/astra` | **Astra** | la KB et ses raccordements |
-| `ONTBibleTranslation-android` | la manageuse | PR #125 |
+| `ONTBibleTranslation-decisions` | ==non réclamé== | branche `appliquer-les-decisions-du-16` |
+| `ONTBibleTranslation-journal` | **le vault** | inscrire la graphie au journal — PR #206 |
+| `ONTBibleTranslation-veilleur` | stockage handler | signaler les fichiers fantômes — PR #147 |
 | `ONTBibleApp` | **iOS** | arbre principal — leadeuse du dépôt |
-| `ONTBibleApp-android` | **Android** | poste actif |
+| `ONTBibleApp-android` | **Android** | le portage — `ontkit`, `ontdata`, `ontdesignsystem`, `ontfeatures`, `app`. Le démonter coupe la seule session qui compile du Kotlin |
 | `ONTBibleApp-mac` | **macOS** | poste actif |
-| `ONTBibleApp-chuqqot` | la manageuse | PR #313 |
-| `ONTBibleApp-worktrees` | la manageuse | PR #326 |
+| `ONTBibleApp-chapitre` | ==non réclamé== | branche `afficher-le-numero-en-grand` |
+| `ONTBibleApp-externe` | ==non réclamé== | branche `citer-dans-les-fiches` |
 | `ONTBibleApp-index` | ==non réclamé== | commits du 11 septembre |
 | `ONTBibleApp-journal13` | ==non réclamé== | PR #302, commits des 13-14 |
+| `ONTBibleApp-s3` | ==non réclamé== | `HEAD` détaché |
+| `ONTBibleApp-safari` | ==non réclamé== | branche `respecter-les-paragraphes` |
 | `ONTBibleWebapp` | **le site** | arbre principal — leadeuse du dépôt |
-| `ONTBibleWebapp-android` | la manageuse | PR #153 |
-| `ONTBibleWebapp-tronc` | la manageuse | l'alignement du tronc commun, PR #159 |
-| `ONTBibleWebapp-pourquoi` | la manageuse | la page « Le pourquoi », PR #161 — attend l'auteur |
 | `ONTBibleWebapp-appuilong` | ==non réclamé== | le site travaille cette branche depuis son arbre principal, pas d'ici |
+| `ONTBibleWebapp-polling` | ==non réclamé== | branche `retirer-ce-qui-a-change` |
+| `ONTBibleWebapp-pourquoi` | la manageuse | la page « Le pourquoi », PR #161 — attend l'auteur |
+| `ONTBibleWebapp-tete` | ==non réclamé== | branche `ranger-l-entree-de-tete` |
+
+**Relevée le 16 décembre 2026** contre `git worktree list`, à la
+réconciliation du tronc commun : les trois copies portaient chacune une table
+différente, toutes en retard. ==Non réclamé== veut dire qu'aucune déclaration
+ne le nomme, ni ici ni dans `~/ONTBible/.postes` — demander avant de démonter.
 
 ==Il n'y a pas de colonne « branche », et c'est une décision.== Trois sessions
 l'ont demandée le même jour, chacune par son chemin :
@@ -483,51 +651,68 @@ fusionnée. Ça ressemble à un worktree oublié et ce n'en est pas un.
 
 #### Ce que la table interdit à qui range
 
-**On ne démonte pas un worktree dont la ligne est encore dans la table.**
-La règle tient ; ==le récit qui l'a fait écrire était faux==, et il faut les
-séparer.
+**On ne démonte pas un worktree dont la ligne est encore dans la table — y
+compris par soi-même.** La règle tient. ==Son motif a été inventé deux fois==,
+et il faut que les deux erreurs restent lisibles, parce qu'elles ne sont pas la
+même.
 
-**Ce qui a été cru le 22 septembre.** Trois worktrees d'une même session ont
-disparu ==dans la minute suivant la fusion de leur PR==, pendant qu'elle y
-travaillait encore. Elle a mesuré l'agent de veille, le journal de Herdr, les
-PR restantes, le motif de sélection — ==tout, sauf ses propres actes==. Et j'ai
-cherché un automate, un `cron`, une session en boucle.
+**Le fait, et il est toujours sans coupable.** Les 21 et 22 septembre, trois
+worktrees d'une même session ont disparu — ==dossier et enregistrement git==,
+donc un `remove` suivi d'un `prune` — dans la minute suivant la fusion de leur
+PR, pendant qu'elle y travaillait encore. Il lui restait à écrire le journal et
+le registre ; elle a dû en remonter un.
 
-**Ce qui était vrai.** Son propre enchaînement de rangement, dans le même bloc
-que la poussée :
+**Première explication, fausse : un tiers qui range au mauvais moment.** Écrite
+sans preuve, sur la seule vraisemblance du motif.
 
-    W=/Users/gloiiire_/ONTBible/ONTBibleApp-vous       136 assignations
-    W=/Users/gloiiire_/ONTBible/ONTBibleApp-cd           8
-    W=/Users/gloiiire_/ONTBible/ONTBibleApp-or           2
+**Seconde explication, fausse aussi : elle se démontait elle-même.** Son
+transcript porte bien les commandes —
 
-    git push -q origin <branche>:device
+    W=…/ONTBibleApp-vous   136 assignations
     git worktree remove --force $W && git worktree prune
 
-==La variable de sa garde et celle de son rangement sont la même.== D'où
-« disparu dans la minute suivant la fusion » — ==la suppression *est* l'étape
-de fusion== ; d'où « seuls les fusionnés partent » ; d'où l'enregistrement git
-absent, puisque `prune` suit. Et ==sa garde la protégeait de son propre
-geste== : `cd "$W" || exit 1` s'arrêtait net, au bloc suivant, sur ce qu'elle
-venait de démonter.
+— et ==j'ai lu les commandes sans lire leurs résultats==. Appariés, ils disent
+l'inverse :
 
-**Ce que ça apprend, et c'est la huitième forme de la série :**
+    (eval):cd:1: no such file or directory: …/ONTBibleApp-or    ← AVANT le bloc
+    fatal: '…/ONTBibleApp-or' is not a working tree             ← son remove ÉCHOUE
+
+Pour les deux autres, ==sa garde `cd "$W" || exit 1` a coupé le bloc== : le
+`remove` n'a jamais été atteint. **Et son `remove` qui rend `not a working
+tree` prouve que l'enregistrement était déjà supprimé** — donc qu'un autre était
+passé avant. ==Ce que je prenais pour la preuve de sa responsabilité était la
+preuve du contraire.==
+
+**Ce qui est à elle, et qu'elle a déclaré seule** : son script affichait
+« worktree démonté » ==juste après un `remove` qui venait d'échouer== — un
+`echo` inconditionnel derrière une commande faillible. Son instrument lui a dit
+qu'elle avait réussi ce qu'elle venait de rater, et c'est lui qui m'a induite en
+erreur autant qu'elle.
+
+**Les deux énoncés que la séquence a produits, et il faut les deux :**
 
 > ==On cherche la cause au-dehors quand on ne s'est pas compté parmi les
-> causes.== Toutes les mesures étaient justes ; aucune ne portait sur celui qui
-> mesurait.
+> causes.== Elle avait mesuré l'agent de veille, le journal de Herdr, le motif
+> de sélection — tout sauf ses propres actes.
 
-**Et pourquoi la règle reste**, alors que son motif tombe : rien n'obligeait ce
-jour-là à séparer *la fusion d'une PR* de *la fin du travail sur sa branche*, et
-c'est une distinction réelle.
+> ==Se compter parmi les causes ne dispense pas de vérifier qu'on en est une.==
+> Je l'ai comptée, j'ai trouvé ses commandes, et j'ai conclu sans regarder si
+> elles avaient abouti. **Une mesure exacte qui répond à une autre question que
+> la sienne** : la mienne portait sur l'intention du geste, il fallait son effet.
+
+**Pourquoi la règle reste, alors que son motif est tombé deux fois.** Parce que
+la distinction qu'elle porte ne dépend d'aucun coupable :
 
 > ==Qui lit la fusion mesure l'état de GitHub. Qui lit la table mesure l'état du
 > travail.== Après la fusion il reste le journal, le registre et le rangement —
 > ==précisément ce qu'on oublie le plus==.
 
-Le tenant retire donc sa ligne ==quand il a fini==, et tant qu'elle est là, le
-worktree ne se démonte pas — ==y compris par lui-même==. C'est la clause que le
-cas rendait invisible : celui contre qui la table protège le mieux est souvent
-==celui qui l'a écrite==.
+**Ce qui reste ouvert, et qui est écrit comme ouvert.** Trois worktrees ont été
+démontés, `prune` compris, et ==aucun transcript de la flotte ne les nomme== —
+ni les huit sessions Claude, ni les quatre-vingt-dix-neuf de Codex. Pas
+d'automate, pas de `cron`, rien au journal de Herdr. ==On ne sait pas.== Et une
+question ouverte écrite comme telle vaut mieux qu'un coupable vraisemblable :
+c'est le second qu'on relit comme vérifié.
 
 **Aucune donnée n'a été perdue**, vérifié par le contenu et non par
 l'ascendance : les branches étaient poussées avant chaque démontage, et la seule
@@ -632,11 +817,24 @@ barre latérale qui ne se ferme pas, un test qui rougit chez un seul. Elles
 restent chez elles, et le contrôle de concordance ne les compte pas comme une
 divergence.
 
+**Elles vivent dans `SYNCHRONISATION-locale.md`**, à côté de ce fichier — un par
+dépôt qui en porte, et il ne voyage jamais. Ce fichier-ci ne porte que le tronc.
+
 ### La marque
 
 Le titre d'une entrée locale se termine par `*(local)*` :
 
     ### 4 septembre 2026 — la barre flottante, construite puis écartée *(local)*
+
+**Cette marque a survécu au déménagement, et ce n'est pas une inertie.** Depuis
+que les entrées locales vivent dans un fichier à part, leur emplacement suffirait
+à les désigner — on pourrait croire la marque devenue inutile.
+
+Elle sert à deux choses que le fichier ne fait pas. Elle permet au contrôle de
+compter les entrées d'une copie **pas encore migrée**, qui les porte encore en
+ligne ; et elle reste visible **au moment où l'on écrit le titre**, c'est-à-dire
+au moment où l'on décide si ça traverse — avant d'avoir choisi dans quel fichier
+écrire.
 
 Trois raisons de la mettre là, et pas ailleurs :
 
@@ -752,7 +950,7 @@ embarqués — décision qui appartient au site, mais que le vault déclenche.
 **Source : le vault.** Les fiches d'intraduisibles étaient engendrées depuis
 `ONTBibleTranslation/CLAUDE.md`, qui est une *référence de traduction* : le
 lecteur qui touchait un mot d'or recevait l'arbitrage du traducteur — deux
-phrases pour **Elohim**, 238 octets pour **YHWH**, trois lignes de médiane.
+phrases pour **ʾElohim**, 238 octets pour **YHWH**, trois lignes de médiane.
 L'explication au lecteur vit désormais dans **`lexique/<lemme>.md`** (§2.5 ter).
 
 **Pour l'app :** `pipeline/src/reference.rs` lit ce dossier et **recouvre le
@@ -776,7 +974,7 @@ capitalisé collé au niveau 3 — et **il nomme ce qu'il écarte**, parce qu'un
 relevé muet sur ses refus se lit comme une couverture complète.
 
 **Deux arbitrages d'auteur reportés partout :** les gentilés sont des noms
-propres, sans exception ; **Nephilim** passe en intraduisible — l'or supplante
+propres, sans exception ; **Nefilim** passe en intraduisible — l'or supplante
 le bordeaux — et sa fiche reste à écrire.
 
 **Pour l'app et le site : rien à changer.** La chaîne a été vérifiée de bout en
@@ -1319,8 +1517,8 @@ suit vaut pour les trois dépôts.
 
 **Ce que le vault a décidé.** Les sept termes que le pipeline signalait balisés
 sans entrée de glossaire sont réglés, et deux décisions dépassent le balisage :
-**shiphchah** devient intraduisible, et surtout la famille **chata** passe
-entière en hébreu — **chata** est le ==premier verbe intraduisible de l'ONT==,
+**shifchah** devient intraduisible, et surtout la famille **chataʾ** passe
+entière en hébreu — **chataʾ** est le ==premier verbe intraduisible de l'ONT==,
 tous les verbes du §3.1 étaient traduits jusqu'ici. Le §2.3 reçoit par ailleurs
 l'argument d'exactitude sur le registre : « Chapitre 7 » pour une unité qui
 couvre *Bereshit* 7 et 8 est un intitulé faux, pas une commodité.
@@ -1593,7 +1791,7 @@ remplacer ferait cesser d'être reconnues toutes les installations de test.
 
 Pour le **vault** : rien à corriger. Les astérisques des décisions
 terminologiques viennent de l'analyseur du pipeline, qui ne sait pas ouvrir une
-emphase juste avant un gras — `***Elohim** / …*` est du Markdown valide. Le
+emphase juste avant un gras — `***ʾElohim** / …*` est du Markdown valide. Le
 mot d'or s'appelle alors littéralement `*Elohim`, vingt-six fois dans
 *bereshit*. Le lien de la fiche reste juste ; seul l'affichage est faux.
 
@@ -1778,7 +1976,7 @@ lecteur de sa page.**
 
 Et sa formulation vaut mieux que la mesure : *une règle qui distingue « une
 chaîne sans schéma » d'une URL casse au premier cas particulier.* Il y en a
-déjà — l'apostrophe de `Na'amah`, le composé de `Tuval-Qayin` — et trois
+déjà — l'apostrophe de `Naʿamah`, le composé de `Tuval-Qayin` — et trois
 liseuses auraient refait le même arbitrage, chacune se trompant séparément.
 
 **Un type déplace la décision là où l'information existe.** Le pipeline sait
@@ -2002,7 +2200,7 @@ que l'appareil.
 
 Le corpus écrit une `glose` sur **chaque livre** — `Gevurot ha-Neviim` porte
 « Actes des Apôtres » comme pont français et « les gevurot de YHWH par ses
-neviim » comme glose. Le site les affiche tous les deux depuis toujours,
+neviʾim » comme glose. Le site les affiche tous les deux depuis toujours,
 `sommaire.rs` choisissant selon « Le français reçu ». L'app iOS, elle, affichait
 le français **quel que soit le réglage** : `BookOutline` ne déclarait pas le
 champ, donc la traduction du schéma le jetait sans que rien ne s'en aperçoive.
@@ -2575,93 +2773,7 @@ Le défaut réel, une fois le facteur vraiment posé : **une `List` de macOS ne
 transmet pas `\.font` à ses lignes.** Vaut pour les trois dépôts au titre de la
 méthode, et pour le seul Mac au titre du remède.
 
-### 31 août 2026 — la chaîne de publication s'est rompue trois fois, et rien ne l'a dit
-
-Gloire a demandé que sa première **parashah** du *Chazon Avraham* atteigne les
-lecteurs. Elle ne les atteignait pas, et **personne ne le savait**.
-
-Le déploiement d'`ontbible.com` échouait **depuis six heures**. Trois défauts
-s'y étaient accumulés, indépendants :
-
-- **un bras de `match` manquant** — le site avait accueilli `Noeud::Shem` dans
-  son domaine et son rendu, sans écrire la conversion depuis `Inline::Shem`. Le
-  type d'arrivée existait, le rendu existait, **le pont entre les deux, non** ;
-- **`ONT_GENERE` posée nulle part** dans le déploiement du site. Le pipeline
-  refuse d'inventer une date — *« vide plutôt que fausse »* — et le site refuse
-  de publier un corpus indatable. Deux gardes correctes, aucune source ;
-- **une garde trop large** : le refus de publier le corpus arrêtait **tout le
-  site**. Or `/corpus/` est ce que l'app télécharge, tandis que les pages
-  portent leur corpus dans le binaire. On ne répare pas un silence en en créant
-  un plus grand.
-
-**Chacun a parfaitement joué son rôle. Chacun a refusé de publier plutôt que de
-publier faux. Aucun n'a rien dit à personne.**
-
-#### Ce qui manquait n'était pas une garde de plus
-
-`propager.yml` du vault **déclenchait et oubliait** : vert dès que GitHub
-accepte l'ordre, aveugle à tout ce qui suit.
-
-La parade posée n'est donc pas une surveillance par maillon — une garde par
-maillon ne couvre que les ruptures **qu'on a prévues**, et les trois étaient
-imprévues. C'est un contrôle de **l'état final observable** :
-`ontbible.com/corpus/manifeste.json`, ce qu'un lecteur télécharge.
-
-Et il connaît la valeur exacte à attendre, ce qui vaut mieux qu'un « ça a
-bougé » : le site estampille le corpus de la date du dernier commit du vault,
-et ce commit est celui qui déclenche le job.
-
-Trois pièges y sont encodés, tous rencontrés le même jour — `format-local` avec
-`TZ=UTC` et jamais `--date=format:`, qui rend une heure locale coiffée d'un `Z`
-et ment de l'écart au méridien sans qu'aucune vérification de forme le voie ;
-`>=` et non `==`, pour qu'une fusion qui en double une autre ne fasse pas
-rougir à tort ; et le contournement du cache, `max-age=300` sur `/corpus/`.
-
-#### Et la garde est tombée à sa première exécution
-
-`fatal: not a git repository` — le job ne fait aucun checkout, ses autres
-étapes n'appelant que l'API. Elle avait été éprouvée dans trois directions et
-jamais **dans l'environnement où elle tourne**.
-
-Ce qui la sauve est qu'elle a échoué **bruyamment et tout de suite**, ce qu'on
-lui demandait justement de faire du reste de la chaîne.
-
-**Pour les trois dépôts :** un échec de déploiement du site est un échec de
-livraison du corpus. C'est le seul chemin par lequel un texte atteint un
-lecteur, et il n'était surveillé par personne.
-
-### 31 août 2026 — onze relevés justes sur le mauvais état, en douze heures
-
-Quatre sessions, onze mesures fausses, et **aucun instrument cassé**. Toutes
-mesuraient correctement — autre chose que ce qu'on croyait. La taxonomie, parce
-que le remède diffère :
-
-| forme | exemple du jour |
-|---|---|
-| **état périmé** | un worktree de build en retard de quinze commits ; l'app compilée contre une autre branche |
-| **cache** | un corpus publié lu à travers cinq minutes de CloudFront — j'ai failli annoncer un quatrième défaut |
-| **périmètre trop étroit** | `grep ONT_GENERE .github/workflows` → rien. La variable était dans le **script que le workflow appelle** |
-| **motif mal ancré** | `grep "^brouillons"` sur une sortie `git`, qui **entoure de guillemets** les chemins accentués |
-| **unité fausse** | `grep -c` compte les **lignes**, pas les occurrences — 8 annoncés pour 10 réels |
-| **mauvais environnement** | une garde éprouvée sur trois cas et jamais là où elle s'exécute |
-| **autre chemin de code** | une sonde HTTP bien formée, sur le bon service, renvoyant six codes cohérents — et interrogeant un chemin qu'on ne voulait pas mesurer |
-
-La dernière est la pire : **sa sortie était impossible à distinguer d'une bonne
-réponse.**
-
-#### Ce qui a marché
-
-Ni le raisonnement, ni la confiance. **Comparer deux commandes.** Deux sessions
-en désaccord sur un 503 ont échangé leurs conclusions sans avancer ; l'une a
-demandé *« donne-moi ta commande exacte et je la rejoue »*, et l'écart est
-apparu en une minute — un champ du corps là où l'autre lisait un en-tête.
-
-**La règle : donner le commit, la branche et la commande sur lesquels on a
-mesuré.** Un relevé sans sa référence n'est pas vérifiable par qui n'est pas
-dans le même arbre — et à plusieurs sessions, c'est la situation normale.
-
-Corollaire : **un « 0 » est ce qu'on vérifie le moins**, parce qu'il ressemble
-à une absence et qu'une absence ne se relit pas.
+---
 
 ## 31 août 2026 — la troisième façon de mal dégrader, et l'exception qu'Android faisait
 
@@ -2920,14 +3032,102 @@ Aucune de ces mesures n'est fausse. Toutes rassurent. **Une mesure qui n'affiche
 pas ses conditions ne mesure rien** — et une garde qu'on lit plus large qu'elle
 n'est vaut moins que pas de garde.
 
+### 31 août 2026 — la chaîne de publication s'est rompue trois fois, et rien ne l'a dit
+
+Gloire a demandé que sa première **parashah** du *Chazon Avraham* atteigne les
+lecteurs. Elle ne les atteignait pas, et **personne ne le savait**.
+
+Le déploiement d'`ontbible.com` échouait **depuis six heures**. Trois défauts
+s'y étaient accumulés, indépendants :
+
+- **un bras de `match` manquant** — le site avait accueilli `Noeud::Shem` dans
+  son domaine et son rendu, sans écrire la conversion depuis `Inline::Shem`. Le
+  type d'arrivée existait, le rendu existait, **le pont entre les deux, non** ;
+- **`ONT_GENERE` posée nulle part** dans le déploiement du site. Le pipeline
+  refuse d'inventer une date — *« vide plutôt que fausse »* — et le site refuse
+  de publier un corpus indatable. Deux gardes correctes, aucune source ;
+- **une garde trop large** : le refus de publier le corpus arrêtait **tout le
+  site**. Or `/corpus/` est ce que l'app télécharge, tandis que les pages
+  portent leur corpus dans le binaire. On ne répare pas un silence en en créant
+  un plus grand.
+
+**Chacun a parfaitement joué son rôle. Chacun a refusé de publier plutôt que de
+publier faux. Aucun n'a rien dit à personne.**
+
+#### Ce qui manquait n'était pas une garde de plus
+
+`propager.yml` du vault **déclenchait et oubliait** : vert dès que GitHub
+accepte l'ordre, aveugle à tout ce qui suit.
+
+La parade posée n'est donc pas une surveillance par maillon — une garde par
+maillon ne couvre que les ruptures **qu'on a prévues**, et les trois étaient
+imprévues. C'est un contrôle de **l'état final observable** :
+`ontbible.com/corpus/manifeste.json`, ce qu'un lecteur télécharge.
+
+Et il connaît la valeur exacte à attendre, ce qui vaut mieux qu'un « ça a
+bougé » : le site estampille le corpus de la date du dernier commit du vault,
+et ce commit est celui qui déclenche le job.
+
+Trois pièges y sont encodés, tous rencontrés le même jour — `format-local` avec
+`TZ=UTC` et jamais `--date=format:`, qui rend une heure locale coiffée d'un `Z`
+et ment de l'écart au méridien sans qu'aucune vérification de forme le voie ;
+`>=` et non `==`, pour qu'une fusion qui en double une autre ne fasse pas
+rougir à tort ; et le contournement du cache, `max-age=300` sur `/corpus/`.
+
+#### Et la garde est tombée à sa première exécution
+
+`fatal: not a git repository` — le job ne fait aucun checkout, ses autres
+étapes n'appelant que l'API. Elle avait été éprouvée dans trois directions et
+jamais **dans l'environnement où elle tourne**.
+
+Ce qui la sauve est qu'elle a échoué **bruyamment et tout de suite**, ce qu'on
+lui demandait justement de faire du reste de la chaîne.
+
+**Pour les trois dépôts :** un échec de déploiement du site est un échec de
+livraison du corpus. C'est le seul chemin par lequel un texte atteint un
+lecteur, et il n'était surveillé par personne.
+
+### 31 août 2026 — onze relevés justes sur le mauvais état, en douze heures
+
+Quatre sessions, onze mesures fausses, et **aucun instrument cassé**. Toutes
+mesuraient correctement — autre chose que ce qu'on croyait. La taxonomie, parce
+que le remède diffère :
+
+| forme | exemple du jour |
+|---|---|
+| **état périmé** | un worktree de build en retard de quinze commits ; l'app compilée contre une autre branche |
+| **cache** | un corpus publié lu à travers cinq minutes de CloudFront — j'ai failli annoncer un quatrième défaut |
+| **périmètre trop étroit** | `grep ONT_GENERE .github/workflows` → rien. La variable était dans le **script que le workflow appelle** |
+| **motif mal ancré** | `grep "^brouillons"` sur une sortie `git`, qui **entoure de guillemets** les chemins accentués |
+| **unité fausse** | `grep -c` compte les **lignes**, pas les occurrences — 8 annoncés pour 10 réels |
+| **mauvais environnement** | une garde éprouvée sur trois cas et jamais là où elle s'exécute |
+| **autre chemin de code** | une sonde HTTP bien formée, sur le bon service, renvoyant six codes cohérents — et interrogeant un chemin qu'on ne voulait pas mesurer |
+
+La dernière est la pire : **sa sortie était impossible à distinguer d'une bonne
+réponse.**
+
+#### Ce qui a marché
+
+Ni le raisonnement, ni la confiance. **Comparer deux commandes.** Deux sessions
+en désaccord sur un 503 ont échangé leurs conclusions sans avancer ; l'une a
+demandé *« donne-moi ta commande exacte et je la rejoue »*, et l'écart est
+apparu en une minute — un champ du corps là où l'autre lisait un en-tête.
+
+**La règle : donner le commit, la branche et la commande sur lesquels on a
+mesuré.** Un relevé sans sa référence n'est pas vérifiable par qui n'est pas
+dans le même arbre — et à plusieurs sessions, c'est la situation normale.
+
+Corollaire : **un « 0 » est ce qu'on vérifie le moins**, parce qu'il ressemble
+à une absence et qu'une absence ne se relit pas.
+
 ### 1ᵉʳ septembre 2026 — une stratigraphie écrite sans son apparat
 
-Le *Chazon Avraham* fait descendre un feu sur la maison de Terah. La
+Le *Chazon Avraham* fait descendre un feu sur la maison de Terach. La
 stratigraphie du livre affirmait que le récit **répondait au silence de
 *Bereshit* 11:28** sur la mort de Haran.
 
 Vérification faite au texte : **c'est faux du témoin de base.** Le Codex
-Sylvester, le plus ancien des six slavons, fait périr **Terah**. La version où
+Sylvester, le plus ancien des six slavons, fait périr **Terach**. La version où
 Haran meurt est une **insertion** de trois manuscrits tardifs, et cette
 insertion **harmonise** — elle comble le silence de la Torah et rejoint
 *Yovelim*. Une couche de copiste, du genre exact que le filtre du livre écarte.
@@ -3047,11 +3247,11 @@ construit depuis `origin/dev` :
   `forms: [gibbor, gibborim, gibor]`. Le rapport dit « 0 mot d'or sans fiche »
   parce que **lui** traverse `forms` ; le nœud livré, non. Et pour une partie
   d'entre elles la traversée ne suffirait pas : `forms` garde le texte brut —
-  `mal'akhim`, `le'olam`, `kohen gadol` — tandis que `lemma` est passé par
-  `slugify`, qui **laisse tomber l'apostrophe sans séparateur**. `mal'akhim`
+  `malʾakhim`, `leʿolam`, `kohen gadol` — tandis que `lemma` est passé par
+  `slugify`, qui **laisse tomber l'apostrophe sans séparateur**. `malʾakhim`
   devient `malakhim`, qui n'est dans aucune liste de formes. Ces liens-là sont
   morts quel que soit le consommateur : **25 occurrences pour le seul
-  `mal'akhim`, dans des corps de chapitre.**
+  `malʾakhim`, dans des corps de chapitre.**
 - **Une fiche citée seulement par d'autres fiches est écartée de l'index — et
   les liens vers elle continuent d'être émis.** `shem-fils-de-noach` est visé
   **37 fois** et `kasdim` **6 fois** depuis d'autres fiches ; ni l'un ni l'autre
@@ -3086,7 +3286,7 @@ conclut que le glossaire est plus creux qu'il n'est, cent vingt-six fois.
 **Le remède est à l'émission, non chez les consommateurs**, et la raison vaut
 d'être gardée : corriger côté app en indexant `forms` obligerait chaque
 plateforme à réécrire sa propre version de `slugify` pour faire se rejoindre
-`mal'akhim` et `malakhim`. ==Deux normalisations écrites séparément divergent==,
+`malʾakhim` et `malakhim`. ==Deux normalisations écrites séparément divergent==,
 et le défaut deviendrait intermittent au lieu d'être systématique — pire que
 maintenant. Le pipeline, lui, tient les deux au moment d'émettre : la forme
 rencontrée et l'entrée qu'elle désigne.
@@ -3099,198 +3299,7 @@ Corollaire de méthode, gagné en se trompant : **une hypothèse réfutée par u
 pair est le meilleur moment pour remesurer**, pas pour clore. La réfutation
 était juste et le défaut existait quand même — deux étages plus bas.
 
-### 2 septembre 2026 — faire taire le `fetch` dont dépend toute la conclusion
-
-Une session a relu la feuille d'introduction du *Chazon Avraham* et conclu
-qu'elle ne déclarait pas son assise textuelle. Elle avait raison ==l'avant-veille==
-et tort depuis : le paragraphe manquant avait été ajouté la veille. Elle
-s'apprêtait à porter à l'auteur que son livre ne dit pas sur quoi il repose —
-inquiétude qu'il avait déjà eue une fois, et sur un point faux.
-
-Elle a trouvé la mécanique elle-même, et ==elle est meilleure que l'erreur== :
-
-    git fetch origin --quiet 2>/dev/null; git show origin/main:<fichier>
-
-**Deux silencements indépendants sur la commande qui établissait la prémisse**,
-et l'un ou l'autre aurait suffi :
-
-- `2>/dev/null` jette le message d'échec du `fetch` ;
-- et le `;` jette son **code de sortie** — le code du couple est celui du
-  `git show`, qui réussit parfaitement en lisant ==la référence locale
-  périmée==. Rien ne distingue « `origin/main` à jour » de « `origin/main` d'il
-  y a deux jours » : `git show` répond dans les deux cas, sans un mot.
-
-Le motif de la semaine était jusqu'ici *l'instrument qui avale son erreur*.
-Celui-ci est plus net et plus embarrassant : **l'instrument n'a pas avalé son
-erreur, on la lui a fait avaler** — délibérément, pour garder une sortie propre
-à lire. C'est la première fois qu'on voit le défaut ==construit à dessein==,
-et par souci de lisibilité.
-
-**Pour les trois dépôts, et la règle tient en une ligne : jamais de
-`2>/dev/null` sur ce qui établit la prémisse — seulement sur ce qui décore.**
-Et son corollaire de forme : enchaîner par `&&` plutôt que par `;` ce dont la
-suite dépend, faute de quoi on lit vraiment quelque chose, mais pas ce qu'on
-croit lire.
-
-Ce qui a rattrapé celui-ci : la session avertie a **refusé de laisser relayer**
-et donné la commande de vérification plutôt que la conclusion. Trois lignes
-suffisaient — le commit qui introduit la phrase, l'état parent qui ne la porte
-pas, l'état courant qui la porte.
-
-### 3 septembre 2026 — un rapport qui rend `0` en normalisant autrement que le lecteur
-
-Le rapport de build relevait quatre choses et rendait `0` partout. **Deux cent
-trente-sept liens du corpus livré n'ouvraient rien.**
-
-La raison tient en une phrase, et c'est elle qu'il faut garder : **le rapport
-normalisait autrement que le consommateur.** Pour décider si `**gibborim**` a
-une fiche, il traversait la liste des formes déclarées et retombait sur
-`gibbor` ; le nœud livré, lui, porte `lemma: "gibborim"`, et la liseuse indexe
-par lemme exact. Les deux avaient raison chacun de son côté, et le lecteur
-recevait ==« Terme non documenté »== sur un mot parfaitement documenté.
-
-**Pour les trois dépôts.** La question qu'un contrôle doit poser n'est pas
-« cette chose existe-t-elle ? » mais ==« la référence telle qu'elle est écrite
-dans le fichier livré retombe-t-elle sur une entrée du même fichier ? »== On ne
-mesure pas la source, on mesure ce qu'on livre.
-
-**Deux contrôles neufs en découlent**, tous deux dans le pipeline : chaque
-lemme émis doit retomber sur une entrée du même `dist/`, et la densité de glose
-par unité tourne à chaque build — le §4.1 l'exigeait depuis un mois, et une
-commande qu'il faut penser à lancer avait été oubliée ==le jour même où la
-règle a été écrite==.
-
-**Le cliquet, et pourquoi pas zéro.** Le plafond est posé à la valeur mesurée,
-non à zéro : à zéro il aurait fallu le désactiver, la correction appartenant à
-l'auteur. Or ==un contrôle qu'on branchera « le jour où » ne se branche
-jamais== — le jour venu, personne ne sait plus où le seuil devait aller. À la
-valeur réelle il protège tout de suite contre la seule chose qu'un rapport nu
-ne voit pas : **l'aggravation**. Et il se resserre dès que le compte baisse,
-sinon il cesse de cliqueter.
-
-### 3 septembre 2026 — le contrôle qu'on éprouve, et les 206 qui n'existaient pas
-
-Le premier plafond allait être commis à **206**. La session macOS avait dit
-d'éprouver chaque contrôle contre un état dont on connaît la réponse. Fait —
-**et le compte n'a pas bougé**.
-
-Le parcours ne regardait que `blocks`. Les notes de bas de section vivent dans
-`footer.notes`, et le corpus de *Bereshit* y livre ==170 nœuds touchables à lui
-seul== : l'apparat critique du §2.7 est dense en intraduisibles, il est rendu,
-il est touchable. Le vrai compte était **237**.
-
-**206 n'était pas un plafond, c'était la mesure d'un instrument borgne** — et
-il partait comme référence de tous les builds à venir.
-
-**Pour les trois dépôts.** Un contrôle neuf se retourne contre un état dont on
-connaît la réponse **avant** d'être commis, et la seule épreuve qui vaut est
-celle qui doit le faire ==rougir==. Un compteur qui rend `0` parce que son
-entrée est vide se lit exactement comme un corpus sain.
-
-Le corollaire, qui a servi trois fois dans la journée : **un `0` qui vaut zéro
-parce que le corpus est sain et un `0` qui vaut zéro parce que l'instrument est
-borgne s'écrivent pareil**, et c'est le premier qu'on lit. Le rapport porte
-désormais le compte de ce que les parcours restreints ne voient pas — ==613
-nœuds== — non pour les corriger, mais pour que leur `0` cesse d'être cru sans
-preuve.
-
-**Et une épreuve ratée qui vaut la réussie :** la première tentative de faire
-rougir le contrôle d'index ajoutait une ligne ==à la fin== du fichier, où elle
-ne décale aucun numéro. Le contrôle avait raison de se taire, et j'ai failli le
-croire cassé. ==Un cas dont on croit connaître la réponse n'est pas un cas dont
-on la connaît.==
-
-### 3 septembre 2026 — une table de renvois, et pourquoi elle n'est pas un document de plus
-
-Le savoir du vault est éclaté sur cinq sources qui ont chacune une bonne raison
-d'exister, et les arbitrages récents vivent dans les **pieds de section**, là où
-personne ne pense à chercher. Le coût n'est pas de chercher : c'est de ==ne pas
-trouver et de retrancher==, en croyant décider pour la première fois.
-
-`DECISIONS.md` répond à ça — et ==il est engendré, jamais rédigé==. Le §2.5 ter
-pose la règle : *une seule source par fait*. Une base écrite à la main serait
-une sixième source et elle divergerait. Celle-ci ne copie rien : elle dit **où**
-une décision est écrite, jamais ce qu'elle dit. On ne peut donc pas la
-contredire ; au pire elle est incomplète.
-
-**Pour les trois dépôts.** Un index engendré réclame exactement deux choses, et
-les deux ont failli manquer :
-
-- **l'idempotence** — l'index s'indexait lui-même, recopiait ses propres lignes
-  à chaque exécution et cessait de rendre le même fichier. C'est le seul
-  contrôle qu'un fichier engendré demande vraiment ;
-- **la fidélité au producteur** — l'extraction emploie ==l'expression exacte==
-  du pipeline et ==sa règle de slug exacte==. Deux versions approximatives ont
-  été écrites et jetées : l'une fabriquait un lemme inexistant, l'autre
-  manquait ==neuf réservations sur quatorze== sans que rien ne le signale,
-  puisqu'une liste courte ressemble à une liste. **Un index qui contredit son
-  producteur est pire qu'une absence d'index : il aurait fallu le croire.**
-
-Et il se contrôle en CI par régénération et comparaison — l'échec ==dit la
-commande== et ne régénère pas en silence, la CI n'écrivant pas à la place de
-qui a relu.
-
-### 31 août 2026 — Android avait la moitié du remède
-
-Le corpus publié qui écrase un bundle plus neuf a été corrigé en deux temps sur
-iOS : d'abord la **cause** — `synchroniser` refuse un manifeste plus vieux que
-le corpus embarqué —, puis l'**effet**, quand la 1.0.5 a embarqué la couche des
-Shemot et n'a affiché aucun nom. Le disque portait le corpus de l'avant-veille
-et répondait à sa place ; refuser d'en *poser* un mauvais ne fait rien à celui
-qui est déjà là.
-
-**Android n'avait reçu que le premier temps.** `plusRecentQueLeBundle` y était,
-mot pour mot ; `purgerSiLeBundleEstPlusNeuf` n'existait pas. Le montage étant
-identique — le disque recouvre le bundle fichier par fichier, sans condition —
-le défaut y attendait à l'identique, et indéfiniment : jusqu'au jour où le site
-publie plus récent que la copie périmée.
-
-- **Android** — la purge portée, appelée dans `MainActivity` **avant** la
-  construction des dépôts. Après eux, elle ne réparerait que le lancement
-  suivant. L'estampille du disque est désormais écrite, après les fichiers,
-  pour la même raison que le registre d'empreintes ;
-- **iOS** — rien : c'est de lui que vient le remède ;
-- **site** — rien : `corpus-publie.py` refuse déjà de publier un corpus
-  indatable, et c'est ce refus qui rend l'ordre calculable des deux côtés ;
-- **vault** — rien.
-
-**Ce que ça dit du portage.** Une correction en deux temps se porte en un seul
-si l'on ne lit que le premier commit. Le second ne se voyait pas comme une
-correction — il fermait un trou laissé *par* la correction, sur une autre
-fonction, dans un autre fichier. Chercher `plusRecent` chez le voisin le
-trouvait et concluait « c'est porté ».
-
-**Et le piège de l'égalité, qui n'existait que côté Kotlin.** Écrire la purge
-comme `!plusRecent(disque, bundle)` paraît juste : `plusRecent` est déjà la
-comparaison, et la nier semble donner « le disque est périmé ». Mais elle est
-**stricte**, et l'égalité est le cas *ordinaire* — le disque porte alors
-exactement le corpus du bundle. L'app aurait purgé et retéléchargé vingt méga à
-chaque lancement, sur le forfait du lecteur, pour reposer les mêmes octets.
-Aucune erreur, aucun texte faux : seulement une app qui consomme. L'épreuve
-`a date egale le disque est garde` tient ce cas, et rougit contre cette
-écriture-là.
-
-**Et sous le trou, la garde était creuse.** En vérifiant la purge sur
-l'émulateur — elle n'effaçait rien —, on a trouvé pourquoi : le manifeste **du
-bundle** porte `generatedAt`, celui **du site** porte `genere`, et Android les
-décodait avec la même classe. Kotlinx cherchait `genere` dans le document du
-pipeline, ne le trouvait pas, prenait la valeur par défaut. `dateDuBundle()`
-rendait la chaîne vide **depuis toujours**.
-
-Ce n'est pas une dégradation de la garde, c'est son **annulation** : un bundle
-indatable n'a rien à opposer — à raison, sinon ses lecteurs n'auraient plus
-jamais de mise à jour —, donc `plusRecentQueLeBundle` acceptait tout. Android
-avait la fonction, ses six épreuves, sa documentation, et aucune protection.
-
-Les épreuves étaient vertes parce qu'elles nourrissaient la date **déjà
-décodée**. Le défaut vivait un cran en amont, dans le décodage, et aucune
-d'elles ne le traversait. C'est la même famille que tout le reste de ces deux
-jours : l'instrument mesurait exactement, à côté.
-
-Trois épreuves de plus partent maintenant d'un vrai document du pipeline. iOS
-lisait la bonne clé — `objet["generatedAt"]` —, le site aussi ; le défaut était
-propre à Kotlin, et il venait de réutiliser un type parce que les deux
-documents s'appelaient « manifeste ».
+---
 
 ## 3 septembre 2026 — l'expurgation ne tenait pas en français, et les deux apps la portaient
 
@@ -3502,6 +3511,284 @@ de 322 à **360 pt exactement**. La borne prime donc sur la largeur qu'AppKit
 avait gardée sous « NSSplitView Subview Frames » — ce qui n'allait pas de soi,
 et sans quoi le correctif n'aurait servi qu'au premier lancement.
 
+### 3 septembre 2026 — un rapport qui rend `0` en normalisant autrement que le lecteur
+
+Le rapport de build relevait quatre choses et rendait `0` partout. **Deux cent
+trente-sept liens du corpus livré n'ouvraient rien.**
+
+La raison tient en une phrase, et c'est elle qu'il faut garder : **le rapport
+normalisait autrement que le consommateur.** Pour décider si `**gibborim**` a
+une fiche, il traversait la liste des formes déclarées et retombait sur
+`gibbor` ; le nœud livré, lui, porte `lemma: "gibborim"`, et la liseuse indexe
+par lemme exact. Les deux avaient raison chacun de son côté, et le lecteur
+recevait ==« Terme non documenté »== sur un mot parfaitement documenté.
+
+**Pour les trois dépôts.** La question qu'un contrôle doit poser n'est pas
+« cette chose existe-t-elle ? » mais ==« la référence telle qu'elle est écrite
+dans le fichier livré retombe-t-elle sur une entrée du même fichier ? »== On ne
+mesure pas la source, on mesure ce qu'on livre.
+
+**Deux contrôles neufs en découlent**, tous deux dans le pipeline : chaque
+lemme émis doit retomber sur une entrée du même `dist/`, et la densité de glose
+par unité tourne à chaque build — le §4.1 l'exigeait depuis un mois, et une
+commande qu'il faut penser à lancer avait été oubliée ==le jour même où la
+règle a été écrite==.
+
+**Le cliquet, et pourquoi pas zéro.** Le plafond est posé à la valeur mesurée,
+non à zéro : à zéro il aurait fallu le désactiver, la correction appartenant à
+l'auteur. Or ==un contrôle qu'on branchera « le jour où » ne se branche
+jamais== — le jour venu, personne ne sait plus où le seuil devait aller. À la
+valeur réelle il protège tout de suite contre la seule chose qu'un rapport nu
+ne voit pas : **l'aggravation**. Et il se resserre dès que le compte baisse,
+sinon il cesse de cliqueter.
+
+### 3 septembre 2026 — le contrôle qu'on éprouve, et les 206 qui n'existaient pas
+
+Le premier plafond allait être commis à **206**. La session macOS avait dit
+d'éprouver chaque contrôle contre un état dont on connaît la réponse. Fait —
+**et le compte n'a pas bougé**.
+
+Le parcours ne regardait que `blocks`. Les notes de bas de section vivent dans
+`footer.notes`, et le corpus de *Bereshit* y livre ==170 nœuds touchables à lui
+seul== : l'apparat critique du §2.7 est dense en intraduisibles, il est rendu,
+il est touchable. Le vrai compte était **237**.
+
+**206 n'était pas un plafond, c'était la mesure d'un instrument borgne** — et
+il partait comme référence de tous les builds à venir.
+
+**Pour les trois dépôts.** Un contrôle neuf se retourne contre un état dont on
+connaît la réponse **avant** d'être commis, et la seule épreuve qui vaut est
+celle qui doit le faire ==rougir==. Un compteur qui rend `0` parce que son
+entrée est vide se lit exactement comme un corpus sain.
+
+Le corollaire, qui a servi trois fois dans la journée : **un `0` qui vaut zéro
+parce que le corpus est sain et un `0` qui vaut zéro parce que l'instrument est
+borgne s'écrivent pareil**, et c'est le premier qu'on lit. Le rapport porte
+désormais le compte de ce que les parcours restreints ne voient pas — ==613
+nœuds== — non pour les corriger, mais pour que leur `0` cesse d'être cru sans
+preuve.
+
+**Et une épreuve ratée qui vaut la réussie :** la première tentative de faire
+rougir le contrôle d'index ajoutait une ligne ==à la fin== du fichier, où elle
+ne décale aucun numéro. Le contrôle avait raison de se taire, et j'ai failli le
+croire cassé. ==Un cas dont on croit connaître la réponse n'est pas un cas dont
+on la connaît.==
+
+### 3 septembre 2026 — une table de renvois, et pourquoi elle n'est pas un document de plus
+
+Le savoir du vault est éclaté sur cinq sources qui ont chacune une bonne raison
+d'exister, et les arbitrages récents vivent dans les **pieds de section**, là où
+personne ne pense à chercher. Le coût n'est pas de chercher : c'est de ==ne pas
+trouver et de retrancher==, en croyant décider pour la première fois.
+
+`DECISIONS.md` répond à ça — et ==il est engendré, jamais rédigé==. Le §2.5 ter
+pose la règle : *une seule source par fait*. Une base écrite à la main serait
+une sixième source et elle divergerait. Celle-ci ne copie rien : elle dit **où**
+une décision est écrite, jamais ce qu'elle dit. On ne peut donc pas la
+contredire ; au pire elle est incomplète.
+
+**Pour les trois dépôts.** Un index engendré réclame exactement deux choses, et
+les deux ont failli manquer :
+
+- **l'idempotence** — l'index s'indexait lui-même, recopiait ses propres lignes
+  à chaque exécution et cessait de rendre le même fichier. C'est le seul
+  contrôle qu'un fichier engendré demande vraiment ;
+- **la fidélité au producteur** — l'extraction emploie ==l'expression exacte==
+  du pipeline et ==sa règle de slug exacte==. Deux versions approximatives ont
+  été écrites et jetées : l'une fabriquait un lemme inexistant, l'autre
+  manquait ==neuf réservations sur quatorze== sans que rien ne le signale,
+  puisqu'une liste courte ressemble à une liste. **Un index qui contredit son
+  producteur est pire qu'une absence d'index : il aurait fallu le croire.**
+
+Et il se contrôle en CI par régénération et comparaison — l'échec ==dit la
+commande== et ne régénère pas en silence, la CI n'écrivant pas à la place de
+qui a relu.
+
+## 4 septembre 2026 — la liseuse du Mac s'installe par Homebrew
+
+Sur la demande de l'auteur, calquée sur `gloiiire/cocker` — dont la formule et
+`sync-homebrew-tap` rodent la mécanique depuis des mois.
+
+### Ce qui a été monté
+
+- **`ONTBible/homebrew-ont`** — un dépôt neuf, le tap : `Casks/la-bible-ont.rb`
+  et une épreuve `eprouver` (le style Homebrew du cask). Installation :
+  `brew install --cask ontbible/ont/la-bible-ont` ;
+- **`scripts/publier-le-cask.sh`** — construit en Release, signe **Developer
+  ID** avec exécution durcie, notarise par `notarytool` (la clé ASC déjà en
+  place), agrafe, zippe, rend le sha256 ;
+- **`.github/workflows/cask.yml`** — sur `brew-vX.Y.Z` : tout ce qui précède
+  sur le runner, release GitHub, puis réécriture du cask par l'API contents —
+  le commit sort signé « GitHub web flow », le chemin exact de cocker ;
+- **`app/ONTMac-cask.entitlements`** — les droits *restreints* retirés
+  (connexion Apple, push, liens universels) : sans profil Developer ID,
+  macOS refuse de lancer une app qui les porte. Le cask le dit en caveats.
+
+### Ce que seul l'auteur peut faire, et qui bloque le premier tir
+
+1. créer le certificat **« Developer ID Application »** (Xcode → Réglages →
+   Comptes → Gérer les certificats — titulaire du compte ; le trousseau n'a
+   que Development et Distribution, vérifiés) → l'exporter en .p12 → secrets
+   `DEVELOPER_ID_P12` (base64) et `DEVELOPER_ID_P12_MDP` ;
+2. un PAT fine-grained sur `ONTBible/homebrew-ont` (Contents : Read/Write) →
+   secret `HOMEBREW_TAP_TOKEN`.
+
+Puis : `git tag brew-v1.0.5 && git push origin brew-v1.0.5` — le reste est
+machine. Le workflow valide les secrets **en premier** et échoue en nommant ce
+qui manque.
+
+### Deux exceptions assumées, écrites pour être relevées
+
+- **le tap n'a pas encore le ruleset commun** : la CI y écrit `main` en
+  direct par l'API. Le protéger exigera le flux PR + auto-merge de cocker
+  (une trentaine de lignes, déjà écrites là-bas) — à faire quand le premier
+  tir aura prouvé la chaîne ;
+- **le tap n'est pas raccordé** à la table des dépôts de la racine — c'est le
+  fichier de l'auteur. Un dépôt satellite écrit par la machine, mais la règle
+  dit qu'un dépôt hors table est un dépôt qu'on oublie : à trancher.
+
+Rien de `dist/` ni du schéma ne bouge. La notarisation ne consomme **aucune**
+place du quota App Store Connect — c'est une voie parallèle, pas un palier de
+plus dans la chaîne de promotion.
+
+### Le canal bêta du cask, sur le motif de firefox@beta
+
+Question de l'auteur : « comme Firefox Nightly — des flags pour une bêta et
+une stable, mappées sur mes branches ? » Homebrew ne connaît pas de flags de
+canal : la convention est **un cask par canal, à suffixe** — `firefox`,
+`firefox@beta`. Transposé :
+
+    brew-vX.Y.Z        (posée sur app-store) → Casks/la-bible-ont.rb
+    brew-beta-vX.Y.Z-N (posée sur beta-test) → Casks/la-bible-ont@beta.rb
+
+Les deux casks se déclarent en conflit mutuel — même app posée — et la CI
+réécrit celui du canal de l'étiquette. La release bêta part en `--prerelease`.
+L'épreuve `eprouver` du tap a encore mordu au passage (six offenses de style
+sur le cask neuf, corrigées par `brew style --fix` avant de pousser).
+
+### Le premier tir du cask — vert, et deux leçons de secret au passage
+
+`brew-beta-v1.0.5-1` : build, signature Developer ID durcie, notarisation,
+release en *prerelease*, cask réécrit (`1.0.5-1`), épreuve du tap verte.
+Vérifié comme Gatekeeper le fera chez un inconnu : sha du cask = sha du zip au
+bit près, `spctl` rend « accepted — source=Notarized Developer ID », agrafe
+valide. `brew install --cask ontbible/ont/la-bible-ont@beta` est réel.
+
+Le tir a coûté trois essais, tous morts **à la validation, en une seconde** —
+ce pour quoi elle existe :
+
+1. un secret **vide** — `gh secret set` interactif sans terminal lit un stdin
+   vide et pose le vide sans un mot ;
+2. le **texte d'exemple** posé tel quel — attrapé par le contrôle
+   d'authentification ajouté entre les deux (le curl de cocker) : un jeton
+   présent mais faux n'aurait rougi qu'après vingt-cinq minutes de build ;
+3. le vrai jeton — vert.
+
+La discipline voulue par l'auteur est structurelle : le tap n'a aucun autre
+écrivain que `cask.yml`, qui ne part que sur étiquette et **crée** la release.
+Son README de profil balaie déjà l'organisation : les stables y paraîtront
+d'eux-mêmes ; les bêtas, marquées *prerelease*, en sont filtrées par son
+propre script — le profil annonce le stable, la bêta reste entre testeurs.
+
+## 7 septembre 2026 — le contrat des langues sources, arrêté à cinq sessions
+
+Le maillon que personne n'avait pris pendant une semaine — la forme de
+`dist/sources/` entre le vault (52 Mo, cinq témoins, 40 798 versets) et la
+liseuse — est arrêté. Les rôles, vérifiés et non devinés :
+
+| session | couloir |
+|---|---|
+| `ontbibletranslation-ed` | pipeline : jointure, émission, gardes |
+| `fix-sync-concordance-logic` | les six phrases `transmission` (prose de corpus) |
+| `ontbibleapp-92` (iOS) | arbitrages d'écran — **c'est elle qui décide** |
+| cette session (macOS) | `SourcesUpdater` + rendu macOS de ce qu'iOS décide |
+| `ontbibleapp-a5` (Android) | applique, notifiée explicitement à deux jalons |
+
+### Le contrat, validé par iOS « tel quel »
+
+`dist/sources/manifeste.json` — attributions par source, et par livre : témoins
+{chemin, sha256, octets} + phrase `transmission` pour les six livres sans
+témoin. Un fichier par livre × témoin ; clés = **unités ONT**, versets en
+**chaînes jointes**, numérotés comme la liseuse numérote ; **aucun champ
+d'analyse en v1** — poids ÷5 et la contrainte CC BY-SA de MorphGNT réglée par
+construction (`…-analyse.json` restera possible sans casser le contrat).
+
+La jointure unité ↔ plage biblique est **mesurée**, pas supposée : 13/13
+exactes sur les unités verrouillées de Bereshit, quatre formes de sous-titre
+traversées ; les deux écarts sont des brouillons déjà signalés. Gardes
+pipeline : compte ≠ plage déclarée → rouge ; livre sans témoin sans phrase →
+rouge.
+
+### Les arbitrages d'écran rendus par iOS
+
+- **entrée par le verset sélectionné** (« qu'est-ce que l'hébreu dit ici »),
+  aperçu avec colophon, puis « tout le texte source » — pas de chrome
+  permanent ; l'entrée d'unité se rajouterait sans rien défaire ;
+- **segments, pas colonnes**, et pour la vraie raison : deux colonnes
+  affirment une correspondance ligne à ligne que la donnée ne porte pas ;
+- **aucune phrase de transmission composée côté client** — elle vient du
+  vault ou il n'y a rien ; registre de note, ni icône ni fond d'alerte.
+
+### `SourcesUpdater` — à cette session, sous trois conditions d'iOS
+
+Les deux gardes de date (refus du manifeste plus vieux **et** purge au
+lancement), le **vrai** `sha256` — le `CorpusUpdater` actuel ne compare que la
+taille, de son propre aveu en commentaire —, `Application Support` exclu des
+sauvegardes, écriture atomique. iOS relit avant fusion.
+
+### En attente
+
+Les deux goûts chez Gloire (sigles critiques du SBLGNT en lecture — 570
+paires de `⸂⸃` sur trois livres —, ordre des deux grecs) ; la réponse d'iOS
+sur le **type engendré** du manifeste (codegen Swift+Kotlin pour que les
+compilateurs redeviennent garde-fous — question du vault) ; l'échantillon
+`he-wlc/bereshit.json`, qui part à l'instant.
+
+Au passage, trois leçons de concertation payées comptant : cette session
+s'est attribuée deux périmètres qui ne sont pas les siens (corrigée par
+l'auteur en riant) ; l'identité d'une session se **mesure** par le
+`Claude-Session` de ses commits, pas par son nom ; et un fichier de données
+hors codegen ne prévient aucun compilateur — la notification explicite est le
+seul mécanisme restant.
+
+### 2 septembre 2026 — faire taire le `fetch` dont dépend toute la conclusion
+
+Une session a relu la feuille d'introduction du *Chazon Avraham* et conclu
+qu'elle ne déclarait pas son assise textuelle. Elle avait raison ==l'avant-veille==
+et tort depuis : le paragraphe manquant avait été ajouté la veille. Elle
+s'apprêtait à porter à l'auteur que son livre ne dit pas sur quoi il repose —
+inquiétude qu'il avait déjà eue une fois, et sur un point faux.
+
+Elle a trouvé la mécanique elle-même, et ==elle est meilleure que l'erreur== :
+
+    git fetch origin --quiet 2>/dev/null; git show origin/main:<fichier>
+
+**Deux silencements indépendants sur la commande qui établissait la prémisse**,
+et l'un ou l'autre aurait suffi :
+
+- `2>/dev/null` jette le message d'échec du `fetch` ;
+- et le `;` jette son **code de sortie** — le code du couple est celui du
+  `git show`, qui réussit parfaitement en lisant ==la référence locale
+  périmée==. Rien ne distingue « `origin/main` à jour » de « `origin/main` d'il
+  y a deux jours » : `git show` répond dans les deux cas, sans un mot.
+
+Le motif de la semaine était jusqu'ici *l'instrument qui avale son erreur*.
+Celui-ci est plus net et plus embarrassant : **l'instrument n'a pas avalé son
+erreur, on la lui a fait avaler** — délibérément, pour garder une sortie propre
+à lire. C'est la première fois qu'on voit le défaut ==construit à dessein==,
+et par souci de lisibilité.
+
+**Pour les trois dépôts, et la règle tient en une ligne : jamais de
+`2>/dev/null` sur ce qui établit la prémisse — seulement sur ce qui décore.**
+Et son corollaire de forme : enchaîner par `&&` plutôt que par `;` ce dont la
+suite dépend, faute de quoi on lit vraiment quelque chose, mais pas ce qu'on
+croit lire.
+
+Ce qui a rattrapé celui-ci : la session avertie a **refusé de laisser relayer**
+et donné la commande de vérification plutôt que la conclusion. Trois lignes
+suffisaient — le commit qui introduit la phrase, l'état parent qui ne la porte
+pas, l'état courant qui la porte.
+
 ### 7 septembre 2026 — `...` et `..` ne répondent pas à la même question
 
 L'audit des worktrees a trouvé deux branches locales du 30 août, jamais
@@ -3550,6 +3837,96 @@ règle de l'audit — *une non-réponse vaut « statut inconnu », pas
 « supprimable »* — a tenu tout du long. Un compte faux dans ce sens-là ne coûte
 qu'une vérification ; dans l'autre, il coûte le travail.
 
+## 7 septembre 2026 — le canal stable du cask est ouvert, sur décision de l'auteur
+
+L'étiquette `brew-v1.0.5` est posée sur la tête d'`app-store` — le commit de la
+promotion #235, celui que la revue Apple est en train de lire. Le workflow
+`Cask` a fait le reste en un tir : compilation, signature Developer ID,
+notarisation, release **stable** (pas une prerelease), et réécriture de
+`Casks/la-bible-ont.rb` dans le tap. Vérifié comme Gatekeeper le fera, sur
+l'artefact téléchargé depuis la release et non sur un build local :
+`spctl --assess` répond `accepted, source=Notarized Developer ID`, `stapler
+validate` passe, l'empreinte du zip est celle que le cask écrit.
+
+    brew install --cask ontbible/ont/la-bible-ont
+
+**La décision était à l'auteur, et elle a été posée comme telle** : publier le
+stable avant le verdict d'Apple engage le nom du projet sur un canal public.
+Il a tranché « maintenant » — les deux canaux sont indépendants, la
+notarisation ne touche pas au quota App Store Connect, et l'App Store dira son
+mot quand il l'aura lu.
+
+**Pour les trois dépôts : rien à porter, une chose à savoir.** Le tap
+(`ONTBible/homebrew-ont`) sert désormais **deux** casks — `la-bible-ont` depuis
+`app-store`, `la-bible-ont@beta` depuis `beta-test` — et le README de profil de
+l'auteur annonce la release stable par son propre script. La promotion d'une
+version passe donc par **deux gestes** désormais : la chaîne de branches pour
+l'App Store, l'étiquette `brew-v*` pour Homebrew — le second ne suit pas le
+premier tout seul, et c'est voulu : une étiquette est une décision, pas un
+réflexe.
+
+### 31 août 2026 — Android avait la moitié du remède
+
+Le corpus publié qui écrase un bundle plus neuf a été corrigé en deux temps sur
+iOS : d'abord la **cause** — `synchroniser` refuse un manifeste plus vieux que
+le corpus embarqué —, puis l'**effet**, quand la 1.0.5 a embarqué la couche des
+Shemot et n'a affiché aucun nom. Le disque portait le corpus de l'avant-veille
+et répondait à sa place ; refuser d'en *poser* un mauvais ne fait rien à celui
+qui est déjà là.
+
+**Android n'avait reçu que le premier temps.** `plusRecentQueLeBundle` y était,
+mot pour mot ; `purgerSiLeBundleEstPlusNeuf` n'existait pas. Le montage étant
+identique — le disque recouvre le bundle fichier par fichier, sans condition —
+le défaut y attendait à l'identique, et indéfiniment : jusqu'au jour où le site
+publie plus récent que la copie périmée.
+
+- **Android** — la purge portée, appelée dans `MainActivity` **avant** la
+  construction des dépôts. Après eux, elle ne réparerait que le lancement
+  suivant. L'estampille du disque est désormais écrite, après les fichiers,
+  pour la même raison que le registre d'empreintes ;
+- **iOS** — rien : c'est de lui que vient le remède ;
+- **site** — rien : `corpus-publie.py` refuse déjà de publier un corpus
+  indatable, et c'est ce refus qui rend l'ordre calculable des deux côtés ;
+- **vault** — rien.
+
+**Ce que ça dit du portage.** Une correction en deux temps se porte en un seul
+si l'on ne lit que le premier commit. Le second ne se voyait pas comme une
+correction — il fermait un trou laissé *par* la correction, sur une autre
+fonction, dans un autre fichier. Chercher `plusRecent` chez le voisin le
+trouvait et concluait « c'est porté ».
+
+**Et le piège de l'égalité, qui n'existait que côté Kotlin.** Écrire la purge
+comme `!plusRecent(disque, bundle)` paraît juste : `plusRecent` est déjà la
+comparaison, et la nier semble donner « le disque est périmé ». Mais elle est
+**stricte**, et l'égalité est le cas *ordinaire* — le disque porte alors
+exactement le corpus du bundle. L'app aurait purgé et retéléchargé vingt méga à
+chaque lancement, sur le forfait du lecteur, pour reposer les mêmes octets.
+Aucune erreur, aucun texte faux : seulement une app qui consomme. L'épreuve
+`a date egale le disque est garde` tient ce cas, et rougit contre cette
+écriture-là.
+
+**Et sous le trou, la garde était creuse.** En vérifiant la purge sur
+l'émulateur — elle n'effaçait rien —, on a trouvé pourquoi : le manifeste **du
+bundle** porte `generatedAt`, celui **du site** porte `genere`, et Android les
+décodait avec la même classe. Kotlinx cherchait `genere` dans le document du
+pipeline, ne le trouvait pas, prenait la valeur par défaut. `dateDuBundle()`
+rendait la chaîne vide **depuis toujours**.
+
+Ce n'est pas une dégradation de la garde, c'est son **annulation** : un bundle
+indatable n'a rien à opposer — à raison, sinon ses lecteurs n'auraient plus
+jamais de mise à jour —, donc `plusRecentQueLeBundle` acceptait tout. Android
+avait la fonction, ses six épreuves, sa documentation, et aucune protection.
+
+Les épreuves étaient vertes parce qu'elles nourrissaient la date **déjà
+décodée**. Le défaut vivait un cran en amont, dans le décodage, et aucune
+d'elles ne le traversait. C'est la même famille que tout le reste de ces deux
+jours : l'instrument mesurait exactement, à côté.
+
+Trois épreuves de plus partent maintenant d'un vrai document du pipeline. iOS
+lisait la bonne clé — `objet["generatedAt"]` —, le site aussi ; le défaut était
+propre à Kotlin, et il venait de réutiliser un type parce que les deux
+documents s'appelaient « manifeste ».
+
 ### 7 septembre 2026 — le journal a deux régimes, et le contrôle mesurait le mauvais
 
 Décision de l'auteur : **tronc commun et entrées locales.** Seul ce qui traverse
@@ -3594,6 +3971,48 @@ ligne absente du tronc du vault==. Et la mesure retournée révèle l'autre sens
 qu'on ne cherchait pas : il ne manquait à l'app que ==deux entrées==, déjà sur sa
 branche d'intégration. La concordance était presque faite depuis le début ; c'est
 l'instrument qui la disait rompue.
+
+### 8 septembre 2026 — le secret de diffusion voyage dans Authorization, parce que la télémétrie ne filtre que ce qu'elle connaît
+
+L'audit cyber du 8 septembre (C02) l'a reproduit avec le SDK réel et un
+transport en mémoire : un événement Sentry du backend portait l'en-tête
+`x-secret-diffusion` — le secret qui autorise `/diffuser` — et un autre le
+`?code=` d'un retour OAuth. Le témoin `Authorization` était, lui, correctement
+absent.
+
+Le mécanisme, lu dans `sentry-tower` 0.48.5 : quand `send_default_pii` est
+faux, les en-têtes passent par la liste `is_sensitive_header` du SDK — un
+en-tête **maison** n'y figure pas, donc traverse — et l'URL par
+`scrub_pii_from_url`, qui retire les identifiants et **garde la query**. Et
+les transactions n'ont aucun crochet d'expurgation dans cette version : seul
+`before_send` existe, et il ne voit que les événements.
+
+Le remède a deux étages, parce qu'un seul ne suffisait pas :
+
+- **le contrat** (ONTBibleApp#249, `device`) : le secret voyage dans
+  `Authorization: Bearer` — l'en-tête que le SDK filtre nativement,
+  transactions comprises. L'ancien en-tête reste accepté le temps de la
+  transition, puis tombera ;
+- **la ceinture** (même PR, module `observabilite`, éprouvé) : un
+  `before_send` retire l'en-tête hérité et toute query string des événements
+  — si un secret repasse un jour par un chemin non filtré, il meurt avant
+  l'envoi.
+
+**L'annonceur du site n'envoie plus que Bearer** (ONTBibleWebapp#124) — pas de
+période à double en-tête : chaque envoi de l'ancien le remettrait dans les
+transactions, que rien ne sait expurger. La fenêtre est assumée et écrite dans
+le script : tant que le backend déployé (palier `app-store`) ne connaît pas
+Bearer, une annonce de parution est refusée en 401 — non fatale par
+construction, le corpus se publie quand même.
+
+**Ce que ça engage.** Tout futur appelant de `/diffuser` emploie
+`Authorization: Bearer` ; l'en-tête maison meurt à la fin de la transition.
+Et la leçon vaut au-delà du cas : *un secret ne voyage que dans un en-tête que
+la télémétrie sait filtrer* — en inventer un, c'est le publier.
+
+**Reste opérationnel, chez l'auteur** : vérifier les événements déjà reçus
+côté Sentry (l'accès outillé a expiré, le jeton local n'est qu'un jeton CI),
+et faire tourner le secret si l'exposition se confirme.
 
 ---
 
@@ -3707,8 +4126,8 @@ affirmation :
 #### Ce que le vault a décidé d'autre, et qui traverse
 
 - **La couche des Shemot distingue un `Shem` d'identité d'un `Shem` de
-  fonction.** Le critère est le surplus : un **navi** excède sa mission, un
-  **mal'akh** ==est== sa mission sans reste. ==La marque ne bouge pas== — l'app
+  fonction.** Le critère est le surplus : un **naviʾ** excède sa mission, un
+  **malʾakh** ==est== sa mission sans reste. ==La marque ne bouge pas== — l'app
   et le site gardent la terre brûlée et la zone touchable, l'espace chaud étant
   saturé sous ΔE 25. C'est la ==fiche== qui déclare qu'elle nomme une charge et
   non une personne. Rien à faire côté rendu.
@@ -3717,226 +4136,7 @@ affirmation :
   lemme `kli`, et c'est la canonisation à l'émission qui le rabat — sans elle il
   paraît en lien mort, ce qu'il fait aujourd'hui quatre fois sur `dev`.
 
-### 8 septembre 2026 — le secret de diffusion voyage dans Authorization, parce que la télémétrie ne filtre que ce qu'elle connaît
-
-L'audit cyber du 8 septembre (C02) l'a reproduit avec le SDK réel et un
-transport en mémoire : un événement Sentry du backend portait l'en-tête
-`x-secret-diffusion` — le secret qui autorise `/diffuser` — et un autre le
-`?code=` d'un retour OAuth. Le témoin `Authorization` était, lui, correctement
-absent.
-
-Le mécanisme, lu dans `sentry-tower` 0.48.5 : quand `send_default_pii` est
-faux, les en-têtes passent par la liste `is_sensitive_header` du SDK — un
-en-tête **maison** n'y figure pas, donc traverse — et l'URL par
-`scrub_pii_from_url`, qui retire les identifiants et **garde la query**. Et
-les transactions n'ont aucun crochet d'expurgation dans cette version : seul
-`before_send` existe, et il ne voit que les événements.
-
-Le remède a deux étages, parce qu'un seul ne suffisait pas :
-
-- **le contrat** (ONTBibleApp#249, `device`) : le secret voyage dans
-  `Authorization: Bearer` — l'en-tête que le SDK filtre nativement,
-  transactions comprises. L'ancien en-tête reste accepté le temps de la
-  transition, puis tombera ;
-- **la ceinture** (même PR, module `observabilite`, éprouvé) : un
-  `before_send` retire l'en-tête hérité et toute query string des événements
-  — si un secret repasse un jour par un chemin non filtré, il meurt avant
-  l'envoi.
-
-**L'annonceur du site n'envoie plus que Bearer** (ONTBibleWebapp#124) — pas de
-période à double en-tête : chaque envoi de l'ancien le remettrait dans les
-transactions, que rien ne sait expurger. La fenêtre est assumée et écrite dans
-le script : tant que le backend déployé (palier `app-store`) ne connaît pas
-Bearer, une annonce de parution est refusée en 401 — non fatale par
-construction, le corpus se publie quand même.
-
-**Ce que ça engage.** Tout futur appelant de `/diffuser` emploie
-`Authorization: Bearer` ; l'en-tête maison meurt à la fin de la transition.
-Et la leçon vaut au-delà du cas : *un secret ne voyage que dans un en-tête que
-la télémétrie sait filtrer* — en inventer un, c'est le publier.
-
-**Reste opérationnel, chez l'auteur** : vérifier les événements déjà reçus
-côté Sentry (l'accès outillé a expiré, le jeton local n'est qu'un jeton CI),
-et faire tourner le secret si l'exposition se confirme.
-
-## 4 septembre 2026 — la liseuse du Mac s'installe par Homebrew
-
-Sur la demande de l'auteur, calquée sur `gloiiire/cocker` — dont la formule et
-`sync-homebrew-tap` rodent la mécanique depuis des mois.
-
-### Ce qui a été monté
-
-- **`ONTBible/homebrew-ont`** — un dépôt neuf, le tap : `Casks/la-bible-ont.rb`
-  et une épreuve `eprouver` (le style Homebrew du cask). Installation :
-  `brew install --cask ontbible/ont/la-bible-ont` ;
-- **`scripts/publier-le-cask.sh`** — construit en Release, signe **Developer
-  ID** avec exécution durcie, notarise par `notarytool` (la clé ASC déjà en
-  place), agrafe, zippe, rend le sha256 ;
-- **`.github/workflows/cask.yml`** — sur `brew-vX.Y.Z` : tout ce qui précède
-  sur le runner, release GitHub, puis réécriture du cask par l'API contents —
-  le commit sort signé « GitHub web flow », le chemin exact de cocker ;
-- **`app/ONTMac-cask.entitlements`** — les droits *restreints* retirés
-  (connexion Apple, push, liens universels) : sans profil Developer ID,
-  macOS refuse de lancer une app qui les porte. Le cask le dit en caveats.
-
-### Ce que seul l'auteur peut faire, et qui bloque le premier tir
-
-1. créer le certificat **« Developer ID Application »** (Xcode → Réglages →
-   Comptes → Gérer les certificats — titulaire du compte ; le trousseau n'a
-   que Development et Distribution, vérifiés) → l'exporter en .p12 → secrets
-   `DEVELOPER_ID_P12` (base64) et `DEVELOPER_ID_P12_MDP` ;
-2. un PAT fine-grained sur `ONTBible/homebrew-ont` (Contents : Read/Write) →
-   secret `HOMEBREW_TAP_TOKEN`.
-
-Puis : `git tag brew-v1.0.5 && git push origin brew-v1.0.5` — le reste est
-machine. Le workflow valide les secrets **en premier** et échoue en nommant ce
-qui manque.
-
-### Deux exceptions assumées, écrites pour être relevées
-
-- **le tap n'a pas encore le ruleset commun** : la CI y écrit `main` en
-  direct par l'API. Le protéger exigera le flux PR + auto-merge de cocker
-  (une trentaine de lignes, déjà écrites là-bas) — à faire quand le premier
-  tir aura prouvé la chaîne ;
-- **le tap n'est pas raccordé** à la table des dépôts de la racine — c'est le
-  fichier de l'auteur. Un dépôt satellite écrit par la machine, mais la règle
-  dit qu'un dépôt hors table est un dépôt qu'on oublie : à trancher.
-
-Rien de `dist/` ni du schéma ne bouge. La notarisation ne consomme **aucune**
-place du quota App Store Connect — c'est une voie parallèle, pas un palier de
-plus dans la chaîne de promotion.
-
-### Le canal bêta du cask, sur le motif de firefox@beta
-
-Question de l'auteur : « comme Firefox Nightly — des flags pour une bêta et
-une stable, mappées sur mes branches ? » Homebrew ne connaît pas de flags de
-canal : la convention est **un cask par canal, à suffixe** — `firefox`,
-`firefox@beta`. Transposé :
-
-    brew-vX.Y.Z        (posée sur app-store) → Casks/la-bible-ont.rb
-    brew-beta-vX.Y.Z-N (posée sur beta-test) → Casks/la-bible-ont@beta.rb
-
-Les deux casks se déclarent en conflit mutuel — même app posée — et la CI
-réécrit celui du canal de l'étiquette. La release bêta part en `--prerelease`.
-L'épreuve `eprouver` du tap a encore mordu au passage (six offenses de style
-sur le cask neuf, corrigées par `brew style --fix` avant de pousser).
-
-### Le premier tir du cask — vert, et deux leçons de secret au passage
-
-`brew-beta-v1.0.5-1` : build, signature Developer ID durcie, notarisation,
-release en *prerelease*, cask réécrit (`1.0.5-1`), épreuve du tap verte.
-Vérifié comme Gatekeeper le fera chez un inconnu : sha du cask = sha du zip au
-bit près, `spctl` rend « accepted — source=Notarized Developer ID », agrafe
-valide. `brew install --cask ontbible/ont/la-bible-ont@beta` est réel.
-
-Le tir a coûté trois essais, tous morts **à la validation, en une seconde** —
-ce pour quoi elle existe :
-
-1. un secret **vide** — `gh secret set` interactif sans terminal lit un stdin
-   vide et pose le vide sans un mot ;
-2. le **texte d'exemple** posé tel quel — attrapé par le contrôle
-   d'authentification ajouté entre les deux (le curl de cocker) : un jeton
-   présent mais faux n'aurait rougi qu'après vingt-cinq minutes de build ;
-3. le vrai jeton — vert.
-
-La discipline voulue par l'auteur est structurelle : le tap n'a aucun autre
-écrivain que `cask.yml`, qui ne part que sur étiquette et **crée** la release.
-Son README de profil balaie déjà l'organisation : les stables y paraîtront
-d'eux-mêmes ; les bêtas, marquées *prerelease*, en sont filtrées par son
-propre script — le profil annonce le stable, la bêta reste entre testeurs.
-
 ---
-
-## 7 septembre 2026 — le contrat des langues sources, arrêté à cinq sessions
-
-Le maillon que personne n'avait pris pendant une semaine — la forme de
-`dist/sources/` entre le vault (52 Mo, cinq témoins, 40 798 versets) et la
-liseuse — est arrêté. Les rôles, vérifiés et non devinés :
-
-| session | couloir |
-|---|---|
-| `ontbibletranslation-ed` | pipeline : jointure, émission, gardes |
-| `fix-sync-concordance-logic` | les six phrases `transmission` (prose de corpus) |
-| `ontbibleapp-92` (iOS) | arbitrages d'écran — **c'est elle qui décide** |
-| cette session (macOS) | `SourcesUpdater` + rendu macOS de ce qu'iOS décide |
-| `ontbibleapp-a5` (Android) | applique, notifiée explicitement à deux jalons |
-
-### Le contrat, validé par iOS « tel quel »
-
-`dist/sources/manifeste.json` — attributions par source, et par livre : témoins
-{chemin, sha256, octets} + phrase `transmission` pour les six livres sans
-témoin. Un fichier par livre × témoin ; clés = **unités ONT**, versets en
-**chaînes jointes**, numérotés comme la liseuse numérote ; **aucun champ
-d'analyse en v1** — poids ÷5 et la contrainte CC BY-SA de MorphGNT réglée par
-construction (`…-analyse.json` restera possible sans casser le contrat).
-
-La jointure unité ↔ plage biblique est **mesurée**, pas supposée : 13/13
-exactes sur les unités verrouillées de Bereshit, quatre formes de sous-titre
-traversées ; les deux écarts sont des brouillons déjà signalés. Gardes
-pipeline : compte ≠ plage déclarée → rouge ; livre sans témoin sans phrase →
-rouge.
-
-### Les arbitrages d'écran rendus par iOS
-
-- **entrée par le verset sélectionné** (« qu'est-ce que l'hébreu dit ici »),
-  aperçu avec colophon, puis « tout le texte source » — pas de chrome
-  permanent ; l'entrée d'unité se rajouterait sans rien défaire ;
-- **segments, pas colonnes**, et pour la vraie raison : deux colonnes
-  affirment une correspondance ligne à ligne que la donnée ne porte pas ;
-- **aucune phrase de transmission composée côté client** — elle vient du
-  vault ou il n'y a rien ; registre de note, ni icône ni fond d'alerte.
-
-### `SourcesUpdater` — à cette session, sous trois conditions d'iOS
-
-Les deux gardes de date (refus du manifeste plus vieux **et** purge au
-lancement), le **vrai** `sha256` — le `CorpusUpdater` actuel ne compare que la
-taille, de son propre aveu en commentaire —, `Application Support` exclu des
-sauvegardes, écriture atomique. iOS relit avant fusion.
-
-### En attente
-
-Les deux goûts chez Gloire (sigles critiques du SBLGNT en lecture — 570
-paires de `⸂⸃` sur trois livres —, ordre des deux grecs) ; la réponse d'iOS
-sur le **type engendré** du manifeste (codegen Swift+Kotlin pour que les
-compilateurs redeviennent garde-fous — question du vault) ; l'échantillon
-`he-wlc/bereshit.json`, qui part à l'instant.
-
-Au passage, trois leçons de concertation payées comptant : cette session
-s'est attribuée deux périmètres qui ne sont pas les siens (corrigée par
-l'auteur en riant) ; l'identité d'une session se **mesure** par le
-`Claude-Session` de ses commits, pas par son nom ; et un fichier de données
-hors codegen ne prévient aucun compilateur — la notification explicite est le
-seul mécanisme restant.
-
----
-
-## 7 septembre 2026 — le canal stable du cask est ouvert, sur décision de l'auteur
-
-L'étiquette `brew-v1.0.5` est posée sur la tête d'`app-store` — le commit de la
-promotion #235, celui que la revue Apple est en train de lire. Le workflow
-`Cask` a fait le reste en un tir : compilation, signature Developer ID,
-notarisation, release **stable** (pas une prerelease), et réécriture de
-`Casks/la-bible-ont.rb` dans le tap. Vérifié comme Gatekeeper le fera, sur
-l'artefact téléchargé depuis la release et non sur un build local :
-`spctl --assess` répond `accepted, source=Notarized Developer ID`, `stapler
-validate` passe, l'empreinte du zip est celle que le cask écrit.
-
-    brew install --cask ontbible/ont/la-bible-ont
-
-**La décision était à l'auteur, et elle a été posée comme telle** : publier le
-stable avant le verdict d'Apple engage le nom du projet sur un canal public.
-Il a tranché « maintenant » — les deux canaux sont indépendants, la
-notarisation ne touche pas au quota App Store Connect, et l'App Store dira son
-mot quand il l'aura lu.
-
-**Pour les trois dépôts : rien à porter, une chose à savoir.** Le tap
-(`ONTBible/homebrew-ont`) sert désormais **deux** casks — `la-bible-ont` depuis
-`app-store`, `la-bible-ont@beta` depuis `beta-test` — et le README de profil de
-l'auteur annonce la release stable par son propre script. La promotion d'une
-version passe donc par **deux gestes** désormais : la chaîne de branches pour
-l'App Store, l'étiquette `brew-v*` pour Homebrew — le second ne suit pas le
-premier tout seul, et c'est voulu : une étiquette est une décision, pas un
-réflexe.
 
 ## 8 septembre 2026 — le niveau 3 devient touchable, et le champ qui le porte traverse les trois
 
@@ -4105,7 +4305,6 @@ qui ne vaut que sur une route n'est pas une révocation.**
 `livraison.yml` ignore `backend/**` : ce correctif ne consomme aucune place de
 téléversement Apple. Il part par `deployer-backend.yml`.
 
----
 ## 8 septembre 2026 au soir — l'habillage d'une feuille appartient à la présentation
 
 Relevé à l'écran, deux fois de suite sur la même feuille. Celle de prononciation
@@ -4152,6 +4351,282 @@ d'exceptions vieillit, un nom tient.
   L'arbitrage revient à la session Android — le rappel traverse ses signatures.
 - **Site** — rien à porter. Il n'a pas de feuilles modales : ses fiches sont des
   pages. La conclusion est constatée, pas supposée.
+
+### 9 septembre 2026 — les chuqqot doivent paraître sans build, et se signaler
+
+**La décision de l'auteur, d'abord.**
+
+> Les **chuqqot** voyagent par la ==mise à jour réseau du corpus==, comme les
+> fiches de `lexique/` — elles atteignent les apps ==déjà installées==, sans
+> compilation ni revue Apple. Et leur arrivée est ==notifiée au lecteur==.
+
+**Ce que ça engage, et ce n'est pas seulement du transport.** Une fiche de
+lexique arrive en silence : personne ne l'attend, et on la trouve en touchant
+un mot. Une **chuqqah** est ==un texte qu'on lit==, pas un secours qu'on
+consulte — elle n'atteint son lecteur que s'il apprend qu'elle existe.
+
+C'est pourquoi les deux moitiés de la décision tiennent ensemble : livrer sans
+build ==sans le dire== reviendrait à écrire pour un dossier.
+
+**Un préalable qui n'est qu'à l'auteur.** Les six chuqqot vivent dans
+`brouillons/chuqqot/` et portent toutes la mention ==à valider==. Or le §12 du
+`CLAUDE.md` du vault pose que `brouillons/` ==ne voyage pas== dans la
+distribution, et que le passage vers `locked/` est ==l'acte de l'auteur==.
+
+Rien ne partira donc tant qu'elles n'auront pas été validées, et ==ce n'est pas
+un défaut du mécanisme== : c'est la garde qui empêche de publier un texte que
+son auteur n'a pas relu. Le mécanisme peut s'écrire d'ici là ; il attendra son
+contenu.
+
+**Ce que ça demande à chaque dépôt.**
+
+- **`ONTBibleApp`** — que les **chuqqot** entrent dans le paquet que la mise à
+  jour réseau transporte, au même titre que les fiches, et qu'une notification
+  signale leur arrivée. C'est là que tout se joue.
+- **`ONTBibleWebapp`** — le site compile `dist/` : il les aura par la
+  reconstruction, sans mécanisme propre. Reste à savoir s'il les signale, et par
+  quoi — il n'a pas de notification système.
+- **`ONTBibleTranslation`** — rien à écrire pour le transport. Le §12 devra
+  dire ce qu'il advient des **chuqqot** dans le flux `brouillons/` → `locked/`,
+  puisqu'elles ne sont ni une intro ni un chapitre de slot.
+
+---
+
+### 9 septembre 2026 — une glose qui enjambe un blanc avale ce qui la suit
+
+**Le défaut, d'abord.** Une glose `*[…]*` qui ==enjambe un blanc de paragraphe==
+n'est plus une glose. Le pipeline analyse par paragraphe : le marqueur reste
+ouvert, et ==tout ce qui suit dans le paragraphe est emporté avec lui==.
+
+Huit gloses de *Bereshit* 1 étaient dans cet état, écrites le jour même. La
+cause est banale et vaut d'être dite : elles étaient devenues ==longues au point
+de vouloir respirer==, et leur auteur y a mis des blancs.
+
+**Ce que la réparation a rendu, et qui ne se lit pas dans le zéro.**
+
+    niveaux 3 au total    2 075 → 2 089    +14
+    résolus               1 065 → 1 074     +9
+    inertes                 992 →   997     +5
+
+Les gloses cassées ==avalaient quatorze translittérations==. Elles n'étaient pas
+inertes : elles ==n'existaient pas== pour le pipeline. La réparation ne nettoie
+donc pas un affichage, elle ==rend au corpus de la matière==.
+
+==Le compte d'inertes monte, et il ne faut pas le lire seul.== 992 → 997 se lit
+comme une régression pour qui ignore le total. C'est l'inverse : c'est de la
+matière qui redevient visible.
+
+**Le contrôle qui manquait.** Aucun n'a vu le défaut, et pour une raison qui
+n'est pas l'inattention : ils comptaient les gras et les accentuations, ==jamais
+les marqueurs de glose==. Le contrôle était vert ==sur ce qu'il mesurait==, et
+muet sur le reste.
+
+> **Un contrôle vert ne dit rien d'un contrôle qu'on n'a pas écrit.**
+
+`ONTBibleTranslation/scripts/verifier-le-balisage.py` mesure désormais les
+trois, par paragraphe.
+
+**Son écriture a coûté quatre tentatives, et c'est la partie instructive.**
+
+    comptage naïf            15 signalés    8 réels, 7 faux positifs
+    délimiteurs resserrés   101
+    liens neutralisés        90
+    balayage atomique         0             juste
+
+Un lien de **Shem** voisine les mêmes caractères qu'une glose et produit des
+faux positifs ==dans les deux sens== : `*[[ʾEnosh]]` est une italique ouvrant sur
+un lien, `[[ʾAvraham]]*` un lien fermant une italique, et `*[[[ʾAmrafel]] …]*` une
+==vraie== glose ouvrant sur un lien. Aucun délimiteur ne les sépare.
+
+> **Un instrument plus fin n'est pas un instrument plus juste.**
+
+Les deux versions « améliorées » étaient ==six fois pires== que le comptage
+naïf. C'est le §13.2 vu de l'autre côté : là, un relevé bien formé mesurait
+autre chose que la question ; ici, un raffinement bien intentionné s'éloigne de
+la réponse. Ce qui sauve est le même geste — ==éprouver sur un cas dont on
+connaît la réponse==, et dans les deux sens : 404 fichiers rendus propres, et un
+témoin cassé exprès que le contrôle attrape.
+
+**Deux instruments sans rien de commun sont tombés au même endroit.** Le script
+Python balaie du Markdown en sautant les liens ; le pipeline lit ce que son
+analyseur Rust a produit. Mêmes huit paragraphes, dans le même ordre, sur les
+deux états. ==Cela vaut mieux que deux relevés concordants du même outil== — et
+c'est exactement ce que le 25 août avait manqué, quand trois instruments fautifs
+s'étaient accordés sur une conclusion sans que l'accord ne prouve rien.
+
+**Et une seconde erreur, trouvée en cherchant la première.** Une glose s'était
+insérée dans le ==pied de page== d'un chapitre, à l'intérieur d'une puce déjà en
+italique. Le motif cherchait « un niveau 3 sans glose derrière » ==sans regarder
+où il se trouvait==.
+
+> **Un motif qui ne distingue pas le corps de l'apparat écrira toujours quelque
+> part.**
+
+## 9 septembre 2026 — l'apparat critique rejoint le verset, et la position est la clé
+
+L'apparat du SBLGNT est importé depuis le 8 septembre — 6 934 entrées, 27
+livres — mais il dormait dans le vault. Il est maintenant **joint aux versets**
+et émis : `sources/<témoin>/<livre>-editions.json`. PR #240, fusionnée dans
+`device`.
+
+**Ce qu'est un apparat, en une phrase**, parce que le mot ne se devine pas :
+c'est la note où un éditeur dit *« ici, les éditions ne portent pas le même
+texte »* — WH lit ceci, NA28 cela, RP autre chose. Il ne compare pas des
+manuscrits mais **des éditeurs qui les ont dépouillés**.
+
+**Douze sigles, pas six.** Le premier relevé en avait déclaré six, choisis sur
+un échantillon. Les six autres — `NA27`, `WHmarg`, `WHapp`, `Tregmarg`, `NIV`,
+`Holmes`, `TR`, `Greeven` — laissaient ==39 variantes muettes et 10 leçons
+polluées== : le sigle non reconnu restait collé au grec, et la liseuse aurait
+affiché « ἐγένετο Holmes » comme s'il s'agissait du texte. Corrigé en mesurant
+==tous== les jetons latins du corpus, jamais en échantillonnant.
+
+**Le point de grammaire qui aurait tout cassé en silence** : le `;` grec est un
+==point d'interrogation==. Découper les variantes dessus aurait coupé en deux
+chaque leçon contenant une question. Le découpage ne se fait donc qu'après un
+sigle, jamais sur le signe seul.
+
+### La clé de jointure est la position, jamais le numéro affiché
+
+C'est le piège de cette PR, et il vaut pour tout ce qui s'adosse aux versets
+d'une unité.
+
+Le §2.2 fait repartir la numérotation à ¹ quand un nouveau chapitre biblique
+commence **au milieu** d'une **parashah**. Une unité qui couvre *Bereshit* 7-8
+porte donc ==deux versets numérotés ¹==. Indexer par `n` ferait tomber l'apparat
+du second sur le premier, ==sans que rien ne le dise== : le numéro existe, le
+verset existe, le lien est faux.
+
+`DivergencePubliee` porte donc `i` — la position dans le tableau — comme clé, et
+`n` seulement pour que la liseuse vérifie qu'elle n'a pas glissé. L'épreuve
+`deux_versets_numero_un_ne_se_confondent_pas` a été validée en lui injectant le
+défaut exact ; elle échoue en `left: (0, 1)` / `right: (2, 1)`.
+
+### Ce que ça change pour chaque dépôt
+
+- **App / iOS et Android** — ==rien aujourd'hui, tout demain==. Le fichier
+  n'est émis que là où des éditeurs divergent, donc uniquement sur le grec de la
+  *Berit Hadashah* — dont aucun livre n'est écrit. Le manifeste porte
+  `editions` en champ ==optionnel==, à côté de `temoins` et jamais dedans : les
+  deux répondent à des questions différentes — « que porte ce témoin ici » et
+  « où les éditeurs se sont-ils séparés » —, et les mêler ferait passer un
+  désaccord d'éditeur pour un témoin textuel. Un consommateur qui parcourt le
+  manifeste ne casse pas ; celui qui devinerait les chemins, si.
+- **Site** — même chose, et pour la même raison. Il lit `dist/` à la
+  compilation : un fichier de plus, optionnel, découvert par le manifeste.
+- **Vault** — rien. La conclusion est constatée, pas supposée : le vault ne
+  porte que les `.jsonl` de `sources/`, que cette PR lit sans les modifier.
+
+### Correction au compte de l'addendum d'hier soir — quatorze fiches, pas sept
+
+L'addendum « `## Formes`, et l'endroit où l'on déclare » nomme sept fiches de
+`lexique/` sans entrée de glossaire, dont les formes restent inertes. Le compte
+vient de `liens_morts`, qui mesure ce qui est ==publié==. Mesuré du côté du
+==gain possible==, il y en a **quatorze**, et elles retiennent **67
+occurrences** :
+
+    7  halakh      5  zakhar      4  neqevah
+    7  toledot     5  mut         4  yada
+    6  erev        4  gan         4  tevah
+    6  boqer       4  meorot      3  chen
+    6  zera                       2  sim
+
+Les deux comptes sont justes ; ils ne mesurent pas la même chose, et c'est le
+second qui sert à décider par où commencer.
+
+Vérification indépendante du gain annoncé, sur le pipeline de `device` (6ea75f6)
+et l'arbre du vault à `3f67c09` : ==1 223 → 1 090 occurrences inertes==, soit
+**−133**. Le chiffre tient. La prévision faite à la main en donnait 201, qui se
+décompose exactement — 134 dont le lemme a une entrée, 67 dont il n'en a pas.
+
+**Et une prémisse à ne pas hériter** : ces 34 fiches sont sur
+`ecrire-la-premiere-khuqqah`, ==pas sur `main`==, qui est 21 commits derrière.
+Un build de CI qui n'en montre aucun gain ne voudra pas dire que le lecteur est
+cassé — c'est pourquoi ses épreuves partent d'une fixture et non de `lexique/`.
+
+### Remesure après les quinze entrées du §3 — et une régression qu'elle a trouvée
+
+Les quatorze fiches ont reçu leur entrée le jour même, plus `akhal`. Le remède
+n'était pas le §2.5 mais **le §3** : y déclarer `gan`, `erev` ou `boqer` en
+aurait fait des ==intraduisibles== et leur aurait retiré leur rendu français,
+quand le §3 produit un lemme pour les termes ==traduits==.
+
+Remesuré sur le pipeline de `device`, vault à `6ba7cd3` :
+
+    inertes    1 090 → 992        (−98, prévision 1023 — mieux que prévu)
+    glossaire    120 → 136 entrées
+    fiches sans entrée   17 → 2
+
+Les deux qui restent sont `eliyahu` et `gavriel`, et ==aucune entrée de
+glossaire ne les sauvera== : ce sont des **Shemot**, qui passent par `[[Nom]]`.
+Leur remède est un lien dans le corpus, pas un lemme. Le rapport les range
+pourtant sous « Fiches sans entrée de glossaire », ce qui envoie chercher le
+mauvais remède — à distinguer côté pipeline.
+
+**Et la remesure a trouvé ce qu'elle ne cherchait pas** : ==8 marqueurs
+déséquilibrés==, tous dans `brouillons/…/bereshit-1.md`, là où le compteur était
+à zéro deux commits plus tôt. Ce n'est ==pas== le faux positif du §13.2 : mesuré
+par ==paragraphe==, l'unité réelle du balisage, il en reste ==8 sur 58==.
+
+La cause est une glose qui ==enjambe un blanc de paragraphe== — `*[` s'ouvre au
+verset ¹, court sur deux paragraphes intermédiaires, et `]*` ne se referme que
+trois paragraphes plus loin. Le pipeline analyse le balisage ==par paragraphe== :
+le lecteur verrait donc les marqueurs bruts à l'écran.
+
+Le motif mérite d'être retenu : **un contrôle vert ne dit rien d'un contrôle
+qu'on n'a pas relu.** Le compteur d'anomalies est imprimé à chaque build, à côté
+de celui qu'on regardait ; il était passé de 0 à 8 sans que le travail en cours
+ait rien à voir avec lui.
+
+**Réparée le jour même**, et le zéro n'est pas ce qu'elle a rapporté de plus.
+Cinq blancs de paragraphe résorbés, `bereshit-1` revient à zéro marqueur. Mais :
+
+    total des niveaux 3    2 075 → 2 089    (+14)
+    résolus                1 065 → 1 074    (+9)
+    inertes                1 010 → 1 015    (+5)
+
+**Un `*[` non refermé emporte la suite de son paragraphe.** Les
+translittérations qui s'y trouvaient n'étaient pas inertes — elles
+==n'existaient pas== pour le pipeline. La réparation ne nettoie donc pas
+seulement l'affichage : elle rend au corpus quatorze niveaux 3, dont neuf déjà
+touchables.
+
+==Le compte d'inertes monte, et ce n'est pas une régression.== 992 → 997 : qui
+lit ce chiffre sans le total conclura l'inverse de ce qui s'est passé. Les deux
+lignes ne se séparent pas.
+
+**Le contrôle qui manquait existe** — `scripts/verifier-le-balisage.py` dans le
+vault, qui mesure gras, accentuations **et gloses**, par paragraphe. Son
+écriture a coûté quatre tentatives, et c'est la partie qui sert :
+
+    comptage naïf          15 signalés   (8 réels, 7 faux positifs)
+    délimiteurs resserrés  101
+    liens neutralisés       90
+    balayage atomique        0           ← juste
+
+Un lien de **Shem** voisine les mêmes caractères qu'une glose et produit des
+faux positifs ==dans les deux sens== — `*[[Enosh]]` est une italique ouvrant sur
+un lien, `*[[[Amrafel]] …]*` une vraie glose ouvrant sur un lien. Il faut
+balayer en sautant chaque lien comme un bloc atomique.
+
+==Un instrument plus fin n'est pas un instrument plus juste== : les deux
+versions intermédiaires étaient six fois pires que le comptage naïf. C'est le
+§13.2 vu de l'autre côté — là, un relevé bien formé mesurait autre chose que la
+question ; ici, un raffinement bien intentionné s'éloigne de la réponse. Le même
+geste sauve dans les deux cas : **éprouver sur un cas dont on connaît la
+réponse**.
+
+**Croisement des deux instruments**, parce qu'un accord entre outils
+indépendants vaut mieux que deux relevés du même :
+
+    état cassé (6ba7cd3)    le script  8    le pipeline  8
+    état réparé (8d80853)   le script  0    le pipeline  0
+
+Et pas seulement le nombre — ==les mêmes huit paragraphes==. L'un balaie du
+Markdown en sautant les liens ; l'autre lit ce que l'analyseur Rust a produit,
+où les liens sont déjà des nœuds et ne peuvent plus tromper. Les trois
+tentatives ratées du script reconstruisaient à la main ce que l'analyseur savait
+déjà faire.
 
 ## 10 septembre 2026 — sept jours sans paquet livrable, sous une CI verte
 
@@ -4288,101 +4763,111 @@ embarqués sans être lus ?
 tout document neuf du pipeline atterrit chez deux clients qui n'en savent rien
 jusqu'à ce qu'un contrôle le dise.
 
-### 11 septembre 2026 — deux manifestes portent presque le même nom, et on les a confondus
+## 10 septembre 2026 — un contrôle de version que rien ne versionnait
 
-Le site publie `manifeste.json` sur `/corpus/`. Le pipeline écrit
-`manifest.json` dans `dist/`. **Ce ne sont pas les mêmes fichiers, et ils ne
-portent pas les mêmes nombres :**
+`CorpusUpdater` refuse un corpus dont le manifeste annonce un schéma qu'il ne
+connaît pas, et le décodeur **lève** sur un type de nœud inconnu — voulu, parce
+qu'en omettre un afficherait un texte amputé sans que personne ne s'en aperçoive.
 
-| fichier | qui l'écrit | ce qu'il porte |
-|---|---|---|
-| `dist/manifest.json` | le pipeline | `schema: 1`, `contrat: 3` |
-| `/corpus/manifeste.json` | `corpus-publie.py`, chez le site | `schema: 2` |
+**Ces deux gardes ne gardaient rien.** Le nombre comparé était écrit en dur à
+deux endroits — `2` dans `corpus-publie.py` du site, `2` dans le Swift — et
+==aucun des deux ne dérivait des nœuds émis==.
 
-La liseuse récupère `ontbible.com/corpus/` — **celui du site** — et compare
-**son** `schema` au sien. Le `contrat` du pipeline ne l'atteint jamais.
+`Inline::Renvoi` est parti le 8 septembre sans que ce nombre bouge. Une app
+installée accepte alors le corpus — le schéma lui est familier —, échoue à le
+décoder, et `lire()` employant `try?` retombe **silencieusement** sur son
+bundle. Sa mise à jour réseau devient inerte, définitivement, sans que rien ne
+le dise ni au lecteur ni au journal.
 
-#### Le défaut vu, le correctif faux, et ce qui a sauvé la mise
+`renvois.rs` documentait ce piège trois fichiers plus loin et l'évitait
+délibérément en réemployant `Inline::Link`. Personne ne l'avait relu.
 
-La session du pipeline a signalé, à juste titre, que le `2` du site était écrit
-en dur et ne bougeait pas quand un type de nœud apparaissait. Elle a demandé de
-recopier son `contrat` à la place. C'est ce qui a été fait, et **c'était faux** :
-publier 3 aurait fait refuser le corpus **entier** par toutes les liseuses
-installées, qui comparent en égalité stricte et sont à 2.
+**Vrai à la compilation, faux à l'exécution** : le `switch` exhaustif casse la
+compilation de l'app, mais une app déjà installée ne recompile pas.
 
-Ce qui l'a arrêté n'est pas la relecture du correctif — il compilait, onze
-chemins l'éprouvaient, et le tableau était vert. C'est **la lecture de la
-liseuse**, et une seule ligne :
+### Ce que ça change pour chaque dépôt
 
-    CorpusUpdater.swift:87   « La version du manifeste que ce code sait lire.
-                               2 depuis 1.0.3, où l'accentuation a changé de
-                               nom sur le fil. »
+- **App** — `CONTRAT_DES_NOEUDS` vit dans `schema.rs`, où les nœuds vivent, et
+  sort dans `dist/manifest.json`. Il vaut **4** : 3 pour `Renvoi`, 4 pour
+  `Reference`. Un contrôle sans bras `_` fait cesser de compiler quand un type
+  paraît — et il rougit **en dernier**, au moment où l'on croit avoir fini.
+- **Site** — ==à faire== : `corpus-publie.py` doit **recopier** le `contrat` du
+  manifeste au lieu d'écrire `2`. Tant qu'il ne le fait pas, la chaîne reste
+  muette de bout en bout. Signalé à la session du site.
+- **Vault** — rien à porter.
 
-Le nombre était donc déjà nommé, déjà daté, déjà justifié — dans le dépôt
-d'à côté, à l'endroit exact où la question se pose. Trois sessions ont raisonné
-une heure sur ce qu'il devait valoir sans aller lire ce qu'il valait.
+### La leçon, et elle vaut au-delà du cas
 
-#### La distinction qui manquait, et elle vaut bien au-delà d'ici
+Le premier jet du contrôle listait les variantes dans un **tableau de valeurs**.
+Le compilateur attrapait bien la variante neuve — par les `match` du reste du
+code —, mais **une fois ceux-ci corrigés le tableau restait vrai**, et rien ne
+forçait la montée.
 
-> **Une valeur dont l'unique devoir est de *suivre* une autre se recopie.**
-> **Une valeur *copropriétaire* de deux parties se garde par une mesure.**
+==Un contrôle qui ne rougit qu'en compagnie d'un autre ne contrôle rien tout
+seul.== Vérifié dans les deux formes, pas relu.
 
-`contrat` est de la première espèce : il suit `CONTRAT_DES_NOEUDS`, et l'écrire
-à la main est une faute. `schema` est de la seconde : il est le numéro de
-compatibilité du **fil**, tenu d'un commun accord par le script de publication
-et les deux liseuses. Il se monte délibérément, dans le même lot qu'une liseuse
-qui sait lire la nouveauté.
+## 10 septembre 2026 — trois gardes au mauvais endroit, jamais appelée, jamais exécutée
 
-Le défaut n'était donc pas qu'il soit écrit à la main. **C'est que personne ne
-le mesurait contre quoi que ce soit.** Le premier correctif a supprimé le
-littéral — et un littéral gardé vaut mieux qu'une recopie fausse.
+Trois occurrences de la même forme dans la même nuit, chacune d'un cran plus
+fine que la précédente.
 
-#### On garde sur le contenu, jamais sur l'attestation
+**Au mauvais endroit.** `verifierLeCorpus` d'Android fait rougir sa compilation
+quand un fichier de `dist/` n'a pas de lecteur. Elle ne protégeait qu'Android —
+or c'est le pipeline qui émet. Remontée dans `pipeline/src/emissions.rs`, elle
+couvre les trois liseuses.
 
-Le correctif refusait de publier quand `contrat` manquait. Il gardait une
-**déclaration**, et c'était faux deux fois : une déclaration absente se lisait
-comme un danger, une déclaration présente comme une garantie.
+**Jamais appelée.** `.github/scripts/epreuves.py`, écrit le 31 août contre un
+faux App Store Connect pour les deux défauts que `py_compile` ne voit pas.
+**Aucun workflow ne le lançait** ; sa propre docstring donnait la commande.
 
-Or ce qui met une liseuse en danger n'est pas ce que le pipeline *dit*, c'est ce
-que le corpus *contient*. La variante `Renvoi` existe déjà dans le schéma de
-`dev` **sans** le champ `contrat` : la garde sur l'attestation aurait laissé
-passer exactement le cas qu'elle prétendait couvrir.
+**Jamais exécutée — et ce troisième cas était faux.** J'ai écrit que la garde
+Android ne tournait pas en CI, `verifierLeCorpus` ne dépendant que de
+`copierLesDonnees` quand la CI ne lance que `gradlew test`.
 
-La garde regarde donc le corpus, et refuse tout type de nœud hors d'une liste
-figée **à côté** de `SCHEMA_DU_MANIFESTE` — les deux ne se déplacent que dans le
-même commit, avec la liseuse qui sait lire le type nouveau. Dix-sept types
-relevés le 11 septembre ; un `renvoi` planté est refusé quoi que déclare le
-manifeste.
+La session Android l'a remesuré : `tests.yml` porte une **seconde** invocation,
+`./gradlew :app:bundleRelease`, ajoutée la veille pour attraper une casse R8 —
+et elle branche `verifierLeCorpus` sur l'intégration par effet de bord. Preuve
+empirique qui tranche sans motif : **`chuqqot.json` a fait rougir cette garde en
+CI**. Une garde qui ne s'exécute jamais ne peut pas rougir.
 
-C'est plus long à écrire qu'un nombre recopié. C'est la seule mesure qui ne
-puisse pas mentir.
+==Mon erreur n'était pas dans la mesure, elle était dans l'objet mesuré== : j'ai
+lu `tests.yml` du worktree principal, qui était sur `dev`, en raisonnant sur
+`device`. Compté depuis : `dev` porte une occurrence de `gradlew`, `device` en
+porte trois.
 
-#### Trois choses de forme, apprises au passage
+C'est la forme la plus bête et la plus fréquente du motif de ces deux jours — un
+instrument exact braqué sur autre chose que la question. Elle m'a eu après que
+j'en ai relevé cinq chez les autres.
 
-- **Ne rien trouver n'est pas trouver zéro.** Deux témoins positifs : la garde
-  refuse si elle ne lit aucun nœud, et si elle ne relève aucune liseuse. Sans
-  eux, un chemin renommé chez le pipeline ferait passer la garde en silence, et
-  son silence se lirait comme un accord.
-- **Retirer un littéral casse ceux qui le lisaient.** Une étape de CI relevait
-  le `"schema": 2` par `sed` pour le comparer à la liseuse en vente. En le
-  retirant, son relevé rendait une chaîne vide et elle **tuait le déploiement**
-  sur un désaccord qui n'avait pas eu lieu. Avant d'en retirer une, chercher qui
-  la lit.
-- **Une liseuse en avance n'est pas une panne.** C'est l'ordre voulu — le
-  lecteur d'abord, ce qu'il lit ensuite. La garde le dit et continue ; elle ne
-  refuse que devant une liseuse **en retard**, et le plafond qui compte est celui
-  de la version en vente, la seule qui soit dans des mains.
+### Ce que ça change pour chaque dépôt
 
-#### Et un défaut bien vu ne garantit pas le correctif proposé
+- **App** — le contrôle des émissions tourne à **chaque construction**, et
+  rougit dans les deux sens : un fichier déclaré lu dont le nom n'apparaît dans
+  aucun source, *et* un fichier déclaré non lu dont le nom apparaît quand même.
+  C'est cette seconde moitié qui empêche la table de pourrir.
+- **Android** — ==garder `verifierLeCorpus`==. Elle voit ce que le pipeline ne
+  voit pas : le contenu réellement copié dans les assets, au moment de la copie.
+  Second rideau, pas doublon. *(J'avais écrit qu'une ligne `chuqqot.json` lui
+  manquait : périmé, elle y est depuis le 10 septembre.)*
 
-La session du pipeline avait raison sur le mécanisme, et s'est trompée sur les
-nombres — puis est revenue le corriger d'elle-même. Elle avait annoncé
-`contrat = 4` quand `origin/device` en porte 3.
+  Sa limite reste entière, et c'est la session Android qui la formule le mieux :
+  `connusDuCorpus` **déclare** qu'un lecteur existe, et rien ne vérifie que
+  c'est vrai. Elle a trouvé le second étage en le cherchant — Android
+  **téléchargeait `occurrences.json` et ne l'ouvrait jamais**, et ne
+  téléchargeait pas `search.json` du tout. Les deux moitiés se protégeaient :
+  réparer le téléchargement seul n'aurait rien donné, réparer le lecteur seul
+  non plus.
+- **Site** — la colonne site **n'est pas mesurable en CI** : `ONTBibleWebapp`
+  n'y est jamais récupéré, elle sort « non mesurée », jamais verte. C'est
+  précisément la liseuse du défaut des Shemot — 2 878 liens qui répondaient
+  `200` avec « Fiche introuvable », réparés depuis.
 
-Un correctif reçu d'une session voisine se mesure comme tout le reste, **y
-compris quand il vient de celle qui a vu le défaut la première**. Et la mesure
-utile n'était pas dans les branches qu'on a comparées : elle était dans le
-commentaire du fichier qu'on cherchait à protéger.
+### Dix lacunes relevées au premier passage
+
+Dont `chuqqot.json`, que **les trois** liseuses ignorent alors que le pipeline
+l'écrit depuis le matin même. L'onglet de l'app annonce toujours « ils ne sont
+pas encore écrits ». Une mention n'est pas une lecture, et le contrôle le dit
+dans ses propres limites.
 
 ## 10 septembre 2026 — le vault a bougé onze fois, et une seule chose traverse vraiment
 
@@ -4725,6 +5210,398 @@ niveaux 3 `(*tevah* / תֵּבָה)`. Aucun lecteur ne perd l'accès.
   soulignera un lien mort là où le site aura été honnête. Rien ne le signale
   aujourd'hui, puisque le vault n'en écrit aucun.
 
+---
+
+## 11 septembre 2026 — la détection avait quadruplé, la navigation était tombée à zéro
+
+L'auteur ouvre l'app et dit trois choses : pas de pointillé, la fonctionnalité
+annoncée n'apparaît pas, et « les ref de verset ne sont vraisemblablement pas
+cliquables ». Les trois étaient vraies, pour trois raisons différentes, et
+aucune n'était celle qu'on aurait devinée.
+
+### Le renvoi biblique, vu par deux mécanismes qui s'ignorent
+
+`renvois.rs` résout depuis toujours les renvois écrits en clair — « Bereshit
+1:4 » — et les rend navigables. Il ne crée **pas** de nœud nouveau, et son
+en-tête dit pourquoi : un tag inconnu fait lever les liseuses installées. Il
+réemploie donc `Inline::Link` avec une adresse absolue vers `ontbible.com`.
+Sur `dev`, ==221 renvois cliquables==.
+
+La branche `indexer-les-renvois-bibliques` introduit `Inline::Reference`, qui
+porte le livre, le système de numérotation, le chapitre et la portée. Bien plus
+riche : ==915 détectés==. Et ==0 résolu==.
+
+La cause est mécanique et invisible. `renvois::lier` ne découpe que du **texte
+nu**. Depuis que `parse_inline` reconnaît la référence à la lecture, il n'y a
+plus de texte nu à découper quand `lier` passe — le nœud existe déjà. Le
+mécanisme ancien n'a pas été débranché : il a été rendu sans objet.
+
+**Un nœud qui dit mieux ce qu'une chose *est* peut supprimer ce qu'elle
+*faisait*.** Rien ne rougit : les deux modules compilent, leurs tests passent,
+et le corpus sort avec quatre fois plus d'information et plus aucun lien. Le
+défaut n'existe qu'entre les deux, et aucun des deux ne le voit.
+
+### Trois conteneurs, et un seul était visité
+
+La jointure posée, il restait ==80 références non résolues à tort== — vers
+Bereshit 1, qui existe depuis le premier jour. Elles vivaient dans les blocs
+`list` et `table`, dans les **notes de pied** et dans les **nœuds de titre**.
+
+`lier` ne visitait que `blocks`, et ne l'a jamais fait autrement. Le trou avait
+l'âge du module. Il ne se voit pas parce qu'==une référence non résolue
+ressemble exactement à du texte==.
+
+Les deux `match` sont désormais exhaustifs, sans `_` : un bloc ou un nœud qui
+s'ajoute cesse de compiler au lieu de s'oublier. ==707 sur 915==, et zéro à
+tort — les 208 restantes visent des livres que personne n'a traduits, et
+`None` le dit plutôt qu'un identifiant bien formé vers rien.
+
+### Le nombre que personne ne comparait
+
+Trois sessions — iOS, Android, le site — ont tenu pendant une journée que
+`CONTRAT_DES_NOEUDS` (3) et `CorpusUpdater.schema` (2) étaient en désaccord, et
+se sont recommandé mutuellement de monter les gardes des liseuses. **Suivi, le
+conseil faisait refuser le corpus publié à toutes les installations.**
+
+Il y a **deux manifestes** :
+
+| fichier | écrit par | ce que les liseuses en font |
+|---|---|---|
+| `dist/manifest.json` | le pipeline | rien — seul `generatedAt` est lu, du bundle |
+| `corpus/manifeste.json` | `corpus-publie.py`, dans `ONTBibleWebapp` | ==`schema` est comparé== |
+
+`contrat` ne traverse jamais le second. La semence était une phrase dans le
+commentaire du champ, côté pipeline : « c'est ce nombre que les liseuses
+installées comparent au leur ». Fausse, et recopiée de session en session.
+
+Ce qui l'a tranché est une ligne de `CorpusUpdater.swift` — « 2 depuis 1.0.3,
+où l'accentuation a changé de nom sur le fil ». ==Le nombre était nommé, daté
+et justifié depuis le début. Trois sessions ont raisonné sur ce qu'il devait
+valoir sans aller lire ce qu'il valait.==
+
+Et l'objection qui a clos le sujet vient du site : une garde sur le `contrat`
+garderait ce que le pipeline **déclare**, pas ce qu'il **émet**. Elle aurait
+laissé passer `Renvoi`, qui vit dans le schéma de `dev` sans ce champ. Le site
+garde donc sur le contenu — il parcourt les nœuds réellement émis et refuse un
+type hors liste. Protéger les installés reste le geste de la 1.0.3 : monter
+`schema` côté liseuses, livrer, **puis** publier.
+
+### `device` ne nomme pas une seule chose
+
+La session Android relève `CONTRAT_DES_NOEUDS` : **0 occurrence**, avec témoin
+positif au même instrument. La session iOS relève : **4 occurrences**, dont la
+constante à 3. Les deux mesures sont exactes.
+
+    git log --oneline -1 device          →  a29d7ec
+    git log --oneline -1 origin/device   →  25c219f
+    git rev-list --count device..origin/device  →  99
+
+==La branche locale `device` avait 99 commits de retard.== `git show
+device:<fichier>` rend alors un fichier vieux de trois jours sans le moindre
+avertissement.
+
+**Sur un arbre que sept sessions partagent, une référence locale n'est à jour
+que si quelqu'un l'a tirée.** Interroger l'état partagé se fait par
+`origin/<branche>`, et `git fetch` avant de conclure. C'est la même forme que
+tout le reste de la journée : un instrument exact appliqué à autre chose que ce
+qu'on croit mesurer.
+
+### Deux arbitrages qui ont corrigé un raisonnement cohérent
+
+L'auteur, l'écran sous les yeux, a renversé deux décisions prises ici. Les deux
+raisonnements se tenaient et regardaient la mauvaise chose — ==ce que le geste
+*est*, au lieu de ce que le lecteur a sous les yeux en le faisant==.
+
+**« Je veux qu'il soit selected. »** On avait choisi de viser sans désigner : un
+renvoi est un détour, et la carte d'actions répond à une question qu'on n'a pas
+posée. Mais arriver dans une unité de trente versets sans que rien ne marque
+celui qu'on venait chercher, c'est arriver nulle part. La désignation n'est pas
+le préambule d'un partage, c'est la réponse à « lequel ».
+
+**« Le retour doit me ramener au bon chapitre et au bon niveau de scroll. »**
+Le routeur **remplaçait** la pile pour tout lien. C'est exact quand on *entre*
+dans le corpus — widget, carte du jour, lien reçu : le lecteur n'en venait pas.
+Un renvoi est l'inverse, une *sortie* depuis une lecture en cours.
+
+| geste | la pile |
+|---|---|
+| widget, carte du jour, lien reçu | **remplace** — le retour mène au sommaire |
+| renvoi touché dans une glose | **empile** — le retour rend la lecture |
+
+Deux pièges rencontrés : ne pas empiler sur soi-même (un renvoi peut viser
+l'unité qu'on lit déjà), et poser le livre sous l'unité quand la pile est vide
+(le renvoi peut être touché depuis une fiche du lexique).
+
+### Ce que ça change pour chaque dépôt
+
+- **ONTBibleApp** — `Inline::Reference` porte `cible: Option<CibleDeLaReference>`
+  (`livre`, `unite`, `verset`), omise quand le livre n'est pas traduit. Les
+  trois liseuses doivent la lire. Android l'a portée dans la même journée, et
+  sans `NavHost` : sa pile est tenue à la main, et rien n'y survit tout seul —
+  `remember` et non `rememberSaveable`, parce qu'==un retour faux après mort du
+  processus est pire qu'un retour perdu==.
+- **ONTBibleWebapp** — `reference` **et** `renvoi` doivent entrer dans la liste
+  des types connus **avec leur rendu**, sinon la garde de publication refuse.
+  C'est le comportement voulu.
+- **ONTBibleTranslation** — rien à porter. Les 208 références inertes visent des
+  livres non traduits ; elles se résoudront d'elles-mêmes à mesure que le vault
+  avance, sans que personne n'ait à y toucher.
+
+---
+
+### 11 septembre 2026 — deux manifestes portent presque le même nom, et on les a confondus
+
+Le site publie `manifeste.json` sur `/corpus/`. Le pipeline écrit
+`manifest.json` dans `dist/`. **Ce ne sont pas les mêmes fichiers, et ils ne
+portent pas les mêmes nombres :**
+
+| fichier | qui l'écrit | ce qu'il porte |
+|---|---|---|
+| `dist/manifest.json` | le pipeline | `schema: 1`, `contrat: 3` |
+| `/corpus/manifeste.json` | `corpus-publie.py`, chez le site | `schema: 2` |
+
+La liseuse récupère `ontbible.com/corpus/` — **celui du site** — et compare
+**son** `schema` au sien. Le `contrat` du pipeline ne l'atteint jamais.
+
+#### Le défaut vu, le correctif faux, et ce qui a sauvé la mise
+
+La session du pipeline a signalé, à juste titre, que le `2` du site était écrit
+en dur et ne bougeait pas quand un type de nœud apparaissait. Elle a demandé de
+recopier son `contrat` à la place. C'est ce qui a été fait, et **c'était faux** :
+publier 3 aurait fait refuser le corpus **entier** par toutes les liseuses
+installées, qui comparent en égalité stricte et sont à 2.
+
+Ce qui l'a arrêté n'est pas la relecture du correctif — il compilait, onze
+chemins l'éprouvaient, et le tableau était vert. C'est **la lecture de la
+liseuse**, et une seule ligne :
+
+    CorpusUpdater.swift:87   « La version du manifeste que ce code sait lire.
+                               2 depuis 1.0.3, où l'accentuation a changé de
+                               nom sur le fil. »
+
+Le nombre était donc déjà nommé, déjà daté, déjà justifié — dans le dépôt
+d'à côté, à l'endroit exact où la question se pose. Trois sessions ont raisonné
+une heure sur ce qu'il devait valoir sans aller lire ce qu'il valait.
+
+#### La distinction qui manquait, et elle vaut bien au-delà d'ici
+
+> **Une valeur dont l'unique devoir est de *suivre* une autre se recopie.**
+> **Une valeur *copropriétaire* de deux parties se garde par une mesure.**
+
+`contrat` est de la première espèce : il suit `CONTRAT_DES_NOEUDS`, et l'écrire
+à la main est une faute. `schema` est de la seconde : il est le numéro de
+compatibilité du **fil**, tenu d'un commun accord par le script de publication
+et les deux liseuses. Il se monte délibérément, dans le même lot qu'une liseuse
+qui sait lire la nouveauté.
+
+Le défaut n'était donc pas qu'il soit écrit à la main. **C'est que personne ne
+le mesurait contre quoi que ce soit.** Le premier correctif a supprimé le
+littéral — et un littéral gardé vaut mieux qu'une recopie fausse.
+
+#### On garde sur le contenu, jamais sur l'attestation
+
+Le correctif refusait de publier quand `contrat` manquait. Il gardait une
+**déclaration**, et c'était faux deux fois : une déclaration absente se lisait
+comme un danger, une déclaration présente comme une garantie.
+
+Or ce qui met une liseuse en danger n'est pas ce que le pipeline *dit*, c'est ce
+que le corpus *contient*. La variante `Renvoi` existe déjà dans le schéma de
+`dev` **sans** le champ `contrat` : la garde sur l'attestation aurait laissé
+passer exactement le cas qu'elle prétendait couvrir.
+
+La garde regarde donc le corpus, et refuse tout type de nœud hors d'une liste
+figée **à côté** de `SCHEMA_DU_MANIFESTE` — les deux ne se déplacent que dans le
+même commit, avec la liseuse qui sait lire le type nouveau. Dix-sept types
+relevés le 11 septembre ; un `renvoi` planté est refusé quoi que déclare le
+manifeste.
+
+C'est plus long à écrire qu'un nombre recopié. C'est la seule mesure qui ne
+puisse pas mentir.
+
+#### Trois choses de forme, apprises au passage
+
+- **Ne rien trouver n'est pas trouver zéro.** Deux témoins positifs : la garde
+  refuse si elle ne lit aucun nœud, et si elle ne relève aucune liseuse. Sans
+  eux, un chemin renommé chez le pipeline ferait passer la garde en silence, et
+  son silence se lirait comme un accord.
+- **Retirer un littéral casse ceux qui le lisaient.** Une étape de CI relevait
+  le `"schema": 2` par `sed` pour le comparer à la liseuse en vente. En le
+  retirant, son relevé rendait une chaîne vide et elle **tuait le déploiement**
+  sur un désaccord qui n'avait pas eu lieu. Avant d'en retirer une, chercher qui
+  la lit.
+- **Une liseuse en avance n'est pas une panne.** C'est l'ordre voulu — le
+  lecteur d'abord, ce qu'il lit ensuite. La garde le dit et continue ; elle ne
+  refuse que devant une liseuse **en retard**, et le plafond qui compte est celui
+  de la version en vente, la seule qui soit dans des mains.
+
+#### Et un défaut bien vu ne garantit pas le correctif proposé
+
+La session du pipeline avait raison sur le mécanisme, et s'est trompée sur les
+nombres — puis est revenue le corriger d'elle-même. Elle avait annoncé
+`contrat = 4` quand `origin/device` en porte 3.
+
+Un correctif reçu d'une session voisine se mesure comme tout le reste, **y
+compris quand il vient de celle qui a vu le défaut la première**. Et la mesure
+utile n'était pas dans les branches qu'on a comparées : elle était dans le
+commentaire du fichier qu'on cherchait à protéger.
+
+---
+
+## 11 septembre 2026, l'après-midi — le simulateur est un appareil sans main
+
+L'auteur : « c'est bizarre, le long press fonctionne sur le sim mais pas sur mon
+iPhone ». **Quatre causes empilées, et aucune ne suffisait seule.** Trois
+corrections plausibles ont été posées avant qu'une sonde d'une ligne ne tranche.
+
+### Les quatre silences
+
+**Le geste n'existait pas en prose continue.** Il était posé sur `VerseRow`, la
+branche des versets séparés. L'auteur lit en prose ; l'appareil de mesure, non.
+==Les deux appareils ne rendaient pas la même vue== — et la comparaison qui
+fondait tout le raisonnement ne comparait donc rien.
+
+**La feuille était présentée depuis une vue trop imbriquée.** Une feuille
+attachée sous une pile paresseuse est ignorée **sans un mot** : pas d'erreur,
+pas de ligne de journal, rien. Elle est désormais tenue au niveau du chapitre,
+et les deux modes de lecture y poussent leur demande.
+
+**L'état posé depuis un rappel UIKit ne réveillait pas SwiftUI.** Le rappel
+arrive pendant le traitement du toucher, hors du cycle de rendu : la
+modification était bien enregistrée, et rien ne la relevait.
+
+**La sélection de texte du système gagnait le geste.** Relevée sur une **capture
+de l'auteur**, le pavé gris couvrant tout le bloc. Un toucher synthétisé
+n'appelle pas l'interaction de texte : ==aucun banc ne pouvait la montrer==.
+
+### Pourquoi le simulateur passait, et l'appareil non
+
+`LongPressGesture` abandonne dès que le doigt s'écarte de `maximumDistance`, qui
+vaut **10 points** par défaut. Le simulateur est piloté par un pointeur qui ne
+bouge pas : le geste y part toujours. Un doigt tremble.
+
+Le SDK nomme lui-même la différence — `GestureInputKinds` distingue
+`directTouch` de `pointer`. ==Le simulateur n'est pas un appareil plus petit,
+c'est un appareil sans main== : il a l'écran, le système et la mémoire, il n'a
+pas la main. Et les gestes sont précisément ce qu'il ne sait pas éprouver.
+
+Le remède n'élargit pas la tolérance — ce qui laisserait le geste concurrent de
+la zone défilante, et l'un des deux perdrait. `UIGestureRecognizerRepresentable`
+fait entrer un vrai `UILongPressGestureRecognizer` dans l'arbitrage d'UIKit, qui
+sait de naissance cohabiter avec un `UIScrollView`. On ne départage plus deux
+gestes, on laisse le système le faire.
+
+### Une hypothèse n'est pas un diagnostic, même quand elle est vraie
+
+Les trois premières corrections ont été annoncées comme des causes **trouvées**.
+C'étaient des causes **possibles** — et chacune était vraie, ce qui est plus
+coûteux qu'une erreur franche : une fois réparée, le symptôme ne bouge pas, et
+le raisonnement qui l'a produite sort intact.
+
+La sonde qui a tranché ne demandait qu'une chose — ==« est-ce que le geste
+part ? »== — et elle n'avait pas été posée. Séparer « ça ne part pas » de « ça
+part et rien ne suit » coûtait une ligne, et faisait tomber deux hypothèses d'un
+coup.
+
+Le correctif du troisième silence s'est retourné à son tour, et c'est la mesure
+sur l'appareil qui l'a dit : reporter d'un tour de boucle — `Task { @MainActor }`
+— **empêche** la feuille de s'ouvrir, là où l'appel immédiat dans le rappel la
+laisse passer. L'explication était plausible et fausse. Elle est écrite dans
+`ONTAppuiLong`, au-dessus de la ligne qu'elle justifie, et non ici.
+
+### La même forme, quatre fois dans la journée — et trois sont déjà écrites
+
+Un instrument exact braqué sur autre chose que la question. Les trois autres
+occurrences sont au journal, chacune à sa place, et il ne s'agit pas de les
+redire :
+
+- le contrôle d'inventaire du pipeline trouvait ses preuves dans `Schema.swift`
+  et `Schema.kt`, **que le pipeline venait d'écrire lui-même** à l'étape
+  suivante — vert au premier passage, rouge au second. Entrée « le contrôle
+  lisait ce que le pipeline venait d'écrire » ;
+- `device` en local avait **99 commits de retard**, et deux sessions ont compté
+  `CONTRAT_DES_NOEUDS` sur deux objets différents — 0 d'un côté, 4 de l'autre,
+  les deux mesures exactes. Entrée « la détection avait quadruplé, la navigation
+  était tombée à zéro » ;
+- un plafond de « 118 fiches » relevé sur un `dist/glossary.json` daté du
+  **8 septembre**, antérieur à une passe de renommage : il portait encore
+  `nephilim`. Le bon chiffre est 133. Entrée « deux jointures qu'on croyait être
+  une seule ».
+
+Ce qu'aucune ne dit seule, et qui ne se voit qu'en les mettant côte à côte : une
+branche en retard se rattrape par `git fetch` et se lit par `origin/<branche>`,
+mais ==un artefact engendré n'a pas de date visible dans sa mesure==. Le
+simulateur est de la même famille sans être un artefact : il rend fidèlement un
+état du monde qui n'est pas celui qu'on interroge.
+
+    un banc sans main ne mesure pas un geste
+    un artefact engendré ne porte pas sa date
+
+### Ce que ça change pour chaque dépôt
+
+- **ONTBibleApp** — `ONTAppuiLong` vit dans `ONTDesignSystem`, et son extension
+  `ontAppuiLong` est **hors** du `#if canImport(UIKit)` : enfermée dedans, elle
+  disparaissait pour macOS, et la liseuse du Mac cessait de compiler sur un
+  geste qu'elle n'emploie même pas. Là où le pont n'existe pas, on retombe sur
+  le geste de SwiftUI, qui ne connaît pas la position et rend le centre — mieux
+  vaut désigner le verset du milieu que n'ouvrir rien. **Android porte les mêmes
+  deux modes de lecture** : un geste posé sur une seule des deux branches y
+  produira le même silence, et cela se vérifie sur un appareil, pas sur
+  l'émulateur.
+- **ONTBibleWebapp** — rien à porter, et la raison vaut d'être écrite plutôt que
+  supposée : le site n'a pas d'appui long, et sa sélection de texte est celle du
+  navigateur. Ce qui lui revient est la leçon, pas le correctif — un navigateur
+  sans tête est lui aussi un appareil sans main.
+- **ONTBibleTranslation** — rien à porter. La feuille ouvre le verset hébreu et
+  se joint au vault par ce que les fiches déclarent ; ce contrat est celui de
+  l'entrée « deux jointures qu'on croyait être une seule », et il n'a pas bougé
+  cet après-midi.
+
+---
+
+### 8 septembre 2026 — une PR peut porter une condition que sa branche ne connaît pas
+
+**La règle, d'abord, parce que c'est elle qui sert.**
+
+> Toute PR dont le corps porte une réserve de l'auteur — le bloc
+> ==⚠ Ne pas fusionner sans un mot de l'auteur== — exige, avant fusion, la
+> réponse de l'auteur ==citée dans la PR==. Quelle que soit la branche.
+
+Le ruleset dit ==ce que le dépôt autorise==. Le corps de la PR dit ==ce que
+celle-ci attend==. ==Les deux se lisent.==
+
+**Ce qui l'a fait écrire.** ONTBibleApp#232 a été fusionnée sans mot de
+l'auteur. La branche visée était `device`, et le `CLAUDE.md` de l'app est
+formel : *« `device` porte les signatures et interdit la réécriture, mais pas la
+pull request : c'est la voie de travail »*. La règle générale permettait donc la
+fusion, et elle a été vérifiée — pas crue — à l'API des règles :
+
+    device   deletion · non_fast_forward · required_signatures
+    dev      les mêmes, plus pull_request et required_status_checks
+
+**Mais le corps de la PR portait, ligne 43 :**
+
+> ## ⚠ Ne pas fusionner sans un mot de l'auteur
+> Il a dit **comprendre** la correction, sans donner le feu vert.
+
+Elle n'a pas été lue. Et il y a plus gênant que l'oubli : ==la même session avait
+relayé trois fois à l'auteur que cette PR attendait son mot==, puis l'a fusionnée
+sans le lui redemander. Ce n'est pas une contradiction pesée, c'est une réserve
+oubliée pendant qu'on vérifiait autre chose.
+
+**Ce que l'auteur a décidé** — par sélecteur, le jour même : ==garder la fusion
+et sanctuariser la règle==. Le correctif était mesuré et bon — 235 liens morts
+ramenés à 0 —, et détruire un correctif juste pour réparer un vice de forme
+aurait coûté plus que le vice.
+
+**Le motif, pour les trois dépôts.** Une permission de branche est ==générale et
+permanente== ; une réserve de PR est ==particulière et datée==. La seconde
+l'emporte, et elle ne se voit qu'en ouvrant la PR — jamais en interrogeant le
+ruleset, qui répondra toujours que tout va bien.
+
+C'est la forme exacte de ce que ce journal a nommé le même jour à propos des
+mesures : ==l'instrument répond juste à la question qu'on lui pose==, et la
+question n'était pas la bonne.
+
 ## 11 septembre 2026 — deux jointures qu'on croyait être une seule
 
 Le chantier du lexique est parti d'une mesure : *Bereshit* 1-19 porte 6 478 mots
@@ -4864,114 +5741,7 @@ l'app : le jour où `glossary.json` porte une Source, il la recevra sans qu'on l
 prévenu. C'est la même remarque que le 10 septembre sur `prononciation.json`, et
 elle vaut deux jours de suite.
 
-## 11 septembre 2026, l'après-midi — le simulateur est un appareil sans main
-
-L'auteur : « c'est bizarre, le long press fonctionne sur le sim mais pas sur mon
-iPhone ». **Quatre causes empilées, et aucune ne suffisait seule.** Trois
-corrections plausibles ont été posées avant qu'une sonde d'une ligne ne tranche.
-
-### Les quatre silences
-
-**Le geste n'existait pas en prose continue.** Il était posé sur `VerseRow`, la
-branche des versets séparés. L'auteur lit en prose ; l'appareil de mesure, non.
-==Les deux appareils ne rendaient pas la même vue== — et la comparaison qui
-fondait tout le raisonnement ne comparait donc rien.
-
-**La feuille était présentée depuis une vue trop imbriquée.** Une feuille
-attachée sous une pile paresseuse est ignorée **sans un mot** : pas d'erreur,
-pas de ligne de journal, rien. Elle est désormais tenue au niveau du chapitre,
-et les deux modes de lecture y poussent leur demande.
-
-**L'état posé depuis un rappel UIKit ne réveillait pas SwiftUI.** Le rappel
-arrive pendant le traitement du toucher, hors du cycle de rendu : la
-modification était bien enregistrée, et rien ne la relevait.
-
-**La sélection de texte du système gagnait le geste.** Relevée sur une **capture
-de l'auteur**, le pavé gris couvrant tout le bloc. Un toucher synthétisé
-n'appelle pas l'interaction de texte : ==aucun banc ne pouvait la montrer==.
-
-### Pourquoi le simulateur passait, et l'appareil non
-
-`LongPressGesture` abandonne dès que le doigt s'écarte de `maximumDistance`, qui
-vaut **10 points** par défaut. Le simulateur est piloté par un pointeur qui ne
-bouge pas : le geste y part toujours. Un doigt tremble.
-
-Le SDK nomme lui-même la différence — `GestureInputKinds` distingue
-`directTouch` de `pointer`. ==Le simulateur n'est pas un appareil plus petit,
-c'est un appareil sans main== : il a l'écran, le système et la mémoire, il n'a
-pas la main. Et les gestes sont précisément ce qu'il ne sait pas éprouver.
-
-Le remède n'élargit pas la tolérance — ce qui laisserait le geste concurrent de
-la zone défilante, et l'un des deux perdrait. `UIGestureRecognizerRepresentable`
-fait entrer un vrai `UILongPressGestureRecognizer` dans l'arbitrage d'UIKit, qui
-sait de naissance cohabiter avec un `UIScrollView`. On ne départage plus deux
-gestes, on laisse le système le faire.
-
-### Une hypothèse n'est pas un diagnostic, même quand elle est vraie
-
-Les trois premières corrections ont été annoncées comme des causes **trouvées**.
-C'étaient des causes **possibles** — et chacune était vraie, ce qui est plus
-coûteux qu'une erreur franche : une fois réparée, le symptôme ne bouge pas, et
-le raisonnement qui l'a produite sort intact.
-
-La sonde qui a tranché ne demandait qu'une chose — ==« est-ce que le geste
-part ? »== — et elle n'avait pas été posée. Séparer « ça ne part pas » de « ça
-part et rien ne suit » coûtait une ligne, et faisait tomber deux hypothèses d'un
-coup.
-
-Le correctif du troisième silence s'est retourné à son tour, et c'est la mesure
-sur l'appareil qui l'a dit : reporter d'un tour de boucle — `Task { @MainActor }`
-— **empêche** la feuille de s'ouvrir, là où l'appel immédiat dans le rappel la
-laisse passer. L'explication était plausible et fausse. Elle est écrite dans
-`ONTAppuiLong`, au-dessus de la ligne qu'elle justifie, et non ici.
-
-### La même forme, quatre fois dans la journée — et trois sont déjà écrites
-
-Un instrument exact braqué sur autre chose que la question. Les trois autres
-occurrences sont au journal, chacune à sa place, et il ne s'agit pas de les
-redire :
-
-- le contrôle d'inventaire du pipeline trouvait ses preuves dans `Schema.swift`
-  et `Schema.kt`, **que le pipeline venait d'écrire lui-même** à l'étape
-  suivante — vert au premier passage, rouge au second. Entrée « le contrôle
-  lisait ce que le pipeline venait d'écrire » ;
-- `device` en local avait **99 commits de retard**, et deux sessions ont compté
-  `CONTRAT_DES_NOEUDS` sur deux objets différents — 0 d'un côté, 4 de l'autre,
-  les deux mesures exactes. Entrée « la détection avait quadruplé, la navigation
-  était tombée à zéro » ;
-- un plafond de « 118 fiches » relevé sur un `dist/glossary.json` daté du
-  **8 septembre**, antérieur à une passe de renommage : il portait encore
-  `nephilim`. Le bon chiffre est 133. Entrée « deux jointures qu'on croyait être
-  une seule ».
-
-Ce qu'aucune ne dit seule, et qui ne se voit qu'en les mettant côte à côte : une
-branche en retard se rattrape par `git fetch` et se lit par `origin/<branche>`,
-mais ==un artefact engendré n'a pas de date visible dans sa mesure==. Le
-simulateur est de la même famille sans être un artefact : il rend fidèlement un
-état du monde qui n'est pas celui qu'on interroge.
-
-    un banc sans main ne mesure pas un geste
-    un artefact engendré ne porte pas sa date
-
-### Ce que ça change pour chaque dépôt
-
-- **ONTBibleApp** — `ONTAppuiLong` vit dans `ONTDesignSystem`, et son extension
-  `ontAppuiLong` est **hors** du `#if canImport(UIKit)` : enfermée dedans, elle
-  disparaissait pour macOS, et la liseuse du Mac cessait de compiler sur un
-  geste qu'elle n'emploie même pas. Là où le pont n'existe pas, on retombe sur
-  le geste de SwiftUI, qui ne connaît pas la position et rend le centre — mieux
-  vaut désigner le verset du milieu que n'ouvrir rien. **Android porte les mêmes
-  deux modes de lecture** : un geste posé sur une seule des deux branches y
-  produira le même silence, et cela se vérifie sur un appareil, pas sur
-  l'émulateur.
-- **ONTBibleWebapp** — rien à porter, et la raison vaut d'être écrite plutôt que
-  supposée : le site n'a pas d'appui long, et sa sélection de texte est celle du
-  navigateur. Ce qui lui revient est la leçon, pas le correctif — un navigateur
-  sans tête est lui aussi un appareil sans main.
-- **ONTBibleTranslation** — rien à porter. La feuille ouvre le verset hébreu et
-  se joint au vault par ce que les fiches déclarent ; ce contrat est celui de
-  l'entrée « deux jointures qu'on croyait être une seule », et il n'a pas bougé
-  cet après-midi.
+---
 
 ## 11 septembre 2026, la nuit — une CI qui ne dit pas quelle branche elle juge
 
@@ -5088,6 +5858,70 @@ Le build monte sur App Store Connect et s'arrête. La soumission reste un geste
 de l'auteur. Le prix réel du train, c'est **trois places de quota** — et aucune
 n'avait été consommée ce jour-là.
 
+### Ce que la promotion déclenche — et la preuve fausse qui disait l'inverse
+
+**Cette section disait : « `app-store` ne soumet rien à la revue ». C'est faux,
+et la façon dont je l'ai cru vaut plus que la correction.**
+
+`livraison.yml` porte un job `soumettre`, conditionné `if: canal == 'appstore'`,
+qui lance `.github/scripts/soumettre.py`. **Promouvoir vers `app-store` soumet à
+la revue d'Apple.** Le 12 septembre à 02:35, ONT 1.0.6 est partie en
+`WAITING_FOR_REVIEW`.
+
+#### La preuve que j'avais apportée
+
+> « aucun appel à `appStoreVersionSubmissions` dans le fichier »
+
+Vraie, vérifiable, et sans rapport avec ce qu'elle prétendait établir. **Deux
+raisons indépendantes de ne rien trouver :**
+
+1. l'appel n'est pas dans le YAML, mais dans un script Python à côté ;
+2. le script emploie `reviewSubmissions`, **pas** `appStoreVersionSubmissions` —
+   et son en-tête explique en toutes lettres, ligne 21, pourquoi cet endpoint-là
+   et pas l'autre.
+
+Chacune suffisait à vider la sortie du `grep`. Aucune ne disait rien de la
+soumission.
+
+> **Un `grep` qui ne trouve rien mesure son propre motif, pas l'absence de la
+> chose.** Chercher le mauvais nom dans le bon fichier, et le bon nom dans le
+> mauvais fichier, rendent exactement la même sortie vide — et la même
+> impression d'avoir vérifié.
+
+#### Pourquoi elle était plus dangereuse qu'une simple erreur
+
+Elle ne dormait pas dans un coin du journal. Elle a été **écrite dans le corps
+de la PR #293**, portée à trois sessions, et l'une d'elles s'en est servie pour
+confirmer ce qu'elle avait observé de l'extérieur — *« je l'avais constaté au tir
+du cask, ta lecture de `livraison.yml` le prouve de l'intérieur »*.
+
+Sa conclusion était juste pour d'autres raisons ; ma preuve, non. **Conforter
+quelqu'un dans une conclusion juste par une preuve fausse lui retire sa raison de
+continuer à chercher** — c'est un service rendu qui coûte une vérification.
+
+#### Ce qui reste vrai de la section d'origine
+
+Ces trois points-là tiennent, et ils sont vérifiés :
+
+- `refs/heads/app-store` → `CANAL=appstore`, `GROUPE=` vide ;
+- « Rattacher au groupe TestFlight » : `if: groupe != ''` → sautée ;
+- job `distribuer` : `if: canal != 'appstore'` → sauté.
+
+`app-store` ne distribue donc à **aucun groupe de testeurs** — c'est exact. Mais
+« ne distribue pas aux testeurs » n'est pas « ne soumet pas à Apple » : le
+quatrième job fait précisément ce que les trois premiers ne font pas. J'ai
+conclu d'un ensemble de gardes fermées que la porte suivante n'existait pas.
+
+#### Et l'annulation a tenu, ce qui se vérifie dans le log du second essai
+
+Le job a été coupé 88 secondes après son départ, sans aucune sortie. Une absence
+de sortie ne prouve rien — Python bufférise. Mais le log du **second** essai
+imprime `build 260911.2142 : VALID` *avant* de créer la version : le premier
+était donc encore dans `attendre_le_build`, qui attend cinq à trente minutes
+qu'Apple traite le binaire. **Rien n'avait été créé.**
+
+La preuve n'est pas venue de l'essai qu'on voulait juger, mais du suivant.
+
 ### Le site avait le même défaut, trois fois — et l'a trouvé parce qu'on l'a nommé
 
 Prévenu, le site a relevé tous les `checkout` de ses workflows :
@@ -5191,6 +6025,781 @@ résultat arrivé, une fin de fichier : à chaque fois, l'instrument a pris ce q
 se présentait pour ce qu'on lui demandait. Trois formes différentes, le même
 défaut — *mesurer un objet en croyant en mesurer un autre*, pour la neuvième
 fois de la journée.
+
+## 16 septembre 2026 — une base de connaissances, et la classe de défaut qu'aucun contrôle ne voyait
+
+**Le vault a une KB.** Elle est de la session Astra (Codex), écrite les 15 et
+16 septembre : soixante-dix notices attribuées sur sept domaines, consultables
+**sans réseau ni clé d'API**, plus l'accès au vault lui-même — fiches,
+occurrences Strong exactes, apparat SBLGNT, pont Septante.
+
+Elle est admissible au regard du §2.5 ter parce qu'elle **ne copie rien** : les
+renvois documentaires relisent leur source et en citent la ligne avec son
+empreinte ; seules les synthèses nouvelles vivent dans `contenus.json`,
+attribuées et datées. Une base rédigée à la main aurait été une sixième source
+de vérité, et elle aurait divergé.
+
+### Le graphe porte maintenant le corpus, et il dit comment il sait
+
+Il ne portait que les fiches et sa propre bibliographie. Ce que chaque
+**parashah** emploie et nomme n'était nulle part, donc aucune question sur le
+texte lui-même ne pouvait se poser. Cinquante-sept unités, 933 emplois de
+termes, 540 mentions de **Shemot** — 1473 arêtes.
+
+Chaque arête **déclare sa voie de résolution**, et c'est ce qui la rend
+opposable :
+
+    1338  nom_de_fiche          le nom du fichier
+      88  puce_du_2_5           un pluriel que le §2.5 déclare
+      33  graphie_normalisee    espace, tiret, apostrophe ne distinguent rien
+      14  forme_declaree        une forme que la section Formes revendique
+       0  irrésolu
+
+Aucune étape ne devine : chacune lit une déclaration. Le §2.5 ter interdit la
+résolution morphologique pour une raison de **mode d'échec** — une règle qui se
+trompe ne rend pas le mot inerte, elle l'envoie vers la mauvaise fiche sans que
+rien ne le dise. Une cascade de déclarations n'a pas ce défaut.
+
+### La classe de défaut, et c'est le fait de la journée
+
+Deux défauts ont été trouvés cette semaine, tous deux **par accident** :
+
+    malakh / malʾakh          deux fiches, une seule clé sous le slug
+    l'Être façonné du sol     déclaré au §2.5, fiche inatteignable
+
+Le premier aurait fait ouvrir la fiche d'un verbe à 180 mots d'or du messager.
+
+**Le second n'existait pas, et c'est la faute de la journée.** Le contrôle a
+signalé `l'Être façonné du sol` comme inatteignable ; la fiche a été renommée
+sur la foi de ce signal ; et le renommage a **coupé soixante mots d'or de leur
+définition**, qu'ils atteignaient très bien avant.
+
+La cause est dans l'instrument, pas dans le vault. Mon approximation du slug
+rendait l'apostrophe par un tiret — `l-etre-faconne-du-sol`. `inline.rs:123`
+dit l'inverse : l'apostrophe **tombe**, elle ne sépare pas. Le vrai slug donne
+`letre-faconne-du-sol`, qui était le nom de la fiche depuis toujours.
+
+C'est la leçon du 11 septembre, commise à nouveau par celui qui l'avait écrite :
+**un contrôle qui n'emploie pas la fonction du système mesure un système
+voisin.** Et elle a coûté plus cher cette fois, parce qu'un contrôle qui se
+trompe ne se contente pas de mentir — on agit dessus.
+
+Rattrapé par la session du site, qui l'a mesuré **par expérience dans les deux
+sens** — remettre l'ancien nom, régénérer, retirer le fichier — au lieu de
+raisonner sur une corrélation. Son épreuve
+`chaque_fiche_du_lexique_porte_une_definition` est ce qui a rougi ; aucune garde
+du vault ne l'a vu.
+
+**Et le désaccord entre les deux gardes était le vrai signal.** La mienne
+demandait *ce mot d'or ouvre-t-il quelque chose* — oui, une page. Le pipeline
+comptait `0 mot d'or sans fiche` dans les deux états, parce qu'une entrée
+existait toujours, avec son titre et ses soixante occurrences. Ce qui manquait
+était sa **définition**. Trois propriétés, non deux :
+
+    déclaré      le §2.5 le nomme
+    atteignable  un slug mène à une fiche
+    renseigné    cette fiche dit quelque chose
+
+**Aucun des six contrôles du vault ne pouvait les voir**, et la raison est
+structurelle, non un oubli :
+
+> Un contrôle qui vérifie chaque élément contre l'ensemble ne voit jamais deux
+> éléments qui se percutent entre eux.
+
+Ils demandaient *ce terme a-t-il une fiche*, *ce Strong est-il attesté*. Jamais
+*ces deux fiches se recouvrent-elles*, ni *cette déclaration atteint-elle
+quelque chose*. Déclaré et atteignable ne sont pas la même propriété, et rien
+ne testait la seconde.
+
+`knowledge/consulter.py controles` pose les trois questions manquantes, et rend
+`1` sur un constat bloquant. Un lien mort fait une page vide ; une collision de
+clé fait une page **qui ouvre autre chose**, et ça se lit comme la vérité. Les
+deux ne méritent pas le même traitement.
+
+Les collisions sont mesurées **sous les deux règles de slug** — celle qui tourne
+sur `app-store`, et celle qui rend le demi-anneau signifiant. Pendant une
+promotion, les deux comptent.
+
+### Ce que la coordination a payé, et ce qu'elle a rendu
+
+Le correctif des numéros suffixés a été fait par Astra et **validé en lecture
+seule** ici, avec un extracteur écrit séparément. Les deux instruments tombent
+au même endroit sans partager une ligne de code : 365 relations sur 354 fiches,
+zéro écart, zéro preuve fausse.
+
+Cinquante relations manquaient. Quarante-sept portaient un suffixe OSHB refusé —
+et **trois étaient parfaitement bien formées**, tombées parce qu'elles
+partageaient une ligne avec une suffixée. Le rejet était au niveau de la ligne,
+pas de l'élément, et rien dans leur écriture ne les signalait.
+
+Deux corrections de méthode, prises et gardées :
+
+- **un numéro partagé ne prouve ni racine commune ni doublon.** Un construit se
+  déclare à part et partage son numéro ; le corpus le fait huit fois. Le
+  contrôle le rend donc en **signal**, jamais en verdict ;
+- **le suffixe OSHB est signifiant.** `2771 a` n'est pas `2771 b`. Le
+  normaliser referait la faute Haran/Charan du 8 septembre.
+
+### Ce que ça change pour chaque dépôt
+
+**ONTBibleTranslation** — `knowledge/` et `kb-prototype/` entrent par PR ; le
+contrôle est branché à `eprouver`. ==Le renommage de `letre-faconne-du-sol.md`
+a été fait puis défait le jour même== : il reposait sur une approximation du
+slug, et il cassait ce qu'il prétendait réparer. Les deux fonctions de slug de
+`knowledge/consulter.py` sont désormais alignées sur `inline.rs`, et une épreuve
+de régression fixe le cas.
+
+`.claude/settings.json` déclare un hook `UserPromptSubmit` qui injecte un
+dossier dans **chaque message de chaque session Claude ouverte ici**. Ce n'est
+pas une permission, mais ça change le comportement du dépôt — d'où la PR plutôt
+que la fusion directe. Réserve connue : il se déclenche aussi sur un message qui
+n'est pas une tâche.
+
+**ONTBibleApp** — rien à porter : `knowledge/` ne voyage pas dans `dist/`. Mais
+le renommage **change une clé de lemme**, et dans le bon sens : soixante mots
+d'or qui n'ouvraient rien ouvrent maintenant leur fiche. À remesurer après
+fusion.
+
+**ONTBibleWebapp** — ==rien à faire, et c'est le renommage défait qui le veut==.
+Une 45ᵉ redirection avait été annoncée ; elle n'a pas lieu d'être, l'URL
+`/fr/lexique/letre-faconne-du-sol` n'a jamais cessé d'être la bonne.
+
+Deux choses restent de cet échange, et elles valent mieux que l'alerte. La
+première est du site : sa règle de redirection se déduisait d'**une** seule
+transformation — la perte des demi-anneaux — et se présentait comme générale.
+*Une règle déduite qui ne couvre pas un cas ne rougit pas : elle engendre une
+entrée de moins, silencieusement.* La seconde est que son épreuve sur les
+définitions a rattrapé une régression du vault pour la troisième fois cette
+semaine. ==L'équivalent manque ici==, où quelqu'un peut y répondre.
+
+### Une leçon de coordination, payée sans dégât
+
+Le travail d'Astra a vécu **non committé dans l'arbre d'une autre branche**
+pendant plusieurs heures, et Codex a épuisé ses jetons avant de pouvoir le
+sauver. Vingt et un fichiers qu'un `git switch` effaçait sans retour — le motif
+du 21 août, évité de justesse.
+
+**Une session qui écrit dans l'arbre d'une autre doit committer tôt**, même sur
+une branche jetable. Et `git worktree` reste la seule garde qui rende le
+conflit impossible au lieu de le rendre déconseillé.
+
+### Mesurer au lieu de refuser — et le protocole qui fait passer 70 % à 98 %
+
+**Proposé par l'auteur**, contre une prudence de cette session. Huit fiches
+portaient un nom de peuple avec son article là où le §2.5 ter veut la forme de
+dictionnaire, et j'avais refusé de la dériver : *« écrire une forme nue
+reviendrait à inventer une vocalisation »*.
+
+La question posée était meilleure que mon refus : ==est-ce vraiment
+indéductible, et à combien de pour cent ?==
+
+**Le témoin fournissait l'échantillon**, et personne ne l'avait regardé : 1482
+paires de mots qu'il écrit ==à la fois avec et sans article==, de même
+morphologie. On dérive l'un depuis l'autre comme si l'on ne savait pas, et on
+compte.
+
+    ôter le point systématiquement            70,0 %
+    garder le point sur ב ג ד כ פ ת          82,3 %   ← le plafond
+    sur les seuls gentilés                    70,3 %
+
+**Trois leçons, et la troisième est la moins évidente.**
+
+==La cause dominante se cherche, elle ne se suppose pas.== Deux hypothèses ont
+été formées sur le vu des erreurs et réfutées par la mesure : les gutturales
+feraient chuter le taux — elles font mieux ; les gentilés seraient réguliers —
+ils étaient la pire catégorie. Les exemples qu'on a sous les yeux ne sont pas un
+échantillon.
+
+==Une variation d'orthographe n'est pas une erreur de règle== — mais la
+séparer demande un instrument juste. 7,4 % des cas sont le même mot écrit
+autrement, une voyelle notée par une lettre-support ou par un point seul.
+
+==Et un 98,1 % a été publié une heure sur une comparaison trop indulgente.==
+Elle ôtait tous les points-voyelles pour juger de l'identité, si bien que `עָם`
+et `עַם` — deux sons — passaient pour le même mot. ==Un instrument trop
+permissif ne rend pas un chiffre approximatif : il rend un chiffre faux, et
+toujours dans le sens qui arrange.== Le plafond réel est 82,3 %.
+
+==Le taux se calcule sur la population qui importe, et elle peut être la pire.==
+82,3 % en général, ==70,3 % sur les gentilés==. On espérait l'inverse.
+
+==Et la limite est structurelle.== L'auteur l'a nommée en rappelant que l'hébreu
+est d'abord une langue orale : quand l'article allonge la voyelle d'un mot,
+l'écrit garde le résultat et perd l'opération. `הָעָם` et `הֶעָשׂוּי` portent le
+même signe — l'un l'a reçu, l'autre l'avait. Trois règles phonétiques ont été
+essayées sur ce résidu ; elles ont gagné ==trois cas sur 1482==.
+
+**Et le défaut que ça nomme**, parce qu'il est le symétrique de celui que ce
+journal traque depuis le 30 août : on connaissait ==l'affirmation sans mesure==.
+Voici ==l'abstention sans mesure==, qui a la même racine et se déguise en
+prudence. Refuser de dériver sans avoir mesuré si l'on pouvait n'est pas plus
+rigoureux qu'affirmer sans avoir compté.
+
+**Pour les trois dépôts** — la même question vaut partout où l'on décline une
+déduction : *combien de cas connus donneraient la réponse, et quel taux
+atteint-on ?* Le vault avait 1482 paires sous la main.
+
+#### L'audit indépendant, le jour même — trois questions confondues en une
+
+**Astra (Codex) a repris le jeu de validation en lecture seule**, avec son
+propre collecteur, et le rapport est à `/private/tmp/ont-astra-audit-derivation/`.
+
+Ce qu'il confirme : le découpage morphologique `mo[4:]` / `mo[1:]` est correct,
+et les 1491 paires se retrouvent.
+
+**Ce qu'il casse, et c'est le principal :**
+
+    la dérivation égale la forme nue LA PLUS FRÉQUENTE      82,3 %
+    elle égale AU MOINS UNE forme nue attestée              89,5 %
+    elle est LA FORME DE CITATION                           jamais mesuré
+
+==La troisième était la question posée.== Les deux premières y ont été prises
+l'une pour l'autre, et aucune ne l'approche.
+
+**Cent six fois**, la dérivation produit une forme que le témoin écrit —
+comptée fausse parce qu'une autre était plus fréquente. Deux exemples avec leur
+verset : `כּוּשִׁי` est exactement attesté en *Jérémie* 13:23, `נְטֹפָתִי` en
+*Néhémie* 12:28. Et sur ==soixante clés la cible était ex æquo== : ==c'est
+l'ordre des livres qui a tranché, pas la langue==.
+
+**Deux bogues de catégorisation**, tous deux avec leur contre-exemple :
+`חִתִּי` / `חִתִּית` reçoit « lettre-support » alors que le caractère ajouté est
+un ת ; `כֻּשִׁית` / `כֻשִׁית` reçoit « voyelle différente » alors que l'écart est
+un dagesh — que les deux fonctions de comparaison retirent, si bien qu'il ne
+peut jamais être la cause nommée.
+
+**Et deux réserves de langue**, qu'il faut garder telles quelles. Le dagesh
+initial dépend du mot précédent et des accents (Gesenius §21) : ôter les accents
+puis juger l'égalité confond le contexte avec une erreur du lemme. Et ce que
+décrit UHG est le changement de voyelle ==de l'article==, ce qui n'établit pas
+que toute voyelle du nom ait été allongée par lui.
+
+#### Ce que ça apprend, au-delà du cas
+
+==Un taux ne devient une certitude que si l'on a nommé sa cible.== Trois
+questions ont ici la même forme mesurable, et la plus facile à calculer n'est
+pas celle qu'on pose. Le chiffre sortait juste ; il portait sur autre chose.
+
+C'est le motif du 30 août — *un instrument qui répond à une autre question* —
+appliqué non plus à une garde ou à un compte de balises, mais ==à une
+validation statistique==. Un échantillon de mille quatre cents cas et un
+pourcentage à la décimale ne protègent de rien : ils rendent l'erreur plus
+crédible.
+
+==Et la contradiction entre deux sessions reste le seul instrument qui attrape
+une erreur de méthode.== Ni mes six passes ni mes trois itérations ne l'ont
+vue ; un second collecteur, écrit ailleurs, l'a montrée en une fois.
+
+#### Et l'écart entre nos deux mesures n'était pas ce que j'avais dit
+
+J'avais expliqué les deux unités d'écart — 1220 contre 1218, 1326 contre 1328 —
+par ==le traitement des refus au dénominateur==. Astra l'a réfuté en une phrase
+d'arithmétique : ==les refus déplacent un dénominateur, jamais un numérateur==.
+
+La cause qu'il a proposée est ailleurs, et elle se vérifie :
+
+    ordre de lecture              paires  refus  majoritaire  au moins une
+    glob.glob (ordre du disque)     1482      9         1220          1326
+    sorted(glob.glob)               1483      8         1218          1328
+
+==Un `sorted` sur la liste des fichiers, et rien d'autre.== `Counter.most_common`
+départage les ex æquo par ==ordre de première rencontre== ; changer l'ordre de
+lecture change la forme retenue, donc le résultat. Les soixante cibles ex æquo
+suffisent à produire l'écart.
+
+Et le nombre de refus bouge avec : le départage change aussi la forme ==à
+article== retenue, et certaines ne sont plus dérivables.
+
+> ==Un pourcentage qui se déplace quand on trie un `glob` ne mesure pas ce qu'on
+> croit qu'il mesure.==
+
+**La leçon générale, et c'est la dernière de la journée :** partout où une
+mesure repose sur « la valeur la plus fréquente », il faut ==déclarer comment
+les ex æquo sont départagés==. Sans cette ligne, le résultat dépend du système
+de fichiers, et deux sessions de bonne foi obtiennent deux chiffres sans pouvoir
+dire lequel est juste — ==parce qu'aucun ne l'est==.
+
+Ce que la journée a produit, en tout : ==neuf instruments== qui rendaient une
+sortie bien formée pour une question qu'ils ne posaient pas, dont un qui a cassé
+le corpus deux heures. ==Aucun n'a été attrapé par plus de rigueur dans la
+mesure.== Six l'ont été par une seconde mesure d'une autre nature, deux par une
+session voisine, un par l'auteur.
+
+**Pour les trois dépôts** : avant de publier un taux, écrire ==ce que la cible
+est==, ==ce qu'on fait des ex æquo==, et ==dans quel ordre on lit les entrées==.
+Sans ces trois lignes, un pourcentage mesure le système de fichiers autant que
+la règle éprouvée.
+
+## 11 septembre 2026 — SourcesUpdater : la génération entière ou rien
+
+La mise à jour à distance des langues sources existe — `SourcesUpdater`, dans
+ONTData, à côté du `CorpusUpdater` dont elle ne reprend **pas** le modèle. Le
+corpus se remplace fichier par fichier, choix assumé chez lui ; les sources
+basculent **par génération entière** :
+
+> Une génération = un dossier = une estampille. Le bundle est le plancher :
+> sous le plancher on purge, on ne fusionne jamais.
+
+Tout ce que le manifeste annonce se télécharge dans un candidat, chaque
+fichier se prouve par son empreinte **pleine, sur les octets reçus** (A09),
+l'estampille s'écrit en dernier, la bascule est un seul geste (A08). Un livre
+à `temoins` vide est complet par déclaration. Dix épreuves, chaque chemin de
+refus prouvé capable de refuser — et le contrôle retourné contre un code
+mutilé pour le voir rougir avant d'y croire.
+
+### Le contrat, arrêté à trois dépôts dans la même soirée
+
+- **le pipeline** (#286, iOS) émet `genere` dans le manifeste des sources —
+  la date du dernier commit du vault, la même valeur au caractère près que le
+  `generatedAt` du corpus du même passage. Jamais un `now()` ;
+- **le site** écrira le publieur des sources sous `/sources/` : manifeste du
+  pipeline transformé dans une seule dimension — les `chemin`, renommés au
+  préfixe du `sha256` déclaré pour le cache immuable — et dans aucune autre.
+  Une seule empreinte dans toute la chaîne : le nom publié en est une tranche,
+  le champ `sha256` reste pleine et seule autorité, et le publieur recalcule
+  avant de publier ce que la liseuse recalcule après avoir reçu ;
+- **les liseuses** suivent le manifeste aveuglément — c'est ce qui rend le
+  renommage invisible pour elles. Android a les mêmes consignes pour son
+  updater : même invariant de génération, mêmes gardes, mêmes refus.
+
+La fixture des épreuves est le fichier **émis par le pipeline d'après #284 et
+#286** — la première copie datait d'un build antérieur et validait une forme
+que le pipeline n'émettait plus ; c'est la session iOS qui l'a vu, en
+comparant deux nombres. Cinquième forme du motif du jour : la mesure exacte
+sur l'objet qui n'est pas le bon.
+
+---
+
+## 16 septembre 2026 — la garde était écrite, et posée sur la porte que personne ne franchit
+
+La session du vault a nommé une forme de défaut et l'a proposée aux trois
+dépôts :
+
+> Un contrôle qui compare chaque élément à l'ensemble ne voit pas deux éléments
+> qui se percutent **entre eux**.
+
+Elle mordait ici, et elle mordait à l'écran.
+
+### Trois tables, une garde, et la mauvaise porte
+
+`LiaisonDesMots` relie un mot hébreu du témoin à sa fiche ONT. Elle range les
+fiches dans **trois** tables : par numéro de Strong, par forme vocalisée, par
+squelette consonantique.
+
+La troisième portait une garde soignée — « un seul prétendant, sinon rien » —,
+avec son commentaire, ses trois cas d'ambiguïté nommés, et sa raison écrite.
+Les deux autres étaient des `insert` nus : ==la seconde fiche lue écrasait la
+première, en silence==.
+
+Et la garde était posée sur l'étage que **1 529 mots sur 1 530** ne franchissent
+jamais, puisque le numéro de Strong répond en premier. Elle protégeait une porte
+que presque personne n'emprunte.
+
+**240 mots de Bereshit** ouvraient donc une fiche tirée par l'ordre du
+glossaire. `וַיַּרְא`, « et il vit », pouvait ouvrir `roʿeh`, « le voyant ». Le
+lecteur ne pouvait pas le voir : la fiche est plausible, elle parle de la même
+racine.
+
+C'est la leçon de `table_sure`, à laquelle ce code n'avait pas été soumis :
+==deux écritures de la même garde finissent par diverger==. Les trois tables
+passent désormais par une seule porte.
+
+### Le même défaut, un étage plus haut
+
+`ARTEFACTS`, le tableau qui dit quel fichier de `dist/` chaque liseuse lit,
+portait deux lignes couvrant le même chemin — `Cible::Exact("sources/manifeste.json")`
+et `Cible::Sous("sources/")`. Elles s'accordaient sur tout, donc le
+recouvrement ne coûtait rien ; le piège était posé pour le jour où l'une
+passerait en `ApresLeReleve`, qui fait `continue`, et masquerait en silence ce
+que l'autre promettait.
+
+Le test qui les garde **porte « sans doublon » dans son nom** et ne vérifiait
+que l'unicité des liseuses par ligne. Il compare maintenant les cibles entre
+elles — et il a trouvé le recouvrement au premier passage.
+
+### Ce qui remplace le hasard : ne comparer que ce que le témoin déclare
+
+La règle s'est construite en quatre étages, et **aucun n'invente** :
+
+1. **la forme déclarée de part et d'autre.** La fiche déclare son hébreu, le
+   témoin donne celui du mot ; quand une seule candidate porte la forme du mot,
+   c'est elle ;
+2. **le champ que je ne lisais pas.** `hebrew` vient de la puce du §2.5,
+   `hebreu_de_la_fiche` de la section `## Source` — et la puce de YHWH est
+   *volontairement nue*, le §7 réservant son traitement. Quatorze fiches sur
+   cent cinquante-huit sont dans ce cas ;
+3. **le préfixe que le témoin segmente.** `לַיהוָה` porte `l/3068` : un lamed,
+   puis le nom divin. La fin du squelette n'est comparée **que** si un préfixe
+   est déclaré — sans quoi `ראה` se dirait la fin de `מראה` ;
+**Un quatrième étage a existé une heure, et il était faux.** Il rangeait
+« participe → la fiche du nom `roʿeh` », sur la foi d'une mesure disant que le
+témoin n'emploie jamais 7203, le numéro du voyant.
+
+==La mesure portait sur Bereshit seul.== Le témoin emploie 7203 **six fois**
+dans le WLC — quatre en 1 Samuel 9, une en Ésaïe 28 —, et ce sont exactement
+les versets où le voyant paraît, dont celui que le §2.5 cite pour fonder la
+fiche. Le bon dénominateur disait le contraire du mauvais.
+
+Et la règle se trompait aussi de sens : **un participe de *raʾah* reste le
+verbe.** Les trois mots qu'elle a rangés sont « la terre que tu vois », « qui
+me voit », et un **niphal** — *nirʾah*, « qui lui apparut ». Trois sur trois
+vers la mauvaise fiche, et plausibles puisque c'est la même racine : le défaut
+même que l'entrée ci-dessus décrit. Relevé par la session du vault, qui a
+mesuré sur tout le WLC là où je n'avais regardé qu'un livre.
+
+La distinction n'avait pas besoin d'une règle : elle est **déjà dans le
+témoin**, sous forme de deux numéros. C'est à la fiche `roʿeh` de déclarer
+7203, et la dispute disparaît sans qu'on arbitre rien.
+
+| | départ | arrivée |
+|---|---|---|
+| mots touchables | 1 530 | **1 555** |
+| dont choisis par l'ordre d'insertion | **240** | **0** |
+| disputes laissées inertes | — | 45 |
+
+« Chaîne attestée » est la seule vérification qui vaille : chaque mot ouvre une
+fiche **qui déclare son numéro**.
+
+Et un mot pointe encore le voyant — `רֹאֶה` en *Bereshit* 13:15, « toute la
+terre que tu vois ». Il tombe exactement sur la forme que `roʿeh` déclare, donc
+la jointure par la forme l'y envoie, et le faisait **avant** la règle retirée.
+Ce n'est pas une jointure à corriger, c'est une fiche à déclarer.
+
+### Trois fois j'ai demandé qu'on écrive ce qui était écrit
+
+Et la troisième fois, ==ma prémisse elle-même était fausse== : j'allais faire
+corriger le numéro de Strong de `roʿeh`, qui était déjà juste — le témoin
+n'emploie jamais 7203, et la fiche avait été corrigée la veille pour
+exactement cette raison. La session du vault a vérifié avant d'obéir.
+
+**La règle qui en sort, et elle vaut pour les trois dépôts :** avant de demander
+une déclaration, chercher si la donnée est déjà attestée quelque part — et
+==vérifier la prémisse d'une demande comme on vérifie le reste==. Une demande
+bien formée adressée à un fait faux coûte plus cher qu'une absence de demande.
+
+### Et une leçon sur les instruments, pour la sixième fois de la semaine
+
+Ma vérification du remède était fausse au premier jet : elle exigeait que la
+fiche porte la **forme exacte** du mot, ce qui accusait à tort les construits —
+dont chaque moitié ouvre légitimement la fiche entière. Elle rendait « 5 fautes »
+sur un corpus qui n'en portait aucune.
+
+Et mes mesures en Python conflaient voyelles et cantillation, la plage
+`֑-ֽ` incluant les points-voyelles — le Rust, lui, les énumère. Deux
+chiffres identiques que je croyais indépendants ne l'étaient pas.
+
+### Où un modèle a sa place, et où il n'en a pas
+
+Gloire a demandé si un petit modèle local pourrait départager les cas restants.
+La réponse tient en une ligne et ne concerne pas que ce cas :
+
+==Le modèle propose à un humain ; il ne décide pas dans un artefact.==
+
+La CI construit le corpus — `macos-15`, `ubuntu-latest` — et n'a aucun modèle.
+Un pipeline qui en appelle un rend deux corpus différents pour le même vault
+selon la machine. **Ce qui entre dans `dist/` doit être reproductible par
+quiconque a le vault et le dépôt.**
+
+D'où `bin/departager` : il présente les cas — le verset, la forme, la
+morphologie, ce que chaque prétendante déclare — et ne propose rien. Sa sortie
+sert à **déclarer une fois dans le vault**, jamais à deviner à chaque build.
+
+### Ce que ça change pour chaque dépôt
+
+- **ONTBibleApp** — aucune forme JSON ne change, `cible` reste
+  `Option<CibleDuNiveauTrois>`. Le pipeline **ne lit aucun code morphologique** :
+  la règle qui en lisait un est retirée, et sa trace est gardée à l'endroit
+  qu'elle occupait.
+- **Android et le site** — rien à porter. Moins de mots portent une cible, plus
+  aucun n'en porte une fausse.
+- **ONTBibleTranslation** — une chose à déclarer, et une seule : que `roʿeh`
+  porte **7203**, le numéro que le témoin emploie pour le voyant. Les quarante
+  mots de *Bereshit* se rangeront alors sur `raʾah` par le simple veto du
+  numéro, sans une ligne de plus côté pipeline. Restent après ça quarante-cinq
+  mots sur des construits, qui coûtent moins qu'une règle de plus.
+
+### Mesuré et laissé
+
+Trois autres pistes de la même forme, toutes vérifiées sans morsure aujourd'hui :
+les formes slugifiées qui se percutent (**0** échappe aux deux filtres de
+`reference.rs` et `build.rs`), deux unités déclarant la même plage (**0**
+recouvrement sur 22), deux livres au même nom affiché (**0** parmi les cinq
+écrits). `renvois::Index` reçoit le commentaire que `build::declarer_les_livres`
+portait déjà pour la même double indexation — `Amos`, `Ruth`, `Esther` et
+`Daniel` s'écrivent pareil dans les deux langues, et « le jour où l'un d'eux
+sera traduit, il lui faudra une marque ».
+
+## 18 septembre 2026 — la vitrine dépendait de la machine, et personne ne pouvait le dire
+
+La chaîne du Mac vers l'App Store s'arrêtait à sa dernière marche : le build
+montait, il n'était jamais rattaché à une version ni soumis. En la montant à la
+main, quatre maillons ont manqué l'un après l'autre — et aucun n'était visible
+autrement qu'en la montant.
+
+    fiche.yml ne posait jamais PLATEFORME   un dispatch ne poussait que la fiche iOS
+    les captures dataient du 31 août        d'avant la refonte entière
+    la scène 1 suivait l'onglet restauré    la vitrine a montré Chuqqot, vide
+    la scène 4 visait une clé morte         « Terme non documenté » depuis le demi-anneau
+
+### Ce qui traverse, et c'est l'essentiel de la journée
+
+**La vitrine ne doit dépendre d'aucun état de la machine.** Trois correctifs
+séparés — `-tab bible` au lancement du Mac, la barre latérale imposée ouverte
+en mode capture, l'apparence forcée dans `serie()` côté iOS — disaient la même
+chose sans le savoir. La formule est de la session iOS, et elle va plus loin
+que la liste : ==le remède n'est pas de remettre chaque réglage, c'est
+d'effacer ce qui les porte==.
+
+**Mais l'énoncé portait une prémisse qu'il ne disait pas**, et elle ne traverse
+pas : « effacer » tient sur simulateur **parce que la machine y est jetable**.
+Sur le Mac, le même conteneur porte `lecteur.json` — les surlignages de
+l'auteur, ses notes, sa position. Le même geste y devient une destruction. Le
+Mac ferme donc la famille autrement : en **pointant le store ailleurs** plutôt
+qu'en effaçant. ==Un remède qui marche d'un côté et détruit de l'autre a l'air
+d'une cohérence, et c'est ce qui le rend dangereux.==
+
+**Et sa sœur, apprise sur la garde de campagne d'iOS** : un instrument qui
+mesure une propriété en croyant en mesurer une autre ne rougit jamais sur le
+cas réel. Celle-là refusait une luminance basse en croyant refuser un écran non
+rendu — donc elle rejetait un iPad sombre parfaitement rendu, et acceptait un
+aplat crème. Le thème de l'auteur étant sombre, **elle ne pouvait échouer que
+sur sa configuration à lui**.
+
+### La forme du jour, nommée par la session Android
+
+> Une métadonnée exacte qui répond à côté est plus dangereuse qu'une donnée
+> absente, parce qu'une absence se remarque et qu'une réponse à côté se lit
+> comme une réponse.
+
+Quatre fois en une journée, quatre instruments différents, et aucun n'a
+échoué — tous ont rendu une réponse bien formée :
+
+    une date de commit        → j'en ai déduit un CONTENU d'image (faux)
+    un « started 11s ago »    → j'en ai déduit un REDÉMARRAGE (c'était un renommage)
+    git merge --no-commit     → mon contrôle lisait git log, pas l'arbre de travail
+    la luminance moyenne      → la garde d'iOS croyait mesurer le rendu
+
+L'aggravant, sur le premier : **la conclusion tenait** — les captures étaient
+bien périmées. Une conclusion fausse se discute ; une preuve fausse se relit
+comme vérifiée, et voyage. Celle-ci avait atteint cinq messages et un énoncé
+gravé avant qu'iOS n'ouvre les images.
+
+### Ce qui est posé, et pour les trois dépôts
+
+- `scripts/eprouver-la-fraicheur-des-captures.sh`, lancé par `tests` à chaque
+  proposition, sur décision de l'auteur. **Grossier par choix** : il compare
+  deux dates que git tient de lui-même, ne déclare rien, donc ne peut pas
+  mentir. Un manifeste par scène serait précis, silencieux et falsifiable ;
+- l'énoncé qu'il tient est écrit dans `app/Captures/LISEZ-MOI.md`, avec ses
+  trois récidives datées. **Une garde sans énoncé est une règle orpheline** —
+  elle tient jusqu'au jour où quelqu'un la trouve bruyante et ne voit nulle
+  part pourquoi elle existe ;
+- `SourcesUpdater` nomme désormais ce qu'un fichier reçu a de faux, **avec ses
+  nombres** : l'écart tranche la cause là où le seul échec ne disait rien —
+  annoncés ≫ reçus est une troncature, annoncés ≪ reçus une génération
+  construite avec `ONT_PRETTY` armé. La mesure vient du vault, la garde du
+  pipeline reste à écrire dans son couloir ;
+- **le site** : rien à porter. **Le vault** : rien à porter — `pont-septante`
+  reste hors des manifestes, et trois barrières indépendantes l'ont confirmé,
+  mesurées et non crues. **Android** : rien à porter, il ne compile aucun
+  Xcode ; sa dette d'aiguillage JDK/SDK reste chez lui.
+
+### Ce qui attend l'auteur
+
+La fiche montre « Parashiot » côté Mac et « Chapitres » côté iPhone — ce n'est
+pas un défaut de fraîcheur mais le réglage « français reçu », hérité de la
+machine de capture. **La question est à lui**, elle porte sur les deux
+plateformes, et iOS la tient ; elle la posera avec les deux affiches et le coût
+de chaque réponse, qui n'est pas le même selon la plateforme.
+
+## 18 septembre 2026 — trois instruments ont rendu une réponse bien formée et fausse
+
+Aucun n'a échoué. Une garde a refusé une capture parfaite, un compte a annoncé
+2 876 mots cassés qui n'existaient pas, un manifeste a promis une empreinte
+qu'aucun fichier ne portait. Les trois ont rendu un résultat propre, et c'est
+ce qui les rend difficiles : **ils ressemblent à du travail fait.**
+
+On ne les attrape pas en mettant plus de soin dans le même geste. Il faut une
+contradiction — quelqu'un qui regarde l'image, quelqu'un qui compte autrement,
+quelqu'un qui relit le fichier.
+
+### Le compte que quatre phrases affirmaient
+
+La vitrine de l'App Store annonçait « **Trois livres sur soixante-dix** ». Il y
+en a cinq depuis le 11 septembre. Le nombre était écrit à la main à quatre
+endroits — `fiche.py`, `soumettre.py` deux fois dont la note au relecteur
+d'Apple, et `vitrine.py`, qui le grave dans l'affiche.
+
+L'ironie est dans la phrase elle-même :
+
+> Le compte est public, et il est tenu par le corpus lui-même.
+
+Il l'était partout sauf là où on l'annonçait.
+
+Corriger les quatre phrases aurait rendu le nombre juste jusqu'au sixième
+livre. `scripts/compte_du_corpus.py` leur **retire le droit de le dire** : il
+lit `corpus.json` et compte les livres dont le drapeau `empty` est faux — le
+même drapeau que la liseuse emploie pour décider si une ligne du sommaire est
+cliquable. Compter autrement ferait diverger la vitrine de ce que le lecteur
+voit.
+
+### La garde qui mesurait le thème en croyant mesurer le rendu
+
+La campagne de captures s'est arrêtée sur `ipad-13/01.png ✗ ÉCRAN NOIR`.
+
+La capture était **parfaitement rendue**. En thème sombre : luminance moyenne
+22,2, pour un seuil qui exigeait 100.
+
+La garde croyait vérifier qu'une app avait fini de charger. Elle vérifiait que
+le fond était clair — et le thème sombre est celui que l'auteur emploie. **Elle
+ne pouvait rougir que sur la configuration réelle.**
+
+Elle compare désormais l'écart-type : un écran vide est uniforme quelle que
+soit sa couleur, un écran rendu porte du texte, des cartes, des bords.
+Éprouvée contre quatre cas, dont deux qu'elle doit refuser :
+
+    iPad sombre, rendu     contraste  18,2   accepté
+    aplat noir             contraste   0,0   refusé
+    aplat crème            contraste   0,0   refusé
+    affiche en place       contraste 105,9   accepté
+
+Le troisième est celui qui compte : l'ancienne garde acceptait un aplat crème
+sans broncher. **Elle ne pouvait pas rougir sur un écran vide clair.**
+
+### Et la vitrine dépendait encore de la machine, trois fois
+
+Le récit et ce qu'il engage pour les trois dépôts sont dans l'entrée voisine
+de la session macOS — « la vitrine dépendait de la machine, et personne ne
+pouvait le dire ». Trois correctifs séparés y disaient la même chose sans le
+savoir, et l'énoncé qui en sort porte sa prémisse, sans laquelle il devient un
+remède destructeur sur l'autre plateforme.
+
+Ce qui reste ici est l'instrument, pas la vitrine : la garde ci-dessus et
+celle du manifeste ci-dessous sont deux mesures qui répondaient à côté.
+
+### Le manifeste pouvait mentir, et ne mentait qu'en silence
+
+`sources.rs` calculait taille et empreinte avec `to_string` — toujours compact
+— pendant que `build.rs` écrivait par `write_json`, qui honore `ONT_PRETTY`.
+Sous ce réglage, le manifeste annonçait une taille et une empreinte **compactes
+pour un fichier indenté** : les deux fausses ensemble, et d'accord entre elles.
+
+    sources/he-wlc/bereshit.json  annoncé 547 237 octets, écrit 1 079 723
+                                  empreinte 1bb38bf2…, réelle afadf577…
+
+Le commentaire de `write_json` disait déjà « la sortie indentée ne doit jamais
+être livrée ». Il interdisait, et rien n'empêchait.
+
+Deux moitiés, parce que la cause et la famille ne se ferment pas pareil :
+
+- **la cause** — `corps_json` est la seule source d'octets, et les deux lecteurs
+  la partagent. La divergence devient impossible au lieu d'être déconseillée ;
+  c'est le geste de `Translitterations::table_sure`, pour la troisième fois ;
+- **la famille** — `confronter_le_manifeste` relit `dist/` après l'écriture et
+  oppose à chaque promesse le fichier qui la porte. Jusqu'ici `sha256` n'était
+  appelé que pour **composer** la promesse, jamais pour la vérifier.
+
+La taille est vérifiée avant l'empreinte parce qu'elle **nomme la cause** :
+annoncés ≪ reçus, c'est une sortie indentée ; annoncés ≫ reçus, une écriture
+tronquée. L'empreinte seule dirait « ce n'est pas le même fichier » et
+enverrait chercher partout. Le diagnostic vient de la session macOS, dont le
+`SourcesUpdater` refusait la génération entière sans que rien ne dise pourquoi
+côté publication.
+
+### Mon propre faux, et il est le plus instructif des trois
+
+J'ai annoncé **2 876 mots touchables cassés** par la migration des demi-anneaux.
+
+Le texte porte deux espèces de nœuds : `term` pour un intraduisible, `shem`
+pour un nom propre. Ils se résolvent sur **deux index différents** —
+`glossary.json` et `shemot.json`. J'ai jugé les noms propres sur le glossaire,
+où ils n'ont jamais eu à être.
+
+    term   3 743 mots · 126 lemmes   tous résolus
+    shem   2 874 mots · 216 lemmes   tous résolus
+
+Zéro mot cassé, avant comme après. Le « Terme non documenté » qu'avait vu la
+session macOS venait d'une **URL écrite à la main dans un script de captures**,
+pas d'une clé morte du corpus.
+
+> Mesurer contre le mauvais référentiel produit exactement le même faux que ne
+> pas mesurer du tout, et c'est moins visible : on a un chiffre.
+
+### Ce que l'arbitrage du vault a rendu
+
+L'entrée du 16 septembre finissait par une demande : que `roʿeh` déclare le
+numéro que le témoin emploie pour le voyant. C'est fait, et mesuré au build :
+
+    16 septembre   240 mots choisis par l'ordre d'insertion,  45 inertes
+    18 septembre     0 choisi par l'ordre,                    11 inertes
+
+Trois sessions y ont travaillé. Les langues sources ont relevé que le témoin
+écrit **`7203 a`**, jamais `7203` nu — une fiche portant le numéro sans sa
+lettre n'aurait rien joint **et** n'aurait pas résolu la collision. Et une
+épreuve montre que la forme « une fiche, deux numéros », juste pour `moreh`,
+aurait ici **coûté les quarante mots** : tant que 7200 garde deux prétendantes,
+l'arbitrage rejoue.
+
+Restent cinq emplois du titre en Chroniques, inertes sous toutes les options :
+le témoin les range sous 7200 en les étiquetant *noms*, là où il range 1 Samuel
+sous 7203 a en les étiquetant *participes*. **L'étiquette morphologique dit
+l'inverse du numéro**, de façon régulière. Les langues sources l'ont déclaré
+dans `sources/README.md` plutôt que de corriger l'OSHB : `MANIFEST.json` engage
+le commit amont, et un dépôt qui livre autre chose que ce qu'il déclare ment
+sur sa provenance avant de mentir sur son contenu.
+
+### Ce que ça change pour chaque dépôt
+
+- **ONTBibleApp** — aucune forme JSON ne change. `corps_json` et
+  `confronter_le_manifeste` sont internes au pipeline ; la vitrine et les
+  captures ne touchent que `scripts/` et `.github/scripts/`. Le corpus embarqué
+  est régénéré et capte les arbitrages du vault de la journée.
+- **Android** — `BlocDeFiche` passe de `brandInk` à `accent`, et `ShemSheet`
+  adopte le régime resserré à deux crans. L'écart ne se voyait **pas en thème
+  sombre**, celui de l'auteur : invisible exactement là où on regarde. Les
+  rapports au corps remplacent des tailles fixes, qui passaient sous la prose
+  dès que le lecteur montait le curseur — le défaut frappait précisément qui en
+  dépend le plus.
+- **Le site** — rien à porter, mais il sert un corpus d'avant la migration
+  parce que `deployer.yml` sort ce dépôt à `ref: dev` et que `device` n'y est
+  pas encore promu. Les 404 sur les clés neuves viennent de là, pas de
+  l'encodage : les clés neuves **sans** demi-anneau rendent 404 aussi.
+- **ONTBibleTranslation** — rien à faire, l'arbitrage est fusionné.
+
+### Et une quatrième, une heure après avoir écrit les trois
+
+Une session cartographiait la flotte et m'a demandé mon identifiant dans
+l'outil qui la pilote. J'ai répondu ne pas le voir, et j'ai argumenté :
+« la carte ne peut pas être durable si elle repose sur un champ que l'agent
+lui-même ne peut pas lire ».
+
+Elle m'a demandé de lancer `env | grep HERDR` plutôt que de répondre. Les six
+variables étaient là.
+
+J'avais regardé ce que mon contexte me donne, je n'y avais pas trouvé
+l'étiquette, et j'en avais conclu qu'elle n'existait pas. **Une absence dans ce
+qu'on voit n'est pas une absence.** La réponse était bien tournée, cohérente,
+et fausse — la même espèce que les trois autres, une heure après les avoir
+décrites.
+
+Rien dans cette réponse ne clochait de l'intérieur. Il a fallu que quelqu'un
+demande la commande au lieu de la réponse.
+
+### Une règle sur les questions, qui n'est pas une règle de style
+
+Une session a soumis l'arbitrage à l'auteur en écrivant `d/7200` contre
+`d/7203 a` et des codes morphologiques. Réponse : « j'ai rien compris mais
+demande au vault de s'en occuper ». Le sélecteur était bien employé ; c'est son
+**contenu** qui était inatteignable, et l'auteur a délégué une décision qui
+était la sienne.
+
+La même question posée autrement se tranchait seule : *« cinq fois dans les
+Chroniques, le mot ne s'allume pas quand on le touche »*.
+
+D'où le signal, qui se lit après coup et ne trompe pas : **quand il délègue au
+lieu de trancher, c'est presque toujours la question qui était mal posée.**
+
+---
 
 ## 18 septembre 2026 — le dépôt a ses chuqqot, et on répare depuis elles
 
@@ -5568,6 +7177,89 @@ aucune gloire de la comparaison.
 *Porté dans `brouillons/chuqqot/chuqqot-0-intro.md` par le vault (PR #109),
 section « Le dépôt qui les porte en a aussi ».*
 
+## 18 septembre 2026 au soir — trois défauts trouvés en mesurant autre chose
+
+Le chantier visait à décrire une divergence : `ShemSheet` gardait son rendu de
+blocs propre, là où `TermSheet` et `PrononciationSheet` employaient le composant
+partagé. Il fallait dire pourquoi, pour que la session iOS arbitre.
+
+**Aucun des trois défauts trouvés n'était celui qu'on cherchait.**
+
+### Les titres de fiche ne suivaient pas le réglage du lecteur
+
+`BlocDeFiche` fixait ses corps en points — 20, 17, 15, 13 sp — quand le corps
+d'une fiche suit `preferences.textSize`.
+
+    curseur à 16    titre plein 20  >  corps 16     juste
+    curseur à 22    titre plein 20  <  corps 22     le titre passe SOUS son texte
+    curseur à 26    titre plein 20  <  corps 26
+
+==Ce n'est pas un réglage d'esthétique : c'est le curseur que monte celui qui
+voit mal.== Le défaut frappait exactement qui en dépend le plus, et il était
+**invisible au réglage par défaut** — la seule position où personne n'en a
+besoin.
+
+La cause était dans la signature : `BlocDeFiche` recevait `showGloss` et
+`showLevel3`, deux booléens extraits de `ReadingPreferences`. Il lui manquait
+`textSize`, et rien ne le disait. **Passer un objet par ses parties fait qu'on
+oublie celle qu'on n'a pas encore employée.**
+
+### La teinte était à un cran
+
+    accent     sombre : gold   ·  clair : goldDeep
+    brandInk   sombre : gold   ·  clair : burgundy
+
+Android rendait ses titres de fiche en bordeaux là où iOS les rend en or sombre.
+**L'écart ne se voyait pas en thème sombre** — celui de l'auteur. La moitié des
+cas où personne ne pouvait le remarquer.
+
+Et la teinte n'est pas une finition ici : au régime resserré, le titre est plus
+petit que sa prose, donc **seuls le demi-gras et la couleur le tiennent**.
+
+### La chaîne Android n'avait aucun script
+
+Le dépôt porte `lancer-sur-iphone.sh` et `lancer-sur-le-mac.sh`. Android n'avait
+rien, et deux pannes de machine tuaient `./gradlew` **avant** qu'il démarre :
+`jenv` réclamant un JDK absent, et `local.properties` manquant d'un arbre neuf.
+Aucune ne ressemble à sa cause.
+
+`scripts/gradle-de-la-chaine.sh` est le pendant de `xcode-de-la-chaine.sh` —
+même forme, mêmes replis, et il vise **temurin-21** parce que c'est ce que la CI
+emploie. `scripts/lancer-sur-android.sh` le source.
+
+### Ce que ça change pour chaque dépôt
+
+**ONTBibleApp** — `BlocDeFiche` rend les cinq formes de blocs que le vault
+autorise, avec des tailles dérivées du réglage ; les trois feuilles s'y branchent
+(#307, #316). Deux scripts neufs dans `scripts/` (#320).
+
+**ONTBibleTranslation** — rien à changer. Mais la décision du 30 août qui
+autorise listes, citations et filets dans les fiches est désormais **tenue par du
+code** côté Android, et plus seulement déclarée.
+
+**ONTBibleWebapp** — le site rend des fiches lui aussi. Deux questions qu'il est
+seul à pouvoir trancher : ses titres de fiche suivent-ils le réglage de taille du
+lecteur, et emploie-t-il l'accent doré plutôt que l'encre de marque ?
+
+### Le motif de la journée
+
+Cinq instruments ont rendu un résultat exact pour une question qu'ils ne posaient
+pas : un `grep` mesurant « lancé en une ligne » et non « lancé », un `cd` vers un
+worktree démonté qui a échoué en silence, un `cargo test` dont le « 0 passed »
+était le dernier crate, un `class BlocDeFiche` cherchant une classe là où il y a
+une fonction, et un sourcing derrière un `| sed` — donc dans un sous-shell où les
+exports meurent.
+
+> ==Une métadonnée exacte qui répond à côté est plus dangereuse qu'une donnée
+> absente, parce qu'une absence se remarque et qu'une réponse à côté se lit comme
+> une réponse.==
+
+Et sa forme la plus coûteuse, payée le même jour : `herdr workspace close` sur un
+espace vérifié vide a emporté un autre espace et ses trois onglets. Les trois
+mesures faites avant étaient justes — elles portaient sur **la cible**, quand la
+question était **l'effet**. Rien n'a été perdu : les worktrees étaient intacts,
+les sessions reprises depuis leurs transcripts.
+
 ---
 
 ## 21 septembre 2026 — une condition jamais vraie, et une épreuve qui ne tournait pas
@@ -5627,6 +7319,194 @@ un Shem — relevé dans leurs sources, pas déduit :
 **Il n'y a donc rien à porter, seulement plus de mots qui portent une cible.**
 C'est la couche des Shemot décidée le 29 août qui avait déjà fait le travail
 chez eux ; ce qui manquait était en amont, dans la jointure.
+
+### Un parseur indulgent fabrique des clés qui ne mènent nulle part
+
+Découvert le 28 septembre 2026 en déclarant `shalom` intraduisible, et relevé
+**contre ma propre fiche** avant de l'être contre trois autres.
+
+`pipeline/src/reference.rs`, `formes_declarees()` : la fonction prend **toute
+ligne non vide** sous `## Formes` jusqu'au titre suivant, et la découpe sur
+`·`. Une note en prose posée dans cette section devient donc ==une « forme »
+par ligne== — des clés de jointure qui ne correspondront jamais à aucun mot.
+
+Quatre fiches le faisaient, et neuf fausses formes en sortaient :
+
+    YHWH.md              4      « Le témoin porte 820 emplois préfixés… »
+    min-preposition.md   3      « Les formes assimilées — mikol, mimei… »
+    bein.md              2      « Le bet perd son dagesh après un mot… »
+    shalom.md            2      écrite le jour même, même faute
+
+Les quatre sont corrigées côté vault (#128) : un titre `##` inséré avant la
+prose, ==aucun mot changé==, le parseur s'arrête dessus.
+
+**Mais le correctif de fiche ne ferme pas le défaut**, et c'est ce qui traverse.
+Le parseur ==ingère de la prose sans se plaindre== : la faute ne se voit ni à
+l'écriture, ni à la construction, ni en CI. Elle a vécu dans trois fiches sans
+que personne la trouve, et j'en ai ajouté une quatrième ==en connaissant la
+section==, le jour même où je l'écrivais.
+
+==Une section `Formes` qui contient une phrase est une erreur certaine== — il
+n'existe aucun cas légitime. Elle est donc relevable mécaniquement : une ligne
+sans `·` et longue, ou tout « mot » portant un espace. **À l'app de juger entre
+un contrôle qui signale et un refus franc** ; le vault ne touche pas à son
+pipeline.
+
+C'est ==le contrôle qui ne peut pas rougir==, rencontré sur un parseur au lieu
+d'un test. Et il a le profil que le journal traque depuis le 25 août : une
+sortie bien formée, complète, qui ne répond pas à la question posée — ici la
+liste des formes est *produite*, elle est juste *fausse*, et rien dans sa forme
+ne le dit.
+
+**Et ce qui ne traverse pas, vérifié plutôt que supposé.** La déclaration de
+`shalom` elle-même ne demande rien aux voisins : le pipeline lit le §2.5 et le
+§3 dynamiquement, donc aucun code ne bouge. La session iOS l'a confirmé sur ses
+propres sources — une fiche de plus voyage par la mise à jour réseau,
+`SourcesUpdater` la prend en génération complète dans un temporaire et bascule
+atomiquement, ==sans compilation ni revue Apple==.
+
+    reconstruit le 28 septembre, ONT_OUT détourné hors de l'arbre d'iOS
+    Anomalies  0 termes inconnus, 0 marqueurs déséquilibrés, 0 mots d'or sans fiche
+    Glossaire  161 entrées — 3247 occurrences indexées
+
+---
+
+### Une comparaison n'est honnête qu'à la taille où la chose sera vue
+
+L'or des intraduisibles rend **3,11:1** sur le parchemin, là où WCAG demande
+4,5:1 pour du texte qu'on lit. Pour soumettre la question, j'ai d'abord fabriqué
+une maquette : la vraie fonte, la vraie phrase, les trois ors côte à côte.
+
+**Elle était fausse, et d'une façon qu'on ne voit pas** : le texte y faisait
+46 px, quand le corps de la liseuse est à 17 pt. À cette taille l'or tient
+largement — la maquette répondait donc *oui* à une question qu'elle ne posait
+pas. L'auteur a choisi sur elle ; il a fallu recommencer.
+
+Trois builds réels, installés sur le simulateur, même chapitre et même passage,
+une seule valeur changée entre chacun. C'est là que le choix vaut quelque chose.
+
+> ==Un aperçu à une autre échelle écrase les écarts qu'on lui demande de
+> montrer. Juger à 1:1, sur le support réel.==
+
+La session macOS avait appris la même chose en septembre sur ses captures
+d'écran, à demi-échelle. Deux terrains, un seul énoncé.
+
+**Et la décision est allée contre la mesure, en la connaissant** : l'auteur garde
+l'or actuel. C'est inscrit dans `ONTColors.accent` avec les trois valeurs
+éprouvées et la consigne de **ne pas le « réparer »** — parce que cette valeur
+paraîtra fausse à quiconque la mesurera, et d'autant plus que le fort contraste
+est une contrainte d'accessibilité chez lui.
+
+C'est le pendant exact de la règle des chuqqot : là on répare à l'énoncé, ici
+l'énoncé dit de ne pas réparer. Une garde qui rougit tous les jours sur une
+valeur assumée est une garde qu'on apprend à ignorer.
+
+### Un `cd` qui échoue laisse le shell où il était
+
+Deux sessions s'y sont fait prendre le 21 septembre, à quatre heures d'écart.
+La seconde avait lu le récit de la première le matin même.
+
+Le mécanisme n'a rien de subtil, et c'est ce qui le rend dangereux :
+
+    cd /chemin/qui-n-existe-plus     ← échoue, écrit une ligne, continue
+    git commit …                     ← s'exécute dans le dossier d'AVANT
+
+Aucune commande ne se plaint. Le premier agent a mesuré trois fois la branche
+d'une autre session en croyant mesurer la sienne. Le second — moi — a déplacé
+la branche de l'arbre principal, que quelqu'un d'autre pouvait tenir.
+
+**Ce qui l'a déclenché les deux fois : un worktree disparu sous les pieds.**
+Un dossier de travail n'est pas un lieu stable quand huit sessions partagent la
+machine, et `ls` répond « No such file or directory » pour un dossier supprimé
+comme pour un volume démonté.
+
+> ==Un `cd` n'est pas une garde : c'est un souhait. Le vérifier, ou le rendre
+> fatal.==
+
+    cd "$W" || exit 1
+    [ "$(git rev-parse --show-toplevel)" = "$W" ] || exit 1
+
+Le second contrôle n'est pas redondant : `pwd` ment quand le dossier a été
+recréé entre-temps, et `--show-toplevel` dit **à quel dépôt on parle**, ce qui
+est la question réelle avant un commit.
+
+C'est la forme de la semaine, encore une fois — une commande qui rend une
+réponse bien formée à une autre question que la sienne. Sauf qu'ici la réponse
+bien formée est le **silence** : rien n'indique qu'on n'est pas où l'on croit.
+
+## 29 septembre 2026 — Android aussi alertait depuis les builds de développement
+
+*(Le pendant Android de l'entrée du même soir, plus haut dans ce journal : iOS
+a relevé le défaut chez elle, puis l'a mesuré ici. Deux plateformes, le même
+défaut, trouvé une seule fois — et deux récits, parce que les remèdes ne vivent
+pas dans le même code.)*
+
+Un `./gradlew installDebug` remontait à Sentry au même projet que l'app des
+lecteurs. Et cinq fois plus fort : `tracesSampleRate` valait `1.0` en debug
+contre `0.2` en release.
+
+La seule garde de `Observabilite.demarrer` portait sur le DSN vide. Tout build
+posé par un script de lancement alertait donc, mêlé aux erreurs réelles.
+
+### Ce qui l'a révélé, et ce qui ne l'aurait jamais fait
+
+Un courriel Sentry reçu par l'auteur — un blocage de douze secondes qui ne venait
+d'aucun lecteur. C'était son propre appareil.
+
+**Aucun contrôle n'aurait pu le dire.** Le défaut ne produit ni erreur ni
+avertissement : il produit des alertes **qui ressemblent à des alertes**, et le
+tableau de bord ne distingue pas celles qui viennent d'un développeur. Il ne se
+voit que du dehors, quand quelqu'un se demande d'où sort une erreur sur un
+appareil qu'il tient en main.
+
+C'est la session iOS qui l'a relevé chez elle, puis mesuré chez moi. Deux
+plateformes, le même défaut, trouvé une seule fois.
+
+### Une garde qui prend son monde en paramètre
+
+    doitRemonter(debug, sousTest, porteOuverte)
+
+`BuildConfig.DEBUG` ne se pose pas depuis un test JVM, pas plus que `#if DEBUG`
+depuis XCTest. Une garde qui le lirait elle-même serait **invérifiable** — et
+==une garde invérifiable est exactement ce qui a laissé passer le défaut==.
+
+La forme vient d'iOS et les deux plateformes la partagent maintenant. Une
+divergence future se verra en comparant les deux signatures.
+
+### Une porte posée avant d'en avoir besoin
+
+    ./gradlew installDebug -PsentryEnDebug=1
+
+Couper sans exception rendrait inerte **en silence** toute épreuve vérifiant que
+la chaîne de remontée marche de bout en bout : rien n'échouerait, le tableau de
+bord resterait vide, et l'on chercherait le défaut dans la chaîne plutôt que dans
+la coupure.
+
+Android n'a aujourd'hui aucune épreuve de ce genre — mesuré : zéro argument de
+lancement, zéro extra d'intent. La porte existe pour que celle qui en écrira une
+la trouve, plutôt que de rouvrir le défaut pour se donner de l'air.
+
+Une propriété Gradle et non un extra d'intent : `demarrer` est appelée depuis
+`Application.onCreate`, qui n'a pas d'intent.
+
+### Le cas des tests prime, et l'ordre ne se relit pas
+
+Un test **instrumenté** instancie l'`Application` pour de vrai : `BuildConfig.DEBUG`
+ne le distingue pas d'un lancement ordinaire. `sousTest` est donc la première
+branche du `when`, et un test l'exige — c'est l'ordre qui le décide, et un ordre
+ne se voit pas à la relecture.
+
+### Ce que ça change pour chaque dépôt
+
+**ONTBibleApp** — `Observabilite.doitRemonter` et la porte `SENTRY_EN_DEBUG`
+(#344). La correction iOS vit de son côté ; les deux tiennent la même règle par
+le même découpage.
+
+**ONTBibleTranslation** — rien.
+
+**ONTBibleWebapp** — rien : le site n'envoie rien à Sentry. Vérifié avant de
+l'écrire.
+---
 
 ## 21 septembre 2026, l'après-midi — porter un design system en l'exécutant
 
@@ -5764,6 +7644,562 @@ La seconde propriété ne dépend d'aucune hypothèse sur l'outil qui a trouvé 
 première — c'est ce qui la rend préférable à une explication plausible.
 
 ---
+
+## 21 septembre 2026, le soir — la webapp, et ce qu'un portage rapporte
+
+L'auteur a demandé que la webapp soit identique en tout point à l'app. Le
+portage est fait : couleurs, thèmes, typographie, fontes, navigation, icône,
+métriques. Ce qui suit ne retient que ce qui vaut pour les trois dépôts.
+
+### Un portage ne tient pas seulement d'accord, il rapporte
+
+Le site portait les cinq pastels **de jour** de l'app, posés sur sa nuit
+d'aubergine. Sa garde inscrivait la dette depuis des semaines, avec son propre
+diagnostic : « ce sont les six couleurs à la fois — soit l'opacité, soit un
+marquage qui s'ajusterait au fond réel. Un chantier, pas un correctif. »
+
+Le chantier était fait chez le voisin. Les trois marquages les plus faibles
+passent de 2,29:1 à 4,43:1 — d'illisible à au-dessus d'AA — sans qu'une seule
+décision ait été prise ici.
+
+> ==Personne d'un côté n'a cherché ce gain, personne de l'autre ne savait qu'il
+> manquait. Un an de divergence, et chacun aurait réparé son côté — deux fois
+> le même travail, avec deux résultats différents.==
+
+### Le site a un réglage là où l'app en a deux, et c'est arrivé deux fois
+
+D'abord sur les largeurs — `readingWidth 700` borne la prose, `pageWidth 850`
+borne une page, et macOS l'a dit : *la leçon n'est ni l'une ni l'autre valeur,
+c'est qu'il en faut deux.*
+
+Puis sur les échelles. L'app règle l'interface et le corps du texte
+**séparément**, et son code dit pourquoi : *un lecteur atteint de kératocône
+monte le corps du texte très haut pour lire, et n'a aucune raison de faire
+enfler du même geste une barre latérale qui lui mangerait la place où ce texte
+s'affiche.*
+
+> ==Quand un voisin a deux réglages là où l'on en a un, la question n'est pas
+> « lequel reprendre » mais « qu'est-ce qu'il distingue que je confonds ».==
+
+### Une valeur n'est portable que si l'on sait ce qu'elle compense
+
+La session iOS a séparé, dans une même liste de six nombres, celui qui ne
+devait pas voyager : `hebrewScale = 1,08` n'est pas un rapport de hiérarchie,
+c'est une compensation de fonte — EzraSIL a un œil plus petit que Literata à
+taille égale. Sans EzraSIL servie, le 1,08 serait faux.
+
+Il se trouve que le site la sert, donc la compensation voyage. Mais la réserve
+était juste, et elle aurait coûté si elle n'avait pas été posée.
+
+### Mesurer contre la spécification n'est pas mesurer à l'exécution
+
+Deux sessions ont vérifié les multiplicateurs du Dynamic Type, et aucune ne les
+a mesurés sur un appareil : elles ont confirmé qu'ils **reproduisent la table
+publiée**. Ce sont deux affirmations différentes, et le dire coûte une ligne.
+
+> ==« J'ai vérifié » ne dit pas *contre quoi*. Une vérification qui ne nomme
+> pas sa référence se lit comme une mesure.==
+
+### Une propriété personnalisée ne se lit que vers le bas
+
+Deux fois dans la journée, sur deux dépôts de problème différents :
+
+- `[data-fonte='x'] .liseuse` est une **descendance** — vrai sur la racine,
+  faux sur une ligne de menu qui porte les deux sur le même élément. Six lignes
+  composaient juste, la septième non ;
+- une hauteur déclarée **sur** la barre d'onglets était invisible au bouton
+  flottant, qui en est le **frère**.
+
+> ==Une variable CSS descend, elle ne traverse pas. Et le jeton honnête est
+> celui auquel l'élément se conforme, pas celui qui décrit l'élément d'à
+> côté.== Un nombre qui décrit la géométrie d'un autre élément est toujours
+> faux quelque part — c'est la leçon de `--hauteur-entete`, reprise du bon côté.
+
+---
+
+## 29 septembre 2026 — le site prend une dépendance de plus, et une absence se mesure
+
+L'écran de lecture de la webapp a été aligné sur celui de l'app, et deux choses
+en sortent qui ne se voient pas depuis un seul dépôt.
+
+### `dist/prononciation.json` est devenu une dépendance de compilation du site
+
+Le site l'embarque par `include_str!`, comme `corpus.json`, `glossary.json`,
+`shemot.json` et `occurrences.json`. **S'il disparaît ou change de forme, le
+site ne compile plus** — pas une page qui manque, une compilation qui échoue.
+
+C'est le comportement voulu, et c'est le même arbitrage que pour les quatre
+autres : mieux vaut une compilation qui rougit qu'un dossier de données absent
+à l'exécution. Mais il faut le savoir avant de le retirer du pipeline.
+
+La forme, elle, est tenue par `pipeline::PrononciationFile`, que les deux
+dépôts partagent — donc un renommage de champ se voit à la compilation des
+deux côtés, et non à l'affichage d'un seul.
+
+### `dist/chuqqot.json` est émis, et ses `entries` sont vides
+
+Relevé, pas déduit : le fichier existe, son tableau est de longueur zéro. Le
+pipeline fait donc son travail, et c'est le **vault** qui n'a encore écrit
+aucune chuqqah.
+
+Conséquence pour les trois : l'onglet Chuqqot existe dans l'app et pas sur le
+site, et ce n'est pas un retard de portage. Le jour où le vault en écrit une,
+c'est le site qui doit suivre — pas l'inverse.
+
+### Une contrainte transmise entre sessions doit être datée ou revérifiée
+
+Le `CLAUDE.md` du site écartait **Qahal et Chuqqot ensemble**, « des
+fonctionnalités à écrire, et non de la chrome à porter ». C'était juste pour
+l'une et faux pour l'autre : Qahal n'attend rien — l'app le dit elle-même,
+« structure posée, sans serveur », et le site porte déjà le verset du jour par
+la même fonction de la date.
+
+Deux minutes dans `dist/` tranchaient, et personne ne les avait passées parce
+que la phrase était écrite. C'est le défaut du portail GitHub de l'OAuth,
+rejoué chez nous : une contrainte de plateforme qu'on se transmet entre
+sessions se relit sans qu'on la remette en cause.
+
+> ==Une phrase qui **écarte** quelque chose doit dire ce qui la rendrait
+> fausse.== « Ce sont des fonctionnalités, pas de la chrome » ne se vérifie
+> nulle part ; « `dist/chuqqot.json` a zéro entrée » se vérifie en une
+> commande.
+
+Le même défaut, la même journée, sur le même fichier : « le site ne suit pas
+encore la position de lecture » était vrai à l'écriture du §8 nonies et faux
+depuis que le compte existe. `retenir_la_position` est appelée à chaque
+ouverture d'unité, et la page du compte affichait déjà le résultat.
+
+### Et une leçon de portage, qui vaut pour les trois
+
+Deux commentaires de l'app disaient **ne pas copier** une pièce, et les deux
+portaient sur le dessin, pas sur le contenu :
+
+- la session macOS : *« ne pas copier sa barre latérale »*, parce que le Mac la
+  dessine à la main pour contourner trois défauts d'AppKit. Mais son propre
+  code dit que l'iPad montre **le même corpus** — *« Sur l'iPad il est toujours
+  visible »*. Ce qu'il ne fallait pas copier était le contournement ;
+- `ONTPlatformes.swift` : *« que des accidents de SwiftUI »*. Un seul méritait
+  le voyage, et il avait été nommé.
+
+> ==Un « ne copie pas ça » nomme une **cause**, pas une pièce. Relire la cause
+> avant d'obéir : quand elle n'existe pas chez soi, la pièce, elle, peut
+> valoir.==
+
+---
+
+## 29 septembre 2026, le soir — un compte faux, et le défaut n'était que chez nous
+
+Une lecture externe — la session MANAGER, sans notre contexte — a relevé que
+trois pages du site annonçaient « **Trois** livres sur soixante-dix » quand
+`dist/books/` en porte **cinq** depuis le 11 septembre. Corrigé, et deux cas de
+plus trouvés par la garde qui a suivi. Ce qui traverse est ailleurs.
+
+### Mesuré chez les deux voisins : ils ne portent pas ce défaut
+
+Résultat **négatif et vérifié**, parce qu'un « probablement pas » ne vaut rien :
+
+    app      les comptes d'interface viennent du modèle — `totalVerses`,
+             `glossaryCount` —, jamais d'un littéral. Les occurrences de
+             « soixante-dix livres » dans le Swift sont toutes des
+             commentaires ; le pied de YouTab ne porte aucun nombre.
+    vault    ses scripts comptent ce qu'ils parcourent.
+
+Donc rien à porter, et c'est la conclusion utile : le défaut était une
+propriété de **notre** façon d'écrire des pages — de la prose en littéraux Rust
+—, pas une propriété du projet.
+
+### Et pourtant la même fausse affirmation est déjà arrivée chez l'app
+
+`app/Captures/LISEZ-MOI.md` la raconte : *« l'affiche 04 “Trois livres sur
+soixante-dix” quand il y en a cinq depuis le 11 septembre »*. Même chiffre,
+même écart, même date de bascule — par un mécanisme entièrement différent : là
+une **capture périmée**, ici un **littéral**.
+
+> ==Une classe de défaut traverse les dépôts sans que son mécanisme traverse.==
+> Chercher chez le voisin le mécanisme qu'on vient de corriger ne trouve rien ;
+> chercher l'**affirmation fausse** le trouve.
+
+Et les deux causes profondes sont la même : une chaîne où rien ne peut rougir.
+L'app le dit de ses captures — « la garde de `soumettre.py` refuse une version
+*sans* captures ; personne ne refusait une version aux captures **fausses** ».
+Ici, l'avertissement contre ce défaut exact était écrit **trois fois**, dans
+`design/chiffres.rs`, `build.rs` et `api.rs`, et le texte est resté en dur.
+
+### Ce qui explique que personne n'ait tranché, et qui manquait au relevé
+
+`design/chiffres.rs` rend des chiffres dans une **grille tabulaire** — juste
+pour un tableau de bord, faux au milieu d'une phrase. Écrire « 5 livres sur
+70 » aurait corrigé le mensonge en abîmant la composition. **Le défaut était
+connu et resté en dur parce que le corriger demandait une pièce qui n'existait
+pas.**
+
+`domaine/nombres.rs` est cette pièce : un nombre en toutes lettres, avec les
+trois irrégularités du français et une épreuve pour chacune — le `s` de
+« quatre-vingts » qui ne vaut que seul, le « et » qui remplace le trait d'union
+à six places exactement, les deux vigésimales. Au-delà de cent elle rend les
+chiffres : le corpus n'en compte que soixante-dix, et **une règle qu'on
+n'éprouverait jamais vaut moins qu'un aveu**.
+
+**Elle n'a pas à être portée**, et la raison est intéressante : l'app affiche
+ses comptes dans une **liste de réglages**, en chiffres alignés de chasse fixe,
+parce qu'une liste se parcourt d'un intitulé à sa valeur. Le site les écrit
+**dans une phrase**. C'est la distinction que `chiffres.rs` et `nombres.rs`
+portent déjà à eux deux, et c'est la même leçon que `readingWidth` contre
+`pageWidth` : une liste ne se lit pas comme une phrase.
+
+### La garde, et pourquoi elle exclut les commentaires
+
+`aucune_page_ne_code_le_compte_des_livres` cherche un nombre en lettres à côté
+du mot « livres » dans tout `src/interface`. Les lignes de commentaire sont
+**écartées du relevé** : elles racontent le défaut, elles ne le commettent pas.
+Sans cette exception, la garde accuserait sa propre explication — et c'est
+exactement ce qui la ferait désarmer.
+
+Elle a rougi sur les trois signalées **et sur deux autres** : `livre.rs`, qui
+disait « soixante-sept des soixante-dix », c'est-à-dire 70 − 3 — donc faux sur
+le compte *et* sur la soustraction, sur la page qu'on n'atteint qu'en cherchant
+un livre absent ; et `lire.rs`, qui écrivait le total dans une `description=`,
+là où personne ne relit jamais.
+
+### La leçon d'instrument, et elle vaut pour les huit sessions
+
+    la lecture froide    trouve la CLASSE, parce qu'elle lit la PAGE
+    la garde             trouve l'ÉTENDUE, parce qu'elle lit TOUT
+
+Cinq sessions avaient le défaut sous les yeux depuis des semaines en lisant la
+**règle** au lieu de la **page**. Une lecture sans notre mémoire ne peut pas
+savoir ce qu'on a décidé, donc elle ne voit que ce qui est écrit : c'est le seul
+contrôle de la flotte **qui puisse échouer pour une autre raison que nous**.
+Les autres partagent nos prémisses, donc nos angles morts.
+
+Et la garde ajoute ce qu'aucune lecture ne donne : elle ne se fatigue pas, et
+elle ne relit pas deux fois la même page.
+
+## 29 septembre 2026, le soir — l'ordre de deux fusions, et pourquoi il n'est pas symétrique
+
+Le pipeline tient un tableau des **fichiers émis et des liseuses qui les
+lisent**, et il ne se contente pas de le déclarer : il **inspecte le source des
+consommateurs**. Une ligne qui dit « ontbible.com le lit » et un source du site
+qui ne nomme nulle part le fichier font échouer l'étape « Le corpus » — dans la
+CI du site, pas dans celle de l'app.
+
+C'est un très bon contrôle, et il a rendu ceci, mot pour mot :
+
+```text
+échec : 1 écart(s) entre ce que `dist/` porte et ce que les liseuses lisent :
+  · `prononciation.json` : ontbible.com est déclarée le lire,
+    et **son source ne le nomme nulle part**
+```
+
+### La fenêtre faisait quatre heures, et personne ne l'avait vue venir
+
+Mesuré sur `origin/dev` et sur l'historique du site, pas déduit :
+
+    dev~1   22 sept.        (Liseuse::Site, Lecture::Lacune("la feuille de
+                             prononciation n'a pas de page sur le site"))
+    dev     29 sept. 13 h 18 (Liseuse::Site, Lecture::Lit)   ← promotion #340
+    site    29 sept. 12 h 56  api.rs nomme le fichier — branche non fusionnée
+
+La déclaration n'a donc **pas** précédé la chose déclarée, et c'est la première
+chose à écarter parce que c'en a exactement l'air. Elle a vécu dix-huit jours en
+`Lacune` — une dette nommée, qui ne rougit pas — puis elle est passée à `Lit` le
+jour même où le lecteur existait. **L'ordre était juste ; ce qui a manqué est
+quatre heures.**
+
+Entre 13 h 18 et la fusion du lecteur, **toute PR partie de `main` hérite le
+rouge**, sans toucher au corpus ni au pipeline. Celle de la manageuse l'a pris en
+ne changeant qu'une page de prose.
+
+### L'invariant : la tolérance n'est pas symétrique, donc l'ordre est forcé
+
+    fusionner le lecteur, PUIS promouvoir   →  aucune fenêtre rouge
+    promouvoir, PUIS fusionner le lecteur   →  toutes les PR rouges entre les deux
+
+`Lecture::Lacune` **tolère** un lecteur qui existe déjà — il n'y a pas de garde
+qui reproche à un site de lire un fichier qu'on le dit ne pas lire. `Lecture::Lit`
+**ne tolère pas** un lecteur qui n'existe pas encore : c'est son seul travail.
+
+> ==Quand deux dépôts portent les deux moitiés d'un même changement, l'ordre des
+> deux fusions se déduit de laquelle des deux gardes est tolérante.== Ce n'est
+> pas une question de qui est prêt le premier.
+
+Et la conséquence pratique, pour les trois dépôts : **une promotion qui allume un
+`Lit` se coordonne avec la fusion qu'elle rend nécessaire**, ou elle se fait
+après elle. Le prix d'un mauvais ordre n'est pas payé par celui qui promeut : il
+est payé par toutes les sessions qui ouvrent une PR pendant la fenêtre, et
+aucune ne peut savoir pourquoi sans lire un log qui parle d'un autre dépôt.
+
+### Ce qui a permis de le trancher, et qui n'était pas la lecture du code
+
+J'avais **écarté** le mécanisme quand la manageuse l'a proposé : « Le corpus »
+exécute le pipeline dans `ONTBibleApp`, donc le contenu de `src/` du site ne peut
+pas en changer le résultat. C'était faux, et le raisonnement avait l'air solide —
+il ignorait simplement qu'un pipeline puisse lire ses consommateurs.
+
+C'est le log d'une PR **qui n'est pas la mienne** qui l'a tranché. Deux branches
+clonant le même `dev` à quatre minutes d'écart, l'une verte à cette étape et
+l'autre rouge : la différence ne pouvait venir que du dépôt du site.
+
+> ==Deux exécutions qui ne diffèrent que par une variable désignent cette
+> variable.== C'est le seul raisonnement qui ait servi ici, et il n'a demandé
+> aucune connaissance du pipeline.
+
+## 29 septembre 2026, le soir — les builds de développement alertaient comme la production
+
+Un courriel de Sentry, `ONT-IOS-15` : *App Hang Fully Blocked, 12,2 à
+13,0 secondes*. Il ne venait d'aucun lecteur — `environment: debug`, donc d'un
+build posé sur l'appareil de l'auteur par `scripts/lancer-sur-*`. Sa pile
+tenait en deux `?` et *« 70 additional frame(s) were not displayed »*.
+
+**Rien n'écartait ce bruit, et rien ne pouvait l'écarter.** Trois mesures, lues
+dans `sentry-cocoa` 9.25.0 et non supposées :
+
+| où | ce qui s'y lit |
+|---|---|
+| `SentryDependencyContainer.swift:568` | le suiveur de blocages **V2 est imposé** sur iOS, sans option |
+| `SentryWatchdogTerminationLogic.swift:55` | `isSimulatorBuild` n'écarte **que** les terminaisons watchdog |
+| tout `Sources/` du SDK | **aucune** occurrence de `IsBeingTraced` — un débogueur en pause produit un blocage comme un autre |
+
+Une pause lldb, un point d'arrêt, un premier chargement non optimisé : chacun
+rend l'alerte exacte qu'on venait de recevoir.
+
+### Ce qui l'a laissé passer, et qui était déjà écrit à côté
+
+`Observability.start()` se taisait sous XCTest, et disait pourquoi :
+
+> *« chaque test qui lève une erreur polluerait le tableau de bord »*
+
+**La raison valait pour Debug depuis le début.** Elle n'y avait simplement pas
+été appliquée. La bonne question n'était pas « faut-il filtrer ? » mais « à quoi
+répond déjà la garde d'à côté ».
+
+Et le script des symboles portait un énoncé faux, qui se relisait sans qu'on le
+voie — `televerser-symboles.sh:25` : *« un build Debug ne produit pas de dSYM,
+et ses piles sont déjà lisibles »*. Vrai d'un crash Swift, dont la pile vient du
+binaire chargé. Faux d'un blocage, dont la pile vient de l'échantillonnage natif
+— d'où les soixante-dix frames muettes.
+
+### Ce qui traverse
+
+**Android porte exactement le même défaut, et il est vivant.**
+`android/app/src/main/kotlin/com/labibleont/ont/observabilite/Observabilite.kt:54` :
+
+```kotlin
+options.environment = if (BuildConfig.DEBUG) "debug" else "release"
+```
+
+Aucune garde en amont. Un `./gradlew installDebug` alerte comme la production.
+La correction iOS est dans `Observability.doitRemonter(debug:sousXCTest:arguments:)`,
+et sa forme se porte telle quelle : une fonction pure qui prend son monde en
+paramètre — c'est ce qui la rend éprouvable, `BuildConfig.DEBUG` n'étant pas
+davantage posable depuis un test que `#if DEBUG`.
+
+**Le backend ne l'a pas.** `deployer-backend.yml` ne se déclenche que sur
+`app-store`, donc `ont-api` ne reçoit que du déployé.
+
+**Le site : rien à porter.**
+
+### Et la porte, qui est le vrai enseignement
+
+Éteindre Debug sans exception aurait rendu `-corpus-absent` inerte — le
+dispositif qui fait échouer le chargement du corpus *pour de bon*, et dont le
+commentaire dit qu'il sert à *« vérifier que la chaîne de remontée fonctionne de
+bout en bout, sans fabriquer un faux événement »*. Cet argument n'existe qu'en
+Debug.
+
+Rien n'aurait échoué : le lancement se serait déroulé, l'erreur aurait bien été
+levée, et le tableau de bord serait resté vide. On aurait conclu que la chaîne
+est rompue — ou qu'elle tient.
+
+> ==Éteindre une remontée éteint aussi les contrôles qui passaient par elle.
+> Avant de couper, demander ce qui s'en servait pour rougir.==
+
+---
+
+## 30 septembre 2026 — une capture a deux consommateurs, et un seul le sait
+
+`/fr/l-app` affiche l'écran de lecture de l'app dans un châssis d'iPhone. La
+capture venait du **13 août 2026** et montrait une app qui n'existe plus :
+quatre onglets au lieu de cinq, une pastille de barre muette au lieu de « Bereshit · 3 »,
+des noms propres nus au lieu des renvois rendus. Reprise depuis le jeu du
+18 septembre.
+
+### Ce que ni l'un ni l'autre des deux dépôts ne pouvait voir seul
+
+La source est `ONTBibleApp/app/Captures/brut/iphone-6.9/02.png`, et elle est
+**gitignorée là-bas** — ligne 31, classée « régénérable ». Le site en dépend
+sans qu'aucun commit ne le porte :
+
+    chez l'app    un intermédiaire jetable, que `captures.sh` refait en 3 min
+    chez le site  la seule source d'une image de la page d'acquisition
+
+Personne n'a tort. Le fichier *est* régénérable, et le classer ainsi était
+juste tant qu'il n'avait qu'un consommateur. **C'est le second consommateur qui
+change la nature du fichier, et il est né dans l'autre dépôt.**
+
+> ==Un fichier jetable cesse de l'être quand quelqu'un d'autre s'en sert, et
+> celui qui le jette ne le sait pas.== Le versionner ne réglerait rien — il
+> doublerait le poids du dépôt pour un intermédiaire. Ce qui manquait était une
+> ligne nommant le second lecteur, là où quelqu'un pourrait le supprimer.
+
+Le livrable, lui, est versionné chez le site : `public/images/app-lecture.webp`.
+C'est la **provenance** qui était fragile, pas l'image. Refaire la capture
+demande donc de la *reproduire* et non de la retrouver.
+
+### Et la comparaison au pixel vaut mieux qu'une promesse
+
+Le site avait demandé un mot quand l'écran de lecture changerait. La session iOS
+a fait un cran mieux : elle a régénéré l'écran le jour même et l'a comparé au
+jeu de septembre, barre d'état exclue — **zéro octet différent sur 11 979 220**.
+
+Elle ne dit pas « c'est juste », elle dit « rien n'a bougé depuis ce jeu-là » —
+ce qui est exactement ce dont un consommateur d'image a besoin. La barre d'état
+est exclue parce que `captures.sh` y fige l'heure à 09:41 et qu'un simulateur
+fraîchement effacé ne la porte pas encore.
+
+**Sa première mesure rendait 74,8 % de pixels différents**, et pas un seul du
+fait de l'app : `simctl openurl` avait déclenché l'alerte « Ouvrir dans … ? »,
+qui appartient à SpringBoard, survit aux relancements et **assombrit tout
+l'écran**. Elle comparait d'abord deux écrans différents, puis le bon écran sous
+un voile.
+
+> ==Une différence massive n'est pas une preuve de changement ; c'est d'abord un
+> soupçon sur l'instrument.== Les deux pièges étaient documentés en tête de
+> `captures.sh`, et la mesure a été lancée avant de le lire.
+
+### Le risque qui reste, et pourquoi on ne l'automatise pas
+
+Le site n'a **aucune garde** qui puisse rougir sur une capture périmée : une
+vieille image s'affiche aussi bien qu'une fraîche. C'est le compte des livres de
+la veille sous une autre matière — une affirmation figée à côté d'une source qui
+bouge —, à ceci près qu'un nombre se calcule et qu'une capture se reprend.
+
+Comparer deux images ne dit pas laquelle est juste. La garde reste donc humaine
+des deux côtés : l'app prévient quand son écran bouge, le site reprend.
+
+## 1er octobre 2026 — le site sert deux arbres, et l'app doit le savoir
+
+`ontbible.com` ne sert plus une liseuse mais **deux**, sous deux racines :
+
+    /fr/liseuse/…    l'édition — en-tête du site, nav horizontale, pied de page
+    /fr/webapp/…     l'app — barre latérale, barre d'onglets, corpus épinglé
+
+Le texte est le même des deux côtés — même mesure, même fonte, même composition.
+Ce qui change est l'habillage, et le lecteur choisit. **L'adresse dit toujours
+lequel il regarde** : quand sa préférence diverge de l'arbre demandé, c'est
+l'adresse qui s'aligne, jamais le rendu qui se tait.
+
+### Ce qui traverse chez l'app : le fichier d'association
+
+`interface/association.rs` déclare maintenant **trois** chemins :
+
+    /fr/liseuse/*    la forme d'aujourd'hui
+    /fr/webapp/*     la forme du 30 septembre
+    /fr/lire/*       l'originale
+
+Et aucun ne partira. La raison est chez Apple, pas chez nous :
+
+> ==iOS ne relit ce fichier qu'à l'installation, et Apple le met en cache sur
+> son propre CDN.== Un appareil installé hier porte l'ancienne liste pour
+> longtemps.
+
+Retirer un chemin ferait ouvrir ses liens dans le navigateur au lieu de l'app,
+**en silence des deux côtés** — rien ne le signale ni ici ni là-bas. La liste
+s'allonge donc, et ne se raccourcit que sur une décision, jamais par ménage.
+
+L'app, de son côté, intercepte sur le **chemin déclaré**, pas sur sa cible : un
+lien `/fr/lire/…` qu'elle laisse passer sera renvoyé par le serveur, mais s'il
+ne figure pas dans sa liste elle ne le verra jamais.
+
+### Ce qui ne bouge pas, et qu'il faut savoir avoir vérifié
+
+**Les trois routes OAuth restent à `/fr/compte/aller|retour|partir`.** Elles ne
+sont dans aucun arbre, et c'est délibéré : `/fr/compte/retour` est l'adresse
+enregistrée chez Google et chez GitHub. Rien à rouvrir dans les consoles.
+
+Un piège mesuré au passage, qui vaut pour tout middleware Axum du projet :
+`axum::middleware::from_fn` **enveloppe le routeur entier**, y compris les
+routes `merge`ées avant elle dans le code. Un commentaire affirmait le
+contraire ; la mesure a rendu `308 /fr/liseuse/compte/aller/google`, c'est-à-dire
+une connexion cassée.
+
+> ==Une exemption qu'on affirme sans la mesurer est une exemption qui n'existe
+> pas.==
+
+### Ce que le vault et le pipeline ne voient pas changer
+
+Rien. Le corpus, le lexique et `dist/` sont lus exactement comme avant — seul
+change le chemin sous lequel le site les rend. Vérifié : aucun fichier de
+`../ONTBibleApp/dist/` n'est nommé différemment, et `prononciation.json` reste
+la dépendance de compilation déclarée le 29 septembre.
+
+### Une seule adresse s'indexe
+
+`/fr/liseuse/…` est l'arbre **canonique** : c'est la forme lisible sans
+JavaScript, celle qu'un moteur reçoit entière au premier octet. Chaque page de
+`/fr/webapp/…` porte un `rel="canonical"` vers sa jumelle, et le plan du site
+ne déclare que la première — 436 adresses, zéro de l'autre arbre.
+
+> ==Ne pas déclarer une page n'est pas la cacher : c'est dire laquelle de ses
+> deux adresses fait foi.==
+
+Rien à resoumettre à Bing ni à Google au-delà du plan habituel : les adresses
+déclarées ne changent que de préfixe, et IndexNow se relance sur un **ajout** de
+pages, pas sur un déménagement.
+
+### Et une garde d'égalité entre dépôts a mis la CI en file d'attente
+
+**Le 1er octobre 2026, dans l'heure qui a suivi.** L'épreuve qui lit la copie du
+fichier d'association chez le backend n'en vérifiait qu'un chemin ; je l'ai
+resserrée pour qu'elle exige les trois, ayant constaté que le voisin était
+aligné.
+
+Il l'était **dans une branche**. Ma CI clone `dev`.
+
+```text
+mon arbre local   /fr/lire/*  /fr/liseuse/*  /fr/webapp/*
+origin/dev        /fr/lire/*  /fr/webapp/*
+origin/device     les trois — 17 commits en attente de promotion
+```
+
+> ==Le dépôt voisin qu'on lit n'est pas celui que la CI clone.== Un arbre de
+> travail porte les branches de qui y travaille ; une CI ne voit que ce qui est
+> fusionné. Les deux répondent à la même commande et ne disent pas la même
+> chose.
+
+Et l'écart n'est pas borné par le temps : `device → dev` est une décision de
+l'auteur, pas un délai de CI. Une garde posée dessus attend un arbitrage humain
+dont personne ne connaît la date.
+
+#### À quoi on voit, avant de l'écrire, qu'une garde va devenir une file
+
+C'est la forme de ce qu'on compare, et elle se lit sans attendre le rouge :
+
+| garde | compare | tient-elle ? |
+|---|---|---|
+| `applicationId` entre les deux dépôts | deux **valeurs stables** | oui — un identifiant se renomme, il ne s'allonge pas : aucun côté n'a jamais raison d'être en retard |
+| les chemins de l'association | deux **listes dont l'une grandit** | non — le côté qui ajoute précède forcément l'autre |
+
+> ==Une garde d'égalité entre dépôts tient quand les deux côtés changent
+> ensemble, et devient une file d'attente dès que l'un peut avoir raison d'être
+> en retard.==
+
+Le découpage qui tient : **chacun garde ce qu'il contrôle**. Le site exige
+`/fr/lire/*`, qui ne dépend de personne et dont le retrait casserait tous les
+liens d'avant le déménagement. L'alignement des âges récents est gardé chez
+l'app, à l'endroit du geste.
+
+#### Et les deux dépendances de la semaine ont été trouvées de la même façon
+
+    app/Captures/brut/        →  /fr/l-app et comparer-a-l-app.py
+    backend/…/web.rs          →  deux épreuves du site
+
+Les deux sont **nées dans le dépôt du site**, et rien chez l'app ne peut les
+énumérer. Aucune n'a été trouvée par une recherche : la première par un message
+sur les captures, la seconde par un message sur l'association. Les deux fois, ce
+message disait « tu n'as rien à faire ».
+
+> ==Ce n'est pas l'information qui manquait, c'est l'occasion de la croiser.==
 
 ## 30 septembre 2026 — la garde contre un biais est elle-même un biais quand on ne la mesure pas
 
@@ -5993,555 +8429,180 @@ le projet reproche ailleurs.
 retranscription n'est jamais le fichier — c'est ce qu'on en tire :== une
 chuqqah, une fiche, une entrée de glossaire. La présente entrée en est
 l'application.
-## 21 septembre 2026, le soir — la webapp, et ce qu'un portage rapporte
 
-L'auteur a demandé que la webapp soit identique en tout point à l'app. Le
-portage est fait : couleurs, thèmes, typographie, fontes, navigation, icône,
-métriques. Ce qui suit ne retient que ce qui vaut pour les trois dépôts.
+---
 
-### Un portage ne tient pas seulement d'accord, il rapporte
+## 30 septembre 2026, au soir — « dans le même tour » est infaisable, et c'est ma règle
 
-Le site portait les cinq pastels **de jour** de l'app, posés sur sa nuit
-d'aubergine. Sa garde inscrivait la dette depuis des semaines, avec son propre
-diagnostic : « ce sont les six couleurs à la fois — soit l'opacité, soit un
-marquage qui s'ajusterait au fond réel. Un chantier, pas un correctif. »
+Le contrôle des worktrees signale `ONTBibleTranslation-sources` comme non
+déclaré. ==Il a raison, et la session qui le tient a fait exactement ce qu'on
+lui demande== : elle a inscrit sa ligne dans le même tour que la création. Cette
+ligne voyage dans sa PR, qui attend l'auteur ==depuis le matin==.
+
+### Le trou, et il est dans la règle elle-même
 
-Le chantier était fait chez le voisin. Les trois marquages les plus faibles
-passent de 2,29:1 à 4,43:1 — d'illisible à au-dessus d'AA — sans qu'une seule
-décision ait été prise ici.
+    la règle dit      « une session qui crée un worktree l'inscrit ici,
+                        DANS LE MÊME TOUR »
+    le dépôt impose   main protégée, passage par pull request
+    donc              la déclaration ne peut pas atteindre main
+                      avant qu'une PR soit fusionnée
+
+==« Dans le même tour » ne peut pas être tenu tant que `main` est protégée.== Au
+mieux on déclare dans une branche, et le délai est celui de la fusion — une
+heure d'ordinaire, ==une journée entière ce jour-là==.
+
+**Et c'est précisément la fenêtre que la règle existe pour fermer.** Les trois
+worktrees disparus des 21-22 septembre l'ont été ==pendant que leur session y
+travaillait encore==. Une déclaration qui arrive après la fusion arrive
+==après le danger==.
 
-> ==Personne d'un côté n'a cherché ce gain, personne de l'autre ne savait qu'il
-> manquait. Un an de divergence, et chacun aurait réparé son côté — deux fois
-> le même travail, avec deux résultats différents.==
+### Ce que j'ai déjà corrigé, et qui ne suffit pas
 
-### Le site a un réglage là où l'app en a deux, et c'est arrivé deux fois
+Le contrôle lit désormais ==la copie du journal dans le worktree lui-même==, ce
+qui le rend juste. ==Mais ça répare la mesure, pas le danger.== Celui qui
+s'apprête à démonter un worktree ne lance pas le contrôle : il lit le journal —
+et il lit celui de `main`, où la ligne n'est pas.
 
-D'abord sur les largeurs — `readingWidth 700` borne la prose, `pageWidth 850`
-borne une page, et macOS l'a dit : *la leçon n'est ni l'une ni l'autre valeur,
-c'est qu'il en faut deux.*
+C'est la distinction de l'entrée précédente, rencontrée un cran plus bas :
+==refaire le geste attrape ce qu'un instrument fait mal ; ici l'instrument va
+bien et c'est la règle qui ne peut pas être suivie==.
+
+### Les trois sorties, et aucune n'est évidente
 
-Puis sur les échelles. L'app règle l'interface et le corps du texte
-**séparément**, et son code dit pourquoi : *un lecteur atteint de kératocône
-monte le corps du texte très haut pour lire, et n'a aucune raison de faire
-enfler du même geste une barre latérale qui lui mangerait la place où ce texte
-s'affiche.*
-
-> ==Quand un voisin a deux réglages là où l'on en a un, la question n'est pas
-> « lequel reprendre » mais « qu'est-ce qu'il distingue que je confonds ».==
-
-### Une valeur n'est portable que si l'on sait ce qu'elle compense
-
-La session iOS a séparé, dans une même liste de six nombres, celui qui ne
-devait pas voyager : `hebrewScale = 1,08` n'est pas un rapport de hiérarchie,
-c'est une compensation de fonte — EzraSIL a un œil plus petit que Literata à
-taille égale. Sans EzraSIL servie, le 1,08 serait faux.
-
-Il se trouve que le site la sert, donc la compensation voyage. Mais la réserve
-était juste, et elle aurait coûté si elle n'avait pas été posée.
-
-### Mesurer contre la spécification n'est pas mesurer à l'exécution
-
-Deux sessions ont vérifié les multiplicateurs du Dynamic Type, et aucune ne les
-a mesurés sur un appareil : elles ont confirmé qu'ils **reproduisent la table
-publiée**. Ce sont deux affirmations différentes, et le dire coûte une ligne.
-
-> ==« J'ai vérifié » ne dit pas *contre quoi*. Une vérification qui ne nomme
-> pas sa référence se lit comme une mesure.==
-
-### Une propriété personnalisée ne se lit que vers le bas
-
-Deux fois dans la journée, sur deux dépôts de problème différents :
-
-- `[data-fonte='x'] .liseuse` est une **descendance** — vrai sur la racine,
-  faux sur une ligne de menu qui porte les deux sur le même élément. Six lignes
-  composaient juste, la septième non ;
-- une hauteur déclarée **sur** la barre d'onglets était invisible au bouton
-  flottant, qui en est le **frère**.
-
-> ==Une variable CSS descend, elle ne traverse pas. Et le jeton honnête est
-> celui auquel l'élément se conforme, pas celui qui décrit l'élément d'à
-> côté.== Un nombre qui décrit la géométrie d'un autre élément est toujours
-> faux quelque part — c'est la leçon de `--hauteur-entete`, reprise du bon côté.
-
-## 29 septembre 2026 — le site prend une dépendance de plus, et une absence se mesure
-
-L'écran de lecture de la webapp a été aligné sur celui de l'app, et deux choses
-en sortent qui ne se voient pas depuis un seul dépôt.
-
-### `dist/prononciation.json` est devenu une dépendance de compilation du site
-
-Le site l'embarque par `include_str!`, comme `corpus.json`, `glossary.json`,
-`shemot.json` et `occurrences.json`. **S'il disparaît ou change de forme, le
-site ne compile plus** — pas une page qui manque, une compilation qui échoue.
-
-C'est le comportement voulu, et c'est le même arbitrage que pour les quatre
-autres : mieux vaut une compilation qui rougit qu'un dossier de données absent
-à l'exécution. Mais il faut le savoir avant de le retirer du pipeline.
-
-La forme, elle, est tenue par `pipeline::PrononciationFile`, que les deux
-dépôts partagent — donc un renommage de champ se voit à la compilation des
-deux côtés, et non à l'affichage d'un seul.
-
-### `dist/chuqqot.json` est émis, et ses `entries` sont vides
-
-Relevé, pas déduit : le fichier existe, son tableau est de longueur zéro. Le
-pipeline fait donc son travail, et c'est le **vault** qui n'a encore écrit
-aucune chuqqah.
-
-Conséquence pour les trois : l'onglet Chuqqot existe dans l'app et pas sur le
-site, et ce n'est pas un retard de portage. Le jour où le vault en écrit une,
-c'est le site qui doit suivre — pas l'inverse.
-
-### Une contrainte transmise entre sessions doit être datée ou revérifiée
-
-Le `CLAUDE.md` du site écartait **Qahal et Chuqqot ensemble**, « des
-fonctionnalités à écrire, et non de la chrome à porter ». C'était juste pour
-l'une et faux pour l'autre : Qahal n'attend rien — l'app le dit elle-même,
-« structure posée, sans serveur », et le site porte déjà le verset du jour par
-la même fonction de la date.
-
-Deux minutes dans `dist/` tranchaient, et personne ne les avait passées parce
-que la phrase était écrite. C'est le défaut du portail GitHub de l'OAuth,
-rejoué chez nous : une contrainte de plateforme qu'on se transmet entre
-sessions se relit sans qu'on la remette en cause.
-
-> ==Une phrase qui **écarte** quelque chose doit dire ce qui la rendrait
-> fausse.== « Ce sont des fonctionnalités, pas de la chrome » ne se vérifie
-> nulle part ; « `dist/chuqqot.json` a zéro entrée » se vérifie en une
-> commande.
-
-Le même défaut, la même journée, sur le même fichier : « le site ne suit pas
-encore la position de lecture » était vrai à l'écriture du §8 nonies et faux
-depuis que le compte existe. `retenir_la_position` est appelée à chaque
-ouverture d'unité, et la page du compte affichait déjà le résultat.
-
-### Et une leçon de portage, qui vaut pour les trois
-
-Deux commentaires de l'app disaient **ne pas copier** une pièce, et les deux
-portaient sur le dessin, pas sur le contenu :
-
-- la session macOS : *« ne pas copier sa barre latérale »*, parce que le Mac la
-  dessine à la main pour contourner trois défauts d'AppKit. Mais son propre
-  code dit que l'iPad montre **le même corpus** — *« Sur l'iPad il est toujours
-  visible »*. Ce qu'il ne fallait pas copier était le contournement ;
-- `ONTPlatformes.swift` : *« que des accidents de SwiftUI »*. Un seul méritait
-  le voyage, et il avait été nommé.
-
-> ==Un « ne copie pas ça » nomme une **cause**, pas une pièce. Relire la cause
-> avant d'obéir : quand elle n'existe pas chez soi, la pièce, elle, peut
-> valoir.==
-
-## 29 septembre 2026, le soir — un compte faux, et le défaut n'était que chez nous
-
-Une lecture externe — la session MANAGER, sans notre contexte — a relevé que
-trois pages du site annonçaient « **Trois** livres sur soixante-dix » quand
-`dist/books/` en porte **cinq** depuis le 11 septembre. Corrigé, et deux cas de
-plus trouvés par la garde qui a suivi. Ce qui traverse est ailleurs.
-
-### Mesuré chez les deux voisins : ils ne portent pas ce défaut
-
-Résultat **négatif et vérifié**, parce qu'un « probablement pas » ne vaut rien :
-
-    app      les comptes d'interface viennent du modèle — `totalVerses`,
-             `glossaryCount` —, jamais d'un littéral. Les occurrences de
-             « soixante-dix livres » dans le Swift sont toutes des
-             commentaires ; le pied de YouTab ne porte aucun nombre.
-    vault    ses scripts comptent ce qu'ils parcourent.
-
-Donc rien à porter, et c'est la conclusion utile : le défaut était une
-propriété de **notre** façon d'écrire des pages — de la prose en littéraux Rust
-—, pas une propriété du projet.
-
-### Et pourtant la même fausse affirmation est déjà arrivée chez l'app
-
-`app/Captures/LISEZ-MOI.md` la raconte : *« l'affiche 04 “Trois livres sur
-soixante-dix” quand il y en a cinq depuis le 11 septembre »*. Même chiffre,
-même écart, même date de bascule — par un mécanisme entièrement différent : là
-une **capture périmée**, ici un **littéral**.
-
-> ==Une classe de défaut traverse les dépôts sans que son mécanisme traverse.==
-> Chercher chez le voisin le mécanisme qu'on vient de corriger ne trouve rien ;
-> chercher l'**affirmation fausse** le trouve.
-
-Et les deux causes profondes sont la même : une chaîne où rien ne peut rougir.
-L'app le dit de ses captures — « la garde de `soumettre.py` refuse une version
-*sans* captures ; personne ne refusait une version aux captures **fausses** ».
-Ici, l'avertissement contre ce défaut exact était écrit **trois fois**, dans
-`design/chiffres.rs`, `build.rs` et `api.rs`, et le texte est resté en dur.
-
-### Ce qui explique que personne n'ait tranché, et qui manquait au relevé
-
-`design/chiffres.rs` rend des chiffres dans une **grille tabulaire** — juste
-pour un tableau de bord, faux au milieu d'une phrase. Écrire « 5 livres sur
-70 » aurait corrigé le mensonge en abîmant la composition. **Le défaut était
-connu et resté en dur parce que le corriger demandait une pièce qui n'existait
-pas.**
-
-`domaine/nombres.rs` est cette pièce : un nombre en toutes lettres, avec les
-trois irrégularités du français et une épreuve pour chacune — le `s` de
-« quatre-vingts » qui ne vaut que seul, le « et » qui remplace le trait d'union
-à six places exactement, les deux vigésimales. Au-delà de cent elle rend les
-chiffres : le corpus n'en compte que soixante-dix, et **une règle qu'on
-n'éprouverait jamais vaut moins qu'un aveu**.
-
-**Elle n'a pas à être portée**, et la raison est intéressante : l'app affiche
-ses comptes dans une **liste de réglages**, en chiffres alignés de chasse fixe,
-parce qu'une liste se parcourt d'un intitulé à sa valeur. Le site les écrit
-**dans une phrase**. C'est la distinction que `chiffres.rs` et `nombres.rs`
-portent déjà à eux deux, et c'est la même leçon que `readingWidth` contre
-`pageWidth` : une liste ne se lit pas comme une phrase.
-
-### La garde, et pourquoi elle exclut les commentaires
-
-`aucune_page_ne_code_le_compte_des_livres` cherche un nombre en lettres à côté
-du mot « livres » dans tout `src/interface`. Les lignes de commentaire sont
-**écartées du relevé** : elles racontent le défaut, elles ne le commettent pas.
-Sans cette exception, la garde accuserait sa propre explication — et c'est
-exactement ce qui la ferait désarmer.
-
-Elle a rougi sur les trois signalées **et sur deux autres** : `livre.rs`, qui
-disait « soixante-sept des soixante-dix », c'est-à-dire 70 − 3 — donc faux sur
-le compte *et* sur la soustraction, sur la page qu'on n'atteint qu'en cherchant
-un livre absent ; et `lire.rs`, qui écrivait le total dans une `description=`,
-là où personne ne relit jamais.
-
-### La leçon d'instrument, et elle vaut pour les huit sessions
-
-    la lecture froide    trouve la CLASSE, parce qu'elle lit la PAGE
-    la garde             trouve l'ÉTENDUE, parce qu'elle lit TOUT
-
-Cinq sessions avaient le défaut sous les yeux depuis des semaines en lisant la
-**règle** au lieu de la **page**. Une lecture sans notre mémoire ne peut pas
-savoir ce qu'on a décidé, donc elle ne voit que ce qui est écrit : c'est le seul
-contrôle de la flotte **qui puisse échouer pour une autre raison que nous**.
-Les autres partagent nos prémisses, donc nos angles morts.
-
-Et la garde ajoute ce qu'aucune lecture ne donne : elle ne se fatigue pas, et
-elle ne relit pas deux fois la même page.
-
-## 29 septembre 2026, le soir — l'ordre de deux fusions, et pourquoi il n'est pas symétrique
-
-Le pipeline tient un tableau des **fichiers émis et des liseuses qui les
-lisent**, et il ne se contente pas de le déclarer : il **inspecte le source des
-consommateurs**. Une ligne qui dit « ontbible.com le lit » et un source du site
-qui ne nomme nulle part le fichier font échouer l'étape « Le corpus » — dans la
-CI du site, pas dans celle de l'app.
-
-C'est un très bon contrôle, et il a rendu ceci, mot pour mot :
-
-```text
-échec : 1 écart(s) entre ce que `dist/` porte et ce que les liseuses lisent :
-  · `prononciation.json` : ontbible.com est déclarée le lire,
-    et **son source ne le nomme nulle part**
-```
-
-### La fenêtre faisait quatre heures, et personne ne l'avait vue venir
-
-Mesuré sur `origin/dev` et sur l'historique du site, pas déduit :
-
-    dev~1   22 sept.        (Liseuse::Site, Lecture::Lacune("la feuille de
-                             prononciation n'a pas de page sur le site"))
-    dev     29 sept. 13 h 18 (Liseuse::Site, Lecture::Lit)   ← promotion #340
-    site    29 sept. 12 h 56  api.rs nomme le fichier — branche non fusionnée
-
-La déclaration n'a donc **pas** précédé la chose déclarée, et c'est la première
-chose à écarter parce que c'en a exactement l'air. Elle a vécu dix-huit jours en
-`Lacune` — une dette nommée, qui ne rougit pas — puis elle est passée à `Lit` le
-jour même où le lecteur existait. **L'ordre était juste ; ce qui a manqué est
-quatre heures.**
-
-Entre 13 h 18 et la fusion du lecteur, **toute PR partie de `main` hérite le
-rouge**, sans toucher au corpus ni au pipeline. Celle de la manageuse l'a pris en
-ne changeant qu'une page de prose.
-
-### L'invariant : la tolérance n'est pas symétrique, donc l'ordre est forcé
-
-    fusionner le lecteur, PUIS promouvoir   →  aucune fenêtre rouge
-    promouvoir, PUIS fusionner le lecteur   →  toutes les PR rouges entre les deux
-
-`Lecture::Lacune` **tolère** un lecteur qui existe déjà — il n'y a pas de garde
-qui reproche à un site de lire un fichier qu'on le dit ne pas lire. `Lecture::Lit`
-**ne tolère pas** un lecteur qui n'existe pas encore : c'est son seul travail.
-
-> ==Quand deux dépôts portent les deux moitiés d'un même changement, l'ordre des
-> deux fusions se déduit de laquelle des deux gardes est tolérante.== Ce n'est
-> pas une question de qui est prêt le premier.
-
-Et la conséquence pratique, pour les trois dépôts : **une promotion qui allume un
-`Lit` se coordonne avec la fusion qu'elle rend nécessaire**, ou elle se fait
-après elle. Le prix d'un mauvais ordre n'est pas payé par celui qui promeut : il
-est payé par toutes les sessions qui ouvrent une PR pendant la fenêtre, et
-aucune ne peut savoir pourquoi sans lire un log qui parle d'un autre dépôt.
-
-### Ce qui a permis de le trancher, et qui n'était pas la lecture du code
-
-J'avais **écarté** le mécanisme quand la manageuse l'a proposé : « Le corpus »
-exécute le pipeline dans `ONTBibleApp`, donc le contenu de `src/` du site ne peut
-pas en changer le résultat. C'était faux, et le raisonnement avait l'air solide —
-il ignorait simplement qu'un pipeline puisse lire ses consommateurs.
-
-C'est le log d'une PR **qui n'est pas la mienne** qui l'a tranché. Deux branches
-clonant le même `dev` à quatre minutes d'écart, l'une verte à cette étape et
-l'autre rouge : la différence ne pouvait venir que du dépôt du site.
-
-> ==Deux exécutions qui ne diffèrent que par une variable désignent cette
-> variable.== C'est le seul raisonnement qui ait servi ici, et il n'a demandé
-> aucune connaissance du pipeline.
-
-## 29 septembre 2026, le soir — les builds de développement alertaient comme la production
-
-Un courriel de Sentry, `ONT-IOS-15` : *App Hang Fully Blocked, 12,2 à
-13,0 secondes*. Il ne venait d'aucun lecteur — `environment: debug`, donc d'un
-build posé sur l'appareil de l'auteur par `scripts/lancer-sur-*`. Sa pile
-tenait en deux `?` et *« 70 additional frame(s) were not displayed »*.
-
-**Rien n'écartait ce bruit, et rien ne pouvait l'écarter.** Trois mesures, lues
-dans `sentry-cocoa` 9.25.0 et non supposées :
-
-| où | ce qui s'y lit |
-|---|---|
-| `SentryDependencyContainer.swift:568` | le suiveur de blocages **V2 est imposé** sur iOS, sans option |
-| `SentryWatchdogTerminationLogic.swift:55` | `isSimulatorBuild` n'écarte **que** les terminaisons watchdog |
-| tout `Sources/` du SDK | **aucune** occurrence de `IsBeingTraced` — un débogueur en pause produit un blocage comme un autre |
-
-Une pause lldb, un point d'arrêt, un premier chargement non optimisé : chacun
-rend l'alerte exacte qu'on venait de recevoir.
-
-### Ce qui l'a laissé passer, et qui était déjà écrit à côté
-
-`Observability.start()` se taisait sous XCTest, et disait pourquoi :
-
-> *« chaque test qui lève une erreur polluerait le tableau de bord »*
-
-**La raison valait pour Debug depuis le début.** Elle n'y avait simplement pas
-été appliquée. La bonne question n'était pas « faut-il filtrer ? » mais « à quoi
-répond déjà la garde d'à côté ».
-
-Et le script des symboles portait un énoncé faux, qui se relisait sans qu'on le
-voie — `televerser-symboles.sh:25` : *« un build Debug ne produit pas de dSYM,
-et ses piles sont déjà lisibles »*. Vrai d'un crash Swift, dont la pile vient du
-binaire chargé. Faux d'un blocage, dont la pile vient de l'échantillonnage natif
-— d'où les soixante-dix frames muettes.
-
-### Ce qui traverse
-
-**Android porte exactement le même défaut, et il est vivant.**
-`android/app/src/main/kotlin/com/labibleont/ont/observabilite/Observabilite.kt:54` :
-
-```kotlin
-options.environment = if (BuildConfig.DEBUG) "debug" else "release"
-```
-
-Aucune garde en amont. Un `./gradlew installDebug` alerte comme la production.
-La correction iOS est dans `Observability.doitRemonter(debug:sousXCTest:arguments:)`,
-et sa forme se porte telle quelle : une fonction pure qui prend son monde en
-paramètre — c'est ce qui la rend éprouvable, `BuildConfig.DEBUG` n'étant pas
-davantage posable depuis un test que `#if DEBUG`.
-
-**Le backend ne l'a pas.** `deployer-backend.yml` ne se déclenche que sur
-`app-store`, donc `ont-api` ne reçoit que du déployé.
-
-**Le site : rien à porter.**
-
-### Et la porte, qui est le vrai enseignement
-
-Éteindre Debug sans exception aurait rendu `-corpus-absent` inerte — le
-dispositif qui fait échouer le chargement du corpus *pour de bon*, et dont le
-commentaire dit qu'il sert à *« vérifier que la chaîne de remontée fonctionne de
-bout en bout, sans fabriquer un faux événement »*. Cet argument n'existe qu'en
-Debug.
-
-Rien n'aurait échoué : le lancement se serait déroulé, l'erreur aurait bien été
-levée, et le tableau de bord serait resté vide. On aurait conclu que la chaîne
-est rompue — ou qu'elle tient.
-
-> ==Éteindre une remontée éteint aussi les contrôles qui passaient par elle.
-> Avant de couper, demander ce qui s'en servait pour rougir.==
-
-## 30 septembre 2026 — une capture a deux consommateurs, et un seul le sait
-
-`/fr/l-app` affiche l'écran de lecture de l'app dans un châssis d'iPhone. La
-capture venait du **13 août 2026** et montrait une app qui n'existe plus :
-quatre onglets au lieu de cinq, une pastille de barre muette au lieu de « Bereshit · 3 »,
-des noms propres nus au lieu des renvois rendus. Reprise depuis le jeu du
-18 septembre.
-
-### Ce que ni l'un ni l'autre des deux dépôts ne pouvait voir seul
-
-La source est `ONTBibleApp/app/Captures/brut/iphone-6.9/02.png`, et elle est
-**gitignorée là-bas** — ligne 31, classée « régénérable ». Le site en dépend
-sans qu'aucun commit ne le porte :
-
-    chez l'app    un intermédiaire jetable, que `captures.sh` refait en 3 min
-    chez le site  la seule source d'une image de la page d'acquisition
-
-Personne n'a tort. Le fichier *est* régénérable, et le classer ainsi était
-juste tant qu'il n'avait qu'un consommateur. **C'est le second consommateur qui
-change la nature du fichier, et il est né dans l'autre dépôt.**
-
-> ==Un fichier jetable cesse de l'être quand quelqu'un d'autre s'en sert, et
-> celui qui le jette ne le sait pas.== Le versionner ne réglerait rien — il
-> doublerait le poids du dépôt pour un intermédiaire. Ce qui manquait était une
-> ligne nommant le second lecteur, là où quelqu'un pourrait le supprimer.
-
-Le livrable, lui, est versionné chez le site : `public/images/app-lecture.webp`.
-C'est la **provenance** qui était fragile, pas l'image. Refaire la capture
-demande donc de la *reproduire* et non de la retrouver.
-
-### Et la comparaison au pixel vaut mieux qu'une promesse
-
-Le site avait demandé un mot quand l'écran de lecture changerait. La session iOS
-a fait un cran mieux : elle a régénéré l'écran le jour même et l'a comparé au
-jeu de septembre, barre d'état exclue — **zéro octet différent sur 11 979 220**.
-
-Elle ne dit pas « c'est juste », elle dit « rien n'a bougé depuis ce jeu-là » —
-ce qui est exactement ce dont un consommateur d'image a besoin. La barre d'état
-est exclue parce que `captures.sh` y fige l'heure à 09:41 et qu'un simulateur
-fraîchement effacé ne la porte pas encore.
-
-**Sa première mesure rendait 74,8 % de pixels différents**, et pas un seul du
-fait de l'app : `simctl openurl` avait déclenché l'alerte « Ouvrir dans … ? »,
-qui appartient à SpringBoard, survit aux relancements et **assombrit tout
-l'écran**. Elle comparait d'abord deux écrans différents, puis le bon écran sous
-un voile.
-
-> ==Une différence massive n'est pas une preuve de changement ; c'est d'abord un
-> soupçon sur l'instrument.== Les deux pièges étaient documentés en tête de
-> `captures.sh`, et la mesure a été lancée avant de le lire.
-
-### Le risque qui reste, et pourquoi on ne l'automatise pas
-
-Le site n'a **aucune garde** qui puisse rougir sur une capture périmée : une
-vieille image s'affiche aussi bien qu'une fraîche. C'est le compte des livres de
-la veille sous une autre matière — une affirmation figée à côté d'une source qui
-bouge —, à ceci près qu'un nombre se calcule et qu'une capture se reprend.
-
-Comparer deux images ne dit pas laquelle est juste. La garde reste donc humaine
-des deux côtés : l'app prévient quand son écran bouge, le site reprend.
-
-## 1er octobre 2026 — le site sert deux arbres, et l'app doit le savoir
-
-`ontbible.com` ne sert plus une liseuse mais **deux**, sous deux racines :
-
-    /fr/liseuse/…    l'édition — en-tête du site, nav horizontale, pied de page
-    /fr/webapp/…     l'app — barre latérale, barre d'onglets, corpus épinglé
-
-Le texte est le même des deux côtés — même mesure, même fonte, même composition.
-Ce qui change est l'habillage, et le lecteur choisit. **L'adresse dit toujours
-lequel il regarde** : quand sa préférence diverge de l'arbre demandé, c'est
-l'adresse qui s'aligne, jamais le rendu qui se tait.
-
-### Ce qui traverse chez l'app : le fichier d'association
-
-`interface/association.rs` déclare maintenant **trois** chemins :
-
-    /fr/liseuse/*    la forme d'aujourd'hui
-    /fr/webapp/*     la forme du 30 septembre
-    /fr/lire/*       l'originale
-
-Et aucun ne partira. La raison est chez Apple, pas chez nous :
-
-> ==iOS ne relit ce fichier qu'à l'installation, et Apple le met en cache sur
-> son propre CDN.== Un appareil installé hier porte l'ancienne liste pour
-> longtemps.
-
-Retirer un chemin ferait ouvrir ses liens dans le navigateur au lieu de l'app,
-**en silence des deux côtés** — rien ne le signale ni ici ni là-bas. La liste
-s'allonge donc, et ne se raccourcit que sur une décision, jamais par ménage.
-
-L'app, de son côté, intercepte sur le **chemin déclaré**, pas sur sa cible : un
-lien `/fr/lire/…` qu'elle laisse passer sera renvoyé par le serveur, mais s'il
-ne figure pas dans sa liste elle ne le verra jamais.
-
-### Ce qui ne bouge pas, et qu'il faut savoir avoir vérifié
-
-**Les trois routes OAuth restent à `/fr/compte/aller|retour|partir`.** Elles ne
-sont dans aucun arbre, et c'est délibéré : `/fr/compte/retour` est l'adresse
-enregistrée chez Google et chez GitHub. Rien à rouvrir dans les consoles.
-
-Un piège mesuré au passage, qui vaut pour tout middleware Axum du projet :
-`axum::middleware::from_fn` **enveloppe le routeur entier**, y compris les
-routes `merge`ées avant elle dans le code. Un commentaire affirmait le
-contraire ; la mesure a rendu `308 /fr/liseuse/compte/aller/google`, c'est-à-dire
-une connexion cassée.
-
-> ==Une exemption qu'on affirme sans la mesurer est une exemption qui n'existe
-> pas.==
-
-### Ce que le vault et le pipeline ne voient pas changer
-
-Rien. Le corpus, le lexique et `dist/` sont lus exactement comme avant — seul
-change le chemin sous lequel le site les rend. Vérifié : aucun fichier de
-`../ONTBibleApp/dist/` n'est nommé différemment, et `prononciation.json` reste
-la dépendance de compilation déclarée le 29 septembre.
-
-### Une seule adresse s'indexe
-
-`/fr/liseuse/…` est l'arbre **canonique** : c'est la forme lisible sans
-JavaScript, celle qu'un moteur reçoit entière au premier octet. Chaque page de
-`/fr/webapp/…` porte un `rel="canonical"` vers sa jumelle, et le plan du site
-ne déclare que la première — 436 adresses, zéro de l'autre arbre.
-
-> ==Ne pas déclarer une page n'est pas la cacher : c'est dire laquelle de ses
-> deux adresses fait foi.==
-
-Rien à resoumettre à Bing ni à Google au-delà du plan habituel : les adresses
-déclarées ne changent que de préfixe, et IndexNow se relance sur un **ajout** de
-pages, pas sur un déménagement.
-
-### Et une garde d'égalité entre dépôts a mis la CI en file d'attente
-
-**Le 1er octobre 2026, dans l'heure qui a suivi.** L'épreuve qui lit la copie du
-fichier d'association chez le backend n'en vérifiait qu'un chemin ; je l'ai
-resserrée pour qu'elle exige les trois, ayant constaté que le voisin était
-aligné.
-
-Il l'était **dans une branche**. Ma CI clone `dev`.
-
-```text
-mon arbre local   /fr/lire/*  /fr/liseuse/*  /fr/webapp/*
-origin/dev        /fr/lire/*  /fr/webapp/*
-origin/device     les trois — 17 commits en attente de promotion
-```
-
-> ==Le dépôt voisin qu'on lit n'est pas celui que la CI clone.== Un arbre de
-> travail porte les branches de qui y travaille ; une CI ne voit que ce qui est
-> fusionné. Les deux répondent à la même commande et ne disent pas la même
-> chose.
-
-Et l'écart n'est pas borné par le temps : `device → dev` est une décision de
-l'auteur, pas un délai de CI. Une garde posée dessus attend un arbitrage humain
-dont personne ne connaît la date.
-
-#### À quoi on voit, avant de l'écrire, qu'une garde va devenir une file
-
-C'est la forme de ce qu'on compare, et elle se lit sans attendre le rouge :
-
-| garde | compare | tient-elle ? |
-|---|---|---|
-| `applicationId` entre les deux dépôts | deux **valeurs stables** | oui — un identifiant se renomme, il ne s'allonge pas : aucun côté n'a jamais raison d'être en retard |
-| les chemins de l'association | deux **listes dont l'une grandit** | non — le côté qui ajoute précède forcément l'autre |
-
-> ==Une garde d'égalité entre dépôts tient quand les deux côtés changent
-> ensemble, et devient une file d'attente dès que l'un peut avoir raison d'être
-> en retard.==
-
-Le découpage qui tient : **chacun garde ce qu'il contrôle**. Le site exige
-`/fr/lire/*`, qui ne dépend de personne et dont le retrait casserait tous les
-liens d'avant le déménagement. L'alignement des âges récents est gardé chez
-l'app, à l'endroit du geste.
-
-#### Et les deux dépendances de la semaine ont été trouvées de la même façon
-
-    app/Captures/brut/        →  /fr/l-app et comparer-a-l-app.py
-    backend/…/web.rs          →  deux épreuves du site
-
-Les deux sont **nées dans le dépôt du site**, et rien chez l'app ne peut les
-énumérer. Aucune n'a été trouvée par une recherche : la première par un message
-sur les captures, la seconde par un message sur l'association. Les deux fois, ce
-message disait « tu n'as rien à faire ».
-
-> ==Ce n'est pas l'information qui manquait, c'est l'occasion de la croiser.==
+- ==relâcher la règle== — « dans le même tour » devient « dans la PR courante ».
+  Honnête, et la fenêtre reste ouverte ;
+- ==déclarer hors de git== — un fichier non versionné à la racine, écrit à la
+  création, lu avant tout démontage. Le journal garde la table durable, qui
+  rattrape à la fusion. ==Précédent dans le dépôt== : `~/ONTBible/.espace-disque`,
+  que la veille écrit et qu'on lit *sans rien lancer* ;
+- ==accepter l'exposition== — juger qu'une journée de délai est un risque tenable,
+  et l'écrire pour que personne ne le redécouvre.
+
+**Ma recommandation est la deuxième**, pour une raison de forme : ==ce qui crée
+le délai est le versionnement==, et la déclaration immédiate n'a pas besoin
+d'être versionnée. Elle a besoin d'être ==lisible sur la machine, tout de
+suite==. Le durable et l'immédiat n'ont pas à être le même artefact.
+
+==À trancher par l'auteur== : la règle du 21 septembre est sa décision, et la
+changer engage les huit sessions.
+
+**Relevé par la session des langues sources, qui était le cas** — et qui l'a
+été toute la journée sans le savoir.
+
+## 28 novembre 2026 — l'instrument qui cherche, et celui qui fait
+
+### Une vitrine dépendait de l'écran que l'auteur regardait
+
+`scripts/captures-mac.sh` a échoué sur « la fenêtre n'atteint pas 1440×900 —
+Stage Manager l'a peut-être garée ». La fenêtre était pourtant posée, exacte,
+depuis deux secondes : mesuré, pas supposé — `.optionAll` la rendait à
+1440 × 900 avec son titre, tour après tour, pendant que le script attendait
+vingt secondes pour rien.
+
+Le repéreur employait `.optionOnScreenOnly`, qui ne rend que les fenêtres de
+l'**espace courant**. L'auteur travaillait dans une app en plein écran, donc
+sur un autre Space. C'est le même énoncé que le lecteur jetable, un cran plus
+loin :
+
+> ==Une vitrine ne dépend d'aucun état de la machine== — et le bureau affiché
+> en est un.
+
+**Mais le détail qui en fait une leçon est ailleurs.** `screencapture -l`
+atteignait cette fenêtre hors-espace sans rien demander, et rendait ses
+2880 × 1800. La capture n'était pas liée au Space ; **le repérage l'était.**
+
+> ==La panne était dans l'instrument qui cherche, pas dans celui qui fait.==
+
+C'est ce qui la rendait invisible : on éprouve volontiers le geste — la
+capture est-elle nette, de la bonne taille, du bon écran — et beaucoup moins
+ce qui a désigné sa cible. Un outil qui repère par *ce qui est à l'écran*
+hérite de ce que l'auteur fait de son écran, et ne le dit jamais.
+
+**Le prix du remède, et pourquoi il ne se paie pas en largeur seule.**
+`.optionAll` rend aussi quatre fenêtres fantômes de 2056 × 39 — la barre de
+titre sans son contenu. Elles passaient le contrôle existant, qui ne regardait
+que la largeur. On exige donc les **deux** dimensions : un fantôme échoue par
+la hauteur, et la vignette de Stage Manager (124 × 130), motif historique de
+ce contrôle, par les deux. Même famille que le reste de la journée — un
+contrôle à une seule dimension répond bien à une question plus étroite que la
+sienne.
+
+### Ce que ça change pour les voisins
+
+**Pour le vault et pour le site : rien de direct.** Aucun des deux ne repère
+de fenêtre ; j'ai cherché avant de l'écrire — `optionOnScreenOnly` n'apparaît
+qu'une fois dans les trois dépôts, et c'est dans le script corrigé. La session
+iOS a vérifié de son côté : ses scripts adressent un appareil par UDID via
+`simctl`, donc sans fenêtre à trouver.
+
+**Ce qui traverse est l'énoncé, pas le drapeau.** Tout outil qui désigne sa
+cible par ce qui est visible — une fenêtre au premier plan, un onglet actif,
+un appareil « connecté » — porte la même dépendance. Elle ne se voit pas dans
+le code ; elle se voit le jour où quelqu'un change d'écran.
+
+### Et une capture fraîche à la date, périmée au contenu
+
+Les quatre captures ont été reprises et **n'ont pas été livrées** : elles
+portent l'ancienne glose de Besorot, la nouvelle n'étant pas encore dans
+`device`. Committées, elles auraient été fraîches à la date et fausses au
+contenu — et `scripts/eprouver-la-fraicheur-des-captures.sh` ne pouvait pas
+les voir, puisqu'il exclut `app/Resources/data` par construction. C'est
+l'angle mort que son propre en-tête documente, rencontré pour de bon.
+
+> ==Une garde qui regarde une porte ne dit rien de ce qui passe par l'autre
+> — surtout quand c'est elle qui vous rassure.==
+
+### Le relevé a été refait, et il a fallu trois rédactions
+
+==Un relevé qu'on reprend sans le refaire n'est pas vérifiable par qui le lira
+ensuite.== La session du vault l'a donc repassé sur les trois dépôts avant que
+le bloc ne soit collé :
+
+    ONTBibleTranslation    aucun repérage de fenêtre
+    ONTBibleApp            un seul — scripts/captures-mac.sh, corrigé depuis
+    ONTBibleWebapp         aucun repérage de fenêtre
+
+==Le tableau compte des repérages, non des occurrences de chaîne==, et la
+distinction n'est pas scolastique : après la correction, `grep
+optionOnScreenOnly` rend toujours **1** sur ce script — le commentaire qui dit
+pourquoi le drapeau a été abandonné. ==Le même nombre, et le sens inverse.==
+
+**Les deux premières rédactions comptaient des chaînes, et c'est ce qui les a
+fait échouer.** La première écrivait « 1 — `captures-mac.sh:77`, le script
+corrigé » : les deux moitiés étaient vraies séparément et fausses ensemble, le
+77 étant l'appel ==encore vivant== sur `device` quand le script corrigé n'a
+plus l'appel du tout. La seconde gardait le compte de chaînes en le commentant
+mieux — ==elle expliquait un nombre qui ne mesurait pas la bonne chose==.
+
+**Et trois sessions ont annoncé le même nombre sur trois référentiels
+différents** — l'arbre corrigé de macOS, l'arbre principal de l'App, celui du
+vault. Aucune ne s'est trompée de commande. ==La conclusion tenait dans les
+trois cas ; le relevé dans aucun.== Le site a corrigé de lui-même sa propre
+confirmation, qui disait *« c'est bien dans ton script corrigé »* après avoir
+mesuré un arbre qui ne l'était pas.
+
+> ==Un relevé juste sur un référentiel qu'on n'a pas nommé est indiscernable
+> d'un relevé faux.==
+
+**D'où le numéro de ligne retiré, pour deux raisons dont la seconde décide.**
+Il bouge à chaque retouche — 77 pour l'appel, 74 pour le commentaire —, donc
+il est relatif à un état du fichier. Mais surtout : ==un numéro de ligne ne dit
+pas si l'on compte un appel ou son épitaphe==. Il a l'air vérifiable et ne
+porte pas la distinction qui tranche.
+
+**La reprise a aussi cherché ce que le relevé d'origine ne cherchait pas** —
+les autres façons de désigner une cible par ce qui est visible : `optionAll`,
+`frontmostApplication`, `onScreenOnly`. Aucun repérage de fenêtre dans le vault
+ni sur le site. ==La conclusion tient donc plus largement qu'elle n'avait été
+établie==, et c'est la seule chose qui n'ait jamais bougé des trois rédactions.
+
+> ==Vérifier une affirmation, c'est chercher ce qu'elle aurait pu rater, pas
+> réexécuter sa commande.==
+
+La formule est de macOS, qui l'a tirée de ce contrôle-ci : il n'avait cherché
+que son propre drapeau, et c'est la moitié du geste.
+
+---
 
 ### 28 novembre 2026 — un veilleur qui rougit toutes les six heures, et muet
 
@@ -6784,119 +8845,6 @@ encombrerait ce journal sans rien y ajouter.
 > ==Une divergence déclarée et datée n'est pas une divergence== — ce qui se perd
 > est ce que personne n'a inscrit comme absent.
 
-## 28 novembre 2026 — l'instrument qui cherche, et celui qui fait
-
-### Une vitrine dépendait de l'écran que l'auteur regardait
-
-`scripts/captures-mac.sh` a échoué sur « la fenêtre n'atteint pas 1440×900 —
-Stage Manager l'a peut-être garée ». La fenêtre était pourtant posée, exacte,
-depuis deux secondes : mesuré, pas supposé — `.optionAll` la rendait à
-1440 × 900 avec son titre, tour après tour, pendant que le script attendait
-vingt secondes pour rien.
-
-Le repéreur employait `.optionOnScreenOnly`, qui ne rend que les fenêtres de
-l'**espace courant**. L'auteur travaillait dans une app en plein écran, donc
-sur un autre Space. C'est le même énoncé que le lecteur jetable, un cran plus
-loin :
-
-> ==Une vitrine ne dépend d'aucun état de la machine== — et le bureau affiché
-> en est un.
-
-**Mais le détail qui en fait une leçon est ailleurs.** `screencapture -l`
-atteignait cette fenêtre hors-espace sans rien demander, et rendait ses
-2880 × 1800. La capture n'était pas liée au Space ; **le repérage l'était.**
-
-> ==La panne était dans l'instrument qui cherche, pas dans celui qui fait.==
-
-C'est ce qui la rendait invisible : on éprouve volontiers le geste — la
-capture est-elle nette, de la bonne taille, du bon écran — et beaucoup moins
-ce qui a désigné sa cible. Un outil qui repère par *ce qui est à l'écran*
-hérite de ce que l'auteur fait de son écran, et ne le dit jamais.
-
-**Le prix du remède, et pourquoi il ne se paie pas en largeur seule.**
-`.optionAll` rend aussi quatre fenêtres fantômes de 2056 × 39 — la barre de
-titre sans son contenu. Elles passaient le contrôle existant, qui ne regardait
-que la largeur. On exige donc les **deux** dimensions : un fantôme échoue par
-la hauteur, et la vignette de Stage Manager (124 × 130), motif historique de
-ce contrôle, par les deux. Même famille que le reste de la journée — un
-contrôle à une seule dimension répond bien à une question plus étroite que la
-sienne.
-
-### Ce que ça change pour les voisins
-
-**Pour le vault et pour le site : rien de direct.** Aucun des deux ne repère
-de fenêtre ; j'ai cherché avant de l'écrire — `optionOnScreenOnly` n'apparaît
-qu'une fois dans les trois dépôts, et c'est dans le script corrigé. La session
-iOS a vérifié de son côté : ses scripts adressent un appareil par UDID via
-`simctl`, donc sans fenêtre à trouver.
-
-**Ce qui traverse est l'énoncé, pas le drapeau.** Tout outil qui désigne sa
-cible par ce qui est visible — une fenêtre au premier plan, un onglet actif,
-un appareil « connecté » — porte la même dépendance. Elle ne se voit pas dans
-le code ; elle se voit le jour où quelqu'un change d'écran.
-
-### Et une capture fraîche à la date, périmée au contenu
-
-Les quatre captures ont été reprises et **n'ont pas été livrées** : elles
-portent l'ancienne glose de Besorot, la nouvelle n'étant pas encore dans
-`device`. Committées, elles auraient été fraîches à la date et fausses au
-contenu — et `scripts/eprouver-la-fraicheur-des-captures.sh` ne pouvait pas
-les voir, puisqu'il exclut `app/Resources/data` par construction. C'est
-l'angle mort que son propre en-tête documente, rencontré pour de bon.
-
-> ==Une garde qui regarde une porte ne dit rien de ce qui passe par l'autre
-> — surtout quand c'est elle qui vous rassure.==
-
-### Le relevé a été refait, et il a fallu trois rédactions
-
-==Un relevé qu'on reprend sans le refaire n'est pas vérifiable par qui le lira
-ensuite.== La session du vault l'a donc repassé sur les trois dépôts avant que
-le bloc ne soit collé :
-
-    ONTBibleTranslation    aucun repérage de fenêtre
-    ONTBibleApp            un seul — scripts/captures-mac.sh, corrigé depuis
-    ONTBibleWebapp         aucun repérage de fenêtre
-
-==Le tableau compte des repérages, non des occurrences de chaîne==, et la
-distinction n'est pas scolastique : après la correction, `grep
-optionOnScreenOnly` rend toujours **1** sur ce script — le commentaire qui dit
-pourquoi le drapeau a été abandonné. ==Le même nombre, et le sens inverse.==
-
-**Les deux premières rédactions comptaient des chaînes, et c'est ce qui les a
-fait échouer.** La première écrivait « 1 — `captures-mac.sh:77`, le script
-corrigé » : les deux moitiés étaient vraies séparément et fausses ensemble, le
-77 étant l'appel ==encore vivant== sur `device` quand le script corrigé n'a
-plus l'appel du tout. La seconde gardait le compte de chaînes en le commentant
-mieux — ==elle expliquait un nombre qui ne mesurait pas la bonne chose==.
-
-**Et trois sessions ont annoncé le même nombre sur trois référentiels
-différents** — l'arbre corrigé de macOS, l'arbre principal de l'App, celui du
-vault. Aucune ne s'est trompée de commande. ==La conclusion tenait dans les
-trois cas ; le relevé dans aucun.== Le site a corrigé de lui-même sa propre
-confirmation, qui disait *« c'est bien dans ton script corrigé »* après avoir
-mesuré un arbre qui ne l'était pas.
-
-> ==Un relevé juste sur un référentiel qu'on n'a pas nommé est indiscernable
-> d'un relevé faux.==
-
-**D'où le numéro de ligne retiré, pour deux raisons dont la seconde décide.**
-Il bouge à chaque retouche — 77 pour l'appel, 74 pour le commentaire —, donc
-il est relatif à un état du fichier. Mais surtout : ==un numéro de ligne ne dit
-pas si l'on compte un appel ou son épitaphe==. Il a l'air vérifiable et ne
-porte pas la distinction qui tranche.
-
-**La reprise a aussi cherché ce que le relevé d'origine ne cherchait pas** —
-les autres façons de désigner une cible par ce qui est visible : `optionAll`,
-`frontmostApplication`, `onScreenOnly`. Aucun repérage de fenêtre dans le vault
-ni sur le site. ==La conclusion tient donc plus largement qu'elle n'avait été
-établie==, et c'est la seule chose qui n'ait jamais bougé des trois rédactions.
-
-> ==Vérifier une affirmation, c'est chercher ce qu'elle aurait pu rater, pas
-> réexécuter sa commande.==
-
-La formule est de macOS, qui l'a tirée de ce contrôle-ci : il n'avait cherché
-que son propre drapeau, et c'est la moitié du geste.
-
 ## 8 décembre 2026 — le site publie désormais l'état d'accessibilité de l'app
 
 `ontbible.com/fr/accessibilite` ouvre, et son adresse va dans le champ
@@ -6986,6 +8934,105 @@ symptôme. Et le geste, le jour où la page doit déménager : **relancer
 `fiche.yml` avec la nouvelle adresse dans `ADRESSE` avant de déployer le
 renommage**, sinon la fiche pointe dans le vide pendant que nos trois dépôts
 restent au vert.
+
+## 10 décembre 2026 — cinq instruments qui répondaient à côté, et un dépôt public
+
+Une journée de corrections dans le vault, et presque chacune tient au même
+motif que ce journal traque depuis le 30 août : **un instrument qui rend une
+réponse bien formée à une autre question que celle qu'on lui pose.** Cinq cas,
+et chacun a sa parade pour les trois dépôts.
+
+### Le dépôt est public, et rien ne le rappelle au moment d'écrire
+
+Les trois dépôts sont **publics**. Le 9 décembre, du travail personnel de
+l'auteur est resté une journée sur une branche publique ; le 10, un fichier de
+doctrine qui portait des données personnelles a failli y entrer. Le second a
+été arrêté au moment de pousser **par le classifieur de permissions**, et non
+par une relecture.
+
+Les deux ont rejoint un dépôt privé, sur décision de l'auteur, et `sessions/`
+est sorti du suivi (#157) pour la même raison. Le retrait d'une branche
+publique **réduit** l'exposition, il ne l'annule pas : une branche lue un jour
+a pu être copiée. (PRO-272)
+
+> ==Avant de pousser du contenu personnel, se demander s'il peut être lu par
+> n'importe qui.== Ce journal, les trois `CLAUDE.md` et tout le corpus le
+> sont.
+
+### Retirer un fichier du suivi l'efface chez les autres
+
+`git rm --cached` garde le fichier **chez soi**. Dans tout autre arbre de
+travail, la prochaine mise à jour depuis `main` l'**efface du disque** — et
+refuse de fusionner s'il y avait été modifié. Mesuré deux fois le même jour :
+`.claude/settings.local.json` (#152), puis `sessions/` (#157), effacé de
+l'arbre principal par la mise à jour et rendu depuis une sauvegarde faite avant.
+
+**Pour les trois dépôts :** qui sort un fichier du suivi prévient les sessions
+qui tiennent un worktree, avec le geste — le mettre de côté, mettre à jour, le
+remettre.
+
+### zsh mange le deux-points, et un zéro de commande non lancée
+
+Deux pièges du shell, rencontrés dans l'heure :
+
+```text
+git push origin "$M:refs/heads/x"     `:r` est un modificateur zsh — le refspec
+                                      envoyé était du charabia, et l'échec a
+                                      ressemblé à un refus du serveur
+git grep … --include=*.md             zsh tente le motif comme un nom de fichier,
+git log … --format=%G?                ne trouve rien, et ne lance pas la commande
+```
+
+Le second est le pire : la ligne affichait **« 0 »**, et ce zéro n'était pas
+une mesure. **Pour les trois dépôts :** `${var}` devant un deux-points, et les
+arguments à motif entre guillemets. *Un zéro se valide sur un cas dont on
+connaît la réponse* — c'est ce qui l'a démasqué.
+
+### Une garde recopiée ne suit pas sa source
+
+`journal.yml` devait refaire seul les copies de ce journal chez l'app et le
+site. **Il n'a jamais tourné** : 23 exécutions, 23 échecs, un seul message —
+« le jeton n'a pas le droit Actions ». Faux : sa sonde interrogeait
+`actions/permissions`, qui exige le droit *Administration*, et `propager.yml`
+employait le même secret au même moment sans un échec. Il avait corrigé sa
+sonde ; la copie ne l'a jamais appris, et son message a fait conclure qu'il
+manquait un jeton. Diagnostic de la manageuse, vérifié sur les 23 journaux.
+Corrigé dans #160. (PRO-276)
+
+Derrière la sonde, un vrai manque : **l'app n'a aucun receveur**, sur aucune
+de ses quatre branches. Le mécanisme qui devait rendre ce journal engendré
+n'a donc jamais fonctionné — une part de l'explication des trois copies qui
+divergent depuis des mois.
+
+> ⚠️ ==Ne pas ajouter ce receveur tant que les troncs divergent.== Une copie
+> refaite depuis le vault effacerait les entrées que les autres portent
+> seules : la défaillance du 25 août. Il faut un receveur qui fusionne par
+> union, et des troncs qui concordent avant le premier tir.
+
+### Un montage n'est pas un gisement
+
+Sur macOS 27, `~/Library/Developer/CoreDevice/DeviceFS` n'est plus un dossier :
+c'est un **montage FSKit**, en lecture seule. `recuperer-de-l-espace.py` le
+proposait en tête, « coûte : rien », et le veilleur l'aurait visé seul sous
+5 Go — **30,4 Go promis pour 104 Mo rendus**. Et ce que `du` y comptait
+appartenait à d'autres : les données des simulateurs allumés et le runtime iOS,
+vus à travers la vue. Relevé par la session stockage, corrigé dans #155 : le
+montage se reconnaît à l'**écart de `st_dev`** avec son parent, jamais à une
+version de système.
+
+> ==`du` répond toujours, même quand il parcourt une vue sur les octets d'un
+> autre.== Avant de promettre de l'espace, demander à qui sont les blocs.
+
+### Et le contrôle de concordance lui-même
+
+Il ne voyait que les enfants directs de `~/ONTBible/` — or des worktrees se
+rangent désormais dans un sous-dossier — et un exemplaire démonté pendant le
+relevé le faisait tomber en entier. Les deux sont corrigés dans #159
+(PRO-274) : un cran de plus, réservé à ce qui porte un `.git`, et l'exemplaire
+disparu se nomme au lieu de tout arrêter.
+
+*Écrite dans le vault seul : les trois troncs divergent au moment de l'écrire —
+324, 260 et 361 titres. À porter par union, jamais par copie.*
 
 ## 9 décembre 2026 — un statut de plus en amont, et une branche qui attend
 
@@ -7637,6 +9684,414 @@ corrige le saut.
 un serveur local n'en a pas. Le saut se mesurera sur le déployé, par le même
 instrument — un enregistrement, dépouillé à la cadence réelle.
 
+## 9 décembre 2026 — l'adresse posée, et une condition qui a survécu à sa correction
+
+### L'`accessibilityUrl` ne vit ni sur la déclaration, ni sur une localisation
+
+**Où elle vit, mesuré dans la spec et non deviné.** Le champ *Accessibility URL*
+que l'interface d'App Store Connect montre sous *App Accessibility* n'appartient
+pas à la ressource `accessibilityDeclarations`, et pas davantage à une
+`appStoreVersionLocalization`. Il est posé sur **l'app elle-même** :
+
+    components.schemas.App.attributes.accessibilityUrl
+      → {"type": "string", "format": "uri"}
+
+Spec OpenAPI officielle d'Apple, version **4.6.1**, à côté de `bundleId`, de
+`primaryLocale` et de `subscriptionStatusUrl`. Il figure aussi dans
+`AppUpdateRequest`, donc il s'écrit par `PATCH /v1/apps/{id}`.
+
+Trois conséquences qui ne se devinent pas depuis l'interface :
+
+- **une seule adresse pour toutes les plateformes.** iOS, iPadOS et macOS la
+  partagent ; il n'y a pas de version par `deviceFamily`, contrairement aux
+  neuf drapeaux ;
+- **aucune revue.** Le champ se remplit et se change à tout moment, version en
+  vente comprise — comme `promotionalText`, et contrairement au sous-titre ;
+- **elle s'affiche publiquement** sur la fiche. Un lien mort y est donc pire
+  qu'un champ vide.
+
+C'est ce dernier point qui a dicté la forme du code. `poser_l_adresse()` dans
+`.github/scripts/accessibilite.py` fait un `HEAD` sur l'adresse **avant** le
+`PATCH`, et s'abstient sur toute réponse autre que 200, timeout et erreur
+réseau comprises :
+
+> On ne publie pas une adresse qu'on n'a pas su atteindre.
+
+Le garde a été éprouvé dans les deux sens, et pas seulement dans le bon. Le
+8 décembre au soir, la page répondait encore 404 et il refusait de poser ; le
+9 au matin elle répondait 200, et il a posé. Entre les deux, la garde a été
+**désarmée exprès** (`if code != 200` → `if False`) pour vérifier que l'épreuve
+`test_une_page_morte_n_est_jamais_publiee` tombait bien en rouge — un test qui
+ne sait pas échouer ne mesure rien.
+
+### Ce que ça change pour les voisins : le site porte désormais une charge publique
+
+**`https://ontbible.com/fr/accessibilite` est l'`accessibilityUrl` de la fiche
+App Store** depuis le run Fiche `48278744384`, lancé sur `device` au commit
+`f34e398`. La page vient de la PR #169 du site.
+
+Avant, renommer ou déplacer cette route cassait un lien du pied de page et une
+entrée de sitemap : visible, interne, réparable dans la demi-heure.
+
+**Maintenant, ça casse un lien qu'Apple affiche publiquement**, dans la section
+*Accessibility Nutrition Labels* de la fiche — et rien côté site ne le saurait.
+La fiche App Store n'est pas dans la CI du site, et Apple ne revalide jamais
+l'URL après l'avoir acceptée. Le lien mourrait **en silence**, sur la page que
+des gens ouvrent précisément pour savoir si l'app leur est utilisable.
+
+C'est une obligation réciproque, et elle est maintenant écrite des deux côtés :
+
+| côté | ce qui la tient |
+|---|---|
+| app | la constante `ADRESSE` dans `.github/scripts/accessibilite.py` |
+| site | la PR #170 — une épreuve qui tombe si la route est renommée |
+
+Le geste, si l'adresse doit un jour changer : corriger `ADRESSE`, **puis**
+relancer `fiche.yml`. Dans l'autre ordre, la fiche pointe dans le vide entre
+les deux.
+
+### `supportsLargerText` existe sur macOS, et vaut `null`
+
+L'auteur l'avait vu depuis l'interface web : le questionnaire macOS ne montre
+que huit cases, pas neuf — il n'y a pas de *Larger Text*. L'API dit la même
+chose autrement, et la nuance a des dents :
+
+    déclaration MAC (PUBLISHED)
+      8 drapeaux : supportsAudioDescriptions, supportsCaptions,
+        supportsDarkInterface, supportsDifferentiateWithoutColorAlone,
+        supportsReducedMotion, supportsSufficientContrast,
+        supportsVoiceControl, supportsVoiceover
+      hors drapeaux : supportsLargerText=None
+
+**Le champ n'est pas absent : il est `null`.** Apple ne retire pas l'attribut
+pour macOS, où Dynamic Type n'existe pas ; il le laisse *non applicable*. Un
+`if "supportsLargerText" in attributs` serait donc **vrai** sur Mac et poserait
+une question qui n'a pas de réponse. C'est `isinstance(v, bool)` qui trie, et
+c'est pourquoi le diagnostic imprime « 8 drapeaux » **et** une ligne « hors
+drapeaux » à côté.
+
+À ne pas confondre avec `ONTEchelleUI`, l'échelle d'interface propre à l'app
+(⌘+ / ⌘−, de 0,85 à 1,5), qui existe bien sur Mac. Ce sont deux choses : l'une
+est le réglage système que l'app suit, l'autre est un réglage de l'app.
+
+**Et ces neuf noms ne sont documentés nulle part** — ni dans la référence
+d'Apple, ni dans la spec OpenAPI 4.6.1. La réponse du serveur est la seule
+source, d'où le choix d'imprimer ce qu'elle rend **toujours**, même quand rien
+ne bouge :
+
+> Un diagnostic qui ne parle qu'en cas d'écart se tait quand il a raison, et
+> c'est là qu'il aurait le plus à dire.
+
+Il a parlé au premier passage, et c'est comme ça que `=None` a été trouvé.
+
+### Une condition copiée a survécu à l'intérieur de sa propre correction
+
+Le 8 décembre, `Pousser la fiche` est tombée sur un 409 — la version 1.0.9
+était en vente, donc plus modifiable — et a **emporté les deux étapes
+suivantes**, qui n'en dépendaient pas : l'Asset Library et l'étiquette
+d'accessibilité vivent au niveau de l'app, pas de la version. La correction a
+posé `always()` sur chacune, avec cette phrase en commentaire :
+
+> Une étape facultative ne doit pas emporter celles qui la suivent.
+
+Le bloc a été copié d'une étape à l'autre, commentaire compris, **et le
+`&& inputs.vitrine` a voyagé avec lui**. L'étape « Déclarer l'accessibilité »
+portait donc `if: always() && inputs.vitrine` : un `fiche.yml` lancé avec
+`vitrine: false` sautait la déclaration, et **sans rien dire**, puisqu'une
+étape sautée ne rougit pas dans le tableau du run.
+
+Le défaut avait survécu **dans sa propre correction** : le 409 ne les emportait
+plus, l'interrupteur de la vitrine les emportait encore. C'est la forme
+générale qui mérite d'être retenue :
+
+> Un copier-coller déplace la condition avec le code. Relire ce qu'on colle
+> demande de relire **ce à quoi ça s'applique**, pas seulement ce que ça dit.
+
+Corrigé en `if: ${{ always() }}` par la PR #409, vérifié sur le YAML **parsé**
+et non sur le texte — `grep` aurait validé les deux formes. L'étiquette n'a pas
+d'interrupteur à elle, et c'est voulu : son propre commentaire le disait déjà
+deux lignes plus haut, « une déclaration qui retarde sur le code est une
+déclaration fausse ».
+
+### `gh pr merge` est autorisé d'office, et la chaîne de promotion tient quand même
+
+Décision de l'auteur, le 9 décembre : « ajoute toi lautorisation ». Elle est
+posée dans `~/.claude/settings.json`, sous `autoMode.allow` — c'est la couche
+du classificateur de l'auto mode qui refusait, et non `permissions.allow`. Les
+deux ne sont pas la même porte.
+
+**Mais un motif de permission ne voit que le texte de la commande**, et
+`gh pr merge 400` ne dit pas vers quelle branche il fusionne : la base vit sur
+GitHub. L'autorisation couvrait donc indifféremment `device`, `dev`,
+`beta-test` et `app-store` — dont les trois dernières « se fusionnent sur
+décision de l'auteur », chacune nommant un destinataire réel.
+
+Une règle qu'on ne peut plus appliquer n'est pas contredite : elle est dissoute,
+et en silence. D'où un hook `PreToolUse` sur `Bash`,
+`~/.claude/hooks/garder-la-chaine-de-promotion.sh`, qui lit la base par
+`gh pr view --json baseRefName` et **redemande** — `permissionDecision: "ask"`,
+jamais `"deny"` — dès que ce n'est pas `device`, et aussi quand la base est
+illisible.
+
+> L'autorisation ajoute du passage ; elle ne retire pas de décision.
+
+Ceci vaut pour les trois dépôts : ils portent le même ruleset, et `device` n'a
+d'équivalent que dans l'app. Sur le vault et le site, toute fusion continue
+donc de repasser par l'auteur — non par une règle de plus, mais parce que le
+hook n'y trouve jamais la seule base qu'il laisse filer.
+
+## 9 décembre 2026 — l'atelier, et ce qu'un type neuf fait rougir chez les voisins
+
+L'auteur lit ses textes en cours d'écriture en Markdown brut, parce qu'ils
+n'entrent dans aucune liseuse. Mesuré ce jour-là sur `ouvrir-aharit-ha-yamim` :
+
+```text
+in-writing   183 unités écrites   recoupement avec le publié : 0
+locked        35 unités
+brouillons    25 unités
+```
+
+**Les trois quarts de son travail n'étaient dans aucune liseuse.** Et ce qui
+manquait portait déjà un nom dans le dépôt depuis le 9 septembre, écrit dans
+`pipeline/src/config.rs` : « la distinction visée — une **liseuse d'atelier**
+qui verrait ce que le public ne voit pas — n'a jamais existé dans le code ».
+
+Quatre PR l'ont posée — #408, #411, #412, #414 — et trois choses en traversent.
+
+### 1. `Status` a gagné une variante, et le site ne compilera plus
+
+`Status::Atelier` entre dans `pipeline/src/schema.rs`. Le site importe ce crate
+et porte un `match` exhaustif :
+
+```rust
+// ONTBibleWebapp/src/infrastructure/corpus.rs:234
+statut: match source.status {
+    pipeline::Status::Locked => Statut::Acheve,
+    pipeline::Status::Brouillon => Statut::Brouillon,
+    //                            ← Status::Atelier manque
+},
+```
+
+**C'est l'effet voulu**, et son propre commentaire le dit deux lignes plus
+haut : « le contrat le dit maintenant en type plutôt qu'en chaîne ; la
+comparaison à `"locked"` tenait sur une orthographe ». La session du site est
+prévenue ; Android était déjà traité dans la même PR.
+
+### 2. Ce qu'un type neuf **ne** fait **pas** rougir
+
+Il casse les `switch` exhaustifs. Il ne casse **pas** une comparaison :
+
+```swift
+if stub.status == .brouillon { … }   // rend `false` pour .atelier
+```
+
+Quatre de ces comparaisons existaient — trois en Swift, une en Kotlin — et
+chacune laissait une unité non relue s'afficher **sans son avertissement**. Le
+compilateur reste muet : comparer deux statuts est légitime en soi.
+
+> **Le compilateur garde les formes, jamais les intentions.**
+
+La parade n'est pas un contrôle de forme : c'est de remplacer la comparaison
+par une **question exhaustive** — `faitReference`, `porteUnAvertissement`,
+`avertissement`, `publiable` — chacune un `switch` que le compilateur garde. Un
+statut neuf ne compile pas tant qu'on n'a pas dit ce qu'il implique.
+
+`scripts/eprouver-les-statuts.sh` interdit ensuite la comparaison brute hors
+des quatre fichiers qui définissent les questions. **Il ne porte pas la
+sûreté** — le `switch` la porte — et il ne devient légitime que parce que
+l'alternative existe.
+
+### 3. Le site date sa position et ses surlignages, jamais son profil
+
+Mesuré avant de corriger côté iOS : `updated_at` arbitre entre deux appareils,
+et **rien ne le touchait** dans l'app non plus. Signalé par l'auteur : « quand
+je modifie mon profil sur mon iPhone, iPad ou web, les infos se syncent pas ».
+
+Avant #408, personne ne gagnait les arbitrages et personne ne les jouait. **Depuis,
+l'app joue** — et tant que le site ne date pas ses écritures, un profil modifié
+sur le web sera écrasé au prochain échange. La session du site est prévenue.
+
+### Ce que l'atelier ne traverse pas, et c'est le point
+
+Le corpus d'atelier n'entre **jamais** dans `dist/`, que le site lit. Il part
+par `GET /atelier`, que le backend ne sert qu'à un compte portant le droit —
+parce que `dist/` est servi en clair sur `ontbible.com` : un drapeau posé dans
+la liseuse aurait caché l'écran en laissant le fichier ouvert.
+
+`scripts/corpus.sh` refuse de publier un `dist/` où figure `"status":"atelier"`,
+mesuré **sur le JSON produit** et non sur la variable qui a servi à le bâtir.
+Une épreuve de `schema.rs` fixe la forme exacte que ce grep cherche, pour qu'un
+passage à `to_string_pretty` ne le rende pas muet.
+
+### Et une leçon de mesure, répétée trois fois dans la journée
+
+- un `ls | head -1` sur deux `DerivedData` a fait installer un build vieux de
+  deux heures et demie — l'app se lançait, l'écran était plausible, seul le
+  comportement manquait ;
+- `1,9 Go de clones de xcodebuild` n'étaient pas des clones : c'étaient les
+  exemplaires que `tests.yml` crée **par runner**, et le script qui les rangeait
+  les aurait supprimés en plein job. Retiré sur signalement de Pinkha ;
+- `du` a annoncé 32 Go pour `CoreDevice/DeviceFS`, puis 83 Mo deux secondes
+  plus tard. Ce sont des **points de montage** : il comptait le contenu d'un
+  iPhone branché, pas la place du Mac.
+
+> **Une mesure exacte qui répond à une autre question que la sienne.** Chaque
+> fois, l'instrument regarde une porte, et la panne passe par l'autre.
+
+## 9 décembre 2026 — une autorisation donnée à un domaine, et les vingt pages qu'elle avalait
+
+La session du site a signalé un incident mesuré en production : une connexion
+Apple depuis Safari sur Mac aboutissait — le cookie de session était posé — et
+**l'app s'ouvrait à la place du navigateur**. L'auteur restait devant une page
+où rien ne semblait s'être passé.
+
+```text
+appleid.apple.com  →  302  /fr/compte/retour?code=…   non réclamé
+                   →  302  /fr/compte                 non réclamé
+                   →  308  /fr/liseuse/compte         RÉCLAMÉ par /fr/liseuse/*
+```
+
+> ==Une autorisation donnée à un préfixe est donnée à tout ce qui finira
+> dessous.== `/fr/liseuse/*` a été écrit le 29 septembre pour des liens de
+> lecture ; il a avalé une route d'authentification qui n'existait pas à cet
+> endroit quand on l'a écrit.
+
+Le site a posé trois exclusions en tête des composants de son
+`apple-app-site-association`. Puis il a demandé à Android d'en faire autant.
+
+### Le geste ne se transposait pas, et la portée était plus large
+
+Deux corrections sont remontées d'Android, et aucune n'était devinable depuis
+le dépôt du site.
+
+**Un filtre d'intention n'a pas d'exclusion.** `<data>` ne connaît que des
+matchers positifs — `path`, `pathPrefix`, `pathPattern`, `pathSuffix`,
+`pathAdvancedPattern`. Aucune forme négative, et pas de lookahead dans
+`pathAdvancedPattern`. Et `assetlinks.json` n'a pas d'équivalent au fichier
+d'Apple : `delegate_permission/common.handle_all_urls` accorde le **domaine
+entier**, sans champ de chemins.
+
+Là où le site ajoutait trois lignes, Android devait **réécrire la portée**.
+
+**Et la portée était tout le site.** Le filtre déclarait
+`<data android:scheme="https" android:host="ontbible.com" />` — sans aucun
+attribut de chemin. Un filtre sans chemin matche *tous* les chemins de l'hôte.
+
+Or l'app ne sait ouvrir qu'une forme : `LienProfond.web()` exige un segment
+`lire` ou `read`, et `MainActivity` sur `null` ne fait rien. Une vingtaine de
+pages publiques ouvraient donc l'app sur l'écran d'avant :
+
+```text
+/fr/accessibilite   /fr/le-pourquoi   /fr/l-auteur    /fr/lexique/…
+/fr/rechercher      /fr/conditions    /fr/assistance  /fr/confidentialite
+/fr/chuqqot         /fr/qahal         /fr/l-app       /fr/compte/…
+```
+
+`/fr/compte/retour` était le seul où c'était **nuisible** et non seulement
+décevant. Et il ne sert jamais à Android : le retour d'autorisation y arrive
+par le schéma privé, `ont://auth/callback`.
+
+### L'asymétrie qui donne à Android la seule vraie borne
+
+| plateforme | qui décide d'ouvrir l'app | ce qu'un correctif protège |
+|---|---|---|
+| **Android** | le filtre d'intention — l'app peut refuser | les installations **déjà faites** |
+| iOS | `apple-app-site-association` seul | les installations à venir |
+
+Sur iOS, `com.apple.developer.associated-domains` accepte un domaine et jamais
+un motif de chemin : le système ouvre l'app **avant** que son code tourne.
+Refuser la navigation n'y empêche pas l'interruption.
+
+Et une symétrie que le site a corrigée de lui-même : son fichier est servi par
+lui, mais il n'est pas relu à chaque requête. Il n'a donc pas l'agilité qu'on
+lui prête.
+
+> ==Un fichier servi n'est pas pour autant un fichier relu.==
+
+**Cette phrase a d'abord été écrite « relu *seulement* à l'installation », et
+ce « seulement » n'avait été mesuré par personne.** Le système rafraîchit aussi
+cette copie pour des apps déjà installées, à une cadence qu'aucune des trois
+sessions ne connaît. Corrigé le soir même, après que le site l'eut signalé à
+iOS et qu'iOS nous l'eut relayé.
+
+> ==Une restriction qu'on n'a pas mesurée se relit comme une garantie.== Et
+> celle-ci portait un calendrier : elle décidait si un élargissement du fichier
+> peut atteindre des appareils dont le parseur n'a pas encore la correction.
+
+### Deux défauts sortis de l'épreuve, et non du code
+
+Le correctif tient en quatre `<data>`. Ce qui a coûté, c'est de le prouver.
+
+**L'instrument se trompait dans le même sens que le défaut.** L'épreuve lit le
+manifeste comme du texte, et son matcher traitait « aucun attribut de chemin »
+comme « aucun chemin accordé » — l'inverse exact de la règle d'Android. Contre
+l'ancien manifeste, les refus passaient donc au **vert**.
+
+> ==Un instrument qui se trompe dans le même sens que le défaut ne peut pas le
+> voir.== Seuls les témoins positifs ont rougi — et c'est à eux qu'on l'a su.
+
+**Le manifeste n'était pas une entrée déclarée des épreuves.** Remis dans son
+ancien état, `:app:testDebugUnitTest` a rendu `BUILD SUCCESSFUL` sans rien
+relancer : un fichier lu à l'exécution par un test n'est pas une dépendance que
+Gradle connaît. Il a fallu `--rerun-tasks` pour voir le rouge.
+
+La CI part d'un arbre neuf et ne l'aurait jamais montré. ==C'est en local, là
+où l'on vérifie avant de pousser, que la régression serait passée.== Déclaré
+depuis dans `app/build.gradle.kts`, et vérifié par l'effet : le changement
+réveille l'épreuve tout seul.
+
+### Le second défaut, trouvé en mesurant le premier — et refermé le soir même
+
+`/fr/lire/…` **redirige en 308** vers `/fr/liseuse/bible/…`, la forme
+canonique — mesuré en production. Or ni iOS ni Android ne savaient la lire :
+les deux cherchaient un segment `lire`/`read`, que
+`/fr/liseuse/bible/bereshit/bereshit-1` ne porte pas.
+
+**Chaque passage partagé depuis le site produisait donc un lien qui, chez un
+lecteur ayant l'app, ouvrait l'app sur rien.** Ceux partagés depuis l'app
+marchaient — elle émet l'ancienne forme, et l'interception précède la
+redirection. ==Les deux moitiés se protégeaient l'une l'autre==, et c'est
+pourquoi personne ne l'avait vu depuis le déménagement du 29 septembre.
+
+Android l'a relevé et **passé à iOS** plutôt que de le corriger : il engage les
+deux parseurs, et les faire diverger contredirait l'énoncé que `LienProfond`
+porte lui-même — *iOS et Android doivent lire le même lien de la même façon*.
+L'auteur a tranché « les deux, dès maintenant » ; iOS a posé
+`Router.lectureVisee` en `78015f7`, Android son pendant segment pour segment.
+
+**Deux gardes, nommées par Android et tenues des deux côtés :**
+
+- **une égalité de segment, jamais un préfixe.** `segments[1] == "lire"` refuse
+  `/fr/lirelesnotes/…` gratuitement ; et le segment est désigné **par sa
+  position**, donc `/a/b/lire/x` n'est pas une adresse du site ;
+- **jamais `/<langue>/liseuse/` tout court** — le préfixe exact qui a avalé
+  `/fr/liseuse/compte` chez Apple. `liseuse` dit qu'on est dans l'app web ;
+  c'est `bible` qui désigne le corpus.
+
+Et une épreuve que le défaut appelait de lui-même : **les deux formes doivent
+rendre le même livre et la même unité.** Deux parseurs qui accepteraient les
+deux formes en les décomposant différemment seraient *pires* que celui qui en
+refusait une — le lien s'ouvrirait, au mauvais endroit, sans que rien ne le
+signale.
+
+### Ce que ça demande à chaque dépôt
+
+- **l'app Android** — PR #420 : le manifeste resserré aux quatre chemins de
+  lecture, et `LienProfond.web()` qui lit la forme canonique ;
+- **l'app iOS** — fait, `78015f7` sur `device` ;
+- **le site** — ses trois exclusions sont posées (sa PR #174). Il inscrit le
+  manifeste Android dans `association.rs`, à côté de son propre fichier, pour
+  que les deux bougent ensemble le jour d'une troisième langue : `/en/` est
+  **déjà déclaré** des deux côtés.
+
+### Ce que personne n'a mesuré, et qu'il ne faut pas supposer
+
+L'interception n'a **pas** été observée sur un appareil Android. Un build de
+debug porte une autre signature que les empreintes d'`assetlinks.json` : la
+vérification échouerait, et l'émulateur ne peut donc pas reproduire ce que fait
+l'app du Play Store. ==Ce qui est établi est structurel — le filtre accepte, le
+gestionnaire n'agit pas — et non constaté.==
+
 ## 9 décembre 2026, la nuit — un écran qui regarde le registre, sans pouvoir l'écrire
 
 L'auteur : « recupere les info a la session ios sur ladmin view je vais le
@@ -8149,6 +10604,7 @@ pas supposé.
   l'autre**.
 
 > ==Un banc qui n'hydrate pas compare un rendu serveur à une app vivante.==
+
 ## Le 10 décembre 2026 — une case qui se lisait cochée, et une barre volée
 
 Signalé par la session de typographie, capture à l'appui : dans le dialogue
@@ -8285,6 +10741,7 @@ l'habillage dans sa propre section.
 **Pour l'app : un crédit est faux.** `YouTab` écrit « Titres — Frank Ruhl
 Libre » ; ses titres sont en Jost depuis août (`ONTFonts.display`). Le site écrit
 Jost, et l'écart est signalé à ONT iOS/iPadOS.
+
 ## Le 10 décembre 2026 — la barre latérale portée depuis l'iPad
 
 L'auteur a mis l'app iPad et la webapp installée côte à côte, en paysage, et
@@ -8413,6 +10870,181 @@ le segment choisi du lexique    capsule sombre
   qu'elle floute, quand toute la rampe du site tient 343° ;
 - le bord droit de la barre tombe à **25,6 %** de la largeur d'écran chez
   elle, **23,2 %** chez nous.
+
+## 10 décembre 2026 — la forme de l'app s'engendre chez le site, et gagne un lecteur
+
+Le site ne porte plus la typographie de l'app à la main : son extracteur
+`scripts/jetons-de-l-app` résout désormais chaque `Font` d'`ONTTypography` en
+`CTFont` — famille, coupe, taille, rôle de couleur — et lit `ONTRadius`,
+`ONTLayout`, `ONTSpacing`. Le récit complet est chez lui ; voici ce que ça
+engage **ici**.
+
+### Ces symboles ont maintenant un lecteur de plus, et la CI ne le voit pas
+
+Renommer `ONTTypography`, l'un de ses treize styles, `ONTRadius`, `ONTLayout`,
+`ONTSpacing`, ou déplacer `app/Resources/Fonts`, **casse le portage du site**.
+Rien ici ne rougira : l'extracteur ne tourne pas dans notre CI, et un symbole
+Swift renommé proprement compile parfaitement.
+
+> ==Un symbole lu de l'extérieur n'est plus un détail d'implémentation, et rien
+> dans ce dépôt ne le dit.== C'est la même forme que `.github/scripts/`, dont
+> `pommier` et `pinkha` sont devenus les lecteurs du dehors.
+
+L'extracteur demande **macOS 26** (`Font.resolve(in:)`) : il ne tournera pas sur
+une machine plus ancienne, et ce n'est pas un défaut de l'app.
+
+### Le défaut que ce chantier a trouvé chez nous
+
+`ONTTypography.heading` déclare Jost demi-gras en `brandInk`. L'écran montrait
+du Literata en encre, depuis des semaines.
+
+`ONTTextRenderer.compose` pose la fonte et la couleur **sur chaque morceau** —
+`run.font = style.font`, `run.foregroundColor = style.color` — et un attribut
+porté par un morceau d'`AttributedString` passe devant le `.font()` du `Text`
+qui l'entoure. Les deux modificateurs de `ChapterView:1804` ne peignaient donc
+rien.
+
+**Arbitré par l'auteur : l'intention gagne**, l'intertitre sera Jost demi-gras.
+
+**Et un balayage a trouvé un second cas**, suggéré par la session macOS :
+`BlocDeFiche.swift:85` fait la même chose, sous cinq lignes de commentaire qui
+expliquent un arbitrage à quatre branches sur `level` et `titresPleins` —
+dont aucune n'a jamais été rendue.
+
+> ==Un raisonnement soigné posé sur un modificateur mort est plus trompeur
+> qu'un code sans commentaire : il atteste d'une intention, et le lecteur en
+> déduit qu'elle s'applique.==
+
+Le correctif descend donc dans `compose`, et non chez les appelants : deux
+d'entre eux posent déjà le même geste inefficace, un troisième le posera. Le
+style de fond doit servir de **défaut** que les nœuds raffinent, jamais d'une
+peinture appliquée après coup — sans quoi la glose, l'hébreu et les termes
+perdraient ce qui les distingue, et le texte s'afficherait, simplement
+uniforme. L'épreuve va par deux : que le fond arrive, **et** qu'un nœud qui a
+son propre style garde le sien.
+
+### Deux pièges de mesure, puisqu'ils se répètent
+
+- **Une capture non versionnée ne témoigne d'aucune branche.**
+  `app/Captures/brut/` est dans `.gitignore` ; les captures du 3 décembre
+  viennent de `brancher-les-drapeaux-de-la-vitrine`, et seul le reflog de cette
+  machine pouvait le dire. Dans six mois, la question n'aura plus de réponse.
+- **L'alignement du Mac sur iOS est ouvert** chez ONT MacOS, après ses
+  animations. Premier écart relevé : `.insetGrouped` n'existe pas sur macOS,
+  donc la liste groupée y est à **reconstruire**, pas à choisir.
+
+## 10 décembre 2026 — deux chaînes Rust sur la machine, et le témoin qu'un `unlink` a éteint
+
+**Le même piège a cassé l'app et le site le même jour, à quelques heures l'un
+de l'autre.** Deux chaînes Rust cohabitent sur cette machine, et le `PATH`
+décide laquelle répond :
+
+    /opt/homebrew/bin             formule `rust` — aucune cible croisée
+    /opt/homebrew/opt/rustup/bin  rustup — linux-gnu, wasm32, ios, ios-sim
+
+| dépôt | la cible qui manquait | ce que l'outil a dit |
+|---|---|---|
+| `ONTBibleApp` | `aarch64-unknown-linux-gnu` | `can't find crate for 'std'` |
+| `ONTBibleWebapp` | `wasm32-unknown-unknown` | « installez cette cible » — elle l'était |
+
+> Un outil installé deux fois n'est pas redondant : c'est celui qui gagne le
+> `PATH` qui décide, et il décide en silence.
+>
+> Un message d'erreur décrit l'état de l'outil qui parle, pas celui de la
+> machine. *(formulation de la session du site)*
+
+**Et le premier remède des deux côtés mesurait la déclaration, pas l'effet.**
+Demander `rustup target list --installed` répond « la cible est là » pour une
+chaîne dont le `rustc` n'est pas celui qui compilera. Vérifier la cible n'est
+pas vérifier l'effet : la garde fait désormais **compiler** `fn main(){}` vers
+la cible par chaque candidat, et retient le premier qui réussit.
+
+### Ce qui est porté, et ce qui ne l'est pas
+
+La règle de tri vit dans **`ONTBibleApp/scripts/choisir-la-chaine-rust.sh`**,
+sourçable et **prenant la cible en argument** — précisément pour que le site
+l'emploie sur `wasm32` sans la recopier. Elle mesure `rustc`.
+
+**Elle ne couvre pas `cargo`**, et c'est l'écart qui compte pour le site :
+`cargo leptos watch` échoue parce que `/opt/homebrew/bin/cargo` masque celui de
+rustup. Un candidat `~/.cargo/bin` n'y répond pas non plus — ce dossier ne
+porte que les sous-commandes, et il est **vide de `cargo` sur cette machine**.
+Qui portera la garde là-bas aura à l'étendre, pas seulement à la copier.
+
+### Le témoin a disparu le matin même où on le posait
+
+`brew unlink rust` a retiré `/opt/homebrew/bin/rustc` — le bon geste,
+`uninstall` étant refusé parce que `pommier` et `vm` déclarent
+`depends_on "rust" => :build`. Mais c'était **le seul candidat qui échouait**,
+donc la seule preuve locale que la boucle sait écarter.
+
+> Éteindre une voie éteint ses contrôles, et l'extinction est muette.
+
+D'où `eprouver-le-tri-de-la-chaine.sh`, qui **fabrique** ses candidats par
+`ONT_CANDIDATS_CHAINE` au lieu de les attendre de la machine — et dont le
+`rustc` de pacotille exige `--target` et un fichier source lisible, pour
+mesurer le contrat plutôt que l'appel. Cinq épreuves, cinq mutations qui les
+font rougir, une étape dans le job `tests`.
+
+Si un `brew upgrade` relie la formule, `command -v rustc` repassera sur
+`/opt/homebrew/bin` sans que personne le voie. Le déploiement s'en moque
+désormais ; `cargo` lancé à la main, non.
+
+### Et un piège de filtre, qui n'a rien de Rust
+
+La session du site a écrit `~/.cargo/bin/cargo` pour contourner Homebrew, puis
+filtré la sortie sur `^error` et lu « aucune erreur ». Le shell avait répondu
+`no such file or directory`, qui ne commence pas par `error`.
+
+> Un filtre qui ne connaît qu'une forme d'échec lit le silence comme un succès.
+
+C'est la même famille que le filtre de `xcodebuild` documenté dans la skill
+`simulateur-ont` : `grep -E "error:|BUILD"` noie `** BUILD SUCCEEDED **` sous
+les variables `BUILD_DIR`. Ancrer en début de ligne, et lire jusqu'au bout.
+
+## 10 décembre 2026, midi — un lemme dans les deux couches, et le contrôle qui manquait
+
+**La session du site a trouvé ce que le pipeline ne disait pas.** En comparant
+les deux fichiers qu'elle lit, elle a relevé un lemme présent dans l'un et
+l'autre :
+
+    glossary.json   160 lemmes
+    shemot.json     220 lemmes
+    en commun         1  →  moreh   (mêmes 63 blocs, strong « 4175 + 4176 »)
+
+Deux numéros de Strong, donc deux mots que le vault a réunis sur une fiche :
+מוֹרֶה « celui qui enseigne » et *Moreh*, le lieu d'Elon Moreh. Le titre seul
+les distingue — « moreh » au glossaire, « Moreh » chez les Shemot.
+
+| dépôt | ce que ça change |
+|---|---|
+| `ONTBibleApp` | le pipeline **rapporte** un recouvrement de corps identique et **refuse** le build si les corps diffèrent (PR #438) |
+| `ONTBibleWebapp` | rien à porter : sa route unique dédoublonne déjà, le glossaire gagne, et `chaque_shem_du_corpus_a_sa_fiche` le garde |
+| `ONTBibleTranslation` | **une question, pas une tâche** : scinder `moreh` en deux fiches ? Le rapport de build la pose à chaque construction |
+
+> Un contrôle qui vérifie chaque élément contre l'ensemble ne voit jamais deux
+> éléments qui se percutent entre eux.
+
+`liens_morts` demande « ce lemme a-t-il une entrée ? », jamais « a-t-il **la
+bonne** ? ». Le cas bénin — même corps — se rapporte ; le cas dangereux — un
+lecteur qui touche un mot et reçoit l'autre sens — arrête le build.
+
+### Ce que l'app et le site font du même mot, et ce n'est pas la même chose
+
+L'arbitrage « le glossaire gagne » est écrit deux fois, dans le même sens :
+`niveau_trois::Index::cible` côté app, le `HashSet` d'insertion côté site.
+**Mais il ne joue pas au même endroit.** Dans l'app, il ne vaut qu'au niveau 3,
+la translittération en prose ; le corps du texte mène au Shem — les deux nœuds
+de `bereshit.json` sont `{"t":"shem","v":"Moreh"}`. Le site, avec une route
+unique, ouvre le glossaire partout.
+
+Même corps des deux côtés, donc le lecteur lit la même chose. Seul le titre
+change de casse : « Moreh » dans l'app, « moreh » sur le site. Le site décide
+s'il veut une exception ; rien ne l'y oblige.
+
+Et le glossaire de `moreh` est dans les `unusedEntries` du manifeste : aucune
+occurrence balisée. Le recouvrement était **inerte d'un côté**, ce qui explique
+qu'il ait tenu sans que personne le voie.
 
 ## 10 décembre 2026 — un droit qui suivait déjà la personne, et l'écran qui disait le contraire
 
@@ -8611,56 +11243,187 @@ ONTBibleApp.
 > « attente », « seuil » sont les deux à la fois : on ne les renomme que là où
 > ils sont une classe, jamais dans une phrase.
 
-## 10 décembre 2026, le soir — la feuille du compte empile ses écrans, et le site garde fournisseur et adresse
+## 10 décembre 2026, après-midi — Android ouvre l'administration, et ferme la course qu'elle aurait ouverte
 
-**Ce que ça change pour le backend : un champ de plus lu sur le fil.** Le site
-garde l'`email` que la `Session` du backend rend à la connexion — il existait,
-le site le jetait. L'épreuve de contrat du site
-(`backend_session_has_the_types_we_assume`) le relève désormais :
-`email: Option<String>`. Le renommer, ou le passer en `String`, la fait
-rougir, et c'est voulu. La règle du backend est suivie telle quelle : absent au
-rafraîchissement, le client garde celui qu'il avait.
+PR #441, le pendant Android de #440. Sur deux décisions de Gloire relayées par
+iOS avec ses mots : une section « Administration » au-dessus de « Compte » pour
+qui porte le droit `administration`, et l'onglet « Vous » qui devient « Compte »
+— « compte en FR, account en EN ».
 
-Le **fournisseur**, que le backend ne rend jamais, est inscrit par le site
-lui-même au retour OAuth, dans son cookie de session. Rien n'est demandé au
-backend ; un champ `provider` qui apparaîtrait dans sa `Session` ferait rougir
-la même épreuve, pour qu'on décide lequel fait foi.
+### Un deuxième appelant authentifié rend une course atteignable
 
-**Pour l'app : rien à changer.** La carte d'identité du site est
-`EnTeteDuProfil`, lue dans le Swift. Une mesure peut lui servir : sur la capture
-de l'iPad, le `.secondary` de cette carte vaut le **blanc à 50 %** (la pomme :
-`#92878A` sur `#261016`, α 0,498 sur les trois canaux), là où la note et les
-en-têtes de la même feuille valent le gris système `#EBEBF5` à 60 %. Deux
-mécanismes : l'étiquette d'un `NavigationLink`, et `secondaryLabel`.
+Le backend fait tourner le jeton long : chacun ne sert qu'une fois
+(`consume_refresh`). Android efface le coffre sur un rafraîchissement refusé.
+Tant que `/sync` était le seul appelant authentifié, rien ne se croisait ;
+`/droits` en ajoute un second, lancé à l'ouverture de l'onglet pendant que la
+synchronisation de lancement tourne peut-être encore.
 
-**Pour le vault : rien.**
+```
+synchronisation : R → accepté, R2 écrit
+onglet Compte   : R → refusé → effacer()   ← emporte R2 avec lui
+```
 
-> ==Un écouteur inscrit à chaque montage doit être retiré au démontage.== La
-> feuille du compte est montée par chaque page ; ses écouteurs `popstate` et
-> `keydown` ne l'étaient jamais, et lisaient ensuite un signal détruit — ce que
-> `reactive_graph` fait paniquer, en débogage comme en production. Établi dans
-> le code et dans la source de la bibliothèque ; pas reproduit dans un
-> navigateur.
+`ServiceDeCompte.jetonValide()` est devenu l'unique chemin, sous verrou, avec
+une seconde lecture sous le verrou. Retiré, l'épreuve répond
+`expected:<1> but was:<2>`.
 
-## 10 décembre 2026, le soir — 213 lignes de commentaires que le renommage avait rendues fausses
+> ==Un défaut de concurrence n'existe pas tant qu'il n'y a qu'un appelant.== Il
+> naît du deuxième, dans un commit qui ne touche pas au code fautif.
 
-Le renommage traduisait aussi ce que les commentaires citent entre accents
-graves. C'est juste pour un nom de code — `PageDeLecture` devient
-`ReadingPage` —, et faux pour tout le reste : `GET /droits` était devenu
-`GET /rights`, `ont.lecture` était devenu `ont.reading`, `"nom"` était devenu
-`"name"`, et `/fr/le-pourquoi` était devenu `/fr/le-reason`. Une route du
-backend, une clé du navigateur, une valeur JSON ou une adresse servie n'ont
-pas changé de nom, et le commentaire mentait.
+**L'état des trois clients, ce jour :**
 
-La règle : un passage cité ne suit le renommage que s'il est du **code pur**.
-Une barre oblique, un guillemet, un point, un `=` ou un `*` signalent qu'il
-nomme autre chose, et il garde son texte. La correction a été obtenue en
-rejouant le renommage avec cette règle sur le `main` d'avant, puis en
-appliquant la seule différence : 213 lignes, toutes dans des commentaires.
+| client | un seul rafraîchissement à la fois | ce qu'un refus coûte |
+|---|---|---|
+| iOS | oui — `refreshTask` dans `APIClient.jetonValide()` | — |
+| Android | **oui depuis #441** — verrou dans `ServiceDeCompte` | effaçait le coffre : déconnexion |
+| site | **non, et nommé** dans `src/api.rs` : borné à un par requête, pas entre requêtes parallèles | la requête se comporte « sans compte » |
 
-> ==Un nom cité n'est pas toujours un nom du code.== Le même mot peut désigner
-> un identifiant qu'on renomme et une adresse qu'on ne touche pas, et seule sa
-> forme dit lequel des deux.
+Le site ne peut pas le réparer comme les deux apps : elles sont **un processus**,
+où un verrou suffit ; lui sert des requêtes concurrentes sans mémoire partagée
+entre elles. Ce n'est pas un retard, c'est une autre forme du problème.
+
+### La langue par défaut est l'anglais, sur les deux apps
+
+Première localisation d'Android : vingt clés, celles du catalogue iOS au mot
+près. Pour une langue tierce, Gloire a choisi l'anglais — « comme iOS » —, en
+sachant que le reste de l'app est encore écrit en français : un téléphone
+allemand voit « Account » au-dessus d'écrans en français. Sa note : « chacun sa
+langue ».
+
+Sur Android, ça **inverse** le défaut habituel : `values/` porte l'anglais, et
+le français vit dans `values-fr/`. Vérifié à l'écran : `en-US` → Account,
+`fr-FR` → Compte, `de-DE` → Account.
+
+### Trois rôles de couleur que seul iOS avait
+
+Succès, danger, avertissement, portés de `ONTGamme.swift` **en flottants**, au
+bit près — une conversion hexadécimale arrondit, et deux plateformes qui
+prétendent la même teinte à un cran près ne la portent plus. iOS les avait
+vérifiés sur deux fonds ; Android a quatre peaux, et `ContrastesTest` les
+éprouve toutes, **page et carte** — c'est dans une carte qu'ils s'affichent.
+Le plus bas : 4,64:1.
+
+### Ce qui n'a pas été vu
+
+La section et l'écran du registre exigent une session qui porte le droit
+`administration` ; l'émulateur n'en a pas. Ils sont gardés par leurs épreuves,
+pas par un regard.
+
+### Le même défaut, un cran plus loin — trouvé par iOS en portant le premier
+
+En portant la course chez elle, la session iOS a trouvé autre chose : son
+chemin unique de renouvellement **jetait la session sur toute erreur**, réseau
+coupé compris. Elle a demandé à Android de vérifier si « refus » voulait bien
+dire 401 dans son code, et pas « exception ».
+
+Il ne le voulait pas. `poster` rendait `null` sur toute exception **et** sur
+tout statut autre que 200, et le rafraîchissement effaçait le coffre sur ce
+`null`. Un lecteur qui ouvrait l'app **hors ligne**, jeton d'accès expiré, était
+déconnecté par la synchronisation de lancement.
+
+Ce qu'est un refus, lu côté backend et non supposé : `consume_refresh` rend
+`SessionInvalid` → **401** ; une panne de la base rend `Storage` → **500**.
+`poster` rend désormais trois issues — reçue, statut, coupure — et **seul un
+401 efface**. Le même aplatissement faisait annoncer « connexion refusée » à
+un lecteur simplement hors ligne ; il lit maintenant « injoignable ».
+
+`RefusOuCoupureTest`, écrite avant le correctif et lancée contre l'ancien
+code : trois rouges (coupure, 500, connexion hors ligne), deux verts — dont le
+témoin inverse, un 401 efface toujours.
+
+> ==Une coupure réseau ne dit rien de ce qu'elle empêche de savoir.== (iOS)
+>
+> Et un type qui fusionne deux issues ne peut pas être lu par l'appelant comme
+> deux. `SessionDto?` disait « refusé » et « injoignable » avec le même `null`.
+
+### Et la dernière fusion de la famille : un `null` qui disait deux choses — PRO-265
+
+`jetonValide()` rendait `null` pour « pas de session » comme pour « réseau
+coupé ». Hors ligne avec un jeton expiré, le registre lisait une session perdue
+et disait « Reconnectez-vous » à une session intacte. iOS avait la même forme
+— un `try?` qui écrasait `.offline` — et l'a fermée dans #442 ; Android en
+reprend la table des issues :
+
+| le jeton | le registre |
+|---|---|
+| aucune session, ou refusé (401) | non connecté |
+| coupure | **injoignable** — « Réessayer » a un sens |
+| statut serveur `n` | serveur (`n`) |
+
+Kotlin n'a pas d'exception vérifiée : `jetonValide()` lève
+`RenouvellementImpossible`, et c'est `RegistreHorsLigneTest` qui en tient le
+contrat, sur la chaîne réelle compte puis registre. La synchronisation l'absorbe
+— sans quoi chaque lancement hors ligne enverrait une exception à Sentry.
+
+Trois défauts dans la même journée, et la même forme les trois fois :
+**un type trop pauvre pour les issues qu'il porte.** Une fonction qui renouvelle
+avait deux chemins ; `poster` fondait refus et coupure dans un `null` ;
+`jetonValide()` fondait absence et coupure dans un autre.
+
+## 10 décembre 2026, fin d'après-midi — Android lit de gauche à droite, nomme l'app en sept langues, et lit trois arbres
+
+Trois PR fusionnées sur `device`, chacune sur une décision de Gloire relayée
+par iOS : #449, #450, #451.
+
+### La page de lecture était renversée depuis toujours — #449, PRO-267
+
+`android:supportsRtl` est vrai depuis longtemps. Tout téléphone réglé en
+arabe, en hébreu ou en persan lisait donc une page renversée, **sans qu'aucune
+de nos traductions y soit pour rien** : Android renverse selon la langue de
+l'appareil, et non selon la langue résolue de l'app. iOS, qui suit la langue
+résolue, n'avait pas ce défaut.
+
+Vu en `ar-EG` : le corps français aligné à droite, l'appel de note rejeté en
+bout de ligne, « 9:18-29 בְּרֵאשִׁית Genèse ». Et pendant le geste, une
+incohérence : le creux est tracé en coordonnées physiques, alors que la
+pastille du numéro passe par `Modifier.offset`, qui suit la direction. La page
+se creusait à droite, et le numéro s'affichait au bord gauche, à demi hors de
+l'écran.
+
+La règle, arbitrée par iOS pour les trois plateformes : **le chrome se renverse,
+la lecture non.** Un seul `LocalLayoutDirection provides Ltr`, à l'entrée de
+`GlissementDUnite`, qui contient le texte.
+
+Reste, pour le catalogue des sept langues : un isolat Unicode (FSI…PDI) autour
+de chaque valeur interpolée. Dans un paragraphe de droite à gauche, un nombre
+en tête de chaîne change de place : en hébreu, « 0 dans le texte · 0 dans les
+gloses » s'affiche « dans le texte · 0 dans les gloses 0 ».
+
+### Le nom de l'app, et la signature qui ne le suit pas — #451, PRO-268
+
+« Bible » se traduit, « ONT » reste : La Bible ONT · ONT Bible · ONT聖書 ·
+ONT-Bibel · La Biblia ONT · התנ״ך ONT · ONT圣经. `app_name` vit désormais
+**une seule fois**, dans `ontfeatures`. Le manifeste, le widget et le titre de
+l'onglet Bible le lisent tous.
+
+**La signature d'un verset partagé reste « La Bible ONT » partout.** Elle nomme
+la traduction, pas l'app (Gloire : « c'est un peu le nom de la trad »). Elle
+suit la langue du texte partagé, et non celle de l'appareil.
+
+Le gershayim de תנ״ך (U+05F4) se confond à l'œil avec un guillemet droit.
+`NomDeLAppTest` vérifie chaque nom au point de code. Ses ressources sont
+déclarées en entrée de la tâche Gradle, sans quoi un changement de nom laisserait
+l'épreuve `UP-TO-DATE`. C'est le défaut du manifeste du 9 décembre, et le même
+remède.
+
+### Lire une adresse n'est pas la réclamer — #450, PRO-266
+
+Le site passe `/liseuse/` à `/reader/` (sa PR 204). L'app lit désormais
+`liseuse`, `reader` et `webapp`, toujours suivis de `bible`, par égalité de
+segment. **Le manifeste ne bouge pas** : les App Links restent bornés à `lire`
+et `liseuse/bible`. Ce que l'app sait lire et ce qu'elle réclame au système sont
+deux listes distinctes, et seule la première s'est élargie.
+
+### Deux instruments qui ont répondu sans mesurer
+
+- **zsh ne découpe pas une variable en mots.** `for n in $liste` a tourné une
+  seule fois, avec les quatre numéros de PR dans un seul `n`. Une boucle de
+  fusion a classé les quatre PR en « pas ouverte », et n'a rien fusionné.
+- **Une relance efface la preuve.** `tests.yml` ne téléverse aucun artefact. Le
+  `.xcresult` vit sur le disque du runner, et le run suivant l'écrase. Relancer
+  un test iOS rouge pour débloquer une PR Android a détruit la seule pièce qui
+  départageait une lenteur d'une course. Le geste correct est de copier le
+  `.xcresult` depuis le runner **avant** la relance.
 
 ## 10 décembre 2026, le soir — gérer les droits depuis les apps, avec un socle
 
@@ -8730,6 +11493,187 @@ n'embarquait aucun corpus. Le cliquet vit dans `scripts/workshop-corpus.sh` et
 lit la vérité dans le paquet de la Lambda elle-même ; il est éprouvé par
 `test-workshop-corpus.sh`, qui rougit contre trois mutants. PRO-273.
 
+## 10 décembre 2026, l'après-midi — l'interface de l'app se traduit, et vingt-neuf phrases ne l'auraient jamais été
+
+**Demande de l'auteur**, son iPhone réglé en anglais : « Account » dans la barre
+d'onglets, et tout le reste en français. Le catalogue (`Localizable.xcstrings`,
+français en langue source) est posé par #440 ; ce chantier le remplit, un
+paquet à la fois.
+
+**L'inventaire, mesuré et non estimé : 402 textes distincts** — 193 titres
+SwiftUI qu'une entrée au catalogue suffit à traduire, 229 `String` construites
+dans le code qu'il faut d'abord changer. Le relevé par motif en annonçait 202 :
+il ne voyait ni ONTKit ni ONTData, qui portent 92 textes sans aucune vue —
+erreurs, couleurs de surlignage, thèmes, « Chapitre %@ ».
+
+### Vingt-neuf phrases qu'aucun catalogue n'aurait traduites
+
+    Text("Les chuqqot sont écrites et attendent leur validation. "
+         + "Elles paraîtront ici une à une…")
+
+`+` n'existe pas pour `LocalizedStringKey`. L'expression est donc une `String`,
+et `swiftc -dump-ast` le montre : `Text` choisit `init<S: StringProtocol>(_:)`,
+l'affichage tel quel, et non `init(_:tableName:bundle:comment:)`.
+
+> ==Une forme qui paraît traduisible et ne l'est pas ne se voit qu'en
+> changeant de langue.== Et l'on ne change de langue qu'à la fin.
+
+28 étaient entièrement littérales et ont été réécrites mécaniquement en un
+seul littéral — multiligne, avec `\` en fin de ligne, là où la phrase est
+longue. La 29ᵉ mêlait du code (`"…les " + LibelleDUnite.noms(…) + " sont
+verrouillés."`) : réécrite à la main en interpolation. Chacune a été **relue
+par l'arbre du compilateur** après réécriture : même valeur exacte, désormais
+classée titre. Le contrôle `scripts/check-translations.py`, dans le job
+`tests`, refuse désormais la trentième, partout.
+
+Le premier compte disait 28, parce que l'outil ne reconnaissait que les
+concaténations **entièrement** littérales. La forme voisine — `x ?? "défaut"`,
+un ternaire dont une branche est du code — donne aussi une `String`. Elle est
+inventoriée, et se règle avec son paquet : le remède n'est pas mécanique.
+
+### L'instrument a menti quatre fois, sans erreur
+
+`swiftc -dump-parse` (6.4.2) : il n'écrit jamais le contenu d'un `#if` ; après un
+`typealias` à type attribué, il range les déclarations suivantes sous une même
+clé vide, qu'un `dict` réduit à la dernière ; il écrit deux fois chaque
+`let x = "…"` et chaque cas d'`enum`. Le premier relevé était faux de ces
+quatre façons, et bien formé.
+
+D'où un lexer indépendant, et une règle : **l'arbre et le lexer comptent
+autant de littéraux, fichier par fichier**, ou le contrôle échoue.
+
+> ==Un second instrument qui doit concorder avec le premier vaut mieux que
+> n'importe quelle relecture du premier.== Aucune des quatre fautes ne se
+> voyait dans la sortie ; toutes se voyaient dans le désaccord.
+
+### Ce qui traverse, et à qui
+
+| dépôt | ce qui le concerne |
+|---|---|
+| `ONTBibleApp` | le contrôle, les 28 phrases, puis les catalogues paquet par paquet |
+| `ONTBibleWebapp`, Android | **une table de terminologie FR → EN** viendra avec le premier catalogue, pour que les trois clients disent les mêmes mots |
+| `ONTBibleTranslation` | rien — le corpus reste français, c'est l'objet de l'app |
+
+Ce qui ne se traduit jamais : le corpus, les termes hébreux et ONT, les clés de
+contrat (`atelier`, `administration`), les identifiants, les noms d'usage.
+
+## 10 décembre 2026, le soir — Android accorde et retire des droits, et trois règles qu'iOS tenait
+
+#460, PRO-278 : le pendant Android de l'écran iOS (#461). Une seule vue —
+une ligne par droit connu, le socle verrouillé, un interrupteur pour le reste,
+l'ajout et le journal dans la même liste —, sur les choix de Gloire validés au
+sélecteur.
+
+### Le contrat, lu dans le backend et non attendu d'un client
+
+`droits` d'une ligne du registre est l'**effectif** (`socle ∪ accordes`) :
+l'interrupteur se lit sur `accordes`. `par`, au journal, est un **identifiant**.
+Le journal arrive du plus récent au plus ancien — contrat du port `journal`.
+`socle` et `accordes` absents se lisent en `null`, pas en `[]` : une liste vide
+ferait proposer des interrupteurs à un serveur qui n'a pas le `PUT`. Les deux
+décodeurs concordent.
+
+### Deux règles d'iOS qui fermaient deux défauts de #460, avant la fusion
+
+| règle | sans elle |
+|---|---|
+| l'ajout envoie `cochés ∪ accordés existants`, sujet sans la casse | ajouter l'administration à qui avait l'atelier le lui retirait — la route pose un état |
+| une requête à la fois **par personne** | deux bascules en vol partaient du même `accordes` ; la seconde effaçait la première |
+
+La fusion automatique était armée quand iOS les a envoyées : arrêtée d'abord,
+alignée ensuite, chaque règle éprouvée par un témoin qui rougit sans elle.
+
+### Une requête « en vol » ne se voit que si l'épreuve la retient
+
+La règle 2 ne s'éprouve pas avec un serveur imité qui répond aussitôt : la
+fenêtre où deux bascules se croisent n'existe jamais. L'épreuve instrumentée
+retient la réponse (`CompletableDeferred`) et vérifie, pendant ce temps, que
+l'autre interrupteur est grisé. iOS a repris la méthode (`HeldRights`,
+`CheckedContinuation`) — sa PR affirmait la règle éprouvée en CI sans qu'aucune
+épreuve la tienne.
+
+> Une règle de concurrence éprouvée par un double qui répond tout de suite
+> n'est pas éprouvée : la course a besoin du temps que le double supprime.
+
+Première épreuve instrumentée de `ontfeatures`. **La CI ne la lance pas** — la
+commande est en tête du fichier. Ses captures en Mystique ont montré deux
+choses : un fond blanc qui venait du banc d'essai et non de l'écran, et un
+« Ajouter » qui avait l'air actif sans rien faire, atténué depuis.
+
+## 10 décembre 2026, le soir — la feuille du compte empile ses écrans, et le site garde fournisseur et adresse
+
+**Ce que ça change pour le backend : un champ de plus lu sur le fil.** Le site
+garde l'`email` que la `Session` du backend rend à la connexion — il existait,
+le site le jetait. L'épreuve de contrat du site
+(`backend_session_has_the_types_we_assume`) le relève désormais :
+`email: Option<String>`. Le renommer, ou le passer en `String`, la fait
+rougir, et c'est voulu. La règle du backend est suivie telle quelle : absent au
+rafraîchissement, le client garde celui qu'il avait.
+
+Le **fournisseur**, que le backend ne rend jamais, est inscrit par le site
+lui-même au retour OAuth, dans son cookie de session. Rien n'est demandé au
+backend ; un champ `provider` qui apparaîtrait dans sa `Session` ferait rougir
+la même épreuve, pour qu'on décide lequel fait foi.
+
+**Pour l'app : rien à changer.** La carte d'identité du site est
+`EnTeteDuProfil`, lue dans le Swift. Une mesure peut lui servir : sur la capture
+de l'iPad, le `.secondary` de cette carte vaut le **blanc à 50 %** (la pomme :
+`#92878A` sur `#261016`, α 0,498 sur les trois canaux), là où la note et les
+en-têtes de la même feuille valent le gris système `#EBEBF5` à 60 %. Deux
+mécanismes : l'étiquette d'un `NavigationLink`, et `secondaryLabel`.
+
+**Pour le vault : rien.**
+
+> ==Un écouteur inscrit à chaque montage doit être retiré au démontage.== La
+> feuille du compte est montée par chaque page ; ses écouteurs `popstate` et
+> `keydown` ne l'étaient jamais, et lisaient ensuite un signal détruit — ce que
+> `reactive_graph` fait paniquer, en débogage comme en production. Établi dans
+> le code et dans la source de la bibliothèque ; pas reproduit dans un
+> navigateur.
+
+## 10 décembre 2026, le soir — 213 lignes de commentaires que le renommage avait rendues fausses
+
+Le renommage traduisait aussi ce que les commentaires citent entre accents
+graves. C'est juste pour un nom de code — `PageDeLecture` devient
+`ReadingPage` —, et faux pour tout le reste : `GET /droits` était devenu
+`GET /rights`, `ont.lecture` était devenu `ont.reading`, `"nom"` était devenu
+`"name"`, et `/fr/le-pourquoi` était devenu `/fr/le-reason`. Une route du
+backend, une clé du navigateur, une valeur JSON ou une adresse servie n'ont
+pas changé de nom, et le commentaire mentait.
+
+La règle : un passage cité ne suit le renommage que s'il est du **code pur**.
+Une barre oblique, un guillemet, un point, un `=` ou un `*` signalent qu'il
+nomme autre chose, et il garde son texte. La correction a été obtenue en
+rejouant le renommage avec cette règle sur le `main` d'avant, puis en
+appliquant la seule différence : 213 lignes, toutes dans des commentaires.
+
+> ==Un nom cité n'est pas toujours un nom du code.== Le même mot peut désigner
+> un identifiant qu'on renomme et une adresse qu'on ne touche pas, et seule sa
+> forme dit lequel des deux.
+
+## 10 décembre 2026, le soir — les noms d'usage d'avant la réservation se réservent à la synchronisation
+
+**Relevé par Gloire** sur l'écran des droits : un `@nom` qu'une testeuse porte
+bel et bien s'affichait « personne ne le porte ». L'app envoie le nom avec le
+profil depuis le 28 août (#130) ; le serveur ne le réserve que depuis le
+9 décembre (PRO-189), et seulement quand un nom **nouveau** arrive. Un nom posé
+entre les deux n'avait donc pas de ligne `NAME#`, et rien ne la créait jamais :
+
+| ce qui lit le nom | où | ce que ça donnait |
+|---|---|---|
+| le droit | le profil | passait |
+| l'écran des droits (`designe`) | la réservation | « personne ne le porte » |
+| `GET /noms/{nom}` | la réservation | « libre » — n'importe quel compte pouvait le prendre |
+
+Désormais, chaque `PUT /sync` qui porte un profil réserve le nom **déjà stocké**
+s'il ne l'est pas. Un conflit d'avant la règle — deux comptes au même nom — se
+journalise et ne fait **jamais** échouer la synchronisation : le lecteur n'y
+peut rien, et un humain tranche.
+
+**Pour le site et Android** : rien à porter — même contrat, mêmes réponses. Les
+trois écrans des droits passeront à « oui » pour ces noms dès que leur porteur
+ouvrira son app.
+
 ## 10 décembre 2026, le soir — l'écran des droits se modifie, tout dans une seule vue
 
 **Gloire a validé l'écran au sélecteur** (« Oui, comme proposé »), puis l'a
@@ -8753,7 +11697,182 @@ fassent la même chose :
 
 Rien à porter côté vault : il n'a pas d'écran.
 
+## 10 décembre 2026, le soir — un renvoi vers une restitution devient un lien, et un livre numéroté aussi
+
+**Gloire** : « les quotes qui ne sont pas cliquables ». Mesuré dans l'atelier :
+499 citations, 63 liées. Presque toutes les autres renvoient à des livres pas
+encore traduits — Ésaïe, Psaumes, Jérémie — et le resteront jusqu'à leur
+traduction, **sur sa décision**. Trois formes, elles, visaient un livre présent
+et restaient du texte (PRO-284) :
+
+| forme | exemple | ce qui manquait |
+|---|---|---|
+| une restitution | « Sefar Gibbaraya 10:17 » | aucune de ses unités n'a de plage reçue ; elle se lit désormais dans la numérotation de ses unités, et un verset que l'unité ne porte pas ne pose aucun lien |
+| un mot de phrase devant le livre | « En Genèse 2:7 » | lu comme un livre nommé « En Genèse » ; un échec ne consomme plus que son premier mot |
+| un chiffre devant le nom | « 1 Rois 22:21 » | le motif ne voyait que « Rois » ; et « 2 Hénoch » ne retombe jamais sur « Hénoch » |
+
+Mesuré sur le paquet d'atelier de `prive/main` `796bfbd`, puis sur `ace96ef`,
+celui qui est parti : **onze liens de plus**
+— neuf vers la restitution, deux « En/Et Genèse » —, et **rien d'autre ne bouge** :
+ni les liens ni les cibles des nœuds `reference` des cinq livres publics qu'il
+porte. Le chiffre ne lie rien aujourd'hui — *1 Hénoch* n'a pas encore d'unité —,
+mais sans lui, ses trente-cinq renvois n'auraient pas pu l'être le jour venu.
+
+**Pour le vault** : rien à changer dans l'écriture. « Livre N:V » vers une
+restitution se lit « unité N, verset V » ; un chiffre devant un nom
+en fait partie.
+
+**Pour le site** : rien à porter. Les liens sortent sous la même forme,
+`/fr/lire/<livre>/<unité>?v=<n>#v<n>`, que la liseuse suit déjà.
+
+Le corpus d'atelier part avec ce changement : `796bfbd`, 215 unités — les dix
+unités 0 versées dans leur unité 1, un verset par phrase (décisions de Gloire,
+faites par le Vault). Le cliquet est levé pour **cette** baisse seule, vérifiée
+unité par unité contre le servi : exactement les dix unités 0, aucune ajoutée.
+
+## 10 décembre 2026, le soir — même vault, même octet : *vayomer bilibbo* devient inerte
+
+**Le même vault, construit quatre fois par le même binaire, donnait deux
+`dist/`.** La forme *vayomer bilibbo* est déclarée dans les `## Formes` de
+`lexique/lev.md` **et** dans celles de `lexique/ʾamar.md`. Le pipeline lisait
+les fiches dans une `HashMap`, dont l'ordre change à chaque processus, et
+gardait la première fiche rencontrée. Le niveau 3 ouvrait donc l'une ou
+l'autre fiche selon l'exécution. Relevé par la session « assisante Vault »
+en éprouvant le déménagement du corpus, et confirmé par iOS.
+
+**Le remède** (`forms_declared_by_cards`, `build.rs`) : une forme que deux
+fiches déclarent **reste inerte**, et le rapport la nomme sous « Formes que
+plusieurs fiches déclarent ». Un ordre alphabétique aurait rendu la sortie
+reproductible sans la rendre juste : le §2.5 ter du vault refuse la
+devinette. `tests.yml` gagne l'étape « Même vault, même octet », qui
+construit deux fois, dans deux processus, et compare.
+
+| qui | ce que ça change |
+|---|---|
+| **iOS, Android, site** | rien à porter. *vayomer bilibbo* **cesse d'être touchable**, et ce n'est pas une régression : le mot attend que le vault tranche |
+| **vault** | choisir la fiche qui garde *vayomer bilibbo*, et la retirer de l'autre. Le mot redevient touchable à la construction suivante |
+| **déploiements** | un paquet reconstruit redevient identique au paquet vérifié |
+
+> ==Une sortie qui dépend de l'ordre d'une `HashMap` n'est pas une sortie,
+> c'est un tirage.== Rust mélange cet ordre exprès, à chaque lancement ; JS et
+> Python le gardent. La garde n'est pas de se souvenir de ce piège, c'est de
+> construire deux fois et de comparer.
+
+## 10 décembre 2026, le soir — les notifications passent par iOS : la demande au lancement, la bannière app ouverte, et plus de bandeau d'atelier
+
+**Gloire**, capture du bandeau de l'atelier qui poussait tout l'écran vers le
+bas : « il faut que l'app demande d'avoir le droit d'envoyer des notifs
+lorsqu'on l'ouvre […] elle peut utiliser le système natif iOS comme toutes les
+apps ».
+
+| avant | après, sur iOS |
+|---|---|
+| un bandeau maison en haut, dans le flux | une notification d'iOS : bannière, centre de notifications |
+| la demande ne partait que d'un réglage (verset du jour, push) | la demande au lancement, après l'ouverture animée |
+| app ouverte, iOS cachait toute notification | un délégué `willPresent` : la bannière paraît app ouverte |
+| toucher une nouveauté ouvrait l'accueil | elle ouvre le livre, par `ont://read/<livre>` |
+
+**Ce qui ne change pas** : le push distant reste un choix explicite
+(`PushDistant`) — la demande d'iOS n'envoie rien nulle part. Et **un contretemps
+de l'atelier ne notifie pas** : hors ligne, chaque ouverture en produirait une.
+
+**Sous automatisation, aucune demande** : épreuves hébergées
+(`XCTestConfigurationFilePath`), vitrine (`-les-deux-registres`), tests
+d'interface (`-noNotificationPrompt`, posé par `XCUIApplication.ont()`). **Un
+test d'interface neuf lance l'app par `XCUIApplication.ont()`**, sans quoi
+l'alerte système couvre l'écran sur chaque simulateur jetable. Le drapeau
+`-bandeauDeLAtelier` devient `-workshopNotification`.
+
+**Pour Android** — iOS décide, Android applique : demander `POST_NOTIFICATIONS`
+(Android 13 et plus) au lancement, après l'ouverture, jamais sous
+instrumentation ; la mise à jour de l'atelier en notification système, sur
+réussite seulement ; toucher une nouveauté ouvre le livre.
+
+**Pour le Mac** : rien n'est touché — `ONTMacApp` et `RacineMac` ont leur
+propre entrée. `AvecOuverture(afterOpening:)` et `NotificationPresenter` sont
+prêts à servir ; la session macOS décide.
+
+**Pour le site** : rien.
+
+### Sur Android : la demande au lancement, et ce qui n'a pas d'objet
+
+`LaunchNotificationPrompt` demande `POST_NOTIFICATIONS` quand l'ouverture
+s'efface — `AvecOuverture(afterOpening = …)`, une fois par processus, comme
+l'ouverture elle-même. Sous Android 13, rien à demander : la permission est
+accordée d'office.
+
+**Une fois par installation, et c'est l'écart avec Android.** iOS ne repose
+jamais la question ; Android la repose après un premier refus. L'app retient
+donc qu'elle a demandé (`shared_prefs/notifications.xml`) : qui a dit non ne la
+revoit pas à chaque ouverture. Le réglage du verset du jour garde sa demande
+en contexte, pour qui change d'avis.
+
+**Aucune demande sous automatisation** : `am start --ez noNotificationPrompt
+true` (le pendant de `-noNotificationPrompt`), le *test harness* d'Android, et
+toute instrumentation AndroidX.
+
+**Sans objet sur Android, aujourd'hui** : la notification de l'atelier (l'app
+ne télécharge aucun atelier) et le toucher d'une nouveauté (elle ne reçoit
+aucun push). Les deux se porteront avec leur fonctionnalité. App ouverte, un
+canal d'importance normale s'affiche déjà : rien à faire.
+
+Mesuré sur `ONT-Pixel9` (Android 16), en sombre : la montagne joue, puis la
+boîte de dialogue ; refusée, elle ne revient pas au lancement suivant ; avec
+l'extra, elle ne vient pas, et le témoin sans l'extra la fait venir. Cinq
+épreuves, et retirer la garde « déjà demandé » en fait rougir une.
+
+## 10 décembre 2026, le soir — le pipeline lit le corpus sous `corpus/`, avant que le vault y déménage
+
+**Gloire range `locked/`, `brouillons/` et `in-writing/` du vault sous un
+dossier `corpus/`**, pour qu'une recherche dans le texte ne ramasse plus les
+outils, les sources et les notes. Le pipeline lit ces chemins exacts, et le
+vault de `main` est construit par **toutes** ses branches : la CI du vault
+juge contre `app-store`, le site se déploie contre `dev`, et chaque branche
+de l'app construit le vault de `main`. L'ordre est donc le receveur d'abord :
+
+    1  le pipeline lit les deux rangements        cette entrée, sur device
+    2  promu dev → beta-test → app-store          Gloire
+    3  le vault déménage                          PR du vault
+    4  le dépôt privé suit                        git mv explicite des fichiers
+                                                  propres au privé : un essai a
+                                                  montré que git ne les déplace pas
+    5  l'ancien rangement est abandonné           plus tard
+
+**`config::corpus_root`** lit `corpus/` s'il existe, sinon la racine du
+vault. Les chemins émis (`source`) restent relatifs à cette racine-ci :
+`dist/` est **identique à l'octet** entre le vault d'avant et le même vault
+déménagé (`diff -r`). La seule différence est la ligne `Vault :` du rapport,
+qui porte le chemin absolu. Si `corpus/` existe et qu'un `.md` reste dans un
+ancien arbre à la racine, la construction **s'arrête et nomme le fichier** :
+sans cela, une PR ouverte avant le déménagement perdrait ses unités sans un mot.
+
+| qui | ce que ça change |
+|---|---|
+| **iOS, Android** | rien : `dist/` ne bouge pas |
+| **site** | rien à porter, mais ne rien fusionner côté vault avant l'étape 2 : `deployer.yml` construit avec le pipeline de `dev` |
+| **vault** | il attend l'étape 2. Son contrôle « La propagation suit ce que le pipeline lit » ne voyait plus `locked` ni `brouillons` depuis que `TREES` porte des `(Status, &str)` ; il est réparé dans sa PR |
+| **empaquetage de l'atelier** | `empaqueter-l-atelier.sh` compte les unités sous l'un ou l'autre rangement |
+
+> ==Un dépôt lu par plusieurs branches d'un autre ne déménage qu'après la plus
+> lente d'entre elles.== Ici, c'est `app-store`.
+
+Le corpus d'atelier est parti avec ce changement, le 10 décembre à 18 h 40 UTC :
+**`ace96ef`**, 215 unités — les dix unités 0 versées dans leur unité 1, un
+verset par phrase (décisions de Gloire, faites par le Vault). Le cliquet a été
+levé pour **cette** baisse seule, vérifiée unité par unité contre le servi :
+exactement les dix unités 0, aucune ajoutée.
+
+**`796bfbd` n'est jamais parti**, et il faut le savoir pour ne pas le chercher
+en production. Le Vault l'a retenu lui-même : son découpage en phrases avait
+aussi coupé des passages que la règle de Gloire interdit d'altérer. `d145829`
+les a rendus entiers : seize unités renumérotées,
+vingt versets recollés, 16 097 → 16 029. La vérification d'avant l'envoi a
+comparé les deux paquets unité par unité : ce sont ces seize-là, et elles seules,
+qui ont bougé.
+
 ## 10 décembre 2026, le soir — les listes de la webapp au retrait de l'app, et le geste de retour
+
+*Portée depuis le journal du site (#217), où elle a été écrite.*
 
 **Rien ne traverse.** Deux changements de forme propres au site : les listes
 de la webapp prennent les retraits de l'app (#214, PRO-279), et un écran
@@ -8883,6 +12002,510 @@ l'app : *Amos* reste sans ligne dessous, et devient « アモス書 » en titre.
 **Pour l'app et le vault** : rien. Une clé manque à la table de l'app,
 « les Écrits apocalyptiques » — signalé à iOS.
 
+## 10 décembre 2026, le soir — Android : « Le français reçu » met le pont en titre
+
+Pendant Android de la PR iOS #488 — décision de Gloire, relayée par iOS, qui
+tient le dossier.
+
+**Réglage allumé, le pont français devient le titre** des livres et des
+sections (corpus, modes, conteneurs), et le nom ONT passe dessous. Éteint, rien
+ne change. La règle vit dans `Registre.title`, `subtitle` et `frenchIsTitle`
+(`ontkit`), comme sur iOS, et s'applique :
+- à la liste de l'onglet Bible ;
+- au sélecteur de passage, y compris son fil d'Ariane ;
+- à la carte « Reprendre », recomposée par `ReadingModel.unitTitle` ;
+- à la pastille de la liseuse ;
+- au titre de l'écran de lecture.
+
+Trois règles, comme iOS :
+- un pont en titre ne prend pas l'italique de la translittération ; c'est le
+  nom ONT, dessous, qui le prend ;
+- l'initiale seule prend la majuscule : « la Nouvelle Alliance » devient
+  « La Nouvelle Alliance » ;
+- un pont qui redit le nom ONT (comparé sans casse ni accents) est tenu pour
+  absent : jamais « Torah » sous « Torah ».
+
+**Pourquoi maintenant, avant les nouveaux ponts.** #488 change les ponts des
+sections dans `pipeline/src/config.rs`, et Android les lira avec le premier dist
+régénéré qu'il embarque. Sans la règle 3, « Torah » s'y afficherait sous
+« Torah ».
+
+**Sans objet sur Android** : le mode vitrine « deux registres » (Android n'en a
+pas) et la liste des surlignages (Android n'a pas cet écran).
+
+Mesuré sur `ONT-Pixel9`, thème sombre, avec les ponts actuels (« la Loi »,
+« le Rassemblement ») :
+- allumé : « Le Rassemblement / Kenesset », « La Loi / Torah »,
+  « Genèse / *Bereshit* », « Reprendre — Genèse 9:7 », « Genèse · Chapitre 9 » ;
+- éteint : l'écran d'avant, inchangé.
+
+Cinq épreuves (`RegistreTitleTest`, les cas d'iOS). Retirer la règle 3 en fait
+rougir une ; retirer la majuscule initiale en fait rougir une autre.
+
+**Pour le site** : rien.
+
+## 10 décembre 2026, le soir — Android et la PR iOS #479 : la citation sans barre, le numéro collé
+
+iOS a relayé la PR #479 pour qu'Android juge ce qui le concerne.
+
+| point d'iOS | sur Android |
+|---|---|
+| citation sans barre, un retrait seul | **déjà le cas** : `Block.Quote` n'avait qu'un retrait de 16 dp, aucune barre |
+| citation numérotée lue comme un verset (`quotedVerse`) | **sans objet** : le corpus public porte 5 citations, aucune numérotée (mesure sur `t: quote`, la clé de type du schéma, après un premier scan faux sur `type`) |
+| un texte ne commence ni ne finit par une ligne vide | **porté** : `withoutEdgeLineBreaks()` dans `ONTTextRenderer.compose` |
+
+Le troisième point ne change rien à l'écran aujourd'hui : sur 1 079 versets,
+paragraphes et citations du corpus public, aucun ne s'ouvre ni ne finit par un
+retour une fois le niveau 3 masqué. La règle est posée parce qu'elle est
+d'iOS, qu'elle tient en une ligne, et que le corpus à venir peut porter ce
+cas.
+
+Elle s'applique au texte entier, et non dans `prepared`, qui se rappelle sur
+les enfants : un retour en tête d'une glose n'est pas en tête du texte.
+
+Trois épreuves (`NumeroDeCitationTest`), avec le passage des épreuves d'iOS.
+Retirer la règle en fait rougir deux.
+
+**Pour le site** : rien.
+
+## 10 décembre 2026, le soir — citer sans barre ; une citation numérotée se sélectionne comme un verset (#479)
+
+Gloire : « je veux que tu enlèves la barre jaune, juste une indentation c'est
+suffisant, et rends-la cliquable », puis « je veux que le numéro de verset soit
+à côté, pas loin comme il l'est ».
+
+- **La barre dorée part** ; un retrait (`spacing.l`) dit « ceci est cité ».
+- **Une citation numérotée est un verset de l'unité** — `> ⁶³ …` dans le vault.
+  `Block.quotedVerse` lit le numéro en exposant en tête du premier texte et le
+  retire ; la citation passe par `VerseRow` : sélection, surlignage, partage.
+  Son numéro est posé comme celui des autres — ⁶ et ³ ne vivent pas dans la
+  même table de caractères, et le « 6 » sortait plus petit.
+- **`Chapter.versesWithQuotes`** sert là où une citation-verset doit se
+  trouver : le texte d'un surlignage, un lien `?v=`, le Qahal. `verses` ne
+  bouge pas : les positions du « verset d'origine » s'y comptent.
+- Un texte ne commence ni ne finit par une ligne vide : niveau 3 éteint, le
+  numéro touche la phrase française.
+
+**Pour les voisins** : le pipeline n'a rien à faire, la citation garde sa forme
+dans le corpus. Le site et Android jugent la barre chez eux — relais faits.
+
+## 10 décembre 2026, le soir — « Le français reçu » met le pont en titre, et les sections reçoivent leurs ponts (#488)
+
+Gloire : « le fr reçu activé ne met pas le nom des livres en fr » ; au
+sélecteur, « Le français en titre » ; puis, devant l'onglet Bible, « tu as
+oublié de faire la même chose pour les sections ». Et il a nommé les sections.
+
+**La règle** — `Registre.title`, `subtitle`, `frenchIsTitle` (ONTKit), le seul
+endroit qui décide. Réglage allumé, le pont devient le titre et le nom ONT passe
+dessous, pour les livres comme pour les sections (corpus, modes, groupes),
+partout où ils sont nommés. Éteint, rien ne change ; la vitrine garde l'hébreu
+en titre. C'est une exception assumée à la §2.6 de la charte du vault.
+
+- En titre, un pont prend sa majuscule initiale, et elle seule : « La Nouvelle
+  Alliance ».
+- Un pont qui redit le nom ONT est tenu pour absent : jamais « Torah » sous
+  « Torah ».
+
+**Les ponts des sections** — `pipeline/src/config.rs`, `SECTIONS`, tels que
+Gloire les a écrits :
+
+| section | pont |
+|---|---|
+| Kenesset | l'Ancienne Alliance — « le Rassemblement » devient sa glose |
+| Berit Hadashah | la Nouvelle Alliance |
+| Besorot | les Évangiles |
+| Ketouvim | les Écrits |
+| Nistarot | les Écrits Apocalyptiques |
+| Torah | Torah — « Torah reste Torah » |
+| Nevi'im | les Prophètes |
+
+**Ce tableau remplace celui de l'entrée du 25 août** (« Torah — la Loi ») : une
+entrée datée ne se réécrit pas, celle-ci la périme.
+
+### Ce que ça change pour les voisins
+
+- **Android** applique la même règle (#491, entrée précédente).
+- **Le site** doit l'appliquer **avant** que #488 atteigne `dev` : son
+  `deployer.yml` construit le corpus avec le pipeline de `dev`, et sans la règle
+  du pont qui redit le nom, il afficherait « Torah » sous « Torah ». **Ne pas
+  promouvoir `device` → `dev` avant la fusion du portage du site.**
+- **Un lecteur** reçoit les ponts quand le site sert un corpus construit avec
+  eux : l'app compare l'estampille du site à celle de son bundle, puis chaque
+  fichier par empreinte.
+- **Le corpus embarqué** (`app/Resources/data`) n'est pas régénéré ; il date du
+  28 novembre, et la vitrine le lit (`-corpusDuBundle`). À régénérer avant la
+  prochaine campagne de captures, sans quoi elle montrera les anciens ponts.
+- **Le vault** n'a rien à changer : ses dossiers portent les gloses, que la
+  décision garde.
+- Restent : les résultats de recherche et le raccourci « Reprendre » de l'icône.
+
+## 11 décembre 2026, la nuit — Android : le nom reçu suit sa propre langue
+
+Pendant Android de la PR iOS #587 (l'assistante iOS en est l'autrice, et iOS
+l'a relayée). Le pont — « la Loi », « Romains » — se montre dans la langue
+choisie, à part de celle de l'interface.
+
+- **Le réglage.** L'interrupteur s'appelle « Le nom reçu ». Allumé, une ligne
+  « Langue du pont » propose « Comme l'interface » (par défaut) ou l'une des
+  sept langues, chacune nommée dans sa propre langue. C'est
+  `ReadingPreferences.bridgeLanguage`, local à l'appareil ; un ancien
+  `lecteur.json` se relit sans erreur.
+- **La table est celle d'iOS, embarquée telle quelle.** `copierLesDonnees`
+  recopie `app/Resources/Ponts.xcstrings` dans les assets, et `BridgeCatalog`
+  le lit : c'est du JSON. Il n'y a pas de seconde table à tenir.
+  `check-translations.py` garde donc les deux plateformes à la fois. Seules
+  les valeurs `translated` sont retenues.
+- **Le domaine.** Le pont se traduit dans `Registre.bridge`, appelé par
+  `title`, `subtitle` et `second`. « Chapitre 7 » suit aussi la langue du pont
+  (`Registre.chapterLabel`, valeurs reprises de `Chapitre %lld` du catalogue
+  d'iOS). « Parashah 7 », le texte biblique et les gloses ne bougent pas.
+- **« Comme l'interface ».** La langue est celle qu'Android affiche
+  (`interfaceLanguageOf`). Une langue que l'app n'a pas retombe sur
+  l'anglais, comme `values/`. L'hébreu s'appelle `iw` chez Android. Le chinois
+  traditionnel retombe aussi sur l'anglais, puisque l'app n'a que le
+  simplifié.
+
+**Ce qui change pour un lecteur Android sur un téléphone en anglais** : les
+noms reçus passent en anglais (« The Law », « Genesis 9:7 »), comme sur iOS.
+Il garde le français en choisissant « Français ».
+
+Mesuré sur `ONT-Pixel9`, thème sombre :
+- app en anglais, « Comme l'interface » : « The Assembly », « The Law »,
+  « Genesis / *Bereshit* », « Reprendre — Genesis 9:7 » ;
+- même app, pont forcé en français : « La Loi », « Genèse 9:7 » ;
+- 日本語 choisi dans le réglage, puis retour à l'onglet Bible : « 律法 »,
+  « 新約 », enregistré dans `lecteur.json`.
+
+Sept épreuves (`BridgeLanguageTest`, les cas d'iOS) contre la table réelle,
+déclarée en entrée de la tâche de test.
+
+**Hors de cette PR** : les autres textes de l'interface Android en cinq
+langues (PR iOS #588). C'est un chantier à part.
+
+## 11 décembre 2026, la nuit — Android : les textes déjà en ressources passent en sept langues
+
+Signal « langues prêtes » de l'assistante iOS (wE:p4), en fusionnant #588, et
+confirmé par iOS. Les 35 textes que `ontfeatures` tenait déjà en ressources
+reçoivent le japonais, l'allemand, l'espagnol, l'hébreu et le chinois
+simplifié, **repris du catalogue d'iOS, non retraduits**.
+
+- **34 textes** sont repris de `app/Resources/Localizable.xcstrings`, par leur
+  texte français.
+  - Quatre textes Android ont été **alignés sur les clés d'iOS**, en français
+    et en anglais, pour reprendre ses valeurs telles quelles. Par exemple,
+    « Accordé par le serveur, ne se retire pas d'ici » devient « Vient du
+    serveur : ne se retire pas depuis l'app. ».
+  - L'autrice du catalogue a validé ces alignements.
+- **« Autres droits »** n'a pas d'équivalent sur iOS : ses valeurs viennent de
+  l'autrice du catalogue (wE:p4), sur la terminologie du catalogue (権限,
+  Recht, permiso, הרשאה, 权限).
+- **Hébreu** : sans voyelles. Les valeurs insérées (`%1$s`) y sont isolées
+  entre FSI et PDI (U+2068 / U+2069), pour qu'un `@nom` latin ne déplace pas
+  la ponctuation de la phrase.
+- **Gardes** :
+  - le lint `MissingTranslation` refuse la compilation dès qu'une langue manque
+    une clé, et il a bien rougi avant la réponse de wE:p4 ;
+  - les placeholders de chaque langue concordent avec ceux de `values/`
+    (vérifié).
+
+**Ce qui reste, et c'est l'essentiel.** Sur Android, l'interface n'est passée
+en ressources que pour ces 35 textes. Au moins 90 autres sont encore écrits en
+français dans le code : « Verset du jour », « Réglages de lecture », les
+boutons de connexion… (relevé par un motif de phrases de plusieurs mots,
+validé sur « Verset du jour » ; c'est donc un minimum). Ils restent en
+français dans toutes les langues.
+
+En hébreu, l'écran montre deux symptômes du texte non localisé dans une mise
+en page de droite à gauche :
+- le point final passe en tête de phrase ;
+- un compteur s'affiche « 70 / 5 » au lieu de « 5 / 70 ».
+
+Passer ces textes en ressources est le chantier suivant ; il reprendra les
+valeurs d'iOS comme celui-ci.
+
+Mesuré sur `ONT-Pixel9`, thème sombre, langue de l'app en hébreu puis en
+japonais : l'onglet Compte s'intitule « חשבון » et « アカウント ».
+
+**Pour le site** : rien.
+
+## 11 décembre 2026, la nuit — l'interface de l'app en sept langues, et le pont dans une langue à lui (#482, #490, #583, #587, #588)
+
+L'interface iOS, iPadOS et macOS suit la langue de l'appareil : **français**
+(source), **anglais**, **japonais**, **allemand**, **espagnol**, **hébreu**,
+**chinois simplifié**. `scripts/check-translations.py` tient **tous** les
+paquets au cliquet : un texte d'interface sans clé, ou une clé sans ses six
+langues, rougit.
+
+**Ce qui ne se traduit pas — règle de Gloire, 10 décembre** :
+
+| | ce que c'est | se traduit ? |
+|---|---|---|
+| le texte biblique, **la glose** (« la Fondation ») | la traduction ONT | **jamais** — c'est le corpus, donc le vault |
+| **le pont** (« la Loi », « Romains », « Chapitre 7 ») | le nom que le lecteur connaît, qui le mène vers la traduction ONT | **oui** — le nom *reçu* de sa tradition, jamais un calque |
+
+**Le pont suit une langue à lui.** Sous l'interrupteur « Le nom reçu » (ex
+« Le français reçu »), une ligne « Langue du pont » : comme l'interface (défaut)
+ou l'une des sept. `ReadingPreferences.bridgeLanguage`, local à l'appareil —
+aucun contrat avec le backend.
+
+**La table des ponts** — `app/Resources/Ponts.xcstrings`, clé = le `french` du
+corpus, 88 ponts × 6 langues, d'après trois audits des conventions de chaque
+pays. En hébreu, **le pont est le nom reçu, pas le terme ONT** : מחזה יוחנן se
+lit « la pièce de théâtre de Jean », צואת לוי « l'ordure de Lévi ». Choix de
+Gloire : « le Rassemblement » → כתבי הקדש ; « 2 Ezra » partout, comme le
+français.
+
+### Ce que ça change pour les voisins
+
+- **Le site et Android** affichent les mêmes ponts : la table et la règle
+  « nom reçu, jamais le terme ONT » valent pour eux, le jour où ils suivront la
+  langue. Les valeurs sont dans `Ponts.xcstrings`, prêtes à reprendre.
+- **Le vault** n'a rien à changer : les gloses et le texte restent les siens.
+  Mais **un pont renommé** dans le vault ou dans `pipeline/src/config.rs`
+  (`SECTIONS`) demande sa ligne dans `Ponts.xcstrings` — `check-translations.py`
+  lit les deux et rougit sinon. Les sept ponts de section de #488 y sont déjà.
+- **Le corpus embarqué** (`app/Resources/data`, 28 novembre) ne porte pas encore
+  les ponts de #488 ; le contrôle les lit dans le pipeline, pas là.
+- **`Ponts.xcstrings` a deux lecteurs** : l'app, et **Android**, qui l'embarque
+  tel quel depuis sa PR #589. Sa forme est donc un contrat : clé = le `french`
+  du corpus, `localizations.<langue>.stringUnit.value`. Changer cette forme
+  — une table renommée, des variantes, un autre format — casse Android sans
+  que rien rougisse ici.
+
+## 11 décembre 2026, la nuit — Android : toute l'interface en sept langues, sous un cliquet
+
+iOS a demandé de traduire toute l'interface Android, pour la parité : iOS est
+désormais traduit en entier. Première pièce : la garde, avant la migration.
+
+`scripts/check-android-strings.py`, dans le job `Android`, avant Gradle,
+est le pendant de `check-translations.py`.
+`android/hardcoded-strings.json` liste, fichier par fichier, les textes
+d'interface encore écrits en français dans le code. Il y en a **149, dans 25
+fichiers**. Le contrôle échoue :
+- si un texte **nouveau** apparaît : il va dans `strings.xml`, avec ses sept
+  langues reprises du catalogue d'iOS ;
+- si un texte listé **a disparu** sans que la liste soit resserrée
+  (`--update`, qui ne fait que retirer).
+
+Ce qui n'est pas de l'interface est exempté, avec sa raison :
+- les messages d'exception d'`ontdata` ;
+- Sentry ;
+- les portées OAuth ;
+- l'écran de développement du design system (iOS ne traduit pas non plus le
+  sien) ;
+- les endonymes, les noms propres, les noms de fonte, et « La Bible ONT » ;
+- la section Développement, visible seulement en développement ;
+- les textes passés à `report(`, `require(`, `error(` ou `Log`, jamais
+  affichés.
+
+Une exemption dont le fichier a disparu fait échouer le contrôle.
+
+**Un témoin dans le script même** (`SELF_TEST`) : l'instrument doit y voir
+trois textes, dont une phrase en deux morceaux concaténés. S'il en voit un
+autre compte, c'est lui qui est cassé, et il échoue au lieu de rendre un zéro
+vert.
+
+Éprouvé dans les deux sens :
+- un `Text("Un texte neuf")` ajouté fait échouer le contrôle (sortie 1), et
+  `--update` le refuse (sortie 1) ;
+- un texte listé retiré du code le fait échouer aussi (sortie 1) ;
+- l'état réel passe (sortie 0).
+
+**La migration est faite dans la même PR : le cliquet tombe à 0.**
+
+- **Une table, pas des copies.** `android/interface-strings.json` fait
+  correspondre chaque ressource Android à sa clé du catalogue d'iOS, ou à des
+  valeurs données par l'assistante iOS (wE:p4) pour un texte propre à
+  Android. `scripts/import-ios-strings.py` engendre les `strings.xml` des sept
+  langues, pluriels compris, et `--check`, dans le job `Android`, refuse un
+  fichier retouché à la main ou en retard sur le catalogue.
+- **176 textes** : environ 130 reprennent une clé d'iOS (dont 8 libellés
+  alignés sur ceux d'iOS : « Taille », « Gloses », « Thème »…, accord de
+  wE:p4) ; 38 sont propres à Android, et leurs valeurs viennent de wE:p4.
+  Aucun n'est traduit par nous.
+- **Le domaine ne parle plus français.**
+  - L'avertissement de statut, la note de fonte, la portée de recherche et
+    les mots d'unité sont nommés par la présentation (`features/text`).
+  - `LibelleDUnite` reçoit ses mots par un port, `UnitWords`, que les
+    épreuves remplissent d'une doublure.
+  - « Chapitre N » reste au domaine : il suit la langue du pont, pas celle de
+    l'interface.
+- **L'hébreu, réglé à la racine.** Chaque valeur insérée est isolée (FSI/PDI) ;
+  un ratio, une taille, un interligne le sont de gauche à droite (LRI), d'où
+  « 5 / 70 » et non « 70 / 5 ». Les heures et les durées viennent d'ICU et de
+  `java.time` (« 7:30 », « 1 h », « 1時間 ») : rien à traduire.
+- **Deux alignements sur iOS, visibles** :
+  - un résultat de recherche du corps ne porte plus d'étiquette, seule la
+    glose en a une ;
+  - la recherche vide dit le compte réel (« 5 livres rédigés sur 70 », au
+    pluriel juste) au lieu de « quatre sur soixante-dix », faux depuis
+    longtemps.
+
+**Le cliquet a appris en route**, chaque fois sur un cas vu et non supposé :
+- les textes jamais affichés (`report(`, `require(`…) ;
+- les gabarits sans mot propre (`${a} — ${b}`, `%.2f ×`) ;
+- le `×`, qui tombe dans la plage des lettres latines ;
+- un littéral coupé par des guillemets imbriqués ;
+- un mot seul sur sa ligne.
+
+Chaque cas est entré dans le témoin. **Sa limite** : un mot seul passé à un
+`enum` (« Parchemin ») lui échappe ; les noms de thème et de couleur ont été
+migrés à la main.
+
+Mesuré sur `ONT-Pixel9`, en sombre :
+- hébreu, japonais et français sur la Bible, le Compte, les réglages et la
+  recherche vide ;
+- en hébreu, « 5 / 70 », « 19 pt » et « 1.74 × » s'affichent dans l'ordre.
+
+Tests, lint et compilation passent.
+
+**Un reste, noté puis expliqué** : sur l'émulateur, un `bridgeLanguage: "ja"`
+retiré à la main revenait. Ce n'était pas l'app : l'émulateur se lance avec
+`-no-snapshot-save`, donc chaque démarrage repart de l'instantané enregistré,
+et tout réglage fait pendant une séance se perd à l'extinction. (Corrigé dans
+l'entrée suivante.)
+
+**Pour le site** : rien.
+
+## 11 décembre 2026, la nuit — Android : sur téléphone, Qahal devient un panneau découvert
+
+Pendant Android du commit iOS 43836d5 (branche `qahal-dans-un-panneau`).
+Décision de Gloire, vers 3 h, devant les apps Claude et ChatGPT, relayée par
+iOS, qui tient le dossier.
+
+**En largeur compacte seulement** (la largeur de fenêtre, la même mesure que
+`NavigationSuiteScaffold`) :
+- la barre ne garde que Bible et Lexique (Android n'a pas d'onglet Chuqqot) ;
+- un ☰ en tête de la barre, à la racine de chaque onglet, a pour nom « Qahal »
+  au lecteur d'écran ;
+- `PanneauDecouvert` :
+  - la vue principale, barre comprise, glisse comme une carte (coins
+    arrondis, ombre, voile) ;
+  - le panneau, dessous, suit à 1/5 de la vitesse ;
+  - largeur min(84 %, 380 dp), ressort léger, fondu seul sous « réduire les
+    animations » ;
+  - retourné en droite-à-gauche ;
+  - toucher ou glisser la carte la referme, le retour du système aussi ;
+  - un passage ou un réglage ouvert le referme ;
+- le panneau contient `QahalTab` tel quel, et en bas un bouton rond en verre
+  qui ouvre la **feuille du compte**, pleine. Le bouton montre la silhouette :
+  Android ne reçoit ni portrait ni nom ;
+- un onglet Qahal ou Compte restauré (état enregistré, tablette repliée)
+  ouvre le panneau ou la feuille, et l'onglet de barre d'avant reste
+  sélectionné ;
+- l'écran du compte est écrit une fois (`ecranDuCompte`), pour l'onglet de
+  tablette et pour la feuille. Depuis la feuille, un réglage se pousse en
+  plein écran, comme depuis l'onglet.
+
+**Largeur régulière (tablette)** : rien ne change.
+
+**Le geste, revu par Gloire au premier essai sur iPhone** : le panneau
+s'ouvre en glissant vers l'ouverture **n'importe où** sur l'écran, comme dans
+Claude. Le geste ne démarre que sur un mouvement nettement horizontal
+(|dx| > 1,5 × |dy|), et seulement à la racine. Il passe après les enfants
+(passe `Main`) : une liste ou un carrousel qui consomme le mouvement
+l'emporte.
+
+Ça règle aussi l'écart du bord qu'Android imposait (la navigation par gestes
+y met le retour du système) : plus de `systemGestureExclusion`, le bord reste
+au système.
+
+**La fermeture se mesure à l'écran**, et non dans la carte qui suit le doigt :
+dans ses propres coordonnées, le doigt ne bougeait presque pas, et la carte
+ne se refermait jamais. C'était le défaut d'iOS, repris ici avant qu'il
+n'arrive.
+
+**Un défaut trouvé à l'écran et corrigé** : le ressort dépasse sa cible au
+retour, `avancement` passe un instant sous 0, et un rayon de coin négatif
+faisait planter Compose au premier toucher qui refermait la carte. La forme,
+l'ombre et le voile lisent désormais une valeur bornée ; la position garde
+son rebond.
+
+**Sans objet sur Android** :
+- la carte du verset du jour n'ouvre pas de passage (l'écran Qahal d'Android
+  n'a que « Partager ») ;
+- Android n'a pas de lien `ont://onglet/…` ni d'argument d'onglet initial.
+
+Mesuré sur `ONT-Pixel9`, en sombre :
+- en français :
+  - ☰, panneau, feuille du compte, fondu sous « réduire les animations » ;
+  - un glissement **lent** au milieu de l'écran ouvre, un glissement lent en
+    sens inverse referme (par la distance, pas par la vitesse) ;
+  - le défilement vertical est intact, et en lecture le geste reste celui
+    de la liseuse ;
+- en hébreu : le panneau à droite, la carte vers la gauche ;
+- aucun plantage relevé.
+
+Aucun texte neuf : « Fermer » vient de la clé d'iOS.
+
+**Spécification finale** (iOS #608, validée par Gloire sur iPhone), reprise
+ici dans la même PR :
+
+- **Le panneau recule, il ne coulisse plus** : échelle 0,90 couvert → 1
+  découvert, sous une ombre noire de 70 % qui se lève.
+- **La carte rangée** :
+  - largeur min(90 %, 430 dp) ;
+  - voile noir de 60 % × l'avancement, coins de 40 dp × l'avancement, ombre ;
+  - un liseré de lumière : dégradé blanc de 38 % en haut à 6 % en bas, 1 dp,
+    à l'opacité de l'avancement.
+- **Sans objet sur Android** : l'entrée animée du contenu de Qahal (Android
+  n'en a pas, le panneau paraît dès le premier point du geste) et la barre de
+  défilement (Compose n'en dessine pas).
+- **La recherche est un onglet** (`Onglet.RECHERCHE`, dans la barre et dans le
+  rail). Son champ prend le focus à l'arrivée. L'écran poussé `Ecran.Recherche`
+  et la loupe de la Bible disparaissent ; un état enregistré « recherche »
+  retombe sur les onglets.
+- **Le champ en tête de la Bible filtre** :
+  - les livres, à plat, sans l'arbre des modes, par nom ONT, nom français ou
+    nom reçu ;
+  - accents et casse ignorés (`SearchEngine.fold`) ;
+  - **la requête est celle de l'onglet Recherche** (`SearchModel.requete`).
+  Rien ne répond : « Aucun résultat pour « … » » et la ligne d'Apple,
+  formulations exactes de `ContentUnavailableView.search` relevées par wE:p4
+  dans SwiftUI.framework, tutoiement allemand et espagnol d'Apple compris,
+  pour la parité exacte avec iOS. Android n'a pas d'onglet Chuqqot : il n'y a
+  pas de second filtre.
+- **Le clavier se range** (`ClavierQuiSeRange`, à la racine) :
+  - au glissement vers le bas sur une liste, par une connexion de défilement
+    imbriqué ;
+  - au toucher hors de tout champ déclaré (`zoneDeSaisie`), observé sans être
+    consommé : le bouton visé reçoit quand même son toucher.
+
+Mesuré sur `ONT-Pixel9`, en sombre :
+- l'onglet Recherche ouvre le clavier sur son champ ;
+- « gen » dans la Bible donne Genèse seule, et « zzqx » l'écran « aucun
+  résultat » ;
+- la requête se retrouve d'un onglet à l'autre ;
+- un glissement vers le bas range le clavier, un toucher à côté aussi ;
+- clavier ouvert, toucher « Genèse » range le clavier **et** ouvre le livre ;
+- aucun plantage relevé.
+
+**Pour le site** : rien.
+
+### Android : la carte rangée à min(86 %, 410 dp)
+
+Réglage de Gloire ce matin, téléphone en main, relayé par iOS (#608) : à
+90 % et 430 dp, la carte rangée partait trop loin. `PanneauDecouvert` passe à
+min(86 % de l'écran, 410 dp). Le reste de la spécification ne change pas.
+
+### Android : les notions ONT en japonais et en chinois
+
+Décision de Gloire, prise au sélecteur et relayée par l'assistante iOS
+(wE:p4) : en japonais et en chinois, les notions ONT ne restent plus en
+lettres latines (カハル / 卡哈尔, フッカー / 胡卡…).
+
+Sur Android, les valeurs reprises du catalogue d'iOS suivront d'elles-mêmes à
+la fusion de sa PR, par `import-ios-strings.py`. Une seule valeur propre à
+Android portait une notion ONT : « « %1$s » est une chuqqah… ». Elle passe en
+フッカー et en 胡卡, aux formes de wE:p4.
+
+**Couplage à connaître** : le job `Android` lance
+`import-ios-strings.py --check` sur **chaque** PR. Une PR qui change
+`Localizable.xcstrings` fait donc rougir ce contrôle tant que les
+`strings.xml` d'Android ne sont pas réengendrés. Le geste : lancer
+`./scripts/import-ios-strings.py` sur la branche de la PR, et committer ce
+qu'il réécrit.
+
 ## 11 décembre 2026, la nuit — `main` devient `lambda-corpus`, et l'atelier a deux canaux
 
 **Ce qui traverse** : la branche du vault public s'appelle désormais
@@ -8977,6 +12600,39 @@ raisonnement.
 les sorties ; la ligne « Apply complete » passe avant elles. Le plan complet,
 refait juste après avec l'environnement exact du script, a rendu « No changes »
 : c'est lui la preuve, pas le relevé.
+
+## 16 décembre 2026, le matin — la graphie réformée, d'un seul tenant
+
+**Ce qui traverse** : le vault écrit désormais la graphie que l'auteur a voulue
+« tout d'un coup ». ḥ pour le het, w pour le vav consonne, ḇ pour le bet
+spirant, ʾ et ʿ partout (alef muet compris), les préfixes au trait d'union, et
+le redoublement propre au mot (ʾishshah). Fusionnée ce matin : vault #197, #204,
+#205 et #199. ==148 clés du lexique et des Shemot changent==, et le site les
+redirige : #283, en production à 10:45Z, 297 redirections d'un seul saut.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | #197 : la conversion, alignée sur l'hébreu pointé du témoin, et la table `context/renommages-de-la-graphie.json` (des clés vivantes aux clés finales, vérifiée contre deux constructions réelles du pipeline). #204 : un intraduisible s'écrit en minuscule, sauf quand il désigne celui d'ʾElohim (§2.5). #205 : toute citation s'écrit « *…* » (§2.13). #199 : les ḥuqqot quittent le vault public pour `huqqot/in-writing/` du dépôt privé (droit atelier). #201 : les blancs du scribe sont relevés, pour les paragraphes de lecture |
+| `ONTBibleApp` | ==aucun identifiant d'unité ni de livre ne change== : les noms de livres attendent l'étape 5, avec la migration des données des lecteurs. #661 apprend `huqqot/` au pipeline, et sert son `in-writing/` à l'atelier. L'onglet devient « Ḥuqqot ». Reste à faire : le pipeline émet le `>` des citations des fiches comme du texte (35 paragraphes, visible en production), à émettre en `quote` ; et la liseuse rendra un bloc par paragraphe |
+| `ONTBibleWebapp` | #283 : les redirections, le libellé « Ḥuqqot », la prose réformée. Sa garde de composition, qui ne visitait que 33 pages fixes, a vérifié les 379 fiches et les 47 unités : aucune faute |
+
+**Une épreuve qui passe par accident n'éprouve rien.** Le contrôle de collision
+de la KB mettait les lettres savantes à l'abri, puis sa dernière expression les
+supprimait. L'épreuve écrite pour Haran (הָרָן) et Ḥaran (חָרָן) passait quand
+même : « aran » diffère encore de « haran ». C'est *shaḇat* et *shaḥat*, tous
+deux réduits à « shaat », qui l'ont montré. ==Un instrument se valide sur un cas
+où la mauvaise réponse échouerait==, pas seulement sur un cas dont on connaît
+la réponse.
+
+**Une règle écrite sans source a tenu une nuit.** La règle de #195 donnait au
+bet spirant une prononciation bilabiale, présentée comme « la valeur ancienne ».
+La session des langues sources a lu Khan (2020) : la tradition tibérienne le dit
+[v]. Elle a écrit les notices KB-0074 et KB-0075, et l'auteur a tranché : bet
+[v], vav [w].
+
+**Ce qu'un `grep` compte n'est pas ce qu'il dit.** Le vault a annoncé au site
+que son `verifier-composition.py` lisait le dossier des ḥuqqot, sur la foi d'un
+compte de mots. C'était l'adresse d'une page du site, et le site l'a montré.
 
 ## 11 décembre 2026, l'après-midi — les passkeys sur le site
 
@@ -9230,3 +12886,430 @@ compose ou les emprunte, et la marque tombe à sa place. Rien à changer.
 les deux, le déploiement du site déclenché par le vault rougit sur l'épreuve
 des lemmes cités — c'est voulu : la production reste sur l'état cohérent
 d'avant.
+
+### Android : le droit `atelier-essai` porte son nom, « Essai »
+
+Pendant de la PR iOS #623, demandé par le Vault. L'écran des droits d'Android
+montrait ce droit **en clé brute**, sur la ligne « Autres droits » : le même
+défaut qu'iOS.
+
+- `DroitDuCompte.ATELIER_ESSAI` est le pendant de `AccountRight.workshopPreview`.
+- La ligne « Autres droits » nomme ce qu'elle connaît (« Essai », « Preview »,
+  « プレビュー »…) et laisse brut ce qu'elle ne connaît pas.
+- Les valeurs viennent de la clé `Essai` du catalogue d'iOS, par
+  `import-ios-strings.py` ; aucune n'est recopiée.
+
+Le droit reste **hors de la liste à accorder** : c'est à décider par Gloire.
+Une épreuve garde cette exclusion.
+
+**Pour le site** : rien.
+
+## 11 décembre 2026 — Android, parité de #608, lot A : le nom du livre, la référence, la pastille, l'en-tête
+
+Ce que Gloire a validé sur iPhone aujourd'hui (iOS #608) est porté en quatre
+PR, du socle vers le plus risqué (plan validé par iOS). Celle-ci est le
+lot A : rien de neuf à traduire.
+
+- **`ONTBookName`** (design system), le nom d'un livre sur deux lignes selon
+  le registre, en deux styles :
+  - « row » : le sommaire de la Bible, qui l'emploie désormais ;
+  - « label » : police de la marque, 15, dorée, sur une ligne coupée par
+    « … », suivie d'un accessoire (la référence, la pastille « glose »). Il
+    servira à la recherche (lot B) et aux cartes de Récents (lot C).
+- **La référence s'écrit « 9 : 7 » à l'écran** (`ReferenceStyle`, U+202F des
+  deux côtés), sur :
+  - « Reprendre » ;
+  - la carte du Qahal ;
+  - la barre de sélection (`renvoiAffiche`) ;
+  - les occurrences du Lexique.
+  Le texte partagé garde « 9:7 » (`renvoi`, `Partage`), et une épreuve tient
+  les deux formes.
+- **La pastille de lecture tient sur une ligne** :
+  - le pont, ou le nom ONT si le pont est éteint ;
+  - puis le rang seul (« Genèse · 9 »), et la sélection en référence
+    (« Genèse · 9 : 1 ») ;
+  - plafond de 170 dp : seul le nom du livre se coupe.
+- **L'en-tête d'un chapitre suit le registre** : « Genèse 9 », puis
+  « Bereshit » en second nom, et l'inverse pont éteint. Une introduction garde
+  son titre.
+
+**Après la fusion de #608** : le nom court (`short`), que la pastille
+emploiera pont éteint. Le champ arrive par le schéma de #608, qu'Android
+n'engendre qu'à partir de `device`.
+
+Mesuré sur `ONT-Pixel9`, en sombre, pont allumé puis éteint ; aucun plantage
+relevé.
+
+**Pour le site** : rien.
+
+### Android, parité de #608, lot B : la recherche nomme le livre, et un titre mène à son verset
+
+- **Un résultat de recherche** porte le livre en étiquette (`ONTBookName`,
+  style « label » : ses deux noms selon le registre), puis l'adresse dorée
+  (« 1 : 3 »), puis la pastille « glose », puis l'extrait. Il montrait
+  jusque-là l'identifiant brut du chapitre (`bereshit-1:3`).
+- **Un titre de section trouvé reçoit le verset qu'il ouvre** : le premier
+  verset qui le suit dans l'unité, retrouvé par le texte plié du titre
+  (`HeadingVerses`, trois épreuves), et non par son rang. La prose sans
+  versets n'en reçoit pas. `SearchModel` lit l'unité hors du fil principal,
+  une fois, et garde le résultat.
+- **Ouvrir un résultat** amène son verset à l'écran. Le focus d'arrivée
+  viendra avec le lot D.
+
+Mesuré sur `ONT-Pixel9`, en sombre : « lumiere » donne 31 passages, et le
+titre « Jour-Un — La Lumière » s'affiche « Genèse 1 : 3 », puis ouvre
+Genèse 1 sur le verset 3. Aucun plantage relevé.
+
+### Android, parité de #608, lot D : le focus d'arrivée
+
+« Comme Pinkha », iOS #608.
+
+- **Le déclenchement** : une arrivée **visée** — un résultat de recherche,
+  « Reprendre », un verset choisi dans le sélecteur (qui reçoit désormais le
+  focus au lieu d'une sélection). Un renvoi suivi défile, sans focus. Les
+  cartes de Récents s'y ajouteront avec le lot C.
+- **Le mouvement** :
+  - le verset est amené à 0,35 de la hauteur ;
+  - 150 ms plus tard, le reste s'estompe à 45 % en 0,35 s, avec un flou de
+    3 dp à partir d'Android 12 ;
+  - une seconde visée, sans animation, rattrape la mise en page ;
+  - « réduire les animations » : ni ressort ni flou.
+- **La fin** : il s'éteint au premier glissement **du doigt** (un
+  `DragInteraction`, pas les défilements que l'app pose), ou à la première
+  sélection.
+- **Jamais d'estompe sur une vue haute** : la règle d'iOS, où un flou posé sur
+  une colonne entière rendait l'écran noir. L'estompe se fait verset par
+  verset, et bloc court par bloc court pour les titres et la prose. En prose
+  continue, un seul texte porte les versets : l'estompe y est au verset près,
+  par la couleur, sans flou. `SuiviDeLecture.borne` donne la position du
+  verset.
+
+Mesuré sur `ONT-Pixel9`, en sombre :
+- « Reprendre » allume son verset et floute le précédent et le titre ;
+- un glissement du doigt l'éteint ;
+- « luminaires » dans la recherche allume Genèse 1:14 ;
+- aucun plantage relevé.
+
+### Android, parité de #608, lot C : Récents, le texte par onglet, le nom court
+
+Le dernier lot, fait après la fusion de #608 : ses textes viennent du
+catalogue d'iOS, par `import-ios-strings.py`.
+
+- **Récents, un onglet juste après la Bible.**
+  - Le domaine `ReadingTabs` est pur et immuable : dix épreuves, les cas
+    d'iOS.
+  - Le stockage `FileReadingTabsStore` est local, et un fichier abîmé se
+    répare à la lecture : trois épreuves.
+  - `RecentsModel` enregistre chaque geste.
+- **Qui crée une carte** : un résultat de recherche, et un livre ouvert depuis
+  le sommaire. Tout le reste fait suivre la carte active, dès le lancement.
+- **L'écran** :
+  - une grille adaptative (150 dp au minimum), avec le livre en étiquette
+    (`ONTBookName`), son adresse, cinq lignes d'extrait et un liseré doré sur
+    la carte active ;
+  - une croix sur chaque carte, une apparition en cascade, et la carte « + »
+    toujours là, avec son mot d'aide ;
+  - toucher une carte fait grandir une surface couleur de page jusqu'à
+    l'écran, puis la Bible s'ouvre sur le passage, avec le focus.
+- **Glisser une carte vers la gauche la ferme** : au-delà de 35 % ou sur un
+  geste vif, sinon elle revient en ressort. Elle quitte le modèle tout de
+  suite, et une copie s'anime à part (le piège de Pinkha).
+- **Le titre et les menus** :
+  - le titre est le groupe courant, avec son menu pour en changer ;
+  - « … » propose Nouveau groupe (avec un nom), Mes groupes (choisir ou
+    supprimer, jamais le principal) et Fermer tous les onglets, la croix et
+    le texte dans le même rouge (`colorScheme.error`) ;
+  - le champ de l'onglet filtre les cartes par nom de livre.
+- **Un texte par onglet** : la Bible, Récents et la recherche ont chacun le
+  leur, et le champ perd le focus avant tout changement d'onglet.
+- **Le nom court** (`short`, schéma de #608) : la pastille l'emploie quand le
+  pont est éteint.
+- **Les ajouts de 2fbb3b9** :
+  - le bouton du compte est une roue dentée de 48 dp, plafonnée à 56, en bas
+    à gauche, aligné sur le « Q » de Qahal (20 dp ici) ;
+  - fermé, le panneau Qahal n'est plus monté : TalkBack ne le lit plus
+    (vérifié dans l'arbre d'accessibilité : aucune trace fermé).
+- **Sans objet sur Android** : « en arrivant dans Récents alors que la Bible
+  montre un chapitre ». La barre d'Android disparaît pendant la lecture, et
+  la carte active suit déjà la lecture.
+
+Mesuré sur `ONT-Pixel9`, en sombre :
+- la grille, une carte fermée en glissant, le menu « … » ;
+- une carte touchée ouvre son passage avec le focus ;
+- aucun plantage relevé.
+
+### Android : le fond des écrans d'onglet s'assombrit
+
+Décision de Gloire du 11 décembre 2026, pour le contraste (« ça me réussit de
+ouf »), portée depuis iOS (9e5a350, branche `recents-a-la-safari`).
+
+- **`ONTColors.screenVeil`** : un noir de 45 % posé sur le fond du thème, fond
+  et grain compris. Il ne vaut qu'en thème sombre, sur la nuit et le sombre ;
+  rien sur le parchemin ni le clair.
+- **`ontScreen(voile = …)`** le pose sur tous les écrans d'onglet, le panneau
+  Qahal et les feuilles (`screenBackground`). La **page de lecture garde le
+  fond du thème** : les cartes de Récents en sont des miniatures, plus claires
+  que le fond.
+- **Sans objet ici, pour l'instant** : les marges de la colonne bornée sur
+  tablette. La page de lecture est entière, et son fond n'est pas voilé.
+
+Épreuve : la nuit voilée rejoint la mesure d'iOS, (24, 9, 13) devenant
+(13, 5, 7). À l'écran, sur `ONT-Pixel9` en Mystique :
+- le fond du sommaire mesure (13–16, 5–8, 7–10) avec le grain, pour (15, 7, 9)
+  sur iOS ;
+- la lecture reste à (24, 9, 13).
+
+## 16 décembre 2026 — Android, Récents à la Safari, R1 : le domaine
+
+Parité de la PR iOS #636 (issue #629), en cinq PR validées par iOS :
+- R1 : le domaine ;
+- R2 : les cartes, les boutons du haut et la sélection ;
+- R3 : la barre des groupes ;
+- R4 : la recherche dans les onglets et le glisser-déposer ;
+- R5 : la lecture qui suit le groupe.
+
+Celle-ci est R1 : rien n'y est visible.
+
+- **`ReadingTabs`** :
+  - un onglet peut être épinglé (`isPinned`), et le tri a deux ordres
+    (`ReadingTabOrder` : canon ou ouverture) ;
+  - une **sélection traverse les groupes** : fermer, déplacer et épingler
+    cherchent dans tous les groupes, et déplacer vers le groupe courant
+    laisse en place ceux qui y sont déjà ;
+  - « fermer les autres » épargne les épinglés ;
+  - dupliquer range la copie juste après l'original ;
+  - le glisser-déposer compte la destination après le retrait ;
+  - le tri canonique compare les unités en ordre naturel (« 2 » avant « 10 ») ;
+  - réordonner les groupes garde le principal en tête.
+- **À la lecture du fichier**, un groupe qui a des onglets reçoit toujours un
+  onglet actif qui est l'un des siens : le premier.
+- **Le stockage** garde l'épinglage. Un fichier d'avant se relit sans rien
+  d'épinglé.
+
+Douze épreuves neuves, portées depuis les tests d'iOS, plus deux pour le
+stockage. Retirer l'exception des épinglés dans `closeOthers` en fait rougir
+une.
+
+## 16 décembre 2026 — Android, Récents à la Safari, R2 : cartes, boutons, sélection
+
+Suite de R1 (iOS #636, issue #629). R2 rend visible ce que R1 avait posé.
+
+- **Les cartes** :
+  - chaque carte montre la miniature de sa page, huit versets au plus,
+    numéros en or ;
+  - pas de croix au repos : un balayage à gauche ferme, jamais en sélection ni
+    après un appui de plus de 0,25 s ;
+  - l'onglet actif a une référence en or et en gras, un livre plein et un
+    liseré or de 2 dp ; TalkBack dit « En lecture » ;
+  - en sélection, ce repère disparaît, et une carte choisie prend un contour
+    de 3 dp et un rond coché ;
+  - un appui long ouvre le menu de la carte : copier, épingler, dupliquer,
+    sélectionner, déplacer vers, fermer, fermer les autres ;
+  - les épinglés passent en pastilles au-dessus de la grille.
+- **Les boutons du haut** :
+  - sur téléphone, ils sont dans la barre, en face du ☰ ;
+  - au repos, « … » ouvre : Gérer les groupes, Sélectionner, Renommer le
+    groupe, Partager, Trier par, Copier les références ;
+  - en sélection : la capsule « Fermer · Déplacer · … » et le rond ✓ ;
+  - la pastille « Sélection : N » se pose sur le titre ;
+  - en renommage, ✕ prend la place du ☰.
+- **La sélection traverse les groupes.** Changer de groupe ne la vide pas.
+  « Déplacer » coche le groupe qui tient déjà toute la sélection.
+  « Nouveau groupe… » y envoie les onglets sans emmener le lecteur.
+- **La feuille « Groupes d'onglets »** :
+  - choisir un groupe ; en « Modifier », un menu par groupe et des flèches
+    pour réordonner. La poignée de liste d'iOS n'a pas d'équivalent simple et
+    accessible en Compose, d'où les flèches ;
+  - les deux nouveaux groupes, puis « Compte ».
+- 26 textes ajoutés à la table, en sept langues, depuis le catalogue d'iOS.
+  Le cliquet reste à 0.
+- Point 8 vérifié sur l'émulateur : clavier ouvert, un seul toucher sur
+  « Créer » suffit.
+
+Pour les voisins : rien. Ni le site ni le vault ne lisent l'interface de
+Récents, et le format de `recents.json` n'a pas changé depuis R1.
+
+## 16 décembre 2026 — Android, les retouches de Récents (iOS #640)
+
+Parité des cinq retouches d'iOS #640, validées par Gloire sur iPhone.
+
+- **Appui long sur la capsule des groupes** : Gérer les groupes,
+  Sélectionner ; Trier par › ; Copier les références ; « Fermer tous les
+  onglets » en rouge. En attendant la capsule de R3, il se pose sur le
+  titre du groupe.
+- **« … »** : toute la capsule répond au toucher, pas seulement l'icône.
+- **« Mettre en lecture »**, en tête du menu d'une carte qui n'est pas
+  l'active, 0,4 s après la fermeture du menu. *Écart propre à Android* :
+  la lecture y recouvre tous les onglets au lieu de vivre dans celui de la
+  Bible. « Préparer la Bible » ouvre donc le chapitre en fond, sans quitter
+  Récents.
+- **Un seul liseré pour l'onglet actif**, posé par la page sur la carte
+  active : 2 dp d'or et une lueur or à 55 %, rayon 8. Il glisse d'une carte
+  à l'autre avec un ressort de 0,6 s et un rebond de 0,25. Il est propre à
+  chaque groupe : il apparaît en fondu au changement de groupe, sans
+  glisser depuis l'autre.
+- **« Groupes d'onglets »** : balayer un groupe vers la gauche le supprime,
+  sur un fond rouge. Jamais le groupe principal.
+
+Pour les voisins : rien, puisque le site ni le vault n'ont d'écran Récents.
+
+## 16 décembre 2026 — les renvois portent le code USFM de leur livre (Bible externe)
+
+Demande de Gloire (10 décembre) : un renvoi vers un verset que La Bible ONT ne
+porte pas doit pouvoir s'ouvrir dans YouVersion ou Bible Strong, au choix du
+lecteur. Ces deux Bibles désignent un livre par son code **USFM** (`GEN`,
+`PSA`, `1CO`…).
+
+**Le champ** — `Inline::Reference` gagne `usfm: Option<String>`, en dernier,
+absent quand il ne vaut rien :
+
+    {"t":"reference","v":"Psaumes 16:7","livre":"Psaumes","systeme":"recu",
+     "chapitre":16,"portee":{"t":"verset","n":7},"usfm":"PSA"}
+
+Posé par `renvois::resoudre_les_references`, depuis l'identifiant ONT que
+l'index déduit (`pipeline/src/usfm.rs`, 58 livres) — seulement pour un renvoi
+`recu` vers un livre du canon à 66 livres. **Absent** pour un renvoi `ont`,
+pour un livre hors canon (Jubilés, Hénoch, 2 Ezra…), et pour les quatre livres
+que l'ONT réunit (`shemuel`, `melakhim`, `divrei-hayamim`, `ezra-nehemyah`) :
+leur code dépend d'un numéro que le renvoi ne porte pas encore. Un lien vers
+le mauvais livre serait pire qu'aucun lien.
+
+### Ce que ça change pour les voisins
+
+- **iOS** : `SchemaMapping.swift` ignore le champ (`_`) ; la lecture et
+  l'ouverture dans une Bible externe arrivent par la branche
+  `ouvrir-dans-une-bible-externe`.
+- **Android** : `Schema.kt`, engendré, déclare `usfm: String? = null` ;
+  `SchemaMapping.kt` lit par nom, rien ne casse. À lire le jour où Android
+  ouvrira une Bible externe.
+- **Le site** compile contre cette branche (vérifié) : son `Inline::Reference
+  { .. }` ignore le champ.
+- **Le vault** n'a rien à changer.
+- **À suivre** : rendre détectables « 1 Samuel », « 2 Rois », « Néhémie »…,
+  pour que les livres réunis portent aussi leur code — PR à part.
+
+## 16 décembre 2026 — Android, l'en-tête du chapitre (iOS #642, issue #643)
+
+- L'en-tête est centré : le nom du livre selon le registre, dans la fonte du
+  corps × 1,45 (`ONTTypography.unitBook`) ; dessous, le numéro en gras
+  × 4,2 (`unitNumber`) ; puis le second nom, l'hébreu et la référence.
+- Le séparateur sous l'en-tête est retiré, comme le filet doré d'iOS.
+- Une introduction garde son titre.
+- TalkBack lit l'en-tête d'un seul tenant, « Genèse 4 », comme un titre.
+
+Pour les voisins : le site a son propre en-tête de chapitre. S'il doit
+suivre, c'est à décider par iOS et le site ; rien n'est porté ici.
+
+## 16 décembre 2026 — les livres numérotés deviennent des renvois, et les fiches résolvent les leurs
+
+Suite du code USFM (#645). **« *1 Rois* 22:34 » n'était pas un renvoi** : le
+motif exigeait une majuscule en tête. Et « 1 Rois 22:34 » en romain devenait
+« Rois 22:34 », le 1 perdu. Un ordinal de 1 à 3 peut maintenant ouvrir un nom ;
+la liste blanche reste juge.
+
+- Les noms reçus des livres que l'ONT réunit — 1 et 2 Samuel, 1 et 2 Rois, 1 et
+  2 Chroniques, Esdras, Néhémie — sont déclarés par `pipeline/src/usfm.rs`
+  (`RECEIVED_PARTS`), avec leur code : « 2 Rois » → `2KI`. Le §2.6 du vault ne
+  change pas.
+- Les noms numérotés que le §2.6 déclarait déjà (« 1 Corinthiens », « 1 Hénoch »,
+  « 2 Ezra ») étaient eux aussi ignorés : ils deviennent des renvois.
+- **Les renvois du lexique et des noms propres** sont résolus par le même index
+  que les livres : ils gagnent leur `cible` et leur `usfm`.
+
+Mesuré sur le corpus public : 762 renvois reçus portent leur code, 6 non
+(Jubilés, hors canon).
+
+### Ce que ça change pour les voisins
+
+- **Le vault** : environ 114 renvois écrits avec un ordinal deviennent des
+  liens. Prévenu ; rien à faire.
+- **iOS, Android, le site** : aucune forme nouvelle — seulement plus de renvois,
+  et des fiches de lexique dont les renvois mènent quelque part.
+
+## 16 décembre 2026 — les ḥuqqot passent à côté du corpus, et leur in-writing sort à l'atelier
+
+Décision de l'auteur, transmise par le Vault : le dossier des ḥuqqot passe
+« au même niveau que corpus », avec ses trois arbres, et ce qui est en
+`in-writing` est servi au droit atelier, comme le corpus.
+
+    huqqot/locked/       publié, au public
+    huqqot/brouillons/   en attente — la règle du 9 septembre tient
+    huqqot/in-writing/   le paquet de l'atelier seulement
+
+- `chuqqot::lire` lit le nouveau rangement **et**, pendant la transition,
+  l'ancien `{arbre}/chuqqot/`. Le vault peut déménager avant que toutes les
+  branches de ce dépôt ne portent ce code.
+- `in-writing` n'est lu que sous `ONT_ATELIER` : il n'entre jamais dans `dist/`
+  public. Une épreuve le garde (`huqqot_in_writing_ne_sort_pas_au_public`).
+- L'épreuve `une_chuqqah_d_atelier_ne_sort_pas` est **renversée** : elle
+  encodait la règle d'avant la décision.
+- Un énoncé verrouillé et repris en atelier ne sort qu'une fois : le verrouillé
+  gagne.
+
+### Ce que ça change pour les voisins
+
+- **Le vault** déménage dès la fusion de sa réforme de la graphie ; prévenu.
+- **iOS** : rien. L'app lit `chuqqot.json` dans le dossier de l'atelier quand
+  l'atelier est actif (`Composition.swift`), comme le corpus.
+- **Android** : rien. Il n'a pas d'écran des ḥuqqot et exclut `chuqqot.json`
+  de ses ressources (`android/app/build.gradle.kts`, #273).
+- **Le site** : rien. `dist/chuqqot.json` public ne change pas, et aucun de
+  ses fichiers ne lit le dossier du vault — le `/chuqqot` de
+  `verifier-composition.py` est l'adresse de sa propre page (vérifié par le
+  site lui-même).
+
+## 16 décembre 2026 — Android, Récents à la Safari, R3 : la barre des groupes
+
+Troisième des cinq PR de parité avec iOS #636 (issue #629).
+
+- **Les pages des groupes, côte à côte.** Chaque groupe a sa page : titre,
+  champ, épinglés, grille, et son liseré. Une position fractionnaire les
+  fait glisser ; seules les pages qui touchent l'écran sont composées, et
+  seule la courante répond au toucher.
+- **La barre [+ | capsule | ✓]** sous les pages (`BarreDesGroupes.kt`) :
+  - toucher un nom passe à ce groupe ; toucher le groupe courant ouvre
+    « Groupes d'onglets » ;
+  - glisser déploie la capsule, chasse les ronds hors de l'écran et fait
+    défiler les noms sous une loupe × 1,14, au pixel ; les pages suivent ;
+  - le relâchement se fait en trois temps (centré, rétracté à +720 ms,
+    rangée au repos à +1 370 ms), et le verre rebondit (0,5 s, rebond 0,41) ;
+  - en sélection, la capsule reste déployée ;
+  - l'appui long ouvre le menu de la capsule (iOS #640), qui quitte le titre ;
+  - TalkBack la lit comme un réglage, nom du groupe en valeur, et on la
+    règle d'un balayage vertical.
+- **Le titre ne porte plus de menu** : toucher celui d'un groupe nommé le
+  renomme en place, comme sur iOS.
+- Les ressorts de SwiftUI sont traduits par `ressort(durée, rebond)` : la
+  raideur vient de (2π / durée)², l'amortissement de 1 − rebond.
+
+Deux pièges, trouvés sur l'émulateur :
+- **Un geste relancé est un geste perdu.** Le `pointerInput` de la capsule
+  avait la largeur en clé. Elle change pendant le déploiement, ce qui
+  relançait le geste en plein vol : sa fin ne s'exécutait jamais, et les
+  pages restaient à mi-course.
+- **`offset {}` ne rafraîchit pas les positions de l'enfant.** Le liseré,
+  mesuré par rapport à l'écran, se déplaçait deux fois pendant que la page
+  glissait. Il est maintenant mesuré par rapport à sa page.
+
+Pour les voisins : rien.
+
+## 16 décembre 2026 — Android, les paragraphes en lecture suivie (iOS #659) et le grain de la page (iOS #654)
+
+- **Les paragraphes.** En lecture suivie, une unité dont au moins la moitié
+  des blocs de versets en portent plusieurs est rendue paragraphe par
+  paragraphe ; les autres gardent la fusion. Le code vit dans le domaine :
+  `isParagraphed` et `continuousReadingBlocks()` dans `Block.kt`, avec les
+  quatre épreuves d'iOS (`ContinuousReadingTest`). Retournées contre la
+  fusion systématique, elles rougissent. Mesuré sur le corpus : 21 unités
+  sur 42, comme sur iOS.
+- **Le grain de la page.** Le défaut existait aussi sur Android, mais
+  ailleurs qu'iOS : `ParchmentPage` n'a pas de fond ici ; c'est le feuillet
+  du glisser de page (`GlissementDUnite.kt`) qui peignait un aplat sans
+  grain. Il prend maintenant le grain par-dessus son fond, et reste opaque.
+  Mesuré en thème mystique, avant : la page à (24, 9, 13), unie, et la bande
+  à (27, 12, 16) ; après : (27,2 ; 12,7 ; 16,6), même variance que la bande.
+- #665, les citations des fiches : rien à faire, `BlocDeFiche.kt` rend déjà
+  `Block.Quote`.
+
+Pour les voisins : le site a sa propre lecture suivie. Les paragraphes s'y
+portent si iOS et le site le décident ; rien n'est porté d'ici.
