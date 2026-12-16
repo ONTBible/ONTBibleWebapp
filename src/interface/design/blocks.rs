@@ -504,10 +504,16 @@ fn render_block(
             // les sombres — l'app a mesuré qu'un bordeaux posé en dur y tombait
             // à 1,23:1. `--color-marked-encre` porte déjà le jeton porté.
             let class = "mt-14 mb-5 font-names text-[1.125em] font-semibold leading-snug text-brand-ink first:mt-0";
+            // **`###` se resserre sous `##`**, comme chez l'app en pleine page
+            // (`BlocDeFiche`, `titresPleins`) : `title3` puis `headline`, un
+            // rapport de 0,85. Les introductions et dix fiches du vault portent
+            // désormais les deux niveaux (vault #251, Gloire, 17 décembre 2026) :
+            // de même taille, une sous-section se lisait comme une section.
+            let minor = "mt-10 mb-3 font-names text-[0.956em] font-semibold leading-snug text-brand-ink first:mt-0";
             match level {
                 0..=2 => view! { <h2 class=class>{content}</h2> }.into_any(),
-                3 => view! { <h3 class=class>{content}</h3> }.into_any(),
-                _ => view! { <h4 class=class>{content}</h4> }.into_any(),
+                3 => view! { <h3 class=minor>{content}</h3> }.into_any(),
+                _ => view! { <h4 class=minor>{content}</h4> }.into_any(),
             }
         }
 
