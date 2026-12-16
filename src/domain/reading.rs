@@ -729,7 +729,49 @@ impl Preferences {
 /// Sans la deuxième, la troisième ne verrait rien : chaque espace serait seul
 /// dans son fragment, et parfaitement légitime.
 pub fn prepare(nodes: &[Node], preferences: Preferences) -> Vec<Node> {
-    tighten(merge(retirer(nodes, preferences)))
+    tighten(merge(retirer(without_edge_breaks(nodes), preferences)))
+}
+
+/// Les nœuds d'un verset, sans les sauts de ligne qui le bordent.
+///
+/// **Un saut de ligne au bord d'un verset n'est pas une coupe, c'est une
+/// couture.** Depuis les paragraphes de lecture du vault (décision de Gloire,
+/// 16 décembre 2026), les versets d'un même paragraphe se suivent sans ligne
+/// vide, et le pipeline les relie par un `break` final : 445 versets en
+/// portent un. Rendu tel quel, chaque verset recommencerait une ligne en
+/// lecture suivie, et le paragraphe disparaîtrait.
+///
+/// Le `break` **à l'intérieur** d'un verset — la coupe d'un parallélisme —
+/// reste. C'est la règle d'iOS (`ONTTextRenderer`) et d'Android
+/// (`withoutEdgeLineBreaks`). Un fragment qui ne porte que des blancs, coincé
+/// entre le bord et le saut, tombe avec lui : il ne dit rien.
+pub fn without_edge_breaks(nodes: &[Node]) -> &[Node] {
+    let blank = |node: &Node| matches!(node, Node::Text(t) if t.trim().is_empty());
+    let edge = |node: &Node| matches!(node, Node::Break) || blank(node);
+    let mut start = 0;
+    let mut end = nodes.len();
+    // On ne rogne des blancs que s'ils mènent à un saut : un verset qui
+    // commence par une espace garde son espace.
+    if nodes[start..end]
+        .iter()
+        .take_while(|n| edge(n))
+        .any(|n| matches!(n, Node::Break))
+    {
+        while start < end && edge(&nodes[start]) {
+            start += 1;
+        }
+    }
+    if nodes[start..end]
+        .iter()
+        .rev()
+        .take_while(|n| edge(n))
+        .any(|n| matches!(n, Node::Break))
+    {
+        while end > start && edge(&nodes[end - 1]) {
+            end -= 1;
+        }
+    }
+    &nodes[start..end]
 }
 
 fn retirer(nodes: &[Node], p: Preferences) -> Vec<Node> {
@@ -850,6 +892,30 @@ fn tighten_text(text: &str, first: bool, last: bool) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    /// Le saut qui coud deux versets d'un paragraphe tombe ; celui qui coupe
+    /// un parallélisme reste.
+    #[test]
+    fn edge_breaks_fall_inner_breaks_stay() {
+        let nodes = vec![
+            Node::Text("premier hémistiche,".into()),
+            Node::Break,
+            Node::Text("second.".into()),
+            Node::Text(" ".into()),
+            Node::Break,
+        ];
+        assert_eq!(
+            without_edge_breaks(&nodes),
+            &nodes[..3],
+            "le saut final et son blanc tombent, le saut du milieu reste"
+        );
+        let leading = vec![Node::Break, Node::Text("mot".into())];
+        assert_eq!(without_edge_breaks(&leading), &leading[1..]);
+        let plain = vec![Node::Text(" mot ".into())];
+        assert_eq!(without_edge_breaks(&plain), &plain[..]);
+        assert!(without_edge_breaks(&[Node::Break]).is_empty());
+        assert!(without_edge_breaks(&[]).is_empty());
+    }
     /// Un lecteur qui n'a rien réglé laisse l'appareil décider.
     ///
     /// `Preferences::default()` posait `Application` quand le type dit `Auto`
