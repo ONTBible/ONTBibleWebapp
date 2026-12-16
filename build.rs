@@ -345,6 +345,31 @@ fn bridge_table() {
         ));
     }
 
+    // **Les gloses traduites** — ONTBibleApp#710, décision de Gloire du
+    // 16 décembre 2026, qui lève la règle « la glose ne se traduit jamais ».
+    // `Gloses.xcstrings`, clé = la glose française du corpus. **Facultative** :
+    // elle est née sur `device`, et une branche de l'app qui ne la porte pas
+    // encore est légitime — la table vaut alors vide, et la glose reste en
+    // français.
+    let gloses_path = resources.join("Gloses.xcstrings");
+    println!("cargo:rerun-if-changed={}", gloses_path.display());
+    code.push_str("pub const GLOSSES: &[(&str, &[(&str, &str)])] = &[\n");
+    if let Ok(text) = std::fs::read_to_string(&gloses_path) {
+        let gloses: serde_json::Value = serde_json::from_str(&text)
+            .unwrap_or_else(|e| panic!("Gloses.xcstrings illisible : {e}"));
+        if let Some(strings) = gloses["strings"].as_object() {
+            let mut keys: Vec<&String> = strings.keys().collect();
+            keys.sort();
+            for key in keys {
+                code.push_str(&format!(
+                    "    ({key:?}, {}),\n",
+                    literal(&translations(&strings[key.as_str()]))
+                ));
+            }
+        }
+    }
+    code.push_str("];\n");
+
     std::fs::write(
         PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("bridges.rs"),
         code,
