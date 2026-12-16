@@ -9125,6 +9125,30 @@ habillages.
 
 **Pour l'app et le vault** : rien.
 
+## 16 décembre 2026, la nuit — le haut d'une unité, porté de l'app
+
+ONTBibleApp#642, demandé par Gloire le 16 décembre 2026, image d'une Bible à
+l'appui. **Sous la webapp**, le haut d'une unité est une colonne centrée :
+
+- le nom du livre selon le registre, dans la fonte du corps à × 1,45 (`ink`) ;
+- dessous, le numéro en gras à × 4,2 (`inkStrong`, chiffres à chasse fixe) ;
+- puis le second nom, l'hébreu et la référence, centrés ;
+- plus de filet doré.
+
+Les rapports portent sur le corps **avec** le réglage du lecteur, et la fonte
+suit celle qu'il a choisie : les sept règles `[data-fonte]` visent aussi
+`.unit-heading`.
+
+**Et l'en-tête suit enfin le registre en entier**, ce que l'app fait depuis le
+11 décembre (`headerNames`) et que le site n'avait pas porté : la voix lit
+« Genèse 1 » d'un tenant (`unit_title`), et le second nom est celui de
+`Register::subtitle` — « Bereshit » nom reçu allumé. Une introduction garde son
+titre, centré.
+
+**L'édition ne bouge pas** : « Chapitre 1 », à gauche, filet doré.
+
+**Pour l'app** : rien, elle est la source. **Pour le vault** : rien.
+
 ## 16 décembre 2026, la nuit — `usfm` déclaré d'avance dans la forme de `/corpus/`
 
 ONTBibleApp#645 ajoute `usfm: Option<String>` au nœud `reference` : le code USFM
