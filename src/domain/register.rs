@@ -374,6 +374,9 @@ fn fold(text: &str) -> String {
     text.split_whitespace()
         .map(|word| {
             word.chars()
+                // Les demi-anneaux tombent, comme dans `ont::search::fold`
+                // (ONTBibleApp#677) : « ʿAmos » redit son pont « Amos ».
+                .filter(|c| !matches!(c, '\u{02BE}' | '\u{02BF}'))
                 .map(|c| match c {
                     '\u{2019}' | '\u{02BC}' => '\'',
                     other => other,
@@ -411,6 +414,15 @@ fn with_capital_initial(text: &str) -> String {
 /// site ajoute : l'édition, et le titre d'une unité retenue.
 #[cfg(test)]
 mod tests {
+
+    /// Un nom qui ne diffère de son pont que par un demi-anneau le redit :
+    /// « ʿAmos » sous « Amos » serait un doublon (vault #243).
+    #[test]
+    fn half_rings_do_not_make_a_name_different() {
+        assert!(same_name("ʿAmos", "Amos"));
+        assert!(same_name("ʾEster", "Ester"));
+        assert!(!same_name("Rut", "Ruth"));
+    }
     use super::*;
 
     const ON: Register = Register {

@@ -107,7 +107,7 @@ pub fn Home() -> impl IntoView {
             </p>
 
             <Comparison
-                cross_reference="Bereshit 1:1"
+                cross_reference="Be-reʾshit 1:1"
                 classic=SEGOND_1910
                 source=SEGOND_SOURCE
                 ont=bereshit_1_1()

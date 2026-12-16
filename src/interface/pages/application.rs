@@ -319,7 +319,7 @@ fn Screen() -> impl IntoView {
                 <div class="relative">
                     <img
                         src=image("app-lecture.webp")
-                        alt="Bereshit 3 dans l'application : le texte, ses gloses en retrait, \
+                        alt="Be-reʾshit 3 dans l'application : le texte, ses gloses en retrait, \
                              les intraduisibles en or, l'hébreu vocalisé, les renvois \
                              soulignés vers les passages cités, et la barre des cinq \
                              onglets — Qahal, Bible, Lexique, Ḥuqqot, Vous."

@@ -43,7 +43,7 @@ pub fn Support() -> impl IntoView {
                 "d'yeux de plus vaut mieux qu'une relecture de plus."
             </p>
             <p>
-                "Indiquez le "<strong>"renvoi"</strong>" — « Bereshit 3:7 » — et ce qui "
+                "Indiquez le "<strong>"renvoi"</strong>" — « Be-reʾshit 3:7 » — et ce qui "
                 "vous arrête. Une coquille, un mot qui sonne faux, une glose qui dit "
                 "autre chose que le verset : tout se prend."
             </p>
