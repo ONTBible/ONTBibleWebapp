@@ -281,7 +281,7 @@ mod app_contract {
             ("Qahal", "\"2\", modifiers: .command"),
             ("Bible", "\"3\", modifiers: .command"),
             ("Lexique", "\"4\", modifiers: .command"),
-            ("Chuqqot", "\"5\", modifiers: .command"),
+            ("Ḥuqqot", "\"5\", modifiers: .command"),
             ("Le compte", "\",\", modifiers: .command"),
             ("Gloses", "\"2\", modifiers: [.command, .option]"),
             (
