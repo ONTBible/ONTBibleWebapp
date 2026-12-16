@@ -369,5 +369,7 @@ jobs:
             [ "$lu" = "308 $vers" ] || { cat /tmp/ontbible.log; exit 1; }
           done
 
-          ./scripts/verifier-composition.py
+          # `--tout` : toutes les fiches et toutes les unités, pas seulement la
+          # liste fixe — c'est là que le vault écrit (#284).
+          ./scripts/verifier-composition.py --tout
           kill "$serveur"
