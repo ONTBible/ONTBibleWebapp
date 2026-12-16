@@ -1,0 +1,207 @@
+{
+ "schema": 2,
+ "contrat": 4,
+ "manifeste": [
+  "contrat",
+  "fichiers",
+  "genere",
+  "livres",
+  "schema"
+ ],
+ "fichier_publie": [
+  "chemin",
+  "empreinte",
+  "octets"
+ ],
+ "formes": {
+  "accentuation": [
+   "children",
+   "t"
+  ],
+  "break": [
+   "t"
+  ],
+  "chapters": [
+   "blocks",
+   "bookId",
+   "footer",
+   "id",
+   "kind",
+   "lemmas",
+   "n",
+   "source",
+   "status",
+   "subtitle",
+   "title",
+   "titleNodes",
+   "verseCount"
+  ],
+  "cible": [
+   "livre",
+   "unite",
+   "verset"
+  ],
+  "cible:shem": [
+   "lemma",
+   "t"
+  ],
+  "cible:term": [
+   "lemma",
+   "t"
+  ],
+  "em": [
+   "children",
+   "t"
+  ],
+  "entries": [
+   "bodyCount",
+   "count",
+   "definition",
+   "firstUse",
+   "forms",
+   "glossCount",
+   "hebreuDeLaFiche",
+   "hebrew",
+   "lemma",
+   "rendering",
+   "sourceSection",
+   "strong",
+   "tagged",
+   "taggingNote",
+   "title"
+  ],
+  "footer": [
+   "locked",
+   "notes",
+   "version"
+  ],
+  "gloss": [
+   "children",
+   "t"
+  ],
+  "glossaire": [
+   "entries",
+   "schema"
+  ],
+  "heading": [
+   "level",
+   "nodes",
+   "t"
+  ],
+  "heb": [
+   "t",
+   "v"
+  ],
+  "intro": [
+   "blocks",
+   "bookId",
+   "footer",
+   "id",
+   "kind",
+   "lemmas",
+   "n",
+   "source",
+   "status",
+   "subtitle",
+   "title",
+   "titleNodes",
+   "verseCount"
+  ],
+  "link": [
+   "children",
+   "href",
+   "t"
+  ],
+  "list": [
+   "items",
+   "ordered",
+   "t"
+  ],
+  "livre": [
+   "chapters",
+   "corpusId",
+   "empty",
+   "french",
+   "glose",
+   "groupId",
+   "hebrew",
+   "id",
+   "intro",
+   "modeId",
+   "slot",
+   "title"
+  ],
+  "para": [
+   "nodes",
+   "t"
+  ],
+  "portee:chapitre": [
+   "t"
+  ],
+  "portee:plage": [
+   "dernier",
+   "premier",
+   "t"
+  ],
+  "portee:verset": [
+   "n",
+   "t"
+  ],
+  "quote": [
+   "nodes",
+   "t"
+  ],
+  "reference": [
+   "chapitre",
+   "cible",
+   "livre",
+   "portee",
+   "systeme",
+   "t",
+   "v"
+  ],
+  "rule": [
+   "t"
+  ],
+  "shem": [
+   "lemma",
+   "t",
+   "v"
+  ],
+  "shemot": [
+   "entries",
+   "schema"
+  ],
+  "subtitle": [
+   "french",
+   "hebrew",
+   "reference"
+  ],
+  "table": [
+   "headers",
+   "rows",
+   "t"
+  ],
+  "term": [
+   "lemma",
+   "t",
+   "v"
+  ],
+  "text": [
+   "t",
+   "v"
+  ],
+  "translit": [
+   "cible",
+   "hebrew",
+   "t",
+   "translit"
+  ],
+  "verses": [
+   "n",
+   "nodes",
+   "t",
+   "verses"
+  ]
+ }
+}
