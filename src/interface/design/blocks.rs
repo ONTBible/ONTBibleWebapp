@@ -1,6 +1,6 @@
 use leptos::prelude::*;
 
-use crate::domain::corpus::Block as TextBlock;
+use crate::domain::corpus::{continuous_reading_blocks, Block as TextBlock};
 use crate::domain::reading::{prepare, Preferences};
 use crate::domain::text::Node;
 use crate::interface::design::verse::render_nodes;
@@ -65,9 +65,17 @@ pub fn Blocks(
         let p = preferences.get();
         blocks.with_value(|blocks| {
             spotlight.with_value(|spotlight| {
-                blocks
-                    .iter()
-                    .map(|block| render_block(block.clone(), spotlight, p, choice, marking))
+                // Continuous reading follows the text's paragraphs when the
+                // vault has drawn them, and fuses the verses otherwise — the
+                // rule of the app (ONTBibleApp#659), ported in the domain.
+                let laid_out = if p.continuous {
+                    continuous_reading_blocks(blocks)
+                } else {
+                    blocks.clone()
+                };
+                laid_out
+                    .into_iter()
+                    .map(|block| render_block(block, spotlight, p, choice, marking))
                     .collect_view()
             })
         })
