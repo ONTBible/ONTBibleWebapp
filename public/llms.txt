@@ -17,13 +17,13 @@ il le constitue.
 
 Trois conséquences, qui ne sont pas des erreurs :
 
-- **Des mots restent en hébreu.** *baraʾ*, *nefesh*, *ruaḥ*, *tselem*, *kaḇod*.
+- **Des mots restent en hébreu.** *baraʾ*, *nefesh*, *ruaḥ*, *tselem*, *kavod*.
   Ils ne sont pas non traduits par négligence : ils sont intraduisibles sans
   perte, et chacun porte une fiche qui dit laquelle.
 - **Les rendus s'écartent des traductions reçues.** *baraʾ* n'est pas
   « créer » au sens de fabriquer, *nefesh* n'est pas « âme », *tselem* n'est pas
   une ressemblance physique. L'écart est le propos, pas un défaut.
-- **Les noms propres restent sous leur forme hébraïque.** Mitsrayim, Baḇel,
+- **Les noms propres restent sous leur forme hébraïque.** Mitsrayim, Bavel,
   Yerushalayim.
 
 La page qui expose tout cela est [Le pourquoi](https://ontbible.com/fr/why).

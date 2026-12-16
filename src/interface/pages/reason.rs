@@ -246,7 +246,7 @@ pub fn Why() -> impl IntoView {
                 "La Terre "
                 <i>"existait déjà"</i>
                 ". La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est "
-                <Term lemma="tohu-wa-ḇohu">"tohu wa-ḇohu"</Term>
+                <Term lemma="tohu-wa-vohu">"tohu wa-vohu"</Term>
                 " — sans ordre, sans fonction, sans habitant. Présente matériellement, "
                 "inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase "
                 "sans la casser\u{202f}: dans la substance, ce qui est là "
@@ -265,7 +265,7 @@ pub fn Why() -> impl IntoView {
                 <Term lemma="qaraʾ">"qaraʾ"</Term>
                 ", l'acte souverain par excellence\u{202f}: faire entrer dans l'existence "
                 "fonctionnelle. Ce qui était "
-                <Term lemma="tohu-wa-ḇohu">"tohu wa-ḇohu"</Term>
+                <Term lemma="tohu-wa-vohu">"tohu wa-vohu"</Term>
                 " au verset 2 entre dans son existence accomplie au verset 10, et rien n'a "
                 "été fabriqué entre les deux."
             </p>
@@ -330,7 +330,7 @@ pub fn Why() -> impl IntoView {
             <p>
                 "Et la preuve n'est pas une interprétation\u{202f}: elle est dans le lexique. "
                 "En hébreu, "
-                <Term lemma="daḇar">"daḇar"</Term>
+                <Term lemma="davar">"davar"</Term>
                 " veut dire la parole "
                 <i>"et"</i>
                 " la chose — le même mot, sans métaphore. Il nous faut deux mots français "
@@ -397,7 +397,7 @@ pub fn Why() -> impl IntoView {
                 "De "
                 <i>"k-b-d"</i>
                 ", être lourd, viennent la "
-                <Term lemma="kaḇod">"kaḇod"</Term>
+                <Term lemma="kavod">"kavod"</Term>
                 " — le poids d'une réalité dans l'ordre — et "
                 <i>"kaved"</i>
                 ", le foie, l'organe lourd du corps. Un lecteur hébreu entend la parenté en "
@@ -540,7 +540,7 @@ pub fn Why() -> impl IntoView {
 
             <Timeline>
                 <Milestone date="586 av.">
-                    <Title slot>"La déportation à " <ProperName>"Baḇel"</ProperName> " (Babylone)"</Title>
+                    <Title slot>"La déportation à " <ProperName>"Bavel"</ProperName> " (Babylone)"</Title>
                     <p>
                         <ProperName>"Yehudah"</ProperName> " tombe, le Temple brûle, la population lettrée part en exil. "
                         "L'araméen s'installe comme langue parlée. Pour la première fois, la "
@@ -762,7 +762,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="טוֹב" transliteration="toḇ"
+                    hebrew="טוֹב" transliteration="tov"
                     direction="pleinement ajusté à sa destination dans l'ordre"
                     greek="καλόν" greek_transliteration="kalon"
                     french="bon"
@@ -771,12 +771,12 @@ pub fn Why() -> impl IntoView {
                         "En "
                         <ProperName>"Bereshit"</ProperName>
                         " 1:4, la Septante rend "
-                        <Term lemma="toḇ">"toḇ"</Term>
+                        <Term lemma="tov">"tov"</Term>
                         " par "
                         <i lang="grc">"kalon"</i>
                         " — «\u{202f}beau\u{202f}». D'un verdict d'inspection, on passe à un "
                         "jugement esthétique, puis, par le latin, à un jugement moral. "
-                        <Term lemma="toḇ">"Toḇ"</Term>
+                        <Term lemma="tov">"Tov"</Term>
                         " ne dit ni la beauté ni la vertu\u{202f}: il dit que la chose "
                         "accomplit sa fonction."
                     </p>
@@ -798,7 +798,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="כָּבוֹד" transliteration="kaḇod"
+                    hebrew="כָּבוֹד" transliteration="kavod"
                     direction="le poids — de kaved, être lourd\u{a0}: la pesanteur d'une réalité dans l'ordre"
                     greek="δόξα" greek_transliteration="doxa"
                     french="gloire"
@@ -812,7 +812,7 @@ pub fn Why() -> impl IntoView {
                         " pour traduire le mot de "
                         <i>"ce qui pèse"</i>
                         ". La "
-                        <Term lemma="kaḇod">"kaḇod"</Term>
+                        <Term lemma="kavod">"kavod"</Term>
                         " se mesure, elle ne se contemple pas."
                     </p>
                 </Correspondence>
@@ -956,7 +956,7 @@ pub fn Why() -> impl IntoView {
             <p>
                 "Le corpus ne présente pas cela comme un progrès de la pensée. Il le présente "
                 "comme la fracture d'un cosmos intégré, où tout était "
-                <Term lemma="toḇ">"toḇ"</Term>
+                <Term lemma="tov">"tov"</Term>
                 " parce que tout tenait sa place. Restituer l'ontologie hébraïque, ce n'est "
                 "donc pas préférer une école à une autre. C'est revenir en deçà de la "
                 "fracture."
