@@ -1,0 +1,17 @@
+direction: down
+lecteur: "Le lecteur" {class: person; shape: person}
+cf: "CloudFront\nontbible.com" {class: title}
+s3: "S3 — les fichiers" {
+  class: group
+  grid-columns: 1
+  pkg: "/pkg/* · /corpus/*\nle nom porte l'empreinte\nun an, immutable" {class: data}
+  manifeste: "/corpus/manifeste.json\nnom fixe · cinq minutes" {class: data}
+  images: "/images/* · /fontes/*\nun jour · ?v= par contenu" {class: data}
+  sources: "/sources/*\nles langues sources · cinq minutes" {class: data}
+}
+lambda: "API Gateway → Lambda arm64\nle HTML · eu-west-3\njamais en cache" {class: tool}
+backend: "Le backend de l'app\ncomptes · passkeys · synchronisation" {class: detail}
+lecteur -> cf {class: arrow}
+cf -> s3: "fichiers" {class: arrow}
+cf -> lambda: "tout le reste" {class: arrow-gold}
+lambda -> backend: "cookie HttpOnly\nle jeton ne touche jamais la page" {class: arrow}

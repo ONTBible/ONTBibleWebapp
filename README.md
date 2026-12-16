@@ -3,370 +3,266 @@
 Le site public de **La Bible ONT**, une restitution française du corpus hébreu
 et araméen antique fondée sur l'ontologie hébraïque fonctionnelle.
 
-Il fait quatre choses, dans cet ordre d'importance :
+| | |
+|---|---|
+| en ligne | [ontbible.com](https://ontbible.com) — `www` et `labibleont.com` y renvoient en 301 |
+| la pile | Leptos 0.8 en SSR, Axum, Tailwind 4 — **un seul binaire Rust** servi en Lambda |
+| l'organisation | [github.com/ONTBible](https://github.com/ONTBible) — la chaîne entière, en schémas |
 
-1. **Dire le pourquoi.** Quelqu'un qui découvre l'ONT doit pouvoir comprendre de
-   quoi il s'agit — l'ontologie fonctionnelle, les trois niveaux du texte, ce
-   que l'ONT n'est pas.
-2. **Donner le corpus à lire.** Une vraie liseuse : les 70 slots, les unités, le
-   lexique des intraduisibles, et la route des liens partagés depuis l'app.
-3. **Servir ce que l'app réclame** — le fichier d'association des liens
-   universels, et le corpus publié que l'app télécharge.
-4. **Fournir ce que l'App Store exige** : confidentialité, conditions,
-   assistance, une adresse.
+Il fait quatre choses, dans cet ordre :
 
-**En ligne, sur la racine du domaine.** `www`, `labibleont.com` et son `www`
-renvoient ici en 301, chemin et paramètres préservés.
+1. **Dire le pourquoi** — l'ontologie fonctionnelle, les trois niveaux du
+   texte, ce que l'ONT n'est pas.
+2. **Donner le corpus à lire** — une liseuse complète, sous deux habillages.
+3. **Servir ce que les liseuses réclament** — `/corpus/`, les liens
+   universels, la page d'un passage partagé.
+4. **Fournir ce que les stores exigent** — confidentialité, conditions,
+   assistance, accessibilité.
+
+---
+
+## Lancer
 
 ```bash
-cargo leptos watch          # http://127.0.0.1:3000
-cargo test --features ssr   # 69 tests
-./scripts/deployer.sh       # construit, pousse, applique, invalide
+cargo leptos watch                         # http://127.0.0.1:3000
+cargo test --features ssr                  # les épreuves
+cargo check --lib --features hydrate --target wasm32-unknown-unknown
+./scripts/verifier-composition.py --tout   # la composition, page par page
 ```
 
----
+**Le site compile contre ses voisins**, par chemin relatif : il faut
+`../ONTBibleApp/` et `../ONTBibleTranslation/` à côté. Un worktree reste donc
+sous `~/ONTBible/`.
 
-## La pile — tout en Rust
-
-**Leptos 0.8 en SSR + Axum, Tailwind v4.** Rendu côté serveur. `cargo-leptos`
-télécharge lui-même le binaire Tailwind : il n'y a ni `node_modules`, ni
-`tailwind.config.js` — la v4 se configure en CSS, dans `style/main.css`.
-
-**Les couches, et une flèche ne remonte jamais :**
-
-```
-domaine        ──▶  rien                  pur — compile aussi en wasm
-application    ──▶  domaine               déclare des ports (traits)
-infrastructure ──▶  application, domaine  les réalise — `ssr` seulement
-interface      ──▶  application, domaine  design/ (la forme) + pages/ (le propos)
-main.rs        ──▶  tout                  la racine de composition
-```
-
-Le domaine ne prend même pas de bibliothèque de dates : il reçoit un numéro de
-jour. C'est ce qui le rend testable sans horloge, et identique des deux côtés du
-réseau.
-
-**Un composant par fichier.** `design/` porte la forme, `pages/` le propos. Une
-page n'écrit aucune valeur de style — si une forme manque, elle se crée dans
-`design/`. Depuis Tailwind, la forme vit **dans** le `.rs`, à côté du balisage :
-il n'y a plus de feuille parallèle qui puisse diverger.
+**La version de Tailwind se fixe par l'environnement** :
+`LEPTOS_TAILWIND_VERSION=v4.3.5`. `cargo-leptos` ignore cette clé dans un
+`.env`.
 
 ---
 
-## Le corpus est embarqué à la compilation
+## Du vault au binaire
 
-`build.rs` liste `../ONTBibleApp/dist/books/` et écrit un `include_str!` par
-livre. **Jamais copié** — sinon la règle éditoriale du pipeline et celle du site
-divergeraient.
-
-Deux raisons de ne pas lire le disque à l'exécution : `dist/` ne doit exister
-qu'une fois, et un binaire sans dossier de données à côté ne peut pas tomber
-parce qu'un déploiement l'aurait oublié.
-
-Chaque livre a son `OnceLock` : **analysé à la première visite**, pas au
-démarrage. Trois livres pèsent 912 Ko ; soixante-dix en pèseront vingt méga, et
-les analyser au démarrage se paierait sur le démarrage à froid de la Lambda. Le
-plan (16 Ko) et le lexique (74 Ko) sont analysés au démarrage — toute page en a
-besoin. Les occurrences (472 Ko) attendent la première fiche.
-
-Les DTO tolèrent un type de nœud inconnu et l'omettent, pour qu'un ajout au
-pipeline ne casse pas une page entière. Ce qui rend cette tolérance acceptable
-est le test `tout_le_corpus_s_analyse_sans_type_inconnu` : il parcourt tout le
-corpus et échoue si un type y échappe. La bascule se voit à `cargo test`, jamais
-en production.
-
-### Le verset du jour tombe le même que sur le téléphone
-
-C'est une **fonction de la date**, pas un tirage : l'app, le widget, la
-notification et le site tombent sur le même verset sans se parler.
-
-Deux pièges, tenus par des témoins relevés en **exécutant le Swift** :
-
-- **La permutation** — un pas fixe premier avec la taille du vivier, valant
-  ~0,618 × celle-ci. Aucun verset ne revient avant que tous soient passés, là où
-  un tirage donnerait un doublon dans le mois avec quatre chances sur cinq.
-- **Le décalage d'un jour** — l'app prend minuit **local** puis divise cet
-  horodatage comme s'il était UTC. À l'est de Greenwich, le numéro de jour vaut
-  la date civile moins un. `infrastructure/horloge.rs` **reproduit** ce calcul :
-  le corriger ferait diverger le site du téléphone du même lecteur.
-
----
-
-## Les routes
-
-```
-/            → 307 vers /fr        (« / » choisira la langue un jour)
-/fr                                l'accueil — montre, n'annonce pas
-/fr/le-pourquoi                    l'essai de fond
-/fr/ce-que-l-ont-n-est-pas         les cinq lignes du §10 du vault
-/fr/l-auteur
-/fr/l-app                          installer l'app — badge, QR, TestFlight
-/fr/lire                           le sommaire des 70 livres
-/fr/lire/{livre}                   ses unités, avec le renvoi classique
-/fr/lire/{livre}/{unité}?v=1-3     un passage — la route des liens partagés
-/fr/lexique                        les intraduisibles
-/fr/lexique/{lemme}                la fiche — définition **et** occurrences
-/fr/confidentialite  /fr/conditions  /fr/assistance
-/.well-known/apple-app-site-association   application/json, aucune redirection
-/manifest.webmanifest              ce qui rend le site installable sur Android
-/sitemap.xml                       calculé depuis le corpus, jamais écrit à la main
-```
-
-Le segment de langue est délibéré : il épargne une migration le jour d'une
-édition anglaise.
-
-**Les brouillons sont montrés, avec la mention.** Six unités sur trente-neuf
-sont en cours ; les cacher donnerait un corpus plus petit qu'il n'est, et un
-lien partagé vers un chapitre en cours tomberait sur un 404 — ce qui se lit
-comme « ce texte n'existe pas » alors qu'il existe.
-
----
-
-## La direction artistique
-
-**Une nuit d'aubergine**, et cette peau porte un nom : **mystique**. L'app la
-propose en quatrième thème de sa liseuse et transpose ses valeurs —
-`ONTColors.nuit`, `nuitSurface`, `nuitEncre`. **C'est ici la référence** : une
-teinte se retouche dans `style/main.css`, puis se reporte dans l'app. Jamais
-l'inverse.
-
-La rampe est **dérivée de la marque** : teinte constante 343°, celle de
-`#421B26` relevée au pixel ; seule la clarté varie. Les valeurs sont calculées,
-pas choisies à l'œil.
-
-| jeton | valeur | rôle |
-|---|---|---|
-| `nuit` | `#18090D` | le fond de la page |
-| `surface` | `#261016` | une carte, une porte, une ligne |
-| `surface-haute` | `#35151E` | un bandeau, ce qu'on détache |
-| `aubergine` | `#421B26` | la marque, le haut des dégradés |
-| `or` / `accent` | `#CDBE83` | l'intraduisible, les titres de section, les filets |
-| `encre` | `#CFC5B9` | le corps — 11,4:1 |
-| `encre-vive` | `#EDE3D6` | un titre — 15,3:1 |
-| `encre-douce` | `#9D948B` | le niveau 2 — 6,5:1 |
-| `accentuation` | `#D87994` | l'accentuation — 6,5:1 |
-
-**Jamais de blanc pur, jamais un gris.** La halation fait déborder un texte
-clair dans le noir : les lettres paraissent plus grasses et se doublent sur une
-dalle OLED. Descendre à 87 % supprime le halo en restant au-delà du seuil AAA,
-et l'encre garde la chaleur du parchemin de l'app.
-
-Trois conséquences dans la feuille, et ce ne sont pas des goûts : le lissage
-forcé (sur fond sombre, il compense exactement le débordement optique), un
-souffle d'interlettrage, et **`grain-page`** — un bruit `feTurbulence` à 3,5 %
-qui casse les bandes d'un dégradé sombre. Un écran n'a que 256 valeurs par
-canal, et l'écart entre deux nuances de nuit est plus petit que ça.
-
-| rôle | fonte |
-|---|---|
-| titres, navigation, capitales | **Jost** — la géométrique du combination mark |
-| tout le reste, citations comprises | **Literata** — celle du corps de l'app |
-| hébreu | **Ezra SIL** — la seule qui positionne niqqud et te'amim |
-
-Le corps est à **21 px**, et la mesure suit à 38 rem. EB Garamond a été essayée
-puis retirée : ses déliés bavent sur fond sombre. Ne pas la reproposer sans lire
-le CLAUDE.md §5.
-
-**Deux règles valent pour tout ce qu'on ajoutera** : une taille en pixels est une
-taille juste sur un seul écran — la marque, l'horizon, la perspective se
-mesurent en part de fenêtre ; et une échelle se tient aux deux bouts, par
-construction et non à l'œil.
-
----
-
-## Les trois niveaux du texte
-
-C'est la raison d'être de tout le pipeline (voir `../ONTBibleApp/README.md`).
-
-| dans le `.md` | rôle | rendu |
-|---|---|---|
-| texte nu | niveau 1 — le corps | encre |
-| `**mot**` | intraduisible | **or**, cliquable vers sa fiche |
-| `==mot==` | accentuation | **`#862742`**, semi-gras, **inerte** |
-| `*[glose]*` | niveau 2 | plus petit, encre atténuée |
-| `(*translit* / hébreu)` | niveau 3 | italique + Ezra SIL, isolation bidi FSI/PDI |
-
-L'or **promet** une fiche et la tient. Le bordeaux clair marque sans rien
-promettre.
-
-Les réglages de lecture sont portés de l'app — mêmes bascules, mêmes libellés.
-Ce que le site **n'emprunte pas** : taille, interligne, fonte, thème. L'app est
-un lecteur, et un lecteur s'adapte à qui le tient ; le site est une **édition**.
-
-**On retire les nœuds, on ne les masque pas.** `domaine/lecture.rs` retire, fond
-les fragments devenus voisins, puis resserre les blancs — dans cet ordre, sinon
-le resserrage ne voit rien. Un `display: none` laisserait « habitant , et la
-face ».
-
-Et la composition française est faite **au rendu** : le corpus porte 2124 espaces
-ordinaires devant `; : ! ? »` et pas une seule insécable. `design/verset.rs::composer`
-pose une fine insécable devant `; ! ? »`, une pleine devant `:`. Toute chaîne du
-corpus posée dans une page y passe — `./scripts/verifier-composition.py` le
-vérifie sur le **rendu**, seul endroit qui voie les littéraux Rust coupés en
-deux.
-
----
-
-## Voir le site avant de le déployer
-
-Trois outils, et ils ne servent pas à la même chose.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/build-dark.svg">
+  <img src="docs/diagrams/build-light.svg" alt="Le vault, ONTBibleTranslation sur la branche lambda-corpus, est lu à chaque déploiement par le pipeline Rust d'ONTBibleApp, sur la branche webapp. Le pipeline écrit dist/ : les livres, le lexique, le verset du jour et renames.json. À la compilation, build.rs embarque un include_str! par livre et la table des renommages : il en sort un seul binaire, qui porte le corpus. En parallèle, corpus-publie.py --forme compare la forme du corpus au contrat, et ne le publie sur ontbible.com/corpus/ que s'il est conforme ; les liseuses et Pinkha le lisent là.">
+</picture>
 
 | | |
 |---|---|
-| `./scripts/dev-sync-empreintes.sh` | **d'abord, toujours** — voir ci-dessous |
-| `scripts/apercu.py` | rend une page par QuickLook — juger une composition sur grand écran |
-| `scripts/sim.sh /fr/l-auteur` | ouvre la page dans le **simulateur iOS** et la capture |
-| `scripts/verifier-composition.py` | échoue sur une ponctuation double qui peut tomber à la ligne |
+| **le vault** | lu sur `lambda-corpus` |
+| **le pipeline** | lu sur `webapp`, un palier de l'app réservé au site : `device → webapp → dev` |
+| **le corpus** | embarqué, **jamais copié** : un binaire sans dossier de données ne peut pas tomber parce qu'un déploiement l'aurait oublié |
 
-**`sim.sh` est la seule vérification qui vaille pour tout ce qui dépend de la
-largeur.** QuickLook rend à une fenêtre fixe puis réduit l'image : les requêtes
-média y voient toujours un grand écran. Une échelle typographique qui
-s'inversait sous 1024 px a compilé, passé les tests, et n'a été vue qu'au
-simulateur.
+Chaque livre a son `OnceLock` : il est **analysé à la première visite**, pas
+au démarrage à froid de la Lambda.
 
-**Et `dev-sync-empreintes.sh` n'est pas une formalité.** En mode `watch`,
-cargo-leptos régénère `target/site/pkg/ontbible.{css,js,wasm}` mais **pas** les
-copies empreintées — et ce sont celles-là que le serveur écrit dans le HTML. La
-page servie porte donc les assets du dernier redémarrage complet. On corrige un
-jeton, on recharge, rien ne bouge, et l'on croit que la correction est fausse.
-Une heure a été perdue là-dessus. Compilé en debug, le serveur déclare
-`no-store` sur tout, ce qui règle le second étage du même piège — Safari
-resservait sa copie sans revalider, le nom empreinté n'ayant pas changé.
+Les DTO tolèrent un type de nœud inconnu. Ce qui rend cette tolérance sûre est
+une épreuve qui parcourt tout le corpus et échoue si un type y échappe : la
+bascule se voit à `cargo test`, jamais en production.
+
+---
+
+## Les couches
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/layers-dark.svg">
+  <img src="docs/diagrams/layers-light.svg" alt="main.rs, la racine de composition, dépend de l'interface et de l'infrastructure. L'interface, faite de design/ pour la forme et de pages/ pour le propos, dépend de l'application et du domaine. L'infrastructure — le corpus embarqué, le backend, l'horloge, côté serveur seulement — réalise les ports de l'application et dépend du domaine. L'application déclare les ports, des traits, et dépend du domaine. Le domaine est pur, compile aussi en wasm, et ne connaît ni horloge ni réseau. Aucune flèche ne remonte.">
+</picture>
+
+**Une flèche ne remonte jamais.** Le domaine ne prend même pas de
+bibliothèque de dates : il reçoit un numéro de jour. C'est ce qui le rend
+testable sans horloge, et identique des deux côtés du réseau.
+
+**Un composant par fichier.** Une page n'écrit aucune valeur de style : si une
+forme manque, elle se crée dans `design/`.
+
+---
+
+## Les adresses
+
+**En anglais depuis le 10 décembre 2026** — une adresse est du code. Le
+préfixe porte la langue de l'interface.
+
+| adresse | ce qu'elle sert |
+|---|---|
+| `/fr` | l'accueil, et le verset du jour |
+| `/fr/why` · `/fr/what-ont-is-not` · `/fr/app` | le propos |
+| `/fr/privacy` · `/fr/terms` · `/fr/support` · `/fr/accessibility` | ce que les stores exigent |
+| `/fr/{arbre}/bible/{livre}/{unité}?v=1-3` | un passage |
+| `/fr/{arbre}/lexicon/{lemme}` | une fiche — définition **et** occurrences |
+| `/fr/{arbre}/search` · `/fr/{arbre}/account` | la recherche, le compte |
+| `/corpus/` | le corpus publié — voir plus bas |
+| `/sitemap.xml` · `/llms.txt` · `/manifest.webmanifest` | les robots, les modèles, Android |
+
+### Deux arbres, un seul rendu
+
+| `{arbre}` | l'habillage |
+|---|---|
+| `reader` | **l'édition** — l'en-tête du site, le fil d'Ariane. C'est l'adresse **canonique** |
+| `webapp` | **l'application** — cinq onglets, barre latérale, comme l'app iPadOS |
+
+Le lecteur choisit dans « Vous » ; le serveur aligne l'adresse sur son choix
+par un **307**, temporaire puisque la cible dépend du lecteur. Les deux arbres
+rendent **le même HTML** sous deux feuilles de style.
+
+### Rien de ce qui a été partagé ne tombe
+
+Chaque ancienne adresse mène à la nouvelle en **un seul 308** — un 308 et non
+un 301, pour que les `POST` de `/api/` gardent leur méthode.
+
+| ancienne forme | d'où elle vient |
+|---|---|
+| `/fr/lire/{livre}/{unité}?v=…` | les liens partagés depuis l'app, depuis août |
+| `/fr/liseuse/…` · `/fr/lexique/…` · `/fr/le-pourquoi` | les adresses françaises d'avant |
+| `/fr/{arbre}/lexicon/chesed` → `ḥesed` | la **réforme de la graphie** — voir plus bas |
+
+Restent en français, parce qu'elles sont déclarées chez les fournisseurs :
+`/fr/compte/{aller,retour,partir}` et `/fr/compte/passkey`.
+
+---
+
+## Le compte
+
+**Un seul compte pour l'app et le site** : c'est le même backend
+(ONTBibleApp, Lambda Rust à Paris) qui délivre les deux sessions. Un
+surlignage posé sur iPhone se retrouve ici.
+
+| | |
+|---|---|
+| connexion | Apple, Google, GitHub — et les **passkeys** |
+| la session | un cookie `HttpOnly` : le jeton **n'entre jamais dans une page** |
+| OAuth | PKCE en `S256`, base64url sans remplissage |
+| passkey | `POST /fr/compte/passkey`, gardé contre le CSRF : origine `https://ontbible.com` et corps JSON exigés |
+
+**La lecture ne demande aucun compte.** Les surlignages d'un lecteur de la
+Bible disent ses convictions — article 9 du RGPD. « Reprendre » vit donc sur
+l'appareil, et le compte ne fait que la **transporter**.
 
 ---
 
 ## Le déploiement
 
-```
-CloudFront ──┬── /pkg/*  /images/*  /fontes/*  /corpus/*  /robots.txt ──▶  S3
-             └── tout le reste ──▶  API Gateway ──▶  Lambda arm64 (eu-west-3)
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/deploy-dark.svg">
+  <img src="docs/diagrams/deploy-light.svg" alt="Le lecteur arrive sur CloudFront, ontbible.com. Les fichiers viennent d'un seau S3 : /pkg/* et /corpus/*, dont le nom porte l'empreinte, en cache un an et immutables ; /corpus/manifeste.json, au nom fixe, cinq minutes ; /images/* et /fontes/*, un jour, avec ?v= calculé sur le contenu ; /sources/*, les langues sources, cinq minutes. Tout le reste passe par API Gateway vers une Lambda arm64 à eu-west-3, qui rend le HTML, jamais mis en cache. La Lambda appelle le backend de l'app — comptes, passkeys, synchronisation — avec un cookie HttpOnly : le jeton ne touche jamais la page.">
+</picture>
 
-Un seul geste : `./scripts/deployer.sh`. Il construit, pousse, applique,
-invalide. **Mesuré** : 75 ms par page à chaud, 378 ms à froid.
+**Le HTML n'est jamais en cache** : l'accueil porte le verset du jour, qui
+change à minuit.
 
-**Deux constructions, et ce n'est pas un choix.** `cargo leptos build --release`
-échoue sur macOS — le linker d'Apple bute sur la longueur des symboles que les
-génériques imbriqués de Leptos produisent. Le script construit donc le front
-avec `--frontend-only` et le serveur avec `cargo lambda`, qui croise-compile
-pour Linux ARM avec zig. Même sur un runner Linux : un binaire lié à la glibc
-2.39 d'Ubuntu ne démarre pas sur Amazon Linux 2023, qui en a 2.34.
+**Deux constructions, et ce n'est pas un choix.** Le linker d'Apple bute sur
+la longueur des symboles de Leptos. Le front se construit donc avec
+`cargo leptos build --frontend-only`, et le serveur avec `cargo lambda`, qui
+croise-compile pour Linux ARM avec zig. Le paquet porte le binaire **et**
+`hash.txt`, sans lequel la page perd son WASM sans rien dire.
 
-Le paquet Lambda porte le binaire **et** `hash.txt`. Sans ce second fichier, la
-Lambda écrit `ontbible.js` dans le HTML — une adresse que le seau ne sert pas,
-donc une page sans son WASM, et rien ne le signale.
-
-**Déployer casse le site local, et c'est normal** : `target/site/pkg` est le même
-dossier des deux côtés. Relancer `cargo leptos watch`.
-
-### Les caches ne se règlent pas au même endroit
-
-| chemin | politique | pourquoi |
-|---|---|---|
-| `/pkg/*` `/corpus/*` | un an, `immutable` | le nom porte l'empreinte du contenu |
-| `/images/*` `/fontes/*` | un jour | le nom est **fixe** : `logomark.svg` reste `logomark.svg` |
-| le HTML | pas de cache | l'accueil porte le verset du jour, qui change à minuit |
-
-Les images portent donc leur empreinte **en paramètre** (`?v=`), calculé par
-`build.rs` sur le contenu. Deux choses à savoir : `cargo leptos watch` ne
-repasse pas par `build.rs` quand une image change — il faut un `cargo leptos
-build` pour voir le vrai comportement ; et l'invalidation CloudFront reste
-nécessaire, la politique de cache du bord n'entrant pas les paramètres dans sa
-clé.
+**Aucune clé nulle part** : la CI emprunte son rôle AWS par OIDC, épinglé à
+`refs/heads/main`. Elle ne touche jamais à Terraform.
 
 ### La CI
 
-| workflow | quand | ce qu'il fait |
+| workflow | quand | ce qu'il garde |
 |---|---|---|
-| `eprouver.yml` | proposition vers `main` | tout jusqu'à la construction, plus cinq routes interrogées pour de vrai |
-| `deployer.yml` | `push` sur `main`, ou à la main | construit, pousse, invalide, **et vérifie que le site répond** |
-
-**Aucune clé nulle part** : OIDC, et la condition sur `sub` épingle
-`repo:ONTBible/ONTBibleWebapp:ref:refs/heads/main`. C'est la serrure — sans elle,
-n'importe quel dépôt pourrait emprunter le rôle.
-
-**La CI ne touche jamais à Terraform.** L'état vit en local ; un job qui
-l'exécuterait travaillerait sans savoir ce qui existe. Le rôle n'a d'ailleurs pas
-les droits : poser des fichiers, remplacer le **code** de la Lambda, invalider.
-
-Et elle **régénère le corpus** : elle clone les trois dépôts côte à côte et
-rejoue le pipeline. Le site déployé porte donc le vault au moment où le job
-tourne — corriger un verset, pousser, et la correction est en ligne.
+| `eprouver.yml` | chaque PR vers `main` | `cargo fmt`, les épreuves, la forme de `/corpus/`, le front, le serveur — puis il interroge les routes et passe la composition sur **toutes** les pages |
+| `deployer.yml` | chaque fusion, et chaque fusion du vault | rejoue le pipeline, déploie, publie `/corpus/`, **vérifie que le site répond**, ouvre une issue s'il tombe |
+| `veiller.yml` | toutes les six heures | le site compile-t-il encore contre le pipeline de `webapp` ? Sinon, une issue |
+| `journal.yml` | quand le journal du vault change | tient la copie de `SYNCHRONISATION.md` à jour |
+| `publier-une-version.yml` | quand la version change | une Release GitHub |
 
 ---
 
-## Ce que le site sert à l'app
+## `/corpus/` est un format public
 
-| adresse | pour quoi |
+Les liseuses le lisent, et **Pinkha** aussi — le premier client hors des trois
+dépôts. L'ONT s'engage à ne pas le casser.
+
+| | |
 |---|---|
-| `/.well-known/apple-app-site-association` | les liens universels — `application/json`, **aucune redirection** |
-| `/fr/lire/{livre}/{unité}` | la page de repli d'un passage partagé, avec ses balises Open Graph |
-| `/corpus/` | le corpus publié, que l'app télécharge — `scripts/corpus-publie.py` |
+| le manifeste | `manifeste.json` : `schema` (le fil), `contrat` (recopié du pipeline), `genere`, `fichiers`, `livres` |
+| un livre | `livres/<id>.<empreinte>.json` — l'empreinte dans le nom autorise un cache d'un an |
+| la garde | `scripts/corpus-publie.py --forme`, contre `scripts/forme-du-corpus.json` |
 
-iOS ne relit l'association qu'à l'installation, et Apple la met en cache via son
-propre CDN : une erreur ici ne se voit pas tout de suite.
-
-Le corpus publié porte l'empreinte **dans le nom** de chaque fichier, ce qui
-autorise un cache d'un an sans risque. Le manifeste est la seule exception : nom
-fixe, cache court — c'est le point d'entrée.
-
----
-
-## Les ressources
-
-Dans `public/images/`, et pas dans un `assets/` séparé : `public/` est ce que
-`cargo-leptos` recopie tel quel, donc une image y est à la fois la source et le
-livrable. Deux dossiers obligeraient à les synchroniser, et l'un des deux
-finirait périmé.
-
-Les SVG sortent d'Affinity et passent par deux scripts **idempotents**, à
-relancer après chaque export sans réfléchir : `normaliser-svg.py` (pose la
-`viewBox` que l'export omet, retire la taille en pixels, remplace la couleur en
-dur par `currentColor`) puis `retirer-le-r.py`, qui retire le ® tant que la
-marque n'est pas déposée.
-
-`images-sociales.py` compose l'aperçu et l'icône **depuis les jetons du site** —
-une image dessinée à part trahit le jour où la marque bouge. `portrait.py`
-détoure depuis le fichier brut, qui n'est pas dans le dépôt : c'est la seule
-source, gardez-le. `qr-app.py` engendre le QR — et un QR ne se juge pas à l'œil,
-il se décode.
-
-Le badge App Store, lui, **ne se redessine pas** : les directives d'Apple
-l'exigent non modifié. C'est pourquoi il n'est pas rendu par `Bouton` comme le
-reste du site — ce n'est pas un bouton, c'est une marque qu'on nous prête.
+**La garde refuse** un champ ajouté sous un `schema` et un `contrat`
+immobiles. Quand un numéro monte, on relève la forme dans le même lot
+(`--relever-la-forme`) et l'on prévient Pinkha. Un champ annoncé d'avance — le
+`usfm` des renvois, le nom court `short` d'un livre — se déclare avant
+d'arriver.
 
 ---
 
-## Ce qui reste ouvert
+## La réforme de la graphie
 
-- **La page de l'auteur** attend sa relecture. Rien n'en va en ligne avant.
-- **Le dépôt de la marque à l'INPI** — une marque verbale, « La Bible ONT »,
-  classes 9, 16 et 41, 270 €. Le ® ne redevient légitime qu'à
-  l'**enregistrement**, pas au dépôt : d'ici là il reste retiré des vecteurs, et
-  les originaux attendent sous `*-avec-r.svg`.
-- **La bannière Safari** (`tete.rs::IDENTIFIANT_APP_STORE`) et le badge
-  (`application.rs::PUBLIEE`) s'allument le jour de l'approbation de la 1.0.
-  C'est la même nouvelle dite à deux endroits.
+Le vault a changé la translittération de 148 entrées du lexique — `chesed`
+devient `ḥesed`, `davar` devient `daḇar`. **Les identifiants sont des
+adresses** : chaque ancienne fiche doit mener à la nouvelle.
+
+| | |
+|---|---|
+| la table | `renames.json`, écrite par le vault, recopiée par `build.rs` |
+| les redirections | `lexicon_redirects` compose la table, la forme sans demi-anneaux, puis la déduction d'avant |
+| la règle | une redirection ne capture **jamais** une entrée vivante |
+| la garde | `rename_problems` signale une cible absente, une source vivante, une source en double |
+
+---
+
+## Lire comme sur l'app
+
+**La webapp reproduit l'app iPadOS.** Ses réglages sont ceux de l'app, sous
+les mêmes noms, retenus dans `localStorage` sous `ont.lecture` :
+
+| | |
+|---|---|
+| les niveaux | gloses, translittération et hébreu — **retirés** du texte, jamais masqués |
+| la disposition | versets séparés, ou à la suite — en suivant les paragraphes du vault quand il les porte |
+| le registre | le nom reçu en français, sa langue, les noms courts ou complets des livres, la numérotation Alef ou 1 |
+| la lecture | quatre thèmes, sept fontes, la taille du corps, l'interligne, la césure |
+
+**Les couleurs viennent de l'app** : `scripts/porter-les-jetons.py` interroge
+`ONTDesignSystem` et écrit `style/jetons.css`. Le thème `mystique`, né ici,
+revient identique — c'est le témoin du portage.
+
+**La composition française est faite au rendu** : une fine insécable devant
+`; ! ? »`, une pleine devant `:`. `verifier-composition.py` le vérifie sur les
+pages **servies**, seul endroit qui voie les littéraux coupés en deux.
+
+---
+
+## Voir avant de dire que c'est fait
+
+| | |
+|---|---|
+| `./scripts/dev-sync-empreintes.sh` | **d'abord** — sinon la page sert les fichiers du dernier redémarrage |
+| `./scripts/apercu.py` | une page sur grand écran, par QuickLook |
+| `SIM=<nom> ./scripts/sim.sh /fr/…` | une page dans un simulateur iOS **à soi**, capturée |
+| `scripts/banc-erreurs.html` · `banc-pointeur.html` | le WASM vit-il ? le clic atteint-il sa cible ? |
+
+Une échelle typographique qui s'inversait sous 1024 px a compilé, passé les
+épreuves, et ne s'est vue qu'au simulateur.
 
 ---
 
 ## Le journal des décisions
 
-**`CLAUDE.md`** — 119 Ko. Ce README dit ce que le site est ; le CLAUDE.md dit
-*pourquoi il est ainsi*, et ce qu'il en a coûté de le découvrir : la bascule des
-domaines et ses dix minutes de panne, les sept enregistrements du courrier et
-leurs trois pièges, les quatre dessins de seuil comparés avant d'en retenir un,
-et une bonne part des défauts qui compilent, passent les tests, et se voient
-seulement à l'œil.
+**`CLAUDE.md`** dit *pourquoi* le site est ainsi, et ce qu'il en a coûté de le
+découvrir. À lire avant de défaire quelque chose qui a l'air arbitraire.
 
-À lire avant de défaire quelque chose qui a l'air arbitraire.
+**`SYNCHRONISATION.md`**, identique dans les trois dépôts, dit ce qui traverse
+de l'un à l'autre.
 
 ## Les dépôts voisins
 
 | | |
 |---|---|
-| [`ONTBibleTranslation`](https://github.com/ONTBible/ONTBibleTranslation) | le vault — la traduction |
-| [`ONTBibleApp`](https://github.com/ONTBible/ONTBibleApp) | le pipeline, l'app iOS, le backend |
+| [`ONTBibleTranslation`](https://github.com/ONTBible/ONTBibleTranslation) | le vault — la traduction, **la source de tout** |
+| [`ONTBibleApp`](https://github.com/ONTBible/ONTBibleApp) | le pipeline, les liseuses, le backend |
 
 Les trois portent le même ruleset : `main` protégée, passage par pull request,
-**signatures exigées**, suppression de la branche après fusion.
+**signatures exigées**, la CI au vert avant fusion.
+
+Les schémas de cette page sont écrits en [D2](https://d2lang.com) dans
+`docs/diagrams/`, et rendus en sombre et en clair par `render.py` — le style
+commun de [ONTBible/.github](https://github.com/ONTBible/.github).
+
+---
+
+Traduction et direction : **Gloire Bikouta**.

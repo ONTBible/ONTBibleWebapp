@@ -1,0 +1,14 @@
+direction: down
+vault: "Le vault\nONTBibleTranslation · lambda-corpus" {class: source}
+pipeline: "Le pipeline Rust\nONTBibleApp · webapp" {class: tool}
+dist: "dist/\nlivres · lexique · verset du jour\nrenames.json" {class: data}
+build: "build.rs\nun include_str! par livre\nla table des renommages" {class: tool}
+binaire: "Un seul binaire\nle corpus est dedans" {class: reader}
+publie: "corpus-publie.py --forme\nla forme comparée au contrat" {class: detail}
+corpus: "ontbible.com/corpus/\nles liseuses · Pinkha" {class: data; shape: cloud}
+vault -> pipeline: "lu à chaque déploiement" {class: arrow}
+pipeline -> dist: "écrit" {class: arrow}
+dist -> build: "à la compilation" {class: arrow}
+build -> binaire {class: arrow-gold}
+dist -> publie {class: arrow}
+publie -> corpus: "publié si conforme" {class: arrow-gold}
