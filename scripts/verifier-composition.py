@@ -230,9 +230,44 @@ def texte_de(page: str) -> str:
     return html.unescape(re.sub(r"<[^>]+>", "", document))
 
 
+def tout_le_corpus() -> list[str]:
+    """Toutes les fiches et toutes les unités que `dist/` porte.
+
+    **La liste fixe ne voit qu'une fiche sur 379**, et un seul chapitre. Le
+    16 décembre 2026, le vault a posé 277 citations « *…* » dans 110 fiches
+    (ONTBibleTranslation#205) : un guillemet détaché dans n'importe laquelle
+    aurait passé la garde, qui n'en visitait qu'une. ==Une garde qui ne visite
+    pas une page ne dit rien d'elle.==
+
+    Lues dans `dist/` et non dans une liste écrite : une fiche ou une unité
+    ajoutée au vault entre dans la garde sans que personne n'y pense.
+    """
+    import json
+    import pathlib
+    import urllib.parse
+
+    dist = pathlib.Path(__file__).resolve().parent.parent / ".." / "ONTBibleApp" / "dist"
+    lemmes = sorted({
+        entree["lemma"]
+        for nom in ("glossary.json", "shemot.json")
+        for entree in json.loads((dist / nom).read_text()).get("entries", [])
+        if isinstance(entree, dict) and entree.get("lemma")
+    })
+    unites = []
+    for fichier in sorted((dist / "books").glob("*.json")):
+        livre = json.loads(fichier.read_text())
+        chapitres = ([livre["intro"]] if livre.get("intro") else []) + livre.get("chapters", [])
+        unites += [f"/fr/reader/bible/{livre['id']}/{c['id']}" for c in chapitres]
+    return [f"/fr/reader/lexicon/{urllib.parse.quote(l)}" for l in lemmes] + unites
+
+
 def main() -> None:
     fautes = 0
-    for page in PAGES:
+    # `--tout` : la liste fixe, plus toutes les fiches et toutes les unités.
+    # Sous l'édition seulement — le rendu du texte est le même sous les deux
+    # arbres, et la liste fixe vérifie déjà ce que la webapp ajoute autour.
+    pages = PAGES + tout_le_corpus() if "--tout" in sys.argv else PAGES
+    for page in pages:
         try:
             document = urllib.request.urlopen(SERVEUR + page).read().decode()
             attendu = porte_du_corpus(page)
@@ -289,7 +324,7 @@ def main() -> None:
         raise SystemExit(1)
 
     print(
-        f"{len(PAGES)} pages, aucune ponctuation double détachable, "
+        f"{len(pages)} pages, aucune ponctuation double détachable, "
         "aucune imbrication interdite, aucun préfixe de Leptos servi "
         "et `.reader` exactement sur les pages de corpus."
     )

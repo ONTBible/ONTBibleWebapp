@@ -9167,3 +9167,20 @@ aucun ordre de fusion à tenir.**
 > toute seule.
 
 Pinkha est prévenu : un champ de plus, facultatif, sur `reference`.
+
+## 16 décembre 2026, au matin — la garde de composition voit tout le corpus
+
+`verifier-composition.py` visitait 33 pages fixes, dont **une seule fiche** du
+lexique sur 379 et un seul chapitre. La nuit l'a montré : le vault a posé 277
+citations « *…* » dans 110 fiches (ONTBibleTranslation#205), et un guillemet
+détaché dans n'importe laquelle aurait passé la garde.
+
+`--tout` ajoute toutes les fiches et toutes les unités lues dans `dist/` —
+458 pages au total, 5 secondes — et `eprouver.yml` la lance. Une fiche ajoutée
+au vault entre dans la garde sans que personne n'y pense.
+
+> ==Une garde qui ne visite pas une page ne dit rien d'elle== — et son bilan
+> se lit comme si elle avait tout vu.
+
+**Pour le vault** : toute PR du vault qui change le texte émis est désormais
+vérifiée sur tout le corpus, dès qu'une PR du site tourne contre elle.
