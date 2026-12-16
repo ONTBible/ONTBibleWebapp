@@ -216,16 +216,22 @@ pub fn composer(text: &str) -> String {
 ///
 /// L'italique reste dans les trois cas : c'est la marque du niveau 3, et elle
 /// ne dépend pas de ce que le mot ouvre.
+/// L'hébreu en lettres latines — Literata italique, à la taille apparente de
+/// la fonte de lecture (`.hebrew-latin`, `.hebrew-text`). Décision de Gloire
+/// du 16 décembre 2026, « vraiment PARTOUT » : un intraduisible, un Shem et une
+/// translittération portent le même jeton, ONTBibleApp#705.
+pub const HEBREW: &str = "hebrew-latin hebrew-text";
+
 fn render_transliteration(word: &str, target: Option<&LevelThreeTarget>) -> AnyView {
     let (lemma, tint) = match target {
         Some(LevelThreeTarget::Term(l)) => (l, "text-accent decoration-accent/40"),
         Some(LevelThreeTarget::Shem(l)) => (l, "text-shem decoration-shem/40"),
-        None => return view! { <i>{word.to_string()}</i> }.into_any(),
+        None => return view! { <i class=HEBREW>{word.to_string()}</i> }.into_any(),
     };
     let word = word.to_string();
     view! {
         <a href=crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma) class=tint>
-            <i>{word}</i>
+            <i class=HEBREW>{word}</i>
         </a>
     }
     .into_any()
@@ -271,7 +277,7 @@ fn render_one(node: &Node) -> AnyView {
         Node::Untranslatable { word, lemma } => view! {
             <a
                 href=crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma)
-                class="font-semibold text-accent decoration-accent/40"
+                class="hebrew-latin hebrew-text text-accent decoration-accent/40"
                 on:click=open_over(lemma.clone())
             >
                 {word.clone()}
@@ -286,7 +292,7 @@ fn render_one(node: &Node) -> AnyView {
         Node::Shem { word, lemma } => view! {
             <a
                 href=crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma)
-                class="font-semibold text-shem decoration-shem/40"
+                class="hebrew-latin hebrew-text text-shem decoration-shem/40"
                 on:click=open_over(lemma.clone())
             >
                 {word.clone()}

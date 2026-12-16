@@ -903,6 +903,13 @@ fn Sidebar() -> impl IntoView {
                                                     .into_iter()
                                                     .enumerate()
                                                     .map(|(rank, (id, ont, french))| {
+                                                        // Le nom ONT est de
+                                                        // l'hébreu : le jeton
+                                                        // (ONTBibleApp#705).
+                                                        let ont_is_title_hebrew = Signal::derive({
+                                                            let french = french.clone();
+                                                            move || !register.get().french_is_title(&french)
+                                                        });
                                                         view! {
                                                             // Le rang règle le
                                                             // décalage de la
@@ -943,7 +950,10 @@ fn Sidebar() -> impl IntoView {
                                                                     attr:class="pressed--row hover-lift flex items-center gap-2.5 rounded-full py-1.5 px-3 system-font text-[1.0625rem] label-ink [&>svg]:text-accent no-underline"
                                                                 >
                                                                     <Icon name="feuillets" />
-                                                                    <span class="truncate">
+                                                                    <span
+                                                                        class="truncate"
+                                                                        class=("hebrew-latin", move || ont_is_title_hebrew.get())
+                                                                    >
                                                                         {move || {
                                                                             let (title, short) = &ont;
                                                                             register

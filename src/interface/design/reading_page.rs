@@ -26,11 +26,19 @@ use crate::interface::design::Block;
 #[derive(Clone, Copy)]
 pub struct UnitHeading {
     pub book: Signal<String>,
+    /// Le nom du livre est-il son nom ONT, donc de l'hébreu ? Il prend alors
+    /// le jeton (`unitBookHebrew`, ONTBibleApp#705).
+    pub hebrew: Signal<bool>,
     pub number: u32,
 }
 
 #[component]
 pub fn ReadingPage(
+    /// Le titre est-il un mot hébreu — le lemme d'une fiche ? Il prend alors le
+    /// jeton de l'hébreu translittéré (`ONTUI.hebreu(.ecran(26))`,
+    /// ONTBibleApp#705).
+    #[prop(optional, into)]
+    hebrew_title: Signal<bool>,
     /// Le fil d'Ariane, du plus général au plus précis. La page courante n'y
     /// figure pas : c'est le titre qui la nomme.
     #[prop(optional)]
@@ -470,14 +478,19 @@ pub fn ReadingPage(
                 // titre d'une introduction compris — `VStack(alignment:
                 // .center)` dans `ChapterView.header`.
                 class=("text-center", under_app && reading)
+                class=("hebrew-latin", move || hebrew_title.get())
                 // La voix lit « Genèse 4 » d'un tenant, pas « Genèse », puis
                 // « 4 » : le titre entier, comme `accessibilityLabel` chez l'app.
                 aria-label=move || (under_app && unit_heading.is_some()).then(|| title.get())
             >
                 {match unit_heading.filter(|_| under_app) {
-                    Some(UnitHeading { book, number }) => {
+                    Some(UnitHeading { book, hebrew, number }) => {
                         view! {
-                            <span aria-hidden="true" class="unit-heading__book">
+                            <span
+                                aria-hidden="true"
+                                class="unit-heading__book"
+                                class=("hebrew-latin", move || hebrew.get())
+                            >
                                 {move || book.get()}
                             </span>
                             <span aria-hidden="true" class="unit-heading__number">

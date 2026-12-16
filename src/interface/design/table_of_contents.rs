@@ -103,7 +103,7 @@ pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
             view! {
                 <section class="corpus-collection mb-8 last:mb-0">
                     <SectionHeader collection=true gloss=Box::new(move || {
-                        second_name(ont, None, french, gloss, "", false).into_any()
+                        second_name(ont, None, french, gloss, "").into_any()
                     })>{heading}</SectionHeader>
                     {if edition {
                         sections
@@ -143,7 +143,6 @@ fn expanded_shelf(section: Section) -> AnyView {
         section.french.clone(),
         section.gloss.clone(),
         "mb-5",
-        false,
     );
 
     view! {
@@ -184,7 +183,6 @@ fn part_row(section: Section) -> AnyView {
         section.french.clone(),
         section.gloss.clone(),
         "",
-        false,
     );
     let books = lay_out(section);
 
@@ -240,7 +238,6 @@ fn summary_row(element: Element) -> AnyView {
         book.french.clone(),
         book.gloss.clone(),
         "",
-        true,
     );
 
     view! {
@@ -361,7 +358,7 @@ fn header(c: Container) -> impl IntoView {
             // ton dépôt, je signale seulement » — et elle a bien fait : la glose
             // d'un conteneur est facultative, donc l'écart ne se voyait que sur
             // ceux qui en ont une.
-            {second_name(c.title, None, c.french, c.gloss, "mb-2", false)}
+            {second_name(c.title, None, c.french, c.gloss, "mb-2")}
         </li>
     }
 }
@@ -375,9 +372,16 @@ fn title_of(
     ont: String,
     short: Option<String>,
     french: String,
-) -> impl Fn() -> String + Send + Sync + 'static {
+) -> impl Fn() -> AnyView + Send + Sync + 'static {
     let register = register();
-    move || register.get().book_title(&ont, short.as_deref(), &french)
+    move || {
+        let register = register.get();
+        let text = register.book_title(&ont, short.as_deref(), &french);
+        // Le nom ONT est de l'hébreu : le jeton, partout (ONTBibleApp#705).
+        // Un nom français reçu reste droit, dans la fonte de sa ligne.
+        let hebrew = !register.french_is_title(&french);
+        view! { <span class=("hebrew-latin", hebrew)>{text}</span> }.into_any()
+    }
 }
 
 /// Le nom sous le titre, dans le registre du lecteur — voir
@@ -388,26 +392,25 @@ fn title_of(
 /// veut dire — et l'écart entre les deux est ce que le projet montre : *torah*,
 /// l'instruction qui vise, est devenue *nomos*, le code qui contraint.
 ///
-/// `book` : le nom ONT d'un livre est une translittération, et garde son
-/// italique quand il passe sous un titre français. Celui d'une section n'en a
-/// jamais eu, comme chez l'app.
+/// Quand le français reçu est en titre, le second nom est le nom ONT — de
+/// l'hébreu, donc le jeton, pour un livre comme pour une section ou un mode
+/// (`ONTUI.nom(.legende, hebreu: francaisEnTitre)`, ONTBibleApp#705).
 fn second_name(
     ont: String,
     short: Option<String>,
     french: String,
     gloss: Option<String>,
     margin: &'static str,
-    book: bool,
 ) -> impl IntoView {
     let register = register();
     move || {
         let register = register.get();
         let text = register.book_subtitle(&ont, short.as_deref(), &french, gloss.as_deref())?;
-        let italic = book && register.french_is_title(&french);
+        let hebrew = register.french_is_title(&french);
         Some(view! {
             <p
                 class=format!("secondary-name m-0 text-[0.82em] text-ink-soft/70 {margin}")
-                class=("italic", italic)
+                class=("hebrew-latin", hebrew)
             >
                 {text}
             </p>
@@ -503,7 +506,6 @@ fn app_book_row(book: BookEntry) -> AnyView {
         book.french.clone(),
         book.gloss.clone(),
         "",
-        true,
     );
 
     view! {

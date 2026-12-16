@@ -252,6 +252,9 @@
      Jost : Jost ne dessine ni ʾ, ni ʿ, ni Ḥ, et le navigateur les
      prenait dans une autre fonte. ONTBibleApp#690, `ONTFonts.names`. */
   --font-names: "Literata", "Iowan Old Style", Georgia, serif;
+  /* L'hébreu translittéré, partout — corpus et interface. Literata, posée en
+     italique par `.hebrew-latin`. `ONTFonts.hebreu`, ONTBibleApp#705. */
+  --font-hebrew-latin: "Literata", "Iowan Old Style", Georgia, serif;
   --font-body: "Literata", "Iowan Old Style", Georgia, serif;
   --font-hebrew: "Ezra SIL", serif;
 
@@ -1537,36 +1540,43 @@ select,
 [data-fonte='literata'] .reader,
 [data-fonte='literata'] .unit-heading {
   --font-body: "Literata", "Iowan Old Style", Georgia, serif;
+  --hebrew-scale: 1;
 }
 [data-fonte='eb-garamond'].reader,
 [data-fonte='eb-garamond'] .reader,
 [data-fonte='eb-garamond'] .unit-heading {
   --font-body: "EB Garamond", "Iowan Old Style", Georgia, serif;
+  --hebrew-scale: 0.789;
 }
 [data-fonte='spectral'].reader,
 [data-fonte='spectral'] .reader,
 [data-fonte='spectral'] .unit-heading {
   --font-body: "Spectral", "Iowan Old Style", Georgia, serif;
+  --hebrew-scale: 0.888;
 }
 [data-fonte='source-serif'].reader,
 [data-fonte='source-serif'] .reader,
 [data-fonte='source-serif'] .unit-heading {
   --font-body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+  --hebrew-scale: 0.937;
 }
 [data-fonte='newsreader'].reader,
 [data-fonte='newsreader'] .reader,
 [data-fonte='newsreader'] .unit-heading {
   --font-body: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --hebrew-scale: 0.840;
 }
 [data-fonte='jost'].reader,
 [data-fonte='jost'] .reader,
 [data-fonte='jost'] .unit-heading {
   --font-body: "Jost", "Helvetica Neue", sans-serif;
+  --hebrew-scale: 0.907;
 }
 [data-fonte='georgia'].reader,
 [data-fonte='georgia'] .reader,
 [data-fonte='georgia'] .unit-heading {
   --font-body: Georgia, "Iowan Old Style", serif;
+  --hebrew-scale: 0.949;
 }
 
 
@@ -3667,6 +3677,36 @@ select,
   padding-inline-start: 0;
 }
 
+/* ── L'hébreu translittéré, partout ─────────────────────────────────────────
+ * Décision de Gloire du 16 décembre 2026, « vraiment PARTOUT, j'insiste » :
+ * tout mot hébreu écrit en lettres latines — intraduisible, Shem,
+ * translittération, nom ONT d'un livre, d'une section, d'un mode, terme du
+ * lexique — se compose en Literata italique, par ce seul jeton.
+ * `ONTFonts.hebreu`, ONTBibleApp#705. L'écriture carrée garde Ezra SIL.
+ *
+ * Une seule coupe, la normale : la couleur porte la distinction, et le site
+ * n'embarque pas de Literata demi-gras italique — `font-synthesis` empêche le
+ * navigateur d'en fabriquer un faux.
+ *
+ * Hors des calques, donc au-dessus des utilitaires : un `font-semibold` laissé
+ * sur un élément ne la ferait pas grossir. */
+.hebrew-latin {
+  font-family: var(--font-hebrew-latin);
+  font-style: italic;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* **Dans le texte, à la taille apparente de la fonte choisie.** Literata a
+ * une hauteur d'x de 0,507 ; à côté d'EB Garamond (0,400), elle paraîtrait un
+ * cran plus grosse. `--hebrew-scale` vaut `xHeight(fonte) / 0,507`, posé par
+ * les règles `[data-fonte]` plus haut — `ONTFonts.hebreuScale(nextTo:)`. */
+.hebrew-text {
+  font-size: calc(1em * var(--hebrew-scale, 1));
+}
+
 .edition-screen .list-card .hairline {
   padding-block: --spacing(3.5);
   padding-inline-end: 0;
@@ -4442,6 +4482,11 @@ select,
   font-weight: 400;
   line-height: 1.2;
   color: var(--color-ink);
+}
+/* Le nom ONT du livre, en hébreu : Literata italique, à la taille apparente
+ * de la fonte de lecture — `unitBookHebrew` (ONTBibleApp#705). */
+.unit-heading__book.hebrew-latin {
+  font-size: calc(var(--text-base) * var(--reading-scale, 1) * 1.45 * var(--hebrew-scale, 1));
 }
 .unit-heading__number {
   font-size: calc(var(--text-base) * var(--reading-scale, 1) * 4.2);
