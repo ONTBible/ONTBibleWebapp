@@ -9148,3 +9148,22 @@ titre, centré.
 **L'édition ne bouge pas** : « Chapitre 1 », à gauche, filet doré.
 
 **Pour l'app** : rien, elle est la source. **Pour le vault** : rien.
+
+## 16 décembre 2026, la nuit — `usfm` déclaré d'avance dans la forme de `/corpus/`
+
+ONTBibleApp#645 ajoute `usfm: Option<String>` au nœud `reference` : le code USFM
+du livre (PSA, 1CO…), pour ouvrir un renvoi dans une Bible externe. Il est
+facultatif et additif, donc **`contrat` reste à 4** — décidé avec la session de
+l'app, pour ne pas faire refuser le corpus à toutes les liseuses installées.
+
+Sans rien faire, la garde de #275 aurait refusé la publication de `/corpus/` le
+jour où #645 atteint `webapp`. Le champ est donc **déclaré d'avance** dans
+`scripts/forme-du-corpus.json`. Tant que le corpus ne le porte pas, la garde
+n'en fait qu'un avertissement ; dès qu'il le porte, elle le connaît. **Plus
+aucun ordre de fusion à tenir.**
+
+> ==Déclarer d'avance un champ additif vaut mieux qu'ordonner deux fusions.==
+> Un ordre se tient tant que quelqu'un s'en souvient ; une déclaration tient
+> toute seule.
+
+Pinkha est prévenu : un champ de plus, facultatif, sur `reference`.
