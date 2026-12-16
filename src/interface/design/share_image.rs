@@ -139,9 +139,7 @@ pub(crate) fn composer(text: &str, cross_reference: &str) -> Option<web_sys::Htm
     const SIDE: f64 = 1080.0;
     const MARGIN: f64 = 90.0;
 
-    let Some(document) = web_sys::window().and_then(|f| f.document()) else {
-        return None;
-    };
+    let document = web_sys::window().and_then(|f| f.document())?;
     let Ok(canvas) = document.create_element("canvas") else {
         return None;
     };

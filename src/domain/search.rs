@@ -102,6 +102,10 @@ pub const RESULT_CAP: usize = 300;
 /// 2. **le corps**, puis **la glose** — les deux peuvent répondre ;
 /// 3. **le lemme**, et seulement si rien d'autre n'a répondu : un mot qui est
 ///    à la fois un lemme et un mot courant ne doit pas compter deux fois.
+#[expect(
+    clippy::too_many_arguments,
+    reason = "le portage de la fonction de l'app, argument pour argument : chaque aiguille est déjà repliée par l'appelant, une fois pour toute la recherche"
+)]
 pub fn judge(
     folded_body: &str,
     folded_gloss: &str,

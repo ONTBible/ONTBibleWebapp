@@ -204,7 +204,7 @@ mod tests {
             id: format!("{chapter}-{verse}"),
             book_id: "bereshit".into(),
             chapter_id: chapter.into(),
-            verse: verse,
+            verse,
             color: color.into(),
             note: None,
             updated_at: when,

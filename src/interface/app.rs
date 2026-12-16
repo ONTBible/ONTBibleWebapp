@@ -833,7 +833,8 @@ mod skin_tests {
         // où aucune route à paramètre ne le capte. Le garder ici aurait fait
         // une garde qui vérifie une contrainte disparue — et celles-là passent
         // au vert pour de mauvaises raisons.
-        for segment in ["part"] {
+        {
+            let segment = "part";
             let static_file = source
                 .find(&format!("StaticSegment(\"{segment}\")"))
                 .unwrap_or_else(|| panic!("aucune route ne déclare `{segment}`"));

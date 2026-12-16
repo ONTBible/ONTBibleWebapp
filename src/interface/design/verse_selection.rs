@@ -354,8 +354,8 @@ pub fn SelectionBar(
                     // la liseuse, l'appareil critique devient une affirmation
                     // sans recours.
                     <crate::interface::design::ShareImage
-                        text=Signal::derive(move || shared_text())
-                        cross_reference=Signal::derive(move || current_cross_reference())
+                        text=Signal::derive(shared_text)
+                        cross_reference=Signal::derive(current_cross_reference)
                     />
                     <ShareAction
                         text=Callback::new(move |()| shared_text())

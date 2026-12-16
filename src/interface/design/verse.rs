@@ -889,9 +889,7 @@ pub fn classify(href: &str) -> Destination {
     // Un schéma se lit avant le premier `:`, et seulement s'il précède le
     // premier `/`, `?` ou `#` — sinon `bereshit-1?v=1:2` passerait pour un
     // schéma nommé « bereshit-1?v=1 ».
-    let end = raw
-        .find(|c| c == '/' || c == '?' || c == '#')
-        .unwrap_or(raw.len());
+    let end = raw.find(['/', '?', '#']).unwrap_or(raw.len());
     match raw[..end].find(':') {
         None => {
             // Aucun schéma : un chemin. Relatif ou absolu, il reste chez nous.

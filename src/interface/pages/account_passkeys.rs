@@ -11,13 +11,21 @@
 
 use leptos::prelude::*;
 
-use crate::api::{PasskeyRefusal, PasskeyRow};
+#[cfg(feature = "hydrate")]
+use crate::api::PasskeyRefusal;
+use crate::api::PasskeyRow;
 use crate::domain::account::Provider;
 use crate::interface::design::{Group, SectionFooter, SectionHeader};
 
+// Les messages ne s'affichent qu'après une cérémonie, donc dans le navigateur :
+// côté serveur, ils seraient du code mort.
+#[cfg(feature = "hydrate")]
 const CANCELLED: &str = "Connexion annulée.";
+#[cfg(feature = "hydrate")]
 const UNSUPPORTED: &str = "Ce navigateur ne sait pas encore se servir des passkeys.";
+#[cfg(feature = "hydrate")]
 const REFUSED: &str = "Cette passkey n'est pas reconnue — elle a peut-être été retirée du compte.";
+#[cfg(feature = "hydrate")]
 const UNAVAILABLE: &str = "Le service ne répond pas. Réessayez dans un instant.";
 
 /// Le navigateur sait-il faire des passkeys ? Faux au serveur, puis mesuré.

@@ -133,7 +133,7 @@ pub fn Book() -> impl IntoView {
                                     view! {
                                         <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
                                             {(!edition)
-                                                .then(|| {
+                                                .then_some({
                                                     move || {
                                                         second_name()
                                                             .map(|name| {

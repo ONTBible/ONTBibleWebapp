@@ -756,7 +756,7 @@ pub async fn set_highlight(
             id: format!("{unit}-{verse}"),
             book_id: book.clone(),
             chapter_id: unit.clone(),
-            verse: verse,
+            verse,
             // Une pierre tombale garde une couleur, et l'app note qu'elle n'a
             // plus d'importance : « si elle est inconnue, on retombe sur une
             // valeur quelconque plutôt que de perdre la suppression ».
@@ -826,7 +826,7 @@ pub async fn remember_position(
         book_id: book,
         chapter_id: unit,
         chapter_title: title,
-        verse: verse,
+        verse,
         updated_at: now,
     };
 

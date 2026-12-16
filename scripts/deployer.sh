@@ -44,6 +44,9 @@ etape "Le front (WASM, CSS, empreintes)"
 # dans `target/release/` — que `--frontend-only` ne crée pas, puisqu'il ne
 # construit pas ce binaire.
 mkdir -p target/release
+# La version de Tailwind, la même que la CI (deployer.yml) : cargo-leptos ne la
+# lit que dans l'environnement, jamais dans `.env`.
+export LEPTOS_TAILWIND_VERSION="${LEPTOS_TAILWIND_VERSION:-v4.3.5}"
 cargo leptos build --release --frontend-only
 
 if [ ! -f target/release/hash.txt ]; then

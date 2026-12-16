@@ -188,12 +188,6 @@ fn client_id(f: Provider) -> Option<&'static str> {
     }
 }
 
-/// Le fait et la mécanique doivent s'accorder, et un test le tient.
-///
-/// `public_account::available` décide ce que la page affiche ; `client_id`
-/// décide ce que la route sait faire. S'ils divergent, on obtient soit un bouton
-/// qui mène à une erreur, soit une route utilisable que personne ne voit.
-
 /// Un cookie de session, avec les quatre attributs qui comptent.
 ///
 /// **`HttpOnly`** — aucun script ne le lit, c'est tout l'intérêt du montage.
@@ -594,6 +588,12 @@ mod tests {
         );
     }
 
+    /// Le fait et la mécanique doivent s'accorder, et ce test le tient.
+    ///
+    /// `public_account::available` décide ce que la page affiche ; `client_id`
+    /// décide ce que la route sait faire. S'ils divergent, on obtient soit un
+    /// bouton qui mène à une erreur, soit une route utilisable que personne ne
+    /// voit.
     #[test]
     fn page_and_route_agree_on_providers() {
         for f in Provider::all() {

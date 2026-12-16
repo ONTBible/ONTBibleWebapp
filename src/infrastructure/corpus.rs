@@ -157,17 +157,11 @@ fn to_nodes(sources: Vec<pipeline::Inline>) -> Vec<Node> {
 fn to_node(source: pipeline::Inline) -> Node {
     match source {
         pipeline::Inline::Text { v } => Node::Text(v),
-        pipeline::Inline::Term { v, lemma } => Node::Untranslatable {
-            word: v,
-            lemma: lemma,
-        },
+        pipeline::Inline::Term { v, lemma } => Node::Untranslatable { word: v, lemma },
         // Un Shem porte la même forme qu'un `Term` — un mot et le lemme de sa
         // fiche — et s'en distingue par ce qu'il promet : un nom propre, non un
         // intraduisible. Le rendu les sépare par la couleur, pas par la forme.
-        pipeline::Inline::Shem { v, lemma } => Node::Shem {
-            word: v,
-            lemma: lemma,
-        },
+        pipeline::Inline::Shem { v, lemma } => Node::Shem { word: v, lemma },
         pipeline::Inline::Accentuation { children } => Node::Emphasis(to_nodes(children)),
         pipeline::Inline::Gloss { children } => Node::Gloss(to_nodes(children)),
         pipeline::Inline::Em { children } => Node::Em(to_nodes(children)),
@@ -177,7 +171,7 @@ fn to_node(source: pipeline::Inline) -> Node {
             cible,
         } => Node::Hebrew {
             transliteration: translit,
-            hebrew: hebrew,
+            hebrew,
             // Le `match` est exhaustif : une troisième destination ajoutée au
             // pipeline casserait la compilation du site au lieu de s'y perdre.
             target: cible.map(|c| match c {
@@ -247,11 +241,11 @@ fn to_block(source: pipeline::Block) -> Block {
                 .collect(),
         ),
         pipeline::Block::Heading { level, nodes } => Block::Title {
-            level: level,
+            level,
             nodes: to_nodes(nodes),
         },
         pipeline::Block::List { ordered, items } => Block::List {
-            ordered: ordered,
+            ordered,
             items: items.into_iter().map(to_nodes).collect(),
         },
         pipeline::Block::Para { nodes } => Block::Paragraph(to_nodes(nodes)),
@@ -392,10 +386,14 @@ fn entry(source: pipeline::GlossaryEntry) -> LexiconEntry {
 // ───────────────────────────── les réalisations ───────────────────────────────
 
 /// Le corpus embarqué.
+/// L'analyse d'un livre, faite à la première visite : `None` si son JSON ne se
+/// lit pas.
+type ParsedOnce = OnceLock<Option<Arc<Book>>>;
+
 pub struct EmbeddedCorpus {
     table_of_contents: Vec<Collection>,
     /// Le JSON de chaque livre, et son analyse une fois faite.
-    books: HashMap<&'static str, (&'static str, OnceLock<Option<Arc<Book>>>)>,
+    books: HashMap<&'static str, (&'static str, ParsedOnce)>,
 }
 
 impl EmbeddedCorpus {
@@ -451,7 +449,7 @@ impl EmbeddedCorpus {
                     // règle déjà suivie deux lignes plus bas pour la glose, et un
                     // sommaire qui affiche une ligne vide se lit comme une panne.
                     french: french.unwrap_or_else(|| title.clone()),
-                    title: title,
+                    title,
                     gloss: glose,
                     sections: modes
                         .into_iter()
@@ -468,7 +466,7 @@ impl EmbeddedCorpus {
                              }| Section {
                                 id,
                                 french: french.unwrap_or_else(|| title.clone()),
-                                title: title,
+                                title,
                                 gloss: glose,
                                 containers: groups
                                     .into_iter()
@@ -482,8 +480,8 @@ impl EmbeddedCorpus {
                                              ..
                                          }| Container {
                                             id,
-                                            title: title,
-                                            french: french,
+                                            title,
+                                            french,
                                             gloss: glose,
                                             divider: rupture,
                                         },
@@ -506,8 +504,8 @@ impl EmbeddedCorpus {
                                              ..
                                          }| BookEntry {
                                             id,
-                                            title: title,
-                                            french: french,
+                                            title,
+                                            french,
                                             hebrew: hebrew.unwrap_or_default(),
                                             written: !empty,
                                             units: chapters.len() as u32,

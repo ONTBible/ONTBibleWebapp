@@ -80,7 +80,7 @@ pub fn remember(book: &str, unit: &str, title: &str, verse: u32) {
             book_id: book.to_string(),
             chapter_id: unit.to_string(),
             chapter_title: title.to_string(),
-            verse: verse,
+            verse,
             // En millisecondes, comme le serveur : c'est ce qui permet de
             // comparer les deux sources sans convertir.
             updated_at: js_sys::Date::now() as i64,

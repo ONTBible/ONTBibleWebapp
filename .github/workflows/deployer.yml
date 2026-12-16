@@ -71,6 +71,13 @@ env:
   # La même version qu'en local, pour que le site construit ici soit celui
   # qu'on a vu tourner.
   VERSION_LEPTOS: v0.3.7
+  # Tailwind, que cargo-leptos télécharge. Sans cette variable, il prend sa
+  # version par défaut (4.2.1 pour cargo-leptos 0.3.7) et le signale. La valeur
+  # vit dans l'**environnement** et nulle part ailleurs : cargo-leptos ignore
+  # délibérément cette clé dans `.env` (config/dotenvs.rs, v0.3.7). Les mêmes
+  # endroits la portent — eprouver.yml, deployer.yml, deployer.sh, et
+  # l'environnement du Mac (`export` dans `~/.zshenv`) — et se déplacent ensemble.
+  LEPTOS_TAILWIND_VERSION: v4.3.5
   # Épinglée, et pas `stable`.
   #
   # Le 19 août, `stable` valait 1.97.1 et le déploiement passait. Le 20, il
@@ -99,7 +106,7 @@ jobs:
 
     steps:
       - name: Le site
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           path: ONTBibleWebapp
 
@@ -131,7 +138,7 @@ jobs:
       # qui justifiait `dev`, et la bascule n'a été fusionnée qu'une fois sa
       # protection posée.
       - name: Le pipeline
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ONTBible/ONTBibleApp
           ref: webapp
@@ -210,7 +217,7 @@ jobs:
           echo "  la liseuse en vente lit le schéma $en_vente"
 
       - name: Le vault
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           repository: ONTBible/ONTBibleTranslation
           # `lambda-corpus` depuis le 11 décembre 2026 (`main` avant), **nommée**.
@@ -426,7 +433,7 @@ jobs:
           cd target/lambda/ontbible && zip -q paquet.zip bootstrap hash.txt
 
       - name: AWS
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@v6
         with:
           role-to-assume: arn:aws:iam::274399924176:role/ont-site-github
           aws-region: ${{ env.REGION }}

@@ -9089,3 +9089,38 @@ les identifiants de livres et d'unités, les chemins sous `/corpus/`, la forme
 `{livre}/{unité}?v=`, ou les liens `/fr/webapp/`. À l'étape 5 de la réforme de
 la graphie, les identifiants de livres changent (`be-reshit`, `hazon-avraham`) :
 c'est exactement ce cas.
+
+## 16 décembre 2026, la nuit — zéro avertissement, Tailwind 4.3.5, Leptos 0.8.23
+
+Demandé par Gloire en relançant `cargo leptos watch` : « fixe tous les
+warnings, mets la nouvelle version de Tailwind aussi ».
+
+- **`proc-macro-error2`**, l'avertissement d'incompatibilité future (E0365,
+  `pub use proc_macro`), venait de quatre caisses de Leptos. Leptos passe de
+  0.8.20 à **0.8.23**, avec sa famille alignée, et la chaîne disparaît du
+  `Cargo.lock`. Ce n'est pas un `[patch]` : ce sont les versions publiées.
+- **Tailwind 4.2.1 → 4.3.5.** cargo-leptos ne lit la version **que dans
+  l'environnement** : il ignore délibérément `LEPTOS_TAILWIND_VERSION` dans
+  `.env` (config/dotenvs.rs, v0.3.7). Elle est donc posée dans `eprouver.yml`,
+  `deployer.yml` et `deployer.sh`. Sur le Mac, elle se pose à la main —
+  `export LEPTOS_TAILWIND_VERSION=v4.3.5` dans `~/.zshenv` —, une session
+  n'ayant pas à écrire dans la configuration du shell de Gloire.
+- **Zéro avertissement** de `cargo check` et de clippy, côté serveur comme côté
+  wasm. Vérifié par code de sortie avec `-D warnings`, et par un témoin (une
+  fonction morte ajoutée exprès fait rougir). Deux lints restent assumés par
+  `#[expect(…, reason)]` : les neuf arguments de `judge`, portés de l'app, et
+  l'absence de `Default` pour `Pkce`, qui est tiré au hasard.
+
+- **Le dernier avertissement était dans la CI** : « Node.js 20 is deprecated »,
+  porté par `actions/checkout@v4` et `configure-aws-credentials@v4`. Ils passent
+  à `checkout@v5` et `configure-aws-credentials@v6`, la plus petite version qui
+  tourne sous Node 24 : `runs.using` lu dans chaque `action.yml`, et notes de
+  version lues — v5 de checkout ne change **que** Node ; v6 d'AWS ajoute Node
+  24 à la gestion des booléens de v5, et le déploiement n'en passe aucun.
+
+**Le rendu n'a pas bougé** : huit pages capturées sur la construction de `main`
+et sur la branche, identiques au pixel, la barre de Safari exceptée. Et
+l'hydratation tient : 10 navigations sur 10 par le routeur, dans les deux
+habillages.
+
+**Pour l'app et le vault** : rien.
