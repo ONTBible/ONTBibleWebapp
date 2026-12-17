@@ -13694,3 +13694,22 @@ Relevé par la session iOS sur une fiche que Gloire montrait.
 | `ONTBibleTranslation` | onze lignes au lieu de cinq dans la table des *Igerot* |
 | `ONTBibleApp` | rien à coder : la liste blanche se relit à la prochaine construction, et « 2 Corinthiens 12:1 » devient touchable |
 | `ONTBibleWebapp` | même chose pour les renvois que le site rend |
+
+## 17 décembre 2026 — les fiches des quatre intraduisibles, parce que le site ne se déployait plus
+
+**Ce qui traverse** : #263 avait déclaré **sar**, **shed**, **tsiyyi** et **saʿir**
+au §2.5 sans leur donner de fiche. Leur entrée de glossaire sortait donc sans
+définition, et le test du site `every_lexicon_entry_carries_a_definition` les
+refusait : ontbible.com ne se déployait plus depuis 01 h 33 UTC, et toute PR du
+site était rouge. Relevé par la manageuse. Les quatre fiches sont posées ; les
+noms qui n'ont pas encore de fiche publique y restent en texte simple.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | quatre fiches dans `lexique/` |
+| `ONTBibleApp` | rien : les fiches voyagent par le corpus |
+| `ONTBibleWebapp` | le déploiement reprend à la prochaine construction |
+
+**Ce que ça apprend** : déclarer un intraduisible et écrire sa fiche vont dans la
+même PR. Le pipeline du vault ne rougit pas sur une entrée sans définition ; le
+site, si.
