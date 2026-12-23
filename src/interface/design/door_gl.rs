@@ -1,350 +1,682 @@
-//! The threshold's door, drawn in WebGL — a door with thickness, stone with
-//! relief, and a light behind it that comes through the seam and lays itself
-//! on the flagstones as the leaves open (Gloire, 23 December 2026: « une vraie
-//! porte en 3D qui s'ouvre »).
+//! The threshold's door, drawn in WebGL2 — a portal of scanned stone, oak
+//! leaves that swing in, and behind them a dark hall that a beam of sun
+//! crosses all at once (Gloire, 23 December 2026: « une vraie porte en 3D qui
+//! s'ouvre », then « aussi qualy qu'un vrai jeu »).
 //!
 //! **It replaces the CSS door only where the CSS door runs**: the stage must
 //! be pinned (`position: sticky`, i.e. scroll-driven animations supported and
 //! no request for reduced motion), and WebGL2 must answer. Anywhere else this
-//! does nothing, and the page is the one it was — the CSS portal, or no door.
+//! does nothing, and the page is the one it was.
 //!
-//! No library: a few hundred lines of raw WebGL2 weigh a few kilobytes in the
-//! wasm the site already loads, where `three.js` would have been a second
-//! download for one scene. The geometry is built — and tested — in
-//! `door_scene`; this module only uploads it and draws it at the scroll's
-//! position.
+//! What makes it look like a game is not polygons, it is how light is
+//! handled. Five passes a frame:
+//!
+//! ```text
+//! shadow    the sun's depth: the columns and the leaves, seen from the sun
+//! scene     PBR in linear HDR — scanned textures, GGX, the oculus, the sun
+//!           through the windows cut by the shadow map, dust motes
+//! volume    half resolution: each pixel marches its ray through the air and
+//!           gathers the light the haze scatters towards the eye — the beams
+//! bloom     what burns bleeds: a chain of half-size blurs, added back up
+//! composite exposure, a shoulder that keeps the darks exact, vignette, grain
+//! ```
+//!
+//! No library: three.js would be a second download for one scene. The
+//! geometry is built — and tested — in `door_scene`; this module uploads it
+//! and lights it.
 
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
 use std::rc::Rc;
 
 use leptos::prelude::*;
 use wasm_bindgen::closure::Closure;
 use wasm_bindgen::JsCast;
 use web_sys::{
-    HtmlCanvasElement, WebGl2RenderingContext as Gl, WebGlProgram, WebGlUniformLocation,
-    WebGlVertexArrayObject,
+    HtmlCanvasElement, HtmlImageElement, WebGl2RenderingContext as Gl, WebGlFramebuffer,
+    WebGlProgram, WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject,
 };
 
 use super::door_scene::{self as scene, Mesh};
+use super::image;
 
-const VERTEX: &str = r#"#version 300 es
-in vec3 aPos;
-in vec3 aNormal;
-in float aMat;
+/// The constants of the scene, written once into every shader so the GLSL
+/// and the tested Rust geometry cannot disagree.
+fn prelude(hdr_scale: f32) -> String {
+    let v = |p: [f32; 3]| format!("vec3({:.4}, {:.4}, {:.4})", p[0], p[1], p[2]);
+    format!(
+        "#version 300 es\n\
+         precision highp float;\n\
+         precision highp sampler2D;\n\
+         #define HDR_SCALE {hdr_scale:.4}\n\
+         const float LEAF_PLANE = {:.4};\n\
+         const float REVEAL = {:.4};\n\
+         const float HEIGHT = {:.4};\n\
+         const float HALL_HALF = {:.4};\n\
+         const float HALL_DEPTH = {:.4};\n\
+         const float HALL_HEIGHT = {:.4};\n\
+         const vec3 LIGHT = {};\n\
+         const float OCULUS_RADIUS = {:.4};\n\
+         const vec3 SUN_STEP = {};\n\
+         const vec3 WINDOWS = {};\n\
+         const float WINDOW_HALF = {:.4};\n\
+         const float WINDOW_LOW = {:.4};\n\
+         const float WINDOW_HIGH = {:.4};\n",
+        scene::LEAF_PLANE,
+        scene::REVEAL,
+        scene::HEIGHT,
+        scene::HALL_HALF,
+        scene::HALL_DEPTH,
+        scene::HALL_HEIGHT,
+        v(scene::LIGHT),
+        scene::OCULUS_RADIUS,
+        v(scene::SUN_STEP),
+        v(scene::WINDOWS),
+        scene::WINDOW_HALF,
+        scene::WINDOW_LOW,
+        scene::WINDOW_HIGH,
+    )
+}
+
+/// The light of the scene, shared by the surfaces, the air and the dust.
+/// Every light falls off through a soft edge — a penumbra that widens with
+/// distance from what casts it — because a hard-edged light is a painted one
+/// (Gloire, 24 December 2026: « en dégradé, comme une lumière »).
+const COMMON: &str = r#"
+const float PI = 3.14159265;
+const vec3 WARM = vec3(1.0, 0.70, 0.40);
+const vec3 SUN = vec3(1.0, 0.82, 0.58);
+const float LAMP_POWER = 7.0;
+const float SUN_POWER = 16.0;
+
+uniform mat4 uSunVP;
+uniform sampler2D uShadow;
+
+float hash13(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.zyx + 31.32);
+  return fract((p.x + p.y) * p.z);
+}
+
+float valueNoise(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash13(i), hash13(i + vec3(1, 0, 0)), f.x),
+        mix(hash13(i + vec3(0, 1, 0)), hash13(i + vec3(1, 1, 0)), f.x), f.y),
+    mix(mix(hash13(i + vec3(0, 0, 1)), hash13(i + vec3(1, 0, 1)), f.x),
+        mix(hash13(i + vec3(0, 1, 1)), hash13(i + vec3(1, 1, 1)), f.x), f.y),
+    f.z);
+}
+
+// A box [-halfWidth, halfWidth] seen through a window of half width `pen`:
+// 1 well inside, 0 well outside, a ramp across the edge. When the window is
+// wider than the box — a seam seen from far — it dims instead of spreading.
+float blurredBox(float x, float halfWidth, float pen) {
+  float overlap = max(0.0, min(x + pen, halfWidth) - max(x - pen, -halfWidth));
+  return overlap / (2.0 * pen);
+}
+
+// The oculus's light, at a point in front of the leaves: it reaches it only
+// through the gap they leave.
+float doorway(vec3 p, float aperture) {
+  float t = (LEAF_PLANE - LIGHT.z) / (p.z - LIGHT.z);
+  vec2 hit = LIGHT.xy + (p.xy - LIGHT.xy) * t;
+  float pen = 0.012 + 0.11 * max(p.z - LEAF_PLANE, 0.0);
+  return blurredBox(hit.x, aperture, pen) * blurredBox(hit.y - HEIGHT * 0.5, HEIGHT * 0.5, pen);
+}
+
+// The sun, at a point of the hall: it arrives only through the windows.
+float windows(vec3 p) {
+  if (p.z > -REVEAL || p.x > HALL_HALF) return 0.0;
+  float s = (HALL_HALF - p.x) / (-SUN_STEP.x);
+  vec3 w = p - SUN_STEP * s;
+  float pen = 0.03 + 0.045 * s;
+  float band = blurredBox(w.y - (WINDOW_LOW + WINDOW_HIGH) * 0.5, (WINDOW_HIGH - WINDOW_LOW) * 0.5, pen);
+  float across = 0.0;
+  for (int i = 0; i < 3; i++) across += blurredBox(w.z - WINDOWS[i], WINDOW_HALF, pen);
+  return band * min(across, 1.0);
+}
+
+float lampFall(vec3 p) {
+  float d = distance(p, LIGHT);
+  return 1.0 / (1.0 + d * d * 0.012);
+}
+
+float phase(float c, float g) {
+  float g2 = g * g;
+  return (1.0 - g2) / (4.0 * PI * pow(1.0 + g2 - 2.0 * g * c, 1.5));
+}
+
+float sunShadow(vec3 p) {
+  vec4 c = uSunVP * vec4(p, 1.0);
+  vec3 q = c.xyz * 0.5 + 0.5;
+  if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) return 1.0;
+  return step(q.z - 0.004, texture(uShadow, q.xy).r);
+}
+"#;
+
+const SCENE_VERTEX: &str = r#"
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in float aMat;
 uniform mat4 uModel;
 uniform mat4 uViewProj;
 out vec3 vWorld;
 out vec3 vLocal;
-out vec3 vNormal;
+out vec3 vLocalNormal;
 flat out int vMat;
 void main() {
   vec4 world = uModel * vec4(aPos, 1.0);
   vWorld = world.xyz;
   vLocal = aPos;
-  vNormal = mat3(uModel) * aNormal;
+  vLocalNormal = aNormal;
   vMat = int(aMat + 0.5);
-  // The dazzle is drawn over the whole screen, in clip space already.
-  gl_Position = vMat == 7 ? vec4(aPos.xy, 0.0, 1.0) : uViewProj * world;
+  gl_Position = uViewProj * world;
 }
 "#;
 
-// Lighting is done in linear light, and written back in sRGB. Colours are the
-// site's ramp (hue 343°), taken to stone and wood: nothing grey, nothing black.
-const FRAGMENT: &str = r#"#version 300 es
-precision highp float;
+const SCENE_FRAGMENT: &str = r#"
 in vec3 vWorld;
 in vec3 vLocal;
-in vec3 vNormal;
+in vec3 vLocalNormal;
 flat in int vMat;
+uniform mat4 uModel;
 uniform vec3 uCam;
 uniform float uAperture;
-uniform float uLight;
-uniform float uGlow;
-uniform float uShaft;
-uniform float uDazzle;
-uniform float uFade;
-uniform float uTime;
+uniform float uLamp;
+uniform float uSun;
+uniform sampler2D uWallColor;
+uniform sampler2D uWallRelief;
+uniform sampler2D uWoodColor;
+uniform sampler2D uWoodRelief;
+uniform sampler2D uFloorColor;
+uniform sampler2D uFloorRelief;
 out vec4 outColor;
-
-const float LEAF_PLANE = -0.45;
-const vec3 LIGHT = vec3(0.0, 3.9, -2.4);
-const vec3 WARM = vec3(1.0, 0.76, 0.42);
 
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
 
-float hash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float noise(vec3 x) {
-  vec3 i = floor(x);
-  vec3 f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(
-    mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
-        mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-    mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
-        mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y),
-    f.z);
-}
-float fbm(vec3 p) {
-  float a = 0.5, s = 0.0;
-  for (int i = 0; i < 4; i++) { s += a * noise(p); p *= 2.03; a *= 0.5; }
-  return s;
+// The scanned stone is grey-brown; the site is an aubergine night. Keep the
+// texture's light and shade, give it the palette's hue.
+vec3 tint(vec3 albedo, vec3 hue) {
+  float l = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
+  return mix(hue * l * 2.6, albedo, 0.1);
 }
 
-// Coursed stone: blocks in staggered rows, mortar between, each block its own
-// shade. Two periods so the eye finds no grid.
-vec3 coursed(vec2 q, vec3 base, float course, float len) {
-  float row = floor(q.y / course);
-  float x = q.x / len + 0.5 * mod(row, 2.0);
-  vec2 f = vec2(fract(x) * len, fract(q.y / course) * course);
-  float edge = min(min(f.x, len - f.x), min(f.y, course - f.y));
-  float mortar = smoothstep(0.01, 0.035, edge);
-  float shade = 0.78 + 0.44 * hash(vec3(floor(x), row, 3.1));
-  float grit = 0.7 + 0.6 * fbm(vec3(q * 6.0, row));
-  return base * mix(0.3, 1.0, mortar) * shade * grit;
+// Triplanar mapping: no UVs, the texture is projected along the three axes
+// and blended by the normal. Normals are combined by Ben Golus's "whiteout"
+// blend. `turn` rotates the projection a quarter turn — planks stand up.
+vec3 triplanar(sampler2D colorMap, sampler2D reliefMap, vec3 p, vec3 n, float scale, bool turn,
+               out vec3 albedo, out float rough) {
+  vec3 w = pow(abs(n), vec3(4.0));
+  w /= w.x + w.y + w.z;
+  vec2 ux = p.zy * scale;
+  vec2 uy = p.xz * scale;
+  vec2 uz = p.xy * scale;
+  if (turn) { ux = ux.yx; uz = uz.yx; }
+  albedo = texture(colorMap, ux).rgb * w.x + texture(colorMap, uy).rgb * w.y + texture(colorMap, uz).rgb * w.z;
+  vec3 rx = texture(reliefMap, ux).rgb;
+  vec3 ry = texture(reliefMap, uy).rgb;
+  vec3 rz = texture(reliefMap, uz).rgb;
+  rough = rx.b * w.x + ry.b * w.y + rz.b * w.z;
+  vec3 tx = vec3(rx.rg * 2.0 - 1.0, 0.0);
+  vec3 ty = vec3(ry.rg * 2.0 - 1.0, 0.0);
+  vec3 tz = vec3(rz.rg * 2.0 - 1.0, 0.0);
+  if (turn) { tx.xy = tx.yx; tz.xy = tz.yx; }
+  tx.z = sqrt(max(1.0 - dot(tx.xy, tx.xy), 0.0));
+  ty.z = sqrt(max(1.0 - dot(ty.xy, ty.xy), 0.0));
+  tz.z = sqrt(max(1.0 - dot(tz.xy, tz.xy), 0.0));
+  tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
+  ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
+  tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
+  return normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
+}
+
+// Cook-Torrance: GGX distribution, Smith geometry, Schlick Fresnel.
+vec3 brdf(vec3 n, vec3 v, vec3 l, vec3 albedo, float rough, float metal) {
+  vec3 h = normalize(v + l);
+  float nl = max(dot(n, l), 0.0);
+  if (nl <= 0.0) return vec3(0.0);
+  float nv = max(dot(n, v), 1e-3);
+  float nh = max(dot(n, h), 0.0);
+  float a = rough * rough;
+  float a2 = a * a;
+  float dd = nh * nh * (a2 - 1.0) + 1.0;
+  float d = a2 / (PI * dd * dd);
+  float k = (rough + 1.0) * (rough + 1.0) / 8.0;
+  float g = nv / (nv * (1.0 - k) + k) * nl / (nl * (1.0 - k) + k);
+  vec3 f0 = mix(vec3(0.04), albedo, metal);
+  vec3 f = f0 + (1.0 - f0) * pow(1.0 - max(dot(v, h), 0.0), 5.0);
+  vec3 spec = d * g * f / (4.0 * nv * nl + 1e-4);
+  vec3 kd = (1.0 - f) * (1.0 - metal);
+  return (kd * albedo / PI + spec) * nl;
+}
+
+float shadowSoft(vec3 p) {
+  vec4 c = uSunVP * vec4(p, 1.0);
+  vec3 q = c.xyz * 0.5 + 0.5;
+  if (any(lessThan(q, vec3(0.0))) || any(greaterThan(q, vec3(1.0)))) return 1.0;
+  float texel = 1.0 / 1024.0;
+  float lit = 0.0;
+  for (int i = -1; i <= 1; i++)
+    for (int j = -1; j <= 1; j++)
+      lit += step(q.z - 0.004, texture(uShadow, q.xy + vec2(i, j) * texel * 1.5).r);
+  return lit / 9.0;
 }
 
 void main() {
-  // Normals are written by the geometry, face by face. Not flipped by
-  // `gl_FrontFacing`: the right leaf is a mirror of the left, so its winding
-  // is reversed, and a flip there lit its front from behind.
-  vec3 n = normalize(vNormal);
-
-  if (vMat == 5) {
-    // The light behind the door: brightest down the middle, where the seam is.
-    // As the leaves open, it widens into the light of a whole room.
-    float column = mix(exp(-abs(vWorld.x) * 1.6), 0.24, uAperture);
-    float height = smoothstep(0.0, 0.4, vWorld.y) * (1.0 - smoothstep(2.6, 3.0, vWorld.y));
-    vec3 e = lin(vec3(0.80, 0.745, 0.51)) * uGlow * column * height * uFade;
-    // Premultiplied, alpha 0: pure light added over the page.
-    outColor = vec4(pow(e, vec3(1.0 / 2.2)), 0.0);
-    return;
-  }
-
-  if (vMat == 6) {
-    // A shaft is only visible where something in the air catches it — the
-    // Tyndall effect. A slow haze drifts through it, so it is never a solid
-    // wedge, and it thins as it leaves the door and near the eye.
-    float t = (LEAF_PLANE - LIGHT.z) / (vWorld.z - LIGHT.z);
-    vec2 hit = LIGHT.xy + (vWorld.xy - LIGHT.xy) * t;
-    float through = 1.0 - smoothstep(uAperture - 0.02, uAperture + 0.1, abs(hit.x));
-    float haze = 0.55 + 0.9 * fbm(vWorld * 1.3 + vec3(0.0, -uTime * 0.06, uTime * 0.02));
-    float reach = exp(-max(vWorld.z - LEAF_PLANE, 0.0) * 0.3);
-    float eye = smoothstep(0.3, 1.8, distance(vWorld, uCam));
-    float i = 0.11 * uShaft * through * haze * reach * eye * uFade;
-    outColor = vec4(pow(WARM * i, vec3(1.0 / 2.2)) * step(0.0005, i), 0.0);
-    return;
-  }
-
-  if (vMat == 7) {
-    // Crossing into the light: the eye is dazzled, then adjusts. A golden
-    // veil, never white — the page is a night, and a white flash on it is a
-    // glare, not a light.
-    outColor = vec4(vec3(0.80, 0.62, 0.36) * uDazzle, 0.0);
-    return;
-  }
-
+  vec3 nLocal = normalize(vLocalNormal);
   vec3 albedo;
-  float shine = 0.0;
-  float gloss = 16.0;
+  float rough;
+  float metal = 0.0;
+  vec3 n;
   if (vMat == 0) {
-    albedo = coursed(vWorld.xy, lin(vec3(0.34, 0.15, 0.20)), 0.52, 1.07);
+    n = triplanar(uWallColor, uWallRelief, vLocal, nLocal, 0.38, false, albedo, rough);
+    albedo = tint(albedo, lin(vec3(0.52, 0.25, 0.36)));
   } else if (vMat == 1) {
-    albedo = lin(vec3(0.44, 0.22, 0.27)) * (0.82 + 0.36 * fbm(vWorld * 7.0));
-    // Voussoirs on the archivolt, courses on the jambs.
-    vec2 c = vWorld.xy - vec2(0.0, 3.4);
-    float r = length(c);
-    if (vWorld.y > 3.4 && r > 1.14 && r < 1.46) {
-      float joint = abs(fract(atan(c.y, c.x) / (3.14159265 / 11.0)) - 0.5);
-      albedo *= mix(0.35, 1.0, 1.0 - smoothstep(0.455, 0.48, joint));
-    } else if (abs(vWorld.x) > 0.99 && vWorld.y < 3.0) {
-      float joint = abs(fract(vWorld.y / 0.6) - 0.5);
-      albedo *= mix(0.4, 1.0, 1.0 - smoothstep(0.47, 0.49, joint));
-    }
-    shine = 0.12;
+    n = triplanar(uWallColor, uWallRelief, vLocal, nLocal, 0.62, false, albedo, rough);
+    albedo = tint(albedo, lin(vec3(0.62, 0.36, 0.43)));
   } else if (vMat == 2) {
-    // Boards, not a sheet: four planks per leaf, each its own shade, a dark
-    // joint between them, and a fine grain running up — in the leaf's own
-    // frame, so it turns with it. Broad stripes read as a curtain.
-    float across = abs(vLocal.x) / 0.25;
-    float board = floor(across);
-    float joint = smoothstep(0.0, 0.035, min(fract(across), 1.0 - fract(across)));
-    float g = fbm(vec3(vLocal.x * 40.0, vLocal.y * 2.2, vLocal.z * 40.0 + board * 7.0));
-    float streak = sin(vLocal.x * 160.0 + g * 14.0) * 0.5 + 0.5;
-    vec3 wood = mix(lin(vec3(0.24, 0.11, 0.13)), lin(vec3(0.36, 0.18, 0.21)), 0.55 * g + 0.15 * streak);
-    albedo = wood * (0.82 + 0.3 * hash(vec3(board, 1.7, 9.1))) * mix(0.35, 1.0, joint);
-    shine = 0.08;
-    gloss = 24.0;
+    n = triplanar(uWoodColor, uWoodRelief, vLocal, nLocal, 0.8, false, albedo, rough);
+    albedo = tint(albedo, lin(vec3(0.46, 0.25, 0.20)));
   } else if (vMat == 3) {
-    albedo = lin(vec3(0.60, 0.53, 0.34)) * (0.85 + 0.3 * fbm(vLocal * 30.0));
-    shine = 0.9;
-    gloss = 48.0;
+    n = nLocal;
+    albedo = lin(vec3(0.83, 0.68, 0.40));
+    rough = 0.36 + 0.2 * valueNoise(vLocal * 40.0);
+    metal = 1.0;
   } else {
-    albedo = coursed(vWorld.xz, lin(vec3(0.30, 0.13, 0.17)), 1.2, 1.2);
+    n = triplanar(uFloorColor, uFloorRelief, vLocal, nLocal, 0.42, false, albedo, rough);
+    albedo = tint(albedo, lin(vec3(0.48, 0.27, 0.34)));
+  }
+  n = normalize(mat3(uModel) * n);
+  rough = clamp(rough, 0.12, 1.0);
+
+  vec3 p = vWorld;
+  vec3 v = normalize(uCam - p);
+  bool inside = p.z < -REVEAL + 0.001;
+  vec3 c = vec3(0.0);
+
+  // The oculus: through the door for what is in front of it, everywhere —
+  // dimmer — in the hall.
+  float lampSeen = p.z > LEAF_PLANE ? doorway(p, uAperture) : (inside ? 0.1 : 1.0);
+  c += brdf(n, v, normalize(LIGHT - p), albedo, rough, metal) * WARM * uLamp * LAMP_POWER * lampSeen * lampFall(p);
+
+  // The sun, through the windows, cut by the columns.
+  if (inside && uSun > 0.0) {
+    float m = windows(p);
+    if (m > 0.0005)
+      c += brdf(n, v, -normalize(SUN_STEP), albedo, rough, metal) * SUN * uSun * SUN_POWER * m * shadowSoft(p);
   }
 
-  vec3 view = normalize(uCam - vWorld);
+  // Outside, a cool night from above, just enough to read the stone.
+  if (!inside) c += brdf(n, v, normalize(vec3(-0.35, 0.8, 0.6)), albedo, rough, metal) * vec3(0.34, 0.26, 0.46) * 1.3;
+  c += albedo * (inside ? vec3(0.006, 0.004, 0.006) : vec3(0.05, 0.03, 0.045));
 
-  // Key: a dim, cool light from above and in front — enough to read the door
-  // in the dark, never enough to make it day.
-  vec3 key = normalize(vec3(-0.35, 0.8, 0.6));
-  float k = max(dot(n, key), 0.0);
-
-  // The light inside the temple. For anything in front of the leaves, it only
-  // arrives through the gap they leave: the ray from the light to the point
-  // must cross the leaves' plane inside the aperture. That one test is what
-  // lays the light on the floor, in the shape of the opening.
-  vec3 toLight = LIGHT - vWorld;
-  float dist = length(toLight);
-  vec3 l = toLight / dist;
-  float through = 1.0;
-  if (vWorld.z > LEAF_PLANE) {
-    float t = (LEAF_PLANE - LIGHT.z) / (vWorld.z - LIGHT.z);
-    vec2 hit = LIGHT.xy + (vWorld.xy - LIGHT.xy) * t;
-    through = (1.0 - smoothstep(uAperture - 0.01, uAperture + 0.05, abs(hit.x)))
-            * smoothstep(-0.05, 0.03, hit.y) * (1.0 - smoothstep(2.95, 3.03, hit.y));
+  // What burns: the oculus, and the windows once the sun is up.
+  if (vMat == 0 && p.z < -HALL_DEPTH + 0.01) {
+    float r = distance(p.xy, LIGHT.xy) / OCULUS_RADIUS;
+    c += WARM * uLamp * 2.6 * (1.0 - smoothstep(0.55, 1.0, r));
   }
-  float fall = uLight / (1.0 + 0.07 * dist * dist);
-  float facing = max(dot(n, l), 0.0);
-  float b = facing * through * fall;
-  float spec = facing > 0.0
-    ? pow(max(dot(n, normalize(l + view)), 0.0), gloss) * shine * through * fall
-    : 0.0;
+  if (vMat == 0 && p.x > HALL_HALF - 0.01) {
+    float across = 0.0;
+    for (int i = 0; i < 3; i++) across += step(abs(p.z - WINDOWS[i]), WINDOW_HALF);
+    if (across > 0.0 && p.y > WINDOW_LOW && p.y < WINDOW_HIGH)
+      c = mix(vec3(0.02, 0.025, 0.05), SUN * 14.0, uSun);
+  }
 
-  vec3 lit = albedo * (vec3(0.06, 0.035, 0.05) + vec3(0.42, 0.34, 0.48) * 0.6 * k + WARM * b)
-           + WARM * spec;
-
-  // Far from the door, everything sinks into the night of the page, so the
-  // canvas has no edge — the seam with the opening above is the page's own.
-  float r = length(vec3(vWorld.x, (vWorld.y - 1.8) * 1.1, vWorld.z));
-  float near = exp(-pow(r / 6.2, 2.0));
+  // Far from the door everything sinks into the night of the page, so the
+  // canvas has no edge; inside, the hall darkens with depth.
   vec3 night = lin(vec3(0.094, 0.035, 0.051));
-  lit = mix(night, lit, near);
-
-  outColor = vec4(pow(lit, vec3(1.0 / 2.2)) * uFade, uFade);
+  if (inside) {
+    c = mix(night * 0.5, c, exp(-distance(p, uCam) * 0.035));
+  } else {
+    float r = length(vec3(p.x, (p.y - 1.8) * 1.1, p.z));
+    c = mix(night, c, exp(-pow(r / 6.4, 2.0)));
+  }
+  outColor = vec4(c * HDR_SCALE, 1.0);
 }
 "#;
 
-// Dust. Each mote is a seed; the shader turns it into a point that falls and
-// drifts through a box around the door, wrapping at the floor. It is almost
-// invisible in the dark and lights up inside the shafts — dust in a dark room,
-// seen only where a beam crosses it.
-const DUST_VERTEX: &str = r#"#version 300 es
-in vec4 aSeed;
+const SHADOW_VERTEX: &str = r#"
+layout(location = 0) in vec3 aPos;
+uniform mat4 uModel;
+uniform mat4 uSunVP;
+void main() { gl_Position = uSunVP * uModel * vec4(aPos, 1.0); }
+"#;
+
+const SHADOW_FRAGMENT: &str = r#"
+void main() {}
+"#;
+
+// Dust. Each mote is a seed the shader turns into a point that falls and
+// drifts through the hall and the porch, wrapping at the floor. Nearly
+// invisible in the dark, it catches fire where a beam crosses it — dust in a
+// dark room, seen only in the light.
+const DUST_VERTEX: &str = r#"
+layout(location = 0) in vec4 aSeed;
 uniform mat4 uViewProj;
 uniform vec3 uCam;
 uniform float uTime;
 uniform float uAperture;
-uniform float uShaft;
-uniform float uLight;
+uniform float uLamp;
+uniform float uSun;
 uniform float uPixels;
-out float vBright;
-
-const float LEAF_PLANE = -0.45;
-const vec3 LIGHT = vec3(0.0, 3.9, -2.4);
+out vec3 vColor;
 
 void main() {
-  vec3 size = vec3(7.0, 5.0, 8.5);
-  vec3 low = vec3(-3.5, 0.0, -3.5);
-  float phase = aSeed.w * 6.2831853;
-  float fall = 0.05 + 0.09 * aSeed.w;
+  vec3 low = vec3(-HALL_HALF, 0.0, -HALL_DEPTH);
+  vec3 size = vec3(2.0 * HALL_HALF, HALL_HEIGHT, HALL_DEPTH + 7.0);
+  float offset = aSeed.w * 6.2831853;
+  float fall = 0.04 + 0.08 * aSeed.w;
   vec3 drift = vec3(
-    0.35 * sin(uTime * 0.21 + phase) + 0.12 * sin(uTime * 0.63 + phase * 3.0),
-    -fall * uTime + 0.05 * sin(uTime * 0.9 + phase),
-    0.25 * cos(uTime * 0.17 + phase * 2.0)
-  );
+    0.35 * sin(uTime * 0.21 + offset) + 0.12 * sin(uTime * 0.63 + offset * 3.0),
+    -fall * uTime + 0.05 * sin(uTime * 0.9 + offset),
+    0.25 * cos(uTime * 0.17 + offset * 2.0));
   vec3 p = low + mod(aSeed.xyz * size + drift, size);
 
-  float beam;
+  vec3 light;
   if (p.z > LEAF_PLANE) {
-    float t = (LEAF_PLANE - LIGHT.z) / (p.z - LIGHT.z);
-    vec2 hit = LIGHT.xy + (p.xy - LIGHT.xy) * t;
-    beam = (1.0 - smoothstep(uAperture - 0.02, uAperture + 0.1, abs(hit.x)))
-         * smoothstep(-0.05, 0.05, hit.y) * (1.0 - smoothstep(2.95, 3.05, hit.y))
-         * uShaft;
+    light = WARM * uLamp * LAMP_POWER * doorway(p, uAperture) * lampFall(p) * 0.3;
   } else {
-    // Inside the room everything is lit; the wall hides what the doorway
-    // does not frame.
-    beam = 0.45 * smoothstep(0.5, 2.0, uLight);
+    light = SUN * uSun * SUN_POWER * windows(p) * sunShadow(p) * 0.5
+          + WARM * uLamp * LAMP_POWER * lampFall(p) * 0.004;
   }
-  // A glint: each mote turns, and catches the light only some of the time.
-  float glint = 0.6 + 0.4 * sin(uTime * (1.5 + 2.0 * aSeed.w) + phase * 5.0);
-
+  // Each mote turns, and catches the light only some of the time.
+  float glint = 0.55 + 0.45 * sin(uTime * (1.5 + 2.0 * aSeed.w) + offset * 5.0);
   float d = max(distance(p, uCam), 0.05);
-  vBright = (0.02 + 3.0 * beam * glint) * smoothstep(0.25, 0.9, d);
+  vColor = light * glint * smoothstep(0.25, 0.9, d) + vec3(0.003, 0.002, 0.002);
   gl_Position = uViewProj * vec4(p, 1.0);
-  gl_PointSize = clamp(uPixels * (0.007 + 0.01 * fract(aSeed.w * 7.31)) / d, 1.0, 22.0);
+  gl_PointSize = clamp(uPixels * (0.006 + 0.009 * fract(aSeed.w * 7.31)) / d, 1.0, 22.0);
 }
 "#;
 
-const DUST_FRAGMENT: &str = r#"#version 300 es
-precision mediump float;
-in float vBright;
-uniform float uFade;
+const DUST_FRAGMENT: &str = r#"
+in vec3 vColor;
 out vec4 outColor;
 void main() {
   vec2 c = gl_PointCoord * 2.0 - 1.0;
   float r = dot(c, c);
   if (r > 1.0) discard;
   float soft = (1.0 - r) * (1.0 - r);
-  outColor = vec4(vec3(1.0, 0.86, 0.6) * vBright * soft * uFade, 0.0);
+  outColor = vec4(vColor * soft * HDR_SCALE, 0.0);
+}
+"#;
+
+const FULLSCREEN_VERTEX: &str = r#"
+out vec2 vUv;
+void main() {
+  vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2);
+  vUv = p;
+  gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);
+}
+"#;
+
+// The beams. Each pixel walks its ray from the eye to the first surface and
+// adds up what the haze scatters towards it: the sun where the windows and
+// the columns let it through, the oculus where the door does. A beam is not
+// drawn — it is the air, lit.
+const VOLUME_FRAGMENT: &str = r#"
+in vec2 vUv;
+uniform sampler2D uDepth;
+uniform mat4 uInverse;
+uniform vec3 uCam;
+uniform float uTime;
+uniform float uFrame;
+uniform float uAperture;
+uniform float uLamp;
+uniform float uSun;
+uniform float uHaze;
+out vec4 outColor;
+
+void main() {
+  float depth = texture(uDepth, vUv).r;
+  vec4 h = uInverse * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
+  vec3 end = h.xyz / h.w;
+  vec3 ray = end - uCam;
+  vec3 dir = normalize(ray);
+  float len = depth >= 1.0 ? 40.0 : min(length(ray), 40.0);
+
+  const int STEPS = 32;
+  float stride = len / float(STEPS);
+  // Interleaved gradient noise: each pixel starts its walk at a different
+  // offset, which turns banding into a fine grain the eye averages away.
+  float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy + uFrame * 5.588, vec2(0.06711056, 0.00583715))));
+  float towardsSun = dot(dir, normalize(SUN_STEP));
+  vec3 gathered = vec3(0.0);
+  for (int i = 0; i < STEPS; i++) {
+    vec3 p = uCam + dir * ((float(i) + jitter) * stride);
+    float wisp = valueNoise(p * 0.55 + vec3(0.0, -uTime * 0.08, uTime * 0.03));
+    float density = uHaze * (0.12 + 0.88 * wisp * wisp);
+    vec3 light = vec3(0.0);
+    if (p.z > LEAF_PLANE) {
+      float through = doorway(p, uAperture);
+      if (through > 0.0)
+        light = WARM * uLamp * LAMP_POWER * through * lampFall(p) * phase(dot(dir, normalize(p - LIGHT)), 0.55);
+    } else if (p.z > -HALL_DEPTH && abs(p.x) < HALL_HALF && p.y > 0.0 && p.y < HALL_HEIGHT) {
+      light = WARM * uLamp * LAMP_POWER * 0.012 * lampFall(p) / (4.0 * PI);
+      if (uSun > 0.0) {
+        float m = windows(p);
+        if (m > 0.0) light += SUN * uSun * SUN_POWER * 2.2 * m * sunShadow(p) * (0.06 + phase(towardsSun, 0.6));
+      }
+    }
+    gathered += light * density * stride;
+  }
+  outColor = vec4(gathered * 0.26 * HDR_SCALE, 0.0);
+}
+"#;
+
+const PREFILTER_FRAGMENT: &str = r#"
+in vec2 vUv;
+uniform sampler2D uScene;
+uniform sampler2D uVolume;
+uniform vec2 uTexel;
+out vec4 outColor;
+void main() {
+  vec3 c = texture(uScene, vUv + uTexel * vec2(-0.5, -0.5)).rgb
+         + texture(uScene, vUv + uTexel * vec2(0.5, -0.5)).rgb
+         + texture(uScene, vUv + uTexel * vec2(-0.5, 0.5)).rgb
+         + texture(uScene, vUv + uTexel * vec2(0.5, 0.5)).rgb;
+  c = c * 0.25 / HDR_SCALE + texture(uVolume, vUv).rgb / HDR_SCALE;
+  float bright = max(c.r, max(c.g, c.b));
+  float threshold = 1.0;
+  float knee = 0.4;
+  float soft = clamp(bright - threshold + knee, 0.0, 2.0 * knee);
+  soft = soft * soft / (4.0 * knee + 1e-4);
+  float keep = max(soft, bright - threshold) / max(bright, 1e-4);
+  outColor = vec4(c * keep * HDR_SCALE, 0.0);
+}
+"#;
+
+// The dual-Kawase blur: four taps down, eight up, each level half the last.
+const DOWN_FRAGMENT: &str = r#"
+in vec2 vUv;
+uniform sampler2D uSource;
+uniform vec2 uTexel;
+out vec4 outColor;
+void main() {
+  vec2 h = uTexel;
+  vec3 c = texture(uSource, vUv).rgb * 4.0
+         + texture(uSource, vUv - h).rgb
+         + texture(uSource, vUv + h).rgb
+         + texture(uSource, vUv + vec2(h.x, -h.y)).rgb
+         + texture(uSource, vUv - vec2(h.x, -h.y)).rgb;
+  outColor = vec4(c / 8.0, 0.0);
+}
+"#;
+
+const UP_FRAGMENT: &str = r#"
+in vec2 vUv;
+uniform sampler2D uSource;
+uniform vec2 uTexel;
+out vec4 outColor;
+void main() {
+  vec2 h = uTexel;
+  vec3 c = texture(uSource, vUv + vec2(-h.x * 2.0, 0.0)).rgb
+         + texture(uSource, vUv + vec2(-h.x, h.y)).rgb * 2.0
+         + texture(uSource, vUv + vec2(0.0, h.y * 2.0)).rgb
+         + texture(uSource, vUv + vec2(h.x, h.y)).rgb * 2.0
+         + texture(uSource, vUv + vec2(h.x * 2.0, 0.0)).rgb
+         + texture(uSource, vUv + vec2(h.x, -h.y)).rgb * 2.0
+         + texture(uSource, vUv + vec2(0.0, -h.y * 2.0)).rgb
+         + texture(uSource, vUv + vec2(-h.x, -h.y)).rgb * 2.0;
+  outColor = vec4(c / 12.0, 0.0);
+}
+"#;
+
+// Into the page. The tone curve is linear in the darks and only bends above
+// them: a film curve like ACES would darken the night of the page, and the
+// canvas would show its edge against the HTML around it. Here the darks pass
+// untouched, so the seam is exact, and only what burns is rolled off.
+const COMPOSITE_FRAGMENT: &str = r#"
+in vec2 vUv;
+uniform sampler2D uScene;
+uniform sampler2D uVolume;
+uniform sampler2D uBloom;
+uniform vec2 uVolumeTexel;
+uniform float uFade;
+uniform float uDazzle;
+uniform float uTime;
+out vec4 outColor;
+
+vec3 shoulder(vec3 x) {
+  const float k = 0.55;
+  vec3 over = max(x - k, 0.0);
+  return min(x, vec3(k)) + (1.0 - k) * (1.0 - exp(-over / (1.0 - k)));
+}
+
+float hash(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.zyx + 31.32);
+  return fract((p.x + p.y) * p.z);
+}
+
+void main() {
+  vec4 s = texture(uScene, vUv);
+  // The beams were marched at half resolution with a jittered start: a
+  // tent over nine of their texels turns that grain back into air.
+  vec3 air = vec3(0.0);
+  for (int i = -1; i <= 1; i++)
+    for (int j = -1; j <= 1; j++)
+      air += texture(uVolume, vUv + vec2(i, j) * uVolumeTexel * 1.25).rgb * (float(2 - abs(i)) * float(2 - abs(j)));
+  air /= 16.0;
+  vec3 c = s.rgb / HDR_SCALE + air / HDR_SCALE + texture(uBloom, vUv).rgb / HDR_SCALE * 0.35;
+  // Crossing into the light: the eye opens wide, then adjusts.
+  c *= 1.0 + 1.3 * uDazzle;
+  c += vec3(0.50, 0.36, 0.20) * uDazzle * 0.12;
+  float edge = length((vUv - 0.5) * vec2(1.0, 1.2));
+  c *= 1.0 - 0.3 * smoothstep(0.35, 0.85, edge);
+  vec3 g = pow(shoulder(c), vec3(1.0 / 2.2));
+  // Film grain, on the scene only, and a dither against banding.
+  g += (hash(vec3(gl_FragCoord.xy, floor(uTime * 24.0))) - 0.5) * 0.03 * s.a;
+  g += (hash(vec3(gl_FragCoord.yx, 7.0)) - 0.5) / 255.0;
+  outColor = vec4(max(g, 0.0), s.a) * uFade;
 }
 "#;
 
 type Listener = Closure<dyn Fn()>;
 
-/// How many motes of dust. Enough that a shaft always holds some; few enough
-/// to cost nothing on a phone.
-const DUST: usize = 1400;
+/// How many motes of dust.
+const DUST: usize = 2600;
+/// The sun's shadow map, in texels a side.
+const SHADOW: i32 = 1024;
+/// Bloom levels at most, each half the last.
+const BLOOM_LEVELS: usize = 6;
 
 struct Part {
     vao: WebGlVertexArrayObject,
     count: i32,
 }
 
-struct Uniforms {
-    model: WebGlUniformLocation,
-    view_projection: WebGlUniformLocation,
-    camera: WebGlUniformLocation,
-    aperture: WebGlUniformLocation,
-    light: WebGlUniformLocation,
-    glow: WebGlUniformLocation,
-    shaft: WebGlUniformLocation,
-    dazzle: WebGlUniformLocation,
-    fade: WebGlUniformLocation,
-    time: WebGlUniformLocation,
+/// A program and its uniform locations, looked up once.
+struct Program {
+    handle: WebGlProgram,
+    locations: RefCell<HashMap<&'static str, Option<WebGlUniformLocation>>>,
 }
 
-struct DustUniforms {
-    view_projection: WebGlUniformLocation,
-    camera: WebGlUniformLocation,
-    time: WebGlUniformLocation,
-    aperture: WebGlUniformLocation,
-    shaft: WebGlUniformLocation,
-    light: WebGlUniformLocation,
-    pixels: WebGlUniformLocation,
-    fade: WebGlUniformLocation,
+impl Program {
+    fn at(&self, gl: &Gl, name: &'static str) -> Option<WebGlUniformLocation> {
+        self.locations
+            .borrow_mut()
+            .entry(name)
+            .or_insert_with(|| gl.get_uniform_location(&self.handle, name))
+            .clone()
+    }
+    fn f1(&self, gl: &Gl, name: &'static str, v: f32) {
+        gl.uniform1f(self.at(gl, name).as_ref(), v);
+    }
+    fn i1(&self, gl: &Gl, name: &'static str, v: i32) {
+        gl.uniform1i(self.at(gl, name).as_ref(), v);
+    }
+    fn v2(&self, gl: &Gl, name: &'static str, x: f32, y: f32) {
+        gl.uniform2f(self.at(gl, name).as_ref(), x, y);
+    }
+    fn v3(&self, gl: &Gl, name: &'static str, v: [f32; 3]) {
+        gl.uniform3f(self.at(gl, name).as_ref(), v[0], v[1], v[2]);
+    }
+    fn m4(&self, gl: &Gl, name: &'static str, m: &scene::Mat4) {
+        gl.uniform_matrix4fv_with_f32_array(self.at(gl, name).as_ref(), false, m);
+    }
+}
+
+/// A render target: a framebuffer with a colour texture, and a depth
+/// texture when the pass needs one read back later.
+struct Target {
+    framebuffer: WebGlFramebuffer,
+    color: Option<WebGlTexture>,
+    depth: Option<WebGlTexture>,
+    width: i32,
+    height: i32,
+}
+
+struct Targets {
+    scene: Target,
+    volume: Target,
+    bloom: Vec<Target>,
+    width: i32,
+    height: i32,
+}
+
+/// The format light is stored in between passes. Half floats where the
+/// browser can render to them; otherwise bytes, the light scaled down so it
+/// has room to burn.
+#[derive(Clone, Copy)]
+struct Hdr {
+    internal: u32,
+    kind: u32,
+    scale: f32,
+}
+
+struct Programs {
+    scene: Program,
+    shadow: Program,
+    dust: Program,
+    volume: Program,
+    prefilter: Program,
+    down: Program,
+    up: Program,
+    composite: Program,
 }
 
 struct Renderer {
     gl: Gl,
     canvas: HtmlCanvasElement,
     threshold: web_sys::Element,
-    scene: WebGlProgram,
-    dust: WebGlProgram,
+    programs: Programs,
     building: Part,
+    hall: Part,
+    columns: Part,
     left: Part,
     right: Part,
-    glow: Part,
-    shaft: Part,
-    screen: Part,
     motes: WebGlVertexArrayObject,
-    uniforms: Uniforms,
-    dust_uniforms: DustUniforms,
+    empty: WebGlVertexArrayObject,
+    /// Wall, wood and floor: colour then relief for each.
+    textures: [WebGlTexture; 6],
+    shadow: Target,
+    targets: RefCell<Option<Targets>>,
+    hdr: Hdr,
     running: Cell<bool>,
+    frame: Cell<u32>,
 }
 
 /// Installs the WebGL door on the threshold whose id is `anchor`, if the
@@ -413,48 +745,90 @@ impl Renderer {
             .ok()?;
         let gl: Gl = canvas.get_context("webgl2").ok()??.dyn_into().ok()?;
 
-        let scene = link(&gl, VERTEX, FRAGMENT)?;
-        let dust = link(&gl, DUST_VERTEX, DUST_FRAGMENT)?;
-        let at = |program: &WebGlProgram, name: &str| gl.get_uniform_location(program, name);
-        let uniforms = Uniforms {
-            model: at(&scene, "uModel")?,
-            view_projection: at(&scene, "uViewProj")?,
-            camera: at(&scene, "uCam")?,
-            aperture: at(&scene, "uAperture")?,
-            light: at(&scene, "uLight")?,
-            glow: at(&scene, "uGlow")?,
-            shaft: at(&scene, "uShaft")?,
-            dazzle: at(&scene, "uDazzle")?,
-            fade: at(&scene, "uFade")?,
-            time: at(&scene, "uTime")?,
+        let can_render_floats = ["EXT_color_buffer_float", "EXT_color_buffer_half_float"]
+            .into_iter()
+            .any(|name| gl.get_extension(name).ok().flatten().is_some());
+        let hdr = if can_render_floats {
+            Hdr {
+                internal: Gl::RGBA16F,
+                kind: Gl::HALF_FLOAT,
+                scale: 1.0,
+            }
+        } else {
+            Hdr {
+                internal: Gl::RGBA8,
+                kind: Gl::UNSIGNED_BYTE,
+                scale: 0.125,
+            }
         };
-        let dust_uniforms = DustUniforms {
-            view_projection: at(&dust, "uViewProj")?,
-            camera: at(&dust, "uCam")?,
-            time: at(&dust, "uTime")?,
-            aperture: at(&dust, "uAperture")?,
-            shaft: at(&dust, "uShaft")?,
-            light: at(&dust, "uLight")?,
-            pixels: at(&dust, "uPixels")?,
-            fade: at(&dust, "uFade")?,
+        let head = prelude(hdr.scale);
+        let with_light = format!("{head}{COMMON}");
+        let program = |vertex: String, fragment: String| -> Option<Program> {
+            Some(Program {
+                handle: link(&gl, &vertex, &fragment)?,
+                locations: RefCell::new(HashMap::new()),
+            })
+        };
+        let fullscreen = format!("{head}{FULLSCREEN_VERTEX}");
+        let programs = Programs {
+            scene: program(
+                format!("{head}{SCENE_VERTEX}"),
+                format!("{with_light}{SCENE_FRAGMENT}"),
+            )?,
+            shadow: program(
+                format!("{head}{SHADOW_VERTEX}"),
+                format!("{head}{SHADOW_FRAGMENT}"),
+            )?,
+            dust: program(
+                format!("{with_light}{DUST_VERTEX}"),
+                format!("{head}{DUST_FRAGMENT}"),
+            )?,
+            volume: program(fullscreen.clone(), format!("{with_light}{VOLUME_FRAGMENT}"))?,
+            prefilter: program(fullscreen.clone(), format!("{head}{PREFILTER_FRAGMENT}"))?,
+            down: program(fullscreen.clone(), format!("{head}{DOWN_FRAGMENT}"))?,
+            up: program(fullscreen.clone(), format!("{head}{UP_FRAGMENT}"))?,
+            composite: program(fullscreen, format!("{head}{COMPOSITE_FRAGMENT}"))?,
         };
 
+        // Normal maps are data, not pictures: no colour management on them.
+        gl.pixel_storei(Gl::UNPACK_COLORSPACE_CONVERSION_WEBGL, Gl::NONE as i32);
+        let anisotropy = gl
+            .get_extension("EXT_texture_filter_anisotropic")
+            .ok()
+            .flatten()
+            .map(|_| 8.0_f32);
+        // Colour maps are sRGB, relief maps are data: they alternate.
+        let [a, b, c, d, e, f] = super::door::TEXTURES;
+        let textures = [
+            material(&gl, a, true, anisotropy)?,
+            material(&gl, b, false, anisotropy)?,
+            material(&gl, c, true, anisotropy)?,
+            material(&gl, d, false, anisotropy)?,
+            material(&gl, e, true, anisotropy)?,
+            material(&gl, f, false, anisotropy)?,
+        ];
+
+        let shadow = depth_target(&gl, SHADOW, SHADOW)?;
+        let empty = gl.create_vertex_array()?;
+
         Some(Self {
-            building: upload(&gl, &scene, &scene::building())?,
-            left: upload(&gl, &scene, &scene::leaf(1.0))?,
-            right: upload(&gl, &scene, &scene::leaf(-1.0))?,
-            glow: upload(&gl, &scene, &scene::glow())?,
-            shaft: upload(&gl, &scene, &scene::shaft())?,
-            screen: upload(&gl, &scene, &scene::screen())?,
-            motes: upload_dust(&gl, &dust)?,
+            building: upload(&gl, &scene::building())?,
+            hall: upload(&gl, &scene::hall())?,
+            columns: upload(&gl, &scene::columns())?,
+            left: upload(&gl, &scene::leaf(1.0))?,
+            right: upload(&gl, &scene::leaf(-1.0))?,
+            motes: upload_dust(&gl)?,
+            empty,
+            textures,
+            shadow,
+            targets: RefCell::new(None),
+            hdr,
             gl,
             canvas,
             threshold,
-            scene,
-            dust,
-            uniforms,
-            dust_uniforms,
+            programs,
             running: Cell::new(false),
+            frame: Cell::new(0),
         })
     }
 
@@ -464,17 +838,17 @@ impl Renderer {
         if self.running.replace(true) {
             return;
         }
-        self.frame();
+        self.tick();
     }
 
-    fn frame(self: &Rc<Self>) {
+    fn tick(self: &Rc<Self>) {
         let visible = self.canvas.is_connected() && self.draw();
         if !visible {
             self.running.set(false);
             return;
         }
         let this = Rc::clone(self);
-        request_animation_frame(move || this.frame());
+        request_animation_frame(move || this.tick());
     }
 
     /// Progress through the pinned stretch, as the CSS timeline measures it:
@@ -490,6 +864,57 @@ impl Renderer {
         } else {
             0.0
         })
+    }
+
+    /// Makes sure the render targets match the canvas.
+    fn ensure_targets(&self, width: i32, height: i32) -> bool {
+        let mut slot = self.targets.borrow_mut();
+        if let Some(t) = slot.as_ref() {
+            if t.width == width && t.height == height {
+                return true;
+            }
+        }
+        if let Some(old) = slot.take() {
+            for target in [old.scene, old.volume].into_iter().chain(old.bloom) {
+                self.release(target);
+            }
+        }
+        let gl = &self.gl;
+        let Some(scene) = color_target(gl, self.hdr, width, height, true) else {
+            return false;
+        };
+        let (half_w, half_h) = ((width / 2).max(1), (height / 2).max(1));
+        let Some(volume) = color_target(gl, self.hdr, half_w, half_h, false) else {
+            return false;
+        };
+        let mut bloom = Vec::new();
+        let (mut w, mut h) = (half_w, half_h);
+        while bloom.len() < BLOOM_LEVELS && w >= 8 && h >= 8 {
+            let Some(level) = color_target(gl, self.hdr, w, h, false) else {
+                return false;
+            };
+            bloom.push(level);
+            w /= 2;
+            h /= 2;
+        }
+        if bloom.is_empty() {
+            return false;
+        }
+        *slot = Some(Targets {
+            scene,
+            volume,
+            bloom,
+            width,
+            height,
+        });
+        true
+    }
+
+    fn release(&self, target: Target) {
+        let gl = &self.gl;
+        gl.delete_framebuffer(Some(&target.framebuffer));
+        gl.delete_texture(target.color.as_ref());
+        gl.delete_texture(target.depth.as_ref());
     }
 
     /// Draws one frame. Returns whether the door is on screen.
@@ -512,90 +937,227 @@ impl Renderer {
             .unwrap_or(0.0);
 
         // Sharp, but bounded: a phone at 3× would shade nine times the pixels
-        // of 1× for a difference nobody sees on a door in the dark.
-        let ratio = window.device_pixel_ratio().min(1.75);
+        // of 1× for a difference nobody sees through haze and grain.
+        let ratio = window.device_pixel_ratio().min(1.5);
         let (css_w, css_h) = (
             self.canvas.client_width() as f64,
             self.canvas.client_height() as f64,
         );
         let (w, h) = (
-            (css_w * ratio).round() as u32,
-            (css_h * ratio).round() as u32,
+            (css_w * ratio).round() as i32,
+            (css_h * ratio).round() as i32,
         );
-        if w == 0 || h == 0 {
+        if w <= 0 || h <= 0 {
             return true;
         }
-        if self.canvas.width() != w || self.canvas.height() != h {
-            self.canvas.set_width(w);
-            self.canvas.set_height(h);
+        if self.canvas.width() != w as u32 || self.canvas.height() != h as u32 {
+            self.canvas.set_width(w as u32);
+            self.canvas.set_height(h as u32);
         }
-
         let gl = &self.gl;
-        gl.viewport(0, 0, w as i32, h as i32);
-        gl.clear_color(0.0, 0.0, 0.0, 0.0);
-        gl.clear(Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT);
-        if moment.fade <= 0.0 && moment.dazzle <= 0.0 {
+        if moment.fade <= 0.0 {
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+            gl.viewport(0, 0, w, h);
+            gl.clear_color(0.0, 0.0, 0.0, 0.0);
+            gl.clear(Gl::COLOR_BUFFER_BIT);
             return true;
         }
+        if !self.ensure_targets(w, h) {
+            return true;
+        }
+        let targets = self.targets.borrow();
+        let Some(t) = targets.as_ref() else {
+            return true;
+        };
 
+        let frame = self.frame.get().wrapping_add(1);
+        self.frame.set(frame);
         let (eye, view_projection) = scene::camera(w as f32 / h as f32, moment.travel);
+        let inverse = scene::inverse(&view_projection).unwrap_or(scene::IDENTITY);
+        let sun = scene::sun_view_projection();
         let aperture = scene::aperture(moment.angle);
+        let left = scene::leaf_model(1.0, moment.angle);
+        let right = scene::leaf_model(-1.0, moment.angle);
+        let p = &self.programs;
 
-        gl.use_program(Some(&self.scene));
-        let u = &self.uniforms;
-        gl.uniform_matrix4fv_with_f32_array(Some(&u.view_projection), false, &view_projection);
-        gl.uniform3f(Some(&u.camera), eye[0], eye[1], eye[2]);
-        gl.uniform1f(Some(&u.aperture), aperture);
-        gl.uniform1f(Some(&u.light), moment.light);
-        gl.uniform1f(Some(&u.glow), moment.glow);
-        gl.uniform1f(Some(&u.shaft), moment.shaft);
-        gl.uniform1f(Some(&u.dazzle), moment.dazzle);
-        gl.uniform1f(Some(&u.fade), moment.fade);
-        gl.uniform1f(Some(&u.time), time);
-
-        // The building, solid. Premultiplied by `fade`, so it dissolves into
-        // the page once the camera is through.
+        // 1. The sun's shadow map: what stands in the beams.
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&self.shadow.framebuffer));
+        gl.viewport(0, 0, SHADOW, SHADOW);
         gl.enable(Gl::DEPTH_TEST);
         gl.depth_mask(true);
-        gl.enable(Gl::BLEND);
-        gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
-        let solids = [
+        gl.disable(Gl::BLEND);
+        gl.clear(Gl::DEPTH_BUFFER_BIT);
+        if moment.sun > 0.0 {
+            gl.use_program(Some(&p.shadow.handle));
+            p.shadow.m4(gl, "uSunVP", &sun);
+            for (part, model) in [
+                (&self.columns, scene::IDENTITY),
+                (&self.left, left),
+                (&self.right, right),
+            ] {
+                p.shadow.m4(gl, "uModel", &model);
+                self.draw_part(part);
+            }
+        }
+
+        // 2. The scene, in linear HDR.
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&t.scene.framebuffer));
+        gl.viewport(0, 0, w, h);
+        gl.clear_color(0.0, 0.0, 0.0, 0.0);
+        gl.clear(Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT);
+        gl.use_program(Some(&p.scene.handle));
+        for (unit, texture) in self.textures.iter().enumerate() {
+            gl.active_texture(Gl::TEXTURE0 + unit as u32);
+            gl.bind_texture(Gl::TEXTURE_2D, Some(texture));
+        }
+        gl.active_texture(Gl::TEXTURE6);
+        gl.bind_texture(Gl::TEXTURE_2D, self.shadow.depth.as_ref());
+        for (unit, name) in [
+            "uWallColor",
+            "uWallRelief",
+            "uWoodColor",
+            "uWoodRelief",
+            "uFloorColor",
+            "uFloorRelief",
+            "uShadow",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            p.scene.i1(gl, name, unit as i32);
+        }
+        p.scene.m4(gl, "uViewProj", &view_projection);
+        p.scene.m4(gl, "uSunVP", &sun);
+        p.scene.v3(gl, "uCam", eye);
+        p.scene.f1(gl, "uAperture", aperture);
+        p.scene.f1(gl, "uLamp", moment.lamp);
+        p.scene.f1(gl, "uSun", moment.sun);
+        for (part, model) in [
             (&self.building, scene::IDENTITY),
-            (&self.left, scene::leaf_model(1.0, moment.angle)),
-            (&self.right, scene::leaf_model(-1.0, moment.angle)),
-        ];
-        for (part, model) in solids {
-            gl.uniform_matrix4fv_with_f32_array(Some(&u.model), false, &model);
+            (&self.hall, scene::IDENTITY),
+            (&self.columns, scene::IDENTITY),
+            (&self.left, left),
+            (&self.right, right),
+        ] {
+            p.scene.m4(gl, "uModel", &model);
             self.draw_part(part);
         }
 
-        // Light, after: tested against the building so the wall hides it,
-        // never writing depth, and added to whatever is behind — the verse.
+        // The dust, added into the light, hidden by what stands in front.
+        gl.use_program(Some(&p.dust.handle));
+        gl.enable(Gl::BLEND);
+        gl.blend_func(Gl::ONE, Gl::ONE);
         gl.depth_mask(false);
-        gl.uniform_matrix4fv_with_f32_array(Some(&u.model), false, &scene::IDENTITY);
-        self.draw_part(&self.glow);
-        if moment.shaft > 0.0 {
-            self.draw_part(&self.shaft);
-        }
-
-        gl.use_program(Some(&self.dust));
-        let d = &self.dust_uniforms;
-        gl.uniform_matrix4fv_with_f32_array(Some(&d.view_projection), false, &view_projection);
-        gl.uniform3f(Some(&d.camera), eye[0], eye[1], eye[2]);
-        gl.uniform1f(Some(&d.time), time);
-        gl.uniform1f(Some(&d.aperture), aperture);
-        gl.uniform1f(Some(&d.shaft), moment.shaft);
-        gl.uniform1f(Some(&d.light), moment.light);
-        gl.uniform1f(Some(&d.pixels), h as f32);
-        gl.uniform1f(Some(&d.fade), moment.fade);
+        p.dust.i1(gl, "uShadow", 6);
+        p.dust.m4(gl, "uViewProj", &view_projection);
+        p.dust.m4(gl, "uSunVP", &sun);
+        p.dust.v3(gl, "uCam", eye);
+        p.dust.f1(gl, "uTime", time);
+        p.dust.f1(gl, "uAperture", aperture);
+        p.dust.f1(gl, "uLamp", moment.lamp);
+        p.dust.f1(gl, "uSun", moment.sun);
+        p.dust.f1(gl, "uPixels", h as f32);
         gl.bind_vertex_array(Some(&self.motes));
         gl.draw_arrays(Gl::POINTS, 0, DUST as i32);
+        gl.disable(Gl::BLEND);
+        gl.disable(Gl::DEPTH_TEST);
 
-        if moment.dazzle > 0.0 {
-            gl.use_program(Some(&self.scene));
-            gl.disable(Gl::DEPTH_TEST);
-            self.draw_part(&self.screen);
+        // 3. The air: the beams, at half resolution.
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&t.volume.framebuffer));
+        gl.viewport(0, 0, t.volume.width, t.volume.height);
+        gl.use_program(Some(&p.volume.handle));
+        gl.active_texture(Gl::TEXTURE0);
+        gl.bind_texture(Gl::TEXTURE_2D, t.scene.depth.as_ref());
+        gl.active_texture(Gl::TEXTURE1);
+        gl.bind_texture(Gl::TEXTURE_2D, self.shadow.depth.as_ref());
+        p.volume.i1(gl, "uDepth", 0);
+        p.volume.i1(gl, "uShadow", 1);
+        p.volume.m4(gl, "uInverse", &inverse);
+        p.volume.m4(gl, "uSunVP", &sun);
+        p.volume.v3(gl, "uCam", eye);
+        p.volume.f1(gl, "uTime", time);
+        p.volume.f1(gl, "uFrame", (frame % 64) as f32);
+        p.volume.f1(gl, "uAperture", aperture);
+        p.volume.f1(gl, "uLamp", moment.lamp);
+        p.volume.f1(gl, "uSun", moment.sun);
+        p.volume.f1(gl, "uHaze", moment.haze);
+        self.fullscreen();
+
+        // 4. Bloom: keep what burns, blur it down a chain, add it back up.
+        let first = &t.bloom[0];
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&first.framebuffer));
+        gl.viewport(0, 0, first.width, first.height);
+        gl.use_program(Some(&p.prefilter.handle));
+        gl.active_texture(Gl::TEXTURE0);
+        gl.bind_texture(Gl::TEXTURE_2D, t.scene.color.as_ref());
+        gl.active_texture(Gl::TEXTURE1);
+        gl.bind_texture(Gl::TEXTURE_2D, t.volume.color.as_ref());
+        p.prefilter.i1(gl, "uScene", 0);
+        p.prefilter.i1(gl, "uVolume", 1);
+        p.prefilter.v2(gl, "uTexel", 1.0 / w as f32, 1.0 / h as f32);
+        self.fullscreen();
+
+        gl.use_program(Some(&p.down.handle));
+        p.down.i1(gl, "uSource", 0);
+        gl.active_texture(Gl::TEXTURE0);
+        for pair in t.bloom.windows(2) {
+            let (source, dest) = (&pair[0], &pair[1]);
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&dest.framebuffer));
+            gl.viewport(0, 0, dest.width, dest.height);
+            gl.bind_texture(Gl::TEXTURE_2D, source.color.as_ref());
+            p.down.v2(
+                gl,
+                "uTexel",
+                1.0 / source.width as f32,
+                1.0 / source.height as f32,
+            );
+            self.fullscreen();
         }
+        gl.use_program(Some(&p.up.handle));
+        p.up.i1(gl, "uSource", 0);
+        gl.enable(Gl::BLEND);
+        gl.blend_func(Gl::ONE, Gl::ONE);
+        for pair in t.bloom.windows(2).rev() {
+            let (dest, source) = (&pair[0], &pair[1]);
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&dest.framebuffer));
+            gl.viewport(0, 0, dest.width, dest.height);
+            gl.bind_texture(Gl::TEXTURE_2D, source.color.as_ref());
+            p.up.v2(
+                gl,
+                "uTexel",
+                0.5 / source.width as f32,
+                0.5 / source.height as f32,
+            );
+            self.fullscreen();
+        }
+        gl.disable(Gl::BLEND);
+
+        // 5. Into the page.
+        gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+        gl.viewport(0, 0, w, h);
+        gl.clear_color(0.0, 0.0, 0.0, 0.0);
+        gl.clear(Gl::COLOR_BUFFER_BIT);
+        gl.use_program(Some(&p.composite.handle));
+        for (unit, texture) in [&t.scene.color, &t.volume.color, &first.color]
+            .into_iter()
+            .enumerate()
+        {
+            gl.active_texture(Gl::TEXTURE0 + unit as u32);
+            gl.bind_texture(Gl::TEXTURE_2D, texture.as_ref());
+        }
+        p.composite.i1(gl, "uScene", 0);
+        p.composite.i1(gl, "uVolume", 1);
+        p.composite.i1(gl, "uBloom", 2);
+        p.composite.f1(gl, "uFade", moment.fade);
+        p.composite.v2(
+            gl,
+            "uVolumeTexel",
+            1.0 / t.volume.width as f32,
+            1.0 / t.volume.height as f32,
+        );
+        p.composite.f1(gl, "uDazzle", moment.dazzle);
+        p.composite.f1(gl, "uTime", time);
+        self.fullscreen();
         gl.bind_vertex_array(None);
         true
     }
@@ -604,21 +1166,191 @@ impl Renderer {
         self.gl.bind_vertex_array(Some(&part.vao));
         self.gl.draw_arrays(Gl::TRIANGLES, 0, part.count);
     }
+
+    fn fullscreen(&self) {
+        self.gl.bind_vertex_array(Some(&self.empty));
+        self.gl.draw_arrays(Gl::TRIANGLES, 0, 3);
+    }
 }
 
-fn upload_dust(gl: &Gl, program: &WebGlProgram) -> Option<WebGlVertexArrayObject> {
+/// A texture of `public/images/`, grey and flat until the image arrives —
+/// the door is drawn from the first frame and gains its matter when it lands.
+fn material(gl: &Gl, name: &str, srgb: bool, anisotropy: Option<f32>) -> Option<WebGlTexture> {
+    let texture = gl.create_texture()?;
+    gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+    let placeholder: [u8; 4] = if srgb {
+        [120, 96, 100, 255]
+    } else {
+        [128, 128, 200, 255]
+    };
+    let internal = if srgb { Gl::SRGB8_ALPHA8 } else { Gl::RGBA8 };
+    gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_u8_array(
+        Gl::TEXTURE_2D,
+        0,
+        internal as i32,
+        1,
+        1,
+        0,
+        Gl::RGBA,
+        Gl::UNSIGNED_BYTE,
+        Some(&placeholder),
+    )
+    .ok()?;
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MIN_FILTER, Gl::LINEAR as i32);
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MAG_FILTER, Gl::LINEAR as i32);
+
+    let element = HtmlImageElement::new().ok()?;
+    let gl_later = gl.clone();
+    let texture_later = texture.clone();
+    let element_later = element.clone();
+    let on_load = Closure::<dyn Fn()>::new(move || {
+        let gl = &gl_later;
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&texture_later));
+        if gl
+            .tex_image_2d_with_u32_and_u32_and_html_image_element(
+                Gl::TEXTURE_2D,
+                0,
+                internal as i32,
+                Gl::RGBA,
+                Gl::UNSIGNED_BYTE,
+                &element_later,
+            )
+            .is_err()
+        {
+            return;
+        }
+        gl.generate_mipmap(Gl::TEXTURE_2D);
+        gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_WRAP_S, Gl::REPEAT as i32);
+        gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_WRAP_T, Gl::REPEAT as i32);
+        gl.tex_parameteri(
+            Gl::TEXTURE_2D,
+            Gl::TEXTURE_MIN_FILTER,
+            Gl::LINEAR_MIPMAP_LINEAR as i32,
+        );
+        if let Some(level) = anisotropy {
+            // EXT_texture_filter_anisotropic's TEXTURE_MAX_ANISOTROPY_EXT:
+            // stone seen at a raking angle stays stone, not smear.
+            gl.tex_parameterf(Gl::TEXTURE_2D, 0x84FE, level);
+        }
+    });
+    element.set_onload(Some(on_load.as_ref().unchecked_ref()));
+    // One closure per texture, alive as long as the page: six in all.
+    on_load.forget();
+    element.set_src(&image(name));
+    Some(texture)
+}
+
+fn empty_texture(
+    gl: &Gl,
+    internal: u32,
+    format: u32,
+    kind: u32,
+    (w, h): (i32, i32),
+    filter: u32,
+) -> Option<WebGlTexture> {
+    let texture = gl.create_texture()?;
+    gl.bind_texture(Gl::TEXTURE_2D, Some(&texture));
+    gl.tex_image_2d_with_i32_and_i32_and_i32_and_format_and_type_and_opt_u8_array(
+        Gl::TEXTURE_2D,
+        0,
+        internal as i32,
+        w,
+        h,
+        0,
+        format,
+        kind,
+        None,
+    )
+    .ok()?;
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MIN_FILTER, filter as i32);
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MAG_FILTER, filter as i32);
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE as i32);
+    gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE as i32);
+    Some(texture)
+}
+
+fn depth_texture(gl: &Gl, size: (i32, i32)) -> Option<WebGlTexture> {
+    empty_texture(
+        gl,
+        Gl::DEPTH_COMPONENT24,
+        Gl::DEPTH_COMPONENT,
+        Gl::UNSIGNED_INT,
+        size,
+        Gl::NEAREST,
+    )
+}
+
+fn framebuffer(
+    gl: &Gl,
+    color: Option<&WebGlTexture>,
+    depth: Option<&WebGlTexture>,
+) -> Option<WebGlFramebuffer> {
+    let framebuffer = gl.create_framebuffer()?;
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&framebuffer));
+    if let Some(color) = color {
+        gl.framebuffer_texture_2d(
+            Gl::FRAMEBUFFER,
+            Gl::COLOR_ATTACHMENT0,
+            Gl::TEXTURE_2D,
+            Some(color),
+            0,
+        );
+    }
+    if let Some(depth) = depth {
+        gl.framebuffer_texture_2d(
+            Gl::FRAMEBUFFER,
+            Gl::DEPTH_ATTACHMENT,
+            Gl::TEXTURE_2D,
+            Some(depth),
+            0,
+        );
+    }
+    let complete = gl.check_framebuffer_status(Gl::FRAMEBUFFER) == Gl::FRAMEBUFFER_COMPLETE;
+    gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
+    if complete {
+        Some(framebuffer)
+    } else {
+        leptos::logging::warn!("door: framebuffer incomplete");
+        None
+    }
+}
+
+fn color_target(gl: &Gl, hdr: Hdr, w: i32, h: i32, with_depth: bool) -> Option<Target> {
+    let color = empty_texture(gl, hdr.internal, Gl::RGBA, hdr.kind, (w, h), Gl::LINEAR)?;
+    let depth = if with_depth {
+        Some(depth_texture(gl, (w, h))?)
+    } else {
+        None
+    };
+    Some(Target {
+        framebuffer: framebuffer(gl, Some(&color), depth.as_ref())?,
+        color: Some(color),
+        depth,
+        width: w,
+        height: h,
+    })
+}
+
+fn depth_target(gl: &Gl, w: i32, h: i32) -> Option<Target> {
+    let depth = depth_texture(gl, (w, h))?;
+    Some(Target {
+        framebuffer: framebuffer(gl, None, Some(&depth))?,
+        color: None,
+        depth: Some(depth),
+        width: w,
+        height: h,
+    })
+}
+
+fn upload_dust(gl: &Gl) -> Option<WebGlVertexArrayObject> {
     let vao = gl.create_vertex_array()?;
     gl.bind_vertex_array(Some(&vao));
     let buffer = gl.create_buffer()?;
     gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&buffer));
     let seeds = js_sys::Float32Array::from(scene::motes(DUST).as_slice());
     gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &seeds, Gl::STATIC_DRAW);
-    let location = gl.get_attrib_location(program, "aSeed");
-    if location < 0 {
-        return None;
-    }
-    gl.enable_vertex_attrib_array(location as u32);
-    gl.vertex_attrib_pointer_with_i32(location as u32, 4, Gl::FLOAT, false, 0, 0);
+    gl.enable_vertex_attrib_array(0);
+    gl.vertex_attrib_pointer_with_i32(0, 4, Gl::FLOAT, false, 0, 0);
     gl.bind_vertex_array(None);
     Some(vao)
 }
@@ -664,22 +1396,19 @@ fn link(gl: &Gl, vertex: &str, fragment: &str) -> Option<WebGlProgram> {
     }
 }
 
-fn upload(gl: &Gl, program: &WebGlProgram, mesh: &Mesh) -> Option<Part> {
+/// Positions, normals and materials at fixed attribute locations 0, 1 and 2
+/// — declared in the shaders — so one buffer serves every program.
+fn upload(gl: &Gl, mesh: &Mesh) -> Option<Part> {
     let vao = gl.create_vertex_array()?;
     gl.bind_vertex_array(Some(&vao));
     let buffer = gl.create_buffer()?;
     gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&buffer));
     let array = js_sys::Float32Array::from(mesh.data.as_slice());
     gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &array, Gl::STATIC_DRAW);
-
     let stride = (scene::STRIDE * 4) as i32;
-    for (name, size, offset) in [("aPos", 3, 0), ("aNormal", 3, 12), ("aMat", 1, 24)] {
-        let location = gl.get_attrib_location(program, name);
-        if location < 0 {
-            return None;
-        }
-        gl.enable_vertex_attrib_array(location as u32);
-        gl.vertex_attrib_pointer_with_i32(location as u32, size, Gl::FLOAT, false, stride, offset);
+    for (location, size, offset) in [(0u32, 3, 0), (1, 3, 12), (2, 1, 24)] {
+        gl.enable_vertex_attrib_array(location);
+        gl.vertex_attrib_pointer_with_i32(location, size, Gl::FLOAT, false, stride, offset);
     }
     gl.bind_vertex_array(None);
     Some(Part {

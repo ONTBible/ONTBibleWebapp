@@ -42,14 +42,8 @@ pub enum Material {
     Wood = 2,
     /// Straps and studs, in the gold of the mark.
     Metal = 3,
-    /// Flagstones in front of the door.
+    /// Flagstones, in front of the door and in the hall.
     Floor = 4,
-    /// The light behind the door — emissive, added over the page.
-    Glow = 5,
-    /// The shafts of light coming out through the opening.
-    Shaft = 6,
-    /// The dazzle of crossing the threshold, over the whole screen.
-    Dazzle = 7,
 }
 
 /// Interleaved triangles, ready for `ARRAY_BUFFER`.
@@ -345,22 +339,6 @@ pub fn leaf(side: f32) -> Mesh {
     local
 }
 
-/// The light behind the door: a plane just behind the leaves, seen only
-/// through the seam, then through the opening.
-pub fn glow() -> Mesh {
-    let mut mesh = Mesh::default();
-    let z = LEAF_PLANE - LEAF_THICKNESS;
-    mesh.quad(
-        [-HALF_WIDTH, 0.0, z],
-        [HALF_WIDTH, 0.0, z],
-        [HALF_WIDTH, HEIGHT, z],
-        [-HALF_WIDTH, HEIGHT, z],
-        [0.0, 0.0, 1.0],
-        Material::Glow,
-    );
-    mesh
-}
-
 /// Half the width of the gap the leaves leave, seen from straight behind:
 /// what the light can pass through. Closed, only the seam; past square, all.
 pub fn aperture(angle_degrees: f32) -> f32 {
@@ -393,13 +371,14 @@ pub struct Moment {
     pub angle: f32,
     /// 0 → 1 along the camera's travel.
     pub travel: f32,
-    /// How strongly the light behind the door burns.
-    pub light: f32,
-    /// The haze of the lit room, seen through the opening.
-    pub glow: f32,
-    /// The shafts coming out through the opening.
-    pub shaft: f32,
-    /// The dazzle of the threshold, over the whole screen.
+    /// The oculus: the light of the room, the one that comes out the door.
+    pub lamp: f32,
+    /// The sun through the high windows — the beams that cross the hall. They
+    /// come on at once, as the door clears: a dark room, and a beam crossing it.
+    pub sun: f32,
+    /// How much the air holds: what makes a beam visible at all.
+    pub haze: f32,
+    /// The eye dazzled at the threshold, then adjusting.
     pub dazzle: f32,
     /// The building itself: it fades once the camera is through, so the
     /// verse is the page again.
@@ -412,10 +391,10 @@ pub fn moment(progress: f32) -> Moment {
     Moment {
         angle: OPEN_ANGLE * smoothstep(0.04, 0.6, p),
         travel: travel * travel,
-        light: 0.5 + 1.6 * smoothstep(0.0, 0.6, p),
-        glow: (1.1 + 0.4 * smoothstep(0.2, 0.7, p)) * (1.0 - smoothstep(0.72, 0.86, p)),
-        shaft: smoothstep(0.1, 0.5, p) * (1.0 - smoothstep(0.8, 0.9, p)),
-        dazzle: 0.22 * smoothstep(0.8, 0.88, p) * (1.0 - smoothstep(0.88, 0.99, p)),
+        lamp: 0.6 + 1.4 * smoothstep(0.0, 0.5, p),
+        sun: smoothstep(0.16, 0.3, p),
+        haze: 1.0 - 0.4 * smoothstep(0.7, 0.9, p),
+        dazzle: smoothstep(0.78, 0.88, p) * (1.0 - smoothstep(0.88, 0.99, p)),
         fade: 1.0 - smoothstep(0.88, 0.93, p),
     }
 }
@@ -501,6 +480,103 @@ pub fn look_at(eye: [f32; 3], target: [f32; 3]) -> Mat4 {
     ]
 }
 
+/// An orthographic projection — the sun's, whose rays are parallel.
+pub fn orthographic(half: f32, near: f32, far: f32) -> Mat4 {
+    let mut m = [0.0; 16];
+    m[0] = 1.0 / half;
+    m[5] = 1.0 / half;
+    m[10] = -2.0 / (far - near);
+    m[14] = -(far + near) / (far - near);
+    m[15] = 1.0;
+    m
+}
+
+/// The sun's view of the hall, for its shadow map.
+pub fn sun_view_projection() -> Mat4 {
+    let centre = [0.0, 2.0, -6.5];
+    let d = normalize(SUN_STEP);
+    let eye = [
+        centre[0] - d[0] * 20.0,
+        centre[1] - d[1] * 20.0,
+        centre[2] - d[2] * 20.0,
+    ];
+    multiply(&orthographic(9.0, 1.0, 40.0), &look_at(eye, centre))
+}
+
+/// The inverse of a matrix, by cofactors; `None` when it has none.
+pub fn inverse(m: &Mat4) -> Option<Mat4> {
+    let mut inv = [0.0f32; 16];
+    inv[0] = m[5] * m[10] * m[15] - m[5] * m[11] * m[14] - m[9] * m[6] * m[15]
+        + m[9] * m[7] * m[14]
+        + m[13] * m[6] * m[11]
+        - m[13] * m[7] * m[10];
+    inv[4] = -m[4] * m[10] * m[15] + m[4] * m[11] * m[14] + m[8] * m[6] * m[15]
+        - m[8] * m[7] * m[14]
+        - m[12] * m[6] * m[11]
+        + m[12] * m[7] * m[10];
+    inv[8] = m[4] * m[9] * m[15] - m[4] * m[11] * m[13] - m[8] * m[5] * m[15]
+        + m[8] * m[7] * m[13]
+        + m[12] * m[5] * m[11]
+        - m[12] * m[7] * m[9];
+    inv[12] = -m[4] * m[9] * m[14] + m[4] * m[10] * m[13] + m[8] * m[5] * m[14]
+        - m[8] * m[6] * m[13]
+        - m[12] * m[5] * m[10]
+        + m[12] * m[6] * m[9];
+    inv[1] = -m[1] * m[10] * m[15] + m[1] * m[11] * m[14] + m[9] * m[2] * m[15]
+        - m[9] * m[3] * m[14]
+        - m[13] * m[2] * m[11]
+        + m[13] * m[3] * m[10];
+    inv[5] = m[0] * m[10] * m[15] - m[0] * m[11] * m[14] - m[8] * m[2] * m[15]
+        + m[8] * m[3] * m[14]
+        + m[12] * m[2] * m[11]
+        - m[12] * m[3] * m[10];
+    inv[9] = -m[0] * m[9] * m[15] + m[0] * m[11] * m[13] + m[8] * m[1] * m[15]
+        - m[8] * m[3] * m[13]
+        - m[12] * m[1] * m[11]
+        + m[12] * m[3] * m[9];
+    inv[13] = m[0] * m[9] * m[14] - m[0] * m[10] * m[13] - m[8] * m[1] * m[14]
+        + m[8] * m[2] * m[13]
+        + m[12] * m[1] * m[10]
+        - m[12] * m[2] * m[9];
+    inv[2] = m[1] * m[6] * m[15] - m[1] * m[7] * m[14] - m[5] * m[2] * m[15]
+        + m[5] * m[3] * m[14]
+        + m[13] * m[2] * m[7]
+        - m[13] * m[3] * m[6];
+    inv[6] = -m[0] * m[6] * m[15] + m[0] * m[7] * m[14] + m[4] * m[2] * m[15]
+        - m[4] * m[3] * m[14]
+        - m[12] * m[2] * m[7]
+        + m[12] * m[3] * m[6];
+    inv[10] = m[0] * m[5] * m[15] - m[0] * m[7] * m[13] - m[4] * m[1] * m[15]
+        + m[4] * m[3] * m[13]
+        + m[12] * m[1] * m[7]
+        - m[12] * m[3] * m[5];
+    inv[14] = -m[0] * m[5] * m[14] + m[0] * m[6] * m[13] + m[4] * m[1] * m[14]
+        - m[4] * m[2] * m[13]
+        - m[12] * m[1] * m[6]
+        + m[12] * m[2] * m[5];
+    inv[3] = -m[1] * m[6] * m[11] + m[1] * m[7] * m[10] + m[5] * m[2] * m[11]
+        - m[5] * m[3] * m[10]
+        - m[9] * m[2] * m[7]
+        + m[9] * m[3] * m[6];
+    inv[7] = m[0] * m[6] * m[11] - m[0] * m[7] * m[10] - m[4] * m[2] * m[11]
+        + m[4] * m[3] * m[10]
+        + m[8] * m[2] * m[7]
+        - m[8] * m[3] * m[6];
+    inv[11] = -m[0] * m[5] * m[11] + m[0] * m[7] * m[9] + m[4] * m[1] * m[11]
+        - m[4] * m[3] * m[9]
+        - m[8] * m[1] * m[7]
+        + m[8] * m[3] * m[5];
+    inv[15] = m[0] * m[5] * m[10] - m[0] * m[6] * m[9] - m[4] * m[1] * m[10]
+        + m[4] * m[2] * m[9]
+        + m[8] * m[1] * m[6]
+        - m[8] * m[2] * m[5];
+    let det = m[0] * inv[0] + m[1] * inv[4] + m[2] * inv[8] + m[3] * inv[12];
+    if det.abs() < 1e-12 {
+        return None;
+    }
+    Some(inv.map(|v| v / det))
+}
+
 pub const IDENTITY: Mat4 = [
     1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
 ];
@@ -554,48 +630,99 @@ pub fn camera(aspect: f32, travel: f32) -> ([f32; 3], Mat4) {
     )
 }
 
-/// The point the light of the room comes from.
-pub const LIGHT: [f32; 3] = [0.0, 3.9, -2.4];
+/// The hall behind the door: half its width, its depth, its height.
+pub const HALL_HALF: f32 = 3.6;
+pub const HALL_DEPTH: f32 = 13.0;
+pub const HALL_HEIGHT: f32 = 7.0;
 
-/// The shafts: every ray from the light through the doorway, out to the
-/// flagstones. Four faces of a frustum, drawn additive — where they overlap,
-/// the light thickens, which is what a shaft looks like from inside it.
-pub fn shaft() -> Mesh {
+/// The oculus, a round window high in the far wall: the light of the room,
+/// the one that comes out through the door.
+pub const LIGHT: [f32; 3] = [0.0, 4.6, -12.9];
+pub const OCULUS_RADIUS: f32 = 0.6;
+
+/// The sun through the high windows of the right wall: the step it takes for
+/// every unit it falls. Low and raking, so the beams cross the aisle at eye
+/// height, where the camera ends.
+pub const SUN_STEP: [f32; 3] = [-1.1, -1.0, 0.3];
+/// The windows: centres along `z`, half width, and the band of height.
+pub const WINDOWS: [f32; 3] = [-3.5, -6.5, -9.5];
+pub const WINDOW_HALF: f32 = 0.45;
+pub const WINDOW_LOW: f32 = 4.6;
+pub const WINDOW_HIGH: f32 = 6.2;
+
+/// The hall's shell: floor, walls, ceiling. It casts no shadow — the sun
+/// comes in through windows in its own wall, and the shader cuts them
+/// analytically.
+pub fn hall() -> Mesh {
     let mut mesh = Mesh::default();
-    let reach = 5.0;
-    let near = |x: f32, y: f32| [x, y, LEAF_PLANE];
-    let far = |c: [f32; 3]| {
-        let t = (reach - LIGHT[2]) / (c[2] - LIGHT[2]);
-        [
-            LIGHT[0] + (c[0] - LIGHT[0]) * t,
-            LIGHT[1] + (c[1] - LIGHT[1]) * t,
-            reach,
-        ]
-    };
-    let corners = [
-        near(-HALF_WIDTH, 0.0),
-        near(HALF_WIDTH, 0.0),
-        near(HALF_WIDTH, HEIGHT),
-        near(-HALF_WIDTH, HEIGHT),
-    ];
-    for i in 0..4 {
-        let (a, b) = (corners[i], corners[(i + 1) % 4]);
-        mesh.quad(a, b, far(b), far(a), [0.0, 0.0, 1.0], Material::Shaft);
-    }
+    let (x, z0, z1, h) = (HALL_HALF, -REVEAL, -HALL_DEPTH, HALL_HEIGHT);
+    mesh.quad(
+        [-x, 0.0, z0],
+        [-x, 0.0, z1],
+        [x, 0.0, z1],
+        [x, 0.0, z0],
+        [0.0, 1.0, 0.0],
+        Material::Floor,
+    );
+    mesh.quad(
+        [-x, 0.0, z1],
+        [-x, 0.0, z0],
+        [-x, h, z0],
+        [-x, h, z1],
+        [1.0, 0.0, 0.0],
+        Material::Wall,
+    );
+    mesh.quad(
+        [x, 0.0, z0],
+        [x, 0.0, z1],
+        [x, h, z1],
+        [x, h, z0],
+        [-1.0, 0.0, 0.0],
+        Material::Wall,
+    );
+    mesh.quad(
+        [-x, h, z0],
+        [-x, h, z1],
+        [x, h, z1],
+        [x, h, z0],
+        [0.0, -1.0, 0.0],
+        Material::Wall,
+    );
+    mesh.quad(
+        [-x, 0.0, z1],
+        [x, 0.0, z1],
+        [x, h, z1],
+        [-x, h, z1],
+        [0.0, 0.0, 1.0],
+        Material::Wall,
+    );
     mesh
 }
 
-/// A quad over the whole screen, in clip space: the dazzle.
-pub fn screen() -> Mesh {
+/// Two rows of columns down the hall. They are what the sun's shadow map is
+/// for: each cuts a dark bar out of the beams, the way a nave is lit.
+pub fn columns() -> Mesh {
     let mut mesh = Mesh::default();
-    mesh.quad(
-        [-1.0, -1.0, 0.0],
-        [1.0, -1.0, 0.0],
-        [1.0, 1.0, 0.0],
-        [-1.0, 1.0, 0.0],
-        [0.0, 0.0, 1.0],
-        Material::Dazzle,
-    );
+    for z in [-2.6, -5.4, -8.2, -11.0] {
+        for x in [-2.3_f32, 2.3] {
+            let (w, plinth, capital) = (0.27, 0.38, 0.36);
+            mesh.cuboid(
+                [x - plinth, 0.0, z - plinth],
+                [x + plinth, 0.32, z + plinth],
+                Material::Dressed,
+            );
+            mesh.cuboid(
+                [x - w, 0.32, z - w],
+                [x + w, HALL_HEIGHT - 0.3, z + w],
+                Material::Dressed,
+            );
+            mesh.cuboid(
+                [x - capital, HALL_HEIGHT - 0.3, z - capital],
+                [x + capital, HALL_HEIGHT, z + capital],
+                Material::Dressed,
+            );
+        }
+    }
     mesh
 }
 
@@ -638,7 +765,7 @@ mod tests {
 
     #[test]
     fn every_mesh_is_whole_triangles() {
-        for mesh in [building(), leaf(1.0), leaf(-1.0), glow()] {
+        for mesh in [building(), leaf(1.0), leaf(-1.0), hall(), columns()] {
             assert_eq!(mesh.data.len() % (STRIDE * 3), 0);
             assert!(mesh.vertex_count() > 0);
         }
@@ -675,11 +802,52 @@ mod tests {
     }
 
     #[test]
-    fn the_glow_is_gone_before_the_verse_is_reached() {
+    fn the_building_is_gone_before_the_verse_is_reached() {
         let end = moment(1.0);
-        assert!(end.glow < 1e-4 && end.shaft < 1e-4 && end.dazzle < 1e-4 && end.fade < 1e-4);
+        assert!(end.dazzle < 1e-4 && end.fade < 1e-4);
         let start = moment(0.0);
-        assert!(start.glow > 0.5 && start.fade > 0.99 && start.dazzle < 1e-4);
+        assert!(start.lamp > 0.5 && start.fade > 0.99 && start.dazzle < 1e-4 && start.sun < 1e-4);
+    }
+
+    #[test]
+    fn the_sun_comes_on_once_the_door_is_ajar() {
+        let first = (0..=100)
+            .map(|i| i as f32 / 100.0)
+            .find(|p| moment(*p).sun > 0.01);
+        let p = first.unwrap_or(1.0);
+        assert!(moment(p).angle > 10.0 && moment(p).travel < 0.05, "p = {p}");
+    }
+
+    #[test]
+    fn a_matrix_times_its_inverse_is_the_identity() {
+        let (_, m) = camera(1.6, 0.3);
+        let inv = inverse(&m).unwrap_or(IDENTITY);
+        let product = multiply(&m, &inv);
+        for (a, b) in product.iter().zip(IDENTITY.iter()) {
+            assert!((a - b).abs() < 1e-3, "{product:?}");
+        }
+    }
+
+    #[test]
+    fn the_sun_frames_the_whole_hall() {
+        let sun = sun_view_projection();
+        for corner in [
+            [-HALL_HALF, 0.0, -REVEAL],
+            [HALL_HALF, HALL_HEIGHT, -HALL_DEPTH],
+            [-HALL_HALF, 0.0, -HALL_DEPTH],
+            [HALL_HALF, HALL_HEIGHT, -REVEAL],
+        ] {
+            let p = apply(&sun, corner);
+            assert!(p.iter().all(|v| v.abs() <= 1.0), "{corner:?} at {p:?}");
+        }
+    }
+
+    #[test]
+    fn the_beams_cross_the_aisle_at_eye_height() {
+        // A ray from the top and bottom of a window, followed down to x = 0.
+        let [sx, sy, _] = SUN_STEP;
+        let at_aisle = |y: f32| y + sy * (HALL_HALF / -sx);
+        assert!(at_aisle(WINDOW_HIGH) > 2.0 && at_aisle(WINDOW_LOW) < 2.0);
     }
 
     #[test]

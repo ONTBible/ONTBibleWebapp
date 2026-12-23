@@ -33,6 +33,18 @@ use leptos::prelude::*;
 ///
 /// La forme est dans `style/main.css`, sous « Le seuil », y compris le repli et
 /// la garde de mouvement réduit. Ce fichier ne pose que la structure.
+/// The scanned materials, in `public/images/`: colour then relief for the
+/// wall, the wood and the floor. Preloaded by the page, bound by the renderer
+/// in this order.
+pub(super) const TEXTURES: [&str; 6] = [
+    "temple-wall-color.webp",
+    "temple-wall-relief.webp",
+    "temple-wood-color.webp",
+    "temple-wood-relief.webp",
+    "temple-floor-color.webp",
+    "temple-floor-relief.webp",
+];
+
 #[component]
 pub fn Door(
     /// L'ancre du bloc enveloppé — c'est vers elle que pointe « Entrer ».
@@ -46,7 +58,27 @@ pub fn Door(
         Effect::new(move |_| super::door_gl::install(&anchor));
     }
 
+    // The door's six textures are asked for with the HTML, not when the wasm
+    // wakes up: by the time the reader scrolls to the door it already has its
+    // stone and its wood (Gloire, 24 December 2026: « charge les éléments dès
+    // l'arrivée sur la page, pas à leur apparition »). Only where the door can
+    // run — a reader who asked for less motion never sees it.
+    let preloads = TEXTURES
+        .iter()
+        .map(|name| {
+            view! {
+                <leptos_meta::Link
+                    rel="preload"
+                    href=super::image(name)
+                    as_="image"
+                    media="(prefers-reduced-motion: no-preference)"
+                />
+            }
+        })
+        .collect_view();
+
     view! {
+        {preloads}
         <div id=id class="threshold">
             <div class="threshold-stage">
                 // Le fond, c'est-à-dire le contenu. Il n'y a pas de décor ici :

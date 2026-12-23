@@ -75,6 +75,9 @@ web-sys = { version = "0.3", features = [
     "WebGlBuffer",
     "WebGlUniformLocation",
     "WebGlVertexArrayObject",
+    "WebGlTexture",
+    "WebGlFramebuffer",
+    "HtmlImageElement",
     "TextMetrics",
     "HtmlAnchorElement",
     # Le presse-papier, pour copier un passage sélectionné. Trois drapeaux pour
