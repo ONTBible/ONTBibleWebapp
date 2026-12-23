@@ -251,7 +251,9 @@ pub fn SelectionBar(
                 // remplit pendant une sélection — « comme dans Bible Strong ».
                 // Sur un site il n'y a pas de barre de navigation à emprunter,
                 // donc il vit ici, au-dessus des actions.
-                <p class="tabular-figures mb-3 text-center text-sm text-ink-soft">
+                // The book is always its ONT title here, so the reference is a
+                // transliteration: Literata italic (Gloire, 23 December 2026).
+                <p class="hebrew-latin tabular-figures mb-3 text-center text-sm text-ink-soft">
                     {current_cross_reference}
                 </p>
 
@@ -445,7 +447,8 @@ fn NoteSheet(
                 // remonterait jusqu'au voile qui l'entoure.
                 on:click=|event| event.stop_propagation()
             >
-                <p class="tabular-figures mb-4 text-sm text-ink-soft">{move || cross_reference.run(())}</p>
+                // The same ONT reference as the bar: a transliteration.
+                <p class="hebrew-latin tabular-figures mb-4 text-sm text-ink-soft">{move || cross_reference.run(())}</p>
 
                 <textarea
                     class="mb-5 min-h-32 w-full rounded-card border border-hairline bg-night px-4 py-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"

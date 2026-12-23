@@ -68,7 +68,10 @@ pub fn Occurrences(occurrences: Vec<Occurrence>) -> impl IntoView {
                         view! {
                             <li class="border-b border-hairline/40 last:border-0">
                                 <a href=path class="block py-4 no-underline">
-                                    <span class="mb-1.5 block text-sm uppercase tracking-caps text-accent">
+                                    // Composed from the identifier, so always
+                                    // the ONT name: a transliteration, in
+                                    // Literata italic — never spaced capitals.
+                                    <span class="hebrew-latin mb-1.5 block text-sm text-accent">
                                         {cross_reference}
                                     </span>
                                     // L'extrait vient du corpus en chaîne nue,
