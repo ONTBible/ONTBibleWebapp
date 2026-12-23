@@ -946,7 +946,8 @@ mod redirect_tests {
     /// deviendrait `/fr/liseuse/bible/bible`.
     #[test]
     fn live_path_is_not_redirected() {
-        for tree in Tree::ALL {
+        // Only the webapp is live since 23 December 2026.
+        for tree in [Tree::Webapp] {
             for live in [
                 paths::bible(tree),
                 paths::book(tree, "bereshit"),
@@ -1004,16 +1005,16 @@ mod redirect_tests {
             ("/fr/conditions", "/fr/terms"),
             ("/fr/assistance", "/fr/support"),
             ("/fr/accessibilite", "/fr/accessibility"),
-            ("/fr/liseuse/bible", "/fr/reader/bible"),
+            ("/fr/liseuse/bible", "/fr/webapp/bible"),
             (
                 "/fr/liseuse/bible/partie/torah",
-                "/fr/reader/bible/part/torah",
+                "/fr/webapp/bible/part/torah",
             ),
             (
                 "/fr/liseuse/bible/bereshit/bereshit-1",
-                "/fr/reader/bible/bereshit/bereshit-1",
+                "/fr/webapp/bible/bereshit/bereshit-1",
             ),
-            ("/fr/liseuse/lexique/bara", "/fr/reader/lexicon/bara"),
+            ("/fr/liseuse/lexique/bara", "/fr/webapp/lexicon/bara"),
             (
                 "/fr/webapp/lexique/prononciation",
                 "/fr/webapp/lexicon/pronunciation",
@@ -1024,10 +1025,10 @@ mod redirect_tests {
                 "/fr/webapp/account/highlights",
             ),
             ("/fr/webapp/compte/profil", "/fr/webapp/account/profile"),
-            ("/fr/liseuse/rechercher", "/fr/reader/search"),
+            ("/fr/liseuse/rechercher", "/fr/webapp/search"),
             (
                 "/fr/lire/bereshit/bereshit-1",
-                "/fr/reader/bible/bereshit/bereshit-1",
+                "/fr/webapp/bible/bereshit/bereshit-1",
             ),
         ] {
             assert_eq!(
@@ -1042,7 +1043,7 @@ mod redirect_tests {
     /// à un mot de la table : seuls les segments de structure se traduisent.
     #[test]
     fn corpus_identifier_is_not_translated() {
-        assert_eq!(legacy_path("/fr/reader/bible/compte/lecture"), None);
+        assert_eq!(legacy_path("/fr/webapp/bible/compte/lecture"), None);
         assert_eq!(legacy_path("/fr/webapp/bible/bereshit/partie"), None);
     }
 }
