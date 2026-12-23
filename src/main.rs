@@ -473,7 +473,6 @@ async fn main() {
                 }
             }
         }))
-
         // Le HTML n'est pas gardé, et il le **dit**.
         //
         // En pratique il ne l'était déjà pas : CloudFront ne le retient pas, et
@@ -932,18 +931,9 @@ mod redirect_tests {
     #[test]
     fn the_app_host_opens_on_the_bible() {
         let app = Some("app.ontbible.com");
-        assert_eq!(
-            app_host_entry(app, "/").as_deref(),
-            Some("/fr/bible")
-        );
-        assert_eq!(
-            app_host_entry(app, "/fr").as_deref(),
-            Some("/fr/bible")
-        );
-        assert_eq!(
-            app_host_entry(app, "/fr/").as_deref(),
-            Some("/fr/bible")
-        );
+        assert_eq!(app_host_entry(app, "/").as_deref(), Some("/fr/bible"));
+        assert_eq!(app_host_entry(app, "/fr").as_deref(), Some("/fr/bible"));
+        assert_eq!(app_host_entry(app, "/fr/").as_deref(), Some("/fr/bible"));
         // A page of the app is served where it is asked.
         assert_eq!(app_host_entry(app, "/fr/webapp/lexicon"), None);
         // The showcase site keeps its home, and so does any other host.
@@ -1072,10 +1062,7 @@ mod redirect_tests {
             ("/fr/assistance", "/fr/support"),
             ("/fr/accessibilite", "/fr/accessibility"),
             ("/fr/liseuse/bible", "/fr/bible"),
-            (
-                "/fr/liseuse/bible/partie/torah",
-                "/fr/bible/part/torah",
-            ),
+            ("/fr/liseuse/bible/partie/torah", "/fr/bible/part/torah"),
             (
                 "/fr/liseuse/bible/bereshit/bereshit-1",
                 "/fr/bible/bereshit/bereshit-1",
@@ -1086,10 +1073,7 @@ mod redirect_tests {
                 "/fr/lexicon/pronunciation",
             ),
             ("/fr/webapp/compte/lecture", "/fr/account/reading"),
-            (
-                "/fr/webapp/compte/surlignages",
-                "/fr/account/highlights",
-            ),
+            ("/fr/webapp/compte/surlignages", "/fr/account/highlights"),
             ("/fr/webapp/compte/profil", "/fr/account/profile"),
             ("/fr/liseuse/rechercher", "/fr/search"),
             (
