@@ -450,17 +450,34 @@ fn render_one(node: &Node) -> AnyView {
                     return view! { <span>{render(children)}</span> }.into_any();
                 }
             };
-            view! {
-                <a
-                    href=target
-                    target=externe.then_some("_blank")
-                    rel=externe.then_some("noopener noreferrer")
-                    class="underline decoration-hairline underline-offset-4 hover:decoration-accent"
-                >
-                    {render(children)}
-                </a>
-            }
-            .into_any()
+            // **Une ancre ne s'imbrique pas dans une ancre.** « Rashi sur
+            // Genèse 15:10 » lie la source, et le renvoi qu'il contient lie le
+            // verset (vault #295, 23 décembre 2026). Un `<a>` dans un `<a>`,
+            // le navigateur ferme le premier au second : son arbre n'est plus
+            // celui du serveur, et l'hydratation meurt sur toute la page.
+            //
+            // Le lien se coupe donc autour de chaque ancre intérieure — la
+            // règle d'une chaîne attribuée de l'app, où le lien intérieur
+            // l'emporte sur son étendue et l'extérieur couvre le reste.
+            let merged = merge_adjacent(children);
+            link_runs(&merged)
+                .into_iter()
+                .map(|run| match run {
+                    LinkRun::Covered(nodes) => view! {
+                        <a
+                            href=target.clone()
+                            target=externe.then_some("_blank")
+                            rel=externe.then_some("noopener noreferrer")
+                            class="underline decoration-hairline underline-offset-4 hover:decoration-accent"
+                        >
+                            {nodes.into_iter().map(render_one).collect::<Vec<_>>()}
+                        </a>
+                    }
+                    .into_any(),
+                    LinkRun::Own(node) => render_one(node),
+                })
+                .collect::<Vec<_>>()
+                .into_any()
         }
 
         Node::Em(children) => view! { <em>{render(children)}</em> }.into_any(),
@@ -471,9 +488,107 @@ fn render_one(node: &Node) -> AnyView {
     }
 }
 
+/// Ce nœud rend-il une ancre, lui ou l'un de ceux qu'il porte ?
+///
+/// La liste suit `render_one` : chaque bras qui écrit un `<a>` y figure. Une
+/// référence sans cible et un renvoi de chuqqah sont des `<span>`.
+fn renders_an_anchor(node: &Node) -> bool {
+    match node {
+        Node::Untranslatable { .. } | Node::Shem { .. } | Node::Link { .. } => true,
+        Node::Reference { target, .. } => target.is_some(),
+        Node::Hebrew { target, .. } => target.is_some(),
+        Node::Emphasis(children) | Node::Gloss(children) | Node::Em(children) => {
+            children.iter().any(renders_an_anchor)
+        }
+        Node::Text(_) | Node::CrossReference { .. } | Node::BareHebrew(_) | Node::Break => false,
+    }
+}
+
+/// Une tranche des enfants d'un lien : couverte par lui, ou rendue à part
+/// parce qu'elle porte sa propre ancre.
+#[derive(Debug, PartialEq)]
+enum LinkRun<'a> {
+    Covered(Vec<&'a Node>),
+    Own(&'a Node),
+}
+
+fn link_runs(children: &[Node]) -> Vec<LinkRun<'_>> {
+    let mut runs: Vec<LinkRun<'_>> = Vec::new();
+    for child in children {
+        if renders_an_anchor(child) {
+            runs.push(LinkRun::Own(child));
+        } else if let Some(LinkRun::Covered(nodes)) = runs.last_mut() {
+            nodes.push(child);
+        } else {
+            runs.push(LinkRun::Covered(vec![child]));
+        }
+    }
+    runs
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::text::{ReferenceScope, ReferenceTarget};
+
+    fn verse_reference() -> Node {
+        Node::Reference {
+            label: "Genèse 15:10".into(),
+            cited_book: "Genèse".into(),
+            scope: ReferenceScope::Verse { n: 10 },
+            target: Some(ReferenceTarget {
+                book: "bereshit".into(),
+                unit: "bereshit-15".into(),
+                verse: Some(10),
+            }),
+        }
+    }
+
+    /// Le cas de *berit* (vault #295) : la source couvre son texte, le renvoi
+    /// garde le sien — et aucune ancre n'en contient une autre.
+    #[test]
+    fn a_link_splits_around_an_inner_anchor() {
+        let children = vec![
+            Node::Text("Rashi sur ".into()),
+            verse_reference(),
+            Node::Text(", onzième siècle".into()),
+        ];
+        assert_eq!(
+            link_runs(&children),
+            vec![
+                LinkRun::Covered(vec![&children[0]]),
+                LinkRun::Own(&children[1]),
+                LinkRun::Covered(vec![&children[2]]),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_link_without_inner_anchor_stays_whole() {
+        let children = vec![
+            Node::Text("Brown, Driver et Briggs, ".into()),
+            Node::Em(vec![Node::Text("A Hebrew and English Lexicon".into())]),
+        ];
+        assert_eq!(
+            link_runs(&children),
+            vec![LinkRun::Covered(vec![&children[0], &children[1]])]
+        );
+    }
+
+    /// Une ancre enfouie dans une emphase compte aussi : l'emphase sort du lien
+    /// plutôt que d'y loger un `<a>`.
+    #[test]
+    fn an_anchor_buried_in_an_emphasis_counts() {
+        let buried = Node::Em(vec![Node::Untranslatable {
+            word: "berit".into(),
+            lemma: "berit".into(),
+        }]);
+        assert!(renders_an_anchor(&buried));
+        assert!(!renders_an_anchor(&Node::CrossReference {
+            label: "x".into(),
+            target: "y".into()
+        }));
+    }
 
     /// Le cas des notes de *Bereshit* 1, qui a rougi en CI.
     #[test]
