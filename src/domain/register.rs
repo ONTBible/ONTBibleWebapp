@@ -395,6 +395,8 @@ pub fn same_name(a: &str, b: &str) -> bool {
     fold(a) == fold(b)
 }
 
+include!(concat!(env!("OUT_DIR"), "/latin_fold.rs"));
+
 fn fold(text: &str) -> String {
     text.split_whitespace()
         .map(|word| {
@@ -404,7 +406,15 @@ fn fold(text: &str) -> String {
                 .filter(|c| !matches!(c, '\u{02BE}' | '\u{02BF}'))
                 .map(|c| match c {
                     '\u{2019}' | '\u{02BC}' => '\'',
-                    other => other,
+                    // The vault's spelling of 21 December 2026 (vault #285):
+                    // « Řūth » must redo its bridge « Ruth ». Diacritics fold
+                    // as the search folds them; the schwa has no decomposition
+                    // and folds to the vowel it is read as.
+                    'ə' => 'e',
+                    'Ə' => 'E',
+                    other => LATIN_FOLD
+                        .binary_search_by_key(&other, |&(accented, _)| accented)
+                        .map_or(other, |i| LATIN_FOLD[i].1),
                 })
                 .flat_map(char::to_lowercase)
                 .collect::<String>()
@@ -447,6 +457,13 @@ mod tests {
         assert!(same_name("ʿAmos", "Amos"));
         assert!(same_name("ʾEster", "Ester"));
         assert!(!same_name("Rut", "Ruth"));
+        // The vault's spelling of 21 December 2026 (vault #285): diacritics
+        // fold as the search folds them, so the bridge is not said twice.
+        assert!(same_name("Řūth", "Ruth"));
+        assert!(same_name("Tōřāh", without_article("la Torah")));
+        assert!(same_name("Bəmidbar", "Bemidbar"));
+        assert!(same_name("Yəhōshuaʿ", "Yehoshua"));
+        assert!(!same_name("Šəmōt", "Shemot"));
     }
 
     /// Une glose que la table ne porte pas reste en français, et le français
