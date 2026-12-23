@@ -43,7 +43,8 @@ void main() {
   vLocal = aPos;
   vNormal = mat3(uModel) * aNormal;
   vMat = int(aMat + 0.5);
-  gl_Position = uViewProj * world;
+  // The dazzle is drawn over the whole screen, in clip space already.
+  gl_Position = vMat == 7 ? vec4(aPos.xy, 0.0, 1.0) : uViewProj * world;
 }
 "#;
 
@@ -59,10 +60,14 @@ uniform vec3 uCam;
 uniform float uAperture;
 uniform float uLight;
 uniform float uGlow;
+uniform float uShaft;
+uniform float uDazzle;
+uniform float uFade;
+uniform float uTime;
 out vec4 outColor;
 
 const float LEAF_PLANE = -0.45;
-const vec3 LIGHT = vec3(0.0, 2.4, -2.4);
+const vec3 LIGHT = vec3(0.0, 3.9, -2.4);
 const vec3 WARM = vec3(1.0, 0.76, 0.42);
 
 vec3 lin(vec3 c) { return pow(c, vec3(2.2)); }
@@ -110,11 +115,35 @@ void main() {
 
   if (vMat == 5) {
     // The light behind the door: brightest down the middle, where the seam is.
-    float column = exp(-abs(vWorld.x) * 1.6);
+    // As the leaves open, it widens into the light of a whole room.
+    float column = mix(exp(-abs(vWorld.x) * 1.6), 0.24, uAperture);
     float height = smoothstep(0.0, 0.4, vWorld.y) * (1.0 - smoothstep(2.6, 3.0, vWorld.y));
-    vec3 e = lin(vec3(0.80, 0.745, 0.51)) * uGlow * column * height;
+    vec3 e = lin(vec3(0.80, 0.745, 0.51)) * uGlow * column * height * uFade;
     // Premultiplied, alpha 0: pure light added over the page.
     outColor = vec4(pow(e, vec3(1.0 / 2.2)), 0.0);
+    return;
+  }
+
+  if (vMat == 6) {
+    // A shaft is only visible where something in the air catches it — the
+    // Tyndall effect. A slow haze drifts through it, so it is never a solid
+    // wedge, and it thins as it leaves the door and near the eye.
+    float t = (LEAF_PLANE - LIGHT.z) / (vWorld.z - LIGHT.z);
+    vec2 hit = LIGHT.xy + (vWorld.xy - LIGHT.xy) * t;
+    float through = 1.0 - smoothstep(uAperture - 0.02, uAperture + 0.1, abs(hit.x));
+    float haze = 0.55 + 0.9 * fbm(vWorld * 1.3 + vec3(0.0, -uTime * 0.06, uTime * 0.02));
+    float reach = exp(-max(vWorld.z - LEAF_PLANE, 0.0) * 0.3);
+    float eye = smoothstep(0.3, 1.8, distance(vWorld, uCam));
+    float i = 0.11 * uShaft * through * haze * reach * eye * uFade;
+    outColor = vec4(pow(WARM * i, vec3(1.0 / 2.2)) * step(0.0005, i), 0.0);
+    return;
+  }
+
+  if (vMat == 7) {
+    // Crossing into the light: the eye is dazzled, then adjusts. A golden
+    // veil, never white — the page is a night, and a white flash on it is a
+    // glare, not a light.
+    outColor = vec4(vec3(0.80, 0.62, 0.36) * uDazzle, 0.0);
     return;
   }
 
@@ -195,11 +224,81 @@ void main() {
   vec3 night = lin(vec3(0.094, 0.035, 0.051));
   lit = mix(night, lit, near);
 
-  outColor = vec4(pow(lit, vec3(1.0 / 2.2)), 1.0);
+  outColor = vec4(pow(lit, vec3(1.0 / 2.2)) * uFade, uFade);
+}
+"#;
+
+// Dust. Each mote is a seed; the shader turns it into a point that falls and
+// drifts through a box around the door, wrapping at the floor. It is almost
+// invisible in the dark and lights up inside the shafts — dust in a dark room,
+// seen only where a beam crosses it.
+const DUST_VERTEX: &str = r#"#version 300 es
+in vec4 aSeed;
+uniform mat4 uViewProj;
+uniform vec3 uCam;
+uniform float uTime;
+uniform float uAperture;
+uniform float uShaft;
+uniform float uLight;
+uniform float uPixels;
+out float vBright;
+
+const float LEAF_PLANE = -0.45;
+const vec3 LIGHT = vec3(0.0, 3.9, -2.4);
+
+void main() {
+  vec3 size = vec3(7.0, 5.0, 8.5);
+  vec3 low = vec3(-3.5, 0.0, -3.5);
+  float phase = aSeed.w * 6.2831853;
+  float fall = 0.05 + 0.09 * aSeed.w;
+  vec3 drift = vec3(
+    0.35 * sin(uTime * 0.21 + phase) + 0.12 * sin(uTime * 0.63 + phase * 3.0),
+    -fall * uTime + 0.05 * sin(uTime * 0.9 + phase),
+    0.25 * cos(uTime * 0.17 + phase * 2.0)
+  );
+  vec3 p = low + mod(aSeed.xyz * size + drift, size);
+
+  float beam;
+  if (p.z > LEAF_PLANE) {
+    float t = (LEAF_PLANE - LIGHT.z) / (p.z - LIGHT.z);
+    vec2 hit = LIGHT.xy + (p.xy - LIGHT.xy) * t;
+    beam = (1.0 - smoothstep(uAperture - 0.02, uAperture + 0.1, abs(hit.x)))
+         * smoothstep(-0.05, 0.05, hit.y) * (1.0 - smoothstep(2.95, 3.05, hit.y))
+         * uShaft;
+  } else {
+    // Inside the room everything is lit; the wall hides what the doorway
+    // does not frame.
+    beam = 0.45 * smoothstep(0.5, 2.0, uLight);
+  }
+  // A glint: each mote turns, and catches the light only some of the time.
+  float glint = 0.6 + 0.4 * sin(uTime * (1.5 + 2.0 * aSeed.w) + phase * 5.0);
+
+  float d = max(distance(p, uCam), 0.05);
+  vBright = (0.02 + 3.0 * beam * glint) * smoothstep(0.25, 0.9, d);
+  gl_Position = uViewProj * vec4(p, 1.0);
+  gl_PointSize = clamp(uPixels * (0.007 + 0.01 * fract(aSeed.w * 7.31)) / d, 1.0, 22.0);
+}
+"#;
+
+const DUST_FRAGMENT: &str = r#"#version 300 es
+precision mediump float;
+in float vBright;
+uniform float uFade;
+out vec4 outColor;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float r = dot(c, c);
+  if (r > 1.0) discard;
+  float soft = (1.0 - r) * (1.0 - r);
+  outColor = vec4(vec3(1.0, 0.86, 0.6) * vBright * soft * uFade, 0.0);
 }
 "#;
 
 type Listener = Closure<dyn Fn()>;
+
+/// How many motes of dust. Enough that a shaft always holds some; few enough
+/// to cost nothing on a phone.
+const DUST: usize = 1400;
 
 struct Part {
     vao: WebGlVertexArrayObject,
@@ -213,18 +312,39 @@ struct Uniforms {
     aperture: WebGlUniformLocation,
     light: WebGlUniformLocation,
     glow: WebGlUniformLocation,
+    shaft: WebGlUniformLocation,
+    dazzle: WebGlUniformLocation,
+    fade: WebGlUniformLocation,
+    time: WebGlUniformLocation,
+}
+
+struct DustUniforms {
+    view_projection: WebGlUniformLocation,
+    camera: WebGlUniformLocation,
+    time: WebGlUniformLocation,
+    aperture: WebGlUniformLocation,
+    shaft: WebGlUniformLocation,
+    light: WebGlUniformLocation,
+    pixels: WebGlUniformLocation,
+    fade: WebGlUniformLocation,
 }
 
 struct Renderer {
     gl: Gl,
     canvas: HtmlCanvasElement,
     threshold: web_sys::Element,
+    scene: WebGlProgram,
+    dust: WebGlProgram,
     building: Part,
     left: Part,
     right: Part,
     glow: Part,
+    shaft: Part,
+    screen: Part,
+    motes: WebGlVertexArrayObject,
     uniforms: Uniforms,
-    scheduled: Cell<bool>,
+    dust_uniforms: DustUniforms,
+    running: Cell<bool>,
 }
 
 /// Installs the WebGL door on the threshold whose id is `anchor`, if the
@@ -235,14 +355,14 @@ pub fn install(anchor: &str) {
     };
     let renderer = Rc::new(renderer);
     let _ = renderer.threshold.class_list().add_1("threshold--gl");
-    renderer.draw();
+    renderer.run();
 
     let Some(window) = web_sys::window() else {
         return;
     };
-    // One listener for scroll and resize. It drops itself the day the door is
-    // no longer in the document — a navigation away — so nothing keeps drawing
-    // into a canvas nobody sees.
+    // Scrolling back to the door restarts the loop, which stops itself once
+    // the door is off screen. The listener drops itself the day the door
+    // leaves the document — a navigation away.
     let slot: Rc<Cell<Option<Listener>>> = Rc::new(Cell::new(None));
     let weak = Rc::downgrade(&slot);
     let on_change = Closure::<dyn Fn()>::new(move || {
@@ -259,7 +379,7 @@ pub fn install(anchor: &str) {
             }
             return;
         }
-        renderer.schedule();
+        renderer.run();
     });
     let f = on_change.as_ref().unchecked_ref();
     let _ = window.add_event_listener_with_callback("scroll", f);
@@ -293,40 +413,68 @@ impl Renderer {
             .ok()?;
         let gl: Gl = canvas.get_context("webgl2").ok()??.dyn_into().ok()?;
 
-        let program = link(&gl)?;
-        gl.use_program(Some(&program));
-        let uniform = |name: &str| gl.get_uniform_location(&program, name);
+        let scene = link(&gl, VERTEX, FRAGMENT)?;
+        let dust = link(&gl, DUST_VERTEX, DUST_FRAGMENT)?;
+        let at = |program: &WebGlProgram, name: &str| gl.get_uniform_location(program, name);
         let uniforms = Uniforms {
-            model: uniform("uModel")?,
-            view_projection: uniform("uViewProj")?,
-            camera: uniform("uCam")?,
-            aperture: uniform("uAperture")?,
-            light: uniform("uLight")?,
-            glow: uniform("uGlow")?,
+            model: at(&scene, "uModel")?,
+            view_projection: at(&scene, "uViewProj")?,
+            camera: at(&scene, "uCam")?,
+            aperture: at(&scene, "uAperture")?,
+            light: at(&scene, "uLight")?,
+            glow: at(&scene, "uGlow")?,
+            shaft: at(&scene, "uShaft")?,
+            dazzle: at(&scene, "uDazzle")?,
+            fade: at(&scene, "uFade")?,
+            time: at(&scene, "uTime")?,
+        };
+        let dust_uniforms = DustUniforms {
+            view_projection: at(&dust, "uViewProj")?,
+            camera: at(&dust, "uCam")?,
+            time: at(&dust, "uTime")?,
+            aperture: at(&dust, "uAperture")?,
+            shaft: at(&dust, "uShaft")?,
+            light: at(&dust, "uLight")?,
+            pixels: at(&dust, "uPixels")?,
+            fade: at(&dust, "uFade")?,
         };
 
         Some(Self {
-            building: upload(&gl, &program, &scene::building())?,
-            left: upload(&gl, &program, &scene::leaf(1.0))?,
-            right: upload(&gl, &program, &scene::leaf(-1.0))?,
-            glow: upload(&gl, &program, &scene::glow())?,
+            building: upload(&gl, &scene, &scene::building())?,
+            left: upload(&gl, &scene, &scene::leaf(1.0))?,
+            right: upload(&gl, &scene, &scene::leaf(-1.0))?,
+            glow: upload(&gl, &scene, &scene::glow())?,
+            shaft: upload(&gl, &scene, &scene::shaft())?,
+            screen: upload(&gl, &scene, &scene::screen())?,
+            motes: upload_dust(&gl, &dust)?,
             gl,
             canvas,
             threshold,
+            scene,
+            dust,
             uniforms,
-            scheduled: Cell::new(false),
+            dust_uniforms,
+            running: Cell::new(false),
         })
     }
 
-    fn schedule(self: &Rc<Self>) {
-        if self.scheduled.replace(true) {
+    /// The dust moves on its own, so the scene is drawn every frame while the
+    /// door is on screen — and not one frame longer.
+    fn run(self: &Rc<Self>) {
+        if self.running.replace(true) {
+            return;
+        }
+        self.frame();
+    }
+
+    fn frame(self: &Rc<Self>) {
+        let visible = self.canvas.is_connected() && self.draw();
+        if !visible {
+            self.running.set(false);
             return;
         }
         let this = Rc::clone(self);
-        request_animation_frame(move || {
-            this.scheduled.set(false);
-            this.draw();
-        });
+        request_animation_frame(move || this.frame());
     }
 
     /// Progress through the pinned stretch, as the CSS timeline measures it:
@@ -344,9 +492,10 @@ impl Renderer {
         })
     }
 
-    fn draw(&self) {
+    /// Draws one frame. Returns whether the door is on screen.
+    fn draw(&self) -> bool {
         let Some(window) = web_sys::window() else {
-            return;
+            return false;
         };
         let viewport = window
             .inner_height()
@@ -354,16 +503,13 @@ impl Renderer {
             .and_then(|h| h.as_f64())
             .unwrap_or(0.0);
         let Some(progress) = self.progress(viewport) else {
-            return;
+            return false;
         };
         let moment = scene::moment(progress);
-        if let Some(style) = self
-            .canvas
-            .dyn_ref::<web_sys::HtmlElement>()
-            .map(|e| e.style())
-        {
-            let _ = style.set_property("opacity", &format!("{:.3}", moment.opacity));
-        }
+        let time = window
+            .performance()
+            .map(|clock| (clock.now() / 1000.0) as f32)
+            .unwrap_or(0.0);
 
         // Sharp, but bounded: a phone at 3× would shade nine times the pixels
         // of 1× for a difference nobody sees on a door in the dark.
@@ -377,7 +523,7 @@ impl Renderer {
             (css_h * ratio).round() as u32,
         );
         if w == 0 || h == 0 {
-            return;
+            return true;
         }
         if self.canvas.width() != w || self.canvas.height() != h {
             self.canvas.set_width(w);
@@ -388,42 +534,93 @@ impl Renderer {
         gl.viewport(0, 0, w as i32, h as i32);
         gl.clear_color(0.0, 0.0, 0.0, 0.0);
         gl.clear(Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT);
-        if moment.opacity <= 0.0 {
-            return;
+        if moment.fade <= 0.0 && moment.dazzle <= 0.0 {
+            return true;
         }
 
         let (eye, view_projection) = scene::camera(w as f32 / h as f32, moment.travel);
+        let aperture = scene::aperture(moment.angle);
+
+        gl.use_program(Some(&self.scene));
         let u = &self.uniforms;
         gl.uniform_matrix4fv_with_f32_array(Some(&u.view_projection), false, &view_projection);
         gl.uniform3f(Some(&u.camera), eye[0], eye[1], eye[2]);
-        gl.uniform1f(Some(&u.aperture), scene::aperture(moment.angle));
+        gl.uniform1f(Some(&u.aperture), aperture);
         gl.uniform1f(Some(&u.light), moment.light);
         gl.uniform1f(Some(&u.glow), moment.glow);
+        gl.uniform1f(Some(&u.shaft), moment.shaft);
+        gl.uniform1f(Some(&u.dazzle), moment.dazzle);
+        gl.uniform1f(Some(&u.fade), moment.fade);
+        gl.uniform1f(Some(&u.time), time);
 
+        // The building, solid. Premultiplied by `fade`, so it dissolves into
+        // the page once the camera is through.
         gl.enable(Gl::DEPTH_TEST);
         gl.depth_mask(true);
-        gl.disable(Gl::BLEND);
-        let parts = [
+        gl.enable(Gl::BLEND);
+        gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
+        let solids = [
             (&self.building, scene::IDENTITY),
             (&self.left, scene::leaf_model(1.0, moment.angle)),
             (&self.right, scene::leaf_model(-1.0, moment.angle)),
         ];
-        for (part, model) in parts {
+        for (part, model) in solids {
             gl.uniform_matrix4fv_with_f32_array(Some(&u.model), false, &model);
-            gl.bind_vertex_array(Some(&part.vao));
-            gl.draw_arrays(Gl::TRIANGLES, 0, part.count);
+            self.draw_part(part);
         }
 
-        // The light last: tested against the door, so only the seam and the
-        // opening show it, and added to whatever is behind — the verse.
-        gl.enable(Gl::BLEND);
-        gl.blend_func(Gl::ONE, Gl::ONE_MINUS_SRC_ALPHA);
+        // Light, after: tested against the building so the wall hides it,
+        // never writing depth, and added to whatever is behind — the verse.
         gl.depth_mask(false);
         gl.uniform_matrix4fv_with_f32_array(Some(&u.model), false, &scene::IDENTITY);
-        gl.bind_vertex_array(Some(&self.glow.vao));
-        gl.draw_arrays(Gl::TRIANGLES, 0, self.glow.count);
+        self.draw_part(&self.glow);
+        if moment.shaft > 0.0 {
+            self.draw_part(&self.shaft);
+        }
+
+        gl.use_program(Some(&self.dust));
+        let d = &self.dust_uniforms;
+        gl.uniform_matrix4fv_with_f32_array(Some(&d.view_projection), false, &view_projection);
+        gl.uniform3f(Some(&d.camera), eye[0], eye[1], eye[2]);
+        gl.uniform1f(Some(&d.time), time);
+        gl.uniform1f(Some(&d.aperture), aperture);
+        gl.uniform1f(Some(&d.shaft), moment.shaft);
+        gl.uniform1f(Some(&d.light), moment.light);
+        gl.uniform1f(Some(&d.pixels), h as f32);
+        gl.uniform1f(Some(&d.fade), moment.fade);
+        gl.bind_vertex_array(Some(&self.motes));
+        gl.draw_arrays(Gl::POINTS, 0, DUST as i32);
+
+        if moment.dazzle > 0.0 {
+            gl.use_program(Some(&self.scene));
+            gl.disable(Gl::DEPTH_TEST);
+            self.draw_part(&self.screen);
+        }
         gl.bind_vertex_array(None);
+        true
     }
+
+    fn draw_part(&self, part: &Part) {
+        self.gl.bind_vertex_array(Some(&part.vao));
+        self.gl.draw_arrays(Gl::TRIANGLES, 0, part.count);
+    }
+}
+
+fn upload_dust(gl: &Gl, program: &WebGlProgram) -> Option<WebGlVertexArrayObject> {
+    let vao = gl.create_vertex_array()?;
+    gl.bind_vertex_array(Some(&vao));
+    let buffer = gl.create_buffer()?;
+    gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&buffer));
+    let seeds = js_sys::Float32Array::from(scene::motes(DUST).as_slice());
+    gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &seeds, Gl::STATIC_DRAW);
+    let location = gl.get_attrib_location(program, "aSeed");
+    if location < 0 {
+        return None;
+    }
+    gl.enable_vertex_attrib_array(location as u32);
+    gl.vertex_attrib_pointer_with_i32(location as u32, 4, Gl::FLOAT, false, 0, 0);
+    gl.bind_vertex_array(None);
+    Some(vao)
 }
 
 fn compile(gl: &Gl, kind: u32, source: &str) -> Option<web_sys::WebGlShader> {
@@ -445,9 +642,9 @@ fn compile(gl: &Gl, kind: u32, source: &str) -> Option<web_sys::WebGlShader> {
     }
 }
 
-fn link(gl: &Gl) -> Option<WebGlProgram> {
-    let vertex = compile(gl, Gl::VERTEX_SHADER, VERTEX)?;
-    let fragment = compile(gl, Gl::FRAGMENT_SHADER, FRAGMENT)?;
+fn link(gl: &Gl, vertex: &str, fragment: &str) -> Option<WebGlProgram> {
+    let vertex = compile(gl, Gl::VERTEX_SHADER, vertex)?;
+    let fragment = compile(gl, Gl::FRAGMENT_SHADER, fragment)?;
     let program = gl.create_program()?;
     gl.attach_shader(&program, &vertex);
     gl.attach_shader(&program, &fragment);

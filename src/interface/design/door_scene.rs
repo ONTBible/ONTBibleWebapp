@@ -46,6 +46,10 @@ pub enum Material {
     Floor = 4,
     /// The light behind the door — emissive, added over the page.
     Glow = 5,
+    /// The shafts of light coming out through the opening.
+    Shaft = 6,
+    /// The dazzle of crossing the threshold, over the whole screen.
+    Dazzle = 7,
 }
 
 /// Interleaved triangles, ready for `ARRAY_BUFFER`.
@@ -372,9 +376,18 @@ fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
 /// Where the scene stands at a point of the scroll, `progress` from 0 (the
 /// stage has just pinned) to 1 (it lets go).
 ///
-/// The door opens first, the camera follows: an object one walks through
-/// does not grow evenly, it passes. The camera's travel is quadratic, so it
-/// barely moves while the leaves swing, and crosses the wall at the end.
+/// Five beats, the way one enters a lit room from the night:
+///
+/// 1. **closed** — a thread of gold in the seam, dust in the dark;
+/// 2. **opening** — the leaves swing in, shafts of light come out and lay
+///    themselves on the flagstones, the dust catches fire in them;
+/// 3. **approach** — the room beyond brightens as one draws near;
+/// 4. **threshold** — passing under the lintel, the light dazzles;
+/// 5. **inside** — the eye adjusts, and the verse is there.
+///
+/// The camera's travel is quadratic: it barely moves while the leaves swing,
+/// and crosses the wall at the end. An object one walks through does not
+/// grow evenly, it passes.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Moment {
     pub angle: f32,
@@ -382,22 +395,28 @@ pub struct Moment {
     pub travel: f32,
     /// How strongly the light behind the door burns.
     pub light: f32,
-    /// The glow in the doorway, which must not stay over the verse.
+    /// The haze of the lit room, seen through the opening.
     pub glow: f32,
-    /// The canvas fades out as the camera enters: past the wall there is
-    /// nothing left to draw, and the verse must be the page again.
-    pub opacity: f32,
+    /// The shafts coming out through the opening.
+    pub shaft: f32,
+    /// The dazzle of the threshold, over the whole screen.
+    pub dazzle: f32,
+    /// The building itself: it fades once the camera is through, so the
+    /// verse is the page again.
+    pub fade: f32,
 }
 
 pub fn moment(progress: f32) -> Moment {
     let p = progress.clamp(0.0, 1.0);
-    let travel = ((p - 0.28) / 0.72).clamp(0.0, 1.0);
+    let travel = ((p - 0.25) / 0.68).clamp(0.0, 1.0);
     Moment {
-        angle: OPEN_ANGLE * smoothstep(0.04, 0.72, p),
+        angle: OPEN_ANGLE * smoothstep(0.04, 0.6, p),
         travel: travel * travel,
-        light: 0.5 + 1.2 * smoothstep(0.0, 0.6, p),
-        glow: 1.2 * (1.0 - smoothstep(0.12, 0.5, p)),
-        opacity: 1.0 - smoothstep(0.9, 0.985, p),
+        light: 0.5 + 1.6 * smoothstep(0.0, 0.6, p),
+        glow: (1.1 + 0.4 * smoothstep(0.2, 0.7, p)) * (1.0 - smoothstep(0.72, 0.86, p)),
+        shaft: smoothstep(0.1, 0.5, p) * (1.0 - smoothstep(0.8, 0.9, p)),
+        dazzle: 0.22 * smoothstep(0.8, 0.88, p) * (1.0 - smoothstep(0.88, 0.99, p)),
+        fade: 1.0 - smoothstep(0.88, 0.93, p),
     }
 }
 
@@ -517,21 +536,82 @@ pub const FIELD: f32 = 0.66;
 
 /// The camera at a point of its travel, for a canvas of this aspect.
 ///
-/// It starts far enough for the whole portal to fit — two thirds of the
-/// height on a wide screen, four fifths of the width on a phone — and ends
-/// past the wall, at eye height, under the lintel.
+/// It starts as close as the portal allows — the whole arch in the height,
+/// the doorway in nine tenths of the width on a phone, where the frame may
+/// leave the screen — and ends past the wall, at eye height, under the lintel.
+/// Looking level, so the frame is centred on the portal and nothing tilts.
 pub fn camera(aspect: f32, travel: f32) -> ([f32; 3], Mat4) {
     let tan = (FIELD / 2.0).tan();
-    let (height, width) = (ARCH_SPRING + ARCHIVOLT + 0.35, 2.0 * (FRAME + 0.15));
-    let start = ((height / 0.66) / 2.0 / tan).max((width / 0.9) / 2.0 / (tan * aspect));
+    let height = ARCH_SPRING + ARCHIVOLT + 0.5;
+    let start = (height / 2.0 / tan).max((2.0 * HALF_WIDTH / 0.88) / 2.0 / (tan * aspect));
     let z = start + (-1.4 - start) * travel;
-    let eye = [0.0, 2.35 + (1.6 - 2.35) * travel, z];
-    let target = [0.0, 2.45 + (1.6 - 2.45) * travel, z - start];
-    let view = look_at(eye, target);
+    let y = 2.3 + (1.6 - 2.3) * travel;
+    let eye = [0.0, y, z];
+    let view = look_at(eye, [0.0, y, z - start]);
     (
         eye,
         multiply(&perspective(FIELD, aspect, 0.05, 60.0), &view),
     )
+}
+
+/// The point the light of the room comes from.
+pub const LIGHT: [f32; 3] = [0.0, 3.9, -2.4];
+
+/// The shafts: every ray from the light through the doorway, out to the
+/// flagstones. Four faces of a frustum, drawn additive — where they overlap,
+/// the light thickens, which is what a shaft looks like from inside it.
+pub fn shaft() -> Mesh {
+    let mut mesh = Mesh::default();
+    let reach = 5.0;
+    let near = |x: f32, y: f32| [x, y, LEAF_PLANE];
+    let far = |c: [f32; 3]| {
+        let t = (reach - LIGHT[2]) / (c[2] - LIGHT[2]);
+        [
+            LIGHT[0] + (c[0] - LIGHT[0]) * t,
+            LIGHT[1] + (c[1] - LIGHT[1]) * t,
+            reach,
+        ]
+    };
+    let corners = [
+        near(-HALF_WIDTH, 0.0),
+        near(HALF_WIDTH, 0.0),
+        near(HALF_WIDTH, HEIGHT),
+        near(-HALF_WIDTH, HEIGHT),
+    ];
+    for i in 0..4 {
+        let (a, b) = (corners[i], corners[(i + 1) % 4]);
+        mesh.quad(a, b, far(b), far(a), [0.0, 0.0, 1.0], Material::Shaft);
+    }
+    mesh
+}
+
+/// A quad over the whole screen, in clip space: the dazzle.
+pub fn screen() -> Mesh {
+    let mut mesh = Mesh::default();
+    mesh.quad(
+        [-1.0, -1.0, 0.0],
+        [1.0, -1.0, 0.0],
+        [1.0, 1.0, 0.0],
+        [-1.0, 1.0, 0.0],
+        [0.0, 0.0, 1.0],
+        Material::Dazzle,
+    );
+    mesh
+}
+
+/// Floats per mote: a position in the unit cube, and a phase.
+pub const MOTE_STRIDE: usize = 4;
+
+/// Dust in the air: `count` motes, each a seed the vertex shader turns into
+/// a drifting, falling point. Deterministic — the same dust on every visit —
+/// from a linear congruential generator, which is all randomness needs here.
+pub fn motes(count: usize) -> Vec<f32> {
+    let mut state: u32 = 0x5EED_D05E;
+    let mut next = move || {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (state >> 8) as f32 / (1u32 << 24) as f32
+    };
+    (0..count * MOTE_STRIDE).map(|_| next()).collect()
 }
 
 #[cfg(test)]
@@ -596,8 +676,31 @@ mod tests {
 
     #[test]
     fn the_glow_is_gone_before_the_verse_is_reached() {
-        assert!(moment(1.0).glow < 1e-4 && moment(1.0).opacity < 1e-4);
-        assert!(moment(0.0).glow > 0.5 && moment(0.0).opacity > 0.99);
+        let end = moment(1.0);
+        assert!(end.glow < 1e-4 && end.shaft < 1e-4 && end.dazzle < 1e-4 && end.fade < 1e-4);
+        let start = moment(0.0);
+        assert!(start.glow > 0.5 && start.fade > 0.99 && start.dazzle < 1e-4);
+    }
+
+    #[test]
+    fn the_threshold_dazzles_while_the_camera_passes_it() {
+        let peak = (0..=100)
+            .map(|i| i as f32 / 100.0)
+            .max_by(|a, b| moment(*a).dazzle.total_cmp(&moment(*b).dazzle))
+            .unwrap_or(0.0);
+        let (eye, _) = camera(1.6, moment(peak).travel);
+        assert!(
+            eye[2] < 1.5 && eye[2] > -1.5,
+            "peak at {peak}, camera at {eye:?}"
+        );
+    }
+
+    #[test]
+    fn the_dust_is_in_the_unit_cube() {
+        let dust = motes(500);
+        assert_eq!(dust.len(), 500 * MOTE_STRIDE);
+        assert!(dust.iter().all(|v| (0.0..1.0).contains(v)));
+        assert_eq!(dust, motes(500));
     }
 
     #[test]
@@ -612,14 +715,15 @@ mod tests {
         for aspect in [0.46, 0.75, 1.6, 2.4] {
             let (_, view_projection) = camera(aspect, 0.0);
             let crown = [0.0, ARCH_SPRING + ARCHIVOLT, 0.1];
-            for corner in [[-FRAME, 0.0, 0.1], [FRAME, 0.0, 0.1], crown] {
+            let doorway = [[-HALF_WIDTH, 0.0, 0.0], [HALF_WIDTH, 0.0, 0.0], crown];
+            for corner in doorway {
                 let v = [corner[0], corner[1], corner[2], 1.0];
                 let clip: Vec<f32> = (0..4)
                     .map(|row| (0..4).map(|k| view_projection[k * 4 + row] * v[k]).sum())
                     .collect();
                 let (x, y) = (clip[0] / clip[3], clip[1] / clip[3]);
                 assert!(
-                    x.abs() < 0.95 && y.abs() < 0.95,
+                    x.abs() < 0.95 && y.abs() < 0.98,
                     "aspect {aspect}: {corner:?} at {x}, {y}"
                 );
             }
