@@ -339,7 +339,13 @@ resource "aws_cloudfront_cache_policy" "html" {
     enable_accept_encoding_brotli = true
     enable_accept_encoding_gzip   = true
     cookies_config { cookie_behavior = "none" }
-    headers_config { header_behavior = "none" }
+    // The host the visitor asked for, as the edge function writes it. Two
+    // hosts share some paths — `/`, `/fr`, the sitemap — and must not share a
+    // cached answer. Being in the key, it is also forwarded to the Lambda.
+    headers_config {
+      header_behavior = "whitelist"
+      headers { items = ["x-ont-host"] }
+    }
     // La sélection de versets d'un lien partagé — `?v=1-3` — fait partie de la
     // page : elle change les métadonnées d'aperçu. Elle doit donc entrer dans
     // la clé de cache, sinon deux liens différents recevraient la même réponse.
@@ -459,9 +465,10 @@ resource "aws_cloudfront_distribution" "site" {
     compress                 = true
 
     // Le renvoi vers le nom canonique, exécuté au point de présence avant
-    // toute autre chose. Il n'existe que s'il y a des domaines à renvoyer.
+    // toute autre chose — and the `x-ont-host` header, set by the same
+    // function, so it exists as soon as there is a domain at all.
     dynamic "function_association" {
-      for_each = local.actif && length(local.a_renvoyer) > 0 ? [1] : []
+      for_each = local.actif ? [1] : []
       content {
         event_type   = "viewer-request"
         function_arn = aws_cloudfront_function.canonique[0].arn
@@ -562,7 +569,7 @@ resource "aws_cloudfront_distribution" "site" {
 
   // Les noms que sert la distribution. Vides tant que `domaines` l'est : le
   // site répond alors sur l'adresse de CloudFront, et rien d'autre.
-  aliases = var.domaines
+  aliases = local.servis
 
   restrictions {
     geo_restriction { restriction_type = "none" }

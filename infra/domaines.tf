@@ -30,10 +30,24 @@ variable "domaines" {
   default     = []
 }
 
+variable "domaine_app" {
+  description = <<-TXT
+    The name that serves the webapp on its own host — `app.ontbible.com`. It is
+    neither canonical nor redirected: the site tells the two hosts apart by the
+    `x-ont-host` header the edge function adds. Empty, nothing changes.
+  TXT
+  type        = string
+  default     = ""
+}
+
 locals {
   actif      = length(var.domaines) > 0
   canonique  = local.actif ? var.domaines[0] : ""
   a_renvoyer = local.actif ? slice(var.domaines, 1, length(var.domaines)) : []
+  // The app host rides on the same certificate and distribution, but is never
+  // sent to the canonical name: the list of redirected hosts stays explicit.
+  app    = local.actif && var.domaine_app != "" ? [var.domaine_app] : []
+  servis = concat(var.domaines, local.app)
 }
 
 // ── Le certificat ─────────────────────────────────────────────────────────────
@@ -48,7 +62,7 @@ resource "aws_acm_certificate" "site" {
   provider = aws.virginie
 
   domain_name               = local.canonique
-  subject_alternative_names = local.a_renvoyer
+  subject_alternative_names = concat(local.a_renvoyer, local.app)
   validation_method         = "DNS"
 
   // Un certificat ne se remplace pas sous une distribution qui s'en sert : il
@@ -85,7 +99,7 @@ resource "aws_acm_certificate_validation" "site" {
 // domaine secondaire ne redeviendra pas canonique, et un moteur de recherche
 // doit reporter sur `ontbible.com` tout ce qu'il sait de `labibleont.com`.
 resource "aws_cloudfront_function" "canonique" {
-  count   = local.actif && length(local.a_renvoyer) > 0 ? 1 : 0
+  count   = local.actif ? 1 : 0
   name    = "${local.nom}-canonique"
   runtime = "cloudfront-js-2.0"
   publish = true
@@ -94,6 +108,14 @@ resource "aws_cloudfront_function" "canonique" {
     function handler(event) {
       var requete = event.request;
       var hote = requete.headers.host ? requete.headers.host.value : '';
+
+      // **The host, passed on under another name.** The origin is API
+      // Gateway, which refuses any `Host` but its own — hence the policy
+      // `AllViewerExceptHostHeader` (main.tf). The site still has to know
+      // whether it was asked as `ontbible.com` or as `app.ontbible.com`, and
+      // this header carries that. It is set here, at the edge, so a visitor
+      // cannot choose it: whatever they send under that name is overwritten.
+      requete.headers['x-ont-host'] = { value: hote };
 
       // Une liste explicite, et non « tout ce qui n'est pas le canonique ».
       // Le domaine que CloudFront attribue doit continuer de répondre : c'est
@@ -144,7 +166,7 @@ output "enregistrements_a_coller" {
       }
     ],
     [
-      for d in var.domaines : {
+      for d in local.servis : {
         role   = "le domaine vers le site"
         type   = "CNAME"
         nom    = d
