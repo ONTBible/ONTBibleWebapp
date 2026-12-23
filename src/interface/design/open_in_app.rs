@@ -69,8 +69,9 @@ pub fn OpenInApp() -> impl IntoView {
         choice.set(Some(response));
     };
 
-    // Un passage est `/fr/<arbre>/bible/<livre>/<unité>` : cinq segments, le
-    // troisième valant « bible ». Toute autre page du lecteur ouvre l'app sans
+    // Un passage est `/fr/bible/<livre>/<unité>` sous la webapp depuis le
+    // 23 décembre 2026 (#361), `/fr/reader/bible/<livre>/<unité>` sous
+    // l'édition : on lit les trois derniers segments. Toute autre page du lecteur ouvre l'app sans
     // destination — elle revient là où elle en était, ce qu'on demande d'un
     // bouton « ouvrir dans l'application » sur un écran qui n'est pas du texte.
     let location = leptos_router::hooks::use_location();
@@ -82,7 +83,9 @@ pub fn OpenInApp() -> impl IntoView {
             .map(str::to_string)
             .collect();
         match segments.as_slice() {
-            [_, _, bible, book, unit] if bible == "bible" => app_path(book, unit, ""),
+            [.., bible, book, unit] if bible == "bible" && book != "part" => {
+                app_path(book, unit, "")
+            }
             _ => "ont://".to_string(),
         }
     };

@@ -979,8 +979,15 @@ fn RegistrySection() -> impl IntoView {
         // même — le corpus, les crédits, les mentions.
         <SectionHeader subdued=true>"Le site"</SectionHeader>
         <Group>
+            // **A full load, on the showcase's own host.** Through the sheet,
+            // a plain click closed it and waited for a `popstate` that some
+            // tabs never fire: the reader stayed on the Bible (Gloire,
+            // 23 December 2026 — ⌘⇧-click worked, the click alone did not).
+            // And from app.ontbible.com, `/fr` drew the showcase on the wrong
+            // host.
             <Row
-                path=Some("/fr".to_string())
+                path=Some(showcase_home())
+                external=true
                 title=Box::new(|| view! { "La Bible ONT" }.into_any())
                 subtitle=Box::new(|| view! { "Le propos, l'auteur, et ce que l'ONT n'est pas" }.into_any())
             />
@@ -1918,4 +1925,15 @@ pub fn Profile() -> impl IntoView {
     // arbres gardent la même route vers la même vue ; c'est la vue qui se
     // départage, et `both_trees_carry_the_same_routes` le tient.
     view! { <super::read::Read /> }.into_any()
+}
+
+/// The showcase's home, on its own host: the webapp may be served from
+/// `app.ontbible.com`, where `/fr` would draw the showcase on the wrong host.
+/// Relative in a debug build, so the local server keeps its own pages.
+fn showcase_home() -> String {
+    if cfg!(debug_assertions) {
+        "/fr".to_string()
+    } else {
+        format!("{}/fr", crate::interface::head::ORIGIN)
+    }
 }

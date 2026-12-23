@@ -236,6 +236,11 @@ pub fn Row(
     /// lisait coupé. Gloire, 16 décembre 2026.
     #[prop(optional)]
     wrap: bool,
+    /// The row leaves the webapp: a plain `<a rel="external">`, so the browser
+    /// loads the page itself — neither the router nor a sheet takes the click.
+    /// The showcase is another site (23 December 2026).
+    #[prop(optional)]
+    external: bool,
 ) -> impl IntoView {
     let inside = move || {
         view! {
@@ -296,6 +301,19 @@ pub fn Row(
         // soulève d'un centième tremble.
         <li class="hover-lift ps-4">
             {match path {
+                Some(path) if external => {
+                    view! {
+                        <a
+                            href=path
+                            rel="external"
+                            class="pressed--row flex items-center gap-3 text-ink no-underline"
+                        >
+                            {inside()}
+                            <Chevron />
+                        </a>
+                    }
+                        .into_any()
+                }
                 Some(path) => {
                     view! {
                         // **`<A>` et non `<a>`.** C'est la règle de `lien.rs`,
