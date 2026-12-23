@@ -7,9 +7,8 @@ use leptos_router::hooks::use_query_map;
 use crate::api::my_account;
 use crate::domain::account::Provider;
 use crate::interface::design::{
-    provide_preferences, Group, Link, ReadingPage, Row, SectionFooter, SectionHeader,
+    provide_preferences, Group, Link, Row, SectionFooter, SectionHeader,
 };
-use crate::interface::head::Head;
 
 /// `/fr/compte` — ouvrir un compte, ou le fermer.
 ///
@@ -42,109 +41,7 @@ pub fn Account() -> impl IntoView {
     //
     // L'adresse reste celle du retour OAuth : un lecteur qui vient de se
     // connecter retrouve son compte ouvert, au-dessus de la Bible.
-    if crate::interface::tree::under_edition() {
-        view! { <EditionAccount /> }.into_any()
-    } else {
-        view! { <super::read::Read /> }.into_any()
-    }
-}
-
-/// La page « Vous » de l'édition — celle d'avant le 10 décembre 2026.
-#[component]
-fn EditionAccount() -> impl IntoView {
-    let query = use_query_map();
-    let state = Resource::new_blocking(|| (), |_| async { my_account().await });
-
-    let _ = &query;
-
-    view! {
-        <Head
-            title="Votre compte"
-            description="Ouvrir un compte pour retrouver vos surlignages et vos notes \
-                         d'un appareil à l'autre. La lecture, elle, n'en demande aucun."
-            path=crate::domain::paths::account(crate::interface::tree::current_tree())
-        />
-
-        // ── C'est un écran de la webapp, pas une page du site ─────────────
-        //
-        // **Elle rendait `Header` et `Block`**, c'est-à-dire la chrome de
-        // l'édition : la navigation en capitales au-dessus de tout, et un
-        // conteneur qui fait au moins la hauteur de l'écran.
-        //
-        // Conséquence, et c'était le plus gros trou du fork : toucher « Vous »
-        // dans la barre d'onglets **sortait de la webapp**. Plus de barre,
-        // plus de barre latérale, plus de thème — le lecteur qui lisait sur
-        // parchemin recevait une nuit d'aubergine et l'en-tête d'un site
-        // vitrine. Il n'y avait pas de retour visible vers là d'où il venait,
-        // hors le bouton du navigateur.
-        //
-        // Ça ne se voyait dans aucun fichier : `ACCOUNT` déclare son chemin
-        // dans la navigation, et la page le rend à sa façon quatre cents
-        // lignes plus loin. `ReadingPage` est ce qui porte la chrome et la
-        // peau — la règle du §8 undecies, « les pages de la liseuse sont
-        // exactement celles qui l'emploient » — donc s'en passer, c'est en
-        // sortir.
-        //
-        // **`liste=true`**, comme l'app : `YouTab` est une `List` de sections,
-        // pas un texte suivi. Le grand titre serré à gauche, et la liste
-        // commence.
-        //
-        // Ce que l'ancien commentaire disait reste vrai et n'a plus d'objet :
-        // deux `Block` faisaient deux trous d'un demi-écran. `ReadingPage`
-        // n'en pose qu'un.
-        <ReadingPage list=true title="Vous">
-            <div>
-                // L'erreur est descendue dans le pied de la carte du compte —
-                // voir `Closed`. Ici, détachée en tête, elle **remplaçait**
-                // l'explication dans le regard du lecteur au lieu de s'y
-                // ajouter.
-                <Transition fallback=|| {
-                    view! {
-                        // **Trois lignes, et le compte vient d'une mesure.** Le bloc résolu porte
-                        // deux lignes — « Votre compte est ouvert… » — puis une
-                        // troisième quand une position existe. La réserve était à
-                        // quatre, et l'image de différence d'un enregistrement a
-                        // montré un décalage d'environ 25 px à l'arrivée : une
-                        // hauteur de ligne, exactement le trop-plein.
-                        //
-                        // ==Une réserve trop haute fait sauter le contenu vers le
-                        // haut ; une réserve trop basse le fait sauter vers le bas.
-                        // Les deux se voient, et seule la bonne ne se voit pas.==
-                        <crate::interface::design::Loading rows=3 />
-                    }
-                }>
-                    {move || Suspend::new(async move {
-                        let signed_in = state.await.map(|e| e.signed_in).unwrap_or(false);
-                        if signed_in {
-                            view! { <Open /> }.into_any()
-                        } else {
-                            view! { <Closed /> }.into_any()
-                        }
-                    })}
-                </Transition>
-            </div>
-
-            // **Ce que nous gardons** — trois paragraphes qui étaient une
-            // section d'édition, avec son `h2` en corps 2xl. C'est un **pied
-            // de carte** : une note attachée au réglage qui la motive, pas la
-            // suite d'un texte. L'app range ses explications longues de la
-            // même façon, en `footer:` de `Section`.
-            <SectionFooter>
-                "Ce compte garde la " <b>"référence"</b> " du verset — son livre, son unité, "
-                "son numéro —, la couleur choisie et la note écrite. "
-                <b>"Jamais le texte du verset"</b> ", qui est déjà là. Un surlignage se "
-                "rattache à un verset et non à une position dans le texte : c'est ce qui le "
-                "garde juste quand une traduction est révisée. Tout s'efface depuis "
-                <Link href="/fr/privacy">"la page de confidentialité"</Link>
-                ", immédiatement et complètement."
-            </SectionFooter>
-
-            <ReadingSection />
-            <RegistrySection />
-            <CorpusSection />
-            <Credits />
-        </ReadingPage>
-    }
+    view! { <super::read::Read /> }.into_any()
 }
 
 /// L'état ouvert : on peut reprendre sa lecture, ou partir.
@@ -1993,22 +1890,7 @@ pub fn Highlights() -> impl IntoView {
     // compte sur cet écran, par-dessus la Bible — comme `/account`. Les deux
     // arbres gardent la même route vers la même vue ; c'est la vue qui se
     // départage, et `both_trees_carry_the_same_routes` le tient.
-    if !crate::interface::tree::under_edition() {
-        return view! { <super::read::Read /> }.into_any();
-    }
-    view! {
-        <Head
-            title="Vos surlignages"
-            description="Les versets que vous avez marqués, par couleur. Ils suivent \
-                         votre compte entre le site et l'application."
-            path=crate::domain::paths::highlights(crate::interface::tree::current_tree())
-            no_index=true
-        />
-        <ReadingPage list=true title="Surlignages">
-            <MyVerses standalone=true />
-        </ReadingPage>
-    }
-    .into_any()
+    view! { <super::read::Read /> }.into_any()
 }
 
 /// `/fr/<arbre>/compte/profil` — l'en-tête du profil, et son écran.
@@ -2018,20 +1900,5 @@ pub fn Profile() -> impl IntoView {
     // compte sur cet écran, par-dessus la Bible — comme `/account`. Les deux
     // arbres gardent la même route vers la même vue ; c'est la vue qui se
     // départage, et `both_trees_carry_the_same_routes` le tient.
-    if !crate::interface::tree::under_edition() {
-        return view! { <super::read::Read /> }.into_any();
-    }
-    view! {
-        <Head
-            title="Votre profil"
-            description="Votre nom et votre portrait, tels qu'ils suivent votre compte \
-                         sur tous vos appareils."
-            path=crate::domain::paths::profile(crate::interface::tree::current_tree())
-            no_index=true
-        />
-        <ReadingPage list=true title="Profil">
-            <MyProfile standalone=true />
-        </ReadingPage>
-    }
-    .into_any()
+    view! { <super::read::Read /> }.into_any()
 }

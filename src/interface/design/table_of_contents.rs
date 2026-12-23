@@ -92,8 +92,6 @@ use crate::interface::design::{ExpandableRow, Group, Row, SectionHeader};
 /// depuis l'édition, mais un lien déjà partagé continue d'ouvrir quelque chose.
 #[component]
 pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
-    let edition = crate::interface::tree::under_edition();
-
     collections
         .into_iter()
         .map(|collection| {
@@ -105,56 +103,13 @@ pub fn TableOfContents(collections: Vec<Collection>) -> impl IntoView {
                     <SectionHeader collection=true gloss=Box::new(move || {
                         second_name(ont, None, french, gloss, "").into_any()
                     })>{heading}</SectionHeader>
-                    {if edition {
-                        sections
-                            .into_iter()
-                            .map(expanded_shelf)
-                            .collect_view()
-                            .into_any()
-                    } else {
-                        view! {
-                            <Group>
-                                {sections.into_iter().map(part_row).collect_view()}
-                            </Group>
-                        }
-                            .into_any()
-                    }}
+                    <Group>
+                        {sections.into_iter().map(part_row).collect_view()}
+                    </Group>
                 </section>
             }
         })
         .collect_view()
-}
-
-/// Une partie, dépliée — son intertitre, puis tous ses livres.
-///
-/// L'intertitre est un `<h3>` en capitales espacées et en or, comme `main` :
-/// c'est la forme que le site réserve à ce qui **range** sans être une
-/// destination. Il n'est pas cliquable, et c'est juste — la partie n'a plus de
-/// page à ouvrir depuis ici, puisque ses livres sont déjà là.
-///
-/// Les livres passent par [`summary_row`], la même fonction que la page
-/// d'une partie : les en-têtes de conteneur et la césure du *Ḥurban* viennent
-/// avec, sans qu'on ait à les redire.
-fn expanded_shelf(section: Section) -> AnyView {
-    let heading = title_of(section.title.clone(), None, section.french.clone());
-    let second = second_name(
-        section.title.clone(),
-        None,
-        section.french.clone(),
-        section.gloss.clone(),
-        "mb-5",
-    );
-
-    view! {
-        <div class="mb-12 last:mb-0">
-            <h3 class="mb-1 text-sm uppercase tracking-caps text-accent">{heading}</h3>
-            {second}
-            <Group>
-                {lay_out(section).into_iter().map(summary_row).collect_view()}
-            </Group>
-        </div>
-    }
-    .into_any()
 }
 
 /// Une partie du corpus, en une ligne.
@@ -222,61 +177,10 @@ fn summary_row(element: Element) -> AnyView {
         Element::Book(l) => l,
     };
 
-    // **Sous l'app, la rangée de `BookRow`.** Le rang, le titre en italique,
-    // « 495 v. » ou « à venir » — et pas de nom hébreu : l'app n'en met pas
-    // dans ses listes. Arbitré par l'auteur le 10 décembre 2026, devant les
-    // deux iPad côte à côte. L'édition garde sa ligne, hébreu compris.
-    if !crate::interface::tree::under_edition() {
-        return app_book_row(book);
-    }
-
-    let name = title_of(book.title.clone(), book.short.clone(), book.french.clone());
-    let hebrew = book.hebrew.clone();
-    let second = second_name(
-        book.title.clone(),
-        book.short.clone(),
-        book.french.clone(),
-        book.gloss.clone(),
-        "",
-    );
-
-    view! {
-        <Row
-            names=true
-            path=book.written.then(|| crate::domain::paths::book(crate::interface::tree::current_tree(), &book.id))
-            title=Box::new(move || {
-                view! {
-                    {name}
-                    // Le nom hébreu double le titre latin : un lecteur d'écran
-                    // le prononcerait deux fois.
-                    //
-                    // **`ml-` et non `ms-`, et c'est le piège du `dir`.** Une
-                    // marge logique se résout dans la direction de **l'élément
-                    // qui la porte** : sur un `span` en `rtl`, `margin-inline-
-                    // start` est à **droite**. L'écart se posait donc après le
-                    // mot hébreu, et le titre latin s'y soudait —
-                    // « Bereshitבְּרֵאשִׁית », exactement le défaut que le §8 bis
-                    // raconte pour le lexique.
-                    //
-                    // ==Une propriété logique dans un îlot bidirectionnel
-                    // s'inverse par rapport à la ligne qui le contient.== Ici on
-                    // veut un écart du côté du texte latin, donc du côté
-                    // physique gauche, donc une propriété physique.
-                    <span
-                        aria-hidden="true"
-                        dir="rtl"
-                        lang="he"
-                        class="ml-2.5 font-hebrew text-[0.9em] font-normal text-ink-soft"
-                    >
-                        {hebrew}
-                    </span>
-                }
-                    .into_any()
-            })
-            subtitle=Box::new(move || second.into_any())
-        />
-    }
-    .into_any()
+    // **The row of the app's `BookRow`** — rank, italic title, « 495 v. » or
+    // « à venir », no Hebrew name: the app puts none in its lists. Arbitrated
+    // by Gloire on 10 December 2026. The edition's line is in `legacy-ui/`.
+    app_book_row(book)
 }
 
 /// Ce que le sommaire pose l'un après l'autre : un livre, ou l'en-tête du

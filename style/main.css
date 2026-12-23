@@ -227,7 +227,6 @@
      différents, et c'est intentionnel.                                     */
   --capsule-material: #FFFDFF;
 
-
   /* Les filets. C'est `separator` chez l'app, et ce n'est pas la même recette
      selon le thème : de l'or à 18 % sur une nuit — où un gris paraîtrait sale
      sur une teinte chaude —, de l'encre à 10 % sur du parchemin, où c'est le
@@ -880,7 +879,6 @@ html.redimensionne * {
  * qui s'inverse, les liens non soulignés : *la page ne casse pas, elle est
  * seulement plus pauvre, et rien ne dit qu'elle devrait l'être moins.* */
 .app-screen,
-.edition-screen,
 .app-chrome {
   -webkit-user-select: none;
   user-select: none;
@@ -1660,7 +1658,6 @@ select,
   --font-body: Georgia, "Iowan Old Style", serif;
   --hebrew-scale: 0.949;
 }
-
 
 /* ═══ La base ══════════════════════════════════════════════════════════════ */
 
@@ -2638,7 +2635,6 @@ select,
     animation: threshold-portal linear both;
     animation-timeline: --threshold;
     animation-range: contain 0% contain 100%;
-
 
     /* Aucun `will-change` nulle part dans le seuil, et il n'en faut plus.
      *
@@ -3714,50 +3710,6 @@ select,
      taille égale, ses fûts sont nettement plus épais. */
   font-weight: 700;
 }
-/* Les rangées et en-têtes de liste ont **leurs** règles plus bas, sous « Les
- * listes : la police du système ». J'en avais posé ici une seconde série sur
- * les mêmes sélecteurs : à spécificité égale c'est l'ordre de la feuille qui
- * tranche, et celles-ci, écrites plus haut, étaient mortes à la naissance —
- * le piège du §5, `Bloc` et `max-w-mesure`. ==Une règle se corrige là où elle
- * vit, pas en en posant une seconde ailleurs.== */
-
-/* ── Les listes : des filets, pas des cartes ─────────────────────────────────
- *
- * L'app groupe ses lignes dans une carte — un aplat de `surface`, des coins
- * arrondis, le tout détaché du fond. C'est le dessin d'une liste d'iOS, et il
- * est juste là-bas : une carte dit « ceci est un groupe qu'on touche ».
- *
- * L'édition ne groupe pas, elle **sépare** : un filet fin sous chaque ligne, et
- * rien autour. C'est le dessin d'une table des matières imprimée, où la page
- * elle-même tient lieu de fond. `main` le faisait ainsi —
- * `border-b border-filet/40` sous chaque livre, sans aplat ni arrondi.
- */
-.edition-screen .list-card {
-  background: none;
-  border-radius: 0;
-  overflow: visible;
-}
-
-/* ── La ligne : un filet, pas une rangée qu'on touche ────────────────────────
- *
- * Trois écarts avec l'app, et chacun répond à la même question — *qu'est-ce que
- * cette ligne promet ?*
- *
- * - **le retrait part du bord**, parce qu'il n'y a plus de carte dont il
- *   faudrait s'écarter. `main` posait son filet bord à bord de la mesure ;
- * - **le titre passe à l'or.** Dans l'app c'est le chevron qui dit « ceci
- *   mène quelque part » ; sans lui, c'est la couleur qui le dit — et l'or est
- *   déjà, partout sur le site, ce qui promet une destination ;
- * - **la graisse tombe et la fonte revient au corps.** Un sommaire imprimé ne
- *   met pas ses entrées en demi-gras : il les aligne. Jost en gras sur soixante
- *   lignes fait une liste d'application, ce qui est juste là-bas et faux ici.
- *
- * L'air monte en conséquence — `py-3.5` contre `py-2.5` : une liste d'app serre
- * pour en montrer plus d'un coup de pouce, une édition respire.
- */
-.edition-screen .list-card > li {
-  padding-inline-start: 0;
-}
 
 /* Une rangée qui se replie : le nom passe sur plusieurs lignes au lieu de se
  * couper, et la valeur reste à droite de la première — `BookRow`,
@@ -3852,164 +3804,6 @@ select,
   font-size: calc(1em * var(--hebrew-scale, 1));
 }
 
-.edition-screen .list-card .hairline {
-  padding-block: --spacing(3.5);
-  padding-inline-end: 0;
-  /* 40 % contre 50 % — la valeur de `main`. */
-  border-bottom-color: color-mix(in srgb, var(--color-hairline) 40%, transparent);
-}
-
-.edition-screen .list-card > li > a {
-  color: var(--color-accent);
-}
-
-.edition-screen .list-card .hairline .font-heading,
-.edition-screen .list-card .hairline .font-names {
-  font-family: var(--font-body);
-  font-weight: 400;
-  font-size: 1em;
-}
-
-/* **Le chevron s'en va.** Il dit « cette ligne mène quelque part », ce qu'une
- * liste d'app doit annoncer parce qu'on y touche sans regarder. Dans une
- * édition, l'or le dit déjà — et `main` n'en portait aucun. */
-.edition-screen .chevron {
-  display: none;
-}
-
-/* ── Le signe de la montagne sur les titres d'ensemble ───────────────────────
- *
- * `main` le posait dans son sommaire : un massif d'aubergine à gauche du nom de
- * l'ensemble, large de deux rem. Il ne décore pas — il dit qu'on entre dans le
- * corpus, et c'est le seul endroit du site où la marque revient en petit.
- *
- * La classe de l'utilitaire est **`massif`** et non `signe-montagne` ; ici c'est
- * un pseudo-élément, pour que l'édition n'ait pas à ajouter un `<span>` que
- * l'app rendrait vide. ==Un ornement qui n'existe que dans un habillage
- * appartient à la feuille, pas au balisage.==
- *
- * Il est posé sur le `<p>` du titre et non sur son conteneur : le conteneur
- * porte aussi la glose, et un pseudo-élément en tête d'un parent flex se
- * placerait au-dessus des deux lignes au lieu de se tenir devant la première.
- */
-.edition-screen .collection-header {
-  /* `main` donnait `mb-20` entre deux ensembles et `mb-10` sous le titre. Ce
-     qui compte est le rapport : l'ensemble se détache plus que ses lignes. */
-  margin-block: --spacing(16) --spacing(5);
-  padding-inline: 0;
-}
-
-.edition-screen .collection-header:first-child {
-  margin-top: 0;
-}
-
-.edition-screen .collection-header > p {
-  display: flex;
-  align-items: center;
-  font-size: var(--text-xl);
-  font-weight: 400;
-  /* `main` écrivait `text-encre-vive` *par-dessus* la règle `h2`, qui met les
-     titres en or. Un titre d'ensemble n'est pas un intraduisible : il nomme une
-     part du corpus, et l'or ici promettrait une fiche. */
-  color: var(--color-ink-strong);
-}
-
-.edition-screen .collection-header > p::before {
-  content: '';
-  display: block;
-  width: 2rem;
-  flex-shrink: 0;
-  margin-inline-end: 1rem;
-  background-color: var(--color-accent);
-  mask: url('/images/logomark.svg') no-repeat center / contain;
-  -webkit-mask: url('/images/logomark.svg') no-repeat center / contain;
-  /* **Le rapport, et non une hauteur.** Un masque en `contain` garde ses
-     proportions *dans* sa boîte : lui donner `2rem` de large et `1.1em` de haut
-     revient à l'enfermer dans un carré presque, où il se réduit à la moitié de
-     sa largeur. Le massif fait 502 sur 249 — c'est la valeur de l'utilitaire
-     `massif`, et `main` s'en remettait à elle avec un simple `w-8`.
-
-     ==Fixer les deux dimensions d'une image à rapport fixe, c'est en perdre
-     une.== */
-  aspect-ratio: 502 / 249;
-}
-
-.edition-screen .corpus-collection {
-  margin-bottom: --spacing(16);
-}
-
-.edition-screen .corpus-collection:last-child {
-  margin-bottom: 0;
-}
-
-/* ── Une ligne d'édition tient sur une seule ligne de base ───────────────────
- *
- * L'app empile : le titre, puis sa précision en dessous, chacun tronqué. C'est
- * ce qui donne à une liste son **pas régulier** — le repère qui permet de
- * balayer soixante entrées sans les lire, et il vaut une troncature.
- *
- * Une table des matières ne se balaie pas, elle se parcourt : le renvoi se lit
- * *avec* le titre — « Chapitre 1 · 1:1 — 2:3 » —, pas en dessous. Et rien n'y
- * est tronqué : une entrée coupée par des points de suspension serait, dans une
- * table, une entrée qu'on ne peut pas trouver.
- *
- * `flex-wrap` plutôt qu'une ligne forcée : sur un écran étroit, le renvoi passe
- * dessous de lui-même. ==Un repli qui se produit tout seul vaut mieux qu'un
- * seuil qu'il faut choisir.==
- */
-.edition-screen .list-card .hairline > div:first-child {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  column-gap: 1rem;
-  row-gap: --spacing(1);
-}
-
-.edition-screen .list-card .hairline > div:first-child > div {
-  overflow: visible;
-  text-overflow: clip;
-  white-space: normal;
-}
-
-/* **L'or revient au titre.** Dans l'app, c'est le chevron qui promet une
- * destination, et le titre reste en encre pour que soixante lignes ne crient
- * pas toutes ensemble. Sans chevron, la promesse n'a plus de porteur : l'or la
- * reprend, comme il la porte partout ailleurs sur le site.
- *
- * Le `Terme` doré de `Parashah` n'en souffre pas : il était déjà de cette
- * couleur, et c'est précisément ce que `main` rendait. */
-.edition-screen .unit-name {
-  color: var(--color-accent);
-}
-
-/* La pastille de brouillon reprend la forme de `MentionBrouillon` : cerclée et
- * en terre brûlée, non remplie de gris. Dans une liste d'app, une réserve doit
- * s'effacer derrière ce qu'elle qualifie ; dans une table des matières, elle
- * **est** l'information — c'est la seule chose qui distingue une entrée d'une
- * autre une fois qu'on a lu son numéro. */
-.edition-screen .badge {
-  background: none;
-  border: 1px solid color-mix(in srgb, var(--color-emphasis) 30%, transparent);
-  color: var(--color-emphasis);
-}
-
-/* ── Plus de carte, donc plus de retrait de carte ────────────────────────────
- *
- * Les retraits de `liste_groupee` mesurent une marge **intérieure** : ils
- * écartent le texte du bord d'un aplat arrondi. Sans aplat, ils n'écartent plus
- * de rien — ils décalent, et un décalage sans cause se lit comme une erreur
- * d'alignement.
- *
- * On les reprend donc à la source plutôt que de les compenser ailleurs :
- * l'en-tête de section, le pied, et l'étiquette d'un choix s'alignent sur la
- * mesure, comme le titre de la page.
- */
-.edition-screen .section-header,
-.edition-screen .short-note,
-.edition-screen .list-card > li > label {
-  padding-inline: 0;
-}
-
 /* ── Une rangée qui défile sans le dire ──────────────────────────────────────
  *
  * `ONTSegments` emploie `ViewThatFits` : la rangée entière d'abord, la même qui
@@ -4062,10 +3856,6 @@ select,
   font-style: var(--ont-type-gloss-style);
   font-weight: var(--ont-type-gloss-weight);
   color: var(--ont-type-gloss-color);
-}
-
-.edition-screen .gloss-level {
-  font-style: italic;
 }
 
 /* ── Les titres de page ───────────────────────────────────────────────────────

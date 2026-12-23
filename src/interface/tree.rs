@@ -103,19 +103,6 @@ pub fn under_tree(target: Tree) -> Signal<bool> {
     Signal::derive(move || path.with(|c| Tree::from_path(c) == Some(target)))
 }
 
-/// Sommes-nous sous l'arbre de l'**édition** — la liseuse du site ?
-///
-/// Lu une fois, sans s'abonner : ce qui en dépend se décide au montage, et une
-/// page ne change pas d'arbre sans se remonter.
-///
-/// C'est la question que posent les pages pour savoir quel registre composer :
-/// un rappel en capitales et un chapeau en prose sous l'édition, un grand titre
-/// serré et rien d'autre sous l'app. ==Le registre se demande une fois, en haut
-/// de la page ; il ne se redérive pas à chaque prop.==
-pub fn under_edition() -> bool {
-    current_tree() == Tree::Reader
-}
-
 /// Le premier maillon du fil d'Ariane — l'entrée du corpus, nommée.
 ///
 /// ## Pourquoi un composeur et non six littéraux
@@ -130,10 +117,5 @@ pub fn under_edition() -> bool {
 /// retouche — et le fil est exactement ce que personne ne relit.==
 pub fn bible_breadcrumb() -> (String, String) {
     let here = current_tree();
-    let name = if here == Tree::Reader {
-        "Lire"
-    } else {
-        "Bible"
-    };
-    (crate::domain::paths::bible(here), name.to_string())
+    (crate::domain::paths::bible(here), "Bible".to_string())
 }

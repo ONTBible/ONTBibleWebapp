@@ -82,28 +82,16 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
     // ==Une DA se porte avec la grammaire qui la justifie, pas toute seule.==
     // Arbitré par l'auteur le 2 octobre 2026 : *« sur la webapp récupère la DA
     // du hero de vocalisation, mais sur la liseuse laisse comme elle est »*.
-    let hero = !crate::interface::tree::under_edition();
 
     view! {
         <A
             href=path
-            attr:class=if hero {
-                // **16 px, the app's `ONTHero`** — measured on the Bible tab,
-                // 10 December 2026: its text starts 17 pt from the slab's edge
-                // (16 and the « R »'s bearing), the site's started at 21.5.
-                "pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 \
+            attr:class="pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 \
                  rounded-block bg-brand-ink px-4 py-4 text-on-brand-accent no-underline"
-            } else {
-                "pressed hover-lift hover-lift--raised list-card mb-8 flex items-center gap-4 \
-                 rounded-block bg-surface px-5 py-4 no-underline"
-            }
         >
             <span class="flex-1">
                 <span
-                    class="block font-heading text-base leading-snug"
-                    class=("font-semibold", hero)
-                    class=("font-medium", !hero)
-                    class=("text-ink", !hero)
+                    class="block font-heading text-base leading-snug font-semibold"
                 >
                     "Reprendre"
                 </span>
@@ -113,11 +101,7 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
                 // l'app, et elle vaut ici au mot près — *une opacité de la même
                 // encre garde le rapport voulu sur les quatre thèmes.*
                 <span
-                    class="tabular-figures block text-sm"
-                    class=("mt-1", hero)
-                    class=("opacity-85", hero)
-                    class=("mt-0.5", !hero)
-                    class=("text-ink-soft", !hero)
+                    class="tabular-figures block text-sm mt-1 opacity-85"
                 >
                     {place}
                 </span>
@@ -136,10 +120,7 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
                 // site's was 15 × 13, and proportionally narrower — a bigger
                 // box alone would not have made it the same arrow. The trace
                 // below is drawn to that ratio; the edition keeps its size.
-                class="shrink-0"
-                class=("size-[1.625rem]", hero)
-                class=("size-5", !hero)
-                class=("text-accent", !hero)
+                class="shrink-0 size-[1.625rem]"
                 fill="none"
                 stroke="currentColor"
                 stroke-width="1.8"

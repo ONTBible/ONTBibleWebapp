@@ -663,7 +663,7 @@ fn Refusal(refusal: RegistryRefusal) -> impl IntoView {
                 // et elle a raison — une adresse ecrite a la main survit au
                 // jour ou l'arbre change de nom.
                 <a
-                    href=crate::domain::paths::account(crate::domain::reading::Tree::Reader)
+                    href=crate::domain::paths::account(crate::domain::reading::Tree::Webapp)
                     class="text-accent"
                 >
                     "Ouvrir une session"

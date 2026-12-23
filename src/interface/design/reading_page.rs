@@ -151,7 +151,6 @@ pub fn ReadingPage(
     // **Sous quel arbre.** Lu une fois : une page ne change pas d'arbre sans se
     // remonter, et s'abonner ici recalculerait toute la page à chaque
     // navigation pour une valeur qui n'aura pas bougé.
-    let under_app = crate::interface::tree::current_tree() == crate::domain::reading::Tree::Webapp;
 
     // **`list` est un registre de l'app, et il n'a pas cours ailleurs.**
     //
@@ -164,7 +163,6 @@ pub fn ReadingPage(
     // appelants : ==un drapeau qui ne vaut que sous une condition se borne là où
     // il est lu, jamais chez ceux qui le posent.== Sinon la dixième page
     // l'oublie, et rien ne le dit.
-    let list = list && under_app;
 
     view! {
         // **La peau du lecteur est montée ici**, et c'est ce qui la borne à la
@@ -244,7 +242,7 @@ pub fn ReadingPage(
         // adresse, décidé côté serveur : rien de mort dans le document, et la
         // barre latérale ne lance pas ses deux requêtes pour une page qui ne
         // la montrera jamais.
-        {under_app.then(|| view! { <crate::interface::design::ReaderNavigation /> })}
+        <crate::interface::design::ReaderNavigation />
         // La barre latérale est en `fixed` : elle ne pousse rien, donc le
         // contenu se décale lui-même au-delà de `lg`. Et le bas respire de la
         // hauteur de la barre d'onglets, sans quoi la dernière ligne du
@@ -271,11 +269,11 @@ pub fn ReadingPage(
                 //
                 // ==Dupliquer un rendu coûte ; le restyler ne coûte rien.==
                 "{} {} {} {}",
-                if under_app { "app-screen" } else { "edition-screen" },
+                "app-screen",
                 // **Le voile des écrans**, sous l'app et hors lecture — le
                 // `screenVeil` de l'app, décision de Gloire du 11 décembre 2026.
-                if under_app && !reading { "veiled-screen" } else { "" },
-                if under_app { "pb-24 lg:ps-[var(--sidebar)] lg:pb-0" } else { "" },
+                if !reading { "veiled-screen" } else { "" },
+                "pb-24 lg:ps-[var(--sidebar)] lg:pb-0",
                 // **Le sens de la navigation est une affaire d'app.** Il rejoue
                 // `ONTApparition` : l'écran glisse dans la direction d'où l'on
                 // vient, ce qui donne à une pile de vues la profondeur qu'une
@@ -284,11 +282,7 @@ pub fn ReadingPage(
                 // Une édition ne se feuillette pas, elle se charge. `main` n'avait
                 // aucune animation d'entrée, et c'est juste : un mouvement sur une
                 // page de texte se lit comme un chargement qui n'en finit pas.
-                if under_app {
-                    crate::interface::design::direction().get().class()
-                } else {
-                    ""
-                },
+                crate::interface::design::direction().get().class(),
             )
         }>
         // **Nu sous l'app, habillé sous l'édition**, et c'est ce qui sépare
@@ -302,7 +296,7 @@ pub fn ReadingPage(
         // prop**, donc la voûte, le filet, et la mesure d'une phrase (38 rem).
         // C'est le défaut du composant, et il était juste — c'est de l'avoir
         // écrasé pour les deux arbres qui ne l'était pas.
-        <Block page=under_app && list bare=under_app>
+        <Block page=list bare=true>
             {bar.map(|bar| bar())}
 
             // **L'action seule, alignée à droite**, et `sticky` comme la barre
@@ -315,7 +309,7 @@ pub fn ReadingPage(
             // première ligne de la liste deviendrait inatteignable.
             // La barre vide : sans elle, Qahal et Chuqqot remonteraient de la
             // hauteur d'un bouton — l'écart que Gloire a vu.
-            {(under_app && action.is_none())
+            {action.is_none()
                 .then(|| view! { <div class="h-9" aria-hidden="true"></div> })}
             {action.map(|action| {
                 view! {
@@ -370,11 +364,7 @@ pub fn ReadingPage(
                     // 36 px : la rangée *est* la barre.
                     //
                     // Sous l'édition, la rangée d'avant, inchangée.
-                    <div class=if under_app {
-                        "pointer-events-none sticky top-0 z-30 -mx-1 flex h-9 items-center justify-end"
-                    } else {
-                        "pointer-events-none sticky top-0 z-30 -mx-1 mb-2 flex justify-end py-2"
-                    }>
+                    <div class="pointer-events-none sticky top-0 z-30 -mx-1 flex h-9 items-center justify-end">
                         {action()}
                     </div>
                 }
@@ -384,7 +374,7 @@ pub fn ReadingPage(
             // il n'y en a que sous l'app. Sous l'édition il est la seule
             // remontée : le retirer laisserait le lecteur sans chemin vers le
             // livre qu'il vient de quitter.
-            {(!fil.is_empty() && !(under_app && bar_present))
+            {(!fil.is_empty() && !bar_present)
                 .then(|| {
                     view! {
                         <nav
@@ -443,8 +433,7 @@ pub fn ReadingPage(
             // classe par rang ferait douze classes dans la feuille pour ce que
             // `calc` fait en une ligne.
             <h1
-                class="screen-title mt-0 text-balance"
-                class=("arrival", under_app)
+                class="screen-title mt-0 text-balance arrival"
                 style:--rank="0"
                 // **Le titre d'unité suit le corps, comme chez l'app.**
                 //
@@ -468,31 +457,31 @@ pub fn ReadingPage(
                 // mesuré. Un titre de page d'édition ouvre un écran ; il n'a
                 // pas à suivre le curseur du corps.
                 style:font-size=move || {
-                    (under_app && !list && unit_heading.is_none())
+                    (!list && unit_heading.is_none())
                         .then_some("calc(var(--text-base) * var(--reading-scale, 1) * 1.53)")
                 }
-                class=("mb-4", !under_app || !list)
+                class=("mb-4", !list)
                 // Le titre d'une liste est celui de l'app : serré, à gauche, et
                 // sans l'air d'une affiche. Celui d'une lecture ne bouge pas.
-                class=("mb-6", under_app && list)
-                class=("text-2xl", under_app && list)
-                class=("leading-none", under_app && list)
-                class=("unit-heading", under_app && unit_heading.is_some())
+                class=("mb-6", list)
+                class=("text-2xl", list)
+                class=("leading-none", list)
+                class=("unit-heading", unit_heading.is_some())
                 // Le titre d'une lecture est un nom hébreu : Literata, pas
                 // Jost, qui n'a ni ʾ ni ʿ. `display` chez l'app depuis
                 // ONTBibleApp#690, à 1,7 × 0,90 pour la même hauteur d'x. L'en-tête
                 // d'unité garde la fonte du lecteur, qu'il porte lui-même.
-                class=("font-names", reading && !(under_app && unit_heading.is_some()))
+                class=("font-names", reading && unit_heading.is_none())
                 // Toute la colonne d'une lecture est centrée sous l'app, le
                 // titre d'une introduction compris — `VStack(alignment:
                 // .center)` dans `ChapterView.header`.
-                class=("text-center", under_app && reading)
+                class=("text-center", reading)
                 class=("hebrew-latin", move || hebrew_title.get())
                 // La voix lit « Genèse 4 » d'un tenant, pas « Genèse », puis
                 // « 4 » : le titre entier, comme `accessibilityLabel` chez l'app.
-                aria-label=move || (under_app && unit_heading.is_some()).then(|| title.get())
+                aria-label=move || unit_heading.is_some().then(|| title.get())
             >
-                {match unit_heading.filter(|_| under_app) {
+                {match unit_heading {
                     Some(UnitHeading { book, hebrew, number }) => {
                         view! {
                             <span
@@ -516,8 +505,7 @@ pub fn ReadingPage(
                 .map(|lede| {
                     view! {
                         <div
-                            class="mb-14"
-                            class=("arrival", under_app)
+                            class="mb-14 arrival"
                             style:--rank="1"
                         >
                             {lede()}
@@ -558,7 +546,9 @@ pub fn ReadingPage(
             <div
                 class=("reader", corpus)
                 class=("hebrew-corpus", hebrew_corpus)
-                class=("arrival", under_app)
+                // After `reader`: the composition guard reads the class as
+                // starting with it.
+                class=("arrival", true)
                 style:--rank="2"
             >
                 {children()}

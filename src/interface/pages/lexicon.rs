@@ -18,8 +18,6 @@ use crate::interface::head::Head;
 pub fn Lexicon() -> impl IntoView {
     let entries = Resource::new_blocking(|| (), |_| async { lexicon().await });
 
-    let edition = crate::interface::tree::under_edition();
-
     view! {
         <Head
             // Le titre indexable dit ce que la page contient ; le titre
@@ -55,21 +53,7 @@ pub fn Lexicon() -> impl IntoView {
             // une fonctionnalité à décider.
             action=Some(Box::new(|| view! { <SearchButton /> }.into_any()) as leptos::children::Children)
             list=true
-            kicker=if edition { "Les mots laissés debout" } else { "" }
             title="Lexique"
-            lede=edition
-                .then(|| {
-                    Box::new(|| {
-                        view! {
-                            <p class="text-ink-soft text-pretty">
-                                "Ce que la restitution a choisi de ne pas traduire, et comment elle \
-                                 le rend. Et les noms propres, qu'elle garde dans leur forme hébraïque. \
-                                 Chaque mot d'or et chaque nom du corpus mène ici."
-                            </p>
-                        }
-                            .into_any()
-                    }) as leptos::children::Children
-                })
         >
             // **Avant la première fiche, et c'est tout son propos.** La
             // translittération donne les lettres, pas les sons — et rien dans
