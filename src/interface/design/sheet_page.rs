@@ -321,7 +321,10 @@ pub fn SheetPage(
                 </h2>
             </div>
             <div
-                class="app-screen absolute inset-0 overflow-y-auto px-4 pt-[3.96875rem] pb-6"
+                // Below `lg` the sheet is a full screen under the floating
+                // tab bar (see `Sheet`): the last row scrolls clear of it.
+                class="app-screen absolute inset-0 overflow-y-auto px-4 pt-[3.96875rem] pb-6 \
+                       max-lg:pb-[calc(var(--tab-bar)+env(safe-area-inset-bottom)+100lvh-100dvh+1.5rem)]"
                 on:scroll=move |event| {
                     let now = event_target::<leptos::web_sys::Element>(&event).scroll_top() > 0;
                     if scrolled.get_untracked() != now {
