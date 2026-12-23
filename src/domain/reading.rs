@@ -249,6 +249,154 @@ impl Font {
     }
 }
 
+/// The typeface of square Hebrew script — **the app's `HebrewFont`**.
+///
+/// **Two settings, not one** (Gloire, 23 December 2026, ONTBibleApp#796): the
+/// corpus Hebrew carries the teʿamim, the interface Hebrew — lexicon, entries,
+/// introductions, headings — only the niqqud, and not every typeface holds both.
+///
+/// Measured by the iOS session with HarfBuzz on the 3,777 distinct words of
+/// Bereshit: when a vowel and a taʿam fall under the same letter, only Ezra SIL
+/// and Cardo set them side by side. Noto Sans Hebrew and Arimo stack them;
+/// David Libre, Libertinus, Alef and Bellefair have none of the 31 teʿamim.
+/// Open Sans, proposed too, loses the ḥolam and the dagesh: left out.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum HebrewFont {
+    #[default]
+    EzraSil,
+    Cardo,
+    FrankRuhlLibre,
+    DavidLibre,
+    LibertinusSerif,
+    Bellefair,
+    NotoSansHebrew,
+    Arimo,
+    Alef,
+}
+
+impl HebrewFont {
+    /// The nine, in the order of the app's menu — what the interface may take.
+    pub const ALL: [HebrewFont; 9] = [
+        HebrewFont::EzraSil,
+        HebrewFont::Cardo,
+        HebrewFont::FrankRuhlLibre,
+        HebrewFont::DavidLibre,
+        HebrewFont::LibertinusSerif,
+        HebrewFont::Bellefair,
+        HebrewFont::NotoSansHebrew,
+        HebrewFont::Arimo,
+        HebrewFont::Alef,
+    ];
+
+    /// What the corpus text may take: the faces that set vowel and taʿam side
+    /// by side.
+    pub const FOR_CORPUS: [HebrewFont; 2] = [HebrewFont::EzraSil, HebrewFont::Cardo];
+
+    /// What `<html data-hebreu-texte="…">` and `data-hebreu-interface` carry —
+    /// and what the stored JSON carries, so one table serves both.
+    pub fn attribute(self) -> &'static str {
+        match self {
+            HebrewFont::EzraSil => "ezra-sil",
+            HebrewFont::Cardo => "cardo",
+            HebrewFont::FrankRuhlLibre => "frank-ruhl-libre",
+            HebrewFont::DavidLibre => "david-libre",
+            HebrewFont::LibertinusSerif => "libertinus-serif",
+            HebrewFont::Bellefair => "bellefair",
+            HebrewFont::NotoSansHebrew => "noto-sans-hebrew",
+            HebrewFont::Arimo => "arimo",
+            HebrewFont::Alef => "alef",
+        }
+    }
+
+    /// The CSS family, as `style/main.css` declares it. Every face but Ezra
+    /// SIL is declared under an `ONT Hebrew` name carrying its `size-adjust`.
+    pub fn family(self) -> &'static str {
+        match self {
+            HebrewFont::EzraSil => "Ezra SIL",
+            HebrewFont::Cardo => "ONT Hebrew Cardo",
+            HebrewFont::FrankRuhlLibre => "ONT Hebrew Frank Ruhl Libre",
+            HebrewFont::DavidLibre => "ONT Hebrew David Libre",
+            HebrewFont::LibertinusSerif => "ONT Hebrew Libertinus Serif",
+            HebrewFont::Bellefair => "ONT Hebrew Bellefair",
+            HebrewFont::NotoSansHebrew => "ONT Hebrew Noto Sans",
+            HebrewFont::Arimo => "ONT Hebrew Arimo",
+            HebrewFont::Alef => "ONT Hebrew Alef",
+        }
+    }
+
+    /// The height of the ב, as a fraction of the em — read by the iOS session
+    /// in each file's `glyf` table. Ezra SIL's eye is very large (0.705): the
+    /// others are scaled up by `0.705 / height` so that changing face never
+    /// makes the Hebrew smaller. The CSS `size-adjust` of each face is this
+    /// ratio, and `size_adjust_matches_the_bet_heights` holds the two together.
+    pub fn bet_height(self) -> f64 {
+        match self {
+            HebrewFont::EzraSil => 0.705,
+            HebrewFont::Cardo => 0.617,
+            HebrewFont::FrankRuhlLibre => 0.597,
+            HebrewFont::DavidLibre => 0.528,
+            HebrewFont::LibertinusSerif => 0.565,
+            HebrewFont::Bellefair => 0.456,
+            HebrewFont::NotoSansHebrew => 0.584,
+            HebrewFont::Arimo => 0.599,
+            HebrewFont::Alef => 0.525,
+        }
+    }
+
+    /// The name in the menu — a typeface name, never translated.
+    pub fn label(self) -> &'static str {
+        match self {
+            HebrewFont::EzraSil => "Ezra SIL",
+            HebrewFont::Cardo => "Cardo",
+            HebrewFont::FrankRuhlLibre => "Frank Ruhl Libre",
+            HebrewFont::DavidLibre => "David Libre",
+            HebrewFont::LibertinusSerif => "Libertinus Serif",
+            HebrewFont::Bellefair => "Bellefair",
+            HebrewFont::NotoSansHebrew => "Noto Sans Hebrew",
+            HebrewFont::Arimo => "Arimo",
+            HebrewFont::Alef => "Alef",
+        }
+    }
+
+    /// One line on what the face brings — **the app's sentences**, word for word.
+    pub fn note(self) -> &'static str {
+        match self {
+            HebrewFont::EzraSil => "Dessinée pour le texte biblique, teʿamim compris",
+            HebrewFont::Cardo => "Dessinée pour les philologues, teʿamim compris",
+            HebrewFont::FrankRuhlLibre => "La lettre classique de l'imprimerie hébraïque",
+            HebrewFont::DavidLibre => "Une lettre de livre, sobre",
+            HebrewFont::LibertinusSerif => "Une lettre de livre, fine",
+            HebrewFont::Bellefair => "Élancée, une lettre de titre",
+            HebrewFont::NotoSansHebrew => "Sans empattement, nette et légère",
+            HebrewFont::Arimo => "Sans empattement, franche",
+            HebrewFont::Alef => "Sans empattement, ronde",
+        }
+    }
+
+    /// Reads a stored value without ever failing: an unknown face — removed,
+    /// or written by a future version — falls back to the default instead of
+    /// throwing away every other setting with it.
+    fn lenient<'de, D: serde::Deserializer<'de>>(d: D) -> Result<HebrewFont, D::Error> {
+        let stored = String::deserialize(d)?;
+        Ok(Self::ALL
+            .into_iter()
+            .find(|font| font.attribute() == stored)
+            .unwrap_or_default())
+    }
+
+    /// Same, and the corpus face must also be one of [`Self::FOR_CORPUS`]: a
+    /// face that stacks vowel and taʿam would misplace the cantillation.
+    fn lenient_for_corpus<'de, D: serde::Deserializer<'de>>(d: D) -> Result<HebrewFont, D::Error> {
+        let font = Self::lenient(d)?;
+        Ok(if Self::FOR_CORPUS.contains(&font) {
+            font
+        } else {
+            HebrewFont::default()
+        })
+    }
+}
+
 /// **Où l'on est** — l'arbre d'adresses, et non ce que le lecteur préfère.
 ///
 /// ## Deux notions que le 30 septembre a séparées
@@ -615,6 +763,16 @@ pub struct Preferences {
     /// *1 Qorintiyim*.
     #[serde(rename = "numerotation")]
     pub book_numbering: crate::domain::register::BookNumbering,
+    /// The Hebrew of the corpus text (verse, teʿamim) — always one of
+    /// [`HebrewFont::FOR_CORPUS`].
+    #[serde(
+        rename = "hebreu_texte",
+        deserialize_with = "HebrewFont::lenient_for_corpus"
+    )]
+    pub corpus_hebrew_font: HebrewFont,
+    /// The Hebrew of the interface: lexicon, entries, introductions, headings.
+    #[serde(rename = "hebreu_interface", deserialize_with = "HebrewFont::lenient")]
+    pub interface_hebrew_font: HebrewFont,
 }
 
 impl Default for Preferences {
@@ -662,6 +820,8 @@ impl Default for Preferences {
             layout: Layout::Auto,
             full_book_names: false,
             book_numbering: crate::domain::register::BookNumbering::Hebrew,
+            corpus_hebrew_font: HebrewFont::EzraSil,
+            interface_hebrew_font: HebrewFont::EzraSil,
         }
     }
 }
@@ -713,6 +873,8 @@ impl Preferences {
             layout: Layout::Auto,
             full_book_names: false,
             book_numbering: crate::domain::register::BookNumbering::Hebrew,
+            corpus_hebrew_font: HebrewFont::EzraSil,
+            interface_hebrew_font: HebrewFont::EzraSil,
         }
     }
 }
@@ -1364,7 +1526,7 @@ mod reader_tests {
 
 #[cfg(all(test, feature = "ssr"))]
 mod body_tests {
-    use super::Theme;
+    use super::{HebrewFont, Preferences, Theme};
 
     /// ## Les bornes du curseur sont celles de l'app, et c'est mesuré
     ///
@@ -1442,6 +1604,72 @@ mod body_tests {
     ///
     /// C'est le témoin des couleurs, transposé au texte : une valeur
     /// copropriétaire de deux parties se garde par une mesure.
+    #[test]
+    fn an_unknown_hebrew_font_falls_back_without_losing_the_rest() {
+        let stored = r#"{"gloses":false,"hebreu_texte":"open-sans","hebreu_interface":"comic"}"#;
+        let read: Preferences = serde_json::from_str(stored).expect("lenient");
+        assert!(!read.glosses, "the other settings survive");
+        assert_eq!(read.corpus_hebrew_font, HebrewFont::EzraSil);
+        assert_eq!(read.interface_hebrew_font, HebrewFont::EzraSil);
+    }
+
+    #[test]
+    fn the_corpus_only_takes_faces_that_hold_the_teamim() {
+        let stored = r#"{"hebreu_texte":"alef","hebreu_interface":"alef"}"#;
+        let read: Preferences = serde_json::from_str(stored).expect("lenient");
+        assert_eq!(
+            read.corpus_hebrew_font,
+            HebrewFont::EzraSil,
+            "Alef has no taʿam"
+        );
+        assert_eq!(read.interface_hebrew_font, HebrewFont::Alef);
+
+        let stored = r#"{"hebreu_texte":"cardo"}"#;
+        let read: Preferences = serde_json::from_str(stored).expect("lenient");
+        assert_eq!(read.corpus_hebrew_font, HebrewFont::Cardo);
+    }
+
+    #[test]
+    fn hebrew_fonts_round_trip_through_storage() {
+        for font in HebrewFont::ALL {
+            let prefs = Preferences {
+                interface_hebrew_font: font,
+                ..Preferences::default()
+            };
+            let json = serde_json::to_string(&prefs).expect("serialisable");
+            assert!(json.contains(&format!(r#""hebreu_interface":"{}""#, font.attribute())));
+            let back: Preferences = serde_json::from_str(&json).expect("readable");
+            assert_eq!(back, prefs);
+        }
+    }
+
+    /// Each face's `size-adjust` in the sheet is `0.705 / bet height`: a face
+    /// changed in one place and not the other would make the Hebrew shrink or
+    /// swell, and nothing else would say so.
+    #[test]
+    fn size_adjust_matches_the_bet_heights() {
+        let sheet = std::fs::read_to_string("style/main.css").expect("the sheet");
+        for font in HebrewFont::ALL.into_iter().skip(1) {
+            let family = format!("font-family: \"{}\";", font.family());
+            let block = sheet
+                .split("@font-face")
+                .find(|block| block.contains(&family))
+                .unwrap_or_else(|| panic!("no @font-face for {}", font.family()));
+            let declared: f64 = block
+                .split("size-adjust:")
+                .nth(1)
+                .and_then(|rest| rest.split('%').next())
+                .and_then(|n| n.trim().parse().ok())
+                .unwrap_or_else(|| panic!("no size-adjust for {}", font.family()));
+            let expected = 100.0 * HebrewFont::EzraSil.bet_height() / font.bet_height();
+            assert!(
+                (declared - expected).abs() < 0.05,
+                "{}: size-adjust {declared}% instead of {expected:.2}%",
+                font.family()
+            );
+        }
+    }
+
     #[test]
     fn fonts_are_the_apps() {
         let path = "../ONTBibleApp/app/Packages/ONTKit/Sources/ONTKit/Reader/Reader.swift";

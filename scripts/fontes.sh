@@ -57,12 +57,33 @@ COUPES=(
   FrankRuhlLibre-Medium
   # L'hébreu du corpus — la seule qui positionne niqqud et te'amim.
   EzraSIL
+  # One of the interface Hebrew faces, whole — see `HEBREU` below.
+  Alef-Regular
+)
+
+# The eight other Hebrew faces — ONTBibleApp#796, two reader settings (corpus
+# Hebrew, interface Hebrew). Cut to the Hebrew block with `pyftsubset`, layout
+# features kept (the `mark` positioning is the whole point): Libertinus or Cardo
+# whole weigh 400 to 600 KB for a block they only serve a sliver of, cut they
+# weigh 6 to 11. Frank Ruhl Libre is already above, whole.
+#
+# **Alef is not cut, and it is the licence, not a size.** Its OFL reserves the
+# name « Alef », and a cut font is a Modified Version under the OFL, which may
+# not carry a Reserved Font Name. A change of format alone is not a
+# modification (OFL-FAQ), so Alef travels whole, through `woff2_compress`, in
+# `COUPES` above. The others reserve no name they still carry (David Libre
+# reserves « Hadash », « Gentium », « SIL »).
+HEBREU=(
+  Cardo-Regular DavidLibre-Regular LibertinusSerif-Regular Bellefair-Regular
+  NotoSansHebrew-Regular Arimo-Variable
 )
 
 LICENCES=(
   Jost-OFL.txt EBGaramond-OFL.txt Literata-OFL.txt
   Spectral-OFL.txt SourceSerif4-OFL.txt Newsreader-OFL.txt
   FrankRuhlLibre-OFL.txt EzraSIL-Licenses.txt OFL-FAQ.txt
+  Cardo-OFL.txt DavidLibre-OFL.txt LibertinusSerif-OFL.txt Bellefair-OFL.txt
+  NotoSansHebrew-OFL.txt Arimo-OFL.txt Alef-OFL.txt
 )
 
 mkdir -p "$CIBLE"
@@ -74,6 +95,15 @@ for coupe in "${COUPES[@]}"; do
   cp "$ttf" "$CIBLE/$coupe.ttf"
   woff2_compress "$CIBLE/$coupe.ttf" >/dev/null
   rm "$CIBLE/$coupe.ttf"
+  printf '  %-24s %s\n' "$coupe" "$(du -h "$CIBLE/$coupe.woff2" | cut -f1)"
+done
+
+for coupe in "${HEBREU[@]}"; do
+  ttf="$SOURCE/$coupe.ttf"
+  [ -f "$ttf" ] || { echo "fonte absente : $ttf" >&2; exit 1; }
+  uv run -q --with fonttools --with brotli pyftsubset "$ttf" \
+    --unicodes='U+0590-05FF,U+FB1D-FB4F,U+200F,U+2066-2069' \
+    --layout-features='*' --flavor=woff2 --output-file="$CIBLE/$coupe.woff2"
   printf '  %-24s %s\n' "$coupe" "$(du -h "$CIBLE/$coupe.woff2" | cut -f1)"
 done
 

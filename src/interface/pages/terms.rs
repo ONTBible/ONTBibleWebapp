@@ -55,8 +55,10 @@ pub fn Terms() -> impl IntoView {
 
             <h2>"Les fontes"</h2>
             <p>
-                "Les caractères employés — EB Garamond, Jost, Literata, Frank Ruhl Libre, "
-                "Ezra SIL — sont diffusés sous "
+                "Les caractères employés — EB Garamond, Jost, Literata, Spectral, "
+                "Source Serif, Newsreader, et pour l'hébreu Ezra SIL, Cardo, Frank Ruhl "
+                "Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, "
+                "Alef — sont diffusés sous "
                 <Link href="https://openfontlicense.org">"SIL Open Font License"</Link>
                 ". Leur texte de licence accompagne les fichiers, comme cette licence "
                 "l'exige."

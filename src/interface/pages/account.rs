@@ -2071,7 +2071,13 @@ fn AppCredits() -> impl IntoView {
             />
             <Row
                 title=Box::new(|| view! { "Hébreu" }.into_any())
-                value=Box::new(|| view! { "Ezra SIL — SIL Open Font License" }.into_any())
+                value=Box::new(|| {
+                    view! {
+                        "Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, "
+                        "Bellefair, Noto Sans Hebrew, Arimo, Alef — SIL Open Font License"
+                    }
+                        .into_any()
+                })
             />
             <Row
                 title=Box::new(|| view! { "Titres" }.into_any())

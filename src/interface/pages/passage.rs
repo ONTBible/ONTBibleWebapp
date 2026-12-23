@@ -315,7 +315,7 @@ pub fn Passage() -> impl IntoView {
                                                 <span
                                                     dir="rtl"
                                                     lang="he"
-                                                    class="font-hebrew not-italic"
+                                                    class="font-hebrew hebrew-interface not-italic"
                                                 >
                                                     {st.hebrew}
                                                 </span>
@@ -452,6 +452,7 @@ pub fn Passage() -> impl IntoView {
 
                             <ReadingPage
                                 corpus=true
+                                hebrew_corpus=rank != 0
                                 reading=true
                                 fil=vec![
                                     crate::interface::tree::bible_breadcrumb(),

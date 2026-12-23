@@ -125,6 +125,15 @@ pub fn ReadingPage(
     /// se voit ; dans l'autre, il passe pour une mise en page.
     #[prop(optional)]
     corpus: bool,
+    /// **Is the square Hebrew here the corpus's, or the interface's?**
+    ///
+    /// Two reader settings since ONTBibleApp#796: the corpus Hebrew carries the
+    /// teʿamim, and only two faces hold them. True for a unit's verses and a
+    /// search's extracts; an introduction is not corpus (ONTBibleApp#751), nor
+    /// an entry. Interface islands inside — the unit's subtitle, the term sheet
+    /// — carry `hebrew-interface` and take the interface face back.
+    #[prop(optional)]
+    hebrew_corpus: bool,
     /// La page de lecture d'une unité — la seule que le voile des écrans
     /// épargne (voir `.veiled-screen` dans la feuille).
     #[prop(optional)]
@@ -548,6 +557,7 @@ pub fn ReadingPage(
             // sujet, et c'est la moitié qu'on oublie. »*
             <div
                 class=("reader", corpus)
+                class=("hebrew-corpus", hebrew_corpus)
                 class=("arrival", under_app)
                 style:--rank="2"
             >
