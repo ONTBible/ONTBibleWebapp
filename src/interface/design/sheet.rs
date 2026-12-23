@@ -306,9 +306,24 @@ pub fn Sheet(
 
     // Deux voiles, deux feuilles. Celui de l'iPad est un noir à 52 % sans flou
     // — mesuré : la barre derrière passait de #2A2128 à #141013, nette.
+    //
+    // **Under the iPad's width, the full sheet is a screen, not a dialog.**
+    // Gloire, 23 December 2026: « ça n'a aucun sens de mettre la view profile
+    // en UI de dialogue quand le device est un téléphone ». On the iPhone the
+    // app has no account sheet: « Vous » is a tab, full screen in its own
+    // `NavigationStack`, the tab bar still below it (`RootView.swift`, compact
+    // width). So below `lg` — the width where the site shows its tab bar —
+    // the scrim and the card fill the screen, under the tab bar (`z-[35]`:
+    // above the sticky reading bars at 30, below the bars at 40), with no
+    // rounded corners, no grabber, and no fade: switching tabs is instant.
+    // `100lvh` and not `inset-0`: Safari's toolbar is translucent, and a
+    // fixed box stops at the small viewport — the Bible showed through
+    // beneath it. The rows pay the difference back in their padding.
     let scrim = if full {
-        "fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 \
-         transition-opacity duration-200 motion-reduce:transition-none"
+        "full-sheet fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 \
+         transition-opacity duration-200 motion-reduce:transition-none \
+         max-lg:bottom-auto max-lg:z-[35] max-lg:h-[100lvh] max-lg:items-stretch max-lg:bg-night \
+         max-lg:px-0 max-lg:transition-none"
     } else {
         "rise fixed inset-0 z-50 flex items-end justify-center bg-night/70 px-4 \
          pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm \
@@ -327,7 +342,8 @@ pub fn Sheet(
         // profil mesuré.
         "relative flex h-[min(41rem,calc(100dvh-2rem))] w-[min(36.3125rem,calc(100vw-2rem))] \
          flex-col overflow-hidden rounded-[1.5625rem] bg-night shadow-2xl outline-none \
-         focus:outline-none focus-visible:outline-none"
+         focus:outline-none focus-visible:outline-none \
+         max-lg:h-full max-lg:w-full max-lg:rounded-none max-lg:shadow-none"
     } else {
         "glass relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
          overflow-y-auto rounded-sheet border border-hairline p-5"
@@ -405,7 +421,8 @@ pub fn Sheet(
                         <span
                             aria-hidden="true"
                             class="pointer-events-none absolute start-1/2 top-[5px] z-10 h-[4px] \
-                                   w-[3.75rem] -translate-x-1/2 rounded-full bg-[var(--ont-label-3)]"
+                                   w-[3.75rem] -translate-x-1/2 rounded-full bg-[var(--ont-label-3)] \
+                                   max-lg:hidden"
                         ></span>
                     }
                         .into_any()
@@ -435,14 +452,21 @@ pub fn Sheet(
                 // `ReadingPage`, et sans cette classe les listes de l'onglet
                 // sortiraient en Jost et en encre crème au lieu de SF Pro et du
                 // libellé du système.
-                <div class=if full { "app-screen flex-1 overflow-y-auto px-4 pb-6" } else { "pe-9" }>
+                <div class=if full {
+                    // Below `lg` the tab bar floats over the bottom of the
+                    // screen: the last row must scroll clear of it.
+                    "app-screen flex-1 overflow-y-auto px-4 pb-6 \
+                     max-lg:pb-[calc(var(--tab-bar)+env(safe-area-inset-bottom)+100lvh-100dvh+1.5rem)]"
+                } else {
+                    "pe-9"
+                }>
                     // Le grand titre : `largeTitle`, Jost gras, au libellé du
                     // système — celui de l'iPad, qui fait 34 pt et dont les
                     // capitales mesurent 25.
                     {full
                         .then(|| {
                             view! {
-                                <h2 class="m-0 pt-[69.5px] pb-3 font-heading text-[length:var(--ont-ui-largeTitle-size)] \
+                                <h2 class="m-0 pt-[69.5px] max-lg:pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-3 font-heading text-[length:var(--ont-ui-largeTitle-size)] \
                                            font-bold leading-[1.1] label-ink">
                                     {visible_title}
                                 </h2>

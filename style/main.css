@@ -4674,3 +4674,21 @@ select,
 .hebrew-interface {
   --hebrew-face: var(--interface-hebrew);
 }
+
+/* ── The account as a tab screen on a phone ─────────────────────────────────
+ * Below `lg` the full sheet is the « Vous » tab of the iPhone app, a full
+ * screen (see `Sheet`). Safari's toolbar is translucent and a fixed box stops
+ * above it, so the page beneath showed through under the tab bar. While the
+ * screen is open, everything else is hidden — `visibility` is the one
+ * property a descendant can undo, so the screen and the bars come back. It
+ * also takes the page out of reach of a screen reader, which the dialog's
+ * `aria-modal` already promises. */
+@media (width < 64rem) {
+  body:has(.full-sheet:not(.opacity-0)) {
+    visibility: hidden;
+  }
+  body:has(.full-sheet:not(.opacity-0)) .full-sheet,
+  body:has(.full-sheet:not(.opacity-0)) .app-chrome {
+    visibility: visible;
+  }
+}
