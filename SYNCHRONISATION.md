@@ -13826,6 +13826,9 @@ lu, et `scripts/verifier-les-textes-lus.py` le garde en CI. La fiche d'un mot
 affichait aussi une « Règle de balisage », retirée des applis et du corpus émis
 (app #802).
 
+==Le ř roulé est la valeur ancienne, pas un choix de l'ONT== : corrigé le même jour
+dans la feuille de prononciation et au §2.12, sources en KB-0076.
+
 ==Lu sur le site en ligne, pas sur le corpus émis== : l'ancien rendu restait
 affiché sous 64 titres du lexique, quelque 460 mots cités dans les gloses
 gardaient l'ancienne graphie, et deux tableaux montraient des crochets bruts,
@@ -13838,3 +13841,25 @@ maintenant ces trois formes, sauf les mots cités : seule la lecture les trouve.
 | `ONTBibleApp` | #794 et #802 dans `device`. ==La promotion vers `webapp` (#800) passe avant la fusion du vault (#285)== : l'ancien pipeline perdrait presque tous les renvois cliquables, 86 au lieu de 1587 |
 | `ONTBibleWebapp` | rien à coder pour lire. La comparaison d'un titre et de son pont (`register.rs`, `fold`) ne retire pas les marques : *Řūth* et « Ruth » paraîtraient tous les deux |
 | Pinkha | les identifiants et `?v=` ne changent pas ; les textes insérés changent de graphie |
+
+## 23 décembre 2026 — les fiches disent d'où elles le savent
+
+**Ce qui traverse** : l'auteur demande de nommer les sources au lecteur. Chaque
+fiche de `lexique/` finit par une rubrique ==« D'où nous le savons »==, une puce
+par source lue, avec son lien quand il répond. Le texte hébreu et la Septante y
+sont des sources comme les autres. Ce qui n'a pas été trouvé a été retiré, ou se
+dit inconnu.
+
+==Vérifier les sources a montré des erreurs, et le document de référence les
+portait aussi== : le §2.5 et le §3 de `CLAUDE.md` sont corrigés (*berit* se coupe,
+*teshuvah* n'a son sens plein que chez les rabbins, *Ézéchiel* n'écrit jamais
+*merkavah*, *mevasser* n'a pas la racine de *basar*…), puis les gloses qui les
+répétaient.
+
+Le gras des fiches est rendu aux seuls intraduisibles déclarés.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | toutes les fiches, `CLAUDE.md`, les gloses |
+| `ONTBibleApp` | #825 : le pipeline émet les listes, et ne montre plus `## Formes` ni `## Source`. ==Elle doit atteindre `webapp` avant la fusion du vault==, sinon le site affiche les tirets des listes |
+| `ONTBibleWebapp` | rien à coder. `/fr/shemot/naḥor` se scinde en deux clés : une redirection à poser |
