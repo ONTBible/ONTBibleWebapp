@@ -2772,6 +2772,29 @@ select,
  * battants aient bougé, une ligne d'or apparaît entre eux, et l'œil comprend
  * qu'il y a quelque chose derrière. Une porte sans lumière au joint est une
  * cloison. */
+/* The WebGL door (`design/door_gl.rs`). The canvas is always in the markup
+ * and hidden; the scene adds `threshold--gl` only once it runs, and then the
+ * CSS portal and its glow step aside. Anywhere WebGL does not run, nothing
+ * here applies and the CSS door is the door. */
+.threshold-gl {
+  display: none;
+}
+
+.threshold--gl .threshold-gl {
+  display: block;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.threshold--gl .threshold-portal,
+.threshold--gl .threshold-glow {
+  display: none;
+}
+
 .threshold-glow {
   position: absolute;
   inset-block: 0;

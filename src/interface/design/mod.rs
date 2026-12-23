@@ -37,6 +37,10 @@ mod daily_card;
 mod device_showcase;
 mod digits;
 mod door;
+#[cfg(feature = "hydrate")]
+mod door_gl;
+#[cfg(any(test, feature = "hydrate"))]
+mod door_scene;
 mod draft_notice;
 mod exergue;
 mod feature_cards;

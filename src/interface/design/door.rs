@@ -40,6 +40,12 @@ pub fn Door(
     id: String,
     children: Children,
 ) -> impl IntoView {
+    #[cfg(feature = "hydrate")]
+    {
+        let anchor = id.clone();
+        Effect::new(move |_| super::door_gl::install(&anchor));
+    }
+
     view! {
         <div id=id class="threshold">
             <div class="threshold-stage">
@@ -52,6 +58,11 @@ pub fn Door(
                 // prend pas le clic. Un lecteur d'écran traverse le bloc sans
                 // jamais la rencontrer.
                 <div aria-hidden="true" class="threshold-glow"></div>
+
+                // The WebGL door (`door_gl`). Always in the markup, shown only
+                // once the scene has started — so the CSS portal stays the
+                // fallback everywhere WebGL does not run.
+                <canvas aria-hidden="true" class="threshold-gl"></canvas>
 
                 // Le portique — tout ce qui est bâti, et qui avance d'un bloc.
                 //
