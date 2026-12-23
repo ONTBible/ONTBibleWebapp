@@ -31,6 +31,7 @@ fn main() {
     image_fingerprints();
     bridge_table();
     spelling_renames();
+    latin_fold_table();
 }
 
 /// L'empreinte de chaque image, en code.
@@ -415,4 +416,42 @@ fn spelling_renames() {
         .unwrap_or_else(|| r#"{"schema":1,"lexicon":[]}"#.to_string());
     let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("renames.json");
     fs::write(&output, table).expect("écriture de renames.json");
+}
+
+/// The accented Latin letters and their bare form, for `register::fold`.
+///
+/// `ont::search::fold` folds by decomposing (NFD) and dropping the marks. The
+/// domain also runs in the browser, where `unicode-normalization` and its
+/// tables would weigh on the wasm for a handful of letters. So the same rule is
+/// applied here, once, to the Latin blocks the transliteration draws on —
+/// Latin-1, Extended-A and B, Extended Additional — and only the result ships.
+fn latin_fold_table() {
+    use unicode_normalization::UnicodeNormalization;
+    let ranges = [0x00C0..=0x024F, 0x1E00..=0x1EFF];
+    let mut pairs = Vec::new();
+    for range in ranges {
+        for code in range {
+            let Some(c) = char::from_u32(code) else {
+                continue;
+            };
+            let bare: String = c
+                .to_string()
+                .nfd()
+                .filter(|d| !unicode_normalization::char::is_combining_mark(*d))
+                .collect();
+            let mut chars = bare.chars();
+            if let (Some(b), None) = (chars.next(), chars.next()) {
+                if b != c && b.is_ascii_alphabetic() {
+                    pairs.push(format!("({c:?}, {b:?})"));
+                }
+            }
+        }
+    }
+    let source = format!(
+        "/// Accented Latin letter → bare letter, derived by NFD in `build.rs`.\n\
+         const LATIN_FOLD: &[(char, char)] = &[{}];\n",
+        pairs.join(", ")
+    );
+    let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("latin_fold.rs");
+    std::fs::write(output, source).expect("écrire latin_fold.rs");
 }

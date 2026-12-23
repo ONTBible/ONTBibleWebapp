@@ -1558,6 +1558,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "tokio",
+ "unicode-normalization",
  "wasm-bindgen",
  "wasm-bindgen-futures",
  "web-sys",
