@@ -351,7 +351,8 @@ jobs:
             "/fr/webapp /fr/bible"
             "/fr/webapp/bible /fr/bible"
             "/fr/webapp/bible/bereshit/bereshit-1?v=1-3 /fr/bible/bereshit/bereshit-1?v=1-3"
-            "/fr/webapp/lexicon/bara /fr/lexicon/bara"
+            # `bara` est renommé `baraʾ` : le renvoi va droit à la fiche vivante.
+            "/fr/webapp/lexicon/bara /fr/lexicon/bara%CA%BE"
             "/fr/webapp/qahal /fr/qahal"
             "/fr/webapp/search?q=ruach /fr/search?q=ruach"
             "/fr/webapp/bereshit /fr/bible/bereshit"
@@ -362,7 +363,7 @@ jobs:
             "/fr/liseuse/bible/bereshit/bereshit-1?v=1-3 /fr/bible/bereshit/bereshit-1?v=1-3"
             "/fr/reader/bible /fr/bible"
             "/fr/reader/bible/bereshit/bereshit-1?v=1-3 /fr/bible/bereshit/bereshit-1?v=1-3"
-            "/fr/reader/lexicon/bara /fr/lexicon/bara"
+            "/fr/reader/lexicon/bara /fr/lexicon/bara%CA%BE"
             "/fr/webapp/lexique/prononciation /fr/lexicon/pronunciation"
             "/fr/le-pourquoi /fr/why"
             "/fr/confidentialite /fr/privacy"
