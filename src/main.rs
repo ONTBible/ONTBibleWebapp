@@ -402,6 +402,21 @@ async fn main() {
                 async move {
                     let path = query.uri().path();
 
+                    // **The app's own host.** `app.ontbible.com` opens on the
+                    // Bible, as the app opens on its first tab. Temporary
+                    // (307): the webapp's paths are about to lose their
+                    // `/webapp` segment on this host, and a browser must not
+                    // learn today's target for good.
+                    let host = query
+                        .headers()
+                        .get(APP_HOST_HEADER)
+                        .and_then(|value| value.to_str().ok());
+                    if let Some(target) = app_host_entry(host, path) {
+                        return axum::response::IntoResponse::into_response(
+                            axum::response::Redirect::temporary(&target),
+                        );
+                    }
+
                     // **L'ancienne adresse de la liseuse.**
                     //
                     // Elle a déménagé de `/fr/lire` à `/fr/webapp` le
@@ -622,6 +637,27 @@ fn with_query_string(target: String, query: Option<&str>) -> String {
 /// Toutes mènent à l'arbre **canonique**. Un lien reçu doit ouvrir la forme qui
 /// s'indexe ; ce que le lecteur préfère se règle à l'arrivée, pas dans le lien
 /// qu'on lui a envoyé.
+/// The host the visitor asked for. API Gateway refuses any `Host` but its
+/// own, so CloudFront forwards everything except it, and its edge function
+/// passes the original on under this name (`infra/domaines.tf`). It is set at
+/// the edge, over whatever the visitor sent, so it can be trusted for routing.
+#[cfg(feature = "ssr")]
+const APP_HOST_HEADER: &str = "x-ont-host";
+
+/// The webapp's own host.
+#[cfg(feature = "ssr")]
+const APP_HOST: &str = "app.ontbible.com";
+
+/// Where a bare entry on the app's host leads: its first tab.
+#[cfg(feature = "ssr")]
+fn app_host_entry(host: Option<&str>, path: &str) -> Option<String> {
+    if host != Some(APP_HOST) {
+        return None;
+    }
+    matches!(path, "/" | "/fr" | "/fr/")
+        .then(|| ontbible::domain::paths::bible(ontbible::domain::reading::Tree::Webapp))
+}
+
 fn legacy_path(path: &str) -> Option<String> {
     // ## Les mots français, renvoyés à leur forme anglaise
     //
@@ -822,6 +858,7 @@ async fn no_cache(mut response: axum::response::Response) -> axum::response::Res
 
 #[cfg(all(test, feature = "ssr"))]
 mod redirect_tests {
+    use super::app_host_entry;
     use super::legacy_path;
     use super::with_query_string;
     use ontbible::domain::paths;
@@ -884,6 +921,28 @@ mod redirect_tests {
                 "{route} est renvoyée — la connexion casse"
             );
         }
+    }
+
+    #[test]
+    fn the_app_host_opens_on_the_bible() {
+        let app = Some("app.ontbible.com");
+        assert_eq!(
+            app_host_entry(app, "/").as_deref(),
+            Some("/fr/webapp/bible")
+        );
+        assert_eq!(
+            app_host_entry(app, "/fr").as_deref(),
+            Some("/fr/webapp/bible")
+        );
+        assert_eq!(
+            app_host_entry(app, "/fr/").as_deref(),
+            Some("/fr/webapp/bible")
+        );
+        // A page of the app is served where it is asked.
+        assert_eq!(app_host_entry(app, "/fr/webapp/lexicon"), None);
+        // The showcase site keeps its home, and so does any other host.
+        assert_eq!(app_host_entry(Some("ontbible.com"), "/fr"), None);
+        assert_eq!(app_host_entry(None, "/"), None);
     }
 
     /// The retired edition: every address leads to its twin in the webapp,

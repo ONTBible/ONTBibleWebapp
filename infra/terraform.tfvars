@@ -10,3 +10,7 @@ domaines = [
   "labibleont.com",
   "www.labibleont.com",
 ]
+
+# The webapp on its own host (redesign of 23 December 2026: the showcase site
+# keeps ontbible.com, the app moves to app.ontbible.com).
+domaine_app = "app.ontbible.com"
