@@ -148,7 +148,7 @@ fn SkinBeforeFirstRender() -> impl IntoView {
 /// seule duplication de tout ce mécanisme, et `le_script_reprend_les_trois_
 /// clauses_de_la_regle` en garde la forme.
 fn skin_script() -> String {
-    use crate::domain::reading::{Font, Theme, Tree};
+    use crate::domain::reading::{Font, HebrewFont, Theme, Tree};
 
     let known = Theme::ALL
         .iter()
@@ -168,6 +168,17 @@ fn skin_script() -> String {
         .map(|font| format!("'{}'", font.attribute()))
         .collect::<Vec<_>>()
         .join(",");
+    // The two Hebrew settings (ONTBibleApp#796): the corpus may only take the
+    // faces that hold the teʿamim, the interface any of the nine.
+    let hebrew_fonts = |fonts: &[HebrewFont]| {
+        fonts
+            .iter()
+            .map(|font| format!("'{}'", font.attribute()))
+            .collect::<Vec<_>>()
+            .join(",")
+    };
+    let corpus_hebrew = hebrew_fonts(&HebrewFont::FOR_CORPUS);
+    let interface_hebrew = hebrew_fonts(&HebrewFont::ALL);
     let (lower, upper, default_value) = (
         Theme::MIN_BODY_SIZE,
         Theme::MAX_BODY_SIZE,
@@ -237,7 +248,11 @@ fn skin_script() -> String {
          if(d){{var c=[{known}];\
          if(c.indexOf(o.theme)>=0)r.setAttribute('data-theme',o.theme);\
          var f=[{fonts}];\
-         if(f.indexOf(o.fonte)>=0)r.setAttribute('data-fonte',o.fonte);}}\
+         if(f.indexOf(o.fonte)>=0)r.setAttribute('data-fonte',o.fonte);\
+         if([{corpus_hebrew}].indexOf(o.hebreu_texte)>=0)\
+         r.setAttribute('data-hebreu-texte',o.hebreu_texte);\
+         if([{interface_hebrew}].indexOf(o.hebreu_interface)>=0)\
+         r.setAttribute('data-hebreu-interface',o.hebreu_interface);}}\
          var C=/(^|;\\s*)ont\\.habillage=/.test(document.cookie),\
          H=o.habillage||'auto',\
          A=H==='edition'?L[0]:H==='application'?L[1]:\

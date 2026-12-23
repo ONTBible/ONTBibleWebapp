@@ -3,7 +3,7 @@ use leptos::prelude::*;
 #[cfg(feature = "hydrate")]
 use wasm_bindgen::JsCast;
 
-use crate::domain::reading::{Font, Preferences, Theme};
+use crate::domain::reading::{Font, HebrewFont, Preferences, Theme};
 
 /// Où le navigateur retient les réglages.
 ///
@@ -270,11 +270,16 @@ pub fn ReaderSkin() -> impl IntoView {
             if under_tree.get() {
                 let settings = preferences.get();
                 apply_skin(Some(settings.theme), Some(settings.font));
+                apply_hebrew_fonts(Some((
+                    settings.corpus_hebrew_font,
+                    settings.interface_hebrew_font,
+                )));
                 apply_size(settings.body);
                 apply_line_spacing(settings.line_spacing);
                 apply_hyphenation(settings.hyphenation);
             } else {
                 apply_skin(None, None);
+                apply_hebrew_fonts(None);
             }
         });
     }
@@ -398,6 +403,28 @@ fn set_layout_cookie(tree: crate::domain::reading::Tree) {
             "ont.habillage={};path=/;max-age=31536000;samesite=lax",
             tree.segment()
         ));
+    }
+}
+
+/// Writes — or removes — the two Hebrew font attributes, like the body font:
+/// set inside the reader, removed on the way out.
+#[cfg(feature = "hydrate")]
+fn apply_hebrew_fonts(fonts: Option<(HebrewFont, HebrewFont)>) {
+    let Some(root) = web_sys::window()
+        .and_then(|w| w.document())
+        .and_then(|d| d.document_element())
+    else {
+        return;
+    };
+    match fonts {
+        Some((corpus, interface)) => {
+            let _ = root.set_attribute("data-hebreu-texte", corpus.attribute());
+            let _ = root.set_attribute("data-hebreu-interface", interface.attribute());
+        }
+        None => {
+            let _ = root.remove_attribute("data-hebreu-texte");
+            let _ = root.remove_attribute("data-hebreu-interface");
+        }
     }
 }
 
@@ -863,6 +890,62 @@ fn FontPicker(preferences: RwSignal<Preferences>) -> impl IntoView {
     }
 }
 
+/// A Hebrew face, shown on a vocalised word: one chooses the niqqud as much as
+/// the letter — `HebrewFontRow` in the app. The sample is set in the face it
+/// offers, through its `ONT Hebrew` family, `size-adjust` included.
+#[component]
+fn HebrewFontPicker(
+    preferences: RwSignal<Preferences>,
+    fonts: &'static [HebrewFont],
+    label: &'static str,
+    read: fn(&Preferences) -> HebrewFont,
+    write: fn(&mut Preferences, HebrewFont),
+) -> impl IntoView {
+    view! {
+        <div role="radiogroup" aria-label=label class="mt-1 flex flex-col">
+            {fonts
+                .iter()
+                .copied()
+                .map(|font| {
+                    let active = Signal::derive(move || read(&preferences.get()) == font);
+                    view! {
+                        <button
+                            type="button"
+                            role="radio"
+                            aria-checked=move || active.get().to_string()
+                            on:click=move |_| preferences.update(|p| write(p, font))
+                            class="-mx-2 flex items-center gap-3 rounded-xl px-2 py-2.5 text-start transition-colors hover:bg-aubergine/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                            class=("text-accent", move || active.get())
+                            class=("text-ink", move || !active.get())
+                        >
+                            <span class="flex flex-1 flex-col gap-0.5">
+                                <span class="text-base leading-tight">{font.label()}</span>
+                                <span class="text-sm leading-tight text-ink-soft">
+                                    {font.note()}
+                                </span>
+                            </span>
+                            <span
+                                aria-hidden="true"
+                                dir="rtl"
+                                lang="he"
+                                class="text-2xl leading-none text-ink"
+                                style=format!("font-family: \"{}\", serif", font.family())
+                            >
+                                "בְּרֵאשִׁית"
+                            </span>
+                            <span
+                                aria-hidden="true"
+                                class="w-3 text-accent"
+                                class=("opacity-0", move || !active.get())
+                            >"·"</span>
+                        </button>
+                    }
+                })
+                .collect_view()}
+        </div>
+    }
+}
+
 #[component]
 fn TextSize(preferences: RwSignal<Preferences>) -> impl IntoView {
     let body = Signal::derive(move || preferences.get().body);
@@ -1182,6 +1265,33 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
         "chacune — l'italique de la translittération est dessinée, jamais "
         "penchée à la main. Georgia vient de votre appareil."
     </p>
+
+    // Two settings for the Hebrew, not one (Gloire, 23 December 2026,
+    // ONTBibleApp#796): see `HebrewFont`.
+    <Group title="Hébreu du texte">
+        <HebrewFontPicker
+            preferences
+            fonts=&HebrewFont::FOR_CORPUS
+            label="Hébreu du texte"
+            read=|p| p.corpus_hebrew_font
+            write=|p, font| p.corpus_hebrew_font = font
+        />
+    </Group>
+    <p class=NOTE>
+        "Seules ces deux fontes posent la voyelle et l'accent de cantillation "
+        "côte à côte sous une même lettre."
+    </p>
+
+    <Group title="Hébreu de l'interface">
+        <HebrewFontPicker
+            preferences
+            fonts=&HebrewFont::ALL
+            label="Hébreu de l'interface"
+            read=|p| p.interface_hebrew_font
+            write=|p, font| p.interface_hebrew_font = font
+        />
+    </Group>
+    <p class=NOTE>"Le lexique, les fiches, les introductions et les titres."</p>
 
     // **« Corps » chez l'app**, et les deux curseurs y vont
     // ensemble : la taille et l'interligne se règlent l'un contre

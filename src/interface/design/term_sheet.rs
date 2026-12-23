@@ -141,7 +141,7 @@ pub fn TermSheet() -> impl IntoView {
                                 aria-hidden="true"
                                 dir="rtl"
                                 lang="he"
-                                class="font-hebrew text-ink-soft"
+                                class="font-hebrew hebrew-interface text-ink-soft"
                             >
                                 {e.hebrew.clone()}
                             </span>
@@ -149,7 +149,7 @@ pub fn TermSheet() -> impl IntoView {
                         <p class="mt-2 text-ink">
                             {crate::interface::design::verse::composer(&e.rendering)}
                         </p>
-                        <div class="mt-4 text-sm text-ink-soft">
+                        <div class="hebrew-interface mt-4 text-sm text-ink-soft">
                             <crate::interface::design::Blocks blocks=e.definition.clone() all_levels=true />
                         </div>
                         // **La page entière reste à un geste.** Une feuille

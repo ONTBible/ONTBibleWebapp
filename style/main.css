@@ -1420,6 +1420,88 @@ select,
   unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
 }
 
+/* ── The eight other Hebrew faces — ONTBibleApp#796 ─────────────────────────
+ * Two reader settings, the corpus Hebrew and the interface Hebrew (Gloire,
+ * 23 December 2026). Every face is cut to the Hebrew block by
+ * `scripts/fontes.sh` — 6 to 11 KB each — and fetched only once chosen.
+ *
+ * `size-adjust` is `0.705 / height of the ב` (the app's `hebrewScale`):
+ * every face shows at Ezra SIL's apparent size, so the sizes written in the
+ * components stay right whatever the face. `size_adjust_matches_the_bet_
+ * heights` holds these numbers to `HebrewFont::bet_height`. */
+@font-face {
+  font-family: "ONT Hebrew Cardo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/Cardo-Regular.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 114.26%;
+}
+@font-face {
+  font-family: "ONT Hebrew Frank Ruhl Libre";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/FrankRuhlLibre-Medium.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 118.09%;
+}
+@font-face {
+  font-family: "ONT Hebrew David Libre";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/DavidLibre-Regular.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 133.52%;
+}
+@font-face {
+  font-family: "ONT Hebrew Libertinus Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/LibertinusSerif-Regular.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 124.78%;
+}
+@font-face {
+  font-family: "ONT Hebrew Bellefair";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/Bellefair-Regular.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 154.61%;
+}
+@font-face {
+  font-family: "ONT Hebrew Noto Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/NotoSansHebrew-Regular.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 120.72%;
+}
+@font-face {
+  font-family: "ONT Hebrew Arimo";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/Arimo-Variable.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 117.70%;
+}
+@font-face {
+  font-family: "ONT Hebrew Alef";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/Alef-Regular.woff2") format("woff2");
+  unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+  size-adjust: 134.29%;
+}
+
 /* ── Les six familles de lecture ───────────────────────────────────────────
 
    Le lecteur choisit sa fonte, comme dans l'app. Trois coupes par famille, et
@@ -4560,6 +4642,38 @@ select,
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* ── Which Hebrew face, where — ONTBibleApp#796 ─────────────────────────────
+ * The interface face by default — lexicon, entries, introductions, headings;
+ * the corpus face only under `.hebrew-corpus`: a unit's verses and notes, and
+ * the extracts of a search. The attributes live on `<html>` inside the reader only, so the site's
+ * own pages keep Ezra SIL.
+ *
+ * `:root[data-…]` outranks `:root`: no rule here depends on sheet order, the
+ * trap the theme defaults fell into (§8 undecies). */
+:root {
+  --interface-hebrew: "Ezra SIL", serif;
+  --corpus-hebrew: "Ezra SIL", serif;
+}
+:root[data-hebreu-interface="cardo"] { --interface-hebrew: "ONT Hebrew Cardo", "Ezra SIL", serif; }
+:root[data-hebreu-interface="frank-ruhl-libre"] { --interface-hebrew: "ONT Hebrew Frank Ruhl Libre", "Ezra SIL", serif; }
+:root[data-hebreu-interface="david-libre"] { --interface-hebrew: "ONT Hebrew David Libre", "Ezra SIL", serif; }
+:root[data-hebreu-interface="libertinus-serif"] { --interface-hebrew: "ONT Hebrew Libertinus Serif", "Ezra SIL", serif; }
+:root[data-hebreu-interface="bellefair"] { --interface-hebrew: "ONT Hebrew Bellefair", "Ezra SIL", serif; }
+:root[data-hebreu-interface="noto-sans-hebrew"] { --interface-hebrew: "ONT Hebrew Noto Sans", "Ezra SIL", serif; }
+:root[data-hebreu-interface="arimo"] { --interface-hebrew: "ONT Hebrew Arimo", "Ezra SIL", serif; }
+:root[data-hebreu-interface="alef"] { --interface-hebrew: "ONT Hebrew Alef", "Ezra SIL", serif; }
+:root[data-hebreu-texte="cardo"] { --corpus-hebrew: "ONT Hebrew Cardo", "Ezra SIL", serif; }
+.font-hebrew {
+  font-family: var(--hebrew-face, var(--interface-hebrew));
+}
+/* The nearest context wins: an interface island — the unit's subtitle, the
+ * term sheet — inside a page of corpus takes the interface face back. */
+.hebrew-corpus {
+  --hebrew-face: var(--corpus-hebrew);
+}
+.hebrew-interface {
+  --hebrew-face: var(--interface-hebrew);
+
 /* ── The account as a tab screen on a phone ─────────────────────────────────
  * Below `lg` the full sheet is the « Vous » tab of the iPhone app, a full
  * screen (see `Sheet`). Safari's toolbar is translucent and a fixed box stops
@@ -4575,5 +4689,4 @@ select,
   body:has(.full-sheet:not(.opacity-0)) .full-sheet,
   body:has(.full-sheet:not(.opacity-0)) .app-chrome {
     visibility: visible;
-  }
-}
+  }}

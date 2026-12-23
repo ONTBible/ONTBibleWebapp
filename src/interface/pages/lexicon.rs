@@ -93,14 +93,16 @@ pub fn Lexicon() -> impl IntoView {
 /// « Tout » avait été retiré chez elle, puis rendu sur demande de l'auteur : il
 /// montre tout le vocabulaire du glossaire, pas les Shemot. **Shemot passe en
 /// troisième depuis le 16 décembre 2026** — « ce n'est pas logique de le mettre
-/// après Tout », a dit Gloire (ONTBibleApp#733). Les trois premiers sont les
-/// trois espèces ; « Tout » ferme la rangée.
+/// après Tout », a dit Gloire (ONTBibleApp#733).
+///
+/// **And « Tout » leads since 23 December 2026** (ONTBibleApp#798, Gloire):
+/// it is the segment one opens on, then the three kinds.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Segment {
+    All,
     Marks,
     Fixed,
     Shemot,
-    All,
 }
 
 impl Segment {
@@ -123,9 +125,10 @@ impl Segment {
 /// centième ligne. C'est ce que l'app fait, et c'est ce qui rend un lexique de
 /// cette taille utilisable sans recherche.
 ///
-/// ## Le segment par défaut n'est pas celui de l'app, et c'est une règle du site
+/// ## Le segment par défaut est « Tout », des deux côtés
 ///
-/// L'app ouvre sur « Intraduisibles ». Le site ouvre sur « Tout », et le §8 bis
+/// L'app ouvrait sur « Intraduisibles » ; elle ouvre sur « Tout » depuis
+/// ONTBibleApp#798 (23 décembre 2026). Le site le faisait déjà, et le §8 bis
 /// dit pourquoi :
 ///
 /// > Le serveur rend toujours tout : c'est le rendu honnête pour qui n'a pas de
@@ -135,8 +138,6 @@ impl Segment {
 /// vocabulaire fixé et tous les Shemot de la page servie. Le lecteur sans
 /// JavaScript ne les verrait jamais, et aucun bouton ne les lui rendrait.
 ///
-/// C'est le seul écart assumé avec l'app sur cet écran, et il tient à ce qui
-/// les distingue : l'app est un **lecteur**, le site est aussi un **index**.
 ///
 /// ## L'initiale se prend sur le lemme, pas sur le titre
 ///
@@ -180,10 +181,10 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
             name="Ce que le lexique montre"
             selected=segment
             parts=vec![
+                (Segment::All, "Tout"),
                 (Segment::Marks, "Intraduisibles"),
                 (Segment::Fixed, "Vocabulaire fixé"),
                 (Segment::Shemot, "Shemot"),
-                (Segment::All, "Tout"),
             ]
         />
 
