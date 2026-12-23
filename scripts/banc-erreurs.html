@@ -83,7 +83,7 @@ try {
 } catch (e) { dire('localStorage inaccessible : ' + e); }
 document.cookie = 'ont.habillage=' + arbre + ';path=/;max-age=600;samesite=lax';
 dire('arbre demandé : ' + arbre + ' — cookie : ' + document.cookie);
-f.src = '/fr/' + arbre + '/bible';
+f.src = arbre === 'webapp' ? '/fr/bible' : '/fr/' + arbre + '/bible';
 
 // **Compter les chargements, parce qu'une URL qui change ne prouve rien.**
 //

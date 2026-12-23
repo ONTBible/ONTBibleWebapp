@@ -99,7 +99,8 @@ SOUS_UN_ARBRE = [
 ]
 
 PAGES = HORS_ARBRE + [
-    f"/fr/{arbre}{suite}" for arbre in ("webapp",) for suite in SOUS_UN_ARBRE
+    # The webapp has no segment of its own since 23 December 2026.
+    f"/fr{suite}" for suite in SOUS_UN_ARBRE
 ]
 
 # L'espace ordinaire devant une ponctuation double, ou juste après un guillemet
@@ -208,20 +209,21 @@ PORTENT_DU_CORPUS = (
 
 def porte_du_corpus(page: str) -> bool:
     """Un passage, une fiche, la prononciation ou une recherche."""
-    # **Sans la chaîne de requête.** `/fr/webapp/rechercher?q=ruach` ne finit pas
+    # **Sans la chaîne de requête.** `/fr/search?q=ruach` ne finit pas
     # par `/rechercher`, et la garde signalait une page de corpus comme une page
     # d'interface — en décrivant très bien un défaut qui n'existait pas.
     page = page.split("?", 1)[0]
     if page.endswith(PORTENT_DU_CORPUS):
         return True
-    # Un passage : `/fr/<arbre>/bible/<livre>/<unité>`. Une fiche :
-    # `/fr/<arbre>/lexique/<lemme>`, la feuille de prononciation mise à part.
+    # Un passage : `/fr/bible/<livre>/<unité>`. Une fiche : `/fr/lexicon/<lemme>`,
+    # la feuille de prononciation mise à part. (La webapp n'a plus de segment à
+    # elle depuis le 23 décembre 2026.)
     morceaux = [m for m in page.split("/") if m]
-    # `/fr/<arbre>/bible/partie/<id>` a la même longueur qu'un passage et n'en
-    # est pas un : c'est la liste des livres d'une partie.
-    if len(morceaux) == 5 and morceaux[2] == "bible" and morceaux[3] != "part":
+    # `/fr/bible/part/<id>` a la même longueur qu'un passage et n'en est pas un :
+    # c'est la liste des livres d'une partie.
+    if len(morceaux) == 4 and morceaux[1] == "bible" and morceaux[2] != "part":
         return True
-    return len(morceaux) == 4 and morceaux[2] == "lexicon"
+    return len(morceaux) == 3 and morceaux[1] == "lexicon"
 
 
 def texte_de(page: str) -> str:
@@ -259,8 +261,8 @@ def tout_le_corpus() -> list[str]:
     for fichier in sorted((dist / "books").glob("*.json")):
         livre = json.loads(fichier.read_text())
         chapitres = ([livre["intro"]] if livre.get("intro") else []) + livre.get("chapters", [])
-        unites += [f"/fr/webapp/bible/{livre['id']}/{c['id']}" for c in chapitres]
-    return [f"/fr/webapp/lexicon/{urllib.parse.quote(l)}" for l in lemmes] + unites
+        unites += [f"/fr/bible/{livre['id']}/{c['id']}" for c in chapitres]
+    return [f"/fr/lexicon/{urllib.parse.quote(l)}" for l in lemmes] + unites
 
 
 def main() -> None:

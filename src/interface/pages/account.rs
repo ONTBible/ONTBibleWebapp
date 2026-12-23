@@ -1587,7 +1587,7 @@ fn AccountClosedInApp() -> impl IntoView {
                         <span class="mt-2 block">
                             "Sur ce serveur local, la connexion ne peut pas aboutir\u{a0}: "
                             "les fournisseurs renvoient vers "
-                            <Link href="https://ontbible.com/fr/webapp/compte">"ontbible.com"</Link>
+                            <Link href="https://ontbible.com/fr/account">"ontbible.com"</Link>
                             "."
                         </span>
                     }

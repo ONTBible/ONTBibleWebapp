@@ -220,6 +220,10 @@ pub fn path_in(tree: Tree, path: &str) -> String {
     match Tree::from_path(path) {
         Some(current) if current != tree => {
             let next = &path[current.root().len()..];
+            // The webapp has no page at its bare root — `/fr` is the showcase.
+            if next.is_empty() || next == "/" {
+                return bible(tree);
+            }
             format!("{}{next}", tree.root())
         }
         _ => path.to_string(),
@@ -305,23 +309,34 @@ pub fn to_english(path: &str) -> Option<String> {
             change = true;
         }
     };
-    // Le segment 2 : un arbre, ou une page hors arbre.
+    // Le segment 2 : un arbre, une section de la webapp, ou une page hors arbre.
     replace(&mut segments, 2);
-    // Le segment 3 : l'onglet — **seulement sous un arbre**.
-    if matches!(segments.get(2), Some(&"reader") | Some(&"webapp")) {
+    // L'onglet : le segment 3 sous un arbre nommé, le segment 2 sous la webapp
+    // sans segment (23 décembre 2026).
+    let tab = if matches!(segments.get(2), Some(&"reader") | Some(&"webapp")) {
         replace(&mut segments, 3);
+        Some(3)
+    } else if segments
+        .get(2)
+        .is_some_and(|word| Tree::WEBAPP_SECTIONS.contains(word))
+    {
+        Some(2)
+    } else {
+        None
+    };
+    if let Some(tab) = tab {
         // Le segment 4 : une page nommée d'un onglet, et **seulement** les
         // paires connues. Sous `bible/<livre>`, le segment 4 est une unité du
         // corpus, et une unité ne se traduit pas même si elle s'écrit
         // `reading`.
         let named_page = matches!(
-            (segments.get(3).copied(), segments.get(4).copied()),
+            (segments.get(tab).copied(), segments.get(tab + 1).copied()),
             (Some("bible"), Some("partie"))
                 | (Some("lexicon"), Some("prononciation"))
                 | (Some("account"), Some("lecture" | "surlignages" | "profil"))
         );
         if named_page {
-            replace(&mut segments, 4);
+            replace(&mut segments, tab + 1);
         }
     }
     change.then(|| segments.join("/"))
@@ -482,11 +497,14 @@ mod tests {
                     if bare.starts_with("//") {
                         continue;
                     }
-                    for tree in Tree::ALL {
-                        let pattern = format!("\"{}", tree.root());
-                        if line.contains(&pattern) {
-                            faults.push(format!("{name}:{} — {}", rank + 1, bare.trim()));
-                        }
+                    // Par préfixe et non par racine : celle de la webapp est
+                    // `/fr`, que les pages de la vitrine partagent.
+                    let handwritten = Tree::ALL
+                        .iter()
+                        .flat_map(|tree| tree.prefixes())
+                        .any(|prefix| line.contains(&format!("\"{prefix}")));
+                    if handwritten {
+                        faults.push(format!("{name}:{} — {}", rank + 1, bare.trim()));
                     }
                 }
             }
