@@ -540,6 +540,20 @@ fn VerseItem(v: crate::api::HighlightedVerse) -> impl IntoView {
                 .unit_title(&recorded, &ont, short.as_deref(), &french)
         }
     };
+    let hebrew_name = {
+        let register = crate::interface::design::register();
+        let (recorded, ont, short, french) = (
+            v.unit_title.clone(),
+            v.book_title.clone(),
+            v.book_short.clone(),
+            v.french_book.clone(),
+        );
+        move || {
+            register
+                .get()
+                .unit_title_is_ont(&recorded, &ont, short.as_deref(), &french)
+        }
+    };
 
     view! {
         <li class="mb-6 border-s-2 ps-4" style=format!("border-color: {tint}")>
@@ -548,7 +562,10 @@ fn VerseItem(v: crate::api::HighlightedVerse) -> impl IntoView {
             // qui est la seule chose que la référence ne dit pas.
             <div class="flex items-baseline justify-between gap-4">
                 <Link href=path>
-                    <span class="tabular-figures text-sm text-ink-soft">
+                    <span
+                        class="tabular-figures text-sm text-ink-soft"
+                        class=("hebrew-latin", hebrew_name)
+                    >
                         {reference} ":" {v.verse}
                     </span>
                 </Link>

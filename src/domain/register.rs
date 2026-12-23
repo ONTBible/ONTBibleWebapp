@@ -363,6 +363,22 @@ impl Register {
         }
     }
 
+    /// Is the unit title `unit_title` shows an ONT name — a transliteration,
+    /// set in Literata italic (Gloire, 23 December 2026)?
+    ///
+    /// Not simply the negation of `french_is_title`: an introduction keeps its
+    /// recorded ONT title even under French titles, and so does a title that
+    /// has not the « book rank » shape.
+    pub fn unit_title_is_ont(
+        self,
+        recorded: &str,
+        ont: &str,
+        short: Option<&str>,
+        french: &str,
+    ) -> bool {
+        !self.french_is_title(french) || self.unit_title(recorded, ont, short, french) == recorded
+    }
+
     fn french_titles(self) -> bool {
         self.received_french && !self.ont_title_kept
     }
@@ -559,6 +575,27 @@ mod tests {
                 .as_deref(),
             Some("Titos")
         );
+    }
+
+    /// What is shown decides the italic, not the register alone (Gloire,
+    /// 23 December 2026: every transliteration in Literata italic).
+    #[test]
+    fn an_ont_unit_title_is_known_by_what_is_shown() {
+        // French titles: « Tite 2 » is the bridge, upright.
+        assert!(!ON.unit_title_is_ont("El Titos 2", "El Titos", Some("Titos"), "Tite"));
+        // ONT titles, short name included: a transliteration.
+        assert!(OFF.unit_title_is_ont("El Titos 2", "El Titos", Some("Titos"), "Tite"));
+        // The edition keeps the ONT title.
+        assert!(EDITION.unit_title_is_ont("El Titos 2", "El Titos", Some("Titos"), "Tite"));
+        // An introduction keeps its recorded ONT title even under French titles.
+        assert!(ON.unit_title_is_ont(
+            "CHAZON AVRAHAM",
+            "Chazon Avraham",
+            None,
+            "Apocalypse d'Abraham"
+        ));
+        // A book without bridge stays ONT.
+        assert!(ON.unit_title_is_ont("Chanokh 3", "Chanokh", None, ""));
     }
 
     #[test]

@@ -215,6 +215,22 @@ fn SearchHitRow(t: crate::api::SearchHitDto) -> impl IntoView {
             }
         }
     };
+    // The ONT name is a transliteration (Literata italic); the French bridge
+    // stays upright.
+    let hebrew_name = {
+        let register = crate::interface::design::register();
+        let (recorded, ont, short, french) = (
+            t.unit_title.clone(),
+            t.book_title.clone(),
+            t.book_short.clone(),
+            t.french_book.clone(),
+        );
+        move || {
+            register
+                .get()
+                .unit_title_is_ont(&recorded, &ont, short.as_deref(), &french)
+        }
+    };
     let path = if t.verse == 0 {
         crate::domain::paths::unit(
             crate::interface::tree::current_tree(),
@@ -234,7 +250,12 @@ fn SearchHitRow(t: crate::api::SearchHitDto) -> impl IntoView {
         <li class="mb-6 border-s border-hairline ps-4">
             <div class="flex items-baseline justify-between gap-4">
                 <Link href=path>
-                    <span class="tabular-figures text-sm text-ink-soft">{cross_reference}</span>
+                    <span
+                        class="tabular-figures text-sm text-ink-soft"
+                        class=("hebrew-latin", hebrew_name)
+                    >
+                        {cross_reference}
+                    </span>
                 </Link>
                 // La glose est dite, pas montrée autrement : sans ce mot, on ne
                 // comprend pas pourquoi le texte affiché ne contient pas ce

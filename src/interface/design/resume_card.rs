@@ -48,6 +48,22 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
         &position.verse.to_string(),
     );
     let register = crate::interface::design::register();
+    // The app's `ONTHero(subtitleIsHebrewName:)` (ONTBibleApp#854): an ONT name
+    // in Literata italic, a French one upright. Unknown book: the recorded
+    // title, which is the corpus's — an ONT name.
+    let hebrew_name = {
+        let position = position.clone();
+        let book = book.clone();
+        move || match &book {
+            Some(book) => register.get().unit_title_is_ont(
+                &position.chapter_title,
+                &book.title,
+                book.short.as_deref(),
+                &book.french,
+            ),
+            None => true,
+        }
+    };
     let place = move || {
         let unit = match &book {
             Some(book) => register.get().unit_title(
@@ -102,6 +118,7 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
                 // encre garde le rapport voulu sur les quatre thèmes.*
                 <span
                     class="tabular-figures block text-sm mt-1 opacity-85"
+                    class=("hebrew-latin", hebrew_name)
                 >
                     {place}
                 </span>
