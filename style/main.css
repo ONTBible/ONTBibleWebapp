@@ -4673,6 +4673,7 @@ select,
 }
 .hebrew-interface {
   --hebrew-face: var(--interface-hebrew);
+}
 
 /* ── The account as a tab screen on a phone ─────────────────────────────────
  * Below `lg` the full sheet is the « Vous » tab of the iPhone app, a full
@@ -4689,4 +4690,5 @@ select,
   body:has(.full-sheet:not(.opacity-0)) .full-sheet,
   body:has(.full-sheet:not(.opacity-0)) .app-chrome {
     visibility: visible;
-  }}
+  }
+}
