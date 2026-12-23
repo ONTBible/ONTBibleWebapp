@@ -152,7 +152,7 @@ pub fn Search() -> impl IntoView {
                     if list.is_empty() {
                         return view! {
                             <p class="text-ink-soft">
-                                "Rien pour « " {word} " ». Le corpus compte "
+                                "Rien pour «\u{202f}" {word} "\u{202f}». Le corpus compte "
                                 {crate::domain::numbers::in_words(
                                     env!("CORPUS_LIVRES_ECRITS").parse().unwrap_or(0),
                                 )}
