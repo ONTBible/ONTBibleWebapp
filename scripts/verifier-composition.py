@@ -34,7 +34,9 @@ import re
 import sys
 import urllib.request
 
-SERVEUR = "http://127.0.0.1:3000"
+import os
+
+SERVEUR = os.environ.get("SERVEUR", "http://127.0.0.1:3000")
 
 # Une page par forme de gabarit. Les inventorier toutes n'apporterait rien :
 # deux fiches de lexique passent par le même composant.
@@ -97,7 +99,7 @@ SOUS_UN_ARBRE = [
 ]
 
 PAGES = HORS_ARBRE + [
-    f"/fr/{arbre}{suite}" for arbre in ("reader", "webapp") for suite in SOUS_UN_ARBRE
+    f"/fr/{arbre}{suite}" for arbre in ("webapp",) for suite in SOUS_UN_ARBRE
 ]
 
 # L'espace ordinaire devant une ponctuation double, ou juste après un guillemet
@@ -257,8 +259,8 @@ def tout_le_corpus() -> list[str]:
     for fichier in sorted((dist / "books").glob("*.json")):
         livre = json.loads(fichier.read_text())
         chapitres = ([livre["intro"]] if livre.get("intro") else []) + livre.get("chapters", [])
-        unites += [f"/fr/reader/bible/{livre['id']}/{c['id']}" for c in chapitres]
-    return [f"/fr/reader/lexicon/{urllib.parse.quote(l)}" for l in lemmes] + unites
+        unites += [f"/fr/webapp/bible/{livre['id']}/{c['id']}" for c in chapitres]
+    return [f"/fr/webapp/lexicon/{urllib.parse.quote(l)}" for l in lemmes] + unites
 
 
 def main() -> None:

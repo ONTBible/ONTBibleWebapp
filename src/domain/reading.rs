@@ -440,7 +440,10 @@ impl Tree {
     /// moteur reçoit entière au premier octet. Les pages de l'autre arbre
     /// portent un `rel="canonical"` vers leur jumelle, et le plan du site ne
     /// déclare que celle-ci.
-    pub const CANONICAL: Tree = Tree::Reader;
+    ///
+    /// **The webapp since 23 December 2026**: the edition is retired, and every
+    /// one of its addresses leads to its twin here (`legacy_path`).
+    pub const CANONICAL: Tree = Tree::Webapp;
 
     /// Le segment de chemin, sans barres — « liseuse » ou « webapp ».
     ///

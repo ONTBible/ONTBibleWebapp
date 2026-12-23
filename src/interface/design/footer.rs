@@ -104,7 +104,7 @@ pub fn Footer(
                     aria-label="Le corpus et l'application"
                     class="flex flex-wrap justify-center gap-x-6 gap-y-2 uppercase tracking-caps text-ink"
                 >
-                    <a href=crate::domain::paths::bible(crate::interface::tree::current_tree()) class=LINK>"Webapp"</a>
+                    <a href=crate::domain::paths::bible(crate::interface::tree::current_tree()) class=LINK>"Lire"</a>
                     <a href=crate::domain::paths::lexicon(crate::interface::tree::current_tree()) class=LINK>"Lexique"</a>
                     <a href=crate::domain::paths::search(crate::interface::tree::current_tree()) class=LINK>"Rechercher"</a>
                     <a href="/fr/app" class=LINK>"L'app"</a>

@@ -163,7 +163,7 @@ pub fn Header(
                 // corpus. Tant qu'ils manquaient, la liseuse existait sans
                 // qu'aucun lien n'y mène — on y arrivait en tapant une adresse,
                 // ou par le renvoi du verset du jour. Ce n'était pas un chemin.
-                <A href=crate::domain::paths::bible(crate::interface::tree::current_tree()) attr:class=LINK>"Liseuse"</A>
+                <A href=crate::domain::paths::bible(crate::interface::tree::current_tree()) attr:class=LINK>"Lire"</A>
                 <A href=crate::domain::paths::lexicon(crate::interface::tree::current_tree()) attr:class=LINK>"Lexique"</A>
                 <A href="/fr/why" attr:class=LINK>"Le pourquoi"</A>
                 <A href="/fr/what-ont-is-not" attr:class=LINK>"Ce que l'ONT n'est pas"</A>

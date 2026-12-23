@@ -401,7 +401,6 @@ async fn main() {
                 let redirects = redirects.clone();
                 async move {
                     let path = query.uri().path();
-                    let headers = query.headers();
 
                     // **L'ancienne adresse de la liseuse.**
                     //
@@ -443,25 +442,6 @@ async fn main() {
                     // officielle du texte, et un lien reçu doit mener à la forme
                     // qui s'indexe. La préférence du lecteur corrigera ensuite,
                     // à l'arrivée.
-                    // ## L'adresse s'aligne sur la préférence, côté serveur
-                    //
-                    // Le cookie est posé par le script de l'en-tête, avant la
-                    // première peinture. Le serveur le lit et sert **le bon
-                    // arbre d'emblée** : une seule requête, un seul chrome,
-                    // aucune correction après coup.
-                    //
-                    // **302 et jamais 308.** La cible dépend du lecteur : un
-                    // renvoi permanent serait mis en cache par le navigateur et
-                    // par CloudFront, et le suivant hériterait du choix du
-                    // précédent. C'est l'inverse exact de la règle des
-                    // anciennes adresses, dont la cible ne dépend de personne.
-                    if let Some(target) = align_to_layout(path, headers) {
-                        let target = with_query_string(target, query.uri().query());
-                        return axum::response::IntoResponse::into_response(
-                            axum::response::Redirect::temporary(&target),
-                        );
-                    }
-
                     if let Some(target) = legacy_path(path) {
                         let target = with_query_string(target, query.uri().query());
                         return axum::response::IntoResponse::into_response(
@@ -624,36 +604,6 @@ fn with_query_string(target: String, query: Option<&str>) -> String {
     }
 }
 
-fn align_to_layout(path: &str, headers: &axum::http::HeaderMap) -> Option<String> {
-    use ontbible::domain::paths;
-    use ontbible::domain::reading::Tree;
-
-    // Les routes du compte agissent : elles ne se renvoient nulle part.
-    if path.starts_with("/fr/compte/") {
-        return None;
-    }
-
-    let current = Tree::from_path(path)?;
-    let wanted = headers
-        .get(axum::http::header::COOKIE)?
-        .to_str()
-        .ok()?
-        .split(';')
-        .filter_map(|pair| pair.trim().strip_prefix("ont.habillage="))
-        .find_map(|value| {
-            // `reader` : la valeur d'avant le 10 décembre 2026, qu'un
-            // navigateur garde un an. Le script la réécrit à la première
-            // page ; d'ici là, elle doit encore désigner l'édition.
-            let value = match value.trim() {
-                "liseuse" => Tree::Reader.segment(),
-                other => other,
-            };
-            Tree::ALL.into_iter().find(|tree| tree.segment() == value)
-        })?;
-
-    (wanted != current).then(|| paths::path_in(wanted, path))
-}
-
 /// Où mène une adresse d'avant les deux arbres, s'il y en a une.
 ///
 /// Rend `None` quand le chemin est déjà à sa place — le cas courant, et celui
@@ -688,7 +638,23 @@ fn legacy_path(path: &str) -> Option<String> {
     if origin == path && is_account_route(path) {
         return None;
     }
-    ontbible::domain::paths::to_english(origin).or(legacy)
+    let target = ontbible::domain::paths::to_english(origin).or(legacy);
+    // ## The edition is retired — 23 December 2026
+    //
+    // Gloire: one reader, the webapp; the edition's UI goes to `legacy-ui/`.
+    // Its addresses were canonical for three months, so they are in indexes,
+    // bookmarks and conversations: every one of them leads to the same page in
+    // the webapp, in one hop — `/fr/lire/…` and `/fr/liseuse/…` included.
+    let candidate = target.as_deref().unwrap_or(path);
+    if ontbible::domain::reading::Tree::from_path(candidate)
+        == Some(ontbible::domain::reading::Tree::Reader)
+    {
+        return Some(ontbible::domain::paths::path_in(
+            ontbible::domain::reading::Tree::Webapp,
+            candidate,
+        ));
+    }
+    target
 }
 
 /// Les routes du compte, qui agissent et ne se renvoient nulle part : les trois
@@ -920,59 +886,29 @@ mod redirect_tests {
         }
     }
 
-    /// **L'adresse s'aligne sur le cookie, dans les deux sens.**
-    ///
-    /// Et elle ne bouge pas quand les deux s'accordent — sans quoi le serveur
-    /// se renverrait à lui-même indéfiniment.
+    /// The retired edition: every address leads to its twin in the webapp,
+    /// in one hop, query left to `with_query_string`.
     #[test]
-    fn path_aligns_with_preference() {
-        use axum::http::{header::COOKIE, HeaderMap, HeaderValue};
-
-        let with = |value: &str| {
-            let mut e = HeaderMap::new();
-            e.insert(
-                COOKIE,
-                HeaderValue::from_str(value).expect("un cookie lisible"),
-            );
-            e
-        };
-
-        for tree in Tree::ALL {
-            let here = paths::bible(tree);
-            // Accord : rien ne bouge.
-            assert_eq!(
-                super::align_to_layout(&here, &with(&format!("ont.habillage={}", tree.segment()))),
-                None,
-                "{here} bouge alors que la préférence s'y accorde"
-            );
-            // Divergence : on s'aligne sur la préférence.
-            let other = tree.other();
-            assert_eq!(
-                super::align_to_layout(&here, &with(&format!("ont.habillage={}", other.segment()))),
-                Some(paths::bible(other)),
-                "{here} ne s'aligne pas sur {other:?}"
-            );
+    fn edition_paths_lead_to_the_webapp() {
+        for (from, to) in [
+            ("/fr/reader", "/fr/webapp"),
+            ("/fr/reader/bible", "/fr/webapp/bible"),
+            (
+                "/fr/reader/bible/bereshit/bereshit-1",
+                "/fr/webapp/bible/bereshit/bereshit-1",
+            ),
+            ("/fr/reader/lexicon/bara", "/fr/webapp/lexicon/bara"),
+            ("/fr/liseuse/lexique/bara", "/fr/webapp/lexicon/bara"),
+            (
+                "/fr/lire/bereshit/bereshit-1",
+                "/fr/webapp/bible/bereshit/bereshit-1",
+            ),
+        ] {
+            assert_eq!(legacy_path(from).as_deref(), Some(to), "{from}");
         }
-
-        // Sans cookie, sans arbre, ou sur une valeur inconnue : rien ne bouge.
-        assert_eq!(
-            super::align_to_layout("/fr/liseuse/bible", &HeaderMap::new()),
-            None
-        );
-        assert_eq!(
-            super::align_to_layout("/fr/l-app", &with("ont.habillage=webapp")),
-            None
-        );
-        assert_eq!(
-            super::align_to_layout("/fr/liseuse/bible", &with("ont.habillage=autre-chose")),
-            None,
-            "une valeur inconnue doit être ignorée, pas devinée"
-        );
-        // Les routes du compte agissent : elles ne s'alignent jamais.
-        assert_eq!(
-            super::align_to_layout("/fr/compte/retour", &with("ont.habillage=webapp")),
-            None
-        );
+        assert_eq!(legacy_path("/fr/webapp/bible"), None);
+        assert_eq!(legacy_path("/fr/why"), None);
+        assert_eq!(legacy_path("/fr/compte/retour"), None);
     }
 
     /// Les trois âges d'adresses mènent tous à l'arbre canonique.
