@@ -17,8 +17,18 @@
 //! réécrire ferait deux normalisations à tenir d'accord — et le jour où elles
 //! divergeraient d'un accent, la requête ne trouverait plus ce que l'index
 //! contient, sans que rien ne le signale.
+//!
+//! ## And the reading folds one step further — since 23 December 2026
+//!
+//! The spelling of 21 December writes `ruaḥ`, `bə-řéʾshīth`: the folded index
+//! says `ruah`, the reader types `ruach`, and nothing matched. The app folds
+//! *at reading time* (ONTBibleApp#821): `contracter` drops the linking hyphen
+//! and absorbs the `c` and `t` before an `h`. The published index keeps the
+//! old fold, for the apps already installed, so the step is applied here, to
+//! the query (`fold_recherche`) and to the text read from the index, once, when
+//! it loads.
 
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::sync::OnceLock;
 
 use crate::domain::search::{judge, Level, Scope, MINIMUM, RESULT_CAP};
@@ -37,7 +47,16 @@ fn records() -> &'static [ont::schema::SearchRecord] {
     static LOADED: OnceLock<Vec<ont::schema::SearchRecord>> = OnceLock::new();
     LOADED.get_or_init(|| {
         serde_json::from_str::<File>(INDEX)
-            .map(|f| f.records)
+            .map(|f| {
+                f.records
+                    .into_iter()
+                    .map(|mut record| {
+                        record.t = ont::search::contracter(&record.t);
+                        record.g = ont::search::contracter(&record.g);
+                        record
+                    })
+                    .collect()
+            })
             .unwrap_or_default()
     })
 }
@@ -50,9 +69,18 @@ fn records() -> &'static [ont::schema::SearchRecord] {
 /// « ce lemme est-il dans *ce* record ». La différence est qu'on n'a pas
 /// besoin du lexique — donc pas d'un second chargement, ni d'un contexte que
 /// cette fonction n'a aucune raison de connaître.
-fn lemmas() -> &'static HashSet<String> {
-    static LOADED: OnceLock<HashSet<String>> = OnceLock::new();
-    LOADED.get_or_init(|| records().iter().flat_map(|r| r.l.iter().cloned()).collect())
+///
+/// Keyed by the contracted form, since that is what the query becomes; the
+/// value is the raw identifier, since that is what each record's `l` carries.
+fn lemmas() -> &'static HashMap<String, String> {
+    static LOADED: OnceLock<HashMap<String, String>> = OnceLock::new();
+    LOADED.get_or_init(|| {
+        records()
+            .iter()
+            .flat_map(|r| r.l.iter())
+            .map(|lemma| (ont::search::contracter(lemma), lemma.clone()))
+            .collect()
+    })
 }
 
 /// Une trouvaille, telle que la page l'affiche.
@@ -80,8 +108,8 @@ pub fn search(query: &str, scope: Scope) -> Vec<SearchHit> {
     }
 
     let hebrew_needle = is_hebrew(raw).then(|| ont::search::strip_hebrew(raw));
-    let needle = ont::search::fold(raw);
-    let lemma_needle = lemmas().contains(&needle).then(|| needle.clone());
+    let needle = ont::search::fold_recherche(raw);
+    let lemma_needle = lemmas().get(&needle).cloned();
 
     let mut findings: Vec<SearchHit> = Vec::new();
     for r in records() {
@@ -186,5 +214,22 @@ mod tests {
     fn ceiling_is_held() {
         // « e » est trop court ; « es » traverse presque tout le corpus.
         assert!(search("es", Scope::Everywhere).len() <= RESULT_CAP);
+    }
+
+    #[test]
+    fn the_query_folds_as_the_app_reads() {
+        use ont::search::{contracter, fold_recherche};
+        assert_eq!(fold_recherche("ruaḥ"), fold_recherche("ruach"));
+        assert_eq!(fold_recherche("bə-řéʾshīth"), "bereshit");
+        assert_eq!(contracter("tch"), "t");
+    }
+
+    #[test]
+    fn ruach_finds_its_verses() {
+        assert!(
+            !search("ruach", Scope::Everywhere).is_empty(),
+            "« ruach » ne trouve rien dans l'index"
+        );
+        assert!(!search("ruah", Scope::Everywhere).is_empty());
     }
 }
