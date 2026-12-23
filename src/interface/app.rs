@@ -253,16 +253,6 @@ fn skin_script() -> String {
          r.setAttribute('data-hebreu-texte',o.hebreu_texte);\
          if([{interface_hebrew}].indexOf(o.hebreu_interface)>=0)\
          r.setAttribute('data-hebreu-interface',o.hebreu_interface);}}\
-         var C=/(^|;\\s*)ont\\.habillage=/.test(document.cookie),\
-         H=o.habillage||'auto',\
-         A=H==='edition'?L[0]:H==='application'?L[1]:\
-         (matchMedia('(min-width: 64rem)').matches?L[0]:L[1]);\
-         document.cookie='ont.habillage='+A.slice(4)+\
-         ';path=/;max-age=31536000;samesite=lax';\
-         if(d&&!C){{var Q=p;\
-         for(var j=0;j<L.length;j++)if(p===L[j]||p.indexOf(L[j]+'/')===0)\
-         Q=A+p.slice(L[j].length);\
-         if(Q!==p)location.replace(Q+location.search+location.hash);}}\
          if(sessionStorage.getItem('ont.entre'))\
          r.classList.add('already-entered');\
          else sessionStorage.setItem('ont.entre','1');\
