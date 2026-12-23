@@ -211,13 +211,51 @@ pub fn session_cookie(serialized: &str) -> String {
     cookie(COOKIE_SESSION, &encode(serialized), 60 * 24 * 3600)
 }
 
+/// The domain the account cookies are shared on — `ontbible.com` **and**
+/// `app.ontbible.com` (23 December 2026).
+///
+/// The providers send the reader back to `ontbible.com/fr/compte/retour`, the
+/// only address registered with Google, GitHub and Apple. A host-only cookie
+/// set there was invisible on `app.ontbible.com`: a reader signed in from the
+/// webapp came back signed in on the other host only — and the PKCE cookie
+/// written when leaving from the webapp could not be read on return.
+///
+/// None in a debug build: a browser refuses `Domain=ontbible.com` from
+/// `127.0.0.1`, and the account would stop working on the local server.
+const COOKIE_DOMAIN: Option<&str> = if cfg!(debug_assertions) {
+    None
+} else {
+    Some("ontbible.com")
+};
+
+fn domain_attribute() -> String {
+    COOKIE_DOMAIN.map_or_else(String::new, |domain| format!("; Domain={domain}"))
+}
+
 fn cookie(name: &str, value: &str, duration_s: i64) -> String {
-    format!("{name}={value}; Max-Age={duration_s}; Path=/; HttpOnly; Secure; SameSite=Lax")
+    format!(
+        "{name}={value}; Max-Age={duration_s}; Path=/{}; HttpOnly; Secure; SameSite=Lax",
+        domain_attribute()
+    )
 }
 
 /// Le même cookie, vidé — c'est ainsi qu'on en efface un.
 fn clearing_cookie(name: &str) -> String {
-    format!("{name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax")
+    format!(
+        "{name}=; Max-Age=0; Path=/{}; HttpOnly; Secure; SameSite=Lax",
+        domain_attribute()
+    )
+}
+
+/// The host-only cookie of before 23 December 2026, cleared.
+///
+/// A browser keeps it **beside** the shared one — they differ by their domain —
+/// and sends both, the older first. Left in place, it would be read before the
+/// fresh session for up to sixty days. Every write of a session clears it, and
+/// so does signing out. None while cookies are host-only, where clearing it
+/// would clear the session just written.
+pub fn legacy_host_only_clearing(name: &str) -> Option<String> {
+    COOKIE_DOMAIN.map(|_| format!("{name}=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax"))
 }
 
 /// Lit un cookie dans l'en-tête, ou rien.
@@ -408,7 +446,7 @@ pub async fn callback(
             // renouvelle tout seul tant que le premier vaut ; le caler sur une
             // heure déconnecterait le lecteur chaque heure.
             let session_cookie = session_cookie(&serialized);
-            (
+            let mut response = (
                 StatusCode::FOUND,
                 [
                     (header::LOCATION, account_page(None)),
@@ -416,7 +454,9 @@ pub async fn callback(
                     (header::SET_COOKIE, session_cookie),
                 ],
             )
-                .into_response()
+                .into_response();
+            append_legacy_clearing(&mut response, COOKIE_SESSION);
+            response
         }
         Err(error) => {
             // La cause exacte vient du backend et ne se devine pas d'ici.
@@ -439,6 +479,12 @@ pub async fn callback(
 
 /// La seule origine d'où une connexion par passkey peut venir.
 const SITE_ORIGIN: &str = "https://ontbible.com";
+
+/// The webapp's own host, which signs in too since 23 December 2026. The
+/// backend checks the ceremony's origin as well (`domain::passkey::ORIGIN` in
+/// ONTBibleApp): until it accepts this one, a passkey from here is refused
+/// there, with an error and no session — never a wrong one.
+const APP_ORIGIN: &str = "https://app.ontbible.com";
 
 /// La connexion par passkey : la réponse de l'authentificateur contre une
 /// session, posée en cookie comme après un fournisseur.
@@ -464,7 +510,7 @@ pub async fn passkey_sign_in(
     body: String,
 ) -> Response {
     let origin = headers.get(header::ORIGIN).and_then(|v| v.to_str().ok());
-    if origin != Some(SITE_ORIGIN) {
+    if !matches!(origin, Some(SITE_ORIGIN | APP_ORIGIN)) {
         return StatusCode::FORBIDDEN.into_response();
     }
     let json = headers
@@ -486,11 +532,13 @@ pub async fn passkey_sign_in(
             let Ok(serialized) = serde_json::to_string(&session) else {
                 return StatusCode::INTERNAL_SERVER_ERROR.into_response();
             };
-            (
+            let mut response = (
                 StatusCode::NO_CONTENT,
                 [(header::SET_COOKIE, session_cookie(&serialized))],
             )
-                .into_response()
+                .into_response();
+            append_legacy_clearing(&mut response, COOKIE_SESSION);
+            response
         }
         Err(PasskeyError::Rejected | PasskeyError::SignInAgain) => {
             StatusCode::UNAUTHORIZED.into_response()
@@ -509,7 +557,15 @@ pub async fn passkey_sign_in(
 /// **irrévocable** par construction — c'est pour ça qu'il ne vit qu'une heure.
 /// Prétendre le révoquer donnerait une fausse assurance.
 pub async fn sign_out() -> Response {
-    redirect("/fr", Some(clearing_cookie(COOKIE_SESSION)))
+    let mut response = redirect("/fr", Some(clearing_cookie(COOKIE_SESSION)));
+    append_legacy_clearing(&mut response, COOKIE_SESSION);
+    response
+}
+
+fn append_legacy_clearing(response: &mut Response, name: &str) {
+    if let Some(value) = legacy_host_only_clearing(name).and_then(|c| c.parse().ok()) {
+        response.headers_mut().append(header::SET_COOKIE, value);
+    }
 }
 
 /// La page du compte, dans l'arbre canonique, avec la raison d'un échec.
@@ -619,6 +675,18 @@ mod tests {
     /// Les attributs doivent être **les mêmes** qu'à la pose : un navigateur
     /// qui ne les reconnaît pas laisse l'ancien en place, et la déconnexion
     /// n'a lieu qu'en apparence.
+    /// On the local server the cookies stay host-only, and the legacy clearing
+    /// must not exist there: it would clear the session it follows.
+    #[test]
+    fn a_debug_build_keeps_host_only_cookies() {
+        assert!(
+            cfg!(debug_assertions),
+            "épreuve écrite pour la construction de test"
+        );
+        assert!(!cookie(COOKIE_SESSION, "x", 60).contains("Domain="));
+        assert_eq!(legacy_host_only_clearing(COOKIE_SESSION), None);
+    }
+
     #[test]
     fn clearing_sets_the_same_attributes() {
         let e = clearing_cookie(COOKIE_SESSION);
@@ -749,6 +817,14 @@ mod tests {
                 status_and_cookie(Some(SITE_ORIGIN), "application/x-www-form-urlencoded").await;
             assert_eq!(status, StatusCode::UNSUPPORTED_MEDIA_TYPE);
             assert!(cookie.is_none());
+        }
+
+        /// The webapp's host signs in too (23 December 2026).
+        #[tokio::test]
+        async fn from_the_app_host_the_session_is_opened() {
+            let (status, cookie) = status_and_cookie(Some(APP_ORIGIN), "application/json").await;
+            assert_eq!(status, StatusCode::NO_CONTENT);
+            assert!(cookie.is_some());
         }
 
         #[tokio::test]

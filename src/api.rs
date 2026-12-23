@@ -1176,6 +1176,15 @@ async fn refresh_session(
             if let Ok(value) = axum::http::HeaderValue::from_str(&biscuit) {
                 response.append_header(axum::http::header::SET_COOKIE, value);
             }
+            // The host-only cookie of before the shared domain, which would
+            // otherwise be read before this one (`legacy_host_only_clearing`).
+            if let Some(value) = crate::interface::account::legacy_host_only_clearing(
+                crate::interface::account::COOKIE_SESSION,
+            )
+            .and_then(|c| axum::http::HeaderValue::from_str(&c).ok())
+            {
+                response.append_header(axum::http::header::SET_COOKIE, value);
+            }
         }
     }
 
