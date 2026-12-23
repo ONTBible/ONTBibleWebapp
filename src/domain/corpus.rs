@@ -429,7 +429,7 @@ pub struct LexiconEntry {
     ///
     /// Le site le jetait. Il n'en avait pas l'usage tant que son lexique était
     /// une liste ; il en a un depuis qu'il offre les segments de l'app —
-    /// « Intraduisibles », « Vocabulaire fixé », « Tout », « Shemot ».
+    /// « Tout », « Intraduisibles », « Vocabulaire fixé », « Shemot ».
     ///
     /// **Faux sur un Shem**, qui n'est ni l'un ni l'autre : un nom propre n'est
     /// pas un mot qu'on a renoncé à traduire, c'est un mot qui n'en demande
