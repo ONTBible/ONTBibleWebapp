@@ -78,6 +78,9 @@ pub fn hydrate() {
     // **Before the router**: the gate must be the first `popstate` listener on
     // the window, or it would stop the event after the router had acted on it.
     crate::interface::sheet_history::install();
+    // Before the router too: a link to the other host must leave for it, not
+    // be drawn here.
+    crate::interface::host_guard::install();
     leptos::mount::hydrate_body(App);
 }
 

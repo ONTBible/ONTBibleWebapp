@@ -165,7 +165,7 @@ async fn main() {
     let plan = {
         use ontbible::domain::paths;
         use ontbible::domain::reading::Tree;
-        use ontbible::interface::head::{tree_pages, ORIGIN, PAGES};
+        use ontbible::interface::head::{tree_pages, PAGES};
 
         // Les pages hors arbre, puis celles de **l'arbre canonique seul**. Les
         // deux arbres servent le même texte : les déclarer tous deux ferait du
@@ -199,7 +199,15 @@ async fn main() {
 
         let entries: String = paths
             .iter()
-            .map(|path| format!("<url><loc>{ORIGIN}{path}</loc></url>"))
+            // Each address on its host (`domain::hosts`), like the canonical.
+            // Both hosts sit under the one domain property of the Search
+            // Console, which accepts a sitemap that names its subdomains.
+            .map(|path| {
+                format!(
+                    "<url><loc>{}</loc></url>",
+                    ontbible::domain::hosts::absolute(path)
+                )
+            })
             .collect();
         log!("plan de site : {} adresses", paths.len());
         format!(
@@ -463,7 +471,23 @@ async fn main() {
                     let legacy = legacy_path(path);
                     let candidate = legacy.as_deref().unwrap_or(path);
                     let renamed = lexicon_rename(candidate, &redirects);
-                    if let Some(target) = renamed.or(legacy) {
+                    let local = renamed.or(legacy);
+
+                    // **Each page on its host** — the showcase on
+                    // `ontbible.com`, the webapp on `app.ontbible.com`
+                    // (23 December 2026). Taken after the legacy forms, so an
+                    // old link crosses over in the same single hop:
+                    // `ontbible.com/fr/lire/…?v=1-3` straight to
+                    // `app.ontbible.com/fr/bible/…?v=1-3`. Without the edge's
+                    // header — the local server, the CI — nothing crosses.
+                    let destination = local.as_deref().unwrap_or(path);
+                    if let Some(target) = cross_host(host, destination) {
+                        let target = with_query_string(target, query.uri().query());
+                        return axum::response::IntoResponse::into_response(
+                            axum::response::Redirect::permanent(&target),
+                        );
+                    }
+                    if let Some(target) = local {
                         let target = with_query_string(target, query.uri().query());
                         return axum::response::IntoResponse::into_response(
                             axum::response::Redirect::permanent(&target),
@@ -643,7 +667,17 @@ const APP_HOST_HEADER: &str = "x-ont-host";
 
 /// The webapp's own host.
 #[cfg(feature = "ssr")]
-const APP_HOST: &str = "app.ontbible.com";
+const APP_HOST: &str = ontbible::domain::hosts::APP_HOST;
+
+/// Where a page asked on the wrong host lives, absolute — or `None` when it is
+/// on its host, when either host serves it, or when the host is unknown (the
+/// local server, the CloudFront name used to check a deployment).
+fn cross_host(host: Option<&str>, path: &str) -> Option<String> {
+    use ontbible::domain::hosts::{host_for, Host};
+    let current = Host::from_name(host?)?;
+    let wanted = host_for(path)?;
+    (wanted != current).then(|| format!("{}{path}", wanted.origin()))
+}
 
 /// Where a bare entry on the app's host leads: its first tab.
 #[cfg(feature = "ssr")]
@@ -864,10 +898,54 @@ async fn no_cache(mut response: axum::response::Response) -> axum::response::Res
 #[cfg(all(test, feature = "ssr"))]
 mod redirect_tests {
     use super::app_host_entry;
+    use super::cross_host;
     use super::legacy_path;
     use super::with_query_string;
     use ontbible::domain::paths;
     use ontbible::domain::reading::Tree;
+
+    /// The cutover of 23 December 2026: each page on its host, in one hop.
+    #[test]
+    fn a_page_on_the_wrong_host_crosses_over() {
+        let show = Some("ontbible.com");
+        let app = Some("app.ontbible.com");
+        assert_eq!(
+            cross_host(show, "/fr/bible/bereshit/bereshit-1").as_deref(),
+            Some("https://app.ontbible.com/fr/bible/bereshit/bereshit-1")
+        );
+        assert_eq!(
+            cross_host(app, "/fr/why").as_deref(),
+            Some("https://ontbible.com/fr/why")
+        );
+        // On its host: nothing.
+        assert_eq!(cross_host(app, "/fr/bible"), None);
+        assert_eq!(cross_host(show, "/fr/why"), None);
+        // What acts answers where it is asked.
+        assert_eq!(cross_host(app, "/fr/compte/passkey"), None);
+        assert_eq!(cross_host(show, "/fr/compte/retour"), None);
+        assert_eq!(
+            cross_host(app, "/.well-known/apple-app-site-association"),
+            None
+        );
+        // Unknown host — the local server, the CloudFront name: nothing.
+        assert_eq!(cross_host(None, "/fr/bible"), None);
+        assert_eq!(
+            cross_host(Some("d1158mwsz5tj2z.cloudfront.net"), "/fr/bible"),
+            None
+        );
+    }
+
+    /// A link shared from the app crosses over with its legacy form in the
+    /// same hop — the middleware composes `legacy_path` then `cross_host`.
+    #[test]
+    fn a_shared_link_reaches_the_app_host_in_one_hop() {
+        let local = legacy_path("/fr/lire/bereshit/bereshit-1").expect("a legacy form");
+        let target = cross_host(Some("ontbible.com"), &local).expect("crosses over");
+        assert_eq!(
+            target,
+            "https://app.ontbible.com/fr/bible/bereshit/bereshit-1"
+        );
+    }
 
     /// **Une chaîne de requête vide ne pose pas de point d'interrogation.**
     ///

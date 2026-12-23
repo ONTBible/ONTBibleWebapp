@@ -378,6 +378,37 @@ jobs:
             [ "$lu" = "308 $vers" ] || { cat /tmp/ontbible.log; exit 1; }
           done
 
+          # ## Each page on its host — 23 December 2026
+          #
+          # The edge names the host in `x-ont-host`; without it nothing crosses,
+          # which is what the loop above measures. Here it is posed by hand, as
+          # CloudFront poses it: a page on the wrong host leaves for the right
+          # one in one hop, legacy forms included, and what acts stays put.
+          hotes=(
+            "ontbible.com /fr/bible https://app.ontbible.com/fr/bible"
+            "ontbible.com /fr/lire/bereshit/bereshit-1?v=1-3 https://app.ontbible.com/fr/bible/bereshit/bereshit-1?v=1-3"
+            "ontbible.com /fr/webapp/lexicon/bara https://app.ontbible.com/fr/lexicon/bara%CA%BE"
+            "app.ontbible.com /fr/why https://ontbible.com/fr/why"
+            "app.ontbible.com /fr/le-pourquoi https://ontbible.com/fr/why"
+          )
+          for triple in "${hotes[@]}"; do
+            read -r hote depuis vers <<< "$triple"
+            lu=$(curl -sS -o /dev/null -D - -H "x-ont-host: $hote" "http://127.0.0.1:3000$depuis" \
+                 | tr -d '\r' \
+                 | awk 'tolower($1)=="http/1.1"{c=$2} tolower($1)=="location:"{l=$2} END{print c" "l}')
+            printf '%-18s %-40s %s (attendu « 308 %s »)\n' "$hote" "$depuis" "$lu" "$vers"
+            [ "$lu" = "308 $vers" ] || { cat /tmp/ontbible.log; exit 1; }
+          done
+          # Served where asked: the page on its host, and what acts on both.
+          for paire in "app.ontbible.com /fr/bible" "ontbible.com /fr/why" \
+                       "app.ontbible.com /.well-known/apple-app-site-association" \
+                       "ontbible.com /.well-known/apple-app-site-association"; do
+            read -r hote chemin <<< "$paire"
+            code=$(curl -sS -o /dev/null -w '%{http_code}' -H "x-ont-host: $hote" "http://127.0.0.1:3000$chemin")
+            printf '%-18s %-40s %s\n' "$hote" "$chemin" "$code"
+            [ "$code" = "200" ] || { cat /tmp/ontbible.log; exit 1; }
+          done
+
           # `--tout` : toutes les fiches et toutes les unités, pas seulement la
           # liste fixe — c'est là que le vault écrit (#284).
           ./scripts/verifier-composition.py --tout

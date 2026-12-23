@@ -657,10 +657,15 @@ jobs:
       - name: Vérifier
         run: |
           sleep 10
-          for chemin in /fr /fr/bible /fr/why \
-                        /.well-known/apple-app-site-association; do
-            code=$(curl -sS -o /dev/null -w '%{http_code}' "https://ontbible.com$chemin")
-            printf '%-46s %s\n' "$chemin" "$code"
+          # Each page on its host since 23 December 2026: the showcase on
+          # `ontbible.com`, the webapp on `app.ontbible.com`, and the
+          # association file on both — iOS reads it on the host it links.
+          for adresse in https://ontbible.com/fr https://ontbible.com/fr/why \
+                         https://app.ontbible.com/fr/bible \
+                         https://ontbible.com/.well-known/apple-app-site-association \
+                         https://app.ontbible.com/.well-known/apple-app-site-association; do
+            code=$(curl -sS -o /dev/null -w '%{http_code}' "$adresse")
+            printf '%-62s %s\n' "$adresse" "$code"
             [ "$code" = "200" ] || exit 1
           done
 
@@ -680,7 +685,7 @@ jobs:
           # de CloudFront, qui porte déjà les trois renvois de domaine du §4. Un
           # `-L` suivrait la chaîne et rendrait 200 quelle que soit sa longueur :
           # ==il faut mesurer le premier saut, pas la destination finale.==
-          for depuis in /fr/lire /fr/lire/bereshit/bereshit-1 /fr/webapp /fr/webapp/bible/bereshit/bereshit-1 /fr/reader/bible/bereshit/bereshit-1; do
+          for depuis in /fr/bible /fr/lire /fr/lire/bereshit/bereshit-1 /fr/webapp /fr/webapp/bible/bereshit/bereshit-1 /fr/reader/bible/bereshit/bereshit-1; do
             lu=$(curl -sS -o /dev/null -D - "https://ontbible.com$depuis" \
                  | tr -d '\r' \
                  | awk 'tolower($1) ~ /^http/{c=$2} tolower($1)=="location:"{l=$2} END{print c" "l}')
@@ -690,20 +695,23 @@ jobs:
             # own addresses join the list.
             # And since the same day the webapp has no segment of its own.
             case "$depuis" in
+              /fr/bible)    cible="/fr/bible" ;;
               /fr/lire*)    cible="/fr/bible${depuis#/fr/lire}" ;;
               /fr/webapp)   cible="/fr/bible" ;;
               /fr/webapp/*) cible="/fr${depuis#/fr/webapp}" ;;
               /fr/reader*)  cible="/fr${depuis#/fr/reader}" ;;
             esac
-            printf '%-46s %s (attendu « 308 …%s »)\n' "$depuis" "$lu" "$cible"
+            printf '%-46s %s (attendu « 308 https://app.ontbible.com%s »)\n' "$depuis" "$lu" "$cible"
             # La comparaison porte sur la **fin** du `location`, et non sur son
             # égalité : un serveur a le droit d'écrire la cible en relatif comme
             # en absolu, et le nôtre la rend relative — mais un jour où un
             # intermédiaire la rendrait absolue, une garde qui exige l'égalité
             # rougirait sur un site sain. C'est la cible qu'on vérifie, pas sa
             # forme d'écriture.
+            # And since the evening of the 23rd, on the webapp's own host:
+            # the hop is absolute, and it is the only one.
             case "$lu" in
-              "308 $cible" | "308 https://ontbible.com$cible") ;;
+              "308 https://app.ontbible.com$cible") ;;
               *) exit 1 ;;
             esac
           done

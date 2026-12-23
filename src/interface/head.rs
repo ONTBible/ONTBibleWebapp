@@ -215,7 +215,12 @@ pub fn Head(
     // **Le canonique ramène à l'arbre officiel.** Une page servie sous
     // `/fr/webapp/…` déclare `/fr/liseuse/…` : sans quoi les moteurs voient
     // deux adresses pour un même texte et tranchent eux-mêmes.
-    let canonical = format!("{ORIGIN}{}", crate::domain::paths::canonical(&path));
+    //
+    // **On the page's own host** since 23 December 2026: the webapp's pages
+    // declare `app.ontbible.com`, the showcase's `ontbible.com`
+    // (`domain::hosts`). A canonical that names an address answering 308 is
+    // one the engines must second-guess.
+    let canonical = crate::domain::hosts::absolute(&crate::domain::paths::canonical(&path));
 
     // La bannière d'app, quand l'identifiant est connu.
     //
