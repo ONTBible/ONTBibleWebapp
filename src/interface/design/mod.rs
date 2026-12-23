@@ -25,6 +25,7 @@
 //! ne sait plus laquelle fait foi.
 
 pub mod animated_navigation;
+mod app_screen;
 pub mod avatar;
 mod block;
 mod blocks;
@@ -33,10 +34,12 @@ mod citation;
 mod comparison;
 mod correspondences;
 mod daily_card;
+mod device_showcase;
 mod digits;
 mod door;
 mod draft_notice;
 mod exergue;
+mod feature_cards;
 mod footer;
 mod grouped_list;
 mod header;
@@ -75,6 +78,7 @@ pub mod verse_selection;
 pub mod waiting;
 
 pub use animated_navigation::{direction, DirectionTracker};
+pub use app_screen::AppScreen;
 pub use avatar::Avatar;
 pub use block::Block;
 pub use blocks::Blocks;
@@ -83,10 +87,12 @@ pub use citation::Quote;
 pub use comparison::Comparison;
 pub use correspondences::{Correspondence, Correspondences};
 pub use daily_card::DailyCard;
+pub use device_showcase::DeviceShowcase;
 pub use digits::Stats;
 pub use door::{traverse, Door};
 pub use draft_notice::DraftNotice;
 pub use exergue::Epigraph;
+pub use feature_cards::{FeatureCard, FeatureCards};
 pub use footer::Footer;
 pub use grouped_list::{
     Badge, Chevron, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader,
