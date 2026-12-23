@@ -194,7 +194,26 @@ pub fn Sheet(
                     // toutes d'un coup, et la page d'avant reprend son adresse.
                     // Un lien suivi depuis l'intérieur part au `popstate` qui
                     // suit (voir `destination`).
-                    Some((depth, true)) => sheet_history::go(-(depth as i32)),
+                    Some((depth, true)) => {
+                        sheet_history::go(-(depth as i32));
+                        // **If the `popstate` never comes, go anyway.** Some
+                        // tabs do not fire it — Gloire's, on 23 December 2026:
+                        // the sheet closed and the reader stayed where he was.
+                        // The listener empties `destination` when it does
+                        // fire, so the link is followed once, never twice.
+                        if destination.get_value().is_some() {
+                            let navigate = navigate_on_close.clone();
+                            set_timeout(
+                                move || {
+                                    if let Some(path) = destination.try_get_value().flatten() {
+                                        destination.set_value(None);
+                                        navigate(&path, Default::default());
+                                    }
+                                },
+                                std::time::Duration::from_millis(600),
+                            );
+                        }
+                    }
                     _ => {
                         if let Some(path) = destination.get_value() {
                             // Ouverte d'emblée, et un lien suivi depuis
