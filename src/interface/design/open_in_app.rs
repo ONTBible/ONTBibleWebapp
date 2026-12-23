@@ -83,7 +83,9 @@ pub fn OpenInApp() -> impl IntoView {
             .map(str::to_string)
             .collect();
         match segments.as_slice() {
-            [.., bible, book, unit] if bible == "bible" && book != "part" => app_path(book, unit, ""),
+            [.., bible, book, unit] if bible == "bible" && book != "part" => {
+                app_path(book, unit, "")
+            }
             _ => "ont://".to_string(),
         }
     };
