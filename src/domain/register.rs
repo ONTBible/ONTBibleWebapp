@@ -397,7 +397,7 @@ pub fn same_name(a: &str, b: &str) -> bool {
 
 include!(concat!(env!("OUT_DIR"), "/latin_fold.rs"));
 
-fn fold(text: &str) -> String {
+pub(crate) fn fold(text: &str) -> String {
     text.split_whitespace()
         .map(|word| {
             word.chars()

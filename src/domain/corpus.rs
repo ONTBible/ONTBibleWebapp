@@ -692,6 +692,35 @@ pub fn lexicon_redirects(lemmas: &[String], renames: &[Rename]) -> Vec<(String, 
         table.entry(old).or_insert(lemma);
     }
 
+    // ── Puis la forme qu'on tape ─────────────────────────────────────────────
+    //
+    // Un lecteur qui écrit l'adresse à la main n'a ni `ḥ` ni `ə` sur son clavier :
+    // `hesed` et `ruah` rendaient 404 (relevé par le Vault, 23 décembre 2026). La
+    // forme repliée de chaque lemme vivant — et de chaque ancienne clé écrite —
+    // mène donc à sa fiche, par le même repli que les noms du registre.
+    //
+    // Elle passe **en dernier** : elle ne sait rien de ce qu'une adresse servait.
+    // Et une forme qui replie vers deux fiches distinctes n'est écrite **nulle
+    // part** : un 301 se met en cache sans expiration, et le lecteur qui serait
+    // tombé sur la mauvaise ne retrouverait plus l'autre. Mieux vaut une 404.
+    let mut folded: std::collections::BTreeMap<String, std::collections::BTreeSet<String>> =
+        std::collections::BTreeMap::new();
+    let sources = lemmas
+        .iter()
+        .map(|l| (l.as_str(), l.as_str()))
+        .chain(usable.iter().map(|r| (r.from.as_str(), r.to.as_str())));
+    for (source, target) in sources {
+        folded
+            .entry(super::register::fold(source))
+            .or_default()
+            .insert(target.to_string());
+    }
+    for (typed, targets) in folded {
+        if let [target] = Vec::from_iter(targets).as_slice() {
+            table.entry(typed).or_insert_with(|| target.clone());
+        }
+    }
+
     // L'exclusion, et c'est tout le sujet : une redirection ne capte jamais un
     // chemin qui est lui-même un lemme vivant.
     table
@@ -834,10 +863,8 @@ mod redirects {
     /// ne redonne `chesed`.
     #[test]
     fn a_written_rename_redirects_what_no_stripping_finds() {
-        assert_eq!(
-            with(&["ḥesed"], &[("chesed", "ḥesed")]),
-            vec![("chesed".into(), "ḥesed".into())]
-        );
+        let t = with(&["ḥesed"], &[("chesed", "ḥesed")]);
+        assert!(t.contains(&("chesed".into(), "ḥesed".into())), "{t:?}");
     }
 
     /// La clé d'avant septembre va droit au lemme vivant, en un seul saut :
@@ -877,9 +904,52 @@ mod redirects {
             }]
         );
         assert!(
-            lexicon_redirects(&lemmas, &pairs).is_empty(),
+            lexicon_redirects(&lemmas, &pairs)
+                .iter()
+                .all(|(old, _)| old != "chesed"),
             "une 301 vers une 404 est pire qu'une 404"
         );
+    }
+
+    /// L'adresse tapée sans diacritiques mène à la fiche.
+    #[test]
+    fn the_typed_form_leads_to_the_entry() {
+        let t = table(&["ḥesed", "ruaḥ", "bəmidbar"]);
+        assert!(t.contains(&("hesed".into(), "ḥesed".into())), "{t:?}");
+        assert!(t.contains(&("ruah".into(), "ruaḥ".into())), "{t:?}");
+        assert!(t.contains(&("bemidbar".into(), "bəmidbar".into())), "{t:?}");
+    }
+
+    /// Une fiche disparue garde sa forme tapée : `nahor` suit `naḥor` vers sa
+    /// nouvelle fiche, en un seul saut.
+    #[test]
+    fn the_typed_form_of_a_renamed_key_follows_it() {
+        let t = with(
+            &["naḥor-fils-de-teraḥ"],
+            &[("naḥor", "naḥor-fils-de-teraḥ")],
+        );
+        assert!(
+            t.contains(&("nahor".into(), "naḥor-fils-de-teraḥ".into())),
+            "{t:?}"
+        );
+        assert!(
+            t.contains(&("nahor-fils-de-terah".into(), "naḥor-fils-de-teraḥ".into())),
+            "{t:?}"
+        );
+    }
+
+    /// Deux fiches pour une forme tapée : aucune n'est sûre, donc aucune.
+    #[test]
+    fn an_ambiguous_typed_form_redirects_nowhere() {
+        let t = table(&["ṭov", "tôv"]);
+        assert!(t.iter().all(|(old, _)| old != "tov"), "{t:?}");
+    }
+
+    /// La forme tapée ne capte jamais un lemme vivant.
+    #[test]
+    fn the_typed_form_never_captures_a_live_lemma() {
+        let t = table(&["hesed", "ḥesed"]);
+        assert!(t.iter().all(|(old, _)| old != "hesed"), "{t:?}");
     }
 
     #[test]
