@@ -40,6 +40,8 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  # To convoke `eprouver` by hand on the PR's branch — see the last step.
+  actions: write
 
 jobs:
   recopier:
@@ -99,25 +101,26 @@ jobs:
           fi
 
           branche="journal-$(date +%Y%m%d-%H%M%S)"
-          git config user.name "Journal"
-          git config user.email "journal@ontbible.invalid"
-          git switch -c "$branche"
-          git add SYNCHRONISATION.md
 
-          # Les corps multi-lignes passent par des fichiers : écrits en clair
-          # dans le YAML, leurs lignes vides referment le bloc littéral, et
-          # l'erreur se lit comme une faute de syntaxe très loin de sa cause.
-          {
-            echo "Rapporter le journal depuis le vault"
-            echo
-            echo "La source est ONTBible/ONTBibleTranslation. Cette copie est"
-            echo "engendree : elle ne s'edite pas ici, et son en-tete le dit."
-            echo
-            echo "Ouvert par le workflow Journal."
-          } > .message
-          git commit -F .message
-          rm .message
-          git push origin "$branche"
+          # **The commit goes through the API, because `main` demands signed
+          # commits.** A `git commit` inside the job is not signed, and the PR
+          # could never be merged. A commit created through the Git Data API
+          # with the workflow's token is signed by GitHub. Blob, tree, commit,
+          # then the branch — the model of the app's receiver.
+          parent=$(git rev-parse HEAD)
+          arbre_parent=$(git rev-parse "HEAD^{tree}")
+          base64 -w0 SYNCHRONISATION.md > contenu.b64
+          jq -n --rawfile c contenu.b64 '{content: $c, encoding: "base64"}' > blob.json
+          blob=$(gh api "repos/$GITHUB_REPOSITORY/git/blobs" --input blob.json -q .sha)
+          arbre=$(jq -n --arg base "$arbre_parent" --arg blob "$blob" \
+            '{base_tree: $base, tree: [{path: "SYNCHRONISATION.md", mode: "100644", type: "blob", sha: $blob}]}' \
+            | gh api "repos/$GITHUB_REPOSITORY/git/trees" --input - -q .sha)
+          commit=$(jq -n --arg arbre "$arbre" --arg parent "$parent" \
+            --arg message "$(printf 'Rapporter le journal depuis le vault\n\nLa source est ONTBible/ONTBibleTranslation. Cette copie est\nengendree : elle ne s edite pas ici, et son en-tete le dit.\n\nOuvert par le workflow Journal.')" \
+            '{message: $message, tree: $arbre, parents: [$parent]}' \
+            | gh api "repos/$GITHUB_REPOSITORY/git/commits" --input - -q .sha)
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/heads/$branche" -f sha="$commit" > /dev/null
+          rm contenu.b64 blob.json
 
           {
             echo "Le journal a change a sa source. Cette PR met la copie a jour."
@@ -146,3 +149,11 @@ jobs:
           gh pr create --title "Rapporter le journal depuis le vault" \
                        --body-file .corps --base "$base" --head "$branche"
           rm .corps
+
+          # **And `eprouver` is convoked by hand.** A PR opened with the
+          # workflow's token triggers no workflow — GitHub's guard against
+          # loops — so the required check would never report, and the PR
+          # would wait for a judge nobody called. `workflow_dispatch` is the
+          # exception the token may use, and `eprouver` accepts it since
+          # 10 December 2026: same name, same steps, same commit.
+          gh workflow run eprouver.yml --ref "$branche"
