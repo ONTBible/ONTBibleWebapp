@@ -243,11 +243,13 @@ pub const PATHS: [&str; 0] = [];
 /// iOS ne relit ce fichier **qu'à l'installation ou à la mise à jour de
 /// l'app**, derrière le CDN d'Apple. La correction vaut pour les installations
 /// à venir ; l'appareil qui a déjà le mauvais cache le garde.
-pub const EXCLUDED: [&str; 3] = [
+pub const EXCLUDED: [&str; 4] = [
     // Les deux arbres, parce que l'habillage décide lequel sert — et qu'un
     // lecteur qui a choisi « l'application » arrive sur le second.
     "/fr/liseuse/compte*",
     "/fr/webapp/compte*",
+    // The webapp's account since it lost its segment (23 December 2026).
+    "/fr/account*",
     // Hors des arbres : les trois routes qui *agissent* — `start`, `callback`,
     // `sign_out`. Aucun motif inclus ne les attrape aujourd'hui ; celui-ci est
     // écrit pour le jour où l'un d'eux s'élargira. ==Une route qui porte un

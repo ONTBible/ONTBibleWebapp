@@ -159,7 +159,8 @@ fn skin_script() -> String {
     // qui disent la même chose finissent par en dire deux différentes.
     let reader = Tree::ALL
         .iter()
-        .map(|tree| format!("'{}'", tree.root()))
+        .flat_map(|tree| tree.prefixes())
+        .map(|prefix| format!("'{prefix}'"))
         .collect::<Vec<_>>()
         .join(",");
     let fonts = Font::ALL
@@ -423,8 +424,13 @@ pub fn App() -> impl IntoView {
                     // The edition's routes left on 23 December 2026 and live in
                     // `legacy-ui/reader_routes.rs`: every `/fr/reader/…` address
                     // is answered upstream by a 308 to its webapp twin.
+                    //
+                    // And the webapp lost its own segment the same day: it lives
+                    // at `/fr/bible`, `/fr/lexicon`… (`Tree::WEBAPP_SECTIONS`), so
+                    // that `app.ontbible.com/fr/bible/…` reads as the app. Every
+                    // `/fr/webapp/…` address is answered by a 308 too.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("bible"))
+                        path=(StaticSegment("fr"), StaticSegment("bible"))
                         view=Read
                         ssr=SsrMode::Async
                     />
@@ -435,7 +441,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("bible"),
                             StaticSegment("part"),
                             ParamSegment("partie"),
@@ -446,7 +451,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                         )
@@ -458,7 +462,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                             ParamSegment("unite"),
@@ -467,12 +470,12 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("qahal"))
+                        path=(StaticSegment("fr"), StaticSegment("qahal"))
                         view=Qahal
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("chuqqot"))
+                        path=(StaticSegment("fr"), StaticSegment("chuqqot"))
                         view=Chuqqot
                         ssr=SsrMode::Async
                     />
@@ -484,7 +487,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("account"),
                             StaticSegment("reading"),
                         )
@@ -496,14 +498,13 @@ pub fn App() -> impl IntoView {
                     // la Bible. En rendu par flux, la `Head` de la Bible, posée dans un
                     // `Suspense`, arriverait après coup.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("account"))
+                        path=(StaticSegment("fr"), StaticSegment("account"))
                         view=Account
                         ssr=SsrMode::Async
                     />
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("account"),
                             StaticSegment("highlights"),
                         )
@@ -513,7 +514,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("account"),
                             StaticSegment("profile"),
                         )
@@ -523,7 +523,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("search"),
                         )
                         view=Search
@@ -533,7 +532,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("lexicon"),
                             StaticSegment("pronunciation"),
                         )
@@ -543,7 +541,6 @@ pub fn App() -> impl IntoView {
                     <Route
                         path=(
                             StaticSegment("fr"),
-                            StaticSegment("webapp"),
                             StaticSegment("lexicon"),
                             ParamSegment("lemme"),
                         )
@@ -551,7 +548,7 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("lexicon"))
+                        path=(StaticSegment("fr"), StaticSegment("lexicon"))
                         view=Lexicon
                         ssr=SsrMode::Async
                     />
@@ -660,7 +657,7 @@ mod skin_tests {
     fn static_routes_precede_the_book_route() {
         let source = include_str!("app.rs");
         let book = source
-            .find(r#"StaticSegment("webapp"), ParamSegment("livre")"#)
+            .find(r#"StaticSegment("bible"), ParamSegment("livre")"#)
             .or_else(|| source.find("ParamSegment(\"livre\")"))
             .expect("la route du livre doit exister");
 
@@ -720,11 +717,10 @@ mod skin_tests {
                 font.attribute()
             );
         }
-        for tree in Tree::ALL {
+        for prefix in Tree::ALL.iter().flat_map(|tree| tree.prefixes()) {
             assert!(
-                script.contains(&format!("'{}'", tree.root())),
-                "le script ignore la racine {}",
-                tree.root()
+                script.contains(&format!("'{prefix}'")),
+                "le script ignore le préfixe {prefix}"
             );
         }
         // Et rien qui ressemble à un chemin sans être dans la table.
@@ -732,8 +728,8 @@ mod skin_tests {
             .split('\'')
             .filter(|piece| piece.starts_with("/fr"))
             .collect();
-        let roots: Vec<String> = Tree::ALL.iter().map(|a| a.root()).collect();
-        assert_eq!(paths, roots, "le script nomme un chemin hors table");
+        let prefixes: Vec<String> = Tree::ALL.iter().flat_map(|a| a.prefixes()).collect();
+        assert_eq!(paths, prefixes, "le script nomme un chemin hors table");
     }
 
     /// ## Les trois clauses de la règle sont dans le script
@@ -819,7 +815,8 @@ mod skin_tests {
     /// Le témoin de la règle elle-même, depuis le côté qui l'emploie.
     #[test]
     fn rule_does_bound_the_reader() {
-        assert!(is_reader("/fr/webapp/bereshit/bereshit-1"));
+        assert!(is_reader("/fr/bible/bereshit/bereshit-1"));
         assert!(!is_reader("/fr"));
+        assert!(!is_reader("/fr/why"));
     }
 }

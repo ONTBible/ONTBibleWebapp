@@ -458,12 +458,38 @@ impl Tree {
         }
     }
 
-    /// La racine, barre comprise — `/fr/liseuse` ou `/fr/webapp`.
+    /// The webapp's sections — the first segment of each of its addresses.
+    ///
+    /// Since 23 December 2026 the webapp has no segment of its own: it lives at
+    /// `/fr/bible`, `/fr/lexicon`… so that `app.ontbible.com/fr/bible/…` reads
+    /// as the app (Gloire's decision, step 2 of the redesign). Its membership
+    /// is therefore told by these words, never by the prefix `/fr`, which the
+    /// showcase pages share.
+    pub const WEBAPP_SECTIONS: [&'static str; 6] =
+        ["bible", "lexicon", "qahal", "chuqqot", "account", "search"];
+
+    /// La racine, barre comprise — `/fr/reader`, ou `/fr` pour la webapp.
     ///
     /// Sans barre finale : elle se concatène avec une suite qui commence par la
-    /// sienne, de sorte que la racine seule reste une adresse valide.
+    /// sienne.
     pub fn root(self) -> String {
-        format!("/fr/{}", self.segment())
+        match self {
+            Tree::Reader => format!("/fr/{}", self.segment()),
+            Tree::Webapp => "/fr".to_string(),
+        }
+    }
+
+    /// The prefixes that place a path in this tree — the root for the retired
+    /// edition, one per section for the webapp. The head script reads the same
+    /// list (`app.rs::skin_script`), so both sides decide alike.
+    pub fn prefixes(self) -> Vec<String> {
+        match self {
+            Tree::Reader => vec![self.root()],
+            Tree::Webapp => Self::WEBAPP_SECTIONS
+                .iter()
+                .map(|section| format!("{}/{section}", self.root()))
+                .collect(),
+        }
     }
 
     /// L'arbre que désigne un chemin, s'il en désigne un.
@@ -474,8 +500,9 @@ impl Tree {
     pub fn from_path(path: &str) -> Option<Tree> {
         let path = path.trim_end_matches('/');
         Tree::ALL.into_iter().find(|tree| {
-            let root = tree.root();
-            path == root || path.starts_with(&format!("{root}/"))
+            tree.prefixes()
+                .iter()
+                .any(|prefix| path == prefix || path.starts_with(&format!("{prefix}/")))
         })
     }
 
@@ -1224,21 +1251,25 @@ mod tests {
     fn tree_is_recognized_without_overflow() {
         assert_eq!(Tree::from_path("/fr/reader"), Some(Tree::Reader));
         assert_eq!(Tree::from_path("/fr/reader/"), Some(Tree::Reader));
-        assert_eq!(
-            Tree::from_path("/fr/webapp/bible/bereshit"),
-            Some(Tree::Webapp)
-        );
-        assert_eq!(Tree::from_path("/fr/webappnt-ils"), None);
+        assert_eq!(Tree::from_path("/fr/bible/bereshit"), Some(Tree::Webapp));
+        assert_eq!(Tree::from_path("/fr/lexicon"), Some(Tree::Webapp));
+        assert_eq!(Tree::from_path("/fr/bibles"), None);
+        // The old segment is no tree any more: it is redirected (`main.rs`).
+        assert_eq!(Tree::from_path("/fr/webapp/bible/bereshit"), None);
+        assert_eq!(Tree::from_path("/fr/why"), None);
         assert_eq!(Tree::from_path("/fr/liseusement"), None);
         assert_eq!(Tree::from_path("/fr"), None);
         assert_eq!(Tree::from_path("/fr/app"), None);
     }
 
-    /// La racine d'un arbre se compose de son segment, et d'aucun littéral.
+    /// Every prefix of a tree starts at its root, and the trees do not overlap.
     #[test]
-    fn root_comes_from_segment() {
+    fn prefixes_start_at_the_root() {
         for tree in super::Tree::ALL {
-            assert_eq!(tree.root(), format!("/fr/{}", tree.segment()));
+            for prefix in tree.prefixes() {
+                assert!(prefix.starts_with(&tree.root()), "{prefix}");
+                assert_eq!(super::Tree::from_path(&prefix), Some(tree), "{prefix}");
+            }
             assert_eq!(tree.other().other(), tree);
             assert_ne!(tree.other(), tree);
         }
@@ -1495,10 +1526,6 @@ mod reader_tests {
             "/fr/l-auteur",
             "/fr/app",
             "/fr/what-ont-is-not",
-            // Elle montre du corpus, et elle garde pourtant la nuit : elle
-            // porte une ouverture, et une ouverture ne survit pas au clair.
-            "/fr/search",
-            "/fr/search?q=ruach",
             "/fr/privacy",
             "/fr/terms",
             "/",
@@ -1514,7 +1541,7 @@ mod reader_tests {
     /// le jour où l'une d'elles naîtra, personne ne pensera à revenir ici.
     #[test]
     fn prefix_does_not_overflow_into_neighbor_word() {
-        for path in ["/fr/webappnt-ils", "/fr/lexiquement", "/fr/webapp-moi"] {
+        for path in ["/fr/biblement", "/fr/lexiconnes", "/fr/searching"] {
             assert!(!is_reader(path), "{path} n'est pas la liseuse");
         }
     }
@@ -1522,7 +1549,7 @@ mod reader_tests {
     /// La barre finale ne change rien — un routeur peut la poser ou non.
     #[test]
     fn trailing_slash_has_no_effect() {
-        assert!(is_reader("/fr/webapp/"));
+        assert!(is_reader("/fr/bible/"));
         assert!(!is_reader("/fr/"));
     }
 }

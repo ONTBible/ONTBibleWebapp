@@ -457,58 +457,23 @@ async fn main() {
                     // officielle du texte, et un lien reçu doit mener à la forme
                     // qui s'indexe. La préférence du lecteur corrigera ensuite,
                     // à l'arrivée.
-                    if let Some(target) = legacy_path(path) {
+                    // Une ancienne adresse de fiche peut aussi viser un lemme
+                    // renommé : on suit les deux renvois **en un seul saut**,
+                    // `/fr/webapp/lexicon/naḥor` droit sur la fiche vivante.
+                    let legacy = legacy_path(path);
+                    let candidate = legacy.as_deref().unwrap_or(path);
+                    let renamed = lexicon_rename(candidate, &redirects);
+                    if let Some(target) = renamed.or(legacy) {
                         let target = with_query_string(target, query.uri().query());
                         return axum::response::IntoResponse::into_response(
                             axum::response::Redirect::permanent(&target),
                         );
                     }
-
-                    // **Les anciens lemmes, sous les deux arbres.** Le préfixe
-                    // était `/fr/lexique/` quand le lexique vivait à la racine,
-                    // puis `/fr/{arbre}/lexique/`, et il est composé par
-                    // `paths::lexicon` depuis que les adresses sont passées à
-                    // l'anglais — écrit à la main, il a rendu « adam »
-                    // injoignable une seconde fois, le 10 décembre 2026. Chercher l'un
-                    // sans l'autre laissait « adam » injoignable — trouvé par la
-                    // garde de composition, qui visite les deux arbres depuis
-                    // qu'il y en a deux.
-                    let under_lexicon =
-                        ontbible::domain::reading::Tree::ALL
-                            .into_iter()
-                            .find_map(|tree| {
-                                path.strip_prefix(&format!(
-                                    "{}/",
-                                    ontbible::domain::paths::lexicon(tree)
-                                ))
-                                .map(|lemma| (tree, lemma))
-                            });
-                    if let Some((tree, lemma)) = under_lexicon {
-                        let decoded = percent_encoding::percent_decode_str(lemma)
-                            .decode_utf8_lossy()
-                            .into_owned();
-                        if let Some(target) = redirects.get(&decoded) {
-                            // **301 et non 302** — l'ancienne adresse ne
-                            // reviendra pas, et c'est la décision de l'auteur :
-                            // un moteur qui la détient doit transférer son
-                            // ancienneté à la nouvelle, ce qu'un 302 ne fait pas.
-                            let target = format!(
-                                "{}/{}",
-                                ontbible::domain::paths::lexicon(tree),
-                                percent_encoding::utf8_percent_encode(
-                                    target,
-                                    percent_encoding::NON_ALPHANUMERIC,
-                                )
-                            );
-                            return axum::response::IntoResponse::into_response(
-                                axum::response::Redirect::permanent(&target),
-                            );
-                        }
-                    }
                     next.run(query).await
                 }
             }
         }))
+
         // Le HTML n'est pas gardé, et il le **dit**.
         //
         // En pratique il ne l'était déjà pas : CloudFront ne le retient pas, et
@@ -637,6 +602,39 @@ fn with_query_string(target: String, query: Option<&str>) -> String {
 /// Toutes mènent à l'arbre **canonique**. Un lien reçu doit ouvrir la forme qui
 /// s'indexe ; ce que le lecteur préfère se règle à l'arrivée, pas dans le lien
 /// qu'on lui a envoyé.
+/// Le renvoi d'une fiche dont le lemme a changé, s'il y en a un.
+///
+/// **Les anciens lemmes, sous les deux arbres.** Le préfixe était
+/// `/fr/lexique/` quand le lexique vivait à la racine, puis
+/// `/fr/{arbre}/lexique/`, et il est composé par `paths::lexicon` depuis que
+/// les adresses sont passées à l'anglais — écrit à la main, il a rendu « adam »
+/// injoignable une seconde fois, le 10 décembre 2026.
+///
+/// **301 et non 302** — l'ancienne adresse ne reviendra pas, et c'est la
+/// décision de l'auteur : un moteur qui la détient doit transférer son
+/// ancienneté à la nouvelle, ce qu'un 302 ne fait pas.
+#[cfg(feature = "ssr")]
+fn lexicon_rename(
+    path: &str,
+    redirects: &std::collections::HashMap<String, String>,
+) -> Option<String> {
+    let (tree, lemma) = ontbible::domain::reading::Tree::ALL
+        .into_iter()
+        .find_map(|tree| {
+            path.strip_prefix(&format!("{}/", ontbible::domain::paths::lexicon(tree)))
+                .map(|lemma| (tree, lemma))
+        })?;
+    let decoded = percent_encoding::percent_decode_str(lemma)
+        .decode_utf8_lossy()
+        .into_owned();
+    let target = redirects.get(&decoded)?;
+    Some(format!(
+        "{}/{}",
+        ontbible::domain::paths::lexicon(tree),
+        percent_encoding::utf8_percent_encode(target, percent_encoding::NON_ALPHANUMERIC)
+    ))
+}
+
 /// The host the visitor asked for. API Gateway refuses any `Host` but its
 /// own, so CloudFront forwards everything except it, and its edge function
 /// passes the original on under this name (`infra/domaines.tf`). It is set at
@@ -747,7 +745,10 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
         else {
             continue;
         };
-        // `/fr/webapp/bible…`, `/fr/webapp/compte…` : déjà en place.
+        // `/fr/webapp/bible…`, `/fr/webapp/compte…` were the webapp's own
+        // addresses until 23 December 2026, when it lost its segment: they keep
+        // their suite under the new root, and the French words still cross the
+        // translation that follows.
         if legacy == "/fr/webapp"
             && [
                 "/bible",
@@ -763,7 +764,7 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
             .iter()
             .any(|live| next == *live || next.starts_with(&format!("{live}/")))
         {
-            return None;
+            return Some(format!("{root}{next}"));
         }
         return Some(format!("{root}/bible{next}"));
     }
@@ -776,6 +777,11 @@ fn legacy_path_by_age(path: &str) -> Option<String> {
         ("/fr/compte", paths::account(Tree::CANONICAL)),
         ("/fr/rechercher", paths::search(Tree::CANONICAL)),
     ] {
+        // Since the webapp lost its segment, `/fr/qahal` *is* the tab again:
+        // renvoyer une adresse vers elle-même serait une boucle.
+        if target == old {
+            continue;
+        }
         if path == old {
             return Some(target);
         }
@@ -928,15 +934,15 @@ mod redirect_tests {
         let app = Some("app.ontbible.com");
         assert_eq!(
             app_host_entry(app, "/").as_deref(),
-            Some("/fr/webapp/bible")
+            Some("/fr/bible")
         );
         assert_eq!(
             app_host_entry(app, "/fr").as_deref(),
-            Some("/fr/webapp/bible")
+            Some("/fr/bible")
         );
         assert_eq!(
             app_host_entry(app, "/fr/").as_deref(),
-            Some("/fr/webapp/bible")
+            Some("/fr/bible")
         );
         // A page of the app is served where it is asked.
         assert_eq!(app_host_entry(app, "/fr/webapp/lexicon"), None);
@@ -950,22 +956,22 @@ mod redirect_tests {
     #[test]
     fn edition_paths_lead_to_the_webapp() {
         for (from, to) in [
-            ("/fr/reader", "/fr/webapp"),
-            ("/fr/reader/bible", "/fr/webapp/bible"),
+            ("/fr/reader", "/fr/bible"),
+            ("/fr/reader/bible", "/fr/bible"),
             (
                 "/fr/reader/bible/bereshit/bereshit-1",
-                "/fr/webapp/bible/bereshit/bereshit-1",
+                "/fr/bible/bereshit/bereshit-1",
             ),
-            ("/fr/reader/lexicon/bara", "/fr/webapp/lexicon/bara"),
-            ("/fr/liseuse/lexique/bara", "/fr/webapp/lexicon/bara"),
+            ("/fr/reader/lexicon/bara", "/fr/lexicon/bara"),
+            ("/fr/liseuse/lexique/bara", "/fr/lexicon/bara"),
             (
                 "/fr/lire/bereshit/bereshit-1",
-                "/fr/webapp/bible/bereshit/bereshit-1",
+                "/fr/bible/bereshit/bereshit-1",
             ),
         ] {
             assert_eq!(legacy_path(from).as_deref(), Some(to), "{from}");
         }
-        assert_eq!(legacy_path("/fr/webapp/bible"), None);
+        assert_eq!(legacy_path("/fr/bible"), None);
         assert_eq!(legacy_path("/fr/why"), None);
         assert_eq!(legacy_path("/fr/compte/retour"), None);
     }
@@ -982,8 +988,9 @@ mod redirect_tests {
             ),
             ("/fr/webapp", paths::bible(k)),
             ("/fr/webapp/bereshit", paths::book(k, "bereshit")),
-            ("/fr/qahal", paths::qahal(k)),
-            ("/fr/chuqqot", paths::chuqqot(k)),
+            ("/fr/webapp/qahal", paths::qahal(k)),
+            ("/fr/webapp/chuqqot", paths::chuqqot(k)),
+            ("/fr/webapp/lexique/bara", paths::entry(k, "bara")),
             ("/fr/lexique", paths::lexicon(k)),
             ("/fr/lexique/bara", paths::entry(k, "bara")),
             ("/fr/compte", paths::account(k)),
@@ -1064,30 +1071,30 @@ mod redirect_tests {
             ("/fr/conditions", "/fr/terms"),
             ("/fr/assistance", "/fr/support"),
             ("/fr/accessibilite", "/fr/accessibility"),
-            ("/fr/liseuse/bible", "/fr/webapp/bible"),
+            ("/fr/liseuse/bible", "/fr/bible"),
             (
                 "/fr/liseuse/bible/partie/torah",
-                "/fr/webapp/bible/part/torah",
+                "/fr/bible/part/torah",
             ),
             (
                 "/fr/liseuse/bible/bereshit/bereshit-1",
-                "/fr/webapp/bible/bereshit/bereshit-1",
+                "/fr/bible/bereshit/bereshit-1",
             ),
-            ("/fr/liseuse/lexique/bara", "/fr/webapp/lexicon/bara"),
+            ("/fr/liseuse/lexique/bara", "/fr/lexicon/bara"),
             (
                 "/fr/webapp/lexique/prononciation",
-                "/fr/webapp/lexicon/pronunciation",
+                "/fr/lexicon/pronunciation",
             ),
-            ("/fr/webapp/compte/lecture", "/fr/webapp/account/reading"),
+            ("/fr/webapp/compte/lecture", "/fr/account/reading"),
             (
                 "/fr/webapp/compte/surlignages",
-                "/fr/webapp/account/highlights",
+                "/fr/account/highlights",
             ),
-            ("/fr/webapp/compte/profil", "/fr/webapp/account/profile"),
-            ("/fr/liseuse/rechercher", "/fr/webapp/search"),
+            ("/fr/webapp/compte/profil", "/fr/account/profile"),
+            ("/fr/liseuse/rechercher", "/fr/search"),
             (
                 "/fr/lire/bereshit/bereshit-1",
-                "/fr/webapp/bible/bereshit/bereshit-1",
+                "/fr/bible/bereshit/bereshit-1",
             ),
         ] {
             assert_eq!(
@@ -1102,7 +1109,11 @@ mod redirect_tests {
     /// à un mot de la table : seuls les segments de structure se traduisent.
     #[test]
     fn corpus_identifier_is_not_translated() {
-        assert_eq!(legacy_path("/fr/webapp/bible/compte/lecture"), None);
-        assert_eq!(legacy_path("/fr/webapp/bible/bereshit/partie"), None);
+        assert_eq!(
+            legacy_path("/fr/webapp/bible/compte/lecture"),
+            Some("/fr/bible/compte/lecture".to_string())
+        );
+        assert_eq!(legacy_path("/fr/bible/compte/lecture"), None);
+        assert_eq!(legacy_path("/fr/bible/bereshit/partie"), None);
     }
 }
