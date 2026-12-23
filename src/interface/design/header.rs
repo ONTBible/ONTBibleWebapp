@@ -158,13 +158,11 @@ pub fn Header(
                 aria-label="Navigation principale"
                 class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.8rem] uppercase tracking-[0.09em] sm:gap-x-6 sm:gap-y-2 sm:text-sm sm:tracking-caps"
             >
-                // « Lire » et « Lexique » en tête, et ce n'est pas un détail
-                // d'ordre : ce sont le corpus, le reste est le discours sur le
-                // corpus. Tant qu'ils manquaient, la liseuse existait sans
-                // qu'aucun lien n'y mène — on y arrivait en tapant une adresse,
-                // ou par le renvoi du verset du jour. Ce n'était pas un chemin.
+                // « Lire » en tête : c'est le corpus, le reste est le discours
+                // sur le corpus. The lexicon left this menu on 23 December 2026
+                // (Gloire): it is reached from inside the reader, where the
+                // webapp's own tab bar carries it.
                 <A href=crate::domain::paths::bible(crate::interface::tree::current_tree()) attr:class=LINK>"Lire"</A>
-                <A href=crate::domain::paths::lexicon(crate::interface::tree::current_tree()) attr:class=LINK>"Lexique"</A>
                 <A href="/fr/why" attr:class=LINK>"Le pourquoi"</A>
                 <A href="/fr/what-ont-is-not" attr:class=LINK>"Ce que l'ONT n'est pas"</A>
                 <A href="/fr/app" attr:class=LINK>"L'app"</A>
