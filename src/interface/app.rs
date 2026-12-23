@@ -12,7 +12,6 @@ use crate::interface::pages::{
     Lexicon, Negations, Part, Passage, Privacy, Profile, Pronunciation, Qahal, Read, Search,
     Settings, Support, Terms, Why,
 };
-use crate::interface::tree::under_tree;
 
 /// L'enveloppe HTML rendue par le serveur.
 ///
@@ -319,46 +318,6 @@ pub fn App() -> impl IntoView {
                 crate::interface::shortcuts::listen_to_keyboard();
             }
             <crate::interface::design::DirectionTracker />
-            // Le segment de langue est délibéré (§4) : il épargne une migration
-            // le jour d'une édition anglaise, et il ne coûte que trois
-            // caractères. C'est `main.rs` qui envoie « / » vers « /fr ».
-            // Pas d'en-tête ici : `Hero` le porte, pour que l'ouverture
-            // soit une seule unité qui remplit l'écran. Les pages sans
-            // ouverture — les légales, l'erreur — posent le leur.
-            // **L'en-tête du site sous l'arbre de l'édition.**
-            //
-            // Il est rendu **ici et pas dans `ReadingPage`**, et ce n'est pas
-            // une préférence de rangement : mesuré le 30 septembre 2026, posé
-            // là-bas il rompt l'hydratation à `bloc.rs:106`, parce que cette
-            // racine gouverne déjà le pied sous la condition voisine.
-            //
-            // ==Un second rendu d'un composant que la racine gouverne déjà est
-            // un désaccord qui attend son tour.==
-            //
-            // Les pages hors arbre — l'accueil, « Le pourquoi » — portent le
-            // leur : `Hero` pour la première, la page elle-même pour les
-            // autres. D'où la double condition : une page de liseuse **et**
-            // l'arbre de l'édition.
-            // **L'en-tête du site, sous l'arbre de l'édition seulement.**
-            //
-            // Rendu **ici et pas dans `ReadingPage`** : mesuré le 30
-            // septembre 2026, posé là-bas il rompt l'hydratation à
-            // `bloc.rs:106`, parce que cette racine gouverne déjà le pied
-            // sous une condition voisine.
-            //
-            // ==Un second rendu d'un composant que la racine gouverne déjà
-            // est un désaccord qui attend son tour.==
-            //
-            // Avant `<main>`, et pas après : un en-tête posé sous le contenu
-            // casse l'ordre du document, et un lecteur d'écran le lit en
-            // dernier.
-            //
-            // Les pages hors arbre portent le leur — `Hero` pour l'accueil,
-            // la page elle-même pour les légales. D'où la double condition :
-            // une page de liseuse **et** l'arbre de l'édition.
-            <Show when=move || under_tree(crate::domain::reading::Tree::Reader).get()>
-                <crate::interface::design::Header />
-            </Show>
             <main id="contenu">
                 <Routes fallback=NotFound>
                     // `SsrMode::Async` : le serveur attend le verset du jour et
@@ -461,138 +420,9 @@ pub fn App() -> impl IntoView {
                     // `both_trees_carry_the_same_routes` — et non par
                     // la discipline : ==une redondance qu'aucune mesure ne
                     // garde finit par cesser d'en être une.==
-                    <Route
-                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("bible"))
-                        view=Read
-                        ssr=SsrMode::Async
-                    />
-                    // **Avant celle du livre, et l'ordre compte.** Sans quoi
-                    // `/fr/liseuse/bible/partie` ressemble à un livre nommé
-                    // « partie ». Aucun identifiant de livre n'est un mot
-                    // français — ce sont des translittérations de l'hébreu.
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("bible"),
-                            StaticSegment("part"),
-                            ParamSegment("partie"),
-                        )
-                        view=Part
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("bible"),
-                            ParamSegment("livre"),
-                        )
-                        view=Book
-                        ssr=SsrMode::Async
-                    />
-                    // La route des liens partagés depuis l'app. Voir
-                    // `interface::association`.
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("bible"),
-                            ParamSegment("livre"),
-                            ParamSegment("unite"),
-                        )
-                        view=Passage
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("qahal"))
-                        view=Qahal
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("chuqqot"))
-                        view=Chuqqot
-                        ssr=SsrMode::Async
-                    />
-                    // Le compte, et les réglages qui en dépendent. Les trois
-                    // routes qui *agissent* — aller, retour, partir — restent
-                    // dans `main.rs`, hors des arbres : elles écrivent des
-                    // cookies, et `/fr/compte/retour` est l'adresse déclarée
-                    // chez Google et GitHub.
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("account"),
-                            StaticSegment("reading"),
-                        )
-                        view=Settings
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("account"))
-                        view=Account
-                    />
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("account"),
-                            StaticSegment("highlights"),
-                        )
-                        view=Highlights
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("account"),
-                            StaticSegment("profile"),
-                        )
-                        view=Profile
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("search"),
-                        )
-                        view=Search
-                        ssr=SsrMode::Async
-                    />
-                    // `pronunciation` avant le lemme, même piège que `part`.
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("lexicon"),
-                            StaticSegment("pronunciation"),
-                        )
-                        view=Pronunciation
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(
-                            StaticSegment("fr"),
-                            StaticSegment("reader"),
-                            StaticSegment("lexicon"),
-                            ParamSegment("lemme"),
-                        )
-                        view=Entry
-                        ssr=SsrMode::Async
-                    />
-                    <Route
-                        path=(StaticSegment("fr"), StaticSegment("reader"), StaticSegment("lexicon"))
-                        view=Lexicon
-                        ssr=SsrMode::Async
-                    />
-
-                    // ── L'arbre « webapp » ───────────────────────────────────
-                    //
-                    // Le jumeau du bloc ci-dessus, segment pour segment. La
-                    // symétrie est éprouvée, pas confiée à la relecture.
+                    // The edition's routes left on 23 December 2026 and live in
+                    // `legacy-ui/reader_routes.rs`: every `/fr/reader/…` address
+                    // is answered upstream by a 308 to its webapp twin.
                     <Route
                         path=(StaticSegment("fr"), StaticSegment("webapp"), StaticSegment("bible"))
                         view=Read
@@ -966,54 +796,23 @@ mod skin_tests {
     /// que l'autre arbre ne connaît pas, et la bascule y mènerait à un 404 —
     /// silencieusement, puisque `paths::path_in` se contente de remplacer la
     /// racine.
+    /// The edition is retired: no route may serve its tree any more.
+    /// A `/fr/reader/…` page that renders would bypass the 308 that sends
+    /// shared links to the webapp, and ship a second chrome nobody maintains.
     #[test]
-    fn both_trees_carry_the_same_routes() {
-        use crate::domain::reading::Tree;
-
+    fn no_route_serves_the_retired_edition() {
         let source = include_str!("app.rs");
-        let mut views = std::collections::BTreeMap::new();
-
-        for tree in Tree::ALL {
-            let marked = format!("StaticSegment(\"{}\")", tree.segment());
-            let mut sequences = Vec::new();
-            for block in source.split("<Route").skip(1) {
-                let Some(end) = block.find("view=") else {
-                    continue;
-                };
-                let (path, after) = block.split_at(end);
-                if !path.contains(&marked) {
-                    continue;
-                }
-                // Ce qui suit la racine, segments normalisés : le nom de l'arbre
-                // en est retiré, de sorte que les deux jeux deviennent
-                // comparables terme à terme.
-                let next: Vec<String> = path
-                    .split("Segment(\"")
-                    .skip(1)
-                    .filter_map(|s| s.split('"').next())
-                    .filter(|s| *s != "fr" && *s != tree.segment())
-                    .map(str::to_string)
-                    .collect();
-                let view = after
-                    .trim_start_matches("view=")
-                    .split(|c: char| !c.is_alphanumeric() && c != '_')
-                    .next()
-                    .unwrap_or_default()
-                    .to_string();
-                sequences.push((next, view));
-            }
-            sequences.sort();
-            views.insert(tree, sequences);
-        }
-
-        let [reader, webapp] = Tree::ALL;
+        let routes = source.split("<Route").skip(1).count();
         assert!(
-            !views[&reader].is_empty(),
+            routes > 10,
             "aucune route relevée — le relevé lit-il encore ce fichier ?"
         );
-        assert_eq!(
-            views[&reader], views[&webapp],
-            "les deux arbres ne portent pas les mêmes routes"
+        assert!(
+            !source.split("<Route").skip(1).any(|block| block
+                .split("view=")
+                .next()
+                .is_some_and(|p| p.contains("StaticSegment(\"reader\")"))),
+            "une route sert encore l'édition retirée"
         );
     }
 

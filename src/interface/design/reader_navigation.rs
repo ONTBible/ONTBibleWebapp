@@ -1403,7 +1403,8 @@ mod tests {
         use crate::domain::reading::Tree;
 
         let app = include_str!("../app.rs");
-        for tree in Tree::ALL {
+        // The edition was retired on 23 December 2026: only the webapp serves.
+        for tree in [Tree::Webapp] {
             for destination in DESTINATIONS.iter().chain(std::iter::once(&ACCOUNT)) {
                 let path = destination.path(tree);
                 let expected = path

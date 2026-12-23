@@ -111,7 +111,8 @@ pub fn preferences() -> Signal<Preferences> {
 /// le lecteur le bascule sans recharger, et chaque nom suit.
 pub fn register() -> Signal<crate::domain::register::Register> {
     let prefs = preferences();
-    let ont_title_kept = crate::interface::tree::under_edition();
+    // The edition kept the ONT title; the webapp never does.
+    let ont_title_kept = false;
     Signal::derive(move || crate::domain::register::Register {
         received_french: prefs.get().french,
         ont_title_kept,
@@ -481,11 +482,6 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
 
     let open = RwSignal::new(false);
 
-    // **Lu une fois, et sans s'abonner.** L'habillage d'une page ne change pas
-    // sans qu'elle soit remontée : le sélecteur de « Vous » recharge, et le
-    // routeur remonte à chaque navigation.
-    let under_edition = crate::interface::tree::under_edition();
-
     // Échap referme. C'est le geste attendu de tout ce qui se pose par-dessus
     // une page, et l'omettre enferme qui navigue au clavier.
     let _ = window_event_listener(ev::keydown, move |event| {
@@ -545,24 +541,9 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                 // La zone sûre s'ajoute au retrait : sans elle, le bouton se
                 // pose sur la barre d'accueil d'un iPhone, où le geste de
                 // retour prend le clic en premier.
-                class=move || {
-                    if under_edition {
-                        "halo settle fixed end-6 z-50 flex size-14 items-center \
-                         justify-center rounded-full border border-gold/30 bg-surface-raised \
-                         text-accent transition-[transform,border-color,box-shadow,opacity] \
-                         duration-200 ease-out hover:border-gold/60 active:scale-95 \
-                         focus-visible:outline focus-visible:outline-2 \
-                         focus-visible:outline-offset-2 focus-visible:outline-accent \
-                         motion-reduce:transition-none"
-                    } else {
-                        "pressed glass settle flex size-9 items-center justify-center \
-                         rounded-full text-accent focus-visible:outline focus-visible:outline-2 \
-                         focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    }
-                }
-                style=move || {
-                    under_edition.then_some("bottom: calc(1.5rem + env(safe-area-inset-bottom))")
-                }
+                class="pressed glass settle flex size-9 items-center justify-center \
+                       rounded-full text-accent focus-visible:outline focus-visible:outline-2 \
+                       focus-visible:outline-offset-2 focus-visible:outline-accent"
                 // Il s'efface pendant une sélection, et il n'en reste
                 // qu'une raison sur deux.
                 //
@@ -595,9 +576,7 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                 // valeur portée, c'est une valeur déplacée.==
                 <span
                     aria-hidden="true"
-                    class="font-heading leading-none"
-                    class=("text-xl", under_edition)
-                    class=("text-base", !under_edition)
+                    class="font-heading leading-none text-base"
                 >
                     "aA"
                 </span>
@@ -629,11 +608,7 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                                   pt-6 transition-[transform,opacity] duration-300 ease-out \
                                   sm:inset-x-auto sm:end-6 sm:w-96 sm:rounded-sheet sm:border \
                                   motion-reduce:transition-none";
-                    if under_edition {
-                        format!("{common} sm:bottom-24 sm:origin-bottom-right")
-                    } else {
-                        format!("{common} sm:bottom-auto sm:top-16 sm:origin-top-right")
-                    }
+                    format!("{common} sm:bottom-auto sm:top-16 sm:origin-top-right")
                 }
                 class=("translate-y-full", move || !open.get())
                 class=("opacity-0", move || !open.get())

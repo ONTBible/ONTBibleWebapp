@@ -28,7 +28,6 @@ pub fn Book() -> impl IntoView {
     // exactement à un fonctionnement.
     let _preferences = provide_preferences();
 
-    let edition = crate::interface::tree::under_edition();
     let register = crate::interface::design::register();
 
     view! {
@@ -44,21 +43,6 @@ pub fn Book() -> impl IntoView {
                             book.verses,
                         );
                         let hebrew = book.hebrew.clone();
-                        // **Le second nom, et il manquait.**
-                        //
-                        // Le commentaire du chapeau, deux écrans plus bas,
-                        // promet « le second nom sous le titre, petit, avec le
-                        // nom hébreu ». Il n'y était pas : la valeur était
-                        // relevée, puis jamais posée — un `unused_variable` que
-                        // rien d'autre ne signalait, la page s'affichant très
-                        // bien sans.
-                        //
-                        // Même garde que la balise de titre : un livre dont le
-                        // nom ONT contient déjà son nom français — ou qui n'en
-                        // a pas — ne le redit pas.
-                        let french = (!book.french.is_empty()
-                            && !book.title.contains(&book.french))
-                            .then(|| book.french.clone());
                         // **Sous l'app, le titre et le nom de dessous suivent le
                         // registre** — `.ontTitreDEcran(Registre.title(…))` et
                         // `Registre.subtitle(…)` dans `BibleTab`. Le français
@@ -130,11 +114,6 @@ pub fn Book() -> impl IntoView {
                                 // Le fil d'Ariane reste des deux côtés : il tient
                                 // la place du « ‹ » de l'app, qui est une pile
                                 // native que le web n'a pas.
-                                kicker=if edition {
-                                    french.clone().unwrap_or_default()
-                                } else {
-                                    String::new()
-                                }
                                 title=heading
                                 hebrew_title=Signal::derive({
                                     let french = book.french.clone();
@@ -154,22 +133,20 @@ pub fn Book() -> impl IntoView {
                                 lede=Some(Box::new(move || {
                                     view! {
                                         <p class="m-0 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                                            {(!edition)
-                                                .then_some({
-                                                    move || {
-                                                        second_name()
-                                                            .map(|name| {
-                                                                view! {
-                                                                    <span
-                                                                        class="italic text-ink-soft"
-                                                                        class=("hebrew-latin", second_is_hebrew.get())
-                                                                    >
-                                                                        {name}
-                                                                    </span>
-                                                                }
-                                                            })
-                                                    }
-                                                })}
+                                            {move || {
+                                                    second_name()
+                                                        .map(|name| {
+                                                            view! {
+                                                                <span
+                                                                    class="italic text-ink-soft"
+                                                                    class=("hebrew-latin", second_is_hebrew.get())
+                                                                >
+                                                                    {name}
+                                                                </span>
+                                                            }
+                                                        })
+                                                }
+                                            }
                                             <span
                                                 dir="rtl"
                                                 lang="he"

@@ -56,8 +56,6 @@ pub fn Read() -> impl IntoView {
     // c'est tout l'écart que l'auteur a relevé le 2 octobre 2026 en mettant les
     // deux écrans côte à côte : *« pour l'UI de la liseuse je veux vraiment la
     // prod »*.
-    let edition = crate::interface::tree::under_edition();
-
     view! {
         <Head
             // Même règle qu'au lexique : « Lire » nomme une action dans une
@@ -87,20 +85,7 @@ pub fn Read() -> impl IntoView {
         // corpus à qui arrive de l'accueil, là où l'app s'adresse à qui revient.
         <ReadingPage
             list=true
-            kicker=if edition { "Le corpus" } else { "" }
-            title=if edition { "Lire" } else { "La Bible ONT" }
-            lede=edition
-                .then(|| {
-                    Box::new(|| {
-                        view! {
-                            <p class="text-ink-soft text-pretty">
-                                "Le plan entier, et ce qui en est traduit. Les titres en or se lisent ; \
-                                 les autres attendent leur tour."
-                            </p>
-                        }
-                            .into_any()
-                    }) as leptos::children::Children
-                })
+            title="La Bible ONT"
             // **La recherche est ici, et non dans la barre d'onglets.** C'est
             // la place que `BibleTab` lui donne — en haut à droite, et sur la
             // Bible seulement. Arbitré par l'auteur le 29 septembre 2026 :

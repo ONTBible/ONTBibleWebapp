@@ -64,7 +64,6 @@ pub fn Passage() -> impl IntoView {
     // enfants, et la feuille est un frère des versets.
     crate::interface::design::term_sheet::provide_open_term();
 
-    let edition = crate::interface::tree::under_edition();
     let register = crate::interface::design::register();
 
     // La sélection est installée **par la page**, comme les réglages, et pour
@@ -261,7 +260,7 @@ pub fn Passage() -> impl IntoView {
                             let gloss = p.book_gloss.clone();
                             let ranked = chapter.number > 0;
                             move |recorded: String| -> String {
-                                if edition || !ranked {
+                                if !ranked {
                                     return recorded;
                                 }
                                 register
@@ -273,7 +272,7 @@ pub fn Passage() -> impl IntoView {
                         let second_is_hebrew = {
                             let french = p.french_book.clone();
                             let ranked = chapter.number > 0;
-                            move || !edition && ranked && register.get().french_is_title(&french)
+                            move || ranked && register.get().french_is_title(&french)
                         };
                         let pill_book_hebrew = {
                             let french = p.french_book.clone();
@@ -285,11 +284,9 @@ pub fn Passage() -> impl IntoView {
                                     .map(|st| {
                                         view! {
                                             <p
-                                                class="mb-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-ink-soft"
-                                                // Centré sous l'app, comme le
-                                                // nom et le numéro au-dessus.
-                                                class=("justify-center", !edition)
-                                                class=("text-center", !edition)
+                                                // Centré, comme le nom et le
+                                                // numéro au-dessus.
+                                                class="mb-5 flex flex-wrap items-baseline gap-x-2.5 gap-y-1 text-ink-soft justify-center text-center"
                                             >
                                                 // Le second nom est le nom ONT
                                                 // quand le français est en
@@ -334,21 +331,9 @@ pub fn Passage() -> impl IntoView {
                                 {draft
                                     .then(|| {
                                         view! {
-                                            <div class=("flex", !edition) class=("justify-center", !edition)>
+                                            <div class="flex justify-center">
                                                 <DraftNotice />
                                             </div>
-                                        }
-                                    })}
-                                // **Le filet d'or, sous l'édition seulement.**
-                                // L'app l'a retiré le 16 décembre 2026
-                                // (ONTBibleApp#642) : le modèle que Gloire a
-                                // montré n'en a pas, et le nom puis le grand
-                                // numéro suffisent à faire un en-tête. L'édition
-                                // garde l'aspect de la production.
-                                {edition
-                                    .then(|| {
-                                        view! {
-                                            <hr class="mt-6 border-0 border-t border-accent/40" />
                                         }
                                     })}
                             }
@@ -416,10 +401,7 @@ pub fn Passage() -> impl IntoView {
                         let (bar, page_tools): (
                             Option<leptos::children::Children>,
                             Option<leptos::children::Children>,
-                        ) = if edition {
-                            (None, Some(tools))
-                        } else {
-                            (
+                        ) =                             (
                                 Some(Box::new(move || {
                                     view! {
                                         <ReadingBar
@@ -433,8 +415,7 @@ pub fn Passage() -> impl IntoView {
                                         .into_any()
                                 })),
                                 None,
-                            )
-                        };
+                            );
 
                         view! {
                             <Head
@@ -493,10 +474,7 @@ pub fn Passage() -> impl IntoView {
                                 // au-dessus pour redire le livre, le fil le dit
                                 // — et le registre choisi doit se retrouver là
                                 // où le lecteur vient de le toucher.
-                                title=if edition {
-                                    unit_name(chapter.title.clone(), chapter.number)
-                                } else {
-                                    // Selon le registre, comme `headerNames.title`
+                                title=                                    // Selon le registre, comme `headerNames.title`
                                     // chez l'app depuis le 11 décembre 2026 :
                                     // « Genèse 1 » nom reçu allumé. C'est ce que
                                     // la voix lit sur l'en-tête en deux lignes ;
@@ -515,13 +493,12 @@ pub fn Passage() -> impl IntoView {
                                             )
                                         }
                                     })
-                                }
                                 lede=Some(lede)
                                 // **Le nom du livre, puis son numéro en grand** —
                                 // l'en-tête de l'app depuis ONTBibleApp#642. Une
                                 // introduction n'a pas de numéro : elle garde
                                 // son titre.
-                                unit_heading=(!edition && chapter.number > 0)
+                                unit_heading=(chapter.number > 0)
                                     .then(|| crate::interface::design::UnitHeading {
                                         book: Signal::derive({
                                             let ont = p.book_title.clone();
