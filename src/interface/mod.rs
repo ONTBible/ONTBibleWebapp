@@ -16,6 +16,7 @@ pub mod design;
 pub mod fallback;
 pub mod head;
 pub mod history;
+pub mod host_guard;
 pub mod opening;
 pub mod pages;
 pub mod position;
