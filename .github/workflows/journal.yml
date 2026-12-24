@@ -173,12 +173,25 @@ jobs:
           # auto-merge. Each step is allowed to fail without failing the job:
           # if the token may not approve, the PR waits exactly as before, and
           # the warning says why.
+          #
+          # **Only its own run, and nothing else.** The repository is public,
+          # and `action_required` exists to hold back PRs from forks. The run
+          # approved here must point at the commit this job just created
+          # (`$commit`), in this repository and not a fork: a branch name can
+          # be copied, a SHA the job made a minute ago cannot. And the PR
+          # must change `SYNCHRONISATION.md` and nothing else.
           numero=$(gh pr view "$branche" --json number -q .number)
+          fichiers=$(gh pr view "$numero" --json files -q '[.files[].path] | join(",")')
+          if [ "$fichiers" != "SYNCHRONISATION.md" ]; then
+            echo "::error::La PR #$numero touche « $fichiers » : rien n'est approuvé."
+            exit 1
+          fi
           for essai in 1 2 3 4 5 6; do
             sleep 10
-            attente=$(gh run list --workflow eprouver.yml --branch "$branche" \
-              --event pull_request --json databaseId,conclusion \
-              -q '.[] | select(.conclusion == "action_required") | .databaseId' | head -1)
+            attente=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/eprouver.yml/runs?event=pull_request&head_sha=$commit" \
+              -q ".workflow_runs[] | select(.conclusion == \"action_required\"
+                  and .head_sha == \"$commit\"
+                  and .head_repository.full_name == \"$GITHUB_REPOSITORY\") | .id" | head -1)
             if [ -n "$attente" ]; then
               gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$attente/approve" > /dev/null \
                 && echo "Run $attente approuvé." \
