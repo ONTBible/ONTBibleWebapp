@@ -27,4 +27,5 @@ pub mod rich_text;
 pub mod search;
 pub mod selection;
 pub mod text;
+pub mod transcription;
 pub mod verse_of_the_day;

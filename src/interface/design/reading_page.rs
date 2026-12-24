@@ -497,7 +497,7 @@ pub fn ReadingPage(
                         }
                             .into_any()
                     }
-                    None => view! { {move || title.get()} }.into_any(),
+                    None => view! { {move || crate::interface::design::transcribed(&title.get())} }.into_any(),
                 }}
             </h1>
 

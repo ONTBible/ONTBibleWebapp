@@ -228,7 +228,7 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
                                                             "hebrew-latin text-shem"
                                                         } else {
                                                             "hebrew-latin text-accent"
-                                                        }>{title}</span>
+                                                        }>{crate::interface::design::transcribed(&title)}</span>
                                                     }
                                                         .into_any()
                                                 })

@@ -61,7 +61,7 @@ pub fn Correspondence(
                         <span dir="rtl" lang="he" class="font-hebrew text-2xl text-accent">
                             {hebrew}
                         </span>
-                        <i class="text-accent">{transliteration}</i>
+                        <i class="text-accent">{crate::interface::design::transcribed(&transliteration)}</i>
                     </p>
                     <p class="m-0 mt-2 text-sm text-ink-soft">{direction}</p>
 
