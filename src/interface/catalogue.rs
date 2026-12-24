@@ -23,6 +23,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "**七种阅读字体**：对阅读困难的人来说，字体不是品味问题——在高对比度衬线体上磕绊的眼睛，在无衬线体上不会磕绊",
     ]),
     // site
+    (", les trois niveaux, et les mêmes réglages de lecture.", [
+        ", the three levels, and the same reading settings.",
+        ", los tres niveles, y los mismos ajustes de lectura.",
+        ", die drei Ebenen und dieselben Leseeinstellungen.",
+        ", שלוש הרמות, ואותן הגדרות קריאה.",
+        "、三つの層、そして同じ読書設定。",
+        "、三个层次，以及相同的阅读设置。",
+    ]),
+    // site
     (". La traduction est en cours.", [
         ". The translation is in progress.",
         ". La traducción está en curso.",
@@ -255,6 +264,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "טיוטה",
         "草稿",
         "草稿",
+    ]),
+    // site
+    ("Bêta publique", [
+        "Public beta",
+        "Beta pública",
+        "Öffentliche Beta",
+        "בטא ציבורית",
+        "公開ベータ",
+        "公开测试",
     ]),
     // site
     ("C'est aussi pourquoi les écarts sont écrits ici plutôt que tus : il est le premier à les rencontrer.", [
@@ -491,6 +509,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ONT 不是什么",
     ]),
     // site
+    ("Ce que l'app fait, et que le site ne fait pas", [
+        "What the app does, and the site doesn't",
+        "Lo que la app hace, y el sitio no",
+        "Was die App kann und die Website nicht",
+        "מה שהאפליקציה עושה, והאתר לא",
+        "アプリにできて、サイトにできないこと",
+        "应用能做而网站不能做的",
+    ]),
+    // site
     ("Ce que l'application et le site tiennent, ce qui est en cours, et les deux écarts mesurés — avec leurs chiffres.", [
         "What the app and the site deliver, what is in progress, and the two measured gaps — with their figures.",
         "Lo que la aplicación y el sitio cumplen, lo que está en curso y las dos carencias medidas — con sus cifras.",
@@ -516,6 +543,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מה שהעברית אומרת ישירות. דבר לא נוסף.",
         "ヘブライ語がそのまま語ること。何も足していません。",
         "希伯来文直接说出的。不添一字。",
+    ]),
+    // app
+    ("Ce que le Qahal a retenu", [
+        "What the Qahal kept",
+        "Lo que el Qahal retuvo",
+        "Was der Qahal festgehalten hat",
+        "מה שהקהל שמר",
+        "カハルが選んだもの",
+        "卡哈尔所留存的",
     ]),
     // site
     ("Ce que le champ sémantique hébreu portait pour son lecteur, et que le français perd. Elle explicite l'implicite ; elle n'invente pas.", [
@@ -615,6 +651,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "את מה שחסר הכתוב עומד לתת: גבולות, הבדלות, תפקידים – ושמות.",
         "欠けているものを、本文はこれから与えます。境界、区別、役割 — そして名を。",
         "缺少的，文本接下来会给：界限、分隔、角色——还有名字。",
+    ]),
+    // site
+    ("Ce qui manquera : la lecture hors ligne, le widget et les notifications du verset du jour. Le reste y est — ", [
+        "What will be missing: offline reading, the widget and the notifications of the verse of the day. The rest is there — ",
+        "Lo que faltará: la lectura sin conexión, el widget y las notificaciones del versículo del día. Lo demás está ahí — ",
+        "Was fehlen wird: das Lesen offline, das Widget und die Mitteilungen zum Vers des Tages. Der Rest ist da — ",
+        "מה שיחסר: קריאה בלי חיבור, הווידג׳ט וההתראות של הפסוק היומי. כל השאר נמצא – ",
+        "足りないもの：オフラインでの読書、ウィジェット、今日の一節の通知。それ以外はそろっています — ",
+        "会缺少的：离线阅读、小组件和每日经文的通知。其余都在——",
     ]),
     // site
     ("Ce réglage est **fermé par défaut**. Tant qu'il l'est, rien ne quitte votre appareil : vous êtes prévenu d'un livre, d'un chapitre ou d'un terme qui paraît à la prochaine ouverture de l'app, ou lorsque iOS la réveille.", [
@@ -1031,6 +1076,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "由此得出一个结论，它就是这整个项目存在的理由。ONT 和其他译本的分别，不是解释上的分歧。两位读者可以在一句话的每个词、它的语法和语境上都意见一致，却没有读到同一样东西——因为他们在“存在”这个词底下放的不是同一个实在。分歧在解释的下一层，所以平常的讨论永远碰不到它。",
     ]),
     // site
+    ("Dans Chrome, le menu ⋮ propose **« Installer l'application »** — ou **« Ajouter à l'écran d'accueil »** selon la version. Firefox et Samsung Internet ont la même entrée.", [
+        "In Chrome, the ⋮ menu offers **“Install app”** — or **“Add to Home screen”** depending on the version. Firefox and Samsung Internet have the same entry.",
+        "En Chrome, el menú ⋮ ofrece **«Instalar aplicación»** — o **«Añadir a pantalla de inicio»** según la versión. Firefox y Samsung Internet tienen la misma entrada.",
+        "In Chrome bietet das Menü ⋮ **„App installieren“** — oder je nach Version **„Zum Startbildschirm hinzufügen“**. Firefox und Samsung Internet haben denselben Eintrag.",
+        "ב־Chrome, התפריט ⋮ מציע **„התקנת האפליקציה“** – או **„הוספה למסך הבית“**, לפי הגרסה. ל־Firefox ול־Samsung Internet יש אותה אפשרות.",
+        "Chromeでは、⋮メニューに**「アプリをインストール」**、バージョンによっては**「ホーム画面に追加」**があります。FirefoxとSamsung Internetにも同じ項目があります。",
+        "在 Chrome 里，⋮ 菜单提供**“安装应用”**——或者视版本而定，**“添加到主屏幕”**。Firefox 和 Samsung Internet 也有同样的选项。",
+    ]),
+    // site
     ("Dans le corpus", [
         "In the corpus",
         "En el corpus",
@@ -1173,6 +1227,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ניקוי",
         "消去",
         "清除",
+    ]),
+    // site
+    ("Elle n'est pas encore sur l'App Store. Elle s'essaie dès maintenant.", [
+        "It isn't on the App Store yet. You can try it now.",
+        "Todavía no está en el App Store. Se puede probar desde ya.",
+        "Sie ist noch nicht im App Store. Man kann sie schon jetzt ausprobieren.",
+        "היא עדיין לא ב־App Store. אפשר לנסות אותה כבר עכשיו.",
+        "まだApp Storeにはありません。今すぐ試せます。",
+        "它还没有上架 App Store。现在就可以试用。",
     ]),
     // site
     ("Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohănīm}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre.", [
@@ -1363,6 +1426,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "注解",
         "注释",
     ]),
+    // site
+    ("Gratuite. Sans publicité, sans achat.", [
+        "Free. No ads, no purchases.",
+        "Gratuita. Sin publicidad, sin compras.",
+        "Kostenlos. Ohne Werbung, ohne Käufe.",
+        "בחינם. בלי פרסומות, בלי רכישות.",
+        "無料。広告なし、課金なし。",
+        "免费。无广告，无内购。",
+    ]),
     // app
     ("Géométrique — la fonte de l'édition imprimée", [
         "Geometric — the typeface of the printed edition",
@@ -1371,6 +1443,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גאומטרית — הגופן של המהדורה המודפסת",
         "幾何学的 — 印刷版の書体",
         "几何体——印刷版所用字体",
+    ]),
+    // site
+    ("Hors ligne", [
+        "Offline",
+        "Sin conexión",
+        "Offline",
+        "בלי חיבור",
+        "オフライン",
+        "离线",
     ]),
     // app
     ("Hébreu", [
@@ -1443,6 +1524,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "היא פועלת בתפקידים. זו האונטולוגיה העברית הקדומה. והיא אינה עוד מסגרת אחת מני רבות – היא המסגרת הנכונה.",
         "現実は機能で動きます。それが古代ヘブライの存在論です。そしてこれは数ある枠組みの一つではありません — 正しい枠組みです。",
         "它靠功能运作。这就是古代希伯来本体论。而且它不是众多框架中的一个——它是对的那一个。",
+    ]),
+    // site
+    ("Il n'y a pas de version Android, et il serait malhonnête d'écrire « bientôt » sans date. Mais ce site **s'installe**, et le résultat ressemble de près à une app : une icône sur l'écran d'accueil, un nom, et l'ouverture en plein écran sans barre de navigateur.", [
+        "There is no Android version, and it would be dishonest to write “soon” without a date. But this site **installs**, and the result looks a lot like an app: an icon on the home screen, a name, and opening full screen without a browser bar.",
+        "No hay versión para Android, y sería deshonesto escribir «pronto» sin fecha. Pero este sitio **se instala**, y el resultado se parece mucho a una app: un icono en la pantalla de inicio, un nombre, y la apertura a pantalla completa sin barra de navegador.",
+        "Es gibt keine Android-Version, und es wäre unehrlich, „bald“ ohne Datum zu schreiben. Aber diese Website **lässt sich installieren**, und das Ergebnis sieht einer App sehr ähnlich: ein Symbol auf dem Startbildschirm, ein Name, und das Öffnen im Vollbild ohne Browserleiste.",
+        "אין גרסה לאנדרואיד, ויהיה זה לא הוגן לכתוב „בקרוב“ בלי תאריך. אבל את האתר הזה **אפשר להתקין**, והתוצאה דומה מאוד לאפליקציה: סמל במסך הבית, שם, ופתיחה במסך מלא בלי שורת דפדפן.",
+        "Android版はありません。日付もなく「近日」と書くのは不誠実です。でもこのサイトは**インストールできます**。結果はアプリによく似ています。ホーム画面のアイコン、名前、ブラウザのバーなしの全画面表示。",
+        "没有 Android 版本，不写日期就说“即将推出”是不诚实的。但这个网站**可以安装**，效果很像一个应用：主屏幕上的图标、一个名字、不带浏览器地址栏的全屏打开。",
     ]),
     // site
     ("Il n'y a pas deux lectures qui se valent. Il y a un cadre, et il y a ce qui s'est posé par-dessus.", [
@@ -1583,6 +1673,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ("L'app", [
         "The app",
         "La app",
+        "Die App",
+        "האפליקציה",
+        "アプリ",
+        "应用",
+    ]),
+    // site
+    ("L'application", [
+        "The app",
+        "La aplicación",
         "Die App",
         "האפליקציה",
         "アプリ",
@@ -1758,6 +1857,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
         "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
         "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。",
+    ]),
+    // site
+    ("La Bible ONT sur iPhone et iPad — le corpus hors ligne, les trois niveaux du texte, le verset du jour. Gratuite, sans publicité.", [
+        "The ONT Bible on iPhone and iPad — the corpus offline, the three levels of the text, the verse of the day. Free, without ads.",
+        "La Biblia ONT en iPhone y iPad — el corpus sin conexión, los tres niveles del texto, el versículo del día. Gratuita, sin publicidad.",
+        "Die ONT-Bibel auf iPhone und iPad — das Korpus offline, die drei Ebenen des Textes, der Vers des Tages. Kostenlos, ohne Werbung.",
+        "התנ״ך ONT באייפון ובאייפד – הקורפוס בלי חיבור, שלוש רמות הטקסט, הפסוק היומי. בחינם, ללא פרסומות.",
+        "iPhoneとiPadのONT聖書 — オフラインのコーパス、本文の三つの層、今日の一節。無料、広告なし。",
+        "iPhone 和 iPad 上的 ONT圣经——离线的语料、文本的三个层次、每日经文。免费，无广告。",
+    ]),
+    // site
+    ("La Bible ONT sur iPhone — le corpus hors ligne, les trois niveaux du texte, le verset du jour. En bêta publique sur TestFlight, gratuite et sans publicité.", [
+        "The ONT Bible on iPhone — the corpus offline, the three levels of the text, the verse of the day. In public beta on TestFlight, free and without ads.",
+        "La Biblia ONT en iPhone — el corpus sin conexión, los tres niveles del texto, el versículo del día. En beta pública en TestFlight, gratuita y sin publicidad.",
+        "Die ONT-Bibel auf dem iPhone — das Korpus offline, die drei Ebenen des Textes, der Vers des Tages. Als öffentliche Beta auf TestFlight, kostenlos und ohne Werbung.",
+        "התנ״ך ONT באייפון – הקורפוס בלי חיבור, שלוש רמות הטקסט, הפסוק היומי. בבטא ציבורית ב־TestFlight, בחינם וללא פרסומות.",
+        "iPhoneのONT聖書 — オフラインのコーパス、本文の三つの層、今日の一節。TestFlightで公開ベータ中、無料で広告なし。",
+        "iPhone 上的 ONT圣经——离线的语料、文本的三个层次、每日经文。在 TestFlight 公开测试中，免费，无广告。",
     ]),
     // site
     ("La Bible ONT — accueil", [
@@ -2082,6 +2199,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הקורפוס",
         "コーパス",
         "语料",
+    ]),
+    // site
+    ("Le corpus dans la poche, hors ligne, avec ses trois niveaux de lecture. Gratuite, sans publicité, sans achat.", [
+        "The corpus in your pocket, offline, with its three levels of reading. Free, without ads, without purchases.",
+        "El corpus en el bolsillo, sin conexión, con sus tres niveles de lectura. Gratuita, sin publicidad, sin compras.",
+        "Das Korpus in der Tasche, offline, mit seinen drei Leseebenen. Kostenlos, ohne Werbung, ohne Käufe.",
+        "הקורפוס בכיס, בלי חיבור, עם שלוש רמות הקריאה שלו. בחינם, ללא פרסומות, ללא רכישות.",
+        "コーパスをポケットに、オフラインで、三つの読みの層とともに。無料、広告なし、課金なし。",
+        "语料放进口袋，离线可用，带着三个阅读层次。免费，无广告，无内购。",
+    ]),
+    // site
+    ("Le corpus est dans l'app. Un tunnel, un avion, un village sans réseau : le texte est là.", [
+        "The corpus is in the app. A tunnel, a plane, a village without signal: the text is there.",
+        "El corpus está en la app. Un túnel, un avión, un pueblo sin cobertura: el texto está ahí.",
+        "Das Korpus ist in der App. Ein Tunnel, ein Flugzeug, ein Dorf ohne Netz: Der Text ist da.",
+        "הקורפוס נמצא באפליקציה. מנהרה, מטוס, כפר בלי קליטה: הטקסט שם.",
+        "コーパスはアプリの中にあります。トンネルでも、機内でも、電波のない村でも、本文はそこにあります。",
+        "语料就在应用里。隧道、飞机、没有信号的村子：文本都在。",
     ]),
     // site
     ("Le corpus et l'application", [
@@ -2480,6 +2615,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "文本自己点出了这个动作",
     ]),
     // site
+    ("Le texte se corrige tout seul", [
+        "The text corrects itself",
+        "El texto se corrige solo",
+        "Der Text korrigiert sich selbst",
+        "הטקסט מתוקן מעצמו",
+        "本文はひとりでに直る",
+        "文本自己会更正",
+    ]),
+    // site
+    ("Le verset du jour", [
+        "The verse of the day",
+        "El versículo del día",
+        "Der Vers des Tages",
+        "הפסוק היומי",
+        "今日の一節",
+        "每日经文",
+    ]),
+    // site
     ("Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.", [
         "ONT Bible's verse of the day, and what the assembly of readers will carry.",
         "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
@@ -2613,6 +2766,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הבלתי־מתורגמים",
         "翻訳不能語",
         "不可译词",
+    ]),
+    // site
+    ("Les intraduisibles en or, les gloses qui éclairent, la translittération et l'hébreu — chacun se coupe d'un geste, si l'on veut le texte nu.", [
+        "The untranslatables in gold, the glosses that shed light, the transliteration and the Hebrew — each can be switched off with one gesture, if you want the bare text.",
+        "Los intraducibles en oro, las glosas que aclaran, la transliteración y el hebreo — cada uno se quita con un gesto, si se quiere el texto desnudo.",
+        "Die Unübersetzbaren in Gold, die erhellenden Glossen, die Transliteration und das Hebräische — jedes lässt sich mit einer Geste ausblenden, wenn man den bloßen Text will.",
+        "המילים שאינן ניתנות לתרגום בזהב, הביאורים המאירים, התעתיק והעברית – כל אחד מהם נכבה בתנועה אחת, למי שרוצה את הטקסט החשוף.",
+        "金色の訳せない語、光を当てる注、翻字とヘブライ語 — どれも一つの操作で消せます。素の本文が読みたければ。",
+        "金色的不可译词、带来光照的注释、转写和希伯来文——每一项都能一键关掉，如果你想要裸文本。",
     ]),
     // site
     ("Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.", [
@@ -3144,6 +3306,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "קלף",
         "羊皮紙",
         "羊皮纸",
+    ]),
+    // app
+    ("Parcours", [
+        "Journeys",
+        "Recorridos",
+        "Lesewege",
+        "מסלולים",
+        "読書の道のり",
+        "阅读之路",
     ]),
     // site
     ("Partie introuvable", [
@@ -3776,6 +3947,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "Mac 上没有 iOS 那样的系统文字大小设置——由应用的滑块来承担，而且它在两边都能用。应用还在 Mac 上加入了自己的界面缩放设置，可用键盘操作。",
     ]),
     // site
+    ("Sur l'écran d'accueil, en widget, et en notification si vous la voulez. Le même verset que ce site, le même jour.", [
+        "On the home screen, as a widget, and as a notification if you want one. The same verse as this site, on the same day.",
+        "En la pantalla de inicio, como widget, y como notificación si la quieres. El mismo versículo que este sitio, el mismo día.",
+        "Auf dem Home-Bildschirm, als Widget, und als Mitteilung, wenn Sie wollen. Derselbe Vers wie auf dieser Website, am selben Tag.",
+        "במסך הבית, כווידג׳ט, וכהתראה אם תרצו. אותו פסוק כמו באתר הזה, באותו יום.",
+        "ホーム画面に、ウィジェットとして、お望みなら通知でも。このサイトと同じ一節を、同じ日に。",
+        "在主屏幕上，作为小组件，如果你愿意，也可以作为通知。和本网站同一节经文，同一天。",
+    ]),
+    // site
     ("Sur parchemin, l'or des titres de section donne 3,12:1. C'est sous AA, et il porte du texte courant : ce n'est pas une dette d'ornement.", [
         "On parchment, the gold of the section titles gives 3.12:1. That is below AA, and it carries running text: this is not an ornamental debt.",
         "Sobre pergamino, el oro de los títulos de sección da 3,12:1. Está por debajo de AA, y lleva texto corriente: no es una deuda de ornamento.",
@@ -3783,6 +3963,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "על ערכת הקלף, הזהב של כותרות הסעיפים נותן 3.12:1. זה מתחת ל־AA, והוא נושא טקסט רגיל: זה לא חוב של קישוט.",
         "羊皮紙のスキンでは、セクション見出しの金色が3.12:1です。AAを下回り、しかも通常のテキストに使われています。装飾の負債ではありません。",
         "在羊皮纸外观上，章节标题的金色只有 3.12:1。这低于 AA，而且它承载的是正文文字：这不是装饰上的欠账。",
+    ]),
+    // site
+    ("Sur votre appareil", [
+        "On your device",
+        "En tu dispositivo",
+        "Auf Ihrem Gerät",
+        "במכשיר שלך",
+        "あなたの端末で",
+        "在你的设备上",
     ]),
     // app
     ("Surlignages", [
@@ -3792,6 +3981,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "סימונים",
         "ハイライト",
         "标记",
+    ]),
+    // site
+    ("Surlignages et notes sur les versets, gardés sur l'appareil. Un compte, facultatif, les porte d'un appareil à l'autre.", [
+        "Highlights and notes on verses, kept on the device. An account, optional, carries them from one device to another.",
+        "Subrayados y notas en los versículos, guardados en el dispositivo. Una cuenta, opcional, los lleva de un dispositivo a otro.",
+        "Markierungen und Notizen zu den Versen, auf dem Gerät gespeichert. Ein Konto, freiwillig, trägt sie von einem Gerät zum anderen.",
+        "סימונים והערות על הפסוקים, שמורים במכשיר. חשבון, לא חובה, מעביר אותם ממכשיר למכשיר.",
+        "節へのハイライトとメモは端末に保存されます。任意のアカウントで、端末から端末へ持ち運べます。",
+        "经文上的高亮和笔记保存在设备上。一个可选的账户，把它们从一台设备带到另一台。",
     ]),
     // site
     ("Taille du texte", [
@@ -3920,6 +4118,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "我们把三个真实版本摆到作者眼前——3.11，然后是通过 AA 的 4.50，再是达到下限的 6.40，色相和饱和度保持不变。**他留下了第一个**，并要求把这一点记下来。由他的眼睛来定，因为读的人是他。",
     ]),
     // site
+    ("Télécharger dans l'App Store", [
+        "Download on the App Store",
+        "Descargar en el App Store",
+        "Laden im App Store",
+        "להורדה ב־App Store",
+        "App Storeからダウンロード",
+        "在 App Store 下载",
+    ]),
+    // site
     ("Un brouillon peut changer, y compris sur un terme. Ne le citez pas comme un texte établi.", [
         "A draft can change, including on a term. Do not cite it as an established text.",
         "Un borrador puede cambiar, incluso en un término. No lo cite como un texto establecido.",
@@ -4008,6 +4215,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "תיקון שהתקבל מגיע לאפליקציה **תוך דקות ספורות**. הנוסח אינו קפוא בגרסה המותקנת: האפליקציה מורידה אותו בעצמה.",
         "採用された訂正は、**数分で**アプリに反映されます。本文はインストールされたバージョンに固定されておらず、アプリが自分で取りに行きます。",
         "被采纳的更正**几分钟内**就会出现在应用中。文本并不固定在已安装的版本里：应用会自行获取。",
+    ]),
+    // site
+    ("Une correction de traduction arrive en quelques minutes, sans passer par une mise à jour de l'App Store.", [
+        "A translation fix arrives within minutes, without going through an App Store update.",
+        "Una corrección de traducción llega en pocos minutos, sin pasar por una actualización del App Store.",
+        "Eine Übersetzungskorrektur kommt in wenigen Minuten an, ohne Umweg über ein App-Store-Update.",
+        "תיקון בתרגום מגיע תוך דקות, בלי לעבור דרך עדכון ב־App Store.",
+        "訳の修正は数分で届きます。App Storeのアップデートを経ずに。",
+        "译文的更正几分钟内就到，不必经过 App Store 更新。",
     ]),
     // site
     ("Une langue qui constitue, non qui définit", [
@@ -4145,6 +4361,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "经文连排",
     ]),
     // site
+    ("Visez avec l'appareil photo", [
+        "Aim with the camera",
+        "Apunta con la cámara",
+        "Mit der Kamera anvisieren",
+        "כוונו עם המצלמה",
+        "カメラを向けてください",
+        "用相机扫描",
+    ]),
+    // site
     ("VoiceOver", [
         "VoiceOver",
         "VoiceOver",
@@ -4197,6 +4422,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הזכויות שלכם",
         "あなたの権利",
         "您的权利",
+    ]),
+    // site
+    ("Vos notes", [
+        "Your notes",
+        "Tus notas",
+        "Ihre Notizen",
+        "ההערות שלך",
+        "あなたのメモ",
+        "你的笔记",
     ]),
     // site
     ("Vos versets", [
@@ -4360,6 +4594,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "草稿",
         "草稿",
     ]),
+    // app
+    ("commenter un passage", [
+        "comment on a passage",
+        "comentar un pasaje",
+        "eine Stelle kommentieren",
+        "להגיב על קטע",
+        "箇所にコメントする",
+        "评论一段经文",
+    ]),
     // site
     ("dans une glose", [
         "in a gloss",
@@ -4496,6 +4739,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "**正文 21 px**，而不是 16，因为这款字体字宽较窄，而深色背景上的浅色文字看起来比实际更小",
     ]),
     // site
+    ("le corpus entier", [
+        "the whole corpus",
+        "el corpus entero",
+        "das ganze Korpus",
+        "הקורפוס כולו",
+        "コーパス全体",
+        "整个语料",
+    ]),
+    // site
     ("le domaine bas du silence et de l'attente, où descend tout mort", [
         "the low realm of silence and waiting, where every dead person goes down",
         "el dominio bajo del silencio y de la espera, adonde desciende todo muerto",
@@ -4566,6 +4818,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הודעות על פרסומים חדשים מגיעות אליכם **בלי לשלוח דבר**, כל עוד לא הפעלתם התראות מרוחקות: האפליקציה משווה את הכתבים שהורידה זה עתה למה שידעה עליהם, ומודיעה לכם בעצמה;",
         "リモート通知をオンにしないかぎり、新しい公開は**何も送信せずに**お知らせします。アプリが、ダウンロードしたばかりの書物を、それまでに把握していた内容と比べ、自分で通知します。",
         "只要您不开启远程通知，新发布的内容会在**不发送任何数据**的情况下通知您：应用会把刚下载的语料与它此前所知的内容进行比较，然后自己提醒您；",
+    ]),
+    // app
+    ("les versets les plus repris", [
+        "the most-shared verses",
+        "los versículos más compartidos",
+        "die meistgeteilten Verse",
+        "הפסוקים שחוזרים אליהם הכי הרבה",
+        "最もよく引かれる節",
+        "最常被引用的经节",
+    ]),
+    // app
+    ("lire le corpus à plusieurs", [
+        "read the corpus together",
+        "leer el corpus en grupo",
+        "den Korpus gemeinsam lesen",
+        "לקרוא את הקורפוס יחד",
+        "皆で本文を読む",
+        "一起阅读语料",
     ]),
     // site
     ("malʾākh", [
@@ -4836,6 +5106,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בקרוב",
         "近日公開",
         "即将推出",
+    ]),
+    // app
+    ("Échanges", [
+        "Discussions",
+        "Conversaciones",
+        "Austausch",
+        "שיח",
+        "対話",
+        "交流",
     ]),
     // site
     ("Écrire une note", [
