@@ -133,6 +133,90 @@ impl Lang {
         }
     }
 
+    /// A calendar date written the way this language writes it in prose —
+    /// « 12 août 2026 », « August 12, 2026 », « 2026年8月12日 ».
+    pub fn long_date(self, year: u16, month: u8, day: u8) -> String {
+        const FRENCH: [&str; 12] = [
+            "janvier",
+            "février",
+            "mars",
+            "avril",
+            "mai",
+            "juin",
+            "juillet",
+            "août",
+            "septembre",
+            "octobre",
+            "novembre",
+            "décembre",
+        ];
+        const ENGLISH: [&str; 12] = [
+            "January",
+            "February",
+            "March",
+            "April",
+            "May",
+            "June",
+            "July",
+            "August",
+            "September",
+            "October",
+            "November",
+            "December",
+        ];
+        const SPANISH: [&str; 12] = [
+            "enero",
+            "febrero",
+            "marzo",
+            "abril",
+            "mayo",
+            "junio",
+            "julio",
+            "agosto",
+            "septiembre",
+            "octubre",
+            "noviembre",
+            "diciembre",
+        ];
+        const GERMAN: [&str; 12] = [
+            "Januar",
+            "Februar",
+            "März",
+            "April",
+            "Mai",
+            "Juni",
+            "Juli",
+            "August",
+            "September",
+            "Oktober",
+            "November",
+            "Dezember",
+        ];
+        const HEBREW: [&str; 12] = [
+            "בינואר",
+            "בפברואר",
+            "במרץ",
+            "באפריל",
+            "במאי",
+            "ביוני",
+            "ביולי",
+            "באוגוסט",
+            "בספטמבר",
+            "באוקטובר",
+            "בנובמבר",
+            "בדצמבר",
+        ];
+        let index = usize::from(month.clamp(1, 12) - 1);
+        match self {
+            Lang::French => format!("{day} {} {year}", FRENCH[index]),
+            Lang::English => format!("{} {day}, {year}", ENGLISH[index]),
+            Lang::Spanish => format!("{day} de {} de {year}", SPANISH[index]),
+            Lang::German => format!("{day}. {} {year}", GERMAN[index]),
+            Lang::Hebrew => format!("{day} {} {year}", HEBREW[index]),
+            Lang::Japanese | Lang::Chinese => format!("{year}年{month}月{day}日"),
+        }
+    }
+
     /// Whether search engines are told about this language yet.
     ///
     /// A language enters `hreflang` and the sitemap, and loses its `noindex`,
@@ -197,6 +281,14 @@ pub const fn t_key(french: &'static str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_date_is_written_in_each_language() {
+        assert_eq!(Lang::French.long_date(2026, 8, 12), "12 août 2026");
+        assert_eq!(Lang::English.long_date(2026, 8, 12), "August 12, 2026");
+        assert_eq!(Lang::German.long_date(2026, 12, 8), "8. Dezember 2026");
+        assert_eq!(Lang::Japanese.long_date(2026, 8, 12), "2026年8月12日");
+    }
 
     #[test]
     fn every_language_has_a_distinct_prefix_and_tag() {

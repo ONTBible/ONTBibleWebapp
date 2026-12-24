@@ -406,8 +406,15 @@ mod tests {
     /// une longueur fausse — plus grande que la vraie, donc un test qui échoue
     /// sur des pages correctes.
     fn value(source: &str, attribute: &str) -> Option<String> {
-        let start = source.find(&format!("{attribute}=\""))? + attribute.len() + 2;
-        let remainder = &source[start..];
+        let remainder = match source.find(&format!("{attribute}=\"")) {
+            Some(start) => &source[start + attribute.len() + 2..],
+            // Translated: `title=t("…")`, possibly wrapped by rustfmt.
+            None => {
+                let start = source.find(&format!("{attribute}=t("))? + attribute.len() + 3;
+                let after = source[start..].trim_start();
+                after.strip_prefix('"')?
+            }
+        };
 
         let mut value = String::new();
         let mut characters = remainder.chars().peekable();
@@ -515,6 +522,49 @@ mod tests {
                 // suite du fichier.
                 if block.contains("no_index") {
                     continue;
+                }
+
+                // A translated title or description is measured in every
+                // language, each with its own app name as the suffix.
+                for lang in crate::domain::lang::Lang::ALL.into_iter().skip(1) {
+                    if block.contains("title=t(") {
+                        if let Some(title) = value(block, "title") {
+                            let key: &'static str = Box::leak(title.into_boxed_str());
+                            let shown = crate::interface::lang::translate(key, lang);
+                            let full = shown.chars().count() + 3 + lang.app_name().chars().count();
+                            assert!(
+                                full <= TITLE_MAX,
+                                "{name} : « {shown} » ({}) fait {full} signes une fois suffixé",
+                                lang.tag()
+                            );
+                        }
+                    }
+                    if block.contains("description=t(") {
+                        if let Some(description) = value(block, "description") {
+                            let key: &'static str = Box::leak(description.into_boxed_str());
+                            let shown = crate::interface::lang::translate(key, lang);
+                            let long = shown.chars().count();
+                            assert!(
+                                long <= DESCRIPTION_MAX,
+                                "{name} : la description {} fait {long} signes : « {shown} »",
+                                lang.tag()
+                            );
+                            // The floor is a count of Latin letters: a Hebrew,
+                            // Japanese or Chinese sentence says as much in fewer
+                            // signs.
+                            let alphabetic = matches!(
+                                lang,
+                                crate::domain::lang::Lang::English
+                                    | crate::domain::lang::Lang::Spanish
+                                    | crate::domain::lang::Lang::German
+                            );
+                            assert!(
+                                !alphabetic || long >= DESCRIPTION_MIN,
+                                "{name} : la description {} ne fait que {long} signes : « {shown} »",
+                                lang.tag()
+                            );
+                        }
+                    }
                 }
 
                 if let Some(title) = value(block, "title") {

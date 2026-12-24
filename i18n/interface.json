@@ -39,6 +39,22 @@
     "ja": "サポート",
     "zh-Hans": "帮助"
   },
+  "Aucun cookie. Aucun traceur. Aucune mesure d'audience. Aucun service tiers n'est appelé depuis vos pages : les fontes et les images sont servies par ce domaine, pas par un réseau de diffusion.": {
+    "en": "No cookies. No trackers. No audience measurement. No third-party service is called from your pages: fonts and images are served by this domain, not by a content delivery network.",
+    "es": "Ninguna cookie. Ningún rastreador. Ninguna medición de audiencia. Sus páginas no llaman a ningún servicio de terceros: las fuentes y las imágenes las sirve este dominio, no una red de distribución de contenidos.",
+    "de": "Keine Cookies. Keine Tracker. Keine Reichweitenmessung. Ihre Seiten rufen keinen Drittdienst auf: Schriften und Bilder liefert diese Domain, kein Content-Delivery-Netzwerk.",
+    "he": "אין עוגיות. אין מעקב. אין מדידת קהל. שום שירות צד שלישי אינו נקרא מן הדפים שלכם: הגופנים והתמונות מוגשים מהדומיין הזה, לא מרשת הפצת תוכן.",
+    "ja": "Cookieは使いません。トラッカーも使いません。アクセス解析もしません。ページから第三者のサービスを呼び出すことはありません。フォントと画像はこのドメインから配信され、コンテンツ配信ネットワークは使いません。",
+    "zh-Hans": "没有 Cookie。没有追踪器。没有访问统计。您浏览的页面不会调用任何第三方服务：字体和图片由本域名提供，而不是由内容分发网络提供。"
+  },
+  "Aucun délai de réponse. Ce projet est porté par une personne, et annoncer une permanence serait une promesse qu'un mois chargé briserait. Tout ce qui arrive est lu.": {
+    "en": "No guaranteed response time. One person carries this project, and announcing set hours would make a promise that a busy month would break. Everything that comes in is read.",
+    "es": "Ningún plazo de respuesta. Este proyecto lo lleva una sola persona, y anunciar un horario de atención sería una promesa que un mes cargado rompería. Todo lo que llega se lee.",
+    "de": "Keine Antwortfrist. Dieses Projekt trägt eine einzige Person, und feste Sprechzeiten anzukündigen wäre ein Versprechen, das ein voller Monat brechen würde. Alles, was ankommt, wird gelesen.",
+    "he": "אין התחייבות לזמן מענה. את הפרויקט הזה נושא אדם אחד, והכרזה על זמינות קבועה הייתה הבטחה שחודש עמוס היה מפר. כל מה שמגיע נקרא.",
+    "ja": "返信期限はお約束しません。このプロジェクトは一人で運営しており、常時対応をうたえば、忙しい月には破られる約束になります。届いたものはすべて読みます。",
+    "zh-Hans": "不承诺回复时限。这个项目由一个人承担，宣称随时有人值守，就是许下一个忙碌的月份便会打破的承诺。收到的每一封都会读。"
+  },
   "Brouillon": {
     "en": "Draft",
     "es": "Borrador",
@@ -46,6 +62,22 @@
     "he": "טיוטה",
     "ja": "草稿",
     "zh-Hans": "草稿"
+  },
+  "C'est ce qui aide le plus. La traduction est en cours, et une paire d'yeux de plus vaut mieux qu'une relecture de plus.": {
+    "en": "This helps the most. The translation is in progress, and one more pair of eyes is worth more than one more proofreading pass.",
+    "es": "Es lo que más ayuda. La traducción está en curso, y un par de ojos más vale más que una relectura más.",
+    "de": "Das hilft am meisten. Die Übersetzung ist im Gange, und ein weiteres Paar Augen ist mehr wert als ein weiterer Korrekturdurchgang.",
+    "he": "זה מה שעוזר הכי הרבה. התרגום בעבודה, וזוג עיניים נוסף שווה יותר מעוד הגהה.",
+    "ja": "これがいちばん助かります。翻訳は進行中で、校正をもう一度重ねるより、もう一組の目のほうが役に立ちます。",
+    "zh-Hans": "这是最有帮助的。翻译仍在进行中，多一双眼睛胜过多一次校对。"
+  },
+  "Ce document dit ce qui est collecté, pourquoi, où c'est conservé et comment le faire effacer. Il vaut pour le site `ontbible.com` et pour l'application La Bible ONT.": {
+    "en": "This document says what is collected, why, where it is stored, and how to have it erased. It applies to the `ontbible.com` site and to the ONT Bible app.",
+    "es": "Este documento dice qué se recopila, por qué, dónde se conserva y cómo hacerlo borrar. Se aplica al sitio `ontbible.com` y a la aplicación La Biblia ONT.",
+    "de": "Dieses Dokument sagt, was erhoben wird, warum, wo es gespeichert wird und wie Sie es löschen lassen. Es gilt für die Website `ontbible.com` und für die ONT-Bibel-App.",
+    "he": "מסמך זה מפרט מה נאסף, מדוע, היכן הוא נשמר ואיך למחוק אותו. הוא חל על האתר `ontbible.com` ועל האפליקציה התנ״ך ONT.",
+    "ja": "この文書は、何を収集するのか、なぜか、どこに保存するのか、どうすれば削除できるのかを説明します。サイト `ontbible.com` とアプリ「ONT聖書」に適用されます。",
+    "zh-Hans": "本文件说明收集哪些数据、为什么收集、保存在哪里，以及如何删除。它适用于网站 `ontbible.com` 和 ONT圣经应用。"
   },
   "Ce livre n'a pas encore été restitué.": {
     "en": "This book has not been restored yet.",
@@ -63,6 +95,54 @@
     "ja": "この書はまだありません",
     "zh-Hans": "此书尚未上线"
   },
+  "Ce n'est pas une imposition de théologie moderne sur le texte ancien.": {
+    "en": "It is not an imposition of modern theology on the ancient text.",
+    "es": "No es una imposición de teología moderna sobre el texto antiguo.",
+    "de": "Sie zwingt dem alten Text keine moderne Theologie auf.",
+    "he": "אין זו כפייה של תאולוגיה מודרנית על הטקסט העתיק.",
+    "ja": "古代の本文に現代の神学を押しつけるものではない。",
+    "zh-Hans": "它不是把现代神学强加于古代文本。"
+  },
+  "Ce n'est pas une panne. {0} livres sur {1} sont traduits, et une unité qui n'a pas été relue le dit — c'est délibéré. Le sommaire du [corpus]({2}) montre ce qui se lit aujourd'hui.": {
+    "en": "This is not an outage. {0} of {1} books are translated, and a unit that has not been reviewed says so — this is deliberate. The table of contents of the [corpus]({2}) shows what can be read today.",
+    "es": "No es una avería. {0} de {1} libros están traducidos, y una unidad que no ha sido revisada lo indica — es deliberado. El índice del [corpus]({2}) muestra lo que se puede leer hoy.",
+    "de": "Das ist keine Störung. {0} von {1} Büchern sind übersetzt, und eine Einheit, die nicht geprüft wurde, sagt es — das ist gewollt. Das Inhaltsverzeichnis des [Korpus]({2}) zeigt, was sich heute lesen lässt.",
+    "he": "זו אינה תקלה. {0} ספרים מתוך {1} תורגמו, ויחידה שלא עברה הגהה אומרת זאת — זה מכוון. תוכן העניינים של [הכתבים]({2}) מראה מה אפשר לקרוא היום.",
+    "ja": "不具合ではありません。{1}書のうち{0}書が翻訳済みで、まだ校閲されていない単位にはそう表示されます。これは意図的です。[書物]({2})の目次で、いま読めるものを確認できます。",
+    "zh-Hans": "这不是故障。{1}卷书中已译出{0}卷，尚未校阅的单元会注明这一点——这是有意为之。[语料]({2})目录列出了现在可以读的内容。"
+  },
+  "Ce n'est pas une paraphrase libre.": {
+    "en": "It is not a free paraphrase.",
+    "es": "No es una paráfrasis libre.",
+    "de": "Sie ist keine freie Paraphrase.",
+    "he": "אין זו פרפרזה חופשית.",
+    "ja": "自由な言い換えではない。",
+    "zh-Hans": "它不是随意的意译改写。"
+  },
+  "Ce n'est pas une réfutation d'autres traductions. L'ONT affirme, il ne polémique pas.": {
+    "en": "It is not a refutation of other translations. The ONT states its case; it does not argue.",
+    "es": "No es una refutación de otras traducciones. La ONT expone, no polemiza.",
+    "de": "Sie ist keine Widerlegung anderer Übersetzungen. Die ONT sagt, was sie sagt; sie polemisiert nicht.",
+    "he": "אין זו הפרכה של תרגומים אחרים. ONT אומר את דבריו, ואינו מתפלמס.",
+    "ja": "他の翻訳への反駁ではない。ONTは述べる。論争はしない。",
+    "zh-Hans": "它不是对其他译本的驳斥。ONT只作陈述，不作论争。"
+  },
+  "Ce n'est pas une traduction confessionnelle — ni protestante, ni catholique, ni juive.": {
+    "en": "It is not a confessional translation — neither Protestant, nor Catholic, nor Jewish.",
+    "es": "No es una traducción confesional — ni protestante, ni católica, ni judía.",
+    "de": "Sie ist keine konfessionelle Übersetzung — weder evangelisch noch katholisch noch jüdisch.",
+    "he": "אין זה תרגום של זרם דתי מסוים — לא פרוטסטנטי, לא קתולי ולא יהודי.",
+    "ja": "宗派の翻訳ではない——プロテスタントのものでも、カトリックのものでも、ユダヤ教のものでもない。",
+    "zh-Hans": "它不是宗派译本——既非新教的，也非天主教的，也非犹太教的。"
+  },
+  "Ce n'est pas une traduction littéraliste mot à mot.": {
+    "en": "It is not a word-for-word literalist translation.",
+    "es": "No es una traducción literalista palabra por palabra.",
+    "de": "Sie ist keine wörtliche Übersetzung Wort für Wort.",
+    "he": "אין זה תרגום מילולי מילה במילה.",
+    "ja": "一語一語の逐語訳ではない。",
+    "zh-Hans": "它不是逐字逐句的字面直译。"
+  },
   "Ce passage n'a pas encore été restitué.": {
     "en": "This passage has not been restored yet.",
     "es": "Este pasaje aún no ha sido restituido.",
@@ -78,6 +158,14 @@
     "he": "הקטע הזה עוד לא כאן",
     "ja": "この箇所はまだありません",
     "zh-Hans": "这段经文尚未上线"
+  },
+  "Ce qu'on ne promet pas": {
+    "en": "What we do not promise",
+    "es": "Lo que no prometemos",
+    "de": "Was wir nicht versprechen",
+    "he": "מה שאיננו מבטיחים",
+    "ja": "お約束しないこと",
+    "zh-Hans": "我们不承诺的事"
   },
   "Ce que ce verset vous dit…": {
     "en": "What this verse tells you…",
@@ -111,6 +199,38 @@
     "ja": "ヘブライ語の意味の広がりが読み手に運んでいたもので、フランス語では失われるもの。暗黙のものを明らかにするだけで、何も作り出しません。",
     "zh-Hans": "希伯来语义场为其读者所承载、而法语丢失的内容。注解把隐含的说明白，不作任何杜撰。"
   },
+  "Ce que le site et l'app collectent, et ce qu'ils ne collectent pas. Aucun traceur sur le site ; sur l'app, le strict nécessaire à la synchronisation.": {
+    "en": "What the site and the app collect, and what they do not. No trackers on the site; in the app, the bare minimum needed for sync.",
+    "es": "Lo que el sitio y la aplicación recopilan, y lo que no. Ningún rastreador en el sitio; en la aplicación, lo estrictamente necesario para la sincronización.",
+    "de": "Was Website und App erheben und was nicht. Keine Tracker auf der Website; in der App nur das für die Synchronisierung unbedingt Nötige.",
+    "he": "מה האתר והאפליקציה אוספים, ומה הם אינם אוספים. אין מעקב באתר; באפליקציה — רק ההכרחי לסנכרון.",
+    "ja": "サイトとアプリが収集するもの、収集しないもの。サイトにトラッカーはなく、アプリでは同期に必要な最小限だけです。",
+    "zh-Hans": "网站和应用收集什么，不收集什么。网站没有任何追踪器；应用只收集同步所必需的数据。"
+  },
+  "Ce que vous surlignez dans une Bible peut révéler vos convictions religieuses. L'article 9 du RGPD range cette information parmi les données sensibles, et l'app est conçue en conséquence :": {
+    "en": "What you highlight in a Bible can reveal your religious beliefs. Article 9 of the GDPR classes this information as sensitive data, and the app is designed accordingly:",
+    "es": "Lo que usted resalta en una Biblia puede revelar sus convicciones religiosas. El artículo 9 del RGPD clasifica esta información entre los datos sensibles, y la aplicación está diseñada en consecuencia:",
+    "de": "Was Sie in einer Bibel markieren, kann Ihre religiösen Überzeugungen offenbaren. Artikel 9 der DSGVO zählt diese Information zu den sensiblen Daten, und die App ist entsprechend gebaut:",
+    "he": "מה שאתם מסמנים בתנ״ך עלול לחשוף את אמונותיכם הדתיות. סעיף 9 של התקנה הכללית להגנת מידע (GDPR) מונה מידע זה בין הנתונים הרגישים, והאפליקציה תוכננה בהתאם:",
+    "ja": "聖書のどこにマーカーを引くかは、あなたの宗教的信条を明かしうる情報です。GDPR（EU一般データ保護規則）第9条はこの情報をセンシティブデータに分類しており、アプリはそれを踏まえて設計されています：",
+    "zh-Hans": "您在圣经中划的重点，可能透露您的宗教信仰。GDPR（《通用数据保护条例》）第9条将此类信息列为敏感数据，本应用正是据此设计的："
+  },
+  "Ce qui est synchronisé": {
+    "en": "What is synced",
+    "es": "Lo que se sincroniza",
+    "de": "Was synchronisiert wird",
+    "he": "מה מסונכרן",
+    "ja": "同期されるもの",
+    "zh-Hans": "同步的内容"
+  },
+  "Ce réglage est **fermé par défaut**. Tant qu'il l'est, rien ne quitte votre appareil : vous êtes prévenu d'un livre, d'un chapitre ou d'un terme qui paraît à la prochaine ouverture de l'app, ou lorsque iOS la réveille.": {
+    "en": "This setting is **off by default**. As long as it is off, nothing leaves your device: you learn of a newly published book, chapter or term the next time you open the app, or when iOS wakes it.",
+    "es": "Este ajuste está **desactivado por defecto**. Mientras lo esté, nada sale de su dispositivo: se le avisa de un libro, un capítulo o un término publicado la próxima vez que abre la aplicación, o cuando iOS la despierta.",
+    "de": "Diese Einstellung ist **standardmäßig aus**. Solange sie aus ist, verlässt nichts Ihr Gerät: Sie erfahren von einem neu erschienenen Buch, Kapitel oder Begriff beim nächsten Öffnen der App oder wenn iOS sie aufweckt.",
+    "he": "הגדרה זו **כבויה כברירת מחדל**. כל עוד היא כבויה, דבר אינו יוצא מהמכשיר שלכם: אתם מקבלים הודעה על ספר, פרק או מונח שמתפרסם בפתיחה הבאה של האפליקציה, או כש־iOS מעירה אותה.",
+    "ja": "この設定は**初期状態ではオフ**です。オフのあいだは、端末の外には何も出ません。新しく公開された書・章・用語は、次にアプリを開いたとき、またはiOSがアプリを起動したときにお知らせします。",
+    "zh-Hans": "此设置**默认关闭**。只要它处于关闭状态，任何数据都不会离开您的设备：有新的书卷、章节或词条发布时，您会在下次打开应用时，或在 iOS 唤醒应用时收到提示。"
+  },
   "Ce terme n'a pas de fiche": {
     "en": "This term has no entry",
     "es": "Este término no tiene ficha",
@@ -126,6 +246,14 @@
     "he": "למונח הזה אין ערך במילון.",
     "ja": "この語には辞典の項目がありません。",
     "zh-Hans": "此词在词典中没有词条。"
+  },
+  "Ces données sont conservées en France, sur des serveurs situés dans la région `eu-west-3` (Paris). Elles ne quittent pas l'Union européenne et ne sont ni vendues, ni partagées, ni analysées.": {
+    "en": "This data is stored in France, on servers located in the `eu-west-3` region (Paris). It does not leave the European Union and is not sold, shared or analyzed.",
+    "es": "Estos datos se conservan en Francia, en servidores situados en la región `eu-west-3` (París). No salen de la Unión Europea y no se venden, ni se comparten, ni se analizan.",
+    "de": "Diese Daten werden in Frankreich gespeichert, auf Servern in der Region `eu-west-3` (Paris). Sie verlassen die Europäische Union nicht und werden weder verkauft noch weitergegeben noch ausgewertet.",
+    "he": "נתונים אלה נשמרים בצרפת, בשרתים הממוקמים באזור `eu-west-3` (פריז). הם אינם יוצאים מהאיחוד האירופי, ואינם נמכרים, משותפים או מנותחים.",
+    "ja": "これらのデータはフランス国内、`eu-west-3` リージョン（パリ）にあるサーバーに保存されます。欧州連合の外に出ることはなく、販売も共有も分析もされません。",
+    "zh-Hans": "这些数据保存在法国，位于 `eu-west-3` 区域（巴黎）的服务器上。数据不会离开欧盟，也不会被出售、共享或分析。"
   },
   "Ces fonctions demandent un serveur. La lecture, elle, ne demande aucun compte.": {
     "en": "These features need a server. Reading needs no account.",
@@ -175,6 +303,14 @@
     "ja": "この部分は存在しません",
     "zh-Hans": "这一部分不存在"
   },
+  "Cette traduction est donnée pour vous aider à lire. Seule la version française fait foi.": {
+    "en": "This translation is provided to help you read. Only the French version is legally binding.",
+    "es": "Esta traducción se ofrece para ayudarle a leer. Solo la versión francesa tiene validez jurídica.",
+    "de": "Diese Übersetzung soll Ihnen das Lesen erleichtern. Maßgeblich ist allein die französische Fassung.",
+    "he": "תרגום זה ניתן כדי לסייע בקריאה. רק הנוסח הצרפתי מחייב.",
+    "ja": "この翻訳は読解の助けとして提供しています。正本はフランス語版のみです。",
+    "zh-Hans": "本译文仅供阅读参考，一切以法文版本为准。"
+  },
   "Chercher": {
     "en": "Search",
     "es": "Buscar",
@@ -184,12 +320,28 @@
     "zh-Hans": "搜索"
   },
   "Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, ou en hébreu. Les résultats mènent au verset.": {
-    "en": "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
-    "es": "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
+    "en": "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
+    "es": "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
     "de": "Ein Wort in der ONT-Bibel suchen — im Text, in den Glossen oder auf Hebräisch. Die Treffer führen zum Vers.",
-    "he": "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
+    "he": "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
     "ja": "ONT聖書の中で語を検索 — 本文、注解、またはヘブライ語で。結果は該当の節へ導きます。",
     "zh-Hans": "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。"
+  },
+  "Cinq refus. Ils disent le projet aussi précisément que ce qu'il affirme.": {
+    "en": "Five refusals. They say what the project is as precisely as what it affirms.",
+    "es": "Cinco rechazos. Dicen el proyecto con tanta precisión como lo que afirma.",
+    "de": "Fünf Absagen. Sie sagen das Vorhaben so genau wie das, was es behauptet.",
+    "he": "חמישה סירובים. הם מגדירים את המיזם בדיוק כמו מה שהוא אומר.",
+    "ja": "五つの拒否。それは、このプロジェクトが述べることと同じほど正確に、プロジェクトそのものを語る。",
+    "zh-Hans": "五条拒绝。它们与这项工程所陈述的一样，准确地说明了它是什么。"
+  },
+  "Comptes et services tiers": {
+    "en": "Accounts and third-party services",
+    "es": "Cuentas y servicios de terceros",
+    "de": "Konten und Drittdienste",
+    "he": "חשבונות ושירותי צד שלישי",
+    "ja": "アカウントと第三者サービス",
+    "zh-Hans": "账户与第三方服务"
   },
   "Conditions": {
     "en": "Terms",
@@ -207,6 +359,14 @@
     "ja": "プライバシー",
     "zh-Hans": "隐私"
   },
+  "Contact": {
+    "en": "Contact",
+    "es": "Contacto",
+    "de": "Kontakt",
+    "he": "יצירת קשר",
+    "ja": "お問い合わせ",
+    "zh-Hans": "联系方式"
+  },
   "Continuer sur le site": {
     "en": "Continue on the site",
     "es": "Seguir en el sitio",
@@ -215,6 +375,14 @@
     "ja": "サイトで続ける",
     "zh-Hans": "继续浏览网站"
   },
+  "Couper le réglage **l'efface de nos serveurs** : l'app le retire avant de se désabonner d'Apple. Désinstaller l'app suffit aussi — Apple nous signale l'appareil comme injoignable, et nous le supprimons.": {
+    "en": "Turning the setting off **erases the token from our servers**: the app removes it before unsubscribing from Apple. Uninstalling the app also works — Apple reports the device to us as unreachable, and we delete it.",
+    "es": "Desactivar el ajuste **borra el token de nuestros servidores**: la aplicación lo retira antes de darse de baja en Apple. Desinstalar la aplicación también basta — Apple nos señala el dispositivo como inalcanzable, y lo eliminamos.",
+    "de": "Wenn Sie die Einstellung ausschalten, **wird das Token von unseren Servern gelöscht**: Die App entfernt es, bevor sie sich bei Apple abmeldet. Auch die Deinstallation der App genügt — Apple meldet uns das Gerät als nicht erreichbar, und wir löschen es.",
+    "he": "כיבוי ההגדרה **מוחק את האסימון מהשרתים שלנו**: האפליקציה מסירה אותו לפני שהיא מבטלת את ההרשמה אצל Apple. גם הסרת האפליקציה מספיקה — Apple מדווחת לנו שהמכשיר אינו זמין, ואנחנו מוחקים אותו.",
+    "ja": "設定をオフにすると、**トークンは私たちのサーバーから削除されます**。アプリはAppleへの登録を解除する前にトークンを削除します。アプリをアンインストールするだけでも足ります。Appleがその端末を到達不能と通知し、私たちがトークンを削除します。",
+    "zh-Hans": "关闭此设置**会将令牌从我们的服务器上删除**：应用会先删除令牌，再向 Apple 取消订阅。卸载应用也同样有效——Apple 会告知我们该设备已无法送达，我们随即将其删除。"
+  },
   "Couper les mots resserre la justification et supprime les lézardes blanches d'une colonne étroite. Éteint par défaut : la césure hache les mots, et qui grossit le texte pour le voir se retrouve avec plus de coupures, pas moins.": {
     "en": "Hyphenation tightens the justification and removes the white rivers of a narrow column. Off by default: it chops words, and whoever enlarges the text to see it ends up with more breaks, not fewer.",
     "es": "Cortar las palabras ajusta la justificación y quita los ríos blancos de una columna estrecha. Apagado por defecto: el corte trocea las palabras, y quien agranda el texto para verlo acaba con más cortes, no con menos.",
@@ -222,6 +390,14 @@
     "he": "חיתוך מילים מהדק את היישור ומסלק את הנהרות הלבנים של טור צר. כבוי כברירת מחדל: החיתוך מקצץ את המילים, ומי שמגדיל את הטקסט כדי לראות אותו מקבל יותר חיתוכים, לא פחות.",
     "ja": "語の分割は両端揃えを引き締め、狭い段に生じる白い隙間を消します。初期設定ではオフです。分割は語を切り刻み、文字を大きくして読む人ほど、切れ目は減らずに増えるからです。",
     "zh-Hans": "断词能收紧两端对齐，消除窄栏里的白色缝隙。默认关闭：断词会把词切碎，而为了看清而放大文字的人，得到的断口只会更多，不会更少。"
+  },
+  "Créer un compte sert à retrouver vos annotations sur un autre appareil. La connexion passe par Apple, Google ou GitHub. Nous recevons alors :": {
+    "en": "Creating an account lets you find your annotations on another device. Sign-in goes through Apple, Google or GitHub. We then receive:",
+    "es": "Crear una cuenta sirve para recuperar sus anotaciones en otro dispositivo. El inicio de sesión pasa por Apple, Google o GitHub. Recibimos entonces:",
+    "de": "Ein Konto dient dazu, Ihre Anmerkungen auf einem anderen Gerät wiederzufinden. Die Anmeldung läuft über Apple, Google oder GitHub. Wir erhalten dann:",
+    "he": "חשבון משמש כדי למצוא את ההערות שלכם במכשיר אחר. ההתחברות נעשית דרך Apple, Google או GitHub. אז אנחנו מקבלים:",
+    "ja": "アカウントを作ると、ほかの端末でも書き込みを引き継げます。ログインはApple、Google、GitHubのいずれかを通じて行います。その際、私たちが受け取るのは次のものです：",
+    "zh-Hans": "创建账户是为了在其他设备上找回您的批注。登录通过 Apple、Google 或 GitHub 进行。届时我们会收到："
   },
   "D'autres façons de se connecter arrivent.": {
     "en": "Other ways to sign in are coming.",
@@ -239,6 +415,14 @@
     "ja": "コーパスの中で",
     "zh-Hans": "在语料中"
   },
+  "Dernière mise à jour :": {
+    "en": "Last updated:",
+    "es": "Última actualización:",
+    "de": "Zuletzt aktualisiert:",
+    "he": "עדכון אחרון:",
+    "ja": "最終更新：",
+    "zh-Hans": "最后更新："
+  },
   "Deux lettres au moins. Une seule ramènerait la moitié du corpus.": {
     "en": "Two letters at least. A single one would bring back half the corpus.",
     "es": "Dos letras como mínimo. Una sola traería la mitad del corpus.",
@@ -247,6 +431,30 @@
     "ja": "2文字以上で。1文字ではコーパスの半分が出てきます。",
     "zh-Hans": "至少两个字母。只输一个会带回半个语料。"
   },
+  "Dites ce que vous faisiez, ce que vous attendiez, ce qui est arrivé. L'appareil et la version d'iOS aident, quand vous les avez sous la main.": {
+    "en": "Say what you were doing, what you expected, and what happened. The device and the iOS version help, when you have them at hand.",
+    "es": "Diga qué estaba haciendo, qué esperaba y qué ocurrió. El dispositivo y la versión de iOS ayudan, si los tiene a mano.",
+    "de": "Sagen Sie, was Sie gerade taten, was Sie erwartet haben und was passiert ist. Gerät und iOS-Version helfen, wenn Sie sie zur Hand haben.",
+    "he": "ספרו מה עשיתם, למה ציפיתם ומה קרה. סוג המכשיר וגרסת ה־iOS עוזרים, אם הם בהישג יד.",
+    "ja": "何をしていたか、何を期待していたか、何が起きたかを書いてください。端末とiOSのバージョンも、わかれば役に立ちます。",
+    "zh-Hans": "请说明您当时在做什么、期望发生什么、实际发生了什么。设备和 iOS 版本信息也有帮助，如果您手边有的话。"
+  },
+  "Droit applicable": {
+    "en": "Governing law",
+    "es": "Ley aplicable",
+    "de": "Anwendbares Recht",
+    "he": "הדין החל",
+    "ja": "準拠法",
+    "zh-Hans": "适用法律"
+  },
+  "Droit français.": {
+    "en": "French law.",
+    "es": "Derecho francés.",
+    "de": "Französisches Recht.",
+    "he": "הדין הצרפתי.",
+    "ja": "フランス法に準拠します。",
+    "zh-Hans": "法国法律。"
+  },
   "Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.": {
     "en": "It touches only the text, never the navigation or this panel: chrome that grows with the body eats the room where the text is shown. The browser's zoom enlarges everything, and the two multiply.",
     "es": "Solo toca el texto, nunca la navegación ni este panel: una interfaz que crece con el cuerpo se come el espacio donde se muestra el texto. El zoom del navegador, en cambio, lo agranda todo, y los dos se multiplican.",
@@ -254,6 +462,14 @@
     "he": "הוא נוגע רק בטקסט, לעולם לא בניווט או בחלונית הזו: ממשק שגדל עם גוף הטקסט אוכל את המקום שבו הטקסט מוצג. הזום של הדפדפן מגדיל הכול, והשניים מוכפלים זה בזה.",
     "ja": "変わるのは本文だけで、ナビゲーションやこのパネルは変わりません。本文とともに大きくなる操作部は、本文を表示する場所を奪ってしまうからです。ブラウザのズームはすべてを拡大し、二つは掛け合わされます。",
     "zh-Hans": "它只改变正文，从不改变导航和这个面板：随正文一起变大的界面，会挤占正文显示的位置。浏览器的缩放则放大一切，两者相乘。"
+  },
+  "En utilisant le site `ontbible.com` ou l'application La Bible ONT, vous acceptez ce qui suit.": {
+    "en": "By using the `ontbible.com` site or the ONT Bible app, you accept the following.",
+    "es": "Al utilizar el sitio `ontbible.com` o la aplicación La Biblia ONT, usted acepta lo que sigue.",
+    "de": "Mit der Nutzung der Website `ontbible.com` oder der ONT-Bibel-App akzeptieren Sie Folgendes.",
+    "he": "השימוש באתר `ontbible.com` או באפליקציה התנ״ך ONT מהווה הסכמה לאמור להלן.",
+    "ja": "サイト `ontbible.com` またはアプリ「ONT聖書」を利用することで、以下の内容に同意したことになります。",
+    "zh-Hans": "使用网站 `ontbible.com` 或 ONT圣经应用，即表示您接受以下条款。"
   },
   "Fiche d'un terme": {
     "en": "A term's entry",
@@ -279,6 +495,22 @@
     "ja": "色で絞り込む",
     "zh-Hans": "按颜色筛选"
   },
+  "Fournis tels quels": {
+    "en": "Provided as is",
+    "es": "Se ofrecen tal cual",
+    "de": "Bereitgestellt wie besehen",
+    "he": "מסופקים כמות שהם",
+    "ja": "現状のまま提供",
+    "zh-Hans": "按现状提供"
+  },
+  "Indiquez le **renvoi** — « Be-reʾshit 3:7 » — et ce qui vous arrête. Une coquille, un mot qui sonne faux, une glose qui dit autre chose que le verset : tout se prend.": {
+    "en": "Give the **reference** — “Be-reʾshit 3:7” — and what stops you. A typo, a word that sounds wrong, a gloss that says something other than the verse: everything is welcome.",
+    "es": "Indique la **referencia** — «Be-reʾshit 3:7» — y lo que le detiene. Una errata, una palabra que suena falsa, una glosa que dice otra cosa que el versículo: todo se acepta.",
+    "de": "Nennen Sie die **Stellenangabe** — „Be-reʾshit 3:7“ — und was Sie stutzen lässt. Ein Tippfehler, ein Wort, das falsch klingt, eine Glosse, die etwas anderes sagt als der Vers: Alles wird angenommen.",
+    "he": "ציינו את **מראה המקום** — \"Be-reʾshit 3:7\" — ואת מה שעוצר אתכם. שגיאת דפוס, מילה שנשמעת לא נכון, ביאור שאומר משהו אחר מן הפסוק: הכול מתקבל.",
+    "ja": "**参照箇所**（「Be-reʾshit 3:7」など）と、どこで引っかかったかを書いてください。誤字、しっくりこない語、節と違うことを言っている注解。何でも受け付けます。",
+    "zh-Hans": "请注明**经文出处**——“Be-reʾshit 3:7”——以及让您卡住的地方。错字、听起来不对的词、与该节经文说法不一的注解：都欢迎指出。"
+  },
   "Intraduisibles et noms propres hébreux": {
     "en": "Untranslatables and Hebrew proper names",
     "es": "Intraducibles y nombres propios hebreos",
@@ -295,6 +527,22 @@
     "ja": "見つかりません",
     "zh-Hans": "未找到"
   },
+  "L'ONT est une restitution de ce que le texte hébreu disait à ses lecteurs originaux — en rendant visible pour le lecteur français ce qui était invisible parce qu'implicite.": {
+    "en": "The ONT is a restoration of what the Hebrew text said to its original readers — making visible, for the reader of French, what was invisible because it was implicit.",
+    "es": "La ONT es una restitución de lo que el texto hebreo decía a sus lectores originales — haciendo visible, para el lector en francés, lo que era invisible por ser implícito.",
+    "de": "Die ONT ist eine Wiederherstellung dessen, was der hebräische Text seinen ursprünglichen Lesern sagte — sie macht für den, der auf Französisch liest, sichtbar, was unsichtbar war, weil es mitgemeint war.",
+    "he": "ONT הוא שחזור של מה שהטקסט העברי אמר לקוראיו הראשונים — והוא מגלה לקורא בצרפתית את מה שהיה סמוי משום שהיה משתמע.",
+    "ja": "ONTは、ヘブライ語の本文が最初の読者に語っていたことの復元である。暗黙のうちにあったために見えなかったものを、フランス語の読者に見えるようにする。",
+    "zh-Hans": "ONT是对希伯来文本向其最初读者所言之内容的复原——让隐含而不可见的，向法语读者显明。"
+  },
+  "L'ONT n'est pas achevée. Une **unité verrouillée** a été relue et validée par son auteur : elle fait référence. Une unité qui ne l'est pas est un brouillon, et l'app le signale.": {
+    "en": "The ONT is not finished. A **locked unit** has been reviewed and validated by its author: it is authoritative. A unit that is not locked is a draft, and the app says so.",
+    "es": "La ONT no está terminada. Una **unidad bloqueada** ha sido revisada y validada por su autor: es la referencia. Una unidad que no lo está es un borrador, y la aplicación lo indica.",
+    "de": "Die ONT ist nicht abgeschlossen. Eine **gesperrte Einheit** wurde von ihrem Autor geprüft und freigegeben: Sie ist maßgeblich. Eine Einheit, die es nicht ist, ist ein Entwurf, und die App zeigt das an.",
+    "he": "ONT עדיין אינו שלם. **יחידה נעולה** עברה הגהה ואושרה על ידי המחבר: היא הנוסח המוסמך. יחידה שאינה נעולה היא טיוטה, והאפליקציה מציינת זאת.",
+    "ja": "ONTは完成していません。**確定済みの単位**は、著者が校閲し承認したもので、基準となる本文です。確定済みでない単位は草稿であり、アプリにもそう表示されます。",
+    "zh-Hans": "ONT 尚未完成。**已锁定的单元**已经作者校阅并确认：它是可依据的定本。未锁定的单元是草稿，应用会注明这一点。"
+  },
   "L'accentuation": {
     "en": "The emphasis",
     "es": "El énfasis",
@@ -310,6 +558,30 @@
     "he": "האפליקציה",
     "ja": "アプリ",
     "zh-Hans": "应用"
+  },
+  "L'application signale ses pannes toute seule, sans rien envoyer de ce que vous lisez ni de ce que vous notez — voir la [politique de confidentialité](/fr/privacy).": {
+    "en": "The app reports its crashes on its own, without sending anything you read or anything you note — see the [privacy policy](/fr/privacy).",
+    "es": "La aplicación informa de sus fallos por sí sola, sin enviar nada de lo que usted lee ni de lo que anota — vea la [política de privacidad](/fr/privacy).",
+    "de": "Die App meldet ihre Abstürze selbstständig, ohne etwas von dem zu senden, was Sie lesen oder notieren — siehe die [Datenschutzerklärung](/fr/privacy).",
+    "he": "האפליקציה מדווחת על תקלות בעצמה, בלי לשלוח דבר ממה שאתם קוראים או רושמים — ראו את [מדיניות הפרטיות](/fr/privacy).",
+    "ja": "アプリは不具合を自動で報告します。読んでいる内容やメモの内容は一切送りません。詳しくは[プライバシーポリシー](/fr/privacy)をご覧ください。",
+    "zh-Hans": "应用会自动报告故障，不会发送您阅读或记录的任何内容——参见[隐私政策](/fr/privacy)。"
+  },
+  "L'application, avec un compte": {
+    "en": "The app, with an account",
+    "es": "La aplicación, con cuenta",
+    "de": "Die App, mit Konto",
+    "he": "האפליקציה, עם חשבון",
+    "ja": "アプリ（アカウントあり）",
+    "zh-Hans": "应用：有账户时"
+  },
+  "L'application, sans compte": {
+    "en": "The app, without an account",
+    "es": "La aplicación, sin cuenta",
+    "de": "Die App, ohne Konto",
+    "he": "האפליקציה, בלי חשבון",
+    "ja": "アプリ（アカウントなし）",
+    "zh-Hans": "应用：无账户时"
   },
   "L'installer": {
     "en": "Install it",
@@ -328,36 +600,52 @@
     "zh-Hans": "不可译词"
   },
   "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.": {
-    "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
-    "es": "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
+    "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
+    "es": "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
     "de": "Die ONT-Bibel ist eine Wiederherstellung im Werden. Das Korpus wächst, sobald die Einheiten abgeschlossen sind.",
-    "he": "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
+    "he": "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
     "ja": "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
     "zh-Hans": "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。"
   },
   "La Bible ONT — accueil": {
-    "en": "ONT Bible — home",
-    "es": "La Biblia ONT — inicio",
+    "en": "ONT Bible — home",
+    "es": "La Biblia ONT — inicio",
     "de": "ONT-Bibel — Startseite",
-    "he": "התנ״ך ONT — דף הבית",
+    "he": "התנ״ך ONT — דף הבית",
     "ja": "ONT聖書 — ホーム",
     "zh-Hans": "ONT圣经 — 首页"
   },
   "La Bible ONT — l'accueil": {
-    "en": "ONT Bible — home",
-    "es": "La Biblia ONT — inicio",
+    "en": "ONT Bible — home",
+    "es": "La Biblia ONT — inicio",
     "de": "ONT-Bibel — Startseite",
-    "he": "התנ״ך ONT — דף הבית",
+    "he": "התנ״ך ONT — דף הבית",
     "ja": "ONT聖書 — ホーム",
     "zh-Hans": "ONT圣经 — 首页"
   },
   "La Bible ONT — מקרא הקדם": {
-    "en": "ONT Bible — מקרא הקדם",
-    "es": "La Biblia ONT — מקרא הקדם",
+    "en": "ONT Bible — מקרא הקדם",
+    "es": "La Biblia ONT — מקרא הקדם",
     "de": "ONT-Bibel — מקרא הקדם",
-    "he": "התנ״ך ONT — מקרא הקדם",
+    "he": "התנ״ך ONT — מקרא הקדם",
     "ja": "ONT聖書 — מקרא הקדם",
     "zh-Hans": "ONT圣经 — מקרא הקדם"
+  },
+  "La base légale est **votre consentement**, donné en activant le réglage et retiré en le coupant. La livraison passe par Apple (APNs) ; le jeton, lui, est conservé sur nos serveurs en Europe.": {
+    "en": "The legal basis is **your consent**, given by turning the setting on and withdrawn by turning it off. Delivery goes through Apple (APNs); the token itself is stored on our servers in Europe.",
+    "es": "La base jurídica es **su consentimiento**, otorgado al activar el ajuste y retirado al desactivarlo. La entrega pasa por Apple (APNs); el token, por su parte, se conserva en nuestros servidores en Europa.",
+    "de": "Rechtsgrundlage ist **Ihre Einwilligung**, erteilt durch das Einschalten der Einstellung und widerrufen durch das Ausschalten. Die Zustellung läuft über Apple (APNs); das Token selbst wird auf unseren Servern in Europa gespeichert.",
+    "he": "הבסיס החוקי הוא **הסכמתכם**, הניתנת בהפעלת ההגדרה ומבוטלת בכיבויה. המסירה עוברת דרך Apple (APNs); האסימון עצמו נשמר בשרתים שלנו באירופה.",
+    "ja": "法的根拠は**あなたの同意**です。同意は設定をオンにすることで与えられ、オフにすることで撤回されます。配信はApple（APNs）を経由しますが、トークンそのものはヨーロッパにある私たちのサーバーに保存されます。",
+    "zh-Hans": "法律依据是**您的同意**：开启此设置即表示同意，关闭即撤回同意。推送由 Apple（APNs）投递；令牌本身则保存在我们位于欧洲的服务器上。"
+  },
+  "La connexion passe par Apple, Google ou GitHub. Vous pouvez révoquer l'autorisation à tout moment depuis les réglages du fournisseur concerné. La Bible ONT n'est affiliée à aucun d'eux.": {
+    "en": "Sign-in goes through Apple, Google or GitHub. You can revoke the authorization at any time in the settings of the provider concerned. ONT Bible is not affiliated with any of them.",
+    "es": "El inicio de sesión pasa por Apple, Google o GitHub. Puede revocar la autorización en cualquier momento desde los ajustes del proveedor correspondiente. La Biblia ONT no está afiliada a ninguno de ellos.",
+    "de": "Die Anmeldung läuft über Apple, Google oder GitHub. Sie können die Berechtigung jederzeit in den Einstellungen des jeweiligen Anbieters widerrufen. Die ONT-Bibel ist mit keinem von ihnen verbunden.",
+    "he": "ההתחברות נעשית דרך Apple, Google או GitHub. אפשר לבטל את ההרשאה בכל עת בהגדרות של הספק הנוגע בדבר. התנ״ך ONT אינו קשור לאף אחד מהם.",
+    "ja": "ログインはApple、Google、GitHubのいずれかを通じて行います。許可はいつでも、該当するサービスの設定から取り消せます。ONT聖書はそのいずれとも提携していません。",
+    "zh-Hans": "登录通过 Apple、Google 或 GitHub 进行。您可以随时在相应服务商的设置中撤销授权。ONT圣经与其中任何一家均无关联。"
   },
   "La fiche entière": {
     "en": "The full entry",
@@ -391,6 +679,38 @@
     "ja": "サイドバーの幅",
     "zh-Hans": "侧边栏宽度"
   },
+  "Le **texte de la traduction** est autre chose. Il est consultable publiquement, mais aucune licence ne l'ouvre à la redistribution ou à la modification : il reste la propriété de son auteur. Citez-le librement, avec son renvoi ; pour un autre usage, écrivez.": {
+    "en": "The **text of the translation** is another matter. It is publicly available to read, but no license opens it to redistribution or modification: it remains the property of its author. Quote it freely, with its reference; for any other use, write to us.",
+    "es": "El **texto de la traducción** es otra cosa. Se puede consultar públicamente, pero ninguna licencia lo abre a la redistribución ni a la modificación: sigue siendo propiedad de su autor. Cítelo libremente, con su referencia; para cualquier otro uso, escríbanos.",
+    "de": "Der **Text der Übersetzung** ist etwas anderes. Er ist öffentlich einsehbar, doch keine Lizenz gibt ihn zur Weitergabe oder Veränderung frei: Er bleibt Eigentum seines Autors. Zitieren Sie ihn frei, mit seiner Stellenangabe; für jede andere Nutzung schreiben Sie uns.",
+    "he": "**נוסח התרגום** הוא עניין אחר. הוא פתוח לעיון הציבור, אך שום רישיון אינו מתיר להפיץ אותו מחדש או לשנות אותו: הוא נשאר קניינו של מחברו. מותר לצטט אותו בחופשיות, עם מראה המקום; לכל שימוש אחר, כתבו אלינו.",
+    "ja": "**翻訳本文**は別です。誰でも閲覧できますが、再配布や改変を認めるライセンスはありません。本文は著者の所有物のままです。参照箇所を添えて、自由に引用してください。それ以外の利用については、ご連絡ください。",
+    "zh-Hans": "**译文文本**则另当别论。它可供公开查阅，但没有任何许可允许再分发或修改：它仍归作者所有。欢迎自由引用，并注明经文出处；如需其他用途，请来信。"
+  },
+  "Le code du site, de l'application et du pipeline est public sur [GitHub](https://github.com/ONTBible), avec sa licence.": {
+    "en": "The code of the site, the app and the pipeline is public on [GitHub](https://github.com/ONTBible), with its license.",
+    "es": "El código del sitio, de la aplicación y del pipeline es público en [GitHub](https://github.com/ONTBible), con su licencia.",
+    "de": "Der Code der Website, der App und der Pipeline ist auf [GitHub](https://github.com/ONTBible) öffentlich, mit seiner Lizenz.",
+    "he": "הקוד של האתר, של האפליקציה ושל צנרת העיבוד פומבי ב־[GitHub](https://github.com/ONTBible), עם הרישיון שלו.",
+    "ja": "サイト、アプリ、パイプラインのコードは、ライセンスとともに[GitHub](https://github.com/ONTBible)で公開しています。",
+    "zh-Hans": "网站、应用和数据处理管线的代码均在 [GitHub](https://github.com/ONTBible) 上公开，并附有许可证。"
+  },
+  "Le code est ouvert, le texte ne l'est pas encore": {
+    "en": "The code is open, the text is not yet",
+    "es": "El código es abierto, el texto aún no",
+    "de": "Der Code ist offen, der Text noch nicht",
+    "he": "הקוד פתוח, הנוסח עדיין לא",
+    "ja": "コードは公開、本文はまだ非公開",
+    "zh-Hans": "代码已开放，文本尚未开放"
+  },
+  "Le compte est facultatif : l'application se lit entièrement sans. Si vous en avez créé un, **Vous → Supprimer mon compte** efface la copie sur le serveur, sans passer par nous.": {
+    "en": "The account is optional: the app can be read entirely without one. If you have created one, **You → Delete my account** erases the copy on the server, without going through us.",
+    "es": "La cuenta es opcional: la aplicación se lee por completo sin ella. Si ha creado una, **Usted → Eliminar mi cuenta** borra la copia del servidor, sin pasar por nosotros.",
+    "de": "Das Konto ist freiwillig: Die App lässt sich vollständig ohne Konto lesen. Wenn Sie eines angelegt haben, löscht **Sie → Mein Konto löschen** die Kopie auf dem Server, ohne über uns zu gehen.",
+    "he": "החשבון אינו חובה: אפשר לקרוא באפליקציה במלואה בלעדיו. מי שיצר חשבון יכול למחוק את העותק שבשרת דרך **את/ה ← מחיקת החשבון שלי**, בלי לעבור דרכנו.",
+    "ja": "アカウントは任意です。アプリはアカウントなしですべて読めます。作成した場合は、**あなた → アカウントを削除**でサーバー上のコピーを削除できます。私たちを通す必要はありません。",
+    "zh-Hans": "账户是可选的：没有账户也能完整使用应用阅读。如果您已创建账户，**您 → 删除我的账户** 会删除服务器上的副本，无需经过我们。"
+  },
   "Le corpus": {
     "en": "The corpus",
     "es": "El corpus",
@@ -414,6 +734,22 @@
     "he": "הקורפוס והקוד ",
     "ja": "コーパスとコードは",
     "zh-Hans": "语料与代码均已"
+  },
+  "Le jeton est rangé sous son empreinte, jamais sous un identifiant de personne, et il **s'efface tout seul** après un an sans signe de vie.": {
+    "en": "The token is stored under its hash, never under a personal identifier, and it **erases itself** after one year with no sign of life.",
+    "es": "El token se guarda bajo su huella, nunca bajo un identificador de persona, y **se borra solo** tras un año sin señales de vida.",
+    "de": "Das Token wird unter seinem Hashwert abgelegt, nie unter einer Personenkennung, und es **löscht sich von selbst** nach einem Jahr ohne Lebenszeichen.",
+    "he": "האסימון נשמר לפי טביעת האצבע הדיגיטלית שלו, אף פעם לא לפי מזהה של אדם, והוא **נמחק מעצמו** אחרי שנה בלי סימן חיים.",
+    "ja": "トークンはそのハッシュ値で保存され、個人の識別子で保存されることはありません。1年間動きがなければ**自動的に削除されます**。",
+    "zh-Hans": "令牌以其哈希值存储，绝不以个人标识存储；一年没有任何活动迹象后，它会**自动删除**。"
+  },
+  "Le jeton n'est **rattaché à aucun compte**. Il n'existe aucun moyen, chez nous, de relier un appareil à une personne.": {
+    "en": "The token is **tied to no account**. There is no way, on our side, to link a device to a person.",
+    "es": "El token **no está vinculado a ninguna cuenta**. No existe ningún medio, por nuestra parte, de relacionar un dispositivo con una persona.",
+    "de": "Das Token ist **mit keinem Konto verknüpft**. Es gibt bei uns keine Möglichkeit, ein Gerät einer Person zuzuordnen.",
+    "he": "האסימון **אינו מקושר לשום חשבון**. אין אצלנו שום דרך לקשר מכשיר לאדם.",
+    "ja": "トークンは**どのアカウントにもひも付けられていません**。私たちの側には、端末と個人を結びつける手段がありません。",
+    "zh-Hans": "令牌**不与任何账户关联**。在我们这里，没有任何办法把一台设备与某个人联系起来。"
   },
   "Le lexique porte les termes que la restitution a choisi de laisser debout. Celui-ci n'en fait pas partie — ou pas encore.": {
     "en": "The lexicon holds the terms the restoration chose to leave standing. This one is not among them — or not yet.",
@@ -463,6 +799,14 @@
     "ja": "なぜ",
     "zh-Hans": "缘由"
   },
+  "Le serveur écrit des journaux techniques — adresse IP, page demandée, code de réponse — que l'hébergeur conserve un temps limité. C'est le minimum nécessaire pour qu'un serveur fonctionne et pour repérer un abus.": {
+    "en": "The server writes technical logs — IP address, requested page, response code — that the host keeps for a limited time. This is the minimum a server needs to run and to detect abuse.",
+    "es": "El servidor escribe registros técnicos — dirección IP, página solicitada, código de respuesta — que el proveedor de alojamiento conserva durante un tiempo limitado. Es lo mínimo necesario para que un servidor funcione y para detectar un abuso.",
+    "de": "Der Server schreibt technische Protokolle — IP-Adresse, aufgerufene Seite, Antwortcode —, die der Hoster eine begrenzte Zeit aufbewahrt. Das ist das Minimum, das ein Server zum Funktionieren und zum Erkennen von Missbrauch braucht.",
+    "he": "השרת כותב יומנים טכניים — כתובת IP, הדף המבוקש, קוד התגובה — שספק האירוח שומר לזמן מוגבל. זה המינימום הדרוש כדי ששרת יפעל וכדי לזהות שימוש לרעה.",
+    "ja": "サーバーは技術的なログ（IPアドレス、要求されたページ、応答コード）を記録し、ホスティング事業者が一定期間保存します。これはサーバーを動かし、不正利用を見つけるために必要な最小限のものです。",
+    "zh-Hans": "服务器会写入技术日志——IP 地址、请求的页面、响应代码——由托管服务商在有限时间内保存。这是服务器运行和发现滥用所需的最低限度。"
+  },
   "Le site": {
     "en": "The site",
     "es": "El sitio",
@@ -470,6 +814,30 @@
     "he": "האתר",
     "ja": "サイト",
     "zh-Hans": "网站"
+  },
+  "Le site et l'application sont fournis sans garantie d'aucune sorte, expresse ou implicite. L'auteur n'est pas responsable d'une perte de données ni d'un dommage découlant de leur usage. Vos annotations vous appartiennent : gardez-en une copie si elles comptent.": {
+    "en": "The site and the app are provided without warranty of any kind, express or implied. The author is not liable for any data loss or damage arising from their use. Your annotations belong to you: keep a copy if they matter.",
+    "es": "El sitio y la aplicación se ofrecen sin garantía de ningún tipo, expresa o implícita. El autor no es responsable de ninguna pérdida de datos ni de ningún daño derivado de su uso. Sus anotaciones le pertenecen: guarde una copia si son importantes para usted.",
+    "de": "Website und App werden ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Der Autor haftet nicht für Datenverlust oder Schäden, die aus ihrer Nutzung entstehen. Ihre Anmerkungen gehören Ihnen: Bewahren Sie eine Kopie auf, wenn sie Ihnen wichtig sind.",
+    "he": "האתר והאפליקציה מסופקים ללא אחריות מכל סוג שהוא, מפורשת או משתמעת. המחבר אינו אחראי לאובדן נתונים או לנזק הנובעים מהשימוש בהם. ההערות שלכם שייכות לכם: שמרו מהן עותק אם הן חשובות לכם.",
+    "ja": "サイトとアプリは、明示・黙示を問わず、いかなる保証もなく提供されます。著者は、その利用によって生じたデータの消失や損害について責任を負いません。書き込みはあなたのものです。大切なものは控えを保存しておいてください。",
+    "zh-Hans": "网站和应用不附带任何形式的明示或默示担保。作者不对因使用它们而导致的数据丢失或任何损害承担责任。您的批注属于您：如果它们重要，请自行保留一份副本。"
+  },
+  "Le site et l'application sont fournis tels quels. Le code est public ; le texte de la traduction reste la propriété de son auteur.": {
+    "en": "The site and the app are provided as is. The code is public; the text of the translation remains the property of its author.",
+    "es": "El sitio y la aplicación se ofrecen tal cual. El código es público; el texto de la traducción sigue siendo propiedad de su autor.",
+    "de": "Website und App werden wie besehen bereitgestellt. Der Code ist öffentlich; der Text der Übersetzung bleibt Eigentum seines Autors.",
+    "he": "האתר והאפליקציה מסופקים כמות שהם. הקוד פומבי; נוסח התרגום נשאר קניינו של מחברו.",
+    "ja": "サイトとアプリは現状のまま提供されます。コードは公開されていますが、翻訳本文は著者の所有物のままです。",
+    "zh-Hans": "网站和应用按现状提供。代码公开；译文文本仍归作者所有。"
+  },
+  "Le site ne vous suit pas": {
+    "en": "The site does not track you",
+    "es": "El sitio no le rastrea",
+    "de": "Die Website verfolgt Sie nicht",
+    "he": "האתר אינו עוקב אחריכם",
+    "ja": "サイトはあなたを追跡しません",
+    "zh-Hans": "网站不会追踪您"
   },
   "Le son du feu": {
     "en": "The sound of the fire",
@@ -480,12 +848,28 @@
     "zh-Hans": "火的声音"
   },
   "Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.": {
-    "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
-    "es": "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
+    "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
+    "es": "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
     "de": "Der Vers des Tages der ONT-Bibel, und was die Versammlung der Lesenden tragen wird.",
-    "he": "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
+    "he": "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
     "ja": "ONT聖書の今日の一節と、読者の集いがこれから担うもの。",
     "zh-Hans": "ONT圣经的每日经文，以及读者聚会将承载的内容。"
+  },
+  "Les caractères employés — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, et pour l'hébreu Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — sont diffusés sous [SIL Open Font License](https://openfontlicense.org). Leur texte de licence accompagne les fichiers, comme cette licence l'exige.": {
+    "en": "The typefaces used — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, and for Hebrew Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — are distributed under the [SIL Open Font License](https://openfontlicense.org). Their license text accompanies the files, as that license requires.",
+    "es": "Los tipos de letra utilizados — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, y para el hebreo Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — se distribuyen bajo la [SIL Open Font License](https://openfontlicense.org). El texto de su licencia acompaña a los archivos, como exige esa licencia.",
+    "de": "Die verwendeten Schriften — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader und für das Hebräische Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — stehen unter der [SIL Open Font License](https://openfontlicense.org). Ihr Lizenztext liegt den Dateien bei, wie es diese Lizenz verlangt.",
+    "he": "הגופנים שבשימוש — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, ולעברית Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — מופצים תחת [SIL Open Font License](https://openfontlicense.org). נוסח הרישיון שלהם מצורף לקבצים, כפי שהרישיון דורש.",
+    "ja": "使用している書体（EB Garamond、Jost、Literata、Spectral、Source Serif、Newsreader、ヘブライ語用のEzra SIL、Cardo、Frank Ruhl Libre、David Libre、Libertinus Serif、Bellefair、Noto Sans Hebrew、Arimo、Alef）は、[SIL Open Font License](https://openfontlicense.org)のもとで配布されています。このライセンスの定めに従い、ライセンス文をフォントファイルに添付しています。",
+    "zh-Hans": "所用字体——EB Garamond、Jost、Literata、Spectral、Source Serif、Newsreader，以及希伯来文字体 Ezra SIL、Cardo、Frank Ruhl Libre、David Libre、Libertinus Serif、Bellefair、Noto Sans Hebrew、Arimo、Alef——均依 [SIL Open Font License](https://openfontlicense.org) 发布。按该许可证的要求，许可证文本随字体文件一同提供。"
+  },
+  "Les changements": {
+    "en": "Changes",
+    "es": "Los cambios",
+    "de": "Änderungen",
+    "he": "שינויים",
+    "ja": "変更について",
+    "zh-Hans": "变更"
   },
   "Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.": {
     "en": "The five sounds French lacks, and how to read ḥokhmah, malʾakh or Chanokh without stumbling.",
@@ -494,6 +878,14 @@
     "he": "חמשת הצלילים שאין בצרפתית, ואיך לקרוא ḥokhmah, malʾakh או Chanokh בלי לטעות.",
     "ja": "フランス語にない五つの音と、ḥokhmah、malʾakh、Chanokh を正しく読む方法。",
     "zh-Hans": "法语没有的五个音，以及如何准确读出 ḥokhmah、malʾakh 或 Chanokh。"
+  },
+  "Les fontes": {
+    "en": "Fonts",
+    "es": "Las fuentes",
+    "de": "Schriften",
+    "he": "הגופנים",
+    "ja": "フォント",
+    "zh-Hans": "字体"
   },
   "Les intraduisibles": {
     "en": "The untranslatables",
@@ -504,12 +896,20 @@
     "zh-Hans": "不可译词"
   },
   "Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.": {
-    "en": "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
-    "es": "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
+    "en": "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
+    "es": "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
     "de": "Das Unübersetzbare und die hebräischen Eigennamen der ONT-Bibel — die stehen gelassenen Wörter, und warum.",
-    "he": "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
+    "he": "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
     "ja": "ONT聖書の翻訳不能語とヘブライ語の固有名詞——訳さずに残した語と、その理由。",
     "zh-Hans": "ONT圣经中的不可译词与希伯来专有名词——原样保留的词语，以及缘由。"
+  },
+  "Les limites": {
+    "en": "The limits",
+    "es": "Los límites",
+    "de": "Die Grenzen",
+    "he": "הגבולות",
+    "ja": "境界",
+    "zh-Hans": "界限"
   },
   "Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.": {
     "en": "The app's four skins, identical. Mystique was born here, the site's aubergine night, and was carried over to the phone; the other three make the opposite journey.",
@@ -518,6 +918,14 @@
     "he": "ארבעת המראות של האפליקציה, זהים. מיסטיק נולדה כאן, ליל החציל של האתר, והועברה לטלפון; שלושת האחרים עושים את הדרך ההפוכה.",
     "ja": "アプリの四つの外観を、そのままに。ミスティークはここで生まれたサイトの茄子色の夜で、のちに電話へ移されました。他の三つは逆の道をたどっています。",
     "zh-Hans": "应用的四种外观，原样呈现。Mystique 诞生于此，是网站的茄紫之夜，后来被搬到手机上；其余三种则走了相反的路。"
+  },
+  "Les rapports d'erreur": {
+    "en": "Error reports",
+    "es": "Los informes de errores",
+    "de": "Fehlerberichte",
+    "he": "דוחות שגיאה",
+    "ja": "エラーレポート",
+    "zh-Hans": "错误报告"
   },
   "Les réglages s'ouvrent aussi par le bouton « aA » d'un chapitre, au moment où l'on décide d'éteindre une glose.": {
     "en": "The settings also open from a chapter's “aA” button, at the moment you decide to turn off a gloss.",
@@ -536,10 +944,10 @@
     "zh-Hans": "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。"
   },
   "Les ḥuqqot de La Bible ONT — les régularités de l'ontologie hébraïque, énoncées comme des nécessités.": {
-    "en": "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
-    "es": "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
+    "en": "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
+    "es": "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
     "de": "Die ḥuqqot der ONT-Bibel — die Gesetzmäßigkeiten der hebräischen Ontologie, als Notwendigkeiten ausgesprochen.",
-    "he": "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
+    "he": "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
     "ja": "ONT聖書のフッコート——ヘブライ的存在論の規則性を、必然として言い表したもの。",
     "zh-Hans": "ONT圣经的 ḥuqqot——希伯来本体论的规律，以必然的形式陈述。"
   },
@@ -583,6 +991,22 @@
     "ja": "メインナビゲーション",
     "zh-Hans": "主导航"
   },
+  "Ni littéralisme, ni paraphrase, ni traduction confessionnelle. L'ONT affirme, il ne polémique pas.": {
+    "en": "Not literalism, not paraphrase, not a confessional translation. The ONT states its case; it does not argue.",
+    "es": "Ni literalismo, ni paráfrasis, ni traducción confesional. La ONT expone, no polemiza.",
+    "de": "Weder Wörtlichkeit noch Paraphrase noch konfessionelle Übersetzung. Die ONT sagt, was sie sagt; sie polemisiert nicht.",
+    "he": "לא מילוליות, לא פרפרזה, לא תרגום של זרם דתי מסוים. ONT אומר את דבריו, ואינו מתפלמס.",
+    "ja": "逐語主義でも、言い換えでも、宗派の翻訳でもない。ONTは述べる。論争はしない。",
+    "zh-Hans": "既非字面直译，也非意译改写，更非宗派译本。ONT只作陈述，不作论争。"
+  },
+  "Ni nom, ni photo, ni liste de contacts, ni identifiant publicitaire. Le mot de passe de votre fournisseur ne transite jamais par l'app.": {
+    "en": "No name, no photo, no contact list, no advertising identifier. Your provider's password never passes through the app.",
+    "es": "Ni nombre, ni foto, ni lista de contactos, ni identificador publicitario. La contraseña de su proveedor nunca pasa por la aplicación.",
+    "de": "Kein Name, kein Foto, keine Kontaktliste, keine Werbe-ID. Das Passwort Ihres Anbieters läuft nie über die App.",
+    "he": "לא שם, לא תמונה, לא רשימת אנשי קשר ולא מזהה פרסום. הסיסמה שלכם אצל הספק לעולם אינה עוברת דרך האפליקציה.",
+    "ja": "名前、写真、連絡先リスト、広告識別子は受け取りません。ご利用のサービスのパスワードがアプリを経由することもありません。",
+    "zh-Hans": "不包括姓名、照片、通讯录或广告标识符。您在服务商处的密码从不经过本应用。"
+  },
   "Notes de traduction": {
     "en": "Translation notes",
     "es": "Notas de traducción",
@@ -590,6 +1014,14 @@
     "he": "הערות תרגום",
     "ja": "翻訳ノート",
     "zh-Hans": "翻译笔记"
+  },
+  "Nous savons ce que cette donnée dit de vous. Un jeton conservé chez nous signifie qu'un appareil lit une Bible, ce qui relève de l'article 9 du RGPD. C'est irréductible : sans ce jeton, aucune notification n'est possible. Ce qui restait décidable, nous l'avons décidé.": {
+    "en": "We know what this data says about you. A token kept by us means that a device reads a Bible, which falls under Article 9 of the GDPR. This cannot be reduced: without this token, no notification is possible. What remained ours to decide, we have decided.",
+    "es": "Sabemos lo que este dato dice de usted. Un token conservado por nosotros significa que un dispositivo lee una Biblia, lo que entra en el ámbito del artículo 9 del RGPD. Es irreductible: sin este token, ninguna notificación es posible. Lo que aún se podía decidir, lo hemos decidido.",
+    "de": "Wir wissen, was diese Angabe über Sie verrät. Ein bei uns gespeichertes Token bedeutet, dass ein Gerät eine Bibel liest, und das fällt unter Artikel 9 der DSGVO. Das lässt sich nicht vermeiden: Ohne dieses Token ist keine Benachrichtigung möglich. Was noch zu entscheiden war, haben wir entschieden.",
+    "he": "אנחנו יודעים מה הנתון הזה אומר עליכם. אסימון השמור אצלנו פירושו שמכשיר קורא בתנ״ך, וזה נופל תחת סעיף 9 של ה־GDPR. אי אפשר לצמצם זאת: בלי האסימון הזה, שום התראה אינה אפשרית. את מה שעוד היה בידינו להחליט — החלטנו.",
+    "ja": "このデータがあなたについて何を語るか、私たちは承知しています。私たちが保存するトークンは、ある端末が聖書を読んでいることを意味し、GDPR第9条の対象となります。これは避けられません。このトークンがなければ、通知は一切送れないからです。私たちの側で決められることは、すべて決めました。",
+    "zh-Hans": "我们清楚这项数据说明了您的什么。我们保存的令牌意味着某台设备在读圣经，这属于 GDPR第9条的范畴。这一点无法再缩减：没有这个令牌，就无法发送任何通知。能由我们决定的，我们都已决定。"
   },
   "Ouvrir": {
     "en": "Open",
@@ -608,10 +1040,10 @@
     "zh-Hans": "在应用中打开"
   },
   "Ouvrir dans l'application La Bible ONT ?": {
-    "en": "Open in the ONT Bible app?",
-    "es": "¿Abrir en la aplicación La Biblia ONT?",
+    "en": "Open in the ONT Bible app?",
+    "es": "¿Abrir en la aplicación La Biblia ONT?",
     "de": "In der App ONT-Bibel öffnen?",
-    "he": "לפתוח באפליקציה התנ״ך ONT?",
+    "he": "לפתוח באפליקציה התנ״ך ONT?",
     "ja": "ONT聖書アプリで開きますか？",
     "zh-Hans": "在 ONT圣经 应用中打开？"
   },
@@ -655,6 +1087,22 @@
     "ja": "パスキーを追加するには、まずサインインし直してください——サインインから10分以内である必要があります。それから「追加」をもう一度タップしてください。",
     "zh-Hans": "要添加通行密钥，请先重新登录——登录须在十分钟以内。然后再次点按「添加」。"
   },
+  "Pour toute autre demande — accès, rectification, portabilité — écrivez à la même adresse.": {
+    "en": "For any other request — access, rectification, portability — write to the same address.",
+    "es": "Para cualquier otra solicitud — acceso, rectificación, portabilidad — escriba a la misma dirección.",
+    "de": "Für jedes andere Anliegen — Auskunft, Berichtigung, Übertragbarkeit — schreiben Sie an dieselbe Adresse.",
+    "he": "לכל בקשה אחרת — עיון, תיקון, ניידות — כתבו לאותה כתובת.",
+    "ja": "その他のご請求（開示、訂正、データポータビリティ）も、同じアドレスにお送りください。",
+    "zh-Hans": "其他任何请求——查阅、更正、数据可携——请写信至同一地址。"
+  },
+  "Pour toute demande : [contact@ontbible.com](mailto:contact@ontbible.com). Vous pouvez aussi saisir la CNIL.": {
+    "en": "For any request: [contact@ontbible.com](mailto:contact@ontbible.com). You can also lodge a complaint with the CNIL.",
+    "es": "Para cualquier solicitud: [contact@ontbible.com](mailto:contact@ontbible.com). También puede presentar una reclamación ante la CNIL.",
+    "de": "Für jedes Anliegen: [contact@ontbible.com](mailto:contact@ontbible.com). Sie können sich auch bei der CNIL beschweren.",
+    "he": "לכל בקשה: [contact@ontbible.com](mailto:contact@ontbible.com). אפשר גם לפנות ל־CNIL, הרשות הצרפתית להגנת מידע.",
+    "ja": "ご請求はすべて[contact@ontbible.com](mailto:contact@ontbible.com)まで。CNIL（フランスのデータ保護機関）に申し立てることもできます。",
+    "zh-Hans": "如有任何请求：[contact@ontbible.com](mailto:contact@ontbible.com)。您也可以向 CNIL（法国数据保护机构）提出申诉。"
+  },
   "Prononcer l'hébreu translittéré": {
     "en": "Pronouncing transliterated Hebrew",
     "es": "Pronunciar el hebreo transliterado",
@@ -670,6 +1118,14 @@
     "he": "קהל — עדת הקוראים",
     "ja": "カハル——読者の集い",
     "zh-Hans": "Qahal——读者的聚会"
+  },
+  "Quand l'app rencontre une panne, elle envoie un rapport technique à Sentry, dont les serveurs sont en Allemagne. Ce rapport contient la pile d'appels, le modèle d'appareil et la version du système. Il ne contient ni le texte que vous lisiez, ni vos notes.": {
+    "en": "When the app hits a failure, it sends a technical report to Sentry, whose servers are in Germany. This report contains the call stack, the device model and the system version. It contains neither the text you were reading nor your notes.",
+    "es": "Cuando la aplicación sufre un fallo, envía un informe técnico a Sentry, cuyos servidores están en Alemania. Este informe contiene la pila de llamadas, el modelo de dispositivo y la versión del sistema. No contiene ni el texto que usted leía ni sus notas.",
+    "de": "Wenn die App auf einen Fehler stößt, sendet sie einen technischen Bericht an Sentry, dessen Server in Deutschland stehen. Dieser Bericht enthält den Aufrufstapel, das Gerätemodell und die Systemversion. Er enthält weder den Text, den Sie gerade lasen, noch Ihre Notizen.",
+    "he": "כשהאפליקציה נתקלת בתקלה, היא שולחת דוח טכני ל־Sentry, ששרתיה נמצאים בגרמניה. הדוח כולל את מחסנית הקריאות, דגם המכשיר וגרסת המערכת. הוא אינו כולל את הטקסט שקראתם, ולא את ההערות שלכם.",
+    "ja": "アプリで不具合が起きると、技術的なレポートがSentryに送られます。Sentryのサーバーはドイツにあります。レポートに含まれるのは、コールスタック、端末のモデル、OSのバージョンです。読んでいた本文やメモは含まれません。",
+    "zh-Hans": "应用出现故障时，会向 Sentry 发送一份技术报告，其服务器位于德国。报告包含调用栈、设备型号和系统版本，不包含您当时阅读的文本，也不包含您的笔记。"
   },
   "Quelque chose s'est mal passé de notre côté. Réessayez.": {
     "en": "Something went wrong on our side. Try again.",
@@ -711,6 +1167,14 @@
     "ja": "ホームに戻る",
     "zh-Hans": "返回首页"
   },
+  "Rien de ce que vous lisez n'est transmis — ni le passage, ni l'heure, ni la fréquence. La notification est **la même pour tout le monde** : il n'y a pas de ciblage, et il ne peut pas y en avoir.": {
+    "en": "Nothing you read is transmitted — not the passage, not the time, not the frequency. The notification is **the same for everyone**: there is no targeting, and there cannot be.",
+    "es": "Nada de lo que usted lee se transmite — ni el pasaje, ni la hora, ni la frecuencia. La notificación es **la misma para todos**: no hay segmentación, y no puede haberla.",
+    "de": "Nichts von dem, was Sie lesen, wird übertragen — weder die Stelle noch die Uhrzeit noch die Häufigkeit. Die Benachrichtigung ist **für alle gleich**: Es gibt keine Zielgruppenausrichtung, und es kann keine geben.",
+    "he": "דבר ממה שאתם קוראים אינו מועבר — לא הקטע, לא השעה ולא התדירות. ההתראה **זהה לכולם**: אין פילוח, ולא יכול להיות.",
+    "ja": "読んでいる内容は何も送信されません。箇所も、時刻も、頻度もです。通知は**全員に同じもの**が届きます。ターゲティングはなく、ありえません。",
+    "zh-Hans": "您阅读的任何内容都不会被传送——无论是段落、时间还是频率。通知**对所有人都相同**：没有定向推送，也不可能有。"
+  },
   "Rien pour « {0} ». Le corpus compte {1} livres sur {2} : ce mot est peut-être dans un livre qui n'est pas encore traduit.": {
     "en": "Nothing for “{0}”. The corpus holds {1} books out of {2}: this word may be in a book not yet translated.",
     "es": "Nada para «{0}». El corpus cuenta con {1} libros de {2}: esta palabra quizá esté en un libro aún no traducido.",
@@ -719,6 +1183,14 @@
     "ja": "「{0}」は見つかりませんでした。コーパスには{2}書のうち{1}書が入っています。この語は、まだ翻訳されていない書にあるのかもしれません。",
     "zh-Hans": "没有找到「{0}」。语料目前收录 {2} 卷中的 {1} 卷：这个词也许在尚未译出的书卷中。"
   },
+  "Sans compte, **rien ne quitte votre appareil**. La lecture, les surlignages, les notes et le rappel quotidien fonctionnent hors ligne. Le verset du jour est calculé à partir de la date, pas demandé à un serveur.": {
+    "en": "Without an account, **nothing leaves your device**. Reading, highlights, notes and the daily reminder work offline. The verse of the day is computed from the date, not requested from a server.",
+    "es": "Sin cuenta, **nada sale de su dispositivo**. La lectura, los resaltados, las notas y el recordatorio diario funcionan sin conexión. El versículo del día se calcula a partir de la fecha, no se pide a un servidor.",
+    "de": "Ohne Konto **verlässt nichts Ihr Gerät**. Lesen, Markierungen, Notizen und die tägliche Erinnerung funktionieren offline. Der Vers des Tages wird aus dem Datum berechnet, nicht von einem Server abgefragt.",
+    "he": "בלי חשבון, **דבר אינו יוצא מהמכשיר שלכם**. הקריאה, הסימונים, ההערות והתזכורת היומית פועלים בלי חיבור לרשת. פסוק היום מחושב לפי התאריך, ואינו מתבקש משרת.",
+    "ja": "アカウントがなければ、**端末の外には何も出ません**。閲覧、マーカー、メモ、毎日のリマインダーはオフラインで動きます。今日の聖句は日付から計算され、サーバーに問い合わせることはありません。",
+    "zh-Hans": "没有账户时，**任何数据都不会离开您的设备**。阅读、划重点、笔记和每日提醒都可离线使用。每日经文根据日期计算，而不是向服务器索取。"
+  },
   "Se connecter avec une passkey": {
     "en": "Sign in with a passkey",
     "es": "Iniciar sesión con una llave de acceso",
@@ -726,6 +1198,30 @@
     "he": "התחברות עם מפתח גישה",
     "ja": "パスキーでサインイン",
     "zh-Hans": "使用通行密钥登录"
+  },
+  "Si vous l'activez, l'app envoie à La Bible ONT **un identifiant d'appareil fourni par Apple** — un jeton, et rien d'autre. Il permet à Apple de vous livrer une notification au moment où un texte paraît.": {
+    "en": "If you turn it on, the app sends ONT Bible **a device identifier provided by Apple** — a token, and nothing else. It lets Apple deliver a notification to you when a text is published.",
+    "es": "Si lo activa, la aplicación envía a La Biblia ONT **un identificador de dispositivo proporcionado por Apple** — un token, y nada más. Permite a Apple entregarle una notificación en el momento en que se publica un texto.",
+    "de": "Wenn Sie sie einschalten, sendet die App an die ONT-Bibel **eine von Apple bereitgestellte Gerätekennung** — ein Token, sonst nichts. Damit kann Apple Ihnen eine Benachrichtigung zustellen, sobald ein Text erscheint.",
+    "he": "כשמפעילים את ההגדרה, האפליקציה שולחת אל התנ״ך ONT **מזהה מכשיר שמספקת Apple** — אסימון, ותו לא. הוא מאפשר ל־Apple למסור התראה ברגע שטקסט מתפרסם.",
+    "ja": "この設定をオンにすると、アプリはONT聖書に**Appleが発行する端末識別子**を送ります。トークンだけで、それ以外は何も送りません。これにより、本文が公開された時点で、Appleが通知を届けられます。",
+    "zh-Hans": "如果您开启此设置，应用会向 ONT圣经发送**一个由 Apple 提供的设备标识符**——一个令牌，别无其他。它让 Apple 能在有文本发布时向您推送通知。"
+  },
+  "Signaler une faute dans le texte": {
+    "en": "Report an error in the text",
+    "es": "Señalar un error en el texto",
+    "de": "Einen Fehler im Text melden",
+    "he": "דיווח על טעות בנוסח",
+    "ja": "本文の誤りを報告する",
+    "zh-Hans": "报告文本中的错误"
+  },
+  "Signaler une faute, poser une question, demander l'effacement de ses données — où écrire et quoi attendre.": {
+    "en": "Report an error, ask a question, request the erasure of your data — where to write and what to expect.",
+    "es": "Señalar un error, hacer una pregunta, solicitar el borrado de sus datos — dónde escribir y qué esperar.",
+    "de": "Einen Fehler melden, eine Frage stellen, die Löschung Ihrer Daten verlangen — wohin Sie schreiben und was Sie erwarten können.",
+    "he": "לדווח על טעות, לשאול שאלה, לבקש מחיקת נתונים — לאן לכתוב ולמה לצפות.",
+    "ja": "誤りの報告、質問、データ削除の依頼。どこに連絡し、何を期待できるかをまとめています。",
+    "zh-Hans": "报告错误、提出问题、要求删除个人数据——写信到哪里，可以期待什么。"
   },
   "Son": {
     "en": "Sound",
@@ -759,6 +1255,14 @@
     "ja": "常にアプリで開く",
     "zh-Hans": "始终在应用中打开"
   },
+  "Toute modification de ce document est visible dans l'historique public du dépôt, avec sa date et sa raison. La date en haut de cette page est celle de la dernière.": {
+    "en": "Every change to this document is visible in the repository's public history, with its date and its reason. The date at the top of this page is that of the latest change.",
+    "es": "Toda modificación de este documento es visible en el historial público del repositorio, con su fecha y su motivo. La fecha en la parte superior de esta página es la de la última.",
+    "de": "Jede Änderung dieses Dokuments ist im öffentlichen Verlauf des Repositorys sichtbar, mit Datum und Grund. Das Datum oben auf dieser Seite ist das der letzten Änderung.",
+    "he": "כל שינוי במסמך זה גלוי בהיסטוריה הציבורית של המאגר, עם תאריכו וסיבתו. התאריך בראש הדף הוא תאריך השינוי האחרון.",
+    "ja": "この文書の変更はすべて、日付と理由とともに、リポジトリの公開履歴で確認できます。このページ上部の日付は、最後の変更の日付です。",
+    "zh-Hans": "本文件的每一次修改都可在代码仓库的公开历史中查看，并附有日期和原因。本页顶部的日期即最近一次修改的日期。"
+  },
   "Traduction en cours": {
     "en": "Translation in progress",
     "es": "Traducción en curso",
@@ -766,6 +1270,22 @@
     "he": "תרגום בעבודה",
     "ja": "翻訳中",
     "zh-Hans": "翻译中"
+  },
+  "Un brouillon peut changer, y compris sur un terme. Ne le citez pas comme un texte établi.": {
+    "en": "A draft can change, including on a term. Do not cite it as an established text.",
+    "es": "Un borrador puede cambiar, incluso en un término. No lo cite como un texto establecido.",
+    "de": "Ein Entwurf kann sich ändern, auch bei einem Begriff. Zitieren Sie ihn nicht als gesicherten Text.",
+    "he": "טיוטה עשויה להשתנות, גם במונח מסוים. אל תצטטו אותה כנוסח קבוע.",
+    "ja": "草稿は変わることがあります。用語が変わることもあります。確定した本文として引用しないでください。",
+    "zh-Hans": "草稿可能会改动，甚至某个词语的译法也会改。请不要把它当作定本引用。"
+  },
+  "Un compte peut être fermé sans préavis en cas d'usage manifestement abusif — sollicitation automatisée du serveur, tentative d'atteinte au service.": {
+    "en": "An account can be closed without notice in case of manifestly abusive use — automated requests to the server, attempts to harm the service.",
+    "es": "Una cuenta puede cerrarse sin previo aviso en caso de uso manifiestamente abusivo — solicitudes automatizadas al servidor, intentos de atentar contra el servicio.",
+    "de": "Ein Konto kann ohne Vorankündigung geschlossen werden, wenn es offensichtlich missbräuchlich genutzt wird — automatisierte Anfragen an den Server, Versuche, den Dienst zu beeinträchtigen.",
+    "he": "חשבון עשוי להיסגר ללא הודעה מוקדמת במקרה של שימוש לרעה מובהק — פנייה אוטומטית לשרת, ניסיון לפגוע בשירות.",
+    "ja": "明らかな不正利用（サーバーへの自動的なアクセス、サービスを妨害しようとする行為）があった場合、アカウントを予告なく閉鎖することがあります。",
+    "zh-Hans": "如有明显滥用行为——自动化地频繁请求服务器、企图破坏服务——账户可能在不经通知的情况下被关闭。"
   },
   "Un mot qu'aucun mot français ne rend sans perte. Il reste en hébreu, en or — et il mène à sa fiche. L'or promet une explication, et il la tient.": {
     "en": "A word no French word renders without loss. It stays in Hebrew, in gold — and it leads to its entry. Gold promises an explanation, and keeps it.",
@@ -783,6 +1303,22 @@
     "ja": "文の重みを担いながら、訳せる語。印はついていますが、何も約束しません。どこにも導きません。",
     "zh-Hans": "承载整句分量、却可以翻译的词。它被标出，但不作任何许诺：它不通向任何地方。"
   },
+  "Un problème technique": {
+    "en": "A technical problem",
+    "es": "Un problema técnico",
+    "de": "Ein technisches Problem",
+    "he": "בעיה טכנית",
+    "ja": "技術的な問題",
+    "zh-Hans": "技术问题"
+  },
+  "Une correction acceptée atteint l'application **en quelques minutes**. Le texte n'est pas figé dans la version installée : l'app va le chercher toute seule.": {
+    "en": "An accepted correction reaches the app **within minutes**. The text is not frozen in the installed version: the app fetches it on its own.",
+    "es": "Una corrección aceptada llega a la aplicación **en pocos minutos**. El texto no está fijado en la versión instalada: la aplicación lo busca por sí sola.",
+    "de": "Eine angenommene Korrektur erreicht die App **innerhalb weniger Minuten**. Der Text ist nicht in der installierten Version festgeschrieben: Die App holt ihn sich selbst.",
+    "he": "תיקון שהתקבל מגיע לאפליקציה **תוך דקות ספורות**. הנוסח אינו קפוא בגרסה המותקנת: האפליקציה מורידה אותו בעצמה.",
+    "ja": "採用された訂正は、**数分で**アプリに反映されます。本文はインストールされたバージョンに固定されておらず、アプリが自分で取りに行きます。",
+    "zh-Hans": "被采纳的更正**几分钟内**就会出现在应用中。文本并不固定在已安装的版本里：应用会自行获取。"
+  },
   "Une passkey vous connecte d'un regard ou d'un doigt — Face ID, Touch ID, ou le code de l'appareil —, sur ce site comme dans l'app. Elle s'ajoute au compte ouvert par Apple, Google ou GitHub, qui reste votre secours si vous la perdez.": {
     "en": "A passkey signs you in with a glance or a finger — Face ID, Touch ID, or the device passcode — on this site as in the app. It adds to the account opened with Apple, Google or GitHub, which remains your fallback if you lose it.",
     "es": "Una llave de acceso le conecta con una mirada o un dedo — Face ID, Touch ID o el código del dispositivo —, en este sitio como en la app. Se añade a la cuenta abierta con Apple, Google o GitHub, que sigue siendo su respaldo si la pierde.",
@@ -791,6 +1327,38 @@
     "ja": "パスキーを使えば、視線ひとつ、指ひとつでサインインできます——Face ID、Touch ID、またはデバイスのパスコードで。このサイトでもアプリでも同じです。Apple、Google、GitHub で開いたアカウントに追加され、パスキーを失くしたときはそのアカウントが頼りになります。",
     "zh-Hans": "通行密钥让您一瞥或一触即可登录——Face ID、触控 ID 或设备密码——在本网站和应用中都一样。它附加在通过 Apple、Google 或 GitHub 开设的账户上，万一丢失，那个账户仍是您的后备。"
   },
+  "Une précaution particulière": {
+    "en": "A specific precaution",
+    "es": "Una precaución particular",
+    "de": "Besondere Vorsicht",
+    "he": "זהירות מיוחדת",
+    "ja": "特別な配慮",
+    "zh-Hans": "特别的防护"
+  },
+  "Une seule adresse, pour tout : [contact@ontbible.com](mailto:contact@ontbible.com).": {
+    "en": "One address, for everything: [contact@ontbible.com](mailto:contact@ontbible.com).",
+    "es": "Una sola dirección, para todo: [contact@ontbible.com](mailto:contact@ontbible.com).",
+    "de": "Eine einzige Adresse für alles: [contact@ontbible.com](mailto:contact@ontbible.com).",
+    "he": "כתובת אחת, לכל דבר: [contact@ontbible.com](mailto:contact@ontbible.com).",
+    "ja": "連絡先はひとつだけです：[contact@ontbible.com](mailto:contact@ontbible.com)。",
+    "zh-Hans": "只有一个地址，用于一切事务：[contact@ontbible.com](mailto:contact@ontbible.com)。"
+  },
+  "Une traduction en cours": {
+    "en": "A translation in progress",
+    "es": "Una traducción en curso",
+    "de": "Eine Übersetzung im Werden",
+    "he": "תרגום בעבודה",
+    "ja": "翻訳は進行中",
+    "zh-Hans": "翻译仍在进行中"
+  },
+  "Une unité manque, ou porte « brouillon »": {
+    "en": "A unit is missing, or is marked “draft”",
+    "es": "Falta una unidad, o está marcada como «borrador»",
+    "de": "Eine Einheit fehlt oder ist als „Entwurf“ markiert",
+    "he": "יחידה חסרה, או מסומנת \"טיוטה\"",
+    "ja": "単位が見つからない、または「草稿」と表示される",
+    "zh-Hans": "某个单元缺失，或标着“草稿”"
+  },
   "Versets sélectionnés": {
     "en": "Selected verses",
     "es": "Versículos seleccionados",
@@ -798,6 +1366,22 @@
     "he": "פסוקים נבחרים",
     "ja": "選択した節",
     "zh-Hans": "已选经节"
+  },
+  "Vos données": {
+    "en": "Your data",
+    "es": "Sus datos",
+    "de": "Ihre Daten",
+    "he": "הנתונים שלכם",
+    "ja": "あなたのデータ",
+    "zh-Hans": "您的数据"
+  },
+  "Vos droits": {
+    "en": "Your rights",
+    "es": "Sus derechos",
+    "de": "Ihre Rechte",
+    "he": "הזכויות שלכם",
+    "ja": "あなたの権利",
+    "zh-Hans": "您的权利"
   },
   "Vos versets": {
     "en": "Your verses",
@@ -855,6 +1439,14 @@
     "ja": "お持ちでない場合は",
     "zh-Hans": "还没有安装？"
   },
+  "Vous pouvez demander l'accès à vos données, leur rectification, leur effacement, ou leur export dans un format lisible. Supprimer votre compte depuis l'app efface les données synchronisées ; celles restées sur votre appareil disparaissent avec l'app.": {
+    "en": "You can request access to your data, its rectification, its erasure, or its export in a readable format. Deleting your account from the app erases the synced data; the data left on your device disappears with the app.",
+    "es": "Puede solicitar el acceso a sus datos, su rectificación, su supresión o su exportación en un formato legible. Eliminar su cuenta desde la aplicación borra los datos sincronizados; los que quedan en su dispositivo desaparecen con la aplicación.",
+    "de": "Sie können Auskunft über Ihre Daten, ihre Berichtigung, ihre Löschung oder ihren Export in einem lesbaren Format verlangen. Wenn Sie Ihr Konto in der App löschen, werden die synchronisierten Daten gelöscht; die auf Ihrem Gerät verbliebenen verschwinden mit der App.",
+    "he": "אפשר לבקש עיון בנתונים שלכם, תיקונם, מחיקתם או ייצואם בפורמט קריא. מחיקת החשבון מתוך האפליקציה מוחקת את הנתונים המסונכרנים; אלה שנשארו במכשיר נעלמים יחד עם האפליקציה.",
+    "ja": "ご自身のデータについて、開示、訂正、削除、読み取り可能な形式での書き出しを請求できます。アプリからアカウントを削除すると、同期されたデータは消去されます。端末に残ったデータは、アプリとともに消えます。",
+    "zh-Hans": "您可以要求查阅、更正、删除您的数据，或以可读格式导出。在应用中删除账户会清除已同步的数据；留在您设备上的数据会随应用一同消失。"
+  },
   "[La glose]": {
     "en": "[The gloss]",
     "es": "[La glosa]",
@@ -862,6 +1454,14 @@
     "he": "[הביאור]",
     "ja": "［注解］",
     "zh-Hans": "［注解］"
+  },
+  "[contact@ontbible.com](mailto:contact@ontbible.com)": {
+    "en": "[contact@ontbible.com](mailto:contact@ontbible.com)",
+    "es": "[contact@ontbible.com](mailto:contact@ontbible.com)",
+    "de": "[contact@ontbible.com](mailto:contact@ontbible.com)",
+    "he": "[contact@ontbible.com](mailto:contact@ontbible.com)",
+    "ja": "[contact@ontbible.com](mailto:contact@ontbible.com)",
+    "zh-Hans": "[contact@ontbible.com](mailto:contact@ontbible.com)"
   },
   "brouillon": {
     "en": "draft",
@@ -903,6 +1503,38 @@
     "ja": "ヘブライ語の固有名詞",
     "zh-Hans": "希伯来专有名词"
   },
+  "le rappel quotidien est une **notification locale**. Il est préparé sur l'appareil à partir de la date : rien n'est demandé à un serveur, et il n'existe nulle part de liste de qui lit une Bible et à quelle heure ;": {
+    "en": "the daily reminder is a **local notification**. It is prepared on the device from the date: nothing is requested from a server, and nowhere is there a list of who reads a Bible and at what time;",
+    "es": "el recordatorio diario es una **notificación local**. Se prepara en el dispositivo a partir de la fecha: no se pide nada a un servidor, y no existe en ningún lugar una lista de quién lee una Biblia y a qué hora;",
+    "de": "die tägliche Erinnerung ist eine **lokale Benachrichtigung**. Sie wird auf dem Gerät aus dem Datum erzeugt: Nichts wird von einem Server abgefragt, und nirgends gibt es eine Liste, wer eine Bibel liest und zu welcher Uhrzeit;",
+    "he": "התזכורת היומית היא **התראה מקומית**. היא מוכנה במכשיר לפי התאריך: שום דבר אינו מתבקש משרת, ואין בשום מקום רשימה של מי קורא בתנ״ך ובאיזו שעה;",
+    "ja": "毎日のリマインダーは**ローカル通知**です。日付をもとに端末上で用意されるため、サーバーには何も問い合わせません。誰が何時に聖書を読んでいるかの一覧は、どこにも存在しません。",
+    "zh-Hans": "每日提醒是**本地通知**。它在设备上根据日期生成：不向服务器索取任何内容，任何地方都不存在“谁在几点读圣经”的名单；"
+  },
+  "le rapport d'erreur **ne joint ni capture d'écran, ni hiérarchie de vues, ni donnée personnelle** — ces options sont désactivées explicitement dans le code, qui est public ;": {
+    "en": "the error report **attaches no screenshot, no view hierarchy and no personal data** — these options are explicitly disabled in the code, which is public;",
+    "es": "el informe de error **no adjunta ni captura de pantalla, ni jerarquía de vistas, ni datos personales** — estas opciones están desactivadas explícitamente en el código, que es público;",
+    "de": "der Fehlerbericht **hängt weder Bildschirmfoto noch Ansichtshierarchie noch personenbezogene Daten an** — diese Optionen sind im Code, der öffentlich ist, ausdrücklich deaktiviert;",
+    "he": "דוח השגיאה **אינו מצרף צילום מסך, היררכיית תצוגות או מידע אישי** — אפשרויות אלה מושבתות במפורש בקוד, שהוא פומבי;",
+    "ja": "エラーレポートには**スクリーンショット、ビュー階層、個人データを一切添付しません**。これらのオプションは、公開されているコードの中で明示的に無効にしています。",
+    "zh-Hans": "错误报告**不附带截图、视图层级或任何个人数据**——这些选项已在公开的代码中明确关闭；"
+  },
+  "le widget et la lecture fonctionnent en mode avion.": {
+    "en": "the widget and reading work in airplane mode.",
+    "es": "el widget y la lectura funcionan en modo avión.",
+    "de": "das Widget und das Lesen funktionieren im Flugmodus.",
+    "he": "הווידג׳ט והקריאה פועלים במצב טיסה.",
+    "ja": "ウィジェットと閲覧は機内モードでも動きます。",
+    "zh-Hans": "小组件和阅读在飞行模式下也能使用。"
+  },
+  "les parutions vous sont signalées **sans rien envoyer**, tant que vous n'activez pas les notifications distantes : l'app compare le corpus qu'elle vient de télécharger à ce qu'elle en savait, et vous prévient elle-même ;": {
+    "en": "new releases are announced to you **without sending anything**, as long as you do not turn on remote notifications: the app compares the corpus it has just downloaded with what it knew of it, and tells you itself;",
+    "es": "las nuevas publicaciones se le señalan **sin enviar nada**, mientras no active las notificaciones remotas: la aplicación compara el corpus que acaba de descargar con lo que sabía de él, y le avisa ella misma;",
+    "de": "neue Veröffentlichungen werden Ihnen gemeldet, **ohne dass etwas gesendet wird**, solange Sie keine Remote-Benachrichtigungen einschalten: Die App vergleicht das gerade heruntergeladene Korpus mit dem, was sie davon wusste, und benachrichtigt Sie selbst;",
+    "he": "הודעות על פרסומים חדשים מגיעות אליכם **בלי לשלוח דבר**, כל עוד לא הפעלתם התראות מרוחקות: האפליקציה משווה את הכתבים שהורידה זה עתה למה שידעה עליהם, ומודיעה לכם בעצמה;",
+    "ja": "リモート通知をオンにしないかぎり、新しい公開は**何も送信せずに**お知らせします。アプリが、ダウンロードしたばかりの書物を、それまでに把握していた内容と比べ、自分で通知します。",
+    "zh-Hans": "只要您不开启远程通知，新发布的内容会在**不发送任何数据**的情况下通知您：应用会把刚下载的语料与它此前所知的内容进行比较，然后自己提醒您；"
+  },
   "nom propre hébreu": {
     "en": "Hebrew proper name",
     "es": "nombre propio hebreo",
@@ -918,6 +1550,46 @@
     "he": "פתוחים לציבור",
     "ja": "公開",
     "zh-Hans": "公开"
+  },
+  "un **identifiant stable** chez ce fournisseur — une chaîne opaque qui ne dit rien de vous ;": {
+    "en": "a **stable identifier** at that provider — an opaque string that says nothing about you;",
+    "es": "un **identificador estable** en ese proveedor — una cadena opaca que no dice nada de usted;",
+    "de": "eine **stabile Kennung** bei diesem Anbieter — eine opake Zeichenkette, die nichts über Sie aussagt;",
+    "he": "**מזהה קבוע** אצל אותו ספק — מחרוזת אטומה שאינה אומרת דבר עליכם;",
+    "ja": "そのサービスでの**固定の識別子**。あなたについて何も語らない、意味を持たない文字列です。",
+    "zh-Hans": "该服务商处的**固定标识符**——一串不透露您任何信息的不透明字符；"
+  },
+  "vos notes ;": {
+    "en": "your notes;",
+    "es": "sus notas;",
+    "de": "Ihre Notizen;",
+    "he": "ההערות שלכם;",
+    "ja": "メモ",
+    "zh-Hans": "您的笔记；"
+  },
+  "vos surlignages — le passage, la couleur ;": {
+    "en": "your highlights — the passage, the color;",
+    "es": "sus resaltados — el pasaje, el color;",
+    "de": "Ihre Markierungen — die Stelle, die Farbe;",
+    "he": "הסימונים שלכם — הקטע, הצבע;",
+    "ja": "マーカー（箇所と色）",
+    "zh-Hans": "您划的重点——段落和颜色；"
+  },
+  "votre **adresse électronique**, et seulement si le fournisseur la transmet. Apple ne la donne qu'à la première autorisation, GitHub uniquement si elle est publique.": {
+    "en": "your **email address**, and only if the provider passes it on. Apple gives it only at the first authorization, GitHub only if it is public.",
+    "es": "su **dirección de correo electrónico**, y solo si el proveedor la transmite. Apple solo la da en la primera autorización; GitHub, únicamente si es pública.",
+    "de": "Ihre **E-Mail-Adresse**, und nur, wenn der Anbieter sie übermittelt. Apple gibt sie nur bei der ersten Autorisierung heraus, GitHub nur, wenn sie öffentlich ist.",
+    "he": "**כתובת הדוא״ל** שלכם, ורק אם הספק מעביר אותה. Apple מוסרת אותה רק בהרשאה הראשונה, ו־GitHub רק אם היא ציבורית.",
+    "ja": "**メールアドレス**。ただし、サービス側が渡す場合に限ります。Appleは最初の許可のときにだけ、GitHubは公開されている場合にだけ渡します。",
+    "zh-Hans": "您的**电子邮箱地址**，且仅在服务商提供时才会收到。Apple 只在首次授权时提供，GitHub 只在地址公开时提供。"
+  },
+  "votre position de lecture.": {
+    "en": "your reading position.",
+    "es": "su posición de lectura.",
+    "de": "Ihre Leseposition.",
+    "he": "מיקום הקריאה שלכם.",
+    "ja": "読んでいる位置",
+    "zh-Hans": "您的阅读位置。"
   },
   "{0} des {1} livres attendent leur restitution. Le sommaire dit lesquels se lisent aujourd'hui.": {
     "en": "{0} of the {1} books await their restoration. The contents say which can be read today.",

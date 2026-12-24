@@ -84,7 +84,7 @@ pub fn Accessibility() -> impl IntoView {
             path="/fr/accessibility"
         />
 
-        <LegalPage title="Accessibilité" last_updated="8 décembre 2026">
+        <LegalPage title="Accessibilité" updated=(2026, 12, 8)>
             <p>
                 "Cette page dit ce qui est "<strong>"mesuré"</strong>", ce qui est en "
                 "cours, et ce qui ne tient pas encore. Elle ne promet rien qu'on n'ait "
