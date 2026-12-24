@@ -3027,6 +3027,51 @@ html.temple-transit :is(main#contenu, .site-footer) {
   pointer-events: none;
 }
 
+/* Out of the veil: the webapp rises from the night the showcase left in
+ * (`skin_script`, `app.rs`). The night is the temple's, whatever the skin the
+ * reader chose, so nothing flashes between the two documents. An overlay and
+ * not an opacity on the page: the text is laid out and readable beneath, and
+ * the overlay never takes a click. */
+html.into-the-veil::after,
+html.from-the-veil::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: #18090d;
+  animation: out-of-the-veil 1.4s cubic-bezier(0.3, 0, 0.3, 1) 0.1s both;
+}
+
+/* And the night falling, on the showcase's side, before the browser goes. */
+html.into-the-veil::after {
+  animation: into-the-veil 0.85s ease-in both;
+}
+
+@keyframes out-of-the-veil {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes into-the-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.from-the-veil::after {
+    content: none;
+  }
+}
+
 /* The fire's voice: only where the fire is (`fire_sound.rs`). */
 .fire-sound {
   display: none;

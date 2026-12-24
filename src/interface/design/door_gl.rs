@@ -37,6 +37,7 @@ use web_sys::{
     WebGlProgram, WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject,
 };
 
+use super::devir_scene as devir;
 use super::door_scene::{self as scene, Mesh, Pose};
 use super::image;
 use super::sanctuary_scene as sanctuary;
@@ -126,12 +127,19 @@ fn rooms_prelude() -> String {
         .join(", ");
     let [lx0, lx1, lz0, lz1] = sanctuary::LISHKAH;
     format!(
-        "const float HK_FRONT = {:.4};\n\
+        "const float VEIL_HIGH = {:.4};\n\
+         const float DEVIR_BACK = {:.4};\n\
+         const float HK_FRONT = {:.4};\n\
          const float HK_BACK = {:.4};\n\
          const float HK_HALF = {:.4};\n\
          const float HK_HIGH = {:.4};\n\
          const float VEIL_Z = {:.4};\n\
          const float VEIL_HALF = {:.4};\n\
+         const vec2 DEVIR_DOOR = vec2({:.4}, {:.4});\n\
+         const vec3 GLORY_AT = {};\n\
+         const vec2 ARK_HALF = vec2({:.4}, {:.4});\n\
+         const vec2 GREAT = vec2({:.4}, {:.4});\n\
+         const vec3 GLORY = vec3(1.0, 0.76, 0.42);\n\
          const vec3 GOLD_ALTAR = {};\n\
          const float MENORAH_POWER = 2.6;\n\
          const vec3 MENOROT[10] = vec3[10]({menorot});\n\
@@ -140,12 +148,21 @@ fn rooms_prelude() -> String {
          const vec4 LISHKAH = vec4({lx0:.4}, {lx1:.4}, {lz0:.4}, {lz1:.4});\n\
          const float LISHKAH_HIGH = {:.4};\n\
          const vec3 LISHKAH_LAMP = {};\n",
+        sanctuary::VEIL_HIGH,
+        sanctuary::DEVIR_BACK,
         sanctuary::FRONT,
         sanctuary::BACK,
         sanctuary::HALF,
         sanctuary::HIGH,
         sanctuary::VEIL_Z,
         sanctuary::VEIL_HALF,
+        sanctuary::DEVIR_DOOR[0],
+        sanctuary::DEVIR_DOOR[1],
+        v(devir::BETWEEN),
+        devir::ARK_HALF[0],
+        devir::ARK_HALF[1],
+        devir::GREAT_X,
+        devir::GREAT_Z,
         v([
             sanctuary::ALTAR[0],
             sanctuary::ALTAR_TOP,
@@ -250,12 +267,24 @@ layout(location = 1) in vec3 aNormal;
 layout(location = 2) in float aMat;
 uniform mat4 uModel;
 uniform mat4 uViewProj;
+uniform float uVeil;
+uniform float uTime;
 out vec3 vWorld;
 out vec3 vLocal;
 out vec3 vLocalNormal;
 flat out int vMat;
 void main() {
-  vec4 world = uModel * vec4(aPos, 1.0);
+  vec3 pos = aPos;
+  if (int(aMat + 0.5) == 11) {
+    // Drawn from its rings, the hem follows: the lower the cloth, the later
+    // it moves. And it is never quite still.
+    float low = 1.0 - aPos.y / VEIL_HIGH;
+    float here = 1.0 - 0.82 * smoothstep(0.0, 1.0, clamp(uVeil * (1.0 + 0.45 * low) - 0.45 * low, 0.0, 1.0));
+    float top = 1.0 - 0.82 * smoothstep(0.0, 1.0, uVeil);
+    pos.x *= here / top;
+    pos.z += low * (0.018 * sin(uTime * 0.9 + aPos.x * 5.0) + 0.16 * uVeil * (1.0 - uVeil) * sin(aPos.x * 3.0));
+  }
+  vec4 world = uModel * vec4(pos, 1.0);
   vWorld = world.xyz;
   vLocal = aPos;
   vLocalNormal = aNormal;
@@ -281,6 +310,8 @@ uniform vec3 uPointer;
 uniform float uPointerRadius;
 uniform sampler2D uEngraving;
 uniform float uVeil;
+// The light between the keruvim (Exodus 25:22), 0 to 1.
+uniform float uGlory;
 
 // Which room a point is in: 0 out under the sky, 1 the Ulam, 2 the Heikhal,
 // 3 the Devir, 4 the scribe's chamber. Each has its own light.
@@ -477,7 +508,8 @@ void main() {
     // is boards overlaid; the furniture is plain, worked smooth.
     n = nLocal;
     bool wall = abs(nLocal.y) < 0.5 && (abs(abs(vLocal.x) - HK_HALF) < 0.02
-      || abs(vLocal.z - HK_FRONT) < 0.02 || abs(vLocal.z - HK_BACK) < 0.02);
+      || abs(vLocal.z - HK_FRONT) < 0.02 || abs(vLocal.z - HK_BACK) < 0.02
+      || abs(vLocal.z - DEVIR_BACK) < 0.02);
     float relief = 1.0;
     if (wall) {
       vec3 tu = abs(nLocal.x) > 0.5 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0);
@@ -498,27 +530,48 @@ void main() {
     n = triplanar(uWoodColor, uWoodRelief, vLocal, nLocal, 1.1, true, albedo, rough);
     albedo = tint(albedo, lin(vec3(0.58, 0.32, 0.20)));
   } else if (vMat == 11) {
-    // The veil: blue, purple and scarlet in broad bands on linen, a keruv
-    // woven in linen thread in every lozenge.
-    n = nLocal;
+    // The veil (Exodus 26:31): blue, purple and scarlet on twined linen,
+    // and keruvim, « the work of a skilled weaver ». One face is drawn, lit
+    // from whichever side one stands on.
+    vec3 scaled = vec3(uModel[0][0], 1.0, uModel[2][2]);
+    n = nLocal / (scaled * scaled);
+    if (dot(mat3(uModel) * n, uCam - vWorld) < 0.0) n = -n;
     vec2 q = vec2(vLocal.x * VEIL_HALF, vLocal.y);
-    float band = fract(q.y / 0.9);
-    albedo = band < 0.42 ? lin(vec3(0.10, 0.17, 0.46))
-           : band < 0.72 ? lin(vec3(0.34, 0.10, 0.30))
-           : band < 0.92 ? lin(vec3(0.62, 0.09, 0.08))
-           : lin(vec3(0.78, 0.72, 0.60));
-    vec2 cell = vec2(0.5, 0.9);
-    vec2 f = (fract(q / cell) - 0.5) * cell;
-    float figure = 1.0 - smoothstep(0.8, 1.0, length((f - vec2(0.0, -0.1)) / vec2(0.045, 0.15)));
-    for (int s = -1; s <= 1; s += 2) {
-      vec2 o = f - vec2(0.09 * float(s), 0.06);
-      float a = -0.5 * float(s);
-      vec2 r = vec2(cos(a) * o.x - sin(a) * o.y, sin(a) * o.x + cos(a) * o.y);
-      figure = max(figure, 1.0 - smoothstep(0.8, 1.0, length(r / vec2(0.04, 0.2))));
+    float band = fract(q.y / 0.96);
+    vec3 blue = lin(vec3(0.10, 0.18, 0.50)), purple = lin(vec3(0.36, 0.11, 0.33));
+    vec3 scarlet = lin(vec3(0.64, 0.08, 0.08)), linen = lin(vec3(0.80, 0.74, 0.62));
+    vec3 thread = lin(vec3(0.93, 0.74, 0.36));
+    albedo = band < 0.72 ? mix(blue, purple, smoothstep(0.30, 0.50, band)) : scarlet;
+    // Borders of linen above and below the scarlet, with a running thread.
+    float border = min(abs(band - 0.73), abs(band - 0.985)) * 0.96;
+    albedo = mix(linen, albedo, smoothstep(0.010, 0.014, border));
+    vec2 rosette = vec2(fract(q.x / 0.155) - 0.5, (band - 0.857) * 0.96 / 0.155);
+    float petal = length(rosette) - 0.2 - 0.09 * cos(6.0 * atan(rosette.y, rosette.x));
+    albedo = mix(thread, albedo, smoothstep(0.0, 0.05, petal));
+    // Its hems, above and below.
+    albedo = mix(linen, albedo, smoothstep(0.05, 0.055, min(q.y, VEIL_HIGH - q.y)));
+    // A keruv in every span: head, robe, and two wings of four feathers.
+    vec2 f = vec2((fract(q.x / 0.517) - 0.5) * 0.517, band * 0.96 - 0.35);
+    vec2 g = vec2(abs(f.x), f.y);
+    float robe = max(abs(f.x) - (0.028 + 0.16 * clamp(0.1 - f.y, 0.0, 0.33)), abs(f.y + 0.09) - 0.17);
+    float keruv = min(robe, length((f - vec2(0.0, 0.135)) / vec2(1.0, 1.2)) - 0.036);
+    for (int k = 0; k < 5; k++) {
+      float a = 0.25 + 0.42 * float(k);
+      vec2 dir = vec2(sin(a), cos(a));
+      vec2 o = g - vec2(0.02, 0.05);
+      float along = dot(o, dir), off = dot(o, vec2(dir.y, -dir.x));
+      float reach = 0.235 - 0.012 * float(k);
+      keruv = min(keruv, max(abs(off) - 0.021 * sqrt(max(1.0 - pow(along / reach, 4.0), 0.0)),
+                             max(-along, along - reach)));
     }
-    albedo = mix(albedo, lin(vec3(0.85, 0.72, 0.42)), figure * 0.8);
-    albedo *= 0.86 + 0.14 * (0.5 + 0.5 * sin(q.x * 900.0) * sin(q.y * 900.0));
-    rough = 0.85;
+    keruv = max(keruv, 0.06 - min(q.y, VEIL_HIGH - q.y));
+    float figure = 1.0 - smoothstep(-0.002, 0.003, keruv);
+    // An outline of night thread, so the gold stands off the ground.
+    albedo *= 1.0 - 0.6 * (smoothstep(0.012, 0.004, keruv) - figure);
+    albedo = mix(albedo, thread, figure * 0.92);
+    albedo *= 0.84 + 0.16 * sin(q.x * 700.0) * sin(q.y * 700.0);
+    rough = mix(0.8, 0.45, figure);
+    metal = 0.5 * figure;
   } else if (vMat == 12) {
     n = nLocal;
     albedo = lin(vec3(0.80, 0.71, 0.55)) * (0.85 + 0.2 * valueNoise(vLocal * 30.0));
@@ -628,6 +681,44 @@ void main() {
     // Behind the veil nothing is lit; what reaches it comes through the
     // doorway once the veil is drawn.
     if (reg == 3) c *= 0.04 + 0.2 * uVeil;
+
+    // The light from between the keruvim, above the cover (Exodus 25:22).
+    // In the Devir it falls on everything; in the Heikhal, only what sees it
+    // through the doorway, as wide as the veil is drawn.
+    if (uGlory > 0.0) {
+      vec3 lg = GLORY_AT - p;
+      float dg = dot(lg, lg);
+      float seen = 1.0;
+      if (reg == 2) {
+        vec3 q = mix(p, GLORY_AT, (HK_BACK - p.z) / (GLORY_AT.z - p.z));
+        seen = (1.0 - smoothstep(0.75, 1.0, abs(q.x) / (DEVIR_DOOR.x * max(uVeil, 0.02))))
+             * (1.0 - smoothstep(DEVIR_DOOR.y - 0.3, DEVIR_DOOR.y, q.y));
+      }
+      c += brdf(n, v, lg * inversesqrt(dg), albedo, rough, metal)
+         * GLORY * 9.0 * uGlory * seen / (1.1 + dg);
+      if (reg == 3) {
+        // Six walls of gold give the light back. What polished gold shows is
+        // the room it stands in: the side the light is on bright, the lit
+        // veil and doorway before it, the floor a shade under the walls.
+        vec3 r = reflect(-v, n);
+        float toward = smoothstep(-0.2, 1.0, dot(r, lg * inversesqrt(dg)));
+        float before = smoothstep(-0.1, 0.9, r.z);
+        float room = 0.09 + 0.36 * toward + 0.42 * before * smoothstep(-0.5, 0.35, r.y);
+        room *= mix(0.45, 1.0, smoothstep(-0.12, 0.10, r.y));
+        // What stands on the floor keeps the light from under it.
+        if (n.y > 0.5 && p.y < 0.02) {
+          vec2 ark = max(abs(p.xz - GLORY_AT.xz) - ARK_HALF, 0.0);
+          room *= 1.0 - 0.75 * exp(-dot(ark, ark) * 28.0);
+          vec2 feet = vec2(abs(p.x) - GREAT.x, p.z - GREAT.y);
+          feet.x = abs(feet.x) - 0.19;
+          room *= 1.0 - 0.8 * exp(-dot(feet, feet) * 26.0);
+          c *= 1.0 - 0.6 * exp(-dot(feet, feet) * 40.0);
+        }
+        float near = 1.0 / (1.0 + 0.10 * dg);
+        float rim = pow(1.0 - max(dot(n, v), 0.0), 4.0);
+        c += (albedo * room + GLORY * rim * 0.10) * GLORY * uGlory * near * 1.3;
+      }
+    }
   } else if (reg == 4) {
     // The scribe's chamber: his lamp on the table, the night at the window.
     vec3 l = LISHKAH_LAMP + vec3(0.0, 0.07, 0.0) - p;
@@ -708,6 +799,26 @@ void main() {
     // forecourt on arrival; beyond, the night of the page.
     float r = length(vec3(p.x * 0.9, (p.y - 3.0) * 0.8, p.z * 0.7));
     c = mix(night, c, exp(-pow(r / 10.5, 2.0)));
+  }
+
+  // The air of the Devir, lit: the light gathered along the line of sight,
+  // in closed form, over the part of it that lies behind the veil.
+  if (uGlory > 0.0) {
+    vec3 ray = p - uCam;
+    float far_ = length(ray);
+    vec3 dir = ray / far_;
+    float near_ = 0.0;
+    if (uCam.z > HK_BACK) near_ = dir.z < -1e-4 ? (HK_BACK - uCam.z) / dir.z : far_;
+    if (near_ < far_) {
+      vec3 to = GLORY_AT - uCam;
+      float b = dot(dir, to);
+      float d = sqrt(max(dot(to, to) - b * b, 0.0) + 0.035);
+      // « I appear in the cloud over the cover » (Leviticus 16:2).
+      vec3 q = uCam + dir * clamp(b, near_, far_);
+      float cloud = 0.45 + 0.75 * valueNoise(q * 2.2 + vec3(0.0, -uTime * 0.10, uTime * 0.05))
+                  + 0.35 * valueNoise(q * 5.0 + vec3(uTime * 0.07, -uTime * 0.16, 0.0));
+      c += GLORY * uGlory * 0.014 * cloud * (atan((far_ - b) / d) - atan((near_ - b) / d)) / d;
+    }
   }
   outColor = vec4(c * HDR_SCALE, 1.0);
 }
@@ -1214,6 +1325,8 @@ struct Light {
     fade: f32,
     /// The veil drawn aside, 0 → 1.
     veil: f32,
+    /// The light between the keruvim, 0 → 1: only while one goes in or out.
+    glory: f32,
 }
 
 impl Light {
@@ -1227,6 +1340,7 @@ impl Light {
             dazzle: m.dazzle,
             fade: m.fade,
             veil: 0.0,
+            glory: 0.0,
         }
     }
 
@@ -1243,6 +1357,7 @@ impl Light {
             dazzle: 0.0,
             fade: scene::REST,
             veil: 0.0,
+            glory: 0.0,
         };
         match room {
             Room::Heikhal => Light {
@@ -1280,6 +1395,7 @@ impl Light {
             dazzle: m(self.dazzle, to.dazzle),
             fade: m(self.fade, to.fade),
             veil: m(self.veil, to.veil),
+            glory: m(self.glory, to.glory),
         }
     }
 }
@@ -1332,6 +1448,8 @@ pub struct Renderer {
     last: Cell<Option<(Pose, Light)>>,
     programs: Programs,
     heikhal: Part,
+    /// The ark and the keruvim: drawn only once the veil is.
+    devir: Part,
     lishkah: Part,
     lamp_flames: Part,
     veil: Part,
@@ -1487,6 +1605,7 @@ pub fn install(canvas: HtmlCanvasElement) -> Option<Rc<Renderer>> {
             if let (true, Some(renderer)) = (persisted, weak.upgrade()) {
                 renderer.moving.borrow_mut().take();
                 set_root_class("temple-transit", false);
+                set_root_class("into-the-veil", false);
                 // Leaving stopped the scene, so that it stays dark while the
                 // browser goes. Handed back as it was, it must start again:
                 // otherwise the page shows its fallback, the scene stopped
@@ -1561,15 +1680,6 @@ fn placement(
     (approach as f32, progress as f32, stop as f32)
 }
 
-/// Where the walk to the webapp ends: at the veil, drawn, looking into the
-/// dark of the Devir.
-fn devir_pose() -> Pose {
-    Pose {
-        eye: [0.0, 1.75, sanctuary::VEIL_Z + 0.35],
-        look: [0.0, 1.7, sanctuary::DEVIR_BACK],
-    }
-}
-
 /// Whether this page was reached from the webapp.
 fn came_from_the_webapp() -> bool {
     let referrer = document().referrer();
@@ -1583,6 +1693,9 @@ fn came_from_the_webapp() -> bool {
         .strip_prefix(&here)
         .is_some_and(crate::domain::reading::is_reader)
 }
+
+/// Seconds the night takes to fall before the webapp — `into-the-veil`'s.
+const NIGHTFALL: f64 = 0.9;
 
 fn set_root_class(name: &str, on: bool) {
     if let Some(root) = document().document_element() {
@@ -1685,6 +1798,7 @@ impl Renderer {
         )?;
         Some(Self {
             heikhal: upload(&gl, &sanctuary::heikhal())?,
+            devir: upload(&gl, &devir::holy_of_holies())?,
             lishkah: upload(&gl, &sanctuary::lishkah())?,
             lamp_flames: upload(&gl, &sanctuary::lamp_flames())?,
             veil: upload(&gl, &sanctuary::veil_half())?,
@@ -1734,9 +1848,10 @@ impl Renderer {
         let start = if first && came_from_the_webapp() {
             // Back from the webapp: out of the Devir, through the veil.
             Some((
-                devir_pose(),
+                walk::devir(),
                 Light {
                     veil: 1.0,
+                    glory: 1.0,
                     fade: 1.0,
                     ..Light::resting(Room::Heikhal)
                 },
@@ -1778,7 +1893,7 @@ impl Renderer {
             return false;
         };
         *self.moving.borrow_mut() = Some(Moving {
-            walk: Walk::new(pose, devir_pose(), seconds()),
+            walk: Walk::new(pose, walk::devir(), seconds()),
             from: light,
             exit: Some(href),
             shown: false,
@@ -2136,18 +2251,30 @@ impl Renderer {
                 walking = true;
                 let u = m.walk.progress(now);
                 if let Some(href) = &m.exit {
-                    // Through the veil and out: it is drawn as one comes to
-                    // it, and the temple sinks into the night of the page.
-                    pose = m.walk.at(now, devir_pose());
+                    // Through the veil and in: it is drawn aside as one
+                    // comes to it, the light from between the keruvim grows
+                    // with every step, one stands before the ark a moment —
+                    // and the scene sinks into the night the webapp rises
+                    // from (`main.css`, `from-the-veil`).
+                    pose = m.walk.at(now, walk::devir());
+                    let (veil, glory) = walk::threshold(pose.eye[2]);
                     let end = Light {
-                        veil: 1.0,
+                        fade: 1.0,
                         ..Light::resting(Room::Heikhal)
                     };
-                    light = m.from.mix(&end, scene::smoothstep(0.1, 0.8, u));
-                    light.veil = scene::smoothstep(0.5, 0.86, u);
-                    light.fade = light.fade.max((u * std::f32::consts::PI).sin().min(1.0))
-                        * (1.0 - scene::smoothstep(0.84, 1.0, u));
-                    if m.walk.done(now) {
+                    light = m.from.mix(&end, scene::smoothstep(0.0, 0.5, u));
+                    light.veil = veil;
+                    light.glory = glory;
+                    let after = now - m.walk.began - m.walk.duration;
+                    light.fade *= m.walk.shown(now);
+                    // The night is the page's own (`main.css`), the very one
+                    // the webapp rises from: the scene fading by itself went
+                    // to the page's aubergine, and the colour stepped between
+                    // the two documents.
+                    if after >= walk::BEFORE_THE_ARK - NIGHTFALL {
+                        set_root_class("into-the-veil", true);
+                    }
+                    if after >= walk::BEFORE_THE_ARK {
                         leave = Some(href.clone());
                     }
                 } else {
@@ -2162,6 +2289,11 @@ impl Renderer {
                     // And the oculus does not glare: at the porch's back,
                     // straight ahead of whoever goes in, it burned white.
                     light.lamp = light.lamp.min(0.35);
+                    // Coming out of the Devir, the veil falls back and the
+                    // light goes down behind the one who leaves.
+                    if m.from.veil > 0.0 {
+                        (light.veil, light.glory) = walk::threshold(pose.eye[2]);
+                    }
                     if u > m.walk.reveal() && !m.shown {
                         m.shown = true;
                         set_root_class("temple-transit", false);
@@ -2313,6 +2445,7 @@ impl Renderer {
         p.scene.f1(gl, "uSteleLight", stele_light);
         p.scene.f1(gl, "uTime", time);
         p.scene.f1(gl, "uVeil", light.veil);
+        p.scene.f1(gl, "uGlory", light.glory);
         for (part, model) in [
             (&self.building, scene::IDENTITY),
             (&self.hall, scene::IDENTITY),
@@ -2328,6 +2461,10 @@ impl Renderer {
         ] {
             p.scene.m4(gl, "uModel", &model);
             self.draw_part(part);
+        }
+        if light.veil > 0.0 {
+            p.scene.m4(gl, "uModel", &scene::IDENTITY);
+            self.draw_part(&self.devir);
         }
 
         // The altar's fire, then the dust: both added into the light, both

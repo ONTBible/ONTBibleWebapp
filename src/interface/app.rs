@@ -211,6 +211,15 @@ fn skin_script() -> String {
         crate::interface::fallback::MAX_WIDTH,
     );
 
+    // **Coming through the temple's veil** (24 December 2026). The showcase
+    // walks into the Devir and sinks into the night before it leaves; the
+    // webapp rises out of that same night (`from-the-veil`, `main.css`) — one
+    // passage, though it is two documents on two origins. The referrer says
+    // it: across origins it carries the showcase's origin and nothing else. A
+    // reload keeps the referrer, hence the navigation's type. The webapp's
+    // own opening is skipped: one threshold is enough.
+    let showcase = crate::domain::hosts::SHOWCASE_ORIGIN;
+
     // `try` sur tout : `localStorage` **lève** quand le site est bloqué —
     // navigation privée stricte, cookies refusés — et une exception ici
     // arrêterait l'analyse de l'en-tête. La page partirait sans sa feuille.
@@ -255,8 +264,10 @@ fn skin_script() -> String {
          if(g>={line_lower}&&g<={line_upper})\
          r.style.setProperty('--line-spacing',1.68+(g-{line_default})/10);\
          if(o.coupure===!0)r.style.setProperty('--hyphenation','auto');\
-         var p=location.pathname.replace(/\\/+$/,'').replace(/^\\/({other_langs})(?=\\/|$)/,'/fr'),L=[{reader}],d=0;\
-         for(var i=0;i<L.length;i++)if(p===L[i]||p.indexOf(L[i]+'/')===0)d=1;\
+         var L=[{reader}],w=function(p){{\
+         p=p.replace(/\\/+$/,'').replace(/^\\/({other_langs})(?=\\/|$)/,'/fr');\
+         for(var i=0;i<L.length;i++)if(p===L[i]||p.indexOf(L[i]+'/')===0)return 1;\
+         return 0}},d=w(location.pathname);\
          if(d){{var c=[{known}];\
          if(c.indexOf(o.theme)>=0)r.setAttribute('data-theme',o.theme);\
          var f=[{fonts}];\
@@ -264,7 +275,14 @@ fn skin_script() -> String {
          if([{corpus_hebrew}].indexOf(o.hebreu_texte)>=0)\
          r.setAttribute('data-hebreu-texte',o.hebreu_texte);\
          if([{interface_hebrew}].indexOf(o.hebreu_interface)>=0)\
-         r.setAttribute('data-hebreu-interface',o.hebreu_interface);}}\
+         r.setAttribute('data-hebreu-interface',o.hebreu_interface);\
+         try{{var e=new URL(document.referrer),\
+         a=performance.getEntriesByType('navigation')[0];\
+         if(a&&a.type==='navigate'&&(e.origin==='{showcase}'||\
+         (e.origin===location.origin&&!w(e.pathname)))){{\
+         r.classList.add('from-the-veil');\
+         sessionStorage.setItem('ont.entre','1');}}\
+         }}catch(e){{}}}}\
          if(sessionStorage.getItem('ont.entre'))\
          r.classList.add('already-entered');\
          else sessionStorage.setItem('ont.entre','1');\

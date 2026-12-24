@@ -39,6 +39,8 @@ mod device_gl;
 mod device_model;
 mod device_scene;
 mod device_showcase;
+#[cfg(any(test, feature = "hydrate"))]
+mod devir_scene;
 mod digits;
 mod door;
 #[cfg(feature = "hydrate")]

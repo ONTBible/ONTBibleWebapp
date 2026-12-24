@@ -23,8 +23,8 @@
 //! Pure, like `door_scene`: tested without a canvas.
 
 use super::door_scene::{
-    cross, leaf_model, multiply, normalize, smoothstep, sub, Mat4, Material, Mesh, GROUND,
-    HALL_DEPTH, HALL_HALF, REVEAL,
+    leaf_model, multiply, normalize, smoothstep, Mat4, Material, Mesh, GROUND, HALL_DEPTH,
+    HALL_HALF, REVEAL,
 };
 
 /// The Heikhal: the inner face of its front wall, its depth, its back wall,
@@ -127,31 +127,45 @@ pub fn inner_leaf_model(side: f32, angle_degrees: f32) -> Mat4 {
 }
 
 /// A half of the veil, `side` −1 for the left: hung from its outer edge and
-/// drawn aside as `open` goes from 0 to 1, gathering into a narrow fold.
+/// drawn aside as `open` goes from 0 to 1, gathering into deep folds. This is
+/// its movement at the rings; the hem follows in the vertex shader.
 pub fn veil_model(side: f32, open: f32) -> Mat4 {
-    let width = VEIL_HALF * (1.0 - 0.82 * smoothstep(0.0, 1.0, open));
+    let open = smoothstep(0.0, 1.0, open);
+    let width = VEIL_HALF * (1.0 - 0.82 * open);
     multiply(
         &translation(side * VEIL_HALF, 0.0, VEIL_Z),
-        &scaling(-side * width, 1.0, 1.0),
+        &scaling(-side * width, 1.0, 1.0 + 1.6 * open),
     )
 }
 
 /// A half of the veil in its own frame: `x` from its outer edge (0) to the
-/// middle (1), pleated, both faces.
+/// middle (1), falling in round pleats. One face only: two at the same place
+/// fought for every pixel, and the cloth was torn with black (filmed on
+/// 24 December 2026).
 pub fn veil_half() -> Mesh {
-    const PLEATS: usize = 14;
+    const PLEATS: f32 = 9.0;
+    const ACROSS: usize = 108;
+    const DOWN: usize = 10;
+    const DEEP: f32 = 0.032;
     let mut mesh = Mesh::default();
-    let depth = |i: usize| if i.is_multiple_of(2) { 0.0 } else { 0.045 };
-    for i in 0..PLEATS {
-        let (x0, x1) = (i as f32 / PLEATS as f32, (i + 1) as f32 / PLEATS as f32);
-        let (z0, z1) = (depth(i), depth(i + 1));
-        let a = [x0, 0.0, z0];
-        let b = [x1, 0.0, z1];
-        let c = [x1, VEIL_HIGH, z1];
-        let d = [x0, VEIL_HIGH, z0];
-        let n = normalize(cross(sub(b, a), sub(d, a)));
-        mesh.quad(a, b, c, d, n, Material::Veil);
-        mesh.quad(b, a, d, c, [-n[0], -n[1], -n[2]], Material::Veil);
+    let turn = std::f32::consts::TAU * PLEATS;
+    let point = |i: usize, k: usize| {
+        let x = i as f32 / ACROSS as f32;
+        let y = VEIL_HIGH * k as f32 / DOWN as f32;
+        // The pleats open out toward the hem.
+        let deep = DEEP * (1.25 - 0.45 * y / VEIL_HIGH);
+        let slope = -deep * turn * (turn * x).sin();
+        (
+            [x, y, deep * (turn * x).cos()],
+            normalize([-slope, 0.0, 1.0]),
+        )
+    };
+    for i in 0..ACROSS {
+        for k in 0..DOWN {
+            let ((a, na), (b, nb)) = (point(i, k), point(i + 1, k));
+            let ((c, nc), (d, nd)) = (point(i + 1, k + 1), point(i, k + 1));
+            mesh.smooth_quad([a, b, c, d], [na, nb, nc, nd], Material::Veil);
+        }
     }
     mesh
 }
@@ -295,7 +309,8 @@ pub fn heikhal() -> Mesh {
         [dd + 0.22, dt + 0.22, z1 + 0.05],
         Material::Gold,
     );
-    // The Devir: a dark cube behind its doorway. Nothing in it is drawn.
+    // The Devir: a cube of twenty cubits behind its doorway, overlaid with
+    // pure gold (6:20) — dark until the veil is drawn.
     let (b0, b1, s) = (back, DEVIR_BACK, 2.0 * HALF);
     mesh.quad(
         [-x, 0.0, b0],
@@ -303,7 +318,7 @@ pub fn heikhal() -> Mesh {
         [x, 0.0, b1],
         [-x, 0.0, b1],
         up,
-        Material::Wall,
+        Material::Gold,
     );
     mesh.quad(
         [-x, 0.0, b1],
@@ -311,7 +326,7 @@ pub fn heikhal() -> Mesh {
         [-x, s, b0],
         [-x, s, b1],
         [1.0, 0.0, 0.0],
-        Material::Wall,
+        Material::Gold,
     );
     mesh.quad(
         [x, 0.0, b0],
@@ -319,7 +334,7 @@ pub fn heikhal() -> Mesh {
         [x, s, b1],
         [x, s, b0],
         [-1.0, 0.0, 0.0],
-        Material::Wall,
+        Material::Gold,
     );
     mesh.quad(
         [-x, s, b0],
@@ -327,7 +342,7 @@ pub fn heikhal() -> Mesh {
         [x, s, b1],
         [x, s, b0],
         [0.0, -1.0, 0.0],
-        Material::Wall,
+        Material::Gold,
     );
     mesh.quad(
         [-x, 0.0, b1],
@@ -335,9 +350,8 @@ pub fn heikhal() -> Mesh {
         [x, s, b1],
         [-x, s, b1],
         toward,
-        Material::Wall,
+        Material::Gold,
     );
-
     // Chains of gold drawn across before the Devir (6:21): two, hanging.
     for (top, sag) in [(4.7_f32, 0.45_f32), (5.2, 0.5)] {
         const LINKS: usize = 18;
