@@ -37,6 +37,23 @@ pub const PARAPET: f32 = 9.2;
 /// the page's backdrop from then on, not its subject.
 pub const REST: f32 = 0.5;
 
+/// The plain, three steps below the forecourt.
+pub const GROUND: f32 = -0.54;
+/// The forecourt: a platform of flagstones, its front edge, its half width.
+pub const COURT_FRONT: f32 = 6.0;
+pub const COURT_HALF: f32 = 9.0;
+/// The two pillars before the porch — Yakhin and Boaz, 1 Kings 7:21 — on
+/// either side of the way, freestanding.
+pub const PILLAR_X: f32 = 3.4;
+pub const PILLAR_Z: f32 = 1.5;
+pub const PILLAR_RADIUS: f32 = 0.36;
+pub const PILLAR_TOP: f32 = 6.3;
+/// The braziers by the way: where their fire burns. The renderer lights the
+/// court from these two points.
+pub const POSTS: usize = 4;
+pub const POST_TOP: f32 = 1.02;
+pub const BRAZIER: [f32; 3] = [2.4, 1.45, 3.4];
+
 /// Floats per vertex: position (3), normal (3), material (1).
 pub const STRIDE: usize = 7;
 
@@ -53,6 +70,12 @@ pub enum Material {
     Metal = 3,
     /// Flagstones, in front of the door and in the hall.
     Floor = 4,
+    /// The beaten earth of the plain below the forecourt.
+    Earth = 5,
+    /// What burns in the braziers: it gives light, it takes none.
+    Fire = 6,
+    /// The far mountains, a silhouette on the sky.
+    Far = 7,
 }
 
 /// Interleaved triangles, ready for `ARRAY_BUFFER`.
@@ -93,6 +116,49 @@ impl Mesh {
 
     /// An axis-aligned box: six faces, each with its own normal so the edges
     /// stay sharp — a bevel would need a seventh, and stone does not round.
+    /// An upright cylinder: its side and its top.
+    pub fn cylinder(&mut self, [x, z]: [f32; 2], radius: f32, y0: f32, y1: f32, m: Material) {
+        let at = |i: usize| {
+            let a = std::f32::consts::TAU * i as f32 / ROUND as f32;
+            (a.cos(), a.sin())
+        };
+        for i in 0..ROUND {
+            let ((c0, s0), (c1, s1)) = (at(i), at(i + 1));
+            let mid = std::f32::consts::TAU * (i as f32 + 0.5) / ROUND as f32;
+            self.quad(
+                [x + radius * c1, y0, z + radius * s1],
+                [x + radius * c0, y0, z + radius * s0],
+                [x + radius * c0, y1, z + radius * s0],
+                [x + radius * c1, y1, z + radius * s1],
+                [mid.cos(), 0.0, mid.sin()],
+                m,
+            );
+            self.triangle(
+                [x, y1, z],
+                [x + radius * c1, y1, z + radius * s1],
+                [x + radius * c0, y1, z + radius * s0],
+                [0.0, 1.0, 0.0],
+                m,
+            );
+        }
+    }
+
+    /// An upright cone, from a disc at `y0` to a point at `y1`.
+    pub fn cone(&mut self, [x, z]: [f32; 2], radius: f32, y0: f32, y1: f32, m: Material) {
+        for i in 0..ROUND {
+            let a0 = std::f32::consts::TAU * i as f32 / ROUND as f32;
+            let a1 = std::f32::consts::TAU * (i + 1) as f32 / ROUND as f32;
+            let mid = (a0 + a1) / 2.0;
+            self.triangle(
+                [x + radius * a1.cos(), y0, z + radius * a1.sin()],
+                [x + radius * a0.cos(), y0, z + radius * a0.sin()],
+                [x, y1, z],
+                [mid.cos(), 0.4, mid.sin()],
+                m,
+            );
+        }
+    }
+
     pub fn cuboid(&mut self, min: [f32; 3], max: [f32; 3], m: Material) {
         let [x0, y0, z0] = min;
         let [x1, y1, z1] = max;
@@ -148,6 +214,8 @@ impl Mesh {
 }
 
 const ARC_SEGMENTS: usize = 48;
+/// Facets of a round thing: enough that a pillar reads round under the fire.
+const ROUND: usize = 24;
 
 fn arc(radius: f32, i: usize, z: f32) -> [f32; 3] {
     let a = std::f32::consts::PI * i as f32 / ARC_SEGMENTS as f32;
@@ -271,16 +339,7 @@ pub fn building() -> Mesh {
         Material::Dressed,
     );
 
-    // Flagstones in front, wider than the façade: the forecourt.
-    let court = 16.0;
-    mesh.quad(
-        [-court, 0.0, -REVEAL],
-        [court, 0.0, -REVEAL],
-        [court, 0.0, court],
-        [-court, 0.0, court],
-        [0.0, 1.0, 0.0],
-        Material::Floor,
-    );
+    add_court(&mut mesh);
 
     // The building has an end, and a top: it is there from the first screen,
     // behind the title, so it never comes out of nowhere (Gloire, 24 December
@@ -332,6 +391,175 @@ pub fn building() -> Mesh {
     );
 
     mesh
+}
+
+/// What surrounds the temple (Gloire, 24 December 2026: the ground before
+/// it was poor, and it wanted more around it).
+///
+/// A platform of flagstones the temple stands on, a way of dressed stone to
+/// the sill, three steps down to a plain of earth; the two pillars of the
+/// porch, two braziers by the way, and far behind, mountains on the sky —
+/// the mountain of the mark. Mass and fire, still no ornament.
+fn add_court(mesh: &mut Mesh) {
+    let up = [0.0, 1.0, 0.0];
+    let back = -HALL_DEPTH - 2.0;
+    // The platform's top: in front of the façade, and on either side of the
+    // building — never under the hall, whose own floor is there.
+    mesh.quad(
+        [-COURT_HALF, 0.0, -REVEAL],
+        [COURT_HALF, 0.0, -REVEAL],
+        [COURT_HALF, 0.0, COURT_FRONT],
+        [-COURT_HALF, 0.0, COURT_FRONT],
+        up,
+        Material::Floor,
+    );
+    for side in [-1.0_f32, 1.0] {
+        let (a, b) = (side * FACADE_HALF, side * COURT_HALF);
+        mesh.quad(
+            [a.min(b), 0.0, back],
+            [a.max(b), 0.0, back],
+            [a.max(b), 0.0, -REVEAL],
+            [a.min(b), 0.0, -REVEAL],
+            up,
+            Material::Floor,
+        );
+        // Its side, down to the plain.
+        let x = side * COURT_HALF;
+        mesh.quad(
+            [x, GROUND, COURT_FRONT],
+            [x, GROUND, back],
+            [x, 0.0, back],
+            [x, 0.0, COURT_FRONT],
+            [side, 0.0, 0.0],
+            Material::Dressed,
+        );
+    }
+    // The way: slabs of dressed stone, a finger proud of the flagstones,
+    // from the sill to the steps.
+    mesh.cuboid(
+        [-1.3, 0.0, 0.28],
+        [1.3, 0.035, COURT_FRONT],
+        Material::Dressed,
+    );
+    // Three steps down, the width of the platform.
+    let rise = -GROUND / 3.0;
+    for k in 0..3 {
+        let top = -rise * k as f32;
+        let z = COURT_FRONT + 0.5 * k as f32;
+        mesh.cuboid(
+            [-COURT_HALF, top - rise, z],
+            [COURT_HALF, top, z + 0.5],
+            Material::Dressed,
+        );
+    }
+    // The plain, out to where the night takes it.
+    mesh.quad(
+        [-60.0, GROUND, -40.0],
+        [60.0, GROUND, -40.0],
+        [60.0, GROUND, 40.0],
+        [-60.0, GROUND, 40.0],
+        up,
+        Material::Earth,
+    );
+
+    for side in [-1.0_f32, 1.0] {
+        // A pillar: a square base, a round shaft, a capital that swells, and
+        // a band of bronze where shaft meets capital.
+        let (x, z) = (side * PILLAR_X, PILLAR_Z);
+        let r = PILLAR_RADIUS;
+        mesh.cuboid(
+            [x - 0.55, 0.0, z - 0.55],
+            [x + 0.55, 0.5, z + 0.55],
+            Material::Dressed,
+        );
+        mesh.cylinder([x, z], r * 1.25, 0.5, 0.7, Material::Dressed);
+        mesh.cylinder([x, z], r, 0.7, PILLAR_TOP - 1.0, Material::Dressed);
+        mesh.cylinder(
+            [x, z],
+            r * 1.08,
+            PILLAR_TOP - 1.0,
+            PILLAR_TOP - 0.85,
+            Material::Metal,
+        );
+        mesh.cylinder(
+            [x, z],
+            r * 1.45,
+            PILLAR_TOP - 0.85,
+            PILLAR_TOP - 0.2,
+            Material::Dressed,
+        );
+        mesh.cuboid(
+            [x - r * 1.7, PILLAR_TOP - 0.2, z - r * 1.7],
+            [x + r * 1.7, PILLAR_TOP, z + r * 1.7],
+            Material::Dressed,
+        );
+
+        // A brazier: a stone pedestal, a bowl of bronze, and its fire.
+        let [bx, by, bz] = BRAZIER;
+        let bx = side * bx;
+        mesh.cuboid(
+            [bx - 0.3, 0.0, bz - 0.3],
+            [bx + 0.3, 0.95, bz + 0.3],
+            Material::Dressed,
+        );
+        mesh.cylinder([bx, bz], 0.46, 0.95, 1.2, Material::Metal);
+        mesh.cone([bx, bz], 0.3, 1.2, by + 0.45, Material::Fire);
+        mesh.cone([bx, bz], 0.2, 1.2, by + 0.75, Material::Fire);
+
+        // A low wall along each side of the platform, so the court is an
+        // enclosure and not a slab floating on the plain.
+        let wx = side * (COURT_HALF - 0.25);
+        mesh.cuboid(
+            [wx - 0.25, 0.0, -HALL_DEPTH - 2.0],
+            [wx + 0.25, 0.9, COURT_FRONT - 0.6],
+            Material::Wall,
+        );
+        mesh.cuboid(
+            [wx - 0.33, 0.9, -HALL_DEPTH - 2.0],
+            [wx + 0.33, 1.02, COURT_FRONT - 0.6],
+            Material::Dressed,
+        );
+        // Fire bowls along the wall's coping, receding: the eye reads the
+        // depth of the court in their shrinking flames.
+        for k in 0..POSTS {
+            let z = COURT_FRONT - 2.0 - 3.4 * k as f32;
+            mesh.cylinder([wx, z], 0.26, POST_TOP, POST_TOP + 0.12, Material::Metal);
+            mesh.cone(
+                [wx, z],
+                0.17,
+                POST_TOP + 0.12,
+                POST_TOP + 0.62,
+                Material::Fire,
+            );
+        }
+    }
+
+    // Two ranges, the nearer lower: the eye reads the depth from the order.
+    for (z, base, swell, phase, span) in [
+        (-58.0_f32, 10.0, 5.0, 1.3, 140.0),
+        (-42.0, 5.0, 3.0, 4.1, 110.0),
+    ] {
+        let ridge = |x: f32| {
+            base + swell * (x * 0.045 + phase).sin()
+                + swell * 0.55 * (x * 0.11 + phase * 1.7).sin()
+                + swell * 0.3 * (x * 0.29 + phase * 0.6).sin().abs()
+                + swell * 0.12 * (x * 0.71 + phase * 2.3).sin()
+        };
+        let step = 1.5;
+        let mut x = -span;
+        while x < span {
+            let (x1, x2) = (x, x + step);
+            mesh.quad(
+                [x1, GROUND, z],
+                [x2, GROUND, z],
+                [x2, ridge(x2), z],
+                [x1, ridge(x1), z],
+                [0.0, 0.0, 1.0],
+                Material::Far,
+            );
+            x = x2;
+        }
+    }
 }
 
 /// One leaf, in its own frame: the hinge on the `y` axis, the leaf running
@@ -950,6 +1178,21 @@ mod tests {
             *slot = (0..4).map(|k| m[k * 4 + row] * v[k]).sum();
         }
         [out[0], out[1], out[2]]
+    }
+
+    #[test]
+    fn the_way_in_passes_between_the_pillars_and_the_braziers() {
+        for side in [-1.0_f32, 1.0] {
+            // The pillars stand clear of the doorway and of the façade's corner.
+            let x = side * PILLAR_X;
+            assert!(x.abs() - PILLAR_RADIUS * 1.7 > FRAME + 0.15);
+            assert!(x.abs() + 0.55 < FACADE_HALF - 0.7);
+            // The braziers stand off the way, which the eye walks down.
+            assert!(BRAZIER[0] - 0.46 > 1.3);
+        }
+        // The fire sits on its bowl, and the steps lead down to the plain.
+        assert!(BRAZIER[1] > 1.2);
+        assert!(GROUND < 0.0);
     }
 
     #[test]

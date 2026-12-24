@@ -78,6 +78,9 @@ mod temple_air;
 mod temple_air_gl;
 pub mod term_sheet;
 mod timeline;
+mod torch;
+#[cfg(feature = "hydrate")]
+mod torch_gl;
 mod unit_list;
 pub mod verse;
 mod verse_card;
@@ -130,6 +133,7 @@ pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
 pub use temple_air::TempleAir;
 pub use timeline::{Milestone, Timeline, Title};
+pub use torch::Torch;
 pub use unit_list::{unit_name, UnitList};
 pub use verse::Verse;
 pub use verse_card::VerseOfTheDayCard;

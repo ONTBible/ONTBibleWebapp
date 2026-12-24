@@ -2854,11 +2854,15 @@ html.temple .threshold-stage {
 }
 
 /* The sky above the temple: wherever the scene draws nothing, the page shows,
- * and a faint aubergine glow high up lets the parapet stand out. */
+ * and a faint aubergine glow high up lets the parapet stand out. Stars, few
+ * and dim, in three tiles of sizes that never line up: a grid of stars is a
+ * wallpaper, scattered ones are a sky. */
 html.temple {
   background:
-    radial-gradient(ellipse 110% 55% at 50% 0%, var(--color-aubergine), transparent 70%)
-      fixed,
+    radial-gradient(circle at 23% 31%, rgb(237 227 214 / 0.55) 0 0.7px, transparent 1.2px) 0 0 / 173px 191px fixed,
+    radial-gradient(circle at 71% 64%, rgb(237 227 214 / 0.4) 0 0.6px, transparent 1.1px) 0 0 / 251px 233px fixed,
+    radial-gradient(circle at 48% 12%, rgb(205 190 131 / 0.5) 0 0.9px, transparent 1.5px) 0 0 / 397px 359px fixed,
+    radial-gradient(ellipse 110% 55% at 50% 0%, var(--color-aubergine), transparent 70%) fixed,
     var(--color-night);
 }
 
@@ -2883,6 +2887,32 @@ html:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg transform='rotate%2845 20 20%29'%3E%3Ccircle cx='1.5' cy='20' r='9' fill='%23CDBE83' fill-opacity='.28'/%3E%3Cg fill='none' stroke='%2318090D' stroke-opacity='.9' stroke-width='3.4' stroke-linejoin='round'%3E%3Cpath d='M6 18.6 C9 18.2 11.5 17.6 14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C35 23.4 31 26.2 25 26.6 C21 26.8 17 25.6 14 23.6 C11.5 22.4 9 21.8 6 21.4 C5.2 21.2 5.2 18.8 6 18.6Z'/%3E%3Cpath d='M34.4 17.6 C38.4 17.2 39.6 22.8 34.4 22.4'/%3E%3Cpath d='M-5 20 C-1 16.2 4 15.6 6.8 17.4 C9.2 18.8 9.2 21.2 6.8 22.6 C4 24.4 -1 23.8 -5 20Z'/%3E%3C/g%3E%3Cpath d='M34.4 17.6 C38.4 17.2 39.6 22.8 34.4 22.4' fill='none' stroke='%239C7A48' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M6 18.6 C9 18.2 11.5 17.6 14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C35 23.4 31 26.2 25 26.6 C21 26.8 17 25.6 14 23.6 C11.5 22.4 9 21.8 6 21.4 C5.2 21.2 5.2 18.8 6 18.6Z' fill='%239C7A48'/%3E%3Cpath d='M14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C29 17.6 20 17.4 14 16.4Z' fill='%23CDBE83'/%3E%3Cellipse cx='25' cy='19.6' rx='5.2' ry='3' fill='none' stroke='%2318090D' stroke-opacity='.55' stroke-width='.9'/%3E%3Ccircle cx='25' cy='19.6' r='1.6' fill='%2318090D'/%3E%3Cpath d='M-5 20 C-1 16.2 4 15.6 6.8 17.4 C9.2 18.8 9.2 21.2 6.8 22.6 C4 24.4 -1 23.8 -5 20Z' fill='%23E8C96A'/%3E%3Cpath d='M0 20 C2 18.9 4.4 18.7 5.8 19.4 C6.5 19.8 6.5 20.2 5.8 20.6 C4.4 21.3 2 21.1 0 20Z' fill='%23EDE3D6'/%3E%3C/g%3E%3C/svg%3E")
       3 3,
     pointer;
+}
+
+/* With the torch lit, the point that clicks is a small bright dot in the
+ * heart of its fire, drawn by the system so it never lags the hand
+ * (`design/torch.rs`). */
+html.torch:is(.showcase, .temple),
+html.torch:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='2.6' fill='%23FFF4DC' stroke='%2318090D' stroke-opacity='.8' stroke-width='1.4'/%3E%3C/svg%3E")
+      6 6,
+    auto;
+}
+
+.torch {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 9999;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .torch {
+    display: none;
+  }
 }
 
 html:is(.showcase, .temple) :is(input, textarea, [contenteditable='true']) {

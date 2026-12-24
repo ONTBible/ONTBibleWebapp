@@ -82,7 +82,9 @@ fn prelude(hdr_scale: f32) -> String {
          const float STELE_FIRST = {:.4};\n\
          const float STELE_STEP = {:.4};\n\
          const float ENGRAVE_LOW = {:.4};\n\
-         const float ENGRAVE_HEIGHT = {:.4};\n",
+         const float ENGRAVE_HEIGHT = {:.4};\n\
+         const vec3 BRAZIER = {};\n\
+         const float GROUND = {:.4};\n",
         scene::STELES as f32,
         scene::STELE_HALF,
         scene::HALL_HALF - 0.1,
@@ -90,6 +92,8 @@ fn prelude(hdr_scale: f32) -> String {
         scene::stele(0).1 - scene::stele(1).1,
         ENGRAVE_LOW,
         ENGRAVE_HEIGHT,
+        v(scene::BRAZIER),
+        scene::GROUND,
     )
 }
 
@@ -210,6 +214,7 @@ uniform float uLamp;
 uniform float uSun;
 uniform vec3 uStele;
 uniform float uSteleLight;
+uniform float uTime;
 uniform vec3 uPointer;
 uniform float uPointerRadius;
 uniform sampler2D uEngraving;
@@ -332,6 +337,15 @@ void main() {
     albedo = lin(vec3(0.83, 0.68, 0.40));
     rough = 0.36 + 0.2 * valueNoise(vLocal * 40.0);
     metal = 1.0;
+  } else if (vMat == 5) {
+    // Beaten earth: the flagstones' grain, far larger, and dust over it.
+    n = triplanar(uFloorColor, uFloorRelief, vLocal, nLocal, 0.11, false, albedo, rough);
+    albedo = tint(albedo, lin(vec3(0.34, 0.22, 0.22))) * (0.75 + 0.5 * valueNoise(vLocal * 0.7));
+    rough = 0.95;
+  } else if (vMat == 6 || vMat == 7) {
+    n = nLocal;
+    albedo = vec3(0.0);
+    rough = 1.0;
   } else {
     n = triplanar(uFloorColor, uFloorRelief, vLocal, nLocal, 0.42, false, albedo, rough);
     albedo = tint(albedo, lin(vec3(0.48, 0.27, 0.34)));
@@ -349,7 +363,9 @@ void main() {
 
   vec3 p = vWorld;
   vec3 v = normalize(uCam - p);
-  bool inside = p.z < -REVEAL + 0.001;
+  // Inside is the hall, not everything behind the façade's plane: the
+  // platform beside the building and its flanks are out under the night.
+  bool inside = p.z < -REVEAL + 0.001 && abs(p.x) < HALL_HALF + 1.0;
   vec3 c = vec3(0.0);
 
   // The oculus: through the door for what is in front of it, everywhere —
@@ -389,9 +405,43 @@ void main() {
     // against the sky.
     float foot = exp(-max(p.y, 0.0) * 0.32) * (1.0 - smoothstep(3.0, 7.5, abs(p.x)));
     float facing = smoothstep(-0.8, 0.4, p.z);
-    c += albedo * WARM * 1.6 * foot * facing * (0.5 + 0.5 * max(n.z, 0.0));
+    c += albedo * WARM * 0.7 * foot * facing * (0.5 + 0.5 * max(n.z, 0.0));
+    // The two braziers: real points of fire, flickering out of step.
+    for (int i = 0; i < 2; i++) {
+      float side = i == 0 ? -1.0 : 1.0;
+      vec3 l = vec3(side * BRAZIER.x, BRAZIER.y + 0.25, BRAZIER.z) - p;
+      float d2 = dot(l, l);
+      float flicker = 0.82 + 0.1 * sin(uTime * 11.0 + side * 1.7) + 0.08 * sin(uTime * 23.0 + side * 4.1);
+      c += brdf(n, v, normalize(l), albedo, rough, metal) * WARM * 26.0 * flicker / (1.0 + d2);
+    }
   }
   c += albedo * (inside ? vec3(0.006, 0.004, 0.006) : vec3(0.05, 0.03, 0.045));
+
+  // The braziers' fire: white at the heart, red at the tips, alive.
+  if (vMat == 6) {
+    // The cones only give the fire its volume; its tongues are cut out of
+    // them by noise rising with time, so the edge is ragged and alive.
+    bool post = abs(p.x) > 7.0;
+    float base = post ? 1.14 : 1.2;
+    float tall = post ? 0.5 : 1.0;
+    float rise = clamp((p.y - base) / tall, 0.0, 1.0);
+    float tongue = valueNoise(vec3(p.x * 7.0, p.y * 4.5 - uTime * 3.2, p.z * 7.0))
+                 * 0.65 + valueNoise(vec3(p.x * 15.0, p.y * 9.0 - uTime * 5.0, p.z * 15.0)) * 0.35;
+    if (tongue < rise * 0.95 - 0.05) discard;
+    float flicker = 0.85 + 0.15 * sin(uTime * 17.0 + p.x * 3.0) * sin(uTime * 9.0 + p.y * 7.0);
+    vec3 hot = mix(vec3(1.0, 0.78, 0.42), vec3(1.0, 0.42, 0.08), smoothstep(0.0, 0.55, rise));
+    hot = mix(hot, vec3(0.75, 0.16, 0.04), smoothstep(0.55, 1.0, rise));
+    c = hot * (post ? 3.2 : 4.2) * flicker;
+  }
+  // The far mountains: a silhouette, lit at the ridge by the night sky, the
+  // farther range paler — the way distance reads.
+  if (vMat == 7) {
+    float far = smoothstep(40.0, 60.0, -p.z);
+    float up = smoothstep(GROUND, 16.0, p.y);
+    c = mix(lin(vec3(0.07, 0.03, 0.045)), lin(vec3(0.22, 0.11, 0.16)), up * up * (0.5 + 0.5 * far));
+    // Grain of rock and scree, so a range is not a cut-out.
+    c *= 0.8 + 0.4 * valueNoise(vec3(p.x * 0.35, p.y * 0.6, p.z));
+  }
 
   // What burns: the oculus, and the windows once the sun is up.
   if (vMat == 0 && p.z < -HALL_DEPTH + 0.01) {
@@ -410,7 +460,7 @@ void main() {
   vec3 night = lin(vec3(0.094, 0.035, 0.051));
   if (inside) {
     c = mix(night * 0.5, c, exp(-distance(p, uCam) * 0.035));
-  } else {
+  } else if (vMat != 7) {
     // Wide enough for the whole façade and its parapet, seen from the
     // forecourt on arrival; beyond, the night of the page.
     float r = length(vec3(p.x * 0.9, (p.y - 3.0) * 0.8, p.z * 0.7));
@@ -1392,6 +1442,7 @@ impl Renderer {
             0.16 * h.min(w) as f32 + 0.04 * h as f32,
         );
         p.scene.f1(gl, "uSteleLight", stele_light);
+        p.scene.f1(gl, "uTime", time);
         for (part, model) in [
             (&self.building, scene::IDENTITY),
             (&self.hall, scene::IDENTITY),

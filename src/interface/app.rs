@@ -322,6 +322,7 @@ pub fn App() -> impl IntoView {
             // The air of the temple, over the showcase's pages — always in the
             // markup, lit by the path (`design/temple_air.rs`).
             <crate::interface::design::TempleAir />
+            <crate::interface::design::Torch />
             <main id="contenu">
                 <Routes fallback=NotFound>
                     // `SsrMode::Async` : le serveur attend le verset du jour et
