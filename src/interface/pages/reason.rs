@@ -291,7 +291,7 @@ pub fn Why() -> impl IntoView {
                     greek="δόξα" greek_transliteration="doxa"
                     french=t("gloire")
                 >
-                    <p>{rich(t("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kāvōd|kavod}} se mesure, elle ne se contemple pas."))}</p>
+                    <p>{rich(t("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kāvōd|kavod}} peut se voir, mais elle est d'abord un poids."))}</p>
                 </Correspondence>
 
                 <Correspondence
@@ -309,7 +309,7 @@ pub fn Why() -> impl IntoView {
                     greek="αἰών" greek_transliteration="aiōn"
                     french=t("éternité")
                 >
-                    <p>{rich(t("{{ʿŌlām|ʿolam}} vient d'une racine de dissimulation : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose."))}</p>
+                    <p>{rich(t("On rapproche souvent {{ʿŌlām|ʿolam}} d'un verbe qui veut dire être caché : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose."))}</p>
                 </Correspondence>
 
                 <Correspondence
@@ -389,14 +389,14 @@ pub fn Why() -> impl IntoView {
             <ul class="mt-8 m-0 list-none p-0">
                 <li class="border-t border-hairline py-5 first:border-t-0">{rich(t("{{Bāřāʾ|baraʾ}} — orchestrer. Inaugurer dans l'existence fonctionnelle, attribuer des rôles. Son sujet est toujours {{ʾĔlohīm|ʾelohim}}, et jamais aucune matière première n'est mentionnée."))}</li>
                 <li class="border-t border-hairline py-5">{rich(t("{{ʿĀsāh|ʿasah}} — mettre en place. La dimension structurelle de la parole : sa réalisation concrète."))}</li>
-                <li class="border-t border-hairline py-5">{rich(t("{{Yātsař|yatsar}} — façonner. Le verbe du potier, matériel et artisanal, toujours suivi d'une matière première."))}</li>
+                <li class="border-t border-hairline py-5">{rich(t("{{Yātsař|yatsar}} — façonner. Le verbe du potier : donner une forme. En Genèse 2:7, la matière est nommée."))}</li>
             </ul>
 
             <p class="mt-10">{rich(t("{{Bāřāʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple. Et un Temple commence à exister le jour où l'on y entre pour y résider."))}</p>
 
             <Epigraph>{t("Le récit ne raconte pas la fabrication de la matière. Il raconte la mise en ordre d'un sanctuaire.")}</Epigraph>
 
-            <p>{rich(t("Ce n'est pas une intuition isolée. C'est le paradigme du Temple cosmique, documenté dans tout le Proche-Orient ancien, et travaillé notamment par John H. Walton dans *The Lost World of Genesis One*. Les récits d'inauguration de temples de la région suivent la même structure : sept jours, l'installation des fonctions, puis la venue de la divinité qui y prend son repos. Le septième jour n'est pas une récupération après l'effort — c'est l'entrée en résidence."))}</p>
+            <p>{rich(t("Ce n'est pas une intuition isolée. C'est le paradigme du Temple cosmique, documenté dans tout le Proche-Orient ancien, et travaillé notamment par John H. Walton dans *The Lost World of Genesis One*. Plusieurs récits d'inauguration de temples de la région suivent une structure voisine ; Walton y lit sept jours, l'installation des fonctions, puis la venue de la divinité qui y prend son repos. Le septième jour n'est pas une récupération après l'effort — c'est l'entrée en résidence."))}</p>
         </Block>
 
         // ── IX ────────────────────────────────────────────────────────────
@@ -461,7 +461,7 @@ pub fn Why() -> impl IntoView {
         <Block light=true wide=true>
             <SectionTitle number="XIV" title=t("Ce qui entre dans le corpus") />
 
-            <p class="drop-cap">{t("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.")}</p>
+            <p class="drop-cap">{t("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon chrétien est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.")}</p>
             <p>{rich(t("Le filtre n'est donc pas canonique. Il est ontologique, et il tient en une question : *ce texte pense-t-il en hébreu, ou en grec ?* Entre tout texte hébreu ou araméen antique qui éclaire le cosmos hébreu depuis l'intérieur. Sort tout texte qui a absorbé les catégories hellénistiques — fût-il d'auteur juif, comme Philon d'Alexandrie ou la *Sagesse de Salomon*. La distinction canon / apocryphe n'existe pas dans l'ONT."))}</p>
             <p>{rich(t("Le corpus porte un nom hébreu, la ==Kənèsèth== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Tōřāh== institue, les ==Nəvīʾīm== (les Prophètes) lisent l'alliance dans l'histoire, les ==Kəthūvīm== (les Écrits) habitent l'expérience, et les ==Nistāřōth== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qāřāʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom."))}</p>
 
