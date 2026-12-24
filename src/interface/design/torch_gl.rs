@@ -375,26 +375,38 @@ const BURST: u32 = 16;
 /// and a little more past the door.
 const GROW: [f32; 2] = [0.5, 0.8];
 
-/// The torch's size over its rest at `way`, the share of the threshold
-/// scrolled: grown by the time the altar is reached (near 0.45), grown a
-/// little more once through the door.
-fn grow_at(way: f32) -> f32 {
-    let step = |a: f32, b: f32| {
-        let t = ((way - a) / (b - a)).clamp(0.0, 1.0);
+/// The torch's size over its rest at `way`: grown while the camera walks up
+/// to the altar — already at its full size when it stands before it — and
+/// grown a little more once through the door.
+fn grow_at(way: Way) -> f32 {
+    let step = |x: f32, a: f32, b: f32| {
+        let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
         t * t * (3.0 - 2.0 * t)
     };
-    1.0 + GROW[0] * step(0.02, 0.45) + (GROW[1] - GROW[0]) * step(0.65, 1.0)
+    1.0 + GROW[0] * step(way.approach, 0.05, 0.9)
+        + (GROW[1] - GROW[0]) * step(way.through, 0.65, 1.0)
 }
 
-/// How far into the threshold the page has gone, from 0 (arrival) to 1
-/// (through the door, and in the nave): read from where the threshold stands
-/// in the page — the scroll that also moves the camera.
-fn way_in(window: &web_sys::Window) -> f32 {
+/// Where the page stands on the way in, read from the threshold's place in
+/// it — the scroll that also moves the camera. `approach` runs from the top
+/// of the page (0) to where the threshold begins (1), the walk up to the
+/// altar; `through`, across the threshold itself, from the altar to the
+/// nave.
+#[derive(Clone, Copy)]
+struct Way {
+    approach: f32,
+    through: f32,
+}
+
+fn way_in(window: &web_sys::Window) -> Way {
     let Some(threshold) = window
         .document()
         .and_then(|d| d.query_selector(".threshold").ok().flatten())
     else {
-        return 0.0;
+        return Way {
+            approach: 0.0,
+            through: 0.0,
+        };
     };
     let rect = threshold.get_bounding_client_rect();
     let view = window
@@ -403,7 +415,10 @@ fn way_in(window: &web_sys::Window) -> f32 {
         .and_then(|h| h.as_f64())
         .unwrap_or(800.0);
     let run = (rect.height() - view).max(1.0);
-    (-rect.top() / run).clamp(0.0, 1.0) as f32
+    Way {
+        approach: (1.0 - rect.top() / view).clamp(0.0, 1.0) as f32,
+        through: (-rect.top() / run).clamp(0.0, 1.0) as f32,
+    }
 }
 
 /// The bow held while the button stays down, in radians.
