@@ -645,10 +645,17 @@ jobs:
       # paramètre dans sa clé, donc CloudFront continuerait de servir l'ancienne
       # pendant une journée, à tout le monde. Les deux couches demandent chacune
       # leur moyen, et il faut les deux.
+      #
+      # **Un seul chemin, `/*`, depuis le 24 décembre 2026.** CloudFront compte
+      # chaque chemin, joker compris : la liste d'avant en comptait six, et
+      # 161 déploiements en décembre ont mené à 882 des 1 000 gratuits du mois
+      # (#397). Elle oubliait aussi `/en/*`, `/ja/*`… depuis les préfixes de
+      # langue. `/*` couvre tout pour un seul chemin ; les fichiers figés
+      # invalidés au passage se rechargent depuis S3, sans autre effet.
       - name: Le cache
         run: |
           aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION" \
-            --paths "/" "/fr" "/fr/*" "/sitemap.xml" "/images/*" "/sources/*" \
+            --paths "/*" \
             --query 'Invalidation.Id' --output text
 
       # Le déploiement n'est pas fini quand la commande rend la main : il est

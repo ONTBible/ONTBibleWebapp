@@ -182,15 +182,15 @@ fi
 
 # ── 5. Le cache ───────────────────────────────────────────────────────────────
 
-# Seulement le HTML. Les fichiers figés n'ont **pas** à être invalidés : leur
-# nom a changé, donc l'ancien n'est plus demandé. Invalider `/*` coûterait des
-# invalidations pour rien — les mille premières par mois sont gratuites, les
-# suivantes se paient.
+# Un seul chemin, `/*`. CloudFront facture au **chemin** et non au fichier :
+# un joker compte pour un, quel que soit ce qu'il couvre. La liste d'avant
+# croyait épargner les fichiers figés et dépensait six chemins par déploiement
+# — 882 des 1 000 gratuits en décembre 2026 (#397). Les fichiers figés
+# invalidés au passage se rechargent depuis S3, sans autre effet.
 etape "Invalidation du HTML"
 DISTRIBUTION=$(terraform -chdir=infra output -raw distribution)
 aws --profile "$PROFIL" cloudfront create-invalidation \
-  --distribution-id "$DISTRIBUTION" --paths "/" "/fr" "/fr/*" "/sitemap.xml" "/images/*" \
-  "/sources/*" \
+  --distribution-id "$DISTRIBUTION" --paths "/*" \
   --query 'Invalidation.Id' --output text
 
 printf '\n\033[1m%s\033[0m\n' "$(terraform -chdir=infra output -raw adresse)"
