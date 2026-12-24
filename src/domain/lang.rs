@@ -223,8 +223,12 @@ impl Lang {
     /// only once its interface is translated: until then its pages answer but
     /// say French under another flag, and no engine should list them as
     /// Spanish or Japanese (24 December 2026).
+    ///
+    /// All seven since the evening of 24 December 2026, on Gloire's word: the
+    /// interface and the prose are translated, the corpus stays French, and
+    /// the author's page keeps its own words.
     pub fn published(self) -> bool {
-        matches!(self, Lang::French)
+        true
     }
 
     pub fn from_prefix(prefix: &str) -> Option<Lang> {
