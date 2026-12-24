@@ -1,7 +1,9 @@
 use leptos::prelude::*;
 
-use crate::interface::design::{image, AppScreen, Block, Button, Hero, Link, SectionTitle};
+use crate::domain::lang::Lang;
+use crate::interface::design::{image, rich, AppScreen, Block, Button, Hero, Link, SectionTitle};
 use crate::interface::head::Head;
+use crate::interface::lang::{current_lang, t, t_key};
 
 /// `/fr/l-app` — la page qui fait installer l'application.
 ///
@@ -52,31 +54,28 @@ pub fn Application() -> impl IntoView {
 
     view! {
         <Head
-            title="L'application"
+            title=t("L'application")
             description=if EN_BETA {
-                "La Bible ONT sur iPhone — le corpus hors ligne, les trois niveaux du texte, \
-                 le verset du jour. En bêta publique sur TestFlight, gratuite et sans publicité."
+                t("La Bible ONT sur iPhone — le corpus hors ligne, les trois niveaux du texte, le verset du jour. En bêta publique sur TestFlight, gratuite et sans publicité.")
             } else {
-                "La Bible ONT sur iPhone et iPad — le corpus hors ligne, les trois niveaux \
-                 du texte, le verset du jour. Gratuite, sans publicité."
+                t("La Bible ONT sur iPhone et iPad — le corpus hors ligne, les trois niveaux du texte, le verset du jour. Gratuite, sans publicité.")
             }
             path="/fr/app"
         />
 
         <Hero subdued=true>
             <p class="text-sm uppercase tracking-caps text-accent">
-                {if EN_BETA { "Bêta publique" } else { "Sur votre appareil" }}
+                {if EN_BETA { t("Bêta publique") } else { t("Sur votre appareil") }}
             </p>
-            <h1 class="text-balance">"L'application"</h1>
+            <h1 class="text-balance">{t("L'application")}</h1>
             <p class="max-w-xl text-ink-soft text-balance">
-                "Le corpus dans la poche, hors ligne, avec ses trois niveaux de lecture. "
-                "Gratuite, sans publicité, sans achat."
+                {t("Le corpus dans la poche, hors ligne, avec ses trois niveaux de lecture. Gratuite, sans publicité, sans achat.")}
             </p>
             {EN_BETA
                 .then(|| {
                     view! {
                         <p class="max-w-xl text-ink-soft text-balance">
-                            "Elle n'est pas encore sur l'App Store. Elle s'essaie dès maintenant."
+                            {t("Elle n'est pas encore sur l'App Store. Elle s'essaie dès maintenant.")}
                         </p>
                     }
                 })}
@@ -107,19 +106,17 @@ pub fn Application() -> impl IntoView {
                             // vignette aux coins arrondis.
                             class="size-16 shrink-0 rounded-[22%] shadow-lg shadow-night/60 sm:size-20"
                         />
-                        <h2 class="m-0 text-balance">"La Bible ONT"</h2>
+                        <h2 class="m-0 text-balance">{current_lang().app_name()}</h2>
                     </div>
 
                     // La phrase qui lève l'objection avant qu'elle vienne. Sur
                     // une app de texte religieux, « gratuite » ne suffit pas :
                     // c'est « sans achat » qui rassure, parce que c'est là que
                     // les autres attendent le lecteur.
-                    <p class="text-lg text-ink">"Gratuite. Sans publicité, sans achat."</p>
+                    <p class="text-lg text-ink">{t("Gratuite. Sans publicité, sans achat.")}</p>
 
                     <p class="text-[0.95em] text-ink-soft text-pretty">
-                        "Les intraduisibles en or, les gloses qui éclairent, la "
-                        "translittération et l'hébreu — chacun se coupe d'un geste, si l'on "
-                        "veut le texte nu."
+                        {t("Les intraduisibles en or, les gloses qui éclairent, la translittération et l'hébreu — chacun se coupe d'un geste, si l'on veut le texte nu.")}
                     </p>
 
                     <Install />
@@ -135,24 +132,20 @@ pub fn Application() -> impl IntoView {
         {BETA.filter(|_| EN_BETA).map(|link| view! { <Beta link /> })}
 
         <Block light=true>
-            <SectionTitle number=features_number title="Ce que l'app fait, et que le site ne fait pas" />
+            <SectionTitle number=features_number title=t("Ce que l'app fait, et que le site ne fait pas") />
 
             <dl class="m-0 grid gap-8 sm:grid-cols-2">
-                <Feature title="Hors ligne">
-                    "Le corpus est dans l'app. Un tunnel, un avion, un village sans réseau : "
-                    "le texte est là."
+                <Feature title=t_key("Hors ligne")>
+                    {t("Le corpus est dans l'app. Un tunnel, un avion, un village sans réseau : le texte est là.")}
                 </Feature>
-                <Feature title="Le verset du jour">
-                    "Sur l'écran d'accueil, en widget, et en notification si vous la voulez. "
-                    "Le même verset que ce site, le même jour."
+                <Feature title=t_key("Le verset du jour")>
+                    {t("Sur l'écran d'accueil, en widget, et en notification si vous la voulez. Le même verset que ce site, le même jour.")}
                 </Feature>
-                <Feature title="Vos notes">
-                    "Surlignages et notes sur les versets, gardés sur l'appareil. Un compte, "
-                    "facultatif, les porte d'un appareil à l'autre."
+                <Feature title=t_key("Vos notes")>
+                    {t("Surlignages et notes sur les versets, gardés sur l'appareil. Un compte, facultatif, les porte d'un appareil à l'autre.")}
                 </Feature>
-                <Feature title="Le texte se corrige tout seul">
-                    "Une correction de traduction arrive en quelques minutes, sans passer "
-                    "par une mise à jour de l'App Store."
+                <Feature title=t_key("Le texte se corrige tout seul")>
+                    {t("Une correction de traduction arrive en quelques minutes, sans passer par une mise à jour de l'App Store.")}
                 </Feature>
             </dl>
         </Block>
@@ -160,20 +153,15 @@ pub fn Application() -> impl IntoView {
         <Block>
             <SectionTitle number=android title="Android" />
             <p class="text-ink-soft text-pretty">
-                "Il n'y a pas de version Android, et il serait malhonnête d'écrire "
-                "« bientôt » sans date. Mais ce site "<strong>"s'installe"</strong>", et le "
-                "résultat ressemble de près à une app : une icône sur l'écran d'accueil, "
-                "un nom, et l'ouverture en plein écran sans barre de navigateur."
+                {rich(t("Il n'y a pas de version Android, et il serait malhonnête d'écrire « bientôt » sans date. Mais ce site **s'installe**, et le résultat ressemble de près à une app : une icône sur l'écran d'accueil, un nom, et l'ouverture en plein écran sans barre de navigateur."))}
             </p>
             <p class="text-ink-soft text-pretty">
-                "Dans Chrome, le menu ⋮ propose "<strong>"« Installer l'application »"</strong>
-                " — ou "<strong>"« Ajouter à l'écran d'accueil »"</strong>" selon la version. "
-                "Firefox et Samsung Internet ont la même entrée."
+                {rich(t("Dans Chrome, le menu ⋮ propose **« Installer l'application »** — ou **« Ajouter à l'écran d'accueil »** selon la version. Firefox et Samsung Internet ont la même entrée."))}
             </p>
             <p class="text-ink-soft text-pretty">
-                "Ce qui manquera : la lecture hors ligne, le widget et les notifications du "
-                "verset du jour. Le reste y est — "<Link href=crate::domain::paths::bible(crate::interface::tree::current_tree())>"le corpus entier"</Link>
-                ", les trois niveaux, et les mêmes réglages de lecture."
+                {t("Ce qui manquera : la lecture hors ligne, le widget et les notifications du verset du jour. Le reste y est — ")}
+                <Link href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree()))>{t("le corpus entier")}</Link>
+                {t(", les trois niveaux, et les mêmes réglages de lecture.")}
             </p>
         </Block>
     }
@@ -188,7 +176,7 @@ pub fn Application() -> impl IntoView {
 fn Feature(title: &'static str, children: Children) -> impl IntoView {
     view! {
         <div>
-            <dt class="mb-2 text-sm uppercase tracking-caps text-accent">{title}</dt>
+            <dt class="mb-2 text-sm uppercase tracking-caps text-accent">{t(title)}</dt>
             <dd class="m-0 text-[0.95em] text-ink-soft text-pretty">{children()}</dd>
         </div>
     }
@@ -296,7 +284,7 @@ fn Install() -> impl IntoView {
         // montant**, parce que c'est en montant que la place se perd ici.
         <div class="flex flex-col items-center gap-8 sm:flex-row sm:items-center lg:flex-col lg:items-start">
             <a
-                href=LISTING_URL
+                href=listing_url(current_lang())
                 // Le badge sort du site : `noopener` coupe l'accès de la page
                 // ouverte à celle-ci, et c'est la valeur par défaut qu'on ne
                 // veut pas laisser au hasard.
@@ -304,8 +292,8 @@ fn Install() -> impl IntoView {
                 class="block no-underline"
             >
                 <img
-                    src=image("app-store-fr.svg")
-                    alt="Télécharger dans l'App Store"
+                    src=image(badge(current_lang()))
+                    alt=t("Télécharger dans l'App Store")
                     width="127"
                     height="40"
                     // La hauteur minimale du badge est fixée par les directives
@@ -390,7 +378,7 @@ fn Qr(file: &'static str) -> impl IntoView {
                 ></span>
             </span>
             <span class="text-[0.7rem] uppercase tracking-caps text-ink-soft">
-                "Visez avec l'appareil photo"
+                {t("Visez avec l'appareil photo")}
             </span>
         </div>
     }
@@ -610,3 +598,26 @@ const EN_BETA: bool = !PUBLISHED && BETA.is_some();
 /// ceux-là quand le titre change, l'identifiant ne bouge pas. Le même que celui
 /// du QR — voir `scripts/qr-app.py`.
 const LISTING_URL: &str = "https://apps.apple.com/fr/app/id6801192372";
+
+/// The listing, in the French storefront for French and, for the others,
+/// without a storefront: Apple then opens the visitor's own.
+fn listing_url(lang: Lang) -> &'static str {
+    match lang {
+        Lang::French => LISTING_URL,
+        _ => "https://apps.apple.com/app/id6801192372",
+    }
+}
+
+/// Apple's own badge for the language, downloaded unmodified from its
+/// marketing tools (24 December 2026) — Apple's guidelines forbid redrawing it.
+fn badge(lang: Lang) -> &'static str {
+    match lang {
+        Lang::French => "app-store-fr.svg",
+        Lang::English => "app-store-en.svg",
+        Lang::Spanish => "app-store-es.svg",
+        Lang::German => "app-store-de.svg",
+        Lang::Hebrew => "app-store-he.svg",
+        Lang::Japanese => "app-store-ja.svg",
+        Lang::Chinese => "app-store-zh.svg",
+    }
+}
