@@ -161,12 +161,36 @@ pub struct Walk {
     pub duration: f64,
 }
 
-/// The pace of a walk, in units a second, and its bounds in seconds.
-const PACE: f32 = 7.5;
-const SHORTEST: f64 = 1.3;
-const LONGEST: f64 = 3.2;
+/// The pace of a walk, in metres a second — a person walking, not a camera
+/// flying (Gloire, 24 December 2026: « une vitesse de marche normale ») —
+/// and its bounds in seconds. The scene is drawn in metres: the eye at 1.7,
+/// the Heikhal's door three high.
+const PACE: f32 = 1.4;
+const SHORTEST: f64 = 1.6;
+const LONGEST: f64 = 45.0;
+/// Seconds to set off or to come to a stop: the walk is at its pace between.
+const STRIDE: f64 = 1.1;
 /// Seconds to turn round on the spot.
-const TURNING: f64 = 0.6;
+const TURNING: f64 = 1.2;
+
+/// How far along its way a walk of `total` seconds is at `t` seconds: at
+/// its pace throughout, with a gathering at the start and a slowing at the
+/// end — not an ease spread over the whole walk, which would hurry through
+/// the middle at twice the pace.
+fn stride(t: f64, total: f64) -> f32 {
+    let ramp = STRIDE.min(total / 3.0);
+    let t = t.clamp(0.0, total);
+    let top = 1.0 / (total - ramp);
+    let covered = if t < ramp {
+        0.5 * top * t * t / ramp
+    } else if t > total - ramp {
+        let left = total - t;
+        1.0 - 0.5 * top * left * left / ramp
+    } else {
+        top * (t - ramp / 2.0)
+    };
+    covered.clamp(0.0, 1.0) as f32
+}
 
 /// A direction laid flat and of unit length.
 fn flat(d: [f32; 3]) -> [f32; 3] {
@@ -289,8 +313,10 @@ impl Walk {
             if point[2] > 1.0 {
                 continue;
             }
-            let ahead = normalize(sub(points[k + 2], points[k]));
-            let right = normalize([-ahead[2], 0.0, ahead[0]]);
+            // Laid flat first: two points one above the other have no
+            // ahead, and normalising nothing gives NaN.
+            let ahead = flat(sub(points[k + 2], points[k]));
+            let right = [-ahead[2], 0.0, ahead[0]];
             point[0] += right[0] * KEEP_RIGHT;
             point[2] += right[2] * KEEP_RIGHT;
         }
@@ -336,7 +362,8 @@ impl Walk {
         let whole = self.progress(now);
         // First the turn on the spot, then the walk.
         let u = ((whole - self.turn) / (1.0 - self.turn)).clamp(0.0, 1.0);
-        let eased = u * u * u * (u * (u * 6.0 - 15.0) + 10.0);
+        let walking = self.duration * (1.0 - self.turn as f64);
+        let eased = stride(u as f64 * walking, walking);
         let mut points = vec![self.start.eye];
         points.extend_from_slice(&self.via);
         points.push(end.eye);
@@ -524,6 +551,18 @@ mod tests {
         assert!((short.duration - SHORTEST).abs() < 1e-9);
         let long = Walk::new(rest(Room::Lishkah, 0.0), rest(Room::Heikhal, 1.0), 0.0);
         assert!(long.duration <= LONGEST + TURNING && long.duration > SHORTEST);
+        // At a walking pace: some fifteen seconds across the court, not three.
+        assert!(long.duration > 12.0, "{}", long.duration);
+    }
+
+    #[test]
+    fn a_walk_keeps_its_pace_between_setting_off_and_stopping() {
+        let total = 20.0;
+        let pace = |t: f64| (stride(t + 0.01, total) - stride(t, total)) / 0.01;
+        let middle = pace(10.0);
+        assert!((middle - pace(4.0)).abs() < 1e-4 && (middle - pace(16.0)).abs() < 1e-4);
+        assert!(pace(0.1) < middle * 0.2 && pace(total - 0.1) < middle * 0.2);
+        assert!(stride(0.0, total) == 0.0 && (stride(total, total) - 1.0).abs() < 1e-6);
     }
 
     #[test]
@@ -556,7 +595,7 @@ mod tests {
             "same side: {a} and {b}"
         );
         // It turns round on the spot before it moves.
-        let turning = outward.at(outward.duration * 0.08, court);
+        let turning = outward.at(outward.duration * outward.turn as f64 * 0.5, court);
         assert!(
             distance(turning.eye, heikhal.eye) < 1e-3,
             "it moved while turning"

@@ -1459,6 +1459,13 @@ pub fn install(canvas: HtmlCanvasElement) -> Option<Rc<Renderer>> {
             if let (true, Some(renderer)) = (persisted, weak.upgrade()) {
                 renderer.moving.borrow_mut().take();
                 set_root_class("temple-transit", false);
+                // Leaving stopped the scene, so that it stays dark while the
+                // browser goes. Handed back as it was, it must start again:
+                // otherwise the page shows its fallback, the scene stopped
+                // (Gloire's capture of 24 December 2026, after Back).
+                renderer.page.borrow_mut().found = false;
+                renderer.active.set(true);
+                renderer.run();
             }
         });
         let _ =
