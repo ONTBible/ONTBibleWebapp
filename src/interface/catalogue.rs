@@ -517,6 +517,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ヘブライ語がそのまま語ること。何も足していません。",
         "希伯来文直接说出的。不添一字。",
     ]),
+    // app
+    ("Ce que le Qahal a retenu", [
+        "What the Qahal kept",
+        "Lo que el Qahal retuvo",
+        "Was der Qahal festgehalten hat",
+        "מה שהקהל שמר",
+        "カハルが選んだもの",
+        "卡哈尔所留存的",
+    ]),
     // site
     ("Ce que le champ sémantique hébreu portait pour son lecteur, et que le français perd. Elle explicite l'implicite ; elle n'invente pas.", [
         "What the Hebrew semantic field carried for its reader, and French loses. It makes the implicit explicit; it does not invent.",
@@ -3145,6 +3154,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "羊皮紙",
         "羊皮纸",
     ]),
+    // app
+    ("Parcours", [
+        "Journeys",
+        "Recorridos",
+        "Lesewege",
+        "מסלולים",
+        "読書の道のり",
+        "阅读之路",
+    ]),
     // site
     ("Partie introuvable", [
         "Part not found",
@@ -4360,6 +4378,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "草稿",
         "草稿",
     ]),
+    // app
+    ("commenter un passage", [
+        "comment on a passage",
+        "comentar un pasaje",
+        "eine Stelle kommentieren",
+        "להגיב על קטע",
+        "箇所にコメントする",
+        "评论一段经文",
+    ]),
     // site
     ("dans une glose", [
         "in a gloss",
@@ -4566,6 +4593,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הודעות על פרסומים חדשים מגיעות אליכם **בלי לשלוח דבר**, כל עוד לא הפעלתם התראות מרוחקות: האפליקציה משווה את הכתבים שהורידה זה עתה למה שידעה עליהם, ומודיעה לכם בעצמה;",
         "リモート通知をオンにしないかぎり、新しい公開は**何も送信せずに**お知らせします。アプリが、ダウンロードしたばかりの書物を、それまでに把握していた内容と比べ、自分で通知します。",
         "只要您不开启远程通知，新发布的内容会在**不发送任何数据**的情况下通知您：应用会把刚下载的语料与它此前所知的内容进行比较，然后自己提醒您；",
+    ]),
+    // app
+    ("les versets les plus repris", [
+        "the most-shared verses",
+        "los versículos más compartidos",
+        "die meistgeteilten Verse",
+        "הפסוקים שחוזרים אליהם הכי הרבה",
+        "最もよく引かれる節",
+        "最常被引用的经节",
+    ]),
+    // app
+    ("lire le corpus à plusieurs", [
+        "read the corpus together",
+        "leer el corpus en grupo",
+        "den Korpus gemeinsam lesen",
+        "לקרוא את הקורפוס יחד",
+        "皆で本文を読む",
+        "一起阅读语料",
     ]),
     // site
     ("malʾākh", [
@@ -4836,6 +4881,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בקרוב",
         "近日公開",
         "即将推出",
+    ]),
+    // app
+    ("Échanges", [
+        "Discussions",
+        "Conversaciones",
+        "Austausch",
+        "שיח",
+        "対話",
+        "交流",
     ]),
     // site
     ("Écrire une note", [
