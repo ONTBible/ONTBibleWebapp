@@ -68,7 +68,12 @@ pub fn host_for(path: &str) -> Option<Host> {
     if ACCOUNT_ROUTES.iter().any(|route| under(path, route)) {
         return None;
     }
-    under(path, "/fr").then_some(Host::Showcase)
+    // Every language prefix, not only `/fr`: `/en/why` is a showcase page as
+    // much as `/fr/why`, and a cross-host redirect keeps the prefix since it
+    // keeps the path (24 December 2026).
+    crate::domain::lang::Lang::from_path(path)
+        .is_some()
+        .then_some(Host::Showcase)
 }
 
 /// The address of `path` on the host it belongs on.
@@ -138,6 +143,16 @@ mod tests {
             absolute("/fr/compte/retour"),
             "https://ontbible.com/fr/compte/retour"
         );
+    }
+
+    #[test]
+    fn every_language_prefix_splits_the_same_way() {
+        assert_eq!(host_for("/en/bible"), Some(Host::App));
+        assert_eq!(host_for("/he/lexicon/bara"), Some(Host::App));
+        assert_eq!(host_for("/zh/why"), Some(Host::Showcase));
+        assert_eq!(host_for("/ja"), Some(Host::Showcase));
+        assert_eq!(host_for("/english"), None);
+        assert_eq!(absolute("/de/bible"), "https://app.ontbible.com/de/bible");
     }
 
     #[test]

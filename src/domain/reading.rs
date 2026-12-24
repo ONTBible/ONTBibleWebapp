@@ -498,6 +498,9 @@ impl Tree {
     /// barre. Le piège est le mot voisin : `/fr/webappnt-ils` n'est pas sous
     /// `/fr/webapp`, et un simple `starts_with` le dirait.
     pub fn from_path(path: &str) -> Option<Tree> {
+        // Every interface language shares the same tree: `/en/bible` is the
+        // webapp as much as `/fr/bible` (24 December 2026).
+        let path = crate::domain::lang::as_french(path);
         let path = path.trim_end_matches('/');
         Tree::ALL.into_iter().find(|tree| {
             tree.prefixes()

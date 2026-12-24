@@ -197,6 +197,15 @@ async fn main() {
             paths.push(paths::entry(Tree::CANONICAL, &entry.lemma));
         }
 
+        // Every page once per **published** language (`Lang::published`): a
+        // language enters the plan the day its interface is translated, not
+        // before — its pages answer meanwhile, under `noindex`.
+        use ontbible::domain::lang::{localize, Lang};
+        let paths: Vec<String> = Lang::ALL
+            .into_iter()
+            .filter(|lang| lang.published())
+            .flat_map(|lang| paths.iter().map(move |path| localize(path, lang)))
+            .collect();
         let entries: String = paths
             .iter()
             // Each address on its host (`domain::hosts`), like the canonical.
@@ -685,8 +694,15 @@ fn app_host_entry(host: Option<&str>, path: &str) -> Option<String> {
     if host != Some(APP_HOST) {
         return None;
     }
-    matches!(path, "/" | "/fr" | "/fr/")
-        .then(|| ontbible::domain::paths::bible(ontbible::domain::reading::Tree::Webapp))
+    use ontbible::domain::lang::{localize, Lang};
+    let bible = ontbible::domain::paths::bible(ontbible::domain::reading::Tree::Webapp);
+    if path == "/" {
+        return Some(bible);
+    }
+    // A language root keeps its language: `app.ontbible.com/en` opens the
+    // English Bible, not the French one.
+    let lang = Lang::from_path(path)?;
+    (path.trim_end_matches('/') == format!("/{}", lang.prefix())).then(|| localize(&bible, lang))
 }
 
 fn legacy_path(path: &str) -> Option<String> {
@@ -1016,6 +1032,9 @@ mod redirect_tests {
         assert_eq!(app_host_entry(app, "/fr/webapp/lexicon"), None);
         // The showcase site keeps its home, and so does any other host.
         assert_eq!(app_host_entry(Some("ontbible.com"), "/fr"), None);
+        assert_eq!(app_host_entry(app, "/en").as_deref(), Some("/en/bible"));
+        assert_eq!(app_host_entry(app, "/zh/").as_deref(), Some("/zh/bible"));
+        assert_eq!(app_host_entry(app, "/en/why"), None);
         assert_eq!(app_host_entry(None, "/"), None);
     }
 

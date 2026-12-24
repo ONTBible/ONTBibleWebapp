@@ -230,7 +230,7 @@ fn render_transliteration(word: &str, target: Option<&LevelThreeTarget>) -> AnyV
     };
     let word = word.to_string();
     view! {
-        <a href=crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma) class=tint>
+        <a href=crate::interface::lang::href(&crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma)) class=tint>
             <i class=HEBREW>{word}</i>
         </a>
     }
@@ -276,7 +276,7 @@ fn render_one(node: &Node) -> AnyView {
 
         Node::Untranslatable { word, lemma } => view! {
             <a
-                href=crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma)
+                href=crate::interface::lang::href(&crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma))
                 class="hebrew-latin hebrew-text text-accent decoration-accent/40"
                 on:click=open_over(lemma.clone())
             >
@@ -291,7 +291,7 @@ fn render_one(node: &Node) -> AnyView {
         // de quoi le lecteur apprendrait deux gestes pour un seul.
         Node::Shem { word, lemma } => view! {
             <a
-                href=crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma)
+                href=crate::interface::lang::href(&crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma))
                 class="hebrew-latin hebrew-text text-shem decoration-shem/40"
                 on:click=open_over(lemma.clone())
             >
@@ -355,7 +355,7 @@ fn render_one(node: &Node) -> AnyView {
                     ),
                 };
                 view! {
-                    <a href=target class="text-cross-ref underline decoration-dotted">
+                    <a href=crate::interface::lang::href(&target) class="text-cross-ref underline decoration-dotted">
                         {label.clone()}
                     </a>
                 }
@@ -465,7 +465,7 @@ fn render_one(node: &Node) -> AnyView {
                 .map(|run| match run {
                     LinkRun::Covered(nodes) => view! {
                         <a
-                            href=target.clone()
+                            href=crate::interface::lang::href(&target.clone())
                             target=externe.then_some("_blank")
                             rel=externe.then_some("noopener noreferrer")
                             class="underline decoration-hairline underline-offset-4 hover:decoration-accent"

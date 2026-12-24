@@ -679,12 +679,12 @@ fn Sidebar() -> impl IntoView {
                             let place = format!("{}:{}", p.chapter_title, p.verse);
                             view! {
                                 <A
-                                    href=crate::domain::paths::unit_path_with_verses(
+                                    href=crate::interface::lang::href(&crate::domain::paths::unit_path_with_verses(
                                         crate::interface::tree::current_tree(),
                                         &p.book_id,
                                         &p.chapter_id,
                                         &p.verse.to_string(),
-                                    )
+                                    ))
                                     attr:class="pressed--row hover-lift flex items-center gap-2.5 rounded-full px-3 py-2 system-font text-[1.0625rem] label-ink [&>svg]:text-accent no-underline"
                                 >
                                     <Icon name="signet" filled=true />
@@ -774,7 +774,7 @@ fn Sidebar() -> impl IntoView {
                                     // navigation : une valeur figée au montage
                                     // renverrait à la place d'il y a trois
                                     // écrans.
-                                    href=move || remembered_place(&here())
+                                    href=move || crate::interface::lang::href(&remembered_place(&here()))
                                     attr:aria-current=move || active().then_some("page")
                                     attr:class=move || {
                                         // `presse--line` et non `presse` :
@@ -943,10 +943,10 @@ fn Sidebar() -> impl IntoView {
                                                                 // le seul contrôle
                                                                 // qui l'attrape.
                                                                 <A
-                                                                    href=crate::domain::paths::book(
+                                                                    href=crate::interface::lang::href(&crate::domain::paths::book(
                                                                         crate::interface::tree::current_tree(),
                                                                         &id,
-                                                                    )
+                                                                    ))
                                                                     attr:class="pressed--row hover-lift flex items-center gap-2.5 rounded-full py-1.5 px-3 system-font text-[1.0625rem] label-ink [&>svg]:text-accent no-underline"
                                                                 >
                                                                     <Icon name="feuillets" />
@@ -989,9 +989,9 @@ fn Sidebar() -> impl IntoView {
             // Le laisser ferait deux prétendants à l'espace libre.
             <div class="border-t border-hairline/60 pt-4 mt-4">
                 <A
-                    href=crate::domain::paths::account(
+                    href=crate::interface::lang::href(&crate::domain::paths::account(
                         crate::interface::tree::current_tree(),
-                    )
+                    ))
                     attr:class="pressed--row hover-lift flex items-center gap-2.5 rounded-full px-3 py-2 system-font text-[1.0625rem] text-ink [&>svg]:text-accent no-underline"
                     // **Sur iPad, la ligne du compte ouvre une feuille, pas
                     // un onglet** — `RootView`, `LigneDuCompte` en
@@ -1136,7 +1136,7 @@ fn TabCapsule() -> impl IntoView {
                     let active = move || path.with(|c| is_on_page(c, &here()));
                     view! {
                         <A
-                            href=move || remembered_place(&here())
+                            href=move || crate::interface::lang::href(&remembered_place(&here()))
                             attr:aria-current=move || active().then_some("page")
                             attr:class=move || {
                                 let base = "pressed hover-lift flex items-center gap-2 rounded-full \
@@ -1281,7 +1281,7 @@ fn TabBar() -> impl IntoView {
                                     // navigation : une valeur figée au montage
                                     // renverrait à la place d'il y a trois
                                     // écrans.
-                                    href=move || remembered_place(&here())
+                                    href=move || crate::interface::lang::href(&remembered_place(&here()))
                                     attr:aria-current=move || active().then_some("page")
                                     // Le libellé est **sous** le symbole et en
                                     // très petit, comme chez l'app : un symbole
@@ -1410,7 +1410,12 @@ mod tests {
                 let expected = path
                     .trim_start_matches('/')
                     .split('/')
-                    .map(|s| format!("StaticSegment(\"{s}\")"))
+                    // The language prefix is `LangSegment` since 24 December
+                    // 2026: one route answers for the seven languages.
+                    .map(|s| match s {
+                        "fr" => "LangSegment".to_string(),
+                        s => format!("StaticSegment(\"{s}\")"),
+                    })
                     .collect::<Vec<_>>()
                     .join(", ");
                 assert!(

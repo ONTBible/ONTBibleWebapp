@@ -43,7 +43,7 @@ pub fn DailyCard(verse: VerseOfTheDayDto) -> impl IntoView {
 
     view! {
         <article class="pressed hover-lift hover-lift--raised rounded-card bg-aubergine px-6 py-6 text-gold">
-            <A href=verse.path.clone() attr:class="block no-underline">
+            <A href=crate::interface::lang::href(&verse.path.clone()) attr:class="block no-underline">
                 <p class="m-0 mb-[18px] flex items-center gap-[7px] text-[0.81em] font-semibold uppercase tracking-[0.08em] text-gold">
                     // La montagne de la marque, à la taille de l'en-tête —
                     // `ONTMountain(height: 21)` chez l'app.

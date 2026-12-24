@@ -290,7 +290,9 @@ def main() -> None:
             # rougir la page des réglages.
             #
             # `PageDeLecture` pose un `<div>` ; le sélecteur, des `<button>`.
-            trouvee = re.search(r'<div class="reader(?:\s|")', document) is not None
+            # `dir="ltr"` may precede the class since 24 December 2026: the
+            # corpus stays left to right under a Hebrew chrome.
+            trouvee = re.search(r'<div (?:dir="ltr" )?class="reader(?:\s|")', document) is not None
             if attendu != trouvee:
                 fautes += 1
                 if trouvee:

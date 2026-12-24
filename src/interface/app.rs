@@ -1,5 +1,5 @@
 use leptos::prelude::*;
-use leptos_meta::{provide_meta_context, HashedStylesheet, MetaTags};
+use leptos_meta::{provide_meta_context, HashedStylesheet, Html, MetaTags};
 use leptos_router::{
     components::{Route, Router, Routes},
     ParamSegment, SsrMode, StaticSegment,
@@ -7,6 +7,7 @@ use leptos_router::{
 
 use crate::interface::design::{image, Button, Footer, Hero};
 use crate::interface::head::{Head, ORIGIN};
+use crate::interface::lang::LangSegment;
 use crate::interface::pages::{
     Accessibility, Account, Administration, Application, Book, Chuqqot, Entry, Highlights, Home,
     Lexicon, Negations, Part, Passage, Privacy, Profile, Pronunciation, Qahal, Read, Search,
@@ -15,12 +16,14 @@ use crate::interface::pages::{
 
 /// L'enveloppe HTML rendue par le serveur.
 ///
-/// `lang="fr"` n'est pas décoratif : il décide de la césure, des guillemets et
-/// de la voix qu'emploiera un lecteur d'écran.
+/// `lang` n'est pas décoratif : il décide de la césure, des guillemets et
+/// de la voix qu'emploiera un lecteur d'écran. Il n'est plus écrit ici : la
+/// langue vient de l'adresse, que l'enveloppe ne voit pas — `DocumentLanguage`
+/// la pose depuis le routeur, avec `dir` (24 December 2026).
 pub fn shell(options: LeptosOptions) -> impl IntoView {
     view! {
         <!DOCTYPE html>
-        <html lang="fr">
+        <html>
             <head>
                 <meta charset="utf-8" />
                 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -163,6 +166,15 @@ fn skin_script() -> String {
         .map(|prefix| format!("'{prefix}'"))
         .collect::<Vec<_>>()
         .join(",");
+    // **Every language shares the tree's prefixes**: `/en/bible` is the
+    // webapp too, so the script brings the path back to `/fr` before
+    // comparing, as `domain::lang::as_french` does (24 December 2026).
+    let other_langs = crate::domain::lang::Lang::ALL
+        .iter()
+        .filter(|lang| **lang != crate::domain::lang::Lang::French)
+        .map(|lang| lang.prefix())
+        .collect::<Vec<_>>()
+        .join("|");
     let fonts = Font::ALL
         .iter()
         .map(|font| format!("'{}'", font.attribute()))
@@ -243,7 +255,7 @@ fn skin_script() -> String {
          if(g>={line_lower}&&g<={line_upper})\
          r.style.setProperty('--line-spacing',1.68+(g-{line_default})/10);\
          if(o.coupure===!0)r.style.setProperty('--hyphenation','auto');\
-         var p=location.pathname.replace(/\\/+$/,''),L=[{reader}],d=0;\
+         var p=location.pathname.replace(/\\/+$/,'').replace(/^\\/({other_langs})(?=\\/|$)/,'/fr'),L=[{reader}],d=0;\
          for(var i=0;i<L.length;i++)if(p===L[i]||p.indexOf(L[i]+'/')===0)d=1;\
          if(d){{var c=[{known}];\
          if(c.indexOf(o.theme)>=0)r.setAttribute('data-theme',o.theme);\
@@ -303,6 +315,7 @@ pub fn App() -> impl IntoView {
             // trente endroits où un rendu isolé s'arrête.
             {
                 crate::interface::tree::provide_tree();
+                crate::interface::lang::provide_lang();
                 // Ce qu'un navigateur fait gratuitement en chargeant un
                 // document, un routeur doit le refaire à la main : sans lui, on
                 // touche « Lexique » au bas d'un chapitre de vingt-deux mille
@@ -323,6 +336,7 @@ pub fn App() -> impl IntoView {
             // markup, lit by the path (`design/temple_air.rs`).
             <crate::interface::design::TempleAir />
             <crate::interface::design::Torch />
+            <DocumentLanguage />
             <main id="contenu">
                 <Routes fallback=NotFound>
                     // `SsrMode::Async` : le serveur attend le verset du jour et
@@ -351,11 +365,11 @@ pub fn App() -> impl IntoView {
                     // clair. La dette du dépôt est évitée par construction, et
                     // non par vigilance.
                     <Route path=StaticSegment("admin") view=Administration />
-                    <Route path=StaticSegment("fr") view=Home ssr=SsrMode::Async />
-                    <Route path=(StaticSegment("fr"), StaticSegment("why")) view=Why />
-                    <Route path=(StaticSegment("fr"), StaticSegment("app")) view=Application />
+                    <Route path=LangSegment view=Home ssr=SsrMode::Async />
+                    <Route path=(LangSegment, StaticSegment("why")) view=Why />
+                    <Route path=(LangSegment, StaticSegment("app")) view=Application />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("what-ont-is-not"))
+                        path=(LangSegment, StaticSegment("what-ont-is-not"))
                         view=Negations
                     />
                     // La page de l'auteur est **retirée jusqu'à sa relecture**.
@@ -366,17 +380,17 @@ pub fn App() -> impl IntoView {
                     // relue. Le composant reste dans `pages/auteur.rs` — c'est
                     // la route qui manque, pas le travail.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("privacy"))
+                        path=(LangSegment, StaticSegment("privacy"))
                         view=Privacy
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("terms"))
+                        path=(LangSegment, StaticSegment("terms"))
                         view=Terms
                     />
                     // L'adresse d'assistance qu'exige la fiche App Store, et
                     // qu'Apple refuse quand elle pointe une page d'accueil.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("support"))
+                        path=(LangSegment, StaticSegment("support"))
                         view=Support
                     />
                     // L'« Accessibility URL » de l'étiquette d'accessibilité
@@ -390,7 +404,7 @@ pub fn App() -> impl IntoView {
                     // pire que le champ laissé vide — c'est la règle du badge
                     // App Store du §8 quinquies, rejouée un cran plus loin.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("accessibility"))
+                        path=(LangSegment, StaticSegment("accessibility"))
                         view=Accessibility
                     />
 
@@ -434,7 +448,7 @@ pub fn App() -> impl IntoView {
                     // that `app.ontbible.com/fr/bible/…` reads as the app. Every
                     // `/fr/webapp/…` address is answered by a 308 too.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("bible"))
+                        path=(LangSegment, StaticSegment("bible"))
                         view=Read
                         ssr=SsrMode::Async
                     />
@@ -444,7 +458,7 @@ pub fn App() -> impl IntoView {
                     // français — ce sont des translittérations de l'hébreu.
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("bible"),
                             StaticSegment("part"),
                             ParamSegment("partie"),
@@ -454,7 +468,7 @@ pub fn App() -> impl IntoView {
                     />
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                         )
@@ -465,7 +479,7 @@ pub fn App() -> impl IntoView {
                     // `interface::association`.
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("bible"),
                             ParamSegment("livre"),
                             ParamSegment("unite"),
@@ -474,12 +488,12 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("qahal"))
+                        path=(LangSegment, StaticSegment("qahal"))
                         view=Qahal
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("chuqqot"))
+                        path=(LangSegment, StaticSegment("chuqqot"))
                         view=Chuqqot
                         ssr=SsrMode::Async
                     />
@@ -490,7 +504,7 @@ pub fn App() -> impl IntoView {
                     // chez Google et GitHub.
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("account"),
                             StaticSegment("reading"),
                         )
@@ -502,13 +516,13 @@ pub fn App() -> impl IntoView {
                     // la Bible. En rendu par flux, la `Head` de la Bible, posée dans un
                     // `Suspense`, arriverait après coup.
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("account"))
+                        path=(LangSegment, StaticSegment("account"))
                         view=Account
                         ssr=SsrMode::Async
                     />
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("account"),
                             StaticSegment("highlights"),
                         )
@@ -517,7 +531,7 @@ pub fn App() -> impl IntoView {
                     />
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("account"),
                             StaticSegment("profile"),
                         )
@@ -526,7 +540,7 @@ pub fn App() -> impl IntoView {
                     />
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("search"),
                         )
                         view=Search
@@ -535,7 +549,7 @@ pub fn App() -> impl IntoView {
                     // `pronunciation` avant le lemme, même piège que `part`.
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("lexicon"),
                             StaticSegment("pronunciation"),
                         )
@@ -544,7 +558,7 @@ pub fn App() -> impl IntoView {
                     />
                     <Route
                         path=(
-                            StaticSegment("fr"),
+                            LangSegment,
                             StaticSegment("lexicon"),
                             ParamSegment("lemme"),
                         )
@@ -552,7 +566,7 @@ pub fn App() -> impl IntoView {
                         ssr=SsrMode::Async
                     />
                     <Route
-                        path=(StaticSegment("fr"), StaticSegment("lexicon"))
+                        path=(LangSegment, StaticSegment("lexicon"))
                         view=Lexicon
                         ssr=SsrMode::Async
                     />
@@ -610,6 +624,16 @@ pub fn App() -> impl IntoView {
 /// sert personne.
 #[component]
 fn NotFound() -> impl IntoView {
+    // **A 404, said by the page itself.** Until 24 December 2026 every address
+    // the router did not know was also unknown to Axum, whose fallback answered
+    // 404. The language prefix is a parameter now (`LangSegment`), so Axum
+    // routes `/xx/why` to Leptos, and the fallback view must set the status
+    // that a code-based check reads — `fiche.rs` paid for the 200 that says
+    // « everything is fine ».
+    #[cfg(feature = "ssr")]
+    if let Some(response) = use_context::<leptos_axum::ResponseOptions>() {
+        response.set_status(axum::http::StatusCode::NOT_FOUND);
+    }
     view! {
         <Head
             title="Page introuvable"
@@ -731,6 +755,9 @@ mod skin_tests {
         let paths: Vec<&str> = script
             .split('\'')
             .filter(|piece| piece.starts_with("/fr"))
+            // The bare `/fr` is the target of the language normalisation, not a
+            // tree prefix (24 December 2026).
+            .filter(|piece| *piece != "/fr")
             .collect();
         let prefixes: Vec<String> = Tree::ALL.iter().flat_map(|a| a.prefixes()).collect();
         assert_eq!(paths, prefixes, "le script nomme un chemin hors table");
@@ -822,5 +849,17 @@ mod skin_tests {
         assert!(is_reader("/fr/bible/bereshit/bereshit-1"));
         assert!(!is_reader("/fr"));
         assert!(!is_reader("/fr/why"));
+    }
+}
+
+/// `<html lang dir>` from the address: `he` turns the whole chrome right to
+/// left, and every other language sets the hyphenation and the screen
+/// reader's voice. The biblical text keeps `dir="ltr"` on its own container —
+/// the corpus is French whatever the interface says.
+#[component]
+fn DocumentLanguage() -> impl IntoView {
+    let lang = crate::interface::lang::lang();
+    view! {
+        <Html {..} lang=move || lang.get().tag() dir=move || lang.get().direction().attribute() />
     }
 }

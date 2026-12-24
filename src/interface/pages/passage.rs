@@ -607,7 +607,7 @@ fn Neighbors(
                 .map(|v| {
                     let name = unit_name(v.title, v.number);
                     view! {
-                        <a href=v.path class="text-accent no-underline">
+                        <a href=crate::interface::lang::href(&v.path) class="text-accent no-underline">
                             <span aria-hidden="true">"← "</span>
                             {move || name.get()}
                         </a>
@@ -619,7 +619,7 @@ fn Neighbors(
                 .map(|v| {
                     let name = unit_name(v.title, v.number);
                     view! {
-                        <a href=v.path class="ms-auto text-accent no-underline">
+                        <a href=crate::interface::lang::href(&v.path) class="ms-auto text-accent no-underline">
                             {move || name.get()}
                             <span aria-hidden="true">" →"</span>
                         </a>

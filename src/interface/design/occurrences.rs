@@ -67,7 +67,7 @@ pub fn Occurrences(occurrences: Vec<Occurrence>) -> impl IntoView {
                         let cross_reference = readable_cross_reference(&occurrence.chapter, occurrence.verse);
                         view! {
                             <li class="border-b border-hairline/40 last:border-0">
-                                <a href=path class="block py-4 no-underline">
+                                <a href=crate::interface::lang::href(&path) class="block py-4 no-underline">
                                     // Composed from the identifier, so always
                                     // the ONT name: a transliteration, in
                                     // Literata italic — never spaced capitals.

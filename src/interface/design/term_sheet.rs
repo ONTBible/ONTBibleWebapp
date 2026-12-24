@@ -157,7 +157,7 @@ pub fn TermSheet() -> impl IntoView {
                         // dit tout. Les occurrences, les formes et la note de
                         // balisage sont là-bas.
                         <p class="mt-5 text-sm">
-                            <crate::interface::design::Link href=path>
+                            <crate::interface::design::Link href=crate::interface::lang::href(&path)>
                                 "La fiche entière"
                             </crate::interface::design::Link>
                         </p>

@@ -44,6 +44,8 @@ use leptos_router::components::A;
 /// prend `noopener`, qui coupe l'accès de la page ouverte à celle-ci.
 #[component]
 pub fn Link(#[prop(into)] href: String, children: Children) -> impl IntoView {
+    // In the page's language: a reader on `/en/…` stays on `/en/…`.
+    let href = crate::interface::lang::href(&href);
     if href.starts_with('/') {
         view! { <A href=href attr:class="underline">{children()}</A> }.into_any()
     } else if href.starts_with('#') {

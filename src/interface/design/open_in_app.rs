@@ -211,7 +211,7 @@ pub fn OpenInApp() -> impl IntoView {
                         // n'a pas l'app touche « Ouvrir » et n'obtient rien.
                         <p class="mt-1 text-[length:var(--ont-ui-subheadline-size)] label-ink">
                             "Vous ne l\u{2019}avez pas ? "
-                            <crate::interface::design::Link href="/fr/app">
+                            <crate::interface::design::Link href=crate::interface::lang::href("/fr/app")>
                                 "L\u{2019}installer"
                             </crate::interface::design::Link>
                         </p>
