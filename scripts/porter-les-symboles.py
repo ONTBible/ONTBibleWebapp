@@ -149,7 +149,11 @@ def main() -> None:
         lignes.append(f'        ("marque-{marque}", false) => "{" ".join(chemins)}",\n')
         print(f"  marque-{marque:8} ← ionicons/logo-{marque}")
 
-    sortie = RACINE / "src" / "interface" / "design" / "symboles.rs"
+    # `symbols.rs`, et la signature `trace(name, filled)` : les noms d'avant le
+    # passage du code à l'anglais (10 décembre 2026) écrivaient un module orphelin
+    # à côté du vrai. La preuve d'un script juste : un `git diff` vide sur
+    # `symbols.rs` après l'avoir lancé.
+    sortie = RACINE / "src" / "interface" / "design" / "symbols.rs"
     sortie.write_text(
         '//! Les symboles de l\'interface — **engendré, ne pas modifier à la main**.\n'
         "//!\n"
@@ -169,16 +173,16 @@ def main() -> None:
         "\n"
         "/// Le tracé d'un symbole, plein ou en contour.\n"
         "///\n"
-        "/// `plein` n'est pas un ornement : c'est ainsi que la barre d'onglets de l'app\n"
+        "/// `filled` n'est pas un ornement : c'est ainsi que la barre d'onglets de l'app\n"
         "/// dit l'onglet actif — `book.closed.fill` contre `book.closed`. La couleur\n"
         "/// seule ne suffit pas, un lecteur daltonien ne verrait rien.\n"
         "///\n"
         "/// Un nom inconnu rend le contour du compte plutôt que rien : un symbole absent\n"
         "/// laisserait un trou dans une barre, ce qui se lit comme une panne.\n"
-        "pub fn trace(nom: &str, plein: bool) -> &'static str {\n"
-        "    match (nom, plein) {\n"
+        "pub fn trace(name: &str, filled: bool) -> &'static str {\n"
+        "    match (name, filled) {\n"
         + "".join(lignes)
-        + '        _ => trace("compte", plein),\n'
+        + '        _ => trace("compte", filled),\n'
         "    }\n"
         "}\n"
     )
