@@ -210,16 +210,16 @@ fn Absent() -> impl IntoView {
 
     view! {
         <Head
-            title="Livre introuvable"
-            description="Ce livre n'a pas encore été restitué."
+            title=crate::interface::lang::t("Livre introuvable")
+            description=crate::interface::lang::t("Ce livre n'a pas encore été restitué.")
             path=crate::domain::paths::bible(crate::interface::tree::current_tree())
             no_index=true
         />
 
         <ReadingPage
             fil=vec![crate::interface::tree::bible_breadcrumb()]
-            kicker="Le corpus"
-            title="Ce livre n'est pas encore là"
+            kicker=crate::interface::lang::t("Le corpus")
+            title=crate::interface::lang::t("Ce livre n'est pas encore là")
         >
             <p class="text-ink-soft text-pretty">
                 // **Le reste à traduire se calcule**, il ne s'écrit pas.
@@ -228,16 +228,17 @@ fn Absent() -> impl IntoView {
                 // 70 − 3, quand le vault en porte cinq. Le même écart que
                 // l'accueil, sur une page qu'on n'atteint qu'en cherchant un
                 // livre absent — donc au moment précis où l'on compte.
-                {crate::domain::numbers::in_words_capitalized(
-                    env!("CORPUS_LIVRES").parse::<u32>().unwrap_or(0)
-                        - env!("CORPUS_LIVRES_ECRITS").parse::<u32>().unwrap_or(0),
+                {crate::interface::lang::t_with(
+                    "{0} des {1} livres attendent leur restitution. Le sommaire dit lesquels se lisent aujourd'hui.",
+                    &[
+                        crate::interface::lang::count(
+                            env!("CORPUS_LIVRES").parse::<u32>().unwrap_or(0)
+                                - env!("CORPUS_LIVRES_ECRITS").parse::<u32>().unwrap_or(0),
+                            true,
+                        ),
+                        crate::interface::lang::count(env!("CORPUS_LIVRES").parse().unwrap_or(0), false),
+                    ],
                 )}
-                " des "
-                {crate::domain::numbers::in_words(
-                    env!("CORPUS_LIVRES").parse().unwrap_or(0),
-                )}
-                " livres attendent leur restitution. Le sommaire dit lesquels se lisent \
-                 aujourd'hui."
             </p>
         </ReadingPage>
     }

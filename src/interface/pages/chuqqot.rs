@@ -31,13 +31,12 @@ use crate::interface::head::Head;
 pub fn Chuqqot() -> impl IntoView {
     view! {
         <Head
-            title="Ḥuqqot — ce qui est gravé et demeure"
-            description="Les ḥuqqot de La Bible ONT — les régularités de l'ontologie \
-                         hébraïque, énoncées comme des nécessités."
+            title=crate::interface::lang::t("Ḥuqqot — ce qui est gravé et demeure")
+            description=crate::interface::lang::t("Les ḥuqqot de La Bible ONT — les régularités de l'ontologie hébraïque, énoncées comme des nécessités.")
             path=crate::domain::paths::chuqqot(crate::interface::tree::current_tree())
         />
 
-        <ReadingPage list=true title="Ḥuqqot">
+        <ReadingPage list=true title=crate::interface::lang::t("Ḥuqqot")>
             <PendingValidation />
         </ReadingPage>
     }
@@ -92,15 +91,13 @@ fn PendingValidation() -> impl IntoView {
             </svg>
             </span>
             <h2 class="m-0 mb-3 font-heading text-[1.15em] font-semibold text-ink-strong">
-                "Rien à lire pour l'instant"
+                {crate::interface::lang::t("Rien à lire pour l'instant")}
             </h2>
             <p class="m-0 mb-4 text-ink-soft">
-                "Les ḥuqqot sont écrites et attendent leur validation. "
-                "Elles paraîtront ici une à une, dès qu'elles seront arrêtées."
+                {crate::interface::lang::t("Les ḥuqqot sont écrites et attendent leur validation. Elles paraîtront ici une à une, dès qu'elles seront arrêtées.")}
             </p>
             <p class="m-0 text-sm text-ink-soft/80">
-                "Un énoncé permanent ne se publie pas « en attente » : "
-                "il se contredirait lui-même."
+                {crate::interface::lang::t("Un énoncé permanent ne se publie pas « en attente » : il se contredirait lui-même.")}
             </p>
         </section>
     }

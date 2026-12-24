@@ -49,13 +49,12 @@ pub fn Qahal() -> impl IntoView {
 
     view! {
         <Head
-            title="Qahal — l'assemblée des lecteurs"
-            description="Le verset du jour de La Bible ONT, et ce que l'assemblée des \
-                         lecteurs portera."
+            title=crate::interface::lang::t("Qahal — l'assemblée des lecteurs")
+            description=crate::interface::lang::t("Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.")
             path=crate::domain::paths::qahal(crate::interface::tree::current_tree())
         />
 
-        <ReadingPage list=true title="Qahal">
+        <ReadingPage list=true title=crate::interface::lang::t("Qahal")>
             <div class="mx-auto max-w-measure">
                 <Suspense fallback=|| ()>
                     {move || Suspend::new(async move {
@@ -96,7 +95,7 @@ fn Upcoming() -> impl IntoView {
             // l'app. Ce qui est annoncé doit se lire comme un bloc à part de
             // ce qui existe, sinon on le touche.
             <h2 class="m-0 mb-4 text-[0.78em] uppercase tracking-[0.08em] text-ink-soft">
-                "À venir"
+                {crate::interface::lang::t("À venir")}
             </h2>
             <ul class="m-0 flex list-none flex-col gap-4 p-0">
                 {entries
@@ -137,7 +136,7 @@ fn Upcoming() -> impl IntoView {
             // pas, c'est un compte — et c'est ce qui se dit à sa place, parce
             // que c'est la même promesse.
             <p class="short-note mt-5 mb-0 text-sm text-ink-soft/70">
-                "Ces fonctions demandent un serveur. La lecture, elle, ne demande aucun compte."
+                {crate::interface::lang::t("Ces fonctions demandent un serveur. La lecture, elle, ne demande aucun compte.")}
             </p>
         </section>
     }

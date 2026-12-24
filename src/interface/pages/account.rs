@@ -60,7 +60,7 @@ fn Open() -> impl IntoView {
 
     view! {
         <p class="mb-6">
-            "Votre compte est ouvert. Vos surlignages suivent entre ce site et l'application."
+            {crate::interface::lang::t("Votre compte est ouvert. Vos surlignages suivent entre ce site et l'application.")}
         </p>
 
         <Suspense fallback=|| ()>
@@ -70,15 +70,18 @@ fn Open() -> impl IntoView {
                     .ok()
                     .flatten()
                     .map(|p| {
+                        let resume = crate::interface::lang::t_parts(
+                            "Vous lisiez {0}. Reprendre là où vous en étiez ?",
+                        );
                         view! {
                             <p class="mb-6">
-                                "Vous lisiez "
+                                {resume[0]}
                                 <Link href=crate::domain::paths::unit(crate::interface::tree::current_tree(), &p.book_id, &p.chapter_id)>{p.chapter_title.clone()}</Link>
                                 // Le verset n'est pas nommé : le site retient
                                 // l'unité, pas la ligne — voir
                                 // `api::remember_position`. Annoncer un verset
                                 // qu'on ne vise pas serait une précision fausse.
-                                ". Reprendre là où vous en étiez ?"
+                                {resume.get(1).copied().unwrap_or_default()}
                             </p>
                         }
                     })
@@ -106,7 +109,7 @@ fn Open() -> impl IntoView {
             href="/fr/compte/partir"
             class="inline-block rounded-full border border-gold/50 px-6 py-3 text-sm uppercase tracking-caps text-accent no-underline transition-colors hover:border-gold hover:bg-aubergine/40"
         >
-            "Se déconnecter"
+            {crate::interface::lang::t("Se déconnecter")}
         </a>
     }
 }
@@ -128,7 +131,7 @@ fn login_error() -> Option<&'static str> {
             "expire" => "La demande a expiré. Recommencez, ça ne prend qu'un instant.",
             "indisponible" => "Le service de comptes ne répond pas. Réessayez dans un moment.",
             "fournisseur" | "reponse" | "interne" => {
-                "Quelque chose s'est mal passé de notre côté. Réessayez."
+                crate::interface::lang::t("Quelque chose s'est mal passé de notre côté. Réessayez.")
             }
             _ => "La connexion n'a pas abouti.",
         })
@@ -178,21 +181,19 @@ fn Closed() -> impl IntoView {
             <p class="mt-3 text-ink-soft">
                 "L'adresse de retour enregistrée chez Apple, Google et GitHub est "
                 <code>"ontbible.com"</code>
-                " — ils y renvoient quoi qu'il arrive, et le cookie posé ici ne l'y suit pas. "
-                "Pour ouvrir une session, allez sur "
+                " — ils y renvoient quoi qu'il arrive, et le cookie posé ici ne l'y suit pas. Pour ouvrir une session, allez sur "
                 <Link href="https://ontbible.com/fr/liseuse/compte">"ontbible.com"</Link>
                 "."
             </p>
             <p class="mt-3 text-ink-soft">
-                "Tout le reste du site se vérifie ici : la lecture, le lexique, la recherche, "
-                "les réglages et les surlignages, qui fonctionnent sans compte."
+                "Tout le reste du site se vérifie ici : la lecture, le lexique, la recherche, les réglages et les surlignages, qui fonctionnent sans compte."
             </p>
         }
         .into_any();
     }
 
     view! {
-        <SectionHeader subdued=true>"Compte"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Compte")}</SectionHeader>
 
         // **Des capsules pleines, en aplat de marque.** Elles étaient cerclées
         // et en capitales espacées — la forme que le design system réserve à
@@ -258,7 +259,7 @@ fn Closed() -> impl IntoView {
             .then(|| {
                 view! {
                     <p class="short-note mt-3 px-4 text-[0.82em] text-ink-soft/80">
-                        "D'autres façons de se connecter arrivent."
+                        {crate::interface::lang::t("D'autres façons de se connecter arrivent.")}
                     </p>
                 }
             })}
@@ -290,8 +291,7 @@ fn Closed() -> impl IntoView {
                         }
                     })
             }}
-            "La lecture, les surlignages et les notes fonctionnent entièrement sans compte. "
-            "La connexion ne sert qu'à les retrouver sur un autre appareil."
+            {crate::interface::lang::t("La lecture, les surlignages et les notes fonctionnent entièrement sans compte. La connexion ne sert qu'à les retrouver sur un autre appareil.")}
         </SectionFooter>
     }
     .into_any()
@@ -329,7 +329,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
 
     view! {
         <div class=if standalone { "" } else { "mt-14 border-t border-hairline pt-10" }>
-            {(!standalone).then(|| view! { <h2 class="text-2xl">"Vos versets"</h2> })}
+            {(!standalone).then(|| view! { <h2 class="text-2xl">{crate::interface::lang::t("Vos versets")}</h2> })}
 
             <Transition fallback=|| {
                 view! {
@@ -361,8 +361,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                     if list.is_empty() && chosen.is_none() {
                         return view! {
                             <p class="text-ink-soft">
-                                "Vous n'avez encore rien surligné. Ouvrez un chapitre, "
-                                "touchez un verset, et choisissez une couleur."
+                                {crate::interface::lang::t("Vous n'avez encore rien surligné. Ouvrez un chapitre, touchez un verset, et choisissez une couleur.")}
                             </p>
                         }
                             .into_any();
@@ -403,7 +402,7 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                         {(colors.len() > 1)
                             .then(|| {
                                 view! {
-                                    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label="Filtrer par couleur">
+                                    <div class="mb-8 flex flex-wrap gap-2" role="group" aria-label=crate::interface::lang::t("Filtrer par couleur")>
                                         <ColorFilter
                                             key=None
                                             name="Toutes".to_string()
@@ -708,7 +707,7 @@ fn MyProfile(#[prop(optional)] standalone: bool) -> impl IntoView {
 
     view! {
         <div class=if standalone { "" } else { "mt-14 border-t border-hairline pt-10" }>
-            {(!standalone).then(|| view! { <h2 class="text-2xl">"Vous"</h2> })}
+            {(!standalone).then(|| view! { <h2 class="text-2xl">{crate::interface::lang::t("Vous")}</h2> })}
 
             <Transition fallback=|| {
                 view! {
@@ -746,12 +745,12 @@ fn MyProfile(#[prop(optional)] standalone: bool) -> impl IntoView {
                                 );
                                 view! {
                                     <ActionForm action=save>
-                                        <Champ name="nom_dusage" label="Nom d'usage" value=u />
-                                        <Champ name="prenom" label="Prénom" value=pr />
-                                        <Champ name="nom" label="Nom" value=n />
+                                        <Champ name="nom_dusage" label=crate::interface::lang::t("Nom d'usage") value=u />
+                                        <Champ name="prenom" label=crate::interface::lang::t("Prénom") value=pr />
+                                        <Champ name="nom" label=crate::interface::lang::t("Nom") value=n />
                                         <label class="mt-4 block">
                                             <span class="mb-2 block text-sm uppercase tracking-caps text-ink-soft">
-                                                "Bio"
+                                                {crate::interface::lang::t("Bio")}
                                             </span>
                                             <textarea
                                                 name="bio"
@@ -766,14 +765,14 @@ fn MyProfile(#[prop(optional)] standalone: bool) -> impl IntoView {
                                                 type="submit"
                                                 class="rounded-full border border-accent px-5 py-1 text-sm uppercase tracking-caps text-accent"
                                             >
-                                                "Enregistrer"
+                                                {crate::interface::lang::t("Enregistrer")}
                                             </button>
                                             <button
                                                 type="button"
                                                 class="rounded-full border border-hairline px-5 py-1 text-sm uppercase tracking-caps text-ink-soft"
                                                 on:click=move |_| set_edited.set(false)
                                             >
-                                                "Annuler"
+                                                {crate::interface::lang::t("Annuler")}
                                             </button>
                                         </div>
                                     </ActionForm>
@@ -843,8 +842,7 @@ fn MyProfile(#[prop(optional)] standalone: bool) -> impl IntoView {
                                                 .then(|| {
                                                     view! {
                                                         <p class="mt-1 mb-0 text-ink-soft">
-                                                            "Vous n'avez rien écrit de vous. Ce que vous mettrez ici \
-                                                             vous suivra dans l'application."
+                                                            {crate::interface::lang::t("Vous n'avez rien écrit de vous. Ce que vous mettrez ici vous suivra dans l'application.")}
                                                         </p>
                                                     }
                                                 })}
@@ -893,7 +891,7 @@ fn Champ(name: &'static str, label: &'static str, value: String) -> impl IntoVie
 #[component]
 fn ReadingSection() -> impl IntoView {
     view! {
-        <SectionHeader subdued=true>"Lecture"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Lecture")}</SectionHeader>
         <Group>
             // **Les réglages sont atteignables d'ici**, et pas seulement
             // depuis le bouton « aA » d'un chapitre. C'est ce que l'app fait,
@@ -925,8 +923,7 @@ fn ReadingSection() -> impl IntoView {
         // carré de 1080 px. Le site ne la porte pas encore — une entrée qui
         // règlerait une action inexistante serait « allumée vers rien ».
         <SectionFooter>
-            "Les réglages s'ouvrent aussi par le bouton « aA » d'un chapitre, "
-            "au moment où l'on décide d'éteindre une glose."
+            {crate::interface::lang::t("Les réglages s'ouvrent aussi par le bouton « aA » d'un chapitre, au moment où l'on décide d'éteindre une glose.")}
         </SectionFooter>
     }
 }
@@ -977,7 +974,7 @@ fn RegistrySection() -> impl IntoView {
         //
         // Ici, parce que c'est là que l'app range tout ce qui parle d'elle-
         // même — le corpus, les crédits, les mentions.
-        <SectionHeader subdued=true>"Le site"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Le site")}</SectionHeader>
         <Group>
             // **A full load, on the showcase's own host.** Through the sheet,
             // a plain click closed it and waited for a `popstate` that some
@@ -993,11 +990,11 @@ fn RegistrySection() -> impl IntoView {
             />
         </Group>
 
-        <SectionHeader subdued=true>"Le Corpus"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Le Corpus")}</SectionHeader>
         <Group>
             <li>
                 <label class="group flex cursor-pointer items-center justify-between gap-6 px-4 py-3.5">
-                    <span class="text-ink">"Le nom reçu"</span>
+                    <span class="text-ink">{crate::interface::lang::t("Le nom reçu")}</span>
                     <input
                         type="checkbox"
                         class="peer sr-only"
@@ -1020,7 +1017,7 @@ fn RegistrySection() -> impl IntoView {
                         view! {
                             <li>
                                 <label class="flex items-center justify-between gap-6 px-4 py-3.5">
-                                    <span class="text-ink">"Langue du pont"</span>
+                                    <span class="text-ink">{crate::interface::lang::t("Langue du pont")}</span>
                                     <select
                                         class="max-w-[12rem] rounded-md bg-transparent text-end text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                                         on:change=move |event| {
@@ -1035,7 +1032,7 @@ fn RegistrySection() -> impl IntoView {
                                             value=""
                                             selected=move || prefs.get().bridge_language.is_none()
                                         >
-                                            "Comme l'interface"
+                                            {crate::interface::lang::t("Comme l'interface")}
                                         </option>
                                         {BridgeLanguage::ALL
                                             .into_iter()
@@ -1068,7 +1065,7 @@ fn RegistrySection() -> impl IntoView {
             // then goes under the French, and that is what this changes.
             <li>
                 <label class="group flex cursor-pointer items-center justify-between gap-6 px-4 py-3.5">
-                    <span class="text-ink">"Noms complets"</span>
+                    <span class="text-ink">{crate::interface::lang::t("Noms complets")}</span>
                     <input
                         type="checkbox"
                         class="peer sr-only"
@@ -1082,7 +1079,7 @@ fn RegistrySection() -> impl IntoView {
             </li>
             <li>
                 <label class="flex items-center justify-between gap-6 px-4 py-3.5">
-                    <span class="text-ink">"Numérotation des livres"</span>
+                    <span class="text-ink">{crate::interface::lang::t("Numérotation des livres")}</span>
                     <select
                         class="max-w-[12rem] rounded-md bg-transparent text-end text-ink-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                         on:change=move |event| {
@@ -1116,18 +1113,14 @@ fn RegistrySection() -> impl IntoView {
             </li>
         </Group>
         <SectionFooter>
-            "Allumé, les livres portent le nom qu'on leur connaît — « Apocalypse », "
-            "« la Loi », « Chapitre 7 ». Éteint, ils portent ce que leur nom hébreu veut "
-            "dire : « le machazeh de Yohanan », « la Fondation », « Parashah 7 »."
-            <br /><br />
-            "L'écart n'est pas une nuance de traduction. La "
-            <i>"torah"</i> " est l'instruction qui vise ; le grec l'a rendue par "
-            <i>"nomos"</i> ", le code qui contraint, et le français en a hérité « la Loi »."
-            <br /><br />
-            "Ce réglage est une béquille, et il est allumé pour qu'on puisse marcher avant "
-            "de savoir. En l'éteignant, des mots apparaissent que vous n'avez peut-être "
-            "jamais lus — " <i>"parashah"</i> ", la division que le scribe hébreu traçait en "
-            "laissant un blanc, mille ans avant qu'on numérote des chapitres."
+            // **The app's sentence, word for word**, paragraphs included: the
+            // footer reads like the iPhone's in every language.
+            {crate::interface::lang::t(
+                "Allumé, les livres portent le nom qu'on leur connaît — « Apocalypse », « la Loi », « Chapitre 7 ». Éteint, ils portent ce que leur nom hébreu veut dire : « le machazeh de Yohanan », « la Fondation », « Parashah 7 ».\n\nL'écart entre les deux n'est pas une nuance de traduction. La torah est l'instruction qui vise ; le grec l'a rendue par nomos, le code qui contraint, et le français en a hérité « la Loi ».\n\nCe réglage est une béquille, et il est allumé pour qu'on puisse marcher avant de savoir. En l'éteignant, des mots apparaissent que vous n'avez peut-être jamais lus — parashah, la division que le scribe hébreu traçait en laissant un blanc, mille ans avant qu'on numérote des chapitres.",
+            )
+                .split("\n\n")
+                .map(|paragraph| view! { <span class="mt-3 block first:mt-0">{paragraph}</span> })
+                .collect_view()}
         </SectionFooter>
     }
 }
@@ -1190,8 +1183,7 @@ fn CorpusSection() -> impl IntoView {
             />
         </Group>
         <SectionFooter>
-            "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que "
-            "les unités sont verrouillées."
+            {crate::interface::lang::t("La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.")}
         </SectionFooter>
     }
 }
@@ -1218,7 +1210,7 @@ fn CorpusSection() -> impl IntoView {
 #[component]
 fn Credits() -> impl IntoView {
     view! {
-        <SectionHeader subdued=true>"Crédits"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Crédits")}</SectionHeader>
         <Group>
             <Row
                 title=Box::new(|| view! { "Traduction" }.into_any())
@@ -1288,7 +1280,7 @@ pub fn AccountBody() -> impl IntoView {
                 })}
             </Transition>
 
-            <SectionHeader subdued=true>"Lecture"</SectionHeader>
+            <SectionHeader subdued=true>{crate::interface::lang::t("Lecture")}</SectionHeader>
             <Group>
                 <Row
                     path=Some(crate::domain::paths::settings(crate::interface::tree::current_tree()))
@@ -1483,7 +1475,7 @@ pub fn AccountSheet() -> impl IntoView {
         // chaque écran empilé a la sienne, `/account/profile`…
         <crate::interface::design::sheet::Sheet
             open=open
-            title="Compte"
+            title=crate::interface::lang::t("Compte")
             full=true
             url=root
             return_path=bible(tree)
@@ -1551,7 +1543,7 @@ fn AccountClosedInApp() -> impl IntoView {
         .collect();
 
     view! {
-        <SectionHeader subdued=true>"Compte"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Compte")}</SectionHeader>
         <Group>
             // Les boutons **dans** la carte, empilés : la forme de l'app, où la
             // section porte une pile de capsules et non une rangée.
@@ -1599,8 +1591,7 @@ fn AccountClosedInApp() -> impl IntoView {
                         }
                     })
             }}
-            "La lecture, les surlignages et les notes fonctionnent entièrement sans compte. "
-            "La connexion ne sert qu'à les retrouver sur un autre appareil."
+            {crate::interface::lang::t("La lecture, les surlignages et les notes fonctionnent entièrement sans compte. La connexion ne sert qu'à les retrouver sur un autre appareil.")}
             // **Le serveur local, dit au pied et non en tête.** La connexion
             // ne peut pas y aboutir — l'adresse de retour déclarée chez les
             // fournisseurs est `ontbible.com` (PRO-249). Le message occupait
@@ -1609,8 +1600,7 @@ fn AccountClosedInApp() -> impl IntoView {
                 .then(|| {
                     view! {
                         <span class="mt-2 block">
-                            "Sur ce serveur local, la connexion ne peut pas aboutir\u{a0}: "
-                            "les fournisseurs renvoient vers "
+                            "Sur ce serveur local, la connexion ne peut pas aboutir : les fournisseurs renvoient vers "
                             <Link href="https://ontbible.com/fr/account">"ontbible.com"</Link>
                             "."
                         </span>
@@ -1682,7 +1672,7 @@ fn IdentityCard() -> impl IntoView {
                             <A
                                 href=crate::interface::lang::href(&path)
                                 attr:class="pressed--row flex items-center gap-3 text-ink no-underline"
-                                attr:aria-description="Modifie votre profil"
+                                attr:aria-description=crate::interface::lang::t("Modifie votre profil")
                             >
                                 <div class="system-font flex min-w-0 flex-1 items-center gap-3.5 py-4 pe-4">
                                     <crate::interface::design::Avatar
@@ -1700,7 +1690,7 @@ fn IdentityCard() -> impl IntoView {
                                             .into_any(),
                                             None => view! {
                                                 <span class="truncate text-[length:var(--ont-ui-headline-size)] leading-[1.375rem] font-semibold text-accent">
-                                                    "Ajouter votre nom"
+                                                    {crate::interface::lang::t("Ajouter votre nom")}
                                                 </span>
                                             }
                                             .into_any(),
@@ -1759,7 +1749,7 @@ fn AccountOpenInApp() -> impl IntoView {
         <IdentityCard />
         <AdministrationSection />
         <crate::interface::pages::account_passkeys::PasskeysSection />
-        <SectionHeader subdued=true>"Compte"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Compte")}</SectionHeader>
 
         <Group>
             // `<a>` et non `<A>` : `sign_out` est une route du serveur, qui pose
@@ -1770,7 +1760,7 @@ fn AccountOpenInApp() -> impl IntoView {
                     href="/fr/compte/partir"
                     class="pressed--row hairline flex items-center border-b border-hairline/50 py-2.5 pe-4 text-ink no-underline"
                 >
-                    "Se déconnecter"
+                    {crate::interface::lang::t("Se déconnecter")}
                 </a>
             </li>
             <li class="hover-lift ps-4">
@@ -1778,13 +1768,12 @@ fn AccountOpenInApp() -> impl IntoView {
                     href=crate::interface::lang::href("/fr/privacy")
                     attr:class="pressed--row hairline flex items-center py-2.5 pe-4 text-[var(--ont-danger)] no-underline"
                 >
-                    "Supprimer mon compte"
+                    {crate::interface::lang::t("Supprimer mon compte")}
                 </A>
             </li>
         </Group>
         <SectionFooter>
-            "La suppression efface la copie sur le serveur. Vos annotations restent "
-            "sur cet appareil."
+            {crate::interface::lang::t("La suppression efface la copie sur le serveur. Vos annotations restent sur cet appareil.")}
         </SectionFooter>
     }
 }
@@ -1815,7 +1804,7 @@ fn AdministrationSection() -> impl IntoView {
                     .unwrap_or(false)
                     .then(|| {
                         view! {
-                            <SectionHeader subdued=true>"Administration"</SectionHeader>
+                            <SectionHeader subdued=true>{crate::interface::lang::t("Administration")}</SectionHeader>
                             <Group>
                                 <Row
                                     path=Some(crate::domain::paths::administration())
@@ -1864,8 +1853,7 @@ fn AppCorpus() -> impl IntoView {
             />
         </Group>
         <SectionFooter>
-            "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que "
-            "les unités sont verrouillées."
+            {crate::interface::lang::t("La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.")}
         </SectionFooter>
     }
 }
@@ -1879,7 +1867,7 @@ fn AppCorpus() -> impl IntoView {
 #[component]
 fn AppCredits() -> impl IntoView {
     view! {
-        <SectionHeader subdued=true>"Crédits"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Crédits")}</SectionHeader>
         <Group>
             <Row
                 title=Box::new(|| view! { "Traduction" }.into_any())
@@ -1899,8 +1887,7 @@ fn AppCredits() -> impl IntoView {
                 title=Box::new(|| view! { "Hébreu" }.into_any())
                 value=Box::new(|| {
                     view! {
-                        "Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, "
-                        "Bellefair, Noto Sans Hebrew, Arimo, Alef — SIL Open Font License"
+                        "Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — SIL Open Font License"
                     }
                         .into_any()
                 })
