@@ -70,8 +70,10 @@ pub const FLAMES: [[f32; 4]; 7] = [
     [-0.36, ALTAR_Z - 0.46, 0.19, 2.6],
     [0.28, ALTAR_Z - 0.5, 0.18, 2.9],
 ];
-/// How high the eye rises to pass over the fire, at the altar.
-pub const OVER_ALTAR: f32 = 1.45;
+/// Where the walk slows to cross the fire, in travel; how wide the slow
+/// stretch is; how much slower at its heart. The eye goes through the
+/// flames, not over them (Gloire, 24 December 2026), and takes its time.
+const LINGER: [f32; 3] = [0.41, 0.2, 0.7];
 /// The sea of cast bronze on its twelve oxen, at the right side of the house,
 /// to the south-east (1 Kings 7:23–25, 39) — on the viewer's left.
 pub const SEA: [f32; 2] = [-5.0, 3.6];
@@ -1135,19 +1137,50 @@ pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
         return (lean, multiply(&projection, &look_at(lean, target)));
     }
     let a = smoothstep(0.0, 1.0, shot.approach);
-    let z = far_z + (start - far_z) * a + (-1.4 - start) * shot.travel;
-    let y = far_y + (2.3 - far_y) * a + (1.6 - 2.3) * shot.travel;
-    // Over the altar the eye rises and passes above its fire, then comes down
-    // to the door (Gloire, 24 December 2026). It keeps looking at the door's
-    // height, so it dips a little towards the fire as it crosses.
-    // A bump that is exactly nothing three metres off — a bell curve never
-    // is, and the walk down the nave must start where the threshold ends.
-    let over = OVER_ALTAR * (1.0 - smoothstep(0.0, 3.0, (z - ALTAR_Z).abs()));
-    let eye = [shot.sway[0] * 0.45, y + over + shot.sway[1] * 0.25, z];
+    let walked = linger(shot.travel);
+    let z = far_z + (start - far_z) * a + (-1.4 - start) * walked;
+    let y = far_y + (2.3 - far_y) * a + (1.6 - 2.3) * walked;
+    let eye = [shot.sway[0] * 0.45, y + shot.sway[1] * 0.25, z];
     // Looking level, at a point some way ahead: leaning the eye turns the
     // view a little, and what is near moves more than what is far.
     let view = look_at(eye, [0.0, y, z - 9.0]);
     (eye, multiply(&projection, &view))
+}
+
+/// The share of the way walked at `travel`: the same ends, but slower across
+/// the fire. The integral of a speed that dips there, normalised — so it
+/// rises monotonically. A little quicker on the forecourt to make up for it;
+/// from the altar on it is behind the plain walk, so never at the door
+/// before the door opens.
+fn linger(travel: f32) -> f32 {
+    let [at, wide, slow] = LINGER;
+    let walked = |u: f32| {
+        const STEPS: usize = 48;
+        let h = u / STEPS as f32;
+        (0..STEPS)
+            .map(|i| {
+                let t = (i as f32 + 0.5) * h;
+                1.0 - slow * (1.0 - smoothstep(0.0, wide, (t - at).abs()))
+            })
+            .sum::<f32>()
+            * h
+    };
+    walked(travel.clamp(0.0, 1.0)) / walked(1.0)
+}
+
+/// How deep in the altar's fire the eye stands, from 0 (clear of it) to 1
+/// (in the heart of a tongue). The screen takes the fire's heat from it.
+pub fn burn_at(eye: [f32; 3]) -> f32 {
+    FLAMES
+        .iter()
+        .map(|&[x, z, half, tall]| {
+            let across = ((eye[0] - x).powi(2) + (eye[2] - z).powi(2)).sqrt();
+            let side = 1.0 - smoothstep(half * 0.4, half + 0.7, across);
+            let t = (eye[1] - ALTAR_TOP) / (half * tall);
+            let height = smoothstep(-0.1, 0.1, t) * (1.0 - smoothstep(0.7, 1.05, t));
+            side * height
+        })
+        .fold(0.0, f32::max)
 }
 
 /// The hall behind the door: half its width, its depth, its height.
@@ -1376,40 +1409,51 @@ mod tests {
     }
 
     #[test]
-    fn the_way_in_passes_between_the_pillars_and_over_the_altar_fire() {
+    fn the_way_in_passes_between_the_pillars_and_through_the_altar_fire() {
         for side in [-1.0_f32, 1.0] {
             // The pillars stand clear of the doorway and of the façade's corner.
             let x = side * PILLAR_X;
             assert!(x.abs() - PILLAR_RADIUS * 1.7 > FRAME + 0.15);
             assert!(x.abs() + 0.55 < FACADE_HALF - 0.7);
         }
-        // Over each tongue of fire the eye clears its tip; over the rest of
-        // the altar, its horns — with the pointer leaning the eye down.
-        for i in 0..=400 {
-            let shot = Shot {
-                approach: 1.0,
-                travel: i as f32 / 400.0,
-                stop: -1.0,
-                sway: [0.0, -1.0],
-            };
-            let (eye, _) = camera_at(1.6, shot);
-            for [_, z, half, tall] in FLAMES {
-                if (eye[2] - z).abs() < half + 0.3 {
+        // Across the altar the eye goes through the fire: above the bronze
+        // chest, clear of the horns at its corners, and deep in the flames at
+        // some point — whichever way the pointer leans it.
+        for sway in [[0.0, -1.0], [1.0, 1.0], [-1.0, 0.0]] {
+            let mut deepest = 0.0_f32;
+            for i in 0..=400 {
+                let shot = Shot {
+                    approach: 1.0,
+                    travel: i as f32 / 400.0,
+                    stop: -1.0,
+                    sway,
+                };
+                let (eye, _) = camera_at(1.6, shot);
+                if (eye[2] - ALTAR_Z).abs() < ALTAR_HALF + 0.3 {
                     assert!(
-                        eye[1] > ALTAR_TOP + half * tall + 0.25,
-                        "the eye goes through the fire at z = {}: y = {}",
+                        eye[1] > ALTAR_TOP + 0.25,
+                        "the eye goes into the bronze at z = {}: y = {}",
                         eye[2],
                         eye[1]
                     );
+                    assert!(
+                        eye[0].abs() < ALTAR_HALF - 0.3,
+                        "the eye grazes a horn at z = {}: x = {}",
+                        eye[2],
+                        eye[0]
+                    );
                 }
+                deepest = deepest.max(burn_at(eye));
             }
-            if (eye[2] - ALTAR_Z).abs() < ALTAR_HALF + 0.3 {
-                assert!(
-                    eye[1] > ALTAR_TOP + 0.32 + 0.3,
-                    "the eye grazes a horn at z = {}: y = {}",
-                    eye[2],
-                    eye[1]
-                );
+            assert!(deepest > 0.6, "the eye never enters the fire: {deepest}");
+        }
+        // The walk keeps its ends and only ever moves forward.
+        assert!(linger(0.0).abs() < 1e-6 && (linger(1.0) - 1.0).abs() < 1e-6);
+        for i in 0..100 {
+            let (u, v) = (i as f32 / 100.0, (i + 1) as f32 / 100.0);
+            assert!(linger(v) > linger(u));
+            if u >= LINGER[0] {
+                assert!(linger(u) <= u + 1e-4, "ahead of the plain walk at {u}");
             }
         }
         // The sea stands off the way, clear of the pillar on its side.

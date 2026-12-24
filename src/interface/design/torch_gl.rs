@@ -49,6 +49,7 @@ const TORCH_FRAGMENT: &str = r#"
 in vec2 vPx;
 uniform vec2 uPoint;
 uniform float uDpr;
+uniform float uGrow;
 uniform float uTime;
 uniform vec2 uLean;
 uniform float uTilt;
@@ -83,8 +84,9 @@ float capsule(vec2 p, vec2 a, vec2 b, float r, out float along, out float across
 
 void main() {
   // CSS pixels, origin at the hotspot, y up.
-  // Drawn at 1.35 × its design size: smaller, it read as a candle.
-  vec2 q = (vPx - uPoint) / uDpr / 1.35;
+  // Drawn at 1.35 × its design size: smaller, it read as a candle. And
+  // larger still as the temple nears (`uGrow`).
+  vec2 q = (vPx - uPoint) / uDpr / (1.35 * uGrow);
   q.y = -q.y;
   vec3 night = vec3(0.094, 0.035, 0.051);
 
@@ -267,6 +269,8 @@ struct Torch {
     /// The button held down: the torch stays bowed and burns brighter.
     held: Cell<bool>,
     raise: Cell<f32>,
+    /// The torch's size over its rest: it grows as the temple nears.
+    grow: Cell<f32>,
     spawn: Cell<f32>,
     seed: Cell<u32>,
     embers: RefCell<Vec<Ember>>,
@@ -349,6 +353,7 @@ fn build(canvas: HtmlCanvasElement, gl: Gl) -> Option<Torch> {
         burst: Cell::new(0),
         held: Cell::new(false),
         raise: Cell::new(0.0),
+        grow: Cell::new(1.0),
         spawn: Cell::new(0.0),
         seed: Cell::new(0x7_0C4E),
         embers: RefCell::new(Vec::with_capacity(EMBERS)),
@@ -365,6 +370,31 @@ const BOW: f32 = 7.5;
 const SPRING: [f32; 2] = [140.0, 11.0];
 /// Sparks thrown by a click.
 const BURST: u32 = 16;
+/// How much larger the torch is inside the temple than on arrival.
+const GROW: f32 = 0.5;
+
+/// How far into the temple the page has gone, from 0 (arrival, before the
+/// threshold) to 1 (through the door, and in the nave): read from where the
+/// threshold stands in the page — the scroll that also moves the camera.
+fn nearness(window: &web_sys::Window) -> f32 {
+    let Some(threshold) = window
+        .document()
+        .and_then(|d| d.query_selector(".threshold").ok().flatten())
+    else {
+        return 0.0;
+    };
+    let rect = threshold.get_bounding_client_rect();
+    let view = window
+        .inner_height()
+        .ok()
+        .and_then(|h| h.as_f64())
+        .unwrap_or(800.0);
+    let run = (rect.height() - view).max(1.0);
+    let t = ((-rect.top() / run).clamp(0.0, 1.0)) as f32;
+    let t = ((t - 0.05) / 0.85).clamp(0.0, 1.0);
+    t * t * (3.0 - 2.0 * t)
+}
+
 /// The bow held while the button stays down, in radians.
 const HELD_BOW: f32 = 0.34;
 
@@ -600,6 +630,11 @@ impl Torch {
         let tilt = tilt + angle;
         let hover = (hover + 0.6 * flare + 0.9 * raise).min(1.8);
 
+        // Nearer the temple, and inside it, the torch is held closer: larger.
+        let grow_target = 1.0 + GROW * nearness(&window);
+        let grow = self.grow.get() + (grow_target - self.grow.get()) * (1.0 - (-dt * 3.0).exp());
+        self.grow.set(grow);
+
         self.update_embers(at, v, hover, dt);
 
         gl.viewport(0, 0, cw as i32, ch as i32);
@@ -613,7 +648,12 @@ impl Torch {
         if !embers.is_empty() {
             let mut data = Vec::with_capacity(embers.len() * EMBER_STRIDE);
             for e in embers.iter() {
-                data.extend_from_slice(&[e.x * dpr, e.y * dpr, 1.0 - e.age / e.life, e.size]);
+                data.extend_from_slice(&[
+                    e.x * dpr,
+                    e.y * dpr,
+                    1.0 - e.age / e.life,
+                    e.size * grow,
+                ]);
             }
             let p = &self.embers_program;
             gl.use_program(Some(&p.program));
@@ -630,10 +670,10 @@ impl Torch {
         let p = &self.torch;
         gl.use_program(Some(&p.program));
         let rect = [
-            (at[0] - REACH[0]) * dpr,
-            (at[1] - REACH[1]) * dpr,
-            (at[0] + REACH[2]) * dpr,
-            (at[1] + REACH[3]) * dpr,
+            (at[0] - REACH[0] * grow) * dpr,
+            (at[1] - REACH[1] * grow) * dpr,
+            (at[0] + REACH[2] * grow) * dpr,
+            (at[1] + REACH[3] * grow) * dpr,
         ];
         p.f4(gl, "uRect", rect);
         p.f2(gl, "uSize", cw as f32, ch as f32);
@@ -643,6 +683,7 @@ impl Torch {
         p.f2(gl, "uLean", lean[0], lean[1]);
         p.f1(gl, "uTilt", tilt);
         p.f1(gl, "uHover", hover);
+        p.f1(gl, "uGrow", grow);
         gl.bind_vertex_array(Some(&self.empty));
         gl.draw_arrays(Gl::TRIANGLE_STRIP, 0, 4);
         gl.bind_vertex_array(None);

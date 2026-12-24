@@ -789,6 +789,7 @@ uniform sampler2D uBloom;
 uniform vec2 uVolumeTexel;
 uniform float uFade;
 uniform float uDazzle;
+uniform float uBurn;
 uniform float uTime;
 out vec4 outColor;
 
@@ -805,7 +806,12 @@ float hash(vec3 p) {
 }
 
 void main() {
-  vec4 s = texture(uScene, vUv);
+  // Inside the fire the air shimmers: the picture wavers with the heat,
+  // slowly, never in a flash.
+  vec2 uv = vUv + uBurn * 0.006 * vec2(
+    sin(vUv.y * 38.0 + uTime * 5.0) + 0.5 * sin(vUv.y * 91.0 - uTime * 7.0),
+    sin(vUv.x * 29.0 + uTime * 4.0));
+  vec4 s = texture(uScene, uv);
   // The beams were marched at half resolution with a jittered start: a
   // tent over nine of their texels turns that grain back into air.
   vec3 air = vec3(0.0);
@@ -817,6 +823,10 @@ void main() {
   // Crossing into the light: the eye opens wide, then adjusts.
   c *= 1.0 + 1.3 * uDazzle;
   c += vec3(0.50, 0.36, 0.20) * uDazzle * 0.12;
+  // Through the flames: everything takes their colour, and their light
+  // closes in from the edges.
+  float edgeBurn = length(vUv - 0.5);
+  c = mix(c, c * vec3(1.35, 0.85, 0.5) + vec3(0.55, 0.2, 0.05) * (0.5 + edgeBurn), uBurn * 0.65);
   float edge = length((vUv - 0.5) * vec2(1.0, 1.2));
   c *= 1.0 - 0.3 * smoothstep(0.35, 0.85, edge);
   vec3 g = pow(shoulder(c), vec3(1.0 / 2.2));
@@ -1722,6 +1732,7 @@ impl Renderer {
             1.0 / t.volume.height as f32,
         );
         p.composite.f1(gl, "uDazzle", moment.dazzle);
+        p.composite.f1(gl, "uBurn", scene::burn_at(eye));
         p.composite.f1(gl, "uTime", time);
         self.fullscreen();
         gl.bind_vertex_array(None);
