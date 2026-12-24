@@ -6,7 +6,7 @@ use crate::interface::design::{
     Milestone, Principle, Quote, SectionTitle, Timeline, Title,
 };
 use crate::interface::head::Head;
-use crate::interface::lang::t;
+use crate::interface::lang::{count, t, t_with};
 use crate::interface::sample::{bereshit_1_1, SEGOND_1910, SEGOND_SOURCE};
 
 /// « Le pourquoi » — la page de fond du site.
@@ -123,16 +123,16 @@ pub fn Why() -> impl IntoView {
             <SectionTitle number="IV" title=t("La question hébraïque n'est pas celle-là") />
 
             <p class="drop-cap">{t("Le monde hébreu antique ne demande pas de quoi une chose est faite. Il demande quel rôle elle tient, quel nom elle porte, quelle place elle occupe dans un ordre. Une chose existe quand elle a une fonction assignée. Tant qu'elle n'en a pas, elle est là — et elle n'existe pas.")}</p>
-            <p>{rich(t("Cette phrase paraît absurde en français. Le texte, lui, l'écrit noir sur blanc, dès le deuxième verset de ==Be-reʾshit== — le livre que le français appelle la Genèse :"))}</p>
+            <p>{rich(t("Cette phrase paraît absurde en français. Le texte, lui, l'écrit noir sur blanc, dès le deuxième verset de ==Bə-řéʾshīth== — le livre que le français appelle la Genèse :"))}</p>
 
-            {citer("Be-reʾshit 1:2", "bereshit", "bereshit-1", vec![2])}
+            {citer("Bə-řéʾshīth 1:2", "bereshit", "bereshit-1", vec![2])}
 
             <p>{rich(t("La Terre *existait déjà*. La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est {{tohu wa-vohu|tohu-wa-vohu}} — sans ordre, sans fonction, sans habitant. Présente matériellement, inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase sans la casser : dans la substance, ce qui est là *est*, et il n'y a rien à ajouter."))}</p>
             <p>{t("Ce qui manque, le texte va le donner : des limites, des séparations, des rôles — et des noms.")}</p>
 
-            {citer("Be-reʾshit 1:10", "bereshit", "bereshit-1", vec![10])}
+            {citer("Bə-řéʾshīth 1:10", "bereshit", "bereshit-1", vec![10])}
 
-            <p>{rich(t("Nommer n'est pas étiqueter une chose déjà là. C'est {{qaraʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohu wa-vohu|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux."))}</p>
+            <p>{rich(t("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohu wa-vohu|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux."))}</p>
 
             <Principle punchline=true>{t("C'est pourquoi une réalité qui fonctionne autrement mérite un nom à elle. Nommer, dans ce cadre, n'est pas une commodité de vocabulaire — c'est le geste qui fait exister.")}</Principle>
         </Block>
@@ -152,20 +152,20 @@ pub fn Why() -> impl IntoView {
 
             <p class="drop-cap">{rich(t("La preuve du cadre se trouve à l'intérieur du cadre, et c'est la langue elle-même. Le grec et l'hébreu ne font pas le même travail. Le grec *définit* le réel. L'hébreu le *constitue*."))}</p>
             <p>{rich(t("Définir, en grec, se dit ~horismos~ — de ~horos~, la borne, la pierre plantée en limite d'un champ. Définir, c'est tracer une frontière autour d'une chose pour la séparer de ce qu'elle n'est pas. Et pour tracer une frontière, il faut se tenir *dehors*. Une langue de définition suppose donc deux choses : un réel déjà là, complet, et un locuteur en surplomb qui le découpe."))}</p>
-            <p>{rich(t("L'hébreu du corpus ne fait pas cela. Sa parole n'est pas descriptive, elle est *performative* : elle accomplit ce qu'elle énonce. {{ʾElohim|ʾelohim}} ne dit pas que la Lumière est — il la formule, et elle advient. Nommer n'étiquette pas ce qui se trouvait déjà là : {{qaraʾ|qaraʾ}} fait entrer dans l'existence. La parole ne vient pas après le réel pour en rendre compte. Elle est le mouvement par lequel il tient."))}</p>
+            <p>{rich(t("L'hébreu du corpus ne fait pas cela. Sa parole n'est pas descriptive, elle est *performative* : elle accomplit ce qu'elle énonce. {{ʾĔlohīm|ʾelohim}} ne dit pas que la Lumière est — il la formule, et elle advient. Nommer n'étiquette pas ce qui se trouvait déjà là : {{qāřāʾ|qaraʾ}} fait entrer dans l'existence. La parole ne vient pas après le réel pour en rendre compte. Elle est le mouvement par lequel il tient."))}</p>
 
             <Epigraph>{t("Le grec parle sur le monde. L'hébreu parle le monde.")}</Epigraph>
 
-            <p>{rich(t("Et la preuve n'est pas une interprétation : elle est dans le lexique. En hébreu, {{davar|davar}} veut dire la parole *et* la chose — le même mot, sans métaphore. Il nous faut deux mots français parce que nous tenons pour évident qu'il s'agit de deux réalités. L'hébreu ne les distingue pas, et ce n'est pas une pauvreté de vocabulaire : c'est que dans ce cadre elles ne sont pas séparées. Une langue garde dans ses mots l'ontologie de ceux qui l'ont parlée."))}</p>
-            <p>{rich(t("Et cela tient à une différence plus profonde encore, qui touche la façon dont chaque langue *porte* le sens. Le grec — et le français après lui — *analyse*. Le mot vient d'~analusis~, délier, défaire en éléments séparés. Une pensée qui analyse multiplie les mots pour multiplier les distinctions, et chaque mot occupe alors une case close : le grec a ~erōs~, ~philia~ et ~agapē~ là où nous disons l'amour, ~chronos~ et ~kairos~ là où nous disons le temps. L'ensemble forme une grille, et la précision vient de la finesse du découpage."))}</p>
+            <p>{rich(t("Et la preuve n'est pas une interprétation : elle est dans le lexique. En hébreu, {{dāvāř|davar}} veut dire la parole *et* la chose — le même mot, sans métaphore. Il nous faut deux mots français parce que nous tenons pour évident qu'il s'agit de deux réalités. L'hébreu ne les distingue pas, et ce n'est pas une pauvreté de vocabulaire : c'est que dans ce cadre elles ne sont pas séparées. Une langue garde dans ses mots l'ontologie de ceux qui l'ont parlée."))}</p>
+            <p>{rich(t("Et cela tient à une différence plus profonde encore, qui touche la façon dont chaque langue *porte* le sens. Le grec — et le français après lui — *analyse*. Le mot vient d'~analusis~, délier, défaire en éléments séparés. Une pensée qui analyse multiplie les mots pour multiplier les distinctions, et chaque mot occupe alors une case close : le grec a ~erōs~, ~filia~ et ~agapē~ là où nous disons l'amour, ~khronos~ et ~kairos~ là où nous disons le temps. L'ensemble forme une grille, et la précision vient de la finesse du découpage."))}</p>
             <p>{rich(t("L'hébreu ne découpe pas. Il est *holistique* — d'~holos~, le tout, et l'ironie du mot grec est la même que pour « ontologie ». Un mot hébreu n'est pas une case, c'est un **champ**. Il ne porte pas un sens que le contexte préciserait : il porte un domaine entier, dont le contexte éclaire une région *sans jamais éteindre les autres*."))}</p>
-            <p>{rich(t("C'est très exactement ce que le français ne sait pas faire. {{Ruaḥ|ruaḥ}} est souffle, vent et esprit — non pas tour à tour selon le passage, mais les trois *ensemble*, indissociablement. Quand le texte dit que le {{Ruaḥ|ruaḥ}} d'{{ʾElohim|ʾelohim}} couvait la face des eaux, il dit un vent qui souffle et une présence qui agit, dans le même mot et sans les distinguer. Le traducteur doit choisir. Choisir, ici, c'est amputer."))}</p>
-            <p>{rich(t("Et le mécanisme de ces champs est dans la structure même de la langue : la **racine**. Trois consonnes portent un domaine, et tout ce qui en dérive y participe. De *k-b-d*, être lourd, viennent la {{kavod|kavod}} — le poids d'une réalité dans l'ordre — et *kaved*, le foie, l'organe lourd du corps. Un lecteur hébreu entend la parenté en lisant. Le français lit « gloire » et « foie » et n'entend rien du tout, parce que le lien n'est pas une curiosité d'étymologiste : il est vivant, actif à chaque emploi."))}</p>
+            <p>{rich(t("C'est très exactement ce que le français ne sait pas faire. {{Řūaḥ|ruaḥ}} est souffle, vent et esprit — non pas tour à tour selon le passage, mais les trois *ensemble*, indissociablement. Quand le texte dit que le {{Řūaḥ|ruaḥ}} d'{{ʾĔlohīm|ʾelohim}} couvait la face des eaux, il dit un vent qui souffle et une présence qui agit, dans le même mot et sans les distinguer. Le traducteur doit choisir. Choisir, ici, c'est amputer."))}</p>
+            <p>{rich(t("Et le mécanisme de ces champs est dans la structure même de la langue : la **racine**. Trois consonnes portent un domaine, et tout ce qui en dérive y participe. De *k-b-d*, être lourd, viennent la {{kāvōd|kavod}} — le poids d'une réalité dans l'ordre — et *kāvéd*, le foie, l'organe lourd du corps. Un lecteur hébreu entend la parenté en lisant. Le français lit « gloire » et « foie » et n'entend rien du tout, parce que le lien n'est pas une curiosité d'étymologiste : il est vivant, actif à chaque emploi."))}</p>
             <p>{rich(t("Jusqu'aux lettres, qui ne sont pas de purs signes de son. Chacune porte un nom qui est un mot, et une forme qui vient du dessin de la chose : *aleph* le bœuf, *beth* la maison, *yod* la main, *ayin* l'œil. Une langue dont les éléments les plus petits portent déjà du sens ne peut pas fonctionner comme une langue dont les lettres n'en portent aucun."))}</p>
             <p>{t("On comprend alors pourquoi l'ONT ne peut pas tenir sur une seule ligne. Traduire un champ par une case est ce que fait toute traduction, et c'est exactement là qu'elle perd. Les trois niveaux ne sont pas un ornement d'édition : ils sont la réponse technique à ce problème-là. Le corps donne la région que le passage éclaire, la glose rend le champ, et le niveau 3 pose le mot lui-même pour qu'on puisse aller vérifier.")}</p>
             <p>{rich(t("On mesure alors ce que la traduction en grec a réellement fait. Elle n'a pas transporté un sens d'une langue vers une autre. Elle a fait passer une parole *constituante* dans une langue *descriptive*. Ce qui était un acte est devenu un énoncé au sujet de. Le texte dit encore la même chose, et il ne fait plus rien."))}</p>
-            <p>{rich(t("Cette langue porte un nom : la ==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> — la langue consacrée, mise à part, celle du sanctuaire. Et il faut être exact sur ce que nous tenons : l'hébreu du corpus n'est pas elle. Il en est le meilleur *vestige* — ce qui nous en est parvenu, et le témoin le plus complet dont on dispose."))}</p>
-            <p>{rich(t("Ce n'est pas de la nostalgie, et ce n'est pas une croyance qu'on demande d'adopter. C'est ce qui rend le travail possible. La mécanique est encore là, intacte et vérifiable : la parole qui accomplit, le {{Shem|shem}} qui charge celui qui le porte, la racine de trois lettres qui tient un champ entier de sens. On ne ressuscite pas une langue perdue — on lit ce qui reste, et ce qui reste suffit."))}</p>
+            <p>{rich(t("Cette langue porte un nom : la ==Lāshōn ha-Qodèsh== <<לְשׁוֹן הַקֹּדֶשׁ>> — la langue consacrée, mise à part, celle du sanctuaire. Et il faut être exact sur ce que nous tenons : l'hébreu du corpus n'est pas elle. Il en est le meilleur *vestige* — ce qui nous en est parvenu, et le témoin le plus complet dont on dispose."))}</p>
+            <p>{rich(t("Ce n'est pas de la nostalgie, et ce n'est pas une croyance qu'on demande d'adopter. C'est ce qui rend le travail possible. La mécanique est encore là, intacte et vérifiable : la parole qui accomplit, le {{Shém|shem}} qui charge celui qui le porte, la racine de trois lettres qui tient un champ entier de sens. On ne ressuscite pas une langue perdue — on lit ce qui reste, et ce qui reste suffit."))}</p>
         </Block>
 
         <Block light=true>
@@ -187,7 +187,7 @@ pub fn Why() -> impl IntoView {
 
             <p class="drop-cap">{t("La dégradation a une histoire, et elle est datable. Elle ne commence pas au Moyen Âge ni à la Réforme. Elle commence pendant que le corpus s'écrit encore.")}</p>
             <p>{rich(t("Son nom est l'hellénisation. Et il faut d'emblée défaire l'image qu'on s'en fait : ce n'est pas une invasion culturelle imposée à un peuple qui résiste. C'est une adoption. Après Alexandre, le grec n'est pas la langue de l'occupant — c'est celle de la réussite. On l'apprend pour commercer, pour plaider, pour être lu. Le monde entier veut y entrer, et une partie de ==Yehudah== — la Judée — la première."))}</p>
-            <p>{rich(t("L'hellénisation n'apporte pas seulement une langue. Elle apporte un système complet, et il se tient : une école — la ~paideia~ —, un idéal du corps, une cité qui se gouverne, une physique, une métaphysique. Prendre la langue, c'est prendre le reste, parce que les mots de cette langue sont les mots de cette pensée. On ne peut pas dire ~psychē~ sans dire un peu Platon."))}</p>
+            <p>{rich(t("L'hellénisation n'apporte pas seulement une langue. Elle apporte un système complet, et il se tient : une école — la ~paideia~ —, un idéal du corps, une cité qui se gouverne, une physique, une métaphysique. Prendre la langue, c'est prendre le reste, parce que les mots de cette langue sont les mots de cette pensée. On ne peut pas dire ~psukhē~ sans dire un peu Platon."))}</p>
             <p>{t("C'est le mécanisme, et il n'a rien de violent : on garde le texte, on garde les fêtes, on garde le Temple — et l'on change la façon de penser ce qu'on garde. Voilà pourquoi la chose ne s'est vue de personne. Il n'y a pas eu de rupture à dater. Il y a eu une traduction, puis une école, puis un vocabulaire, puis un cadre.")}</p>
 
             <Timeline>
@@ -259,26 +259,26 @@ pub fn Why() -> impl IntoView {
 
             <Correspondences>
                 <Correspondence
-                    hebrew="נֶפֶשׁ" transliteration="nefesh"
+                    hebrew="נֶפֶשׁ" transliteration="nèfèsh"
                     direction=t("la gorge, le souffle — le principe vital concret et incarné")
-                    greek="ψυχή" greek_transliteration="psychē"
+                    greek="ψυχή" greek_transliteration="psukhē"
                     french=t("âme")
                 >
-                    <p>{rich(t("Le {{nefesh|nefesh}} est ce qui respire, désire et a faim. Il n'est pas dans le corps : il *est* le vivant. Or ~psychē~ avait déjà été travaillé par Platon, chez qui elle se sépare du corps et lui survit. Les animaux ont un {{nefesh|nefesh}} dans le texte hébreu — ce qui devient inintelligible dès qu'on lit « âme »."))}</p>
+                    <p>{rich(t("Le {{nèfèsh|nefesh}} est ce qui respire, désire et a faim. Il n'est pas dans le corps : il *est* le vivant. Or ~psukhē~ avait déjà été travaillé par Platon, chez qui elle se sépare du corps et lui survit. Les animaux ont un {{nèfèsh|nefesh}} dans le texte hébreu — ce qui devient inintelligible dès qu'on lit « âme »."))}</p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="טוֹב" transliteration="tov"
+                    hebrew="טוֹב" transliteration="tōv"
                     direction=t("pleinement ajusté à sa destination dans l'ordre")
                     greek="καλόν" greek_transliteration="kalon"
                     french=t("bon")
                 >
-                    <p>{rich(t("En ==Be-reʾshit== 1:4, la Septante rend {{tov|tov}} par ~kalon~ — « beau ». D'un verdict d'inspection, on passe à un jugement esthétique, puis, par le latin, à un jugement moral. {{Tov|tov}} ne dit ni la beauté ni la vertu : il dit que la chose accomplit sa fonction."))}</p>
+                    <p>{rich(t("En ==Bə-řéʾshīth== 1:4, la Septante rend {{tōv|tov}} par ~kalon~ — « beau ». D'un verdict d'inspection, on passe à un jugement esthétique, puis, par le latin, à un jugement moral. {{Tōv|tov}} ne dit ni la beauté ni la vertu : il dit que la chose accomplit sa fonction."))}</p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="תּוֹרָה" transliteration="torah"
-                    direction=t("l'instruction, la direction visée — de yarah, viser")
+                    hebrew="תּוֹרָה" transliteration="tōřāh"
+                    direction=t("l'instruction, la direction visée — de yāřāh, viser")
                     greek="νόμος" greek_transliteration="nomos"
                     french=t("la Loi")
                 >
@@ -286,44 +286,44 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="כָּבוֹד" transliteration="kavod"
-                    direction=t("le poids — de kaved, être lourd : la pesanteur d'une réalité dans l'ordre")
+                    hebrew="כָּבוֹד" transliteration="kāvōd"
+                    direction=t("le poids — de kāvéd, être lourd : la pesanteur d'une réalité dans l'ordre")
                     greek="δόξα" greek_transliteration="doxa"
                     french=t("gloire")
                 >
-                    <p>{rich(t("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kavod|kavod}} se mesure, elle ne se contemple pas."))}</p>
+                    <p>{rich(t("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kāvōd|kavod}} se mesure, elle ne se contemple pas."))}</p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="שְׁאוֹל" transliteration="Sheʾol"
+                    hebrew="שְׁאוֹל" transliteration="Shəʾōl"
                     direction=t("le domaine bas du silence et de l'attente, où descend tout mort")
                     greek="ᾅδης" greek_transliteration="hadēs"
                     french=t("l'enfer")
                 >
-                    <p>{rich(t("Au {{Sheʾol|sheʾol}}, les morts sont morts. Dans l'Hadès grec, les âmes des morts sont vivantes. D'un trait de plume, des morts sont devenus des vivants — et le lieu du silence est devenu, par le latin *infernus*, un lieu de tourment. On descend au {{Sheʾol|sheʾol}} ; on ne s'en envole pas."))}</p>
+                    <p>{rich(t("Au {{Shəʾōl|sheʾol}}, les morts sont morts. Dans l'Hadès grec, les âmes des morts sont vivantes. D'un trait de plume, des morts sont devenus des vivants — et le lieu du silence est devenu, par le latin *infernus*, un lieu de tourment. On descend au {{Shəʾōl|sheʾol}} ; on ne s'en envole pas."))}</p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="עוֹלָם" transliteration="ʿolam"
+                    hebrew="עוֹלָם" transliteration="ʿōlām"
                     direction=t("l'horizon qui se dérobe — la limite que le regard ne discerne pas")
                     greek="αἰών" greek_transliteration="aiōn"
                     french=t("éternité")
                 >
-                    <p>{rich(t("{{ʿOlam|ʿolam}} vient d'une racine de dissimulation : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose."))}</p>
+                    <p>{rich(t("{{ʿŌlām|ʿolam}} vient d'une racine de dissimulation : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose."))}</p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="צֶדֶק" transliteration="tsedeq"
+                    hebrew="צֶדֶק" transliteration="tsèdèq"
                     direction=t("la conformité structurelle au bon fonctionnement du réel")
-                    greek="δικαιοσύνη" greek_transliteration="dikaiosynē"
+                    greek="δικαιοσύνη" greek_transliteration="dikaiosunē"
                     french=t("justice")
                 >
-                    <p>{rich(t("~Dikaiosynē~ est une vertu de la cité, une qualité morale du sujet. {{Tsedeq|tsedeq}} est un état du monde : l'ordre juste, ce qui est ajusté. Tout le droit divin hébraïque se lit de travers dès qu'on remplace un état de l'ordre par une qualité de la personne."))}</p>
+                    <p>{rich(t("~Dikaiosunē~ est une vertu de la cité, une qualité morale du sujet. {{Tsèdèq|tsedeq}} est un état du monde : l'ordre juste, ce qui est ajusté. Tout le droit divin hébraïque se lit de travers dès qu'on remplace un état de l'ordre par une qualité de la personne."))}</p>
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="חַטָּאת" transliteration="chattah"
-                    direction=t("la déviation — de chata, rater sa cible")
+                    hebrew="חַטָּאת" transliteration="ḥātāʾ"
+                    direction=t("la déviation — de ḥātāʾ, rater sa cible")
                     greek="ἁμαρτία" greek_transliteration="hamartia"
                     french=t("péché")
                 >
@@ -331,7 +331,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="מַלְאָךְ" transliteration="mal'akh"
+                    hebrew="מַלְאָךְ" transliteration="malʾākh"
                     direction=t("l'envoyé mandaté — défini par sa mission, non par sa nature")
                     greek="ἄγγελος" greek_transliteration="angelos"
                     french=t("ange")
@@ -340,9 +340,15 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
             </Correspondences>
 
-            <p class="mt-14">{rich(t("Neuf mots, et ce ne sont pas les seuls. {{Ruaḥ|ruaḥ}}, {{berit|berit}}, {{kohen|kohen}}, {{ḥesed|ḥesed}}, {{mishpat|mishpat}} ont suivi le même chemin. Voilà pourquoi l'ONT en laisse un certain nombre debout, en hébreu, plutôt que de choisir entre deux mots faux."))}</p>
+            <p class="mt-14">{rich(t("Neuf mots, et ce ne sont pas les seuls. {{Řūaḥ|ruaḥ}}, {{bəřīth|berit}}, {{kohén|kohen}}, {{ḥèsèd|ḥesed}}, {{mishpāt|mishpat}} ont suivi le même chemin. Voilà pourquoi l'ONT en laisse un certain nombre debout, en hébreu, plutôt que de choisir entre deux mots faux."))}</p>
             <p class="mt-8">
-                <Link href=crate::domain::paths::lexicon(crate::interface::tree::current_tree())>{t("Les cent cinq intraduisibles, avec leur champ complet")}</Link>
+                <Link href=crate::domain::paths::lexicon(crate::interface::tree::current_tree())>{
+                    // Counted from the manifest, never written: the lexicon grows.
+                    t_with(
+                        "Les {0} intraduisibles, avec leur champ complet",
+                        &[count(env!("CORPUS_LEXIQUE").parse().unwrap_or(0), false)],
+                    )
+                }</Link>
             </p>
         </Block>
 
@@ -352,14 +358,14 @@ pub fn Why() -> impl IntoView {
 
             <p class="drop-cap">{t("Plus troublant encore que l'histoire de la Septante : le geste qui fonde l'ontologie grecque est décrit dans le corpus lui-même, au deuxième chapitre, et il y est décrit comme une rupture.")}</p>
 
-            {citer("Be-reʾshit 2:6", "bereshit", "bereshit-2", vec![6])}
+            {citer("Bə-řéʾshīth 2:6", "bereshit", "bereshit-2", vec![6])}
 
             <p>{rich(t("Il faut savoir ce que *connaître* veut dire en hébreu. *Yada* est toujours participatif et engageant : on ne connaît pas une chose en la regardant du dehors, on la connaît en étant dedans. L'adam possède déjà cette *da'at* — c'est depuis elle qu'il nomme les vivants, depuis l'intérieur de l'ordre."))}</p>
             <p>{rich(t("Ce que l'arbre propose n'est donc pas un supplément de connaissances. C'est une autre manière de connaître : se placer *au-dessus* de l'ordre pour le juger de façon autonome, au lieu d'y participer. Séparer, catégoriser, statuer depuis une position surplombante."))}</p>
 
             <Epigraph>{t("Le regard qui se met au-dessus du réel pour le découper en catégories — c'est l'arbre, et c'est le père de l'ontologie grecque.")}</Epigraph>
 
-            <p>{rich(t("Le corpus ne présente pas cela comme un progrès de la pensée. Il le présente comme la fracture d'un cosmos intégré, où tout était {{tov|tov}} parce que tout tenait sa place. Restituer l'ontologie hébraïque, ce n'est donc pas préférer une école à une autre. C'est revenir en deçà de la fracture."))}</p>
+            <p>{rich(t("Le corpus ne présente pas cela comme un progrès de la pensée. Il le présente comme la fracture d'un cosmos intégré, où tout était {{tōv|tov}} parce que tout tenait sa place. Restituer l'ontologie hébraïque, ce n'est donc pas préférer une école à une autre. C'est revenir en deçà de la fracture."))}</p>
         </Block>
 
         // ── VIII ──────────────────────────────────────────────────────────
@@ -372,7 +378,7 @@ pub fn Why() -> impl IntoView {
             <p class="drop-cap">{t("Prenez la phrase la plus connue de la littérature mondiale. « Au commencement, Dieu créa les cieux et la terre » suppose un atelier, de la matière première, un avant et un après. Rien de tout cela n'est dans le verbe hébreu.")}</p>
 
             <Comparison
-                cross_reference="Be-reʾshit 1:1"
+                cross_reference="Bə-řéʾshīth 1:1"
                 classic=t(SEGOND_1910)
                 source=t(SEGOND_SOURCE)
                 ont=bereshit_1_1()
@@ -381,12 +387,12 @@ pub fn Why() -> impl IntoView {
             <p class="mt-10">{t("L'hébreu distingue trois verbes là où le français n'en a qu'un, et la distinction est ontologique, pas stylistique.")}</p>
 
             <ul class="mt-8 m-0 list-none p-0">
-                <li class="border-t border-hairline py-5 first:border-t-0">{rich(t("{{Baraʾ|baraʾ}} — orchestrer. Inaugurer dans l'existence fonctionnelle, attribuer des rôles. Son sujet est toujours {{ʾElohim|ʾelohim}}, et jamais aucune matière première n'est mentionnée."))}</li>
-                <li class="border-t border-hairline py-5">{rich(t("{{ʿAsah|ʿasah}} — mettre en place. La dimension structurelle de la parole : sa réalisation concrète."))}</li>
-                <li class="border-t border-hairline py-5">{rich(t("{{Yatsar|yatsar}} — façonner. Le verbe du potier, matériel et artisanal, toujours suivi d'une matière première."))}</li>
+                <li class="border-t border-hairline py-5 first:border-t-0">{rich(t("{{Bāřāʾ|baraʾ}} — orchestrer. Inaugurer dans l'existence fonctionnelle, attribuer des rôles. Son sujet est toujours {{ʾĔlohīm|ʾelohim}}, et jamais aucune matière première n'est mentionnée."))}</li>
+                <li class="border-t border-hairline py-5">{rich(t("{{ʿĀsāh|ʿasah}} — mettre en place. La dimension structurelle de la parole : sa réalisation concrète."))}</li>
+                <li class="border-t border-hairline py-5">{rich(t("{{Yātsař|yatsar}} — façonner. Le verbe du potier, matériel et artisanal, toujours suivi d'une matière première."))}</li>
             </ul>
 
-            <p class="mt-10">{rich(t("{{Baraʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple. Et un Temple commence à exister le jour où l'on y entre pour y résider."))}</p>
+            <p class="mt-10">{rich(t("{{Bāřāʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple. Et un Temple commence à exister le jour où l'on y entre pour y résider."))}</p>
 
             <Epigraph>{t("Le récit ne raconte pas la fabrication de la matière. Il raconte la mise en ordre d'un sanctuaire.")}</Epigraph>
 
@@ -398,11 +404,11 @@ pub fn Why() -> impl IntoView {
             <SectionTitle number="XI" title=t("Ce qui distingue l'être humain") />
 
             <p class="drop-cap">{t("Demandez à n'importe qui ce qui sépare l'homme de l'animal, et vous entendrez : l'âme. C'est une réponse grecque, et le texte dit exactement le contraire.")}</p>
-            <p>{rich(t("Le {{nefesh|nefesh}} est commun. Les poissons, les oiseaux, les bêtes sont des {{nefesh|nefesh}} vivants, dans les mêmes termes que l'humain. Ce n'est donc pas là que passe la ligne."))}</p>
+            <p>{rich(t("Le {{nèfèsh|nefesh}} est commun. Les poissons, les oiseaux, les bêtes sont des {{nèfèsh|nefesh}} vivants, dans les mêmes termes que l'humain. Ce n'est donc pas là que passe la ligne."))}</p>
 
-            {citer("Be-reʾshit 1:26", "bereshit", "bereshit-1", vec![26])}
+            {citer("Bə-řéʾshīth 1:26", "bereshit", "bereshit-1", vec![26])}
 
-            <p>{rich(t("Elle passe par le {{tselem|tselem}}. Dans tout le Proche-Orient ancien, un *tselem* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tselem|tselem}} d'{{ʾElohim|ʾelohim}} sur la Terre."))}</p>
+            <p>{rich(t("Elle passe par le {{tselem|tselem}}. Dans tout le Proche-Orient ancien, un *tselem* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tselem|tselem}} d'{{ʾĔlohīm|ʾelohim}} sur la Terre."))}</p>
 
             <Principle punchline=true>{t("Ce qui distingue l'humain n'est pas une substance immatérielle logée en lui. C'est une charge : il est le vice-roi du cosmos, et il en répond.")}</Principle>
 
@@ -457,7 +463,7 @@ pub fn Why() -> impl IntoView {
 
             <p class="drop-cap">{t("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.")}</p>
             <p>{rich(t("Le filtre n'est donc pas canonique. Il est ontologique, et il tient en une question : *ce texte pense-t-il en hébreu, ou en grec ?* Entre tout texte hébreu ou araméen antique qui éclaire le cosmos hébreu depuis l'intérieur. Sort tout texte qui a absorbé les catégories hellénistiques — fût-il d'auteur juif, comme Philon d'Alexandrie ou la *Sagesse de Salomon*. La distinction canon / apocryphe n'existe pas dans l'ONT."))}</p>
-            <p>{rich(t("Le corpus porte un nom hébreu, la ==Kenesset== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Torah== institue, les ==Nevi'im== (les Prophètes) lisent l'alliance dans l'histoire, les ==Ketouvim== (les Écrits) habitent l'expérience, et les ==Nistarot== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qaraʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom."))}</p>
+            <p>{rich(t("Le corpus porte un nom hébreu, la ==Kenesset== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Torah== institue, les ==Nevi'im== (les Prophètes) lisent l'alliance dans l'histoire, les ==Ketouvim== (les Écrits) habitent l'expérience, et les ==Nistarot== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qāřāʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom."))}</p>
 
             <Epigraph>{t("Ramener ce qui a été perdu depuis d'anciens temps — les choses dont le monde n'a même pas conscience qu'il ne sait pas.")}</Epigraph>
 
