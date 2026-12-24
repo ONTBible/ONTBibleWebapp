@@ -60,14 +60,13 @@ pub fn Read() -> impl IntoView {
         <Head
             // Même règle qu'au lexique : « Lire » nomme une action dans une
             // navigation, il ne nomme pas un contenu pour un moteur.
-            title="Lire le corpus hébreu et araméen"
+            title=crate::interface::lang::t("Lire le corpus hébreu et araméen")
             // Le total aussi vient du pipeline : le plan du corpus se
             // remanie, et une description qui l'écrit à la main mentirait au
             // premier remaniement — dans un résultat de recherche, là où
             // personne ne la relit.
             description=format!(
-                "Le corpus de La Bible ONT — les {} livres du Kenesset et de la Berit \
-                 Hadashah, et l'état de leur restitution.",
+                "Le corpus de La Bible ONT — les {} livres du Kenesset et de la Berit Hadashah, et l'état de leur restitution.",
                 crate::domain::numbers::in_words(env!("CORPUS_LIVRES").parse().unwrap_or(0)),
             )
             path=crate::domain::paths::bible(crate::interface::tree::current_tree())
@@ -85,7 +84,7 @@ pub fn Read() -> impl IntoView {
         // corpus à qui arrive de l'accueil, là où l'app s'adresse à qui revient.
         <ReadingPage
             list=true
-            title="La Bible ONT"
+            title=crate::interface::lang::t("La Bible ONT")
             // **La recherche est ici, et non dans la barre d'onglets.** C'est
             // la place que `BibleTab` lui donne — en haut à droite, et sur la
             // Bible seulement. Arbitré par l'auteur le 29 septembre 2026 :

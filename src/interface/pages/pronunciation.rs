@@ -41,9 +41,8 @@ pub fn Pronunciation() -> impl IntoView {
 
     view! {
         <Head
-            title="Prononcer l'hébreu translittéré"
-            description="Les cinq sons que le français n'a pas, et comment lire \
-                         ḥokhmah, malʾakh ou Chanokh sans se tromper."
+            title=crate::interface::lang::t("Prononcer l'hébreu translittéré")
+            description=crate::interface::lang::t("Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.")
             path=crate::domain::paths::pronunciation(crate::interface::tree::current_tree())
         />
 
@@ -81,11 +80,10 @@ fn Absent() -> impl IntoView {
         <ReadingPage
                                 corpus=true
             fil=vec![(crate::domain::paths::lexicon(crate::interface::tree::current_tree()), "Lexique".to_string())]
-            title="Comment se prononce ce qui est écrit"
+            title=crate::interface::lang::t("Comment se prononce ce qui est écrit")
         >
             <p>
-                "Cette feuille expliquera comment se prononce ce qui est écrit. "
-                "Elle n'est pas encore publiée."
+                {crate::interface::lang::t("Cette feuille expliquera comment se prononce ce qui est écrit. Elle n'est pas encore publiée.")}
             </p>
         </ReadingPage>
     }
@@ -112,10 +110,7 @@ mod tests {
         let lexicon = EmbeddedLexicon::load().expect("le lexique s'ouvre");
         assert!(
             lexicon.entry("prononciation").is_none(),
-            "une fiche s'appelle « prononciation » : elle est masquée par la \
-             route de la feuille, qui passe avant celle des fiches dans \
-             `app.rs`. Renommer l'une des deux — la feuille est la moins \
-             coûteuse à déplacer."
+            "une fiche s'appelle « prononciation » : elle est masquée par la route de la feuille, qui passe avant celle des fiches dans `app.rs`. Renommer l'une des deux — la feuille est la moins coûteuse à déplacer."
         );
     }
 

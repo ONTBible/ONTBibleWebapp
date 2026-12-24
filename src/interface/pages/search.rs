@@ -38,9 +38,8 @@ pub fn Search() -> impl IntoView {
 
     view! {
         <Head
-            title="Rechercher dans le corpus hébreu"
-            description="Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, \
-                         ou en hébreu. Les résultats mènent au verset."
+            title=crate::interface::lang::t("Rechercher dans le corpus hébreu")
+            description=crate::interface::lang::t("Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, ou en hébreu. Les résultats mènent au verset.")
             path=crate::domain::paths::search(crate::interface::tree::current_tree())
         />
         // ## C'est un écran de la webapp, et ce paragraphe disait le contraire
@@ -67,13 +66,13 @@ pub fn Search() -> impl IntoView {
         // Ce que l'ancien montage avait raison de vouloir : que le champ soit
         // **immédiatement là**. Il l'est — premier objet sous le titre, sans
         // un écran de défilement devant lui.
-        <ReadingPage list=true corpus=true hebrew_corpus=true title="Rechercher">
+        <ReadingPage list=true corpus=true hebrew_corpus=true title=crate::interface::lang::t("Rechercher")>
             // Un vrai formulaire, en `GET`. Sans JavaScript il marche quand
             // même : le navigateur compose l'adresse, le serveur rend la page.
             // C'est le même chemin que celui d'un lien partagé.
             <form method="get" action=crate::domain::paths::search(crate::interface::tree::current_tree()) role="search" class="mb-8">
                 <label class="block">
-                    <span class="sr-only">"Le mot à chercher"</span>
+                    <span class="sr-only">{crate::interface::lang::t("Le mot à chercher")}</span>
                     <input
                         type="search"
                         name="q"
@@ -130,7 +129,7 @@ pub fn Search() -> impl IntoView {
                         type="submit"
                         class="pressed glass shrink-0 rounded-full px-5 py-1.5 font-heading text-sm text-accent"
                     >
-                        "Chercher"
+                        {crate::interface::lang::t("Chercher")}
                     </button>
                 </div>
             </form>
@@ -143,7 +142,7 @@ pub fn Search() -> impl IntoView {
                     if word.trim().chars().count() < MINIMUM {
                         return view! {
                             <p class="text-ink-soft">
-                                "Deux lettres au moins. Une seule ramènerait la moitié du corpus."
+                                {crate::interface::lang::t("Deux lettres au moins. Une seule ramènerait la moitié du corpus.")}
                             </p>
                         }
                             .into_any();
@@ -152,16 +151,14 @@ pub fn Search() -> impl IntoView {
                     if list.is_empty() {
                         return view! {
                             <p class="text-ink-soft">
-                                "Rien pour «\u{202f}" {word} "\u{202f}». Le corpus compte "
-                                {crate::domain::numbers::in_words(
-                                    env!("CORPUS_LIVRES_ECRITS").parse().unwrap_or(0),
+                                {crate::interface::lang::t_with(
+                                    "Rien pour « {0} ». Le corpus compte {1} livres sur {2} : ce mot est peut-être dans un livre qui n'est pas encore traduit.",
+                                    &[
+                                        word.clone(),
+                                        crate::interface::lang::count(env!("CORPUS_LIVRES_ECRITS").parse().unwrap_or(0), false),
+                                        crate::interface::lang::count(env!("CORPUS_LIVRES").parse().unwrap_or(0), false),
+                                    ],
                                 )}
-                                " livres sur "
-                                {crate::domain::numbers::in_words(
-                                    env!("CORPUS_LIVRES").parse().unwrap_or(0),
-                                )}
-                                " : ce mot est peut-être dans un livre qui n'est pas \
-                                 encore traduit."
                             </p>
                         }
                             .into_any();
@@ -264,7 +261,7 @@ fn SearchHitRow(t: crate::api::SearchHitDto) -> impl IntoView {
                     .in_gloss
                     .then(|| {
                         view! {
-                            <span class="shrink-0 text-sm text-ink-soft/70">"dans une glose"</span>
+                            <span class="shrink-0 text-sm text-ink-soft/70">{crate::interface::lang::t("dans une glose")}</span>
                         }
                     })}
             </div>

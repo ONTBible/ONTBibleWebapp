@@ -91,19 +91,17 @@ pub fn Entry() -> impl IntoView {
                         };
                         let description = if distinct_rendering {
                             format!(
-                                "{}{quoted_hebrew}{cited_rendering}. Un intraduisible hébreu de La \
-                                 Bible ONT : ce qu'il porte{cited_occurrences}.",
+                                "{}{quoted_hebrew}{cited_rendering}. Un intraduisible hébreu de La Bible ONT : ce qu'il porte{cited_occurrences}.",
                                 e.title,
                             )
                         } else {
                             format!(
-                                "{}{quoted_hebrew} — {} que La Bible ONT laisse debout : ce \
-                                 qu'il porte, pourquoi il ne se traduit pas{cited_occurrences}.",
+                                "{}{quoted_hebrew} — {} que La Bible ONT laisse debout : ce qu'il porte, pourquoi il ne se traduit pas{cited_occurrences}.",
                                 e.title,
                                 if e.is_name {
-                                    "le nom propre hébreu"
+                                    {crate::interface::lang::t("le nom propre hébreu")}
                                 } else {
-                                    "l'intraduisible hébreu"
+                                    {crate::interface::lang::t("l'intraduisible hébreu")}
                                 },
                             )
                         };
@@ -135,9 +133,9 @@ pub fn Entry() -> impl IntoView {
                                         "{}, {}",
                                         e.title,
                                         if e.is_name {
-                                            "nom propre hébreu"
+                                            {crate::interface::lang::t("nom propre hébreu")}
                                         } else {
-                                            "l'intraduisible hébreu"
+                                            {crate::interface::lang::t("l'intraduisible hébreu")}
                                         }
                                     )
                                 }
@@ -260,8 +258,8 @@ fn Absent() -> impl IntoView {
 
     view! {
         <Head
-            title="Fiche introuvable"
-            description="Ce terme n'a pas de fiche dans le lexique."
+            title=crate::interface::lang::t("Fiche introuvable")
+            description=crate::interface::lang::t("Ce terme n'a pas de fiche dans le lexique.")
             path=crate::domain::paths::lexicon(crate::interface::tree::current_tree())
             no_index=true
         />
@@ -269,12 +267,11 @@ fn Absent() -> impl IntoView {
         <ReadingPage
                                 corpus=true
             fil=vec![(crate::domain::paths::lexicon(crate::interface::tree::current_tree()), "Lexique".to_string())]
-            kicker="Les intraduisibles"
-            title="Ce terme n'a pas de fiche"
+            kicker=crate::interface::lang::t("Les intraduisibles")
+            title=crate::interface::lang::t("Ce terme n'a pas de fiche")
         >
             <p class="text-ink-soft text-pretty">
-                "Le lexique porte les termes que la restitution a choisi de laisser debout. \
-                 Celui-ci n'en fait pas partie — ou pas encore."
+                {crate::interface::lang::t("Le lexique porte les termes que la restitution a choisi de laisser debout. Celui-ci n'en fait pas partie — ou pas encore.")}
             </p>
         </ReadingPage>
     }

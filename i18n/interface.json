@@ -15,6 +15,14 @@
     "ja": "アクセシビリティ",
     "zh-Hans": "无障碍"
   },
+  "Ajouter une passkey": {
+    "en": "Add a passkey",
+    "es": "Añadir una llave de acceso",
+    "de": "Passkey hinzufügen",
+    "he": "הוספת מפתח גישה",
+    "ja": "パスキーを追加",
+    "zh-Hans": "添加通行密钥"
+  },
   "Assistance": {
     "en": "Support",
     "es": "Asistencia",
@@ -23,6 +31,38 @@
     "ja": "サポート",
     "zh-Hans": "帮助"
   },
+  "Ce livre n'a pas encore été restitué.": {
+    "en": "This book has not been restored yet.",
+    "es": "Este libro aún no ha sido restituido.",
+    "de": "Dieses Buch ist noch nicht wiederhergestellt.",
+    "he": "הספר הזה עוד לא שוחזר.",
+    "ja": "この書はまだ復元されていません。",
+    "zh-Hans": "此书尚未复原。"
+  },
+  "Ce livre n'est pas encore là": {
+    "en": "This book is not here yet",
+    "es": "Este libro aún no está aquí",
+    "de": "Dieses Buch ist noch nicht da",
+    "he": "הספר הזה עוד לא כאן",
+    "ja": "この書はまだありません",
+    "zh-Hans": "此书尚未上线"
+  },
+  "Ce passage n'a pas encore été restitué.": {
+    "en": "This passage has not been restored yet.",
+    "es": "Este pasaje aún no ha sido restituido.",
+    "de": "Diese Stelle ist noch nicht wiederhergestellt.",
+    "he": "הקטע הזה עוד לא שוחזר.",
+    "ja": "この箇所はまだ復元されていません。",
+    "zh-Hans": "这段经文尚未复原。"
+  },
+  "Ce passage n'est pas encore là": {
+    "en": "This passage is not here yet",
+    "es": "Este pasaje aún no está aquí",
+    "de": "Diese Stelle ist noch nicht da",
+    "he": "הקטע הזה עוד לא כאן",
+    "ja": "この箇所はまだありません",
+    "zh-Hans": "这段经文尚未上线"
+  },
   "Ce que l'ONT n'est pas": {
     "en": "What the ONT is not",
     "es": "Lo que la ONT no es",
@@ -30,6 +70,38 @@
     "he": "מה ONT איננו",
     "ja": "ONTではないもの",
     "zh-Hans": "ONT 不是什么"
+  },
+  "Ce terme n'a pas de fiche": {
+    "en": "This term has no entry",
+    "es": "Este término no tiene ficha",
+    "de": "Dieser Begriff hat keinen Eintrag",
+    "he": "למונח הזה אין ערך",
+    "ja": "この語には項目がありません",
+    "zh-Hans": "此词没有词条"
+  },
+  "Ce terme n'a pas de fiche dans le lexique.": {
+    "en": "This term has no entry in the lexicon.",
+    "es": "Este término no tiene ficha en el léxico.",
+    "de": "Dieser Begriff hat keinen Eintrag im Lexikon.",
+    "he": "למונח הזה אין ערך במילון.",
+    "ja": "この語には辞典の項目がありません。",
+    "zh-Hans": "此词在词典中没有词条。"
+  },
+  "Ces fonctions demandent un serveur. La lecture, elle, ne demande aucun compte.": {
+    "en": "These features need a server. Reading needs no account.",
+    "es": "Estas funciones necesitan un servidor. La lectura no necesita ninguna cuenta.",
+    "de": "Diese Funktionen brauchen einen Server. Das Lesen braucht kein Konto.",
+    "he": "התכונות האלה דורשות שרת. הקריאה אינה דורשת חשבון.",
+    "ja": "これらの機能にはサーバーが必要です。読むことにアカウントは要りません。",
+    "zh-Hans": "这些功能需要服务器。阅读则无需任何账户。"
+  },
+  "Cette feuille expliquera comment se prononce ce qui est écrit. Elle n'est pas encore publiée.": {
+    "en": "This sheet will explain how what is written is pronounced. It is not published yet.",
+    "es": "Esta hoja explicará cómo se pronuncia lo que está escrito. Aún no está publicada.",
+    "de": "Dieses Blatt wird erklären, wie das Geschriebene ausgesprochen wird. Es ist noch nicht veröffentlicht.",
+    "he": "הדף הזה יסביר איך הוגים את מה שכתוב. הוא עוד לא פורסם.",
+    "ja": "このシートは、書かれたものの発音を説明します。まだ公開されていません。",
+    "zh-Hans": "这一页将说明所写文字如何发音。尚未发布。"
   },
   "Cette page n'existe pas": {
     "en": "This page does not exist",
@@ -47,6 +119,22 @@
     "ja": "このページは存在しません。",
     "zh-Hans": "此页面不存在。"
   },
+  "Cette partie du corpus n'existe pas.": {
+    "en": "This part of the corpus does not exist.",
+    "es": "Esta parte del corpus no existe.",
+    "de": "Diesen Teil des Korpus gibt es nicht.",
+    "he": "החלק הזה של הקורפוס אינו קיים.",
+    "ja": "コーパスのこの部分は存在しません。",
+    "zh-Hans": "语料的这一部分不存在。"
+  },
+  "Cette partie n'existe pas": {
+    "en": "This part does not exist",
+    "es": "Esta parte no existe",
+    "de": "Diesen Teil gibt es nicht",
+    "he": "החלק הזה אינו קיים",
+    "ja": "この部分は存在しません",
+    "zh-Hans": "这一部分不存在"
+  },
   "Chercher": {
     "en": "Search",
     "es": "Buscar",
@@ -54,6 +142,14 @@
     "he": "חיפוש",
     "ja": "検索",
     "zh-Hans": "搜索"
+  },
+  "Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, ou en hébreu. Les résultats mènent au verset.": {
+    "en": "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
+    "es": "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
+    "de": "Ein Wort in der ONT-Bibel suchen — im Text, in den Glossen oder auf Hebräisch. Die Treffer führen zum Vers.",
+    "he": "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
+    "ja": "ONT聖書の中で語を検索 — 本文、注解、またはヘブライ語で。結果は該当の節へ導きます。",
+    "zh-Hans": "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。"
   },
   "Conditions": {
     "en": "Terms",
@@ -87,6 +183,22 @@
     "ja": "語の分割は両端揃えを引き締め、狭い段に生じる白い隙間を消します。初期設定ではオフです。分割は語を切り刻み、文字を大きくして読む人ほど、切れ目は減らずに増えるからです。",
     "zh-Hans": "断词能收紧两端对齐，消除窄栏里的白色缝隙。默认关闭：断词会把词切碎，而为了看清而放大文字的人，得到的断口只会更多，不会更少。"
   },
+  "D'autres façons de se connecter arrivent.": {
+    "en": "Other ways to sign in are coming.",
+    "es": "Llegan otras formas de iniciar sesión.",
+    "de": "Weitere Anmeldewege kommen.",
+    "he": "דרכים נוספות להתחבר בדרך.",
+    "ja": "他のサインイン方法も準備中です。",
+    "zh-Hans": "更多登录方式即将推出。"
+  },
+  "Deux lettres au moins. Une seule ramènerait la moitié du corpus.": {
+    "en": "Two letters at least. A single one would bring back half the corpus.",
+    "es": "Dos letras como mínimo. Una sola traería la mitad del corpus.",
+    "de": "Mindestens zwei Buchstaben. Ein einziger brächte das halbe Korpus.",
+    "he": "לפחות שתי אותיות. אות אחת הייתה מחזירה חצי מהקורפוס.",
+    "ja": "2文字以上で。1文字ではコーパスの半分が出てきます。",
+    "zh-Hans": "至少两个字母。只输一个会带回半个语料。"
+  },
   "Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.": {
     "en": "It touches only the text, never the navigation or this panel: chrome that grows with the body eats the room where the text is shown. The browser's zoom enlarges everything, and the two multiply.",
     "es": "Solo toca el texto, nunca la navegación ni este panel: una interfaz que crece con el cuerpo se come el espacio donde se muestra el texto. El zoom del navegador, en cambio, lo agranda todo, y los dos se multiplican.",
@@ -94,6 +206,22 @@
     "he": "הוא נוגע רק בטקסט, לעולם לא בניווט או בחלונית הזו: ממשק שגדל עם גוף הטקסט אוכל את המקום שבו הטקסט מוצג. הזום של הדפדפן מגדיל הכול, והשניים מוכפלים זה בזה.",
     "ja": "変わるのは本文だけで、ナビゲーションやこのパネルは変わりません。本文とともに大きくなる操作部は、本文を表示する場所を奪ってしまうからです。ブラウザのズームはすべてを拡大し、二つは掛け合わされます。",
     "zh-Hans": "它只改变正文，从不改变导航和这个面板：随正文一起变大的界面，会挤占正文显示的位置。浏览器的缩放则放大一切，两者相乘。"
+  },
+  "Filtrer par couleur": {
+    "en": "Filter by color",
+    "es": "Filtrar por color",
+    "de": "Nach Farbe filtern",
+    "he": "סינון לפי צבע",
+    "ja": "色で絞り込む",
+    "zh-Hans": "按颜色筛选"
+  },
+  "Intraduisibles et noms propres hébreux": {
+    "en": "Untranslatables and Hebrew proper names",
+    "es": "Intraducibles y nombres propios hebreos",
+    "de": "Unübersetzbares und hebräische Eigennamen",
+    "he": "בלתי־מתורגמים ושמות פרטיים עבריים",
+    "ja": "翻訳不能語とヘブライ語の固有名詞",
+    "zh-Hans": "不可译词与希伯来专有名词"
   },
   "Introuvable": {
     "en": "Not found",
@@ -118,6 +246,14 @@
     "he": "להתקין",
     "ja": "インストール",
     "zh-Hans": "去安装"
+  },
+  "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.": {
+    "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
+    "es": "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
+    "de": "Die ONT-Bibel ist eine Wiederherstellung im Werden. Das Korpus wächst, sobald die Einheiten abgeschlossen sind.",
+    "he": "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
+    "ja": "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
+    "zh-Hans": "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。"
   },
   "La Bible ONT — accueil": {
     "en": "ONT Bible — home",
@@ -159,13 +295,21 @@
     "ja": "サイドバーの幅",
     "zh-Hans": "侧边栏宽度"
   },
+  "Le corpus": {
+    "en": "The corpus",
+    "es": "El corpus",
+    "de": "Das Korpus",
+    "he": "הקורפוס",
+    "ja": "コーパス",
+    "zh-Hans": "语料"
+  },
   "Le corpus et l'application": {
     "en": "The corpus and the app",
     "es": "El corpus y la aplicación",
     "de": "Der Korpus und die App",
     "he": "הקורפוס והאפליקציה",
     "ja": "コーパスとアプリ",
-    "zh-Hans": "文本与应用"
+    "zh-Hans": "语料与应用"
   },
   "Le corpus et le code sont ": {
     "en": "The corpus and the code are ",
@@ -173,7 +317,23 @@
     "de": "Korpus und Code sind ",
     "he": "הקורפוס והקוד ",
     "ja": "コーパスとコードは",
-    "zh-Hans": "文本与代码均已"
+    "zh-Hans": "语料与代码均已"
+  },
+  "Le lexique porte les termes que la restitution a choisi de laisser debout. Celui-ci n'en fait pas partie — ou pas encore.": {
+    "en": "The lexicon holds the terms the restoration chose to leave standing. This one is not among them — or not yet.",
+    "es": "El léxico recoge los términos que la restitución eligió dejar en pie. Este no está entre ellos — o todavía no.",
+    "de": "Das Lexikon führt die Begriffe, die die Wiederherstellung stehen ließ. Dieser gehört nicht dazu — oder noch nicht.",
+    "he": "המילון נושא את המונחים שהשחזור בחר להשאיר עומדים. המונח הזה אינו ביניהם — או עוד לא.",
+    "ja": "辞典には、復元があえて訳さずに残した語が収められています。この語はそこに含まれていません——少なくとも、まだ。",
+    "zh-Hans": "词典收录复原工作选择原样保留的词语。此词不在其中——或者尚未收录。"
+  },
+  "Le lien est peut-être ancien, ou l'unité n'a pas encore été traduite. Le sommaire dit ce qui se lit aujourd'hui.": {
+    "en": "The link may be old, or the unit has not been translated yet. The contents say what can be read today.",
+    "es": "Puede que el enlace sea antiguo, o que la unidad aún no esté traducida. El índice dice lo que se puede leer hoy.",
+    "de": "Der Link ist vielleicht alt, oder die Einheit ist noch nicht übersetzt. Das Inhaltsverzeichnis sagt, was sich heute lesen lässt.",
+    "he": "ייתכן שהקישור ישן, או שהיחידה עוד לא תורגמה. התוכן מראה מה אפשר לקרוא היום.",
+    "ja": "リンクが古いか、その単元がまだ翻訳されていないのかもしれません。目次に、いま読めるものがあります。",
+    "zh-Hans": "链接也许已经过时，或者该单元尚未译出。目录列出了现在可读的内容。"
   },
   "Le lien est peut-être ancien, ou le passage n'a pas encore été traduit.": {
     "en": "The link may be old, or the passage has not been translated yet.",
@@ -183,6 +343,22 @@
     "ja": "リンクが古いか、その箇所がまだ翻訳されていないのかもしれません。",
     "zh-Hans": "链接也许已经过时，或者这段经文尚未译出。"
   },
+  "Le mot à chercher": {
+    "en": "The word to search for",
+    "es": "La palabra que buscar",
+    "de": "Das gesuchte Wort",
+    "he": "המילה לחיפוש",
+    "ja": "検索する語",
+    "zh-Hans": "要查找的词"
+  },
+  "Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.": {
+    "en": "The plan of the corpus is being reshaped: yesterday's address may name a part that has changed its name. The contents give today's.",
+    "es": "El plan del corpus se reorganiza: una dirección de ayer puede nombrar una parte que ha cambiado de nombre. El índice dice las de hoy.",
+    "de": "Der Aufbau des Korpus wird umgestaltet: Eine Adresse von gestern kann einen Teil nennen, der umbenannt wurde. Das Inhaltsverzeichnis nennt die heutigen.",
+    "he": "מבנה הקורפוס משתנה: כתובת מאתמול יכולה לציין חלק ששמו שונה. התוכן מראה את החלקים של היום.",
+    "ja": "コーパスの構成は組み替えられています。以前のアドレスが、名前の変わった部分を指していることがあります。目次に現在の部分があります。",
+    "zh-Hans": "语料的结构正在调整：旧的地址可能指向已更名的部分。目录列出了现在的各部分。"
+  },
   "Le pourquoi": {
     "en": "The why",
     "es": "El porqué",
@@ -190,6 +366,46 @@
     "he": "הלמה",
     "ja": "なぜ",
     "zh-Hans": "缘由"
+  },
+  "Le site": {
+    "en": "The site",
+    "es": "El sitio",
+    "de": "Die Website",
+    "he": "האתר",
+    "ja": "サイト",
+    "zh-Hans": "网站"
+  },
+  "Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.": {
+    "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
+    "es": "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
+    "de": "Der Vers des Tages der ONT-Bibel, und was die Versammlung der Lesenden tragen wird.",
+    "he": "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
+    "ja": "ONT聖書の今日の一節と、読者の集いがこれから担うもの。",
+    "zh-Hans": "ONT圣经的每日经文，以及读者聚会将承载的内容。"
+  },
+  "Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.": {
+    "en": "The five sounds French lacks, and how to read ḥokhmah, malʾakh or Chanokh without stumbling.",
+    "es": "Los cinco sonidos que el francés no tiene, y cómo leer ḥokhmah, malʾakh o Chanokh sin equivocarse.",
+    "de": "Die fünf Laute, die das Französische nicht hat, und wie man ḥokhmah, malʾakh oder Chanokh richtig liest.",
+    "he": "חמשת הצלילים שאין בצרפתית, ואיך לקרוא ḥokhmah, malʾakh או Chanokh בלי לטעות.",
+    "ja": "フランス語にない五つの音と、ḥokhmah、malʾakh、Chanokh を正しく読む方法。",
+    "zh-Hans": "法语没有的五个音，以及如何准确读出 ḥokhmah、malʾakh 或 Chanokh。"
+  },
+  "Les intraduisibles": {
+    "en": "The untranslatables",
+    "es": "Los intraducibles",
+    "de": "Das Unübersetzbare",
+    "he": "הבלתי־מתורגמים",
+    "ja": "翻訳不能語",
+    "zh-Hans": "不可译词"
+  },
+  "Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.": {
+    "en": "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
+    "es": "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
+    "de": "Das Unübersetzbare und die hebräischen Eigennamen der ONT-Bibel — die stehen gelassenen Wörter, und warum.",
+    "he": "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
+    "ja": "ONT聖書の翻訳不能語とヘブライ語の固有名詞——訳さずに残した語と、その理由。",
+    "zh-Hans": "ONT圣经中的不可译词与希伯来专有名词——原样保留的词语，以及缘由。"
   },
   "Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.": {
     "en": "The app's four skins, identical. Mystique was born here, the site's aubergine night, and was carried over to the phone; the other three make the opposite journey.",
@@ -199,6 +415,14 @@
     "ja": "アプリの四つの外観を、そのままに。ミスティークはここで生まれたサイトの茄子色の夜で、のちに電話へ移されました。他の三つは逆の道をたどっています。",
     "zh-Hans": "应用的四种外观，原样呈现。Mystique 诞生于此，是网站的茄紫之夜，后来被搬到手机上；其余三种则走了相反的路。"
   },
+  "Les réglages s'ouvrent aussi par le bouton « aA » d'un chapitre, au moment où l'on décide d'éteindre une glose.": {
+    "en": "The settings also open from a chapter's “aA” button, at the moment you decide to turn off a gloss.",
+    "es": "Los ajustes también se abren con el botón «aA» de un capítulo, en el momento en que uno decide apagar una glosa.",
+    "de": "Die Einstellungen öffnen sich auch über die Taste „aA“ eines Kapitels, in dem Moment, in dem man eine Glosse ausblenden will.",
+    "he": "ההגדרות נפתחות גם מכפתור ״aA״ של פרק, ברגע שמחליטים לכבות ביאור.",
+    "ja": "設定は各章の「aA」ボタンからも開けます。注解を消したいと思ったその場で。",
+    "zh-Hans": "设置也可以从章节的「aA」按钮打开，就在你决定关闭某条注解的时候。"
+  },
   "Les six familles sont embarquées avec le site, en trois coupes chacune — l'italique de la translittération est dessinée, jamais penchée à la main. Georgia vient de votre appareil.": {
     "en": "The six families ship with the site, in three cuts each: the italic of the transliteration is drawn, never slanted by hand. Georgia comes from your device.",
     "es": "Las seis familias vienen con el sitio, en tres cortes cada una: la cursiva de la transliteración está dibujada, nunca inclinada a mano. Georgia viene de su dispositivo.",
@@ -207,6 +431,14 @@
     "ja": "六つの書体ファミリーはサイトに同梱され、それぞれ三つのウェイトを持ちます。翻字のイタリックは描かれたもので、機械的に傾けたものではありません。Georgia はお使いの端末のものです。",
     "zh-Hans": "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。"
   },
+  "Les ḥuqqot de La Bible ONT — les régularités de l'ontologie hébraïque, énoncées comme des nécessités.": {
+    "en": "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
+    "es": "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
+    "de": "Die ḥuqqot der ONT-Bibel — die Gesetzmäßigkeiten der hebräischen Ontologie, als Notwendigkeiten ausgesprochen.",
+    "he": "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
+    "ja": "ONT聖書のフッコート——ヘブライ的存在論の規則性を、必然として言い表したもの。",
+    "zh-Hans": "ONT圣经的 ḥuqqot——希伯来本体论的规律，以必然的形式陈述。"
+  },
   "Lire": {
     "en": "Read",
     "es": "Leer",
@@ -214,6 +446,14 @@
     "he": "קריאה",
     "ja": "読む",
     "zh-Hans": "阅读"
+  },
+  "Lire le corpus hébreu et araméen": {
+    "en": "Read the Hebrew and Aramaic corpus",
+    "es": "Leer el corpus hebreo y arameo",
+    "de": "Das hebräische und aramäische Korpus lesen",
+    "he": "לקרוא את הקורפוס העברי והארמי",
+    "ja": "ヘブライ語・アラム語のコーパスを読む",
+    "zh-Hans": "阅读希伯来文与亚兰文语料"
   },
   "Mentions et code source": {
     "en": "Notices and source code",
@@ -238,6 +478,14 @@
     "he": "ניווט ראשי",
     "ja": "メインナビゲーション",
     "zh-Hans": "主导航"
+  },
+  "Notes de traduction": {
+    "en": "Translation notes",
+    "es": "Notas de traducción",
+    "de": "Übersetzungsnotizen",
+    "he": "הערות תרגום",
+    "ja": "翻訳ノート",
+    "zh-Hans": "翻译笔记"
   },
   "Ouvrir": {
     "en": "Open",
@@ -271,13 +519,85 @@
     "ja": "ページが見つかりません",
     "zh-Hans": "页面未找到"
   },
+  "Partie introuvable": {
+    "en": "Part not found",
+    "es": "Parte no encontrada",
+    "de": "Teil nicht gefunden",
+    "he": "החלק לא נמצא",
+    "ja": "部分が見つかりません",
+    "zh-Hans": "未找到该部分"
+  },
+  "Passage introuvable": {
+    "en": "Passage not found",
+    "es": "Pasaje no encontrado",
+    "de": "Stelle nicht gefunden",
+    "he": "הקטע לא נמצא",
+    "ja": "箇所が見つかりません",
+    "zh-Hans": "未找到该经文"
+  },
+  "Passkeys": {
+    "en": "Passkeys",
+    "es": "Llaves de acceso",
+    "de": "Passkeys",
+    "he": "מפתחות גישה",
+    "ja": "パスキー",
+    "zh-Hans": "通行密钥"
+  },
+  "Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.": {
+    "en": "To add a passkey, sign in again first — the sign-in must be less than ten minutes old. Then tap “Add” again.",
+    "es": "Para añadir una llave de acceso, vuelva a iniciar sesión primero — el inicio de sesión debe tener menos de diez minutos. Luego toque «Añadir» de nuevo.",
+    "de": "Um einen Passkey hinzuzufügen, melden Sie sich zuerst erneut an — die Anmeldung darf höchstens zehn Minuten alt sein. Tippen Sie dann erneut auf „Hinzufügen“.",
+    "he": "כדי להוסיף מפתח גישה, התחברו שוב קודם — ההתחברות צריכה להיות מלפני פחות מעשר דקות. אחר כך הקישו שוב על ״הוספה״.",
+    "ja": "パスキーを追加するには、まずサインインし直してください——サインインから10分以内である必要があります。それから「追加」をもう一度タップしてください。",
+    "zh-Hans": "要添加通行密钥，请先重新登录——登录须在十分钟以内。然后再次点按「添加」。"
+  },
+  "Prononcer l'hébreu translittéré": {
+    "en": "Pronouncing transliterated Hebrew",
+    "es": "Pronunciar el hebreo transliterado",
+    "de": "Transliteriertes Hebräisch aussprechen",
+    "he": "הגיית עברית בתעתיק",
+    "ja": "翻字されたヘブライ語の発音",
+    "zh-Hans": "音译希伯来文的读法"
+  },
+  "Qahal — l'assemblée des lecteurs": {
+    "en": "Qahal — the assembly of readers",
+    "es": "Qahal — la asamblea de lectores",
+    "de": "Qahal — die Versammlung der Lesenden",
+    "he": "קהל — עדת הקוראים",
+    "ja": "カハル——読者の集い",
+    "zh-Hans": "Qahal——读者的聚会"
+  },
+  "Quelque chose s'est mal passé de notre côté. Réessayez.": {
+    "en": "Something went wrong on our side. Try again.",
+    "es": "Algo salió mal de nuestro lado. Inténtelo de nuevo.",
+    "de": "Bei uns ist etwas schiefgelaufen. Versuchen Sie es erneut.",
+    "he": "משהו השתבש אצלנו. נסו שוב.",
+    "ja": "こちら側で問題が発生しました。もう一度お試しください。",
+    "zh-Hans": "我们这边出了点问题。请重试。"
+  },
   "Rechercher dans le corpus": {
     "en": "Search the corpus",
     "es": "Buscar en el corpus",
     "de": "Im Korpus suchen",
     "he": "חיפוש בקורפוס",
     "ja": "コーパスを検索",
-    "zh-Hans": "在文本中搜索"
+    "zh-Hans": "在语料中搜索"
+  },
+  "Rechercher dans le corpus hébreu": {
+    "en": "Search the Hebrew corpus",
+    "es": "Buscar en el corpus hebreo",
+    "de": "Im hebräischen Korpus suchen",
+    "he": "חיפוש בקורפוס העברי",
+    "ja": "ヘブライ語コーパスを検索",
+    "zh-Hans": "在希伯来语料中搜索"
+  },
+  "Retirer définitivement": {
+    "en": "Remove for good",
+    "es": "Quitar definitivamente",
+    "de": "Endgültig entfernen",
+    "he": "הסרה לצמיתות",
+    "ja": "完全に削除",
+    "zh-Hans": "永久移除"
   },
   "Revenir à l'accueil": {
     "en": "Back to home",
@@ -286,6 +606,22 @@
     "he": "חזרה לדף הבית",
     "ja": "ホームに戻る",
     "zh-Hans": "返回首页"
+  },
+  "Rien pour « {0} ». Le corpus compte {1} livres sur {2} : ce mot est peut-être dans un livre qui n'est pas encore traduit.": {
+    "en": "Nothing for “{0}”. The corpus holds {1} books out of {2}: this word may be in a book not yet translated.",
+    "es": "Nada para «{0}». El corpus cuenta con {1} libros de {2}: esta palabra quizá esté en un libro aún no traducido.",
+    "de": "Nichts für „{0}“. Das Korpus umfasst {1} von {2} Büchern: Dieses Wort steht vielleicht in einem noch nicht übersetzten Buch.",
+    "he": "אין תוצאות עבור ״{0}״. בקורפוס {1} ספרים מתוך {2}: ייתכן שהמילה נמצאת בספר שעוד לא תורגם.",
+    "ja": "「{0}」は見つかりませんでした。コーパスには{2}書のうち{1}書が入っています。この語は、まだ翻訳されていない書にあるのかもしれません。",
+    "zh-Hans": "没有找到「{0}」。语料目前收录 {2} 卷中的 {1} 卷：这个词也许在尚未译出的书卷中。"
+  },
+  "Se connecter avec une passkey": {
+    "en": "Sign in with a passkey",
+    "es": "Iniciar sesión con una llave de acceso",
+    "de": "Mit einem Passkey anmelden",
+    "he": "התחברות עם מפתח גישה",
+    "ja": "パスキーでサインイン",
+    "zh-Hans": "使用通行密钥登录"
   },
   "Taille du texte": {
     "en": "Text size",
@@ -303,6 +639,22 @@
     "ja": "常にアプリで開く",
     "zh-Hans": "始终在应用中打开"
   },
+  "Une passkey vous connecte d'un regard ou d'un doigt — Face ID, Touch ID, ou le code de l'appareil —, sur ce site comme dans l'app. Elle s'ajoute au compte ouvert par Apple, Google ou GitHub, qui reste votre secours si vous la perdez.": {
+    "en": "A passkey signs you in with a glance or a finger — Face ID, Touch ID, or the device passcode — on this site as in the app. It adds to the account opened with Apple, Google or GitHub, which remains your fallback if you lose it.",
+    "es": "Una llave de acceso le conecta con una mirada o un dedo — Face ID, Touch ID o el código del dispositivo —, en este sitio como en la app. Se añade a la cuenta abierta con Apple, Google o GitHub, que sigue siendo su respaldo si la pierde.",
+    "de": "Ein Passkey meldet Sie mit einem Blick oder einem Finger an — Face ID, Touch ID oder der Gerätecode —, auf dieser Website wie in der App. Er kommt zum mit Apple, Google oder GitHub eröffneten Konto hinzu, das Ihr Ausweg bleibt, wenn Sie ihn verlieren.",
+    "he": "מפתח גישה מחבר אתכם במבט או במגע אצבע — Face ID, ‏Touch ID או קוד המכשיר — באתר הזה כמו באפליקציה. הוא מתווסף לחשבון שנפתח דרך Apple, ‏Google או GitHub, שנשאר הגיבוי שלכם אם תאבדו אותו.",
+    "ja": "パスキーを使えば、視線ひとつ、指ひとつでサインインできます——Face ID、Touch ID、またはデバイスのパスコードで。このサイトでもアプリでも同じです。Apple、Google、GitHub で開いたアカウントに追加され、パスキーを失くしたときはそのアカウントが頼りになります。",
+    "zh-Hans": "通行密钥让您一瞥或一触即可登录——Face ID、触控 ID 或设备密码——在本网站和应用中都一样。它附加在通过 Apple、Google 或 GitHub 开设的账户上，万一丢失，那个账户仍是您的后备。"
+  },
+  "Vos versets": {
+    "en": "Your verses",
+    "es": "Sus versículos",
+    "de": "Ihre Verse",
+    "he": "הפסוקים שלך",
+    "ja": "あなたの節",
+    "zh-Hans": "您的经节"
+  },
   "Votre compte": {
     "en": "Your account",
     "es": "Su cuenta",
@@ -310,6 +662,38 @@
     "he": "החשבון שלך",
     "ja": "アカウント",
     "zh-Hans": "您的账户"
+  },
+  "Votre compte est ouvert. Vos surlignages suivent entre ce site et l'application.": {
+    "en": "Your account is open. Your highlights follow you between this site and the app.",
+    "es": "Su cuenta está abierta. Sus resaltados le siguen entre este sitio y la aplicación.",
+    "de": "Ihr Konto ist eröffnet. Ihre Markierungen folgen Ihnen zwischen dieser Website und der App.",
+    "he": "החשבון שלך פתוח. הסימונים שלך עוברים בין האתר הזה לאפליקציה.",
+    "ja": "アカウントが開かれました。ハイライトはこのサイトとアプリの間で同期されます。",
+    "zh-Hans": "您的账户已开通。您的标记会在本网站与应用之间同步。"
+  },
+  "Vous lisiez {0}. Reprendre là où vous en étiez ?": {
+    "en": "You were reading {0}. Pick up where you left off?",
+    "es": "Estaba leyendo {0}. ¿Seguir donde lo dejó?",
+    "de": "Sie haben {0} gelesen. Dort weitermachen, wo Sie waren?",
+    "he": "קראת את {0}. להמשיך מהמקום שבו הפסקת?",
+    "ja": "{0}を読んでいました。続きから読みますか？",
+    "zh-Hans": "您上次读到{0}。要从那里继续吗？"
+  },
+  "Vous n'avez encore rien surligné. Ouvrez un chapitre, touchez un verset, et choisissez une couleur.": {
+    "en": "You have not highlighted anything yet. Open a chapter, tap a verse, and choose a color.",
+    "es": "Aún no ha resaltado nada. Abra un capítulo, toque un versículo y elija un color.",
+    "de": "Sie haben noch nichts markiert. Öffnen Sie ein Kapitel, tippen Sie auf einen Vers und wählen Sie eine Farbe.",
+    "he": "עוד לא סימנת דבר. פתחו פרק, הקישו על פסוק ובחרו צבע.",
+    "ja": "まだ何もハイライトしていません。章を開き、節をタップして、色を選んでください。",
+    "zh-Hans": "您还没有标记任何内容。打开一章，点按一节经文，再选一种颜色。"
+  },
+  "Vous n'avez rien écrit de vous. Ce que vous mettrez ici vous suivra dans l'application.": {
+    "en": "You have not written anything about yourself. What you put here will follow you into the app.",
+    "es": "No ha escrito nada sobre usted. Lo que ponga aquí le seguirá en la aplicación.",
+    "de": "Sie haben nichts über sich geschrieben. Was Sie hier eintragen, folgt Ihnen in die App.",
+    "he": "עוד לא כתבת דבר על עצמך. מה שתכתבו כאן ילווה אתכם באפליקציה.",
+    "ja": "自己について、まだ何も書いていません。ここに書いたことはアプリにも引き継がれます。",
+    "zh-Hans": "您还没有写下任何关于自己的内容。在这里填写的内容也会同步到应用中。"
   },
   "Vous ne l'avez pas ? ": {
     "en": "Don't have it? ",
@@ -319,6 +703,38 @@
     "ja": "お持ちでない場合は",
     "zh-Hans": "还没有安装？"
   },
+  "dans une glose": {
+    "en": "in a gloss",
+    "es": "en una glosa",
+    "de": "in einer Glosse",
+    "he": "בביאור",
+    "ja": "注解の中",
+    "zh-Hans": "在注解中"
+  },
+  "l'intraduisible hébreu": {
+    "en": "the Hebrew untranslatable",
+    "es": "el intraducible hebreo",
+    "de": "das hebräische Unübersetzbare",
+    "he": "הבלתי־מתורגם העברי",
+    "ja": "ヘブライ語の翻訳不能語",
+    "zh-Hans": "希伯来不可译词"
+  },
+  "le nom propre hébreu": {
+    "en": "the Hebrew proper name",
+    "es": "el nombre propio hebreo",
+    "de": "der hebräische Eigenname",
+    "he": "השם הפרטי העברי",
+    "ja": "ヘブライ語の固有名詞",
+    "zh-Hans": "希伯来专有名词"
+  },
+  "nom propre hébreu": {
+    "en": "Hebrew proper name",
+    "es": "nombre propio hebreo",
+    "de": "hebräischer Eigenname",
+    "he": "שם פרטי עברי",
+    "ja": "ヘブライ語の固有名詞",
+    "zh-Hans": "希伯来专有名词"
+  },
   "publics": {
     "en": "public",
     "es": "públicos",
@@ -327,6 +743,14 @@
     "ja": "公開",
     "zh-Hans": "公开"
   },
+  "{0} des {1} livres attendent leur restitution. Le sommaire dit lesquels se lisent aujourd'hui.": {
+    "en": "{0} of the {1} books await their restoration. The contents say which can be read today.",
+    "es": "{0} de los {1} libros esperan su restitución. El índice dice cuáles se pueden leer hoy.",
+    "de": "{0} der {1} Bücher warten auf ihre Wiederherstellung. Das Inhaltsverzeichnis sagt, welche sich heute lesen lassen.",
+    "he": "{0} מתוך {1} הספרים ממתינים לשחזורם. התוכן מראה אילו אפשר לקרוא היום.",
+    "ja": "{1}書のうち{0}書が復元を待っています。いま読める書は目次にあります。",
+    "zh-Hans": "{1} 卷书中有 {0} 卷等待复原。目录列出了现在可读的书卷。"
+  },
   "À la suite, les versets coulent en prose et leurs numéros passent en exposant — c'est la lecture suivie. En blocs, chaque verset se tient seul : c'est le mode d'étude.": {
     "en": "Continuous, the verses flow as prose and their numbers move to superscript: this is continuous reading. In blocks, each verse stands alone: this is study mode.",
     "es": "Seguidos, los versículos fluyen como prosa y sus números pasan a superíndice: es la lectura continua. En bloques, cada versículo está solo: es el modo de estudio.",
@@ -334,5 +758,13 @@
     "he": "ברצף, הפסוקים זורמים כפרוזה ומספריהם עולים לכתב עילי: זו הקריאה הרציפה. בגושים, כל פסוק עומד לבדו: זה מצב הלימוד.",
     "ja": "続けて表示すると、節は散文のように流れ、節番号は上付きになります。これが通読です。ブロック表示では、一節ずつが独立します。これが学習モードです。",
     "zh-Hans": "连续排列时，经节如散文般流动，节号变为上标：这是通读。分块排列时，每节独立成段：这是研读模式。"
+  },
+  "Ḥuqqot — ce qui est gravé et demeure": {
+    "en": "Ḥuqqot — what is engraved and remains",
+    "es": "Ḥuqqot — lo que está grabado y permanece",
+    "de": "Ḥuqqot — was eingraviert ist und bleibt",
+    "he": "חקות — מה שנחקק ונשאר",
+    "ja": "フッコート——刻まれ、とどまるもの",
+    "zh-Hans": "Ḥuqqot——刻下而长存的"
   }
 }

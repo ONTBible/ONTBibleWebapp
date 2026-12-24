@@ -120,8 +120,7 @@ fn PartView(collection: Collection, section: Section) -> impl IntoView {
         <Head
             title=format!("{title} — {collection_name}")
             description=format!(
-                "{french} — les {total} livres de cette partie du corpus de La Bible ONT, \
-                 et l'état de leur restitution.",
+                "{french} — les {total} livres de cette partie du corpus de La Bible ONT, et l'état de leur restitution.",
             )
             path=crate::domain::paths::part(crate::interface::tree::current_tree(), &section.id)
         />
@@ -194,8 +193,8 @@ fn NotFound() -> impl IntoView {
 
     view! {
         <Head
-            title="Partie introuvable"
-            description="Cette partie du corpus n'existe pas."
+            title=crate::interface::lang::t("Partie introuvable")
+            description=crate::interface::lang::t("Cette partie du corpus n'existe pas.")
             path=crate::domain::paths::bible(crate::interface::tree::current_tree())
             no_index=true
         />
@@ -203,11 +202,10 @@ fn NotFound() -> impl IntoView {
         <ReadingPage
             list=true
             fil=vec![crate::interface::tree::bible_breadcrumb()]
-            title="Cette partie n'existe pas"
+            title=crate::interface::lang::t("Cette partie n'existe pas")
         >
             <p class="text-ink-soft text-pretty">
-                "Le plan du corpus se remanie : une adresse d'hier peut nommer une partie \
-                 qui a changé de nom. Le sommaire dit celles d'aujourd'hui."
+                {crate::interface::lang::t("Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.")}
             </p>
         </ReadingPage>
     }
