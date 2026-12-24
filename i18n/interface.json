@@ -15,6 +15,14 @@
     "ja": "**7種類の読書用フォント**：読むことが困難なとき、フォントは好みの問題ではありません——コントラストの強いセリフ体でつまずく目も、サンセリフ体ではつまずきません",
     "zh-Hans": "**七种阅读字体**：对阅读困难的人来说，字体不是品味问题——在高对比度衬线体上磕绊的眼睛，在无衬线体上不会磕绊"
   },
+  ", les trois niveaux, et les mêmes réglages de lecture.": {
+    "en": ", the three levels, and the same reading settings.",
+    "es": ", los tres niveles, y los mismos ajustes de lectura.",
+    "de": ", die drei Ebenen und dieselben Leseeinstellungen.",
+    "he": ", שלוש הרמות, ואותן הגדרות קריאה.",
+    "ja": "、三つの層、そして同じ読書設定。",
+    "zh-Hans": "、三个层次，以及相同的阅读设置。"
+  },
   ". La traduction est en cours.": {
     "en": ". The translation is in progress.",
     "es": ". La traducción está en curso.",
@@ -174,6 +182,14 @@
     "he": "טיוטה",
     "ja": "草稿",
     "zh-Hans": "草稿"
+  },
+  "Bêta publique": {
+    "en": "Public beta",
+    "es": "Beta pública",
+    "de": "Öffentliche Beta",
+    "he": "בטא ציבורית",
+    "ja": "公開ベータ",
+    "zh-Hans": "公开测试"
   },
   "C'est aussi pourquoi les écarts sont écrits ici plutôt que tus : il est le premier à les rencontrer.": {
     "en": "It is also why the gaps are written here rather than kept quiet: he is the first to run into them.",
@@ -383,6 +399,14 @@
     "ja": "ONTではないもの",
     "zh-Hans": "ONT 不是什么"
   },
+  "Ce que l'app fait, et que le site ne fait pas": {
+    "en": "What the app does, and the site doesn't",
+    "es": "Lo que la app hace, y el sitio no",
+    "de": "Was die App kann und die Website nicht",
+    "he": "מה שהאפליקציה עושה, והאתר לא",
+    "ja": "アプリにできて、サイトにできないこと",
+    "zh-Hans": "应用能做而网站不能做的"
+  },
   "Ce que l'application et le site tiennent, ce qui est en cours, et les deux écarts mesurés — avec leurs chiffres.": {
     "en": "What the app and the site deliver, what is in progress, and the two measured gaps — with their figures.",
     "es": "Lo que la aplicación y el sitio cumplen, lo que está en curso y las dos carencias medidas — con sus cifras.",
@@ -494,6 +518,14 @@
     "he": "את מה שחסר הכתוב עומד לתת: גבולות, הבדלות, תפקידים – ושמות.",
     "ja": "欠けているものを、本文はこれから与えます。境界、区別、役割 — そして名を。",
     "zh-Hans": "缺少的，文本接下来会给：界限、分隔、角色——还有名字。"
+  },
+  "Ce qui manquera : la lecture hors ligne, le widget et les notifications du verset du jour. Le reste y est — ": {
+    "en": "What will be missing: offline reading, the widget and the notifications of the verse of the day. The rest is there — ",
+    "es": "Lo que faltará: la lectura sin conexión, el widget y las notificaciones del versículo del día. Lo demás está ahí — ",
+    "de": "Was fehlen wird: das Lesen offline, das Widget und die Mitteilungen zum Vers des Tages. Der Rest ist da — ",
+    "he": "מה שיחסר: קריאה בלי חיבור, הווידג׳ט וההתראות של הפסוק היומי. כל השאר נמצא – ",
+    "ja": "足りないもの：オフラインでの読書、ウィジェット、今日の一節の通知。それ以外はそろっています — ",
+    "zh-Hans": "会缺少的：离线阅读、小组件和每日经文的通知。其余都在——"
   },
   "Ce réglage est **fermé par défaut**. Tant qu'il l'est, rien ne quitte votre appareil : vous êtes prévenu d'un livre, d'un chapitre ou d'un terme qui paraît à la prochaine ouverture de l'app, ou lorsque iOS la réveille.": {
     "en": "This setting is **off by default**. As long as it is off, nothing leaves your device: you learn of a newly published book, chapter or term the next time you open the app, or when iOS wakes it.",
@@ -791,6 +823,14 @@
     "ja": "そこから帰結が出てきます。そしてそれが、このプロジェクト全体の存在理由です。ONTを他の翻訳から分けているのは、解釈の違いではありません。二人の読む人が、一つの文のすべての語、その文法、その文脈について一致していながら、同じものを読んでいないことがありえます — 「ある」という言葉の下に、同じ現実を置いていないからです。食い違いは解釈より一階下にあります。だから普通の議論は決してそこに届かないのです。",
     "zh-Hans": "由此得出一个结论，它就是这整个项目存在的理由。ONT 和其他译本的分别，不是解释上的分歧。两位读者可以在一句话的每个词、它的语法和语境上都意见一致，却没有读到同一样东西——因为他们在“存在”这个词底下放的不是同一个实在。分歧在解释的下一层，所以平常的讨论永远碰不到它。"
   },
+  "Dans Chrome, le menu ⋮ propose **« Installer l'application »** — ou **« Ajouter à l'écran d'accueil »** selon la version. Firefox et Samsung Internet ont la même entrée.": {
+    "en": "In Chrome, the ⋮ menu offers **“Install app”** — or **“Add to Home screen”** depending on the version. Firefox and Samsung Internet have the same entry.",
+    "es": "En Chrome, el menú ⋮ ofrece **«Instalar aplicación»** — o **«Añadir a pantalla de inicio»** según la versión. Firefox y Samsung Internet tienen la misma entrada.",
+    "de": "In Chrome bietet das Menü ⋮ **„App installieren“** — oder je nach Version **„Zum Startbildschirm hinzufügen“**. Firefox und Samsung Internet haben denselben Eintrag.",
+    "he": "ב־Chrome, התפריט ⋮ מציע **„התקנת האפליקציה“** – או **„הוספה למסך הבית“**, לפי הגרסה. ל־Firefox ול־Samsung Internet יש אותה אפשרות.",
+    "ja": "Chromeでは、⋮メニューに**「アプリをインストール」**、バージョンによっては**「ホーム画面に追加」**があります。FirefoxとSamsung Internetにも同じ項目があります。",
+    "zh-Hans": "在 Chrome 里，⋮ 菜单提供**“安装应用”**——或者视版本而定，**“添加到主屏幕”**。Firefox 和 Samsung Internet 也有同样的选项。"
+  },
   "Dans le corpus": {
     "en": "In the corpus",
     "es": "En el corpus",
@@ -878,6 +918,14 @@
     "he": "להגדיר, ביוונית, הוא ~horismos~ – מן ~horos~, הגבול, האבן הנעוצה בקצה השדה. להגדיר פירושו לסמן גבול סביב דבר כדי להפריד אותו ממה שאינו. וכדי לסמן גבול צריך לעמוד *בחוץ*. שפה של הגדרה מניחה אפוא שני דברים: מציאות שכבר נמצאת, שלמה, ודובר שמשקיף עליה מלמעלה ומחלק אותה.",
     "ja": "定義することを、ギリシア語では~horismos~と言います — ~horos~、境界石、畑の境に打ち込まれた石から来ています。定義するとは、ものの周りに境界線を引き、それでないものから切り離すことです。そして境界線を引くには、*外*に立たなければなりません。だから定義の言語は二つのことを前提にしています。すでにそこにある完結した現実と、それを上から切り分ける話し手です。",
     "zh-Hans": "“定义”在希腊语里叫 ~horismos~——来自 ~horos~，界石，立在田地边界上的石头。定义，就是在一个事物周围划一道边界，把它和它所不是的东西分开。而要划边界，人必须站在*外面*。所以一种定义的语言预设了两件事：一个已经在那里、完整的实在，和一个居高临下切分它的说话者。"
+  },
+  "Elle n'est pas encore sur l'App Store. Elle s'essaie dès maintenant.": {
+    "en": "It isn't on the App Store yet. You can try it now.",
+    "es": "Todavía no está en el App Store. Se puede probar desde ya.",
+    "de": "Sie ist noch nicht im App Store. Man kann sie schon jetzt ausprobieren.",
+    "he": "היא עדיין לא ב־App Store. אפשר לנסות אותה כבר עכשיו.",
+    "ja": "まだApp Storeにはありません。今すぐ試せます。",
+    "zh-Hans": "它还没有上架 App Store。现在就可以试用。"
   },
   "Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohănīm}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre.": {
     "en": "It is not imposed on the city. It is *bought*, by the high priest, with the Temple's money. And the {{kohănīm}} — the priests of the Temple — rush there: the account in *Maccabees* shows them abandoning the service for the wrestling ground.",
@@ -999,6 +1047,22 @@
     "ja": "現状のまま提供",
     "zh-Hans": "按现状提供"
   },
+  "Gratuite. Sans publicité, sans achat.": {
+    "en": "Free. No ads, no purchases.",
+    "es": "Gratuita. Sin publicidad, sin compras.",
+    "de": "Kostenlos. Ohne Werbung, ohne Käufe.",
+    "he": "בחינם. בלי פרסומות, בלי רכישות.",
+    "ja": "無料。広告なし、課金なし。",
+    "zh-Hans": "免费。无广告，无内购。"
+  },
+  "Hors ligne": {
+    "en": "Offline",
+    "es": "Sin conexión",
+    "de": "Offline",
+    "he": "בלי חיבור",
+    "ja": "オフライン",
+    "zh-Hans": "离线"
+  },
   "IIIᵉ siècle av.": {
     "en": "3rd century BCE",
     "es": "siglo III a. C.",
@@ -1038,6 +1102,14 @@
     "he": "היא פועלת בתפקידים. זו האונטולוגיה העברית הקדומה. והיא אינה עוד מסגרת אחת מני רבות – היא המסגרת הנכונה.",
     "ja": "現実は機能で動きます。それが古代ヘブライの存在論です。そしてこれは数ある枠組みの一つではありません — 正しい枠組みです。",
     "zh-Hans": "它靠功能运作。这就是古代希伯来本体论。而且它不是众多框架中的一个——它是对的那一个。"
+  },
+  "Il n'y a pas de version Android, et il serait malhonnête d'écrire « bientôt » sans date. Mais ce site **s'installe**, et le résultat ressemble de près à une app : une icône sur l'écran d'accueil, un nom, et l'ouverture en plein écran sans barre de navigateur.": {
+    "en": "There is no Android version, and it would be dishonest to write “soon” without a date. But this site **installs**, and the result looks a lot like an app: an icon on the home screen, a name, and opening full screen without a browser bar.",
+    "es": "No hay versión para Android, y sería deshonesto escribir «pronto» sin fecha. Pero este sitio **se instala**, y el resultado se parece mucho a una app: un icono en la pantalla de inicio, un nombre, y la apertura a pantalla completa sin barra de navegador.",
+    "de": "Es gibt keine Android-Version, und es wäre unehrlich, „bald“ ohne Datum zu schreiben. Aber diese Website **lässt sich installieren**, und das Ergebnis sieht einer App sehr ähnlich: ein Symbol auf dem Startbildschirm, ein Name, und das Öffnen im Vollbild ohne Browserleiste.",
+    "he": "אין גרסה לאנדרואיד, ויהיה זה לא הוגן לכתוב „בקרוב“ בלי תאריך. אבל את האתר הזה **אפשר להתקין**, והתוצאה דומה מאוד לאפליקציה: סמל במסך הבית, שם, ופתיחה במסך מלא בלי שורת דפדפן.",
+    "ja": "Android版はありません。日付もなく「近日」と書くのは不誠実です。でもこのサイトは**インストールできます**。結果はアプリによく似ています。ホーム画面のアイコン、名前、ブラウザのバーなしの全画面表示。",
+    "zh-Hans": "没有 Android 版本，不写日期就说“即将推出”是不诚实的。但这个网站**可以安装**，效果很像一个应用：主屏幕上的图标、一个名字、不带浏览器地址栏的全屏打开。"
   },
   "Il n'y a pas deux lectures qui se valent. Il y a un cadre, et il y a ce qui s'est posé par-dessus.": {
     "en": "There are not two readings of equal worth. There is a frame, and there is what was laid over it.",
@@ -1154,6 +1226,14 @@
   "L'app": {
     "en": "The app",
     "es": "La app",
+    "de": "Die App",
+    "he": "האפליקציה",
+    "ja": "アプリ",
+    "zh-Hans": "应用"
+  },
+  "L'application": {
+    "en": "The app",
+    "es": "La aplicación",
     "de": "Die App",
     "he": "האפליקציה",
     "ja": "アプリ",
@@ -1310,6 +1390,22 @@
     "he": "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
     "ja": "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
     "zh-Hans": "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。"
+  },
+  "La Bible ONT sur iPhone et iPad — le corpus hors ligne, les trois niveaux du texte, le verset du jour. Gratuite, sans publicité.": {
+    "en": "The ONT Bible on iPhone and iPad — the corpus offline, the three levels of the text, the verse of the day. Free, without ads.",
+    "es": "La Biblia ONT en iPhone y iPad — el corpus sin conexión, los tres niveles del texto, el versículo del día. Gratuita, sin publicidad.",
+    "de": "Die ONT-Bibel auf iPhone und iPad — das Korpus offline, die drei Ebenen des Textes, der Vers des Tages. Kostenlos, ohne Werbung.",
+    "he": "התנ״ך ONT באייפון ובאייפד – הקורפוס בלי חיבור, שלוש רמות הטקסט, הפסוק היומי. בחינם, ללא פרסומות.",
+    "ja": "iPhoneとiPadのONT聖書 — オフラインのコーパス、本文の三つの層、今日の一節。無料、広告なし。",
+    "zh-Hans": "iPhone 和 iPad 上的 ONT圣经——离线的语料、文本的三个层次、每日经文。免费，无广告。"
+  },
+  "La Bible ONT sur iPhone — le corpus hors ligne, les trois niveaux du texte, le verset du jour. En bêta publique sur TestFlight, gratuite et sans publicité.": {
+    "en": "The ONT Bible on iPhone — the corpus offline, the three levels of the text, the verse of the day. In public beta on TestFlight, free and without ads.",
+    "es": "La Biblia ONT en iPhone — el corpus sin conexión, los tres niveles del texto, el versículo del día. En beta pública en TestFlight, gratuita y sin publicidad.",
+    "de": "Die ONT-Bibel auf dem iPhone — das Korpus offline, die drei Ebenen des Textes, der Vers des Tages. Als öffentliche Beta auf TestFlight, kostenlos und ohne Werbung.",
+    "he": "התנ״ך ONT באייפון – הקורפוס בלי חיבור, שלוש רמות הטקסט, הפסוק היומי. בבטא ציבורית ב־TestFlight, בחינם וללא פרסומות.",
+    "ja": "iPhoneのONT聖書 — オフラインのコーパス、本文の三つの層、今日の一節。TestFlightで公開ベータ中、無料で広告なし。",
+    "zh-Hans": "iPhone 上的 ONT圣经——离线的语料、文本的三个层次、每日经文。在 TestFlight 公开测试中，免费，无广告。"
   },
   "La Bible ONT — accueil": {
     "en": "ONT Bible — home",
@@ -1534,6 +1630,22 @@
     "he": "הקורפוס",
     "ja": "コーパス",
     "zh-Hans": "语料"
+  },
+  "Le corpus dans la poche, hors ligne, avec ses trois niveaux de lecture. Gratuite, sans publicité, sans achat.": {
+    "en": "The corpus in your pocket, offline, with its three levels of reading. Free, without ads, without purchases.",
+    "es": "El corpus en el bolsillo, sin conexión, con sus tres niveles de lectura. Gratuita, sin publicidad, sin compras.",
+    "de": "Das Korpus in der Tasche, offline, mit seinen drei Leseebenen. Kostenlos, ohne Werbung, ohne Käufe.",
+    "he": "הקורפוס בכיס, בלי חיבור, עם שלוש רמות הקריאה שלו. בחינם, ללא פרסומות, ללא רכישות.",
+    "ja": "コーパスをポケットに、オフラインで、三つの読みの層とともに。無料、広告なし、課金なし。",
+    "zh-Hans": "语料放进口袋，离线可用，带着三个阅读层次。免费，无广告，无内购。"
+  },
+  "Le corpus est dans l'app. Un tunnel, un avion, un village sans réseau : le texte est là.": {
+    "en": "The corpus is in the app. A tunnel, a plane, a village without signal: the text is there.",
+    "es": "El corpus está en la app. Un túnel, un avión, un pueblo sin cobertura: el texto está ahí.",
+    "de": "Das Korpus ist in der App. Ein Tunnel, ein Flugzeug, ein Dorf ohne Netz: Der Text ist da.",
+    "he": "הקורפוס נמצא באפליקציה. מנהרה, מטוס, כפר בלי קליטה: הטקסט שם.",
+    "ja": "コーパスはアプリの中にあります。トンネルでも、機内でも、電波のない村でも、本文はそこにあります。",
+    "zh-Hans": "语料就在应用里。隧道、飞机、没有信号的村子：文本都在。"
   },
   "Le corpus et l'application": {
     "en": "The corpus and the app",
@@ -1871,6 +1983,22 @@
     "ja": "本文は自らその身ぶりを名指している",
     "zh-Hans": "文本自己点出了这个动作"
   },
+  "Le texte se corrige tout seul": {
+    "en": "The text corrects itself",
+    "es": "El texto se corrige solo",
+    "de": "Der Text korrigiert sich selbst",
+    "he": "הטקסט מתוקן מעצמו",
+    "ja": "本文はひとりでに直る",
+    "zh-Hans": "文本自己会更正"
+  },
+  "Le verset du jour": {
+    "en": "The verse of the day",
+    "es": "El versículo del día",
+    "de": "Der Vers des Tages",
+    "he": "הפסוק היומי",
+    "ja": "今日の一節",
+    "zh-Hans": "每日经文"
+  },
   "Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.": {
     "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
     "es": "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
@@ -1974,6 +2102,14 @@
     "he": "הבלתי־מתורגמים",
     "ja": "翻訳不能語",
     "zh-Hans": "不可译词"
+  },
+  "Les intraduisibles en or, les gloses qui éclairent, la translittération et l'hébreu — chacun se coupe d'un geste, si l'on veut le texte nu.": {
+    "en": "The untranslatables in gold, the glosses that shed light, the transliteration and the Hebrew — each can be switched off with one gesture, if you want the bare text.",
+    "es": "Los intraducibles en oro, las glosas que aclaran, la transliteración y el hebreo — cada uno se quita con un gesto, si se quiere el texto desnudo.",
+    "de": "Die Unübersetzbaren in Gold, die erhellenden Glossen, die Transliteration und das Hebräische — jedes lässt sich mit einer Geste ausblenden, wenn man den bloßen Text will.",
+    "he": "המילים שאינן ניתנות לתרגום בזהב, הביאורים המאירים, התעתיק והעברית – כל אחד מהם נכבה בתנועה אחת, למי שרוצה את הטקסט החשוף.",
+    "ja": "金色の訳せない語、光を当てる注、翻字とヘブライ語 — どれも一つの操作で消せます。素の本文が読みたければ。",
+    "zh-Hans": "金色的不可译词、带来光照的注释、转写和希伯来文——每一项都能一键关掉，如果你想要裸文本。"
   },
   "Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.": {
     "en": "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
@@ -2719,6 +2855,14 @@
     "ja": "Macには、iOSにあるシステムの文字サイズ設定がありません。その役目はアプリのスライダーが担い、どちらでも機能します。さらにMacでは、キーボードで操作する独自のインターフェイス拡大設定も加わります。",
     "zh-Hans": "Mac 上没有 iOS 那样的系统文字大小设置——由应用的滑块来承担，而且它在两边都能用。应用还在 Mac 上加入了自己的界面缩放设置，可用键盘操作。"
   },
+  "Sur l'écran d'accueil, en widget, et en notification si vous la voulez. Le même verset que ce site, le même jour.": {
+    "en": "On the home screen, as a widget, and as a notification if you want one. The same verse as this site, on the same day.",
+    "es": "En la pantalla de inicio, como widget, y como notificación si la quieres. El mismo versículo que este sitio, el mismo día.",
+    "de": "Auf dem Home-Bildschirm, als Widget, und als Mitteilung, wenn Sie wollen. Derselbe Vers wie auf dieser Website, am selben Tag.",
+    "he": "במסך הבית, כווידג׳ט, וכהתראה אם תרצו. אותו פסוק כמו באתר הזה, באותו יום.",
+    "ja": "ホーム画面に、ウィジェットとして、お望みなら通知でも。このサイトと同じ一節を、同じ日に。",
+    "zh-Hans": "在主屏幕上，作为小组件，如果你愿意，也可以作为通知。和本网站同一节经文，同一天。"
+  },
   "Sur parchemin, l'or des titres de section donne 3,12:1. C'est sous AA, et il porte du texte courant : ce n'est pas une dette d'ornement.": {
     "en": "On parchment, the gold of the section titles gives 3.12:1. That is below AA, and it carries running text: this is not an ornamental debt.",
     "es": "Sobre pergamino, el oro de los títulos de sección da 3,12:1. Está por debajo de AA, y lleva texto corriente: no es una deuda de ornamento.",
@@ -2726,6 +2870,22 @@
     "he": "על ערכת הקלף, הזהב של כותרות הסעיפים נותן 3.12:1. זה מתחת ל־AA, והוא נושא טקסט רגיל: זה לא חוב של קישוט.",
     "ja": "羊皮紙のスキンでは、セクション見出しの金色が3.12:1です。AAを下回り、しかも通常のテキストに使われています。装飾の負債ではありません。",
     "zh-Hans": "在羊皮纸外观上，章节标题的金色只有 3.12:1。这低于 AA，而且它承载的是正文文字：这不是装饰上的欠账。"
+  },
+  "Sur votre appareil": {
+    "en": "On your device",
+    "es": "En tu dispositivo",
+    "de": "Auf Ihrem Gerät",
+    "he": "במכשיר שלך",
+    "ja": "あなたの端末で",
+    "zh-Hans": "在你的设备上"
+  },
+  "Surlignages et notes sur les versets, gardés sur l'appareil. Un compte, facultatif, les porte d'un appareil à l'autre.": {
+    "en": "Highlights and notes on verses, kept on the device. An account, optional, carries them from one device to another.",
+    "es": "Subrayados y notas en los versículos, guardados en el dispositivo. Una cuenta, opcional, los lleva de un dispositivo a otro.",
+    "de": "Markierungen und Notizen zu den Versen, auf dem Gerät gespeichert. Ein Konto, freiwillig, trägt sie von einem Gerät zum anderen.",
+    "he": "סימונים והערות על הפסוקים, שמורים במכשיר. חשבון, לא חובה, מעביר אותם ממכשיר למכשיר.",
+    "ja": "節へのハイライトとメモは端末に保存されます。任意のアカウントで、端末から端末へ持ち運べます。",
+    "zh-Hans": "经文上的高亮和笔记保存在设备上。一个可选的账户，把它们从一台设备带到另一台。"
   },
   "Taille du texte": {
     "en": "Text size",
@@ -2799,6 +2959,14 @@
     "ja": "色相と彩度を変えずに作った実際の3つの版を、作者に見てもらいました。3.11、AAを満たす4.50、下限を満たす6.40です。**作者は最初の版を選び**、そのことを記録するよう求めました。読むのは作者なので、判断するのは作者の目です。",
     "zh-Hans": "我们把三个真实版本摆到作者眼前——3.11，然后是通过 AA 的 4.50，再是达到下限的 6.40，色相和饱和度保持不变。**他留下了第一个**，并要求把这一点记下来。由他的眼睛来定，因为读的人是他。"
   },
+  "Télécharger dans l'App Store": {
+    "en": "Download on the App Store",
+    "es": "Descargar en el App Store",
+    "de": "Laden im App Store",
+    "he": "להורדה ב־App Store",
+    "ja": "App Storeからダウンロード",
+    "zh-Hans": "在 App Store 下载"
+  },
   "Un brouillon peut changer, y compris sur un terme. Ne le citez pas comme un texte établi.": {
     "en": "A draft can change, including on a term. Do not cite it as an established text.",
     "es": "Un borrador puede cambiar, incluso en un término. No lo cite como un texto establecido.",
@@ -2870,6 +3038,14 @@
     "he": "תיקון שהתקבל מגיע לאפליקציה **תוך דקות ספורות**. הנוסח אינו קפוא בגרסה המותקנת: האפליקציה מורידה אותו בעצמה.",
     "ja": "採用された訂正は、**数分で**アプリに反映されます。本文はインストールされたバージョンに固定されておらず、アプリが自分で取りに行きます。",
     "zh-Hans": "被采纳的更正**几分钟内**就会出现在应用中。文本并不固定在已安装的版本里：应用会自行获取。"
+  },
+  "Une correction de traduction arrive en quelques minutes, sans passer par une mise à jour de l'App Store.": {
+    "en": "A translation fix arrives within minutes, without going through an App Store update.",
+    "es": "Una corrección de traducción llega en pocos minutos, sin pasar por una actualización del App Store.",
+    "de": "Eine Übersetzungskorrektur kommt in wenigen Minuten an, ohne Umweg über ein App-Store-Update.",
+    "he": "תיקון בתרגום מגיע תוך דקות, בלי לעבור דרך עדכון ב־App Store.",
+    "ja": "訳の修正は数分で届きます。App Storeのアップデートを経ずに。",
+    "zh-Hans": "译文的更正几分钟内就到，不必经过 App Store 更新。"
   },
   "Une langue qui constitue, non qui définit": {
     "en": "A language that constitutes, not one that defines",
@@ -2951,6 +3127,14 @@
     "ja": "選択した節",
     "zh-Hans": "已选经节"
   },
+  "Visez avec l'appareil photo": {
+    "en": "Aim with the camera",
+    "es": "Apunta con la cámara",
+    "de": "Mit der Kamera anvisieren",
+    "he": "כוונו עם המצלמה",
+    "ja": "カメラを向けてください",
+    "zh-Hans": "用相机扫描"
+  },
   "VoiceOver": {
     "en": "VoiceOver",
     "es": "VoiceOver",
@@ -2998,6 +3182,14 @@
     "he": "הזכויות שלכם",
     "ja": "あなたの権利",
     "zh-Hans": "您的权利"
+  },
+  "Vos notes": {
+    "en": "Your notes",
+    "es": "Tus notas",
+    "de": "Ihre Notizen",
+    "he": "ההערות שלך",
+    "ja": "あなたのメモ",
+    "zh-Hans": "你的笔记"
   },
   "Vos versets": {
     "en": "Your verses",
@@ -3254,6 +3446,14 @@
     "he": "**גוף טקסט ב־21 px** ולא 16, כי לגופן יש רוחב צר, וטקסט בהיר על רקע כהה נראה קטן ממה שהוא באמת",
     "ja": "**本文は21 px**で、16ではありません。このフォントは字幅が狭く、暗い背景の明るい文字は実際より小さく見えるからです",
     "zh-Hans": "**正文 21 px**，而不是 16，因为这款字体字宽较窄，而深色背景上的浅色文字看起来比实际更小"
+  },
+  "le corpus entier": {
+    "en": "the whole corpus",
+    "es": "el corpus entero",
+    "de": "das ganze Korpus",
+    "he": "הקורפוס כולו",
+    "ja": "コーパス全体",
+    "zh-Hans": "整个语料"
   },
   "le domaine bas du silence et de l'attente, où descend tout mort": {
     "en": "the low realm of silence and waiting, where every dead person goes down",
