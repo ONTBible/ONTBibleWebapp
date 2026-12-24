@@ -70,6 +70,7 @@ mod reading_bar;
 mod reading_page;
 mod reading_settings;
 mod resume_card;
+mod rich_text;
 mod section_title;
 mod segments;
 pub mod share_image;
@@ -135,6 +136,7 @@ pub use reading_settings::{
     preferences, provide_preferences, register, ReaderSkin, ReadingSettings, SettingsControls,
 };
 pub use resume_card::ResumeCard;
+pub use rich_text::rich;
 pub use section_title::SectionTitle;
 pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;

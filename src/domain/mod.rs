@@ -23,6 +23,7 @@ pub mod pool;
 pub mod profile;
 pub mod reading;
 pub mod register;
+pub mod rich_text;
 pub mod search;
 pub mod selection;
 pub mod text;

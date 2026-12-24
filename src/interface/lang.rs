@@ -218,6 +218,14 @@ mod catalogue_tests {
                 let mut found = markers(translation);
                 found.sort();
                 assert_eq!(expected, found, "« {key} » → « {translation} »");
+                let mut links = crate::domain::rich_text::link_targets(key);
+                let mut kept = crate::domain::rich_text::link_targets(translation);
+                links.sort_unstable();
+                kept.sort_unstable();
+                assert_eq!(
+                    links, kept,
+                    "a translation keeps every link: « {key} » → « {translation} »"
+                );
             }
         }
     }
@@ -273,7 +281,14 @@ mod catalogue_tests {
                 {
                     let text =
                         without_continuations(&std::fs::read_to_string(&path).unwrap_or_default());
-                    let mut rest = text.as_str();
+                    // A file's tests speak about the functions, they do not
+                    // call them for the reader.
+                    let shown = ["#[cfg(test)]", "#[cfg(all(test"]
+                        .iter()
+                        .filter_map(|marker| text.find(marker))
+                        .min()
+                        .map_or(text.as_str(), |start| &text[..start]);
+                    let mut rest = shown;
                     while let Some(found) = ["t(", "t_key(", "t_parts(", "t_with("]
                         .iter()
                         .filter_map(|needle| rest.find(needle).map(|at| (at, needle.len())))
