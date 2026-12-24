@@ -665,6 +665,31 @@ pub const INNER_PLANE: f32 = -house::HALL_DEPTH + house::LEAF_PLANE;
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn a_landscape_screen_keeps_the_homepage_lens() {
+        for aspect in [1.33, 1.6, 2.16, 2.4] {
+            assert_eq!(house::field(aspect), house::FIELD, "aspect {aspect}");
+        }
+    }
+
+    #[test]
+    fn a_narrow_screen_sees_at_least_twice_as_wide() {
+        let across = |aspect: f32| 2.0 * ((house::field(aspect) / 2.0).tan() * aspect).atan();
+        let before = 2.0 * ((house::FIELD / 2.0).tan() * 0.46).atan();
+        assert!(
+            across(0.46) > 2.0 * before,
+            "{} vs {}",
+            across(0.46),
+            before
+        );
+        // An iPad held upright sees what a 4:3 screen sees across.
+        let reference = 2.0 * ((house::FIELD / 2.0).tan() * 1.33).atan();
+        assert!((across(0.75) - reference).abs() < 1e-4);
+        // And the lens never opens past the cap.
+        assert!(house::field(0.2) <= 1.35);
+    }
+
     use super::*;
 
     fn walls_between(a: [f32; 3], b: [f32; 3]) -> bool {
