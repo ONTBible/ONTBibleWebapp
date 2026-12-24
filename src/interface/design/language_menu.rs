@@ -74,7 +74,7 @@ pub fn LanguageMenu() -> impl IntoView {
                 .collect_view()}
         </Group>
         <SectionFooter>
-            {t("Le texte de la traduction reste en français : il n'existe pas encore dans une autre langue.")}
+            {t("Le texte de la traduction reste en français : il n'existe pas encore dans une autre langue.")}
         </SectionFooter>
     }
 }

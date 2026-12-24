@@ -1580,7 +1580,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "火的声音",
     ]),
     // site
-    ("Le texte de la traduction reste en français : il n'existe pas encore dans une autre langue.", [
+    ("Le texte de la traduction reste en français : il n'existe pas encore dans une autre langue.", [
         "The text of the translation stays in French: it does not yet exist in another language.",
         "El texto de la traducción sigue en francés: todavía no existe en otro idioma.",
         "Der Text der Übersetzung bleibt auf Französisch: In einer anderen Sprache gibt es ihn noch nicht.",
