@@ -778,7 +778,10 @@ void main() {
   // What burns: the oculus, and the windows once the sun is up.
   if (vMat == 0 && inside && p.z < -HALL_DEPTH + 0.01) {
     float r = distance(p.xy, LIGHT.xy) / OCULUS_RADIUS;
-    c += WARM * uLamp * 2.6 * (1.0 - smoothstep(0.55, 1.0, r));
+    // Amber deepening to its rim, not a white disc: at its first strength the
+    // tone curve burnt it flat, and it read as a bulb.
+    vec3 ember = mix(vec3(1.0, 0.62, 0.26), vec3(0.9, 0.30, 0.08), smoothstep(0.0, 0.95, r));
+    c += ember * uLamp * 0.55 * (1.0 - smoothstep(0.7, 1.0, r));
   }
   if (vMat == 0 && inside && p.x > HALL_HALF - 0.01) {
     float across = 0.0;
