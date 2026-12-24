@@ -160,17 +160,17 @@ const DESTINATIONS: [Destination; 4] = [
     // le Qahal celui des lecteurs, et c'est par le second qu'on arrive.
     Destination {
         segment: "qahal",
-        name: "Qahal",
+        name: crate::interface::lang::t_key("Qahal"),
         symbol: "qahal",
     },
     Destination {
         segment: "bible",
-        name: "Bible",
+        name: crate::interface::lang::t_key("Bible"),
         symbol: "livre",
     },
     Destination {
         segment: "lexicon",
-        name: "Lexique",
+        name: crate::interface::lang::t_key("Lexique"),
         symbol: "lexique",
     },
     // **Chuqqot est là, et son écran dit qu'il attend.**
@@ -182,7 +182,7 @@ const DESTINATIONS: [Destination; 4] = [
     // ne rend — c'est l'état d'aujourd'hui, visible et éprouvable.
     Destination {
         segment: "chuqqot",
-        name: "Ḥuqqot",
+        name: crate::interface::lang::t_key("Ḥuqqot"),
         symbol: "strates",
     },
 ];
@@ -285,7 +285,7 @@ fn SidebarAccount() -> impl IntoView {
         <Suspense fallback=|| {
             view! {
                 <Icon name="compte" filled=true />
-                <span class="truncate">"Compte"</span>
+                <span class="truncate">{crate::interface::lang::t("Compte")}</span>
             }
         }>
             {move || {
@@ -295,7 +295,7 @@ fn SidebarAccount() -> impl IntoView {
                     // l'app aussi, et il ne promet rien.
                     return view! {
                         <Icon name="compte" filled=true />
-                        <span class="truncate">"Compte"</span>
+                        <span class="truncate">{crate::interface::lang::t("Compte")}</span>
                     }
                         .into_any();
                 };
@@ -474,7 +474,7 @@ fn SidebarHandle() -> impl IntoView {
         <div
             role="separator"
             aria-orientation="vertical"
-            aria-label="Largeur de la barre latérale"
+            aria-label=crate::interface::lang::t("Largeur de la barre latérale")
             aria-valuemin=MIN_WIDTH
             aria-valuemax=MAX_WIDTH
             aria-valuenow=move || width.get()
@@ -640,7 +640,7 @@ fn Sidebar() -> impl IntoView {
 
     view! {
         <nav
-            aria-label="La liseuse"
+            aria-label=crate::interface::lang::t("La liseuse")
             // `chrome-d-app` : voir « Les interactions d'une app » dans la
             // feuille. Les barres sont hors du conteneur `ecran-app`, donc la
             // règle ne les atteindrait pas — et un glissement sur les onglets
@@ -693,7 +693,7 @@ fn Sidebar() -> impl IntoView {
                                     // elle tombe au même pas que les autres. Le
                                     // passage reste dans le titre de la ligne,
                                     // pour qui le survole ou l'entend lire.
-                                    <span class="flex-1 truncate" title=place>"Reprendre"</span>
+                                    <span class="flex-1 truncate" title=place>{crate::interface::lang::t("Reprendre")}</span>
                                 </A>
                             }
                                 .into_any()
@@ -823,7 +823,7 @@ fn Sidebar() -> impl IntoView {
                                     }
                                 >
                                     <Icon name=destination.symbol filled=true />
-                                    {destination.name}
+                                    {crate::interface::lang::t(destination.name)}
                                 </A>
                             </li>
                         }
@@ -1113,7 +1113,7 @@ fn TabCapsule() -> impl IntoView {
             class="app-chrome glass glass--capsule rise fixed inset-x-0 top-3 z-40 mx-auto hidden \
                    w-fit max-w-[calc(100vw-2rem)] items-center gap-1 rounded-full \
                    border border-hairline/50 p-1 lg:flex"
-            aria-label="Navigation de la liseuse"
+            aria-label=crate::interface::lang::t("Navigation de la liseuse")
         >
             // Le bouton d'abord, à la place que l'app lui donne quand elle est
             // repliée : en tête de la capsule, pas au bout.
@@ -1154,7 +1154,7 @@ fn TabCapsule() -> impl IntoView {
                             }
                         >
                             <Icon name=destination.symbol filled=true />
-                            {destination.name}
+                            {crate::interface::lang::t(destination.name)}
                         </A>
                     }
                 })
@@ -1219,7 +1219,7 @@ fn TabBar() -> impl IntoView {
     Effect::new(move |_| remember_place(&path.get()));
     view! {
         <nav
-            aria-label="La liseuse"
+            aria-label=crate::interface::lang::t("La liseuse")
             class="app-chrome tab-bar pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4 pb-3 lg:hidden"
             style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom))"
         >
@@ -1316,7 +1316,7 @@ fn TabBar() -> impl IntoView {
                                     }
                                 >
                                     <Icon name=destination.symbol filled=true />
-                                    {destination.name}
+                                    {crate::interface::lang::t(destination.name)}
                                 </A>
                             </li>
                         }
@@ -1367,7 +1367,7 @@ const ACCOUNT: Destination = Destination {
 #[component]
 pub fn Opening() -> impl IntoView {
     view! {
-        <div class="opening" aria-label="La Bible ONT" role="img">
+        <div class="opening" aria-label=crate::interface::lang::t("La Bible ONT") role="img">
             <div class="opening-brand">
                 // La montagne dans la pénombre — elle est là depuis le premier
                 // instant, elle ne s'allume pas. C'est ce qui fait qu'on lit un

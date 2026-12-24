@@ -188,11 +188,15 @@ pub fn OpenInApp() -> impl IntoView {
                         // `bottom-4` au-delà de `lg`, où la barre devient
                         // latérale.
                         role="dialog"
-                        aria-label="Ouvrir dans l'application"
+                        // Mounted inside the corpus, which stays left to right:
+                        // the dialog speaks the interface's language and takes
+                        // its direction back.
+                        dir=crate::interface::lang::current_lang().direction().attribute()
+                        aria-label=crate::interface::lang::t("Ouvrir dans l'application")
                     >
                         <div class="flex items-start gap-3">
                             <p class="flex-1 text-[length:var(--ont-ui-headline-size)] font-semibold leading-snug label-ink">
-                                "Ouvrir dans l\u{2019}application La Bible ONT ?"
+                                {crate::interface::lang::t("Ouvrir dans l’application La Bible ONT ?")}
                             </p>
                             // Le refus se donne d'un geste, et il est le
                             // premier chemin de sortie qu'un lecteur cherche.
@@ -200,7 +204,7 @@ pub fn OpenInApp() -> impl IntoView {
                                 type="button"
                                 class="-me-1 -mt-1 flex size-7 shrink-0 items-center \
                                        justify-center rounded-full label-ink-2"
-                                aria-label="Continuer sur le site"
+                                aria-label=crate::interface::lang::t("Continuer sur le site")
                                 on:click=move |_| answer(Opening::Site)
                             >
                                 <span aria-hidden="true" class="text-lg leading-none">"×"</span>
@@ -210,9 +214,9 @@ pub fn OpenInApp() -> impl IntoView {
                         // **Le repli, et il n'est pas décoratif.** Sans lui, qui
                         // n'a pas l'app touche « Ouvrir » et n'obtient rien.
                         <p class="mt-1 text-[length:var(--ont-ui-subheadline-size)] label-ink">
-                            "Vous ne l\u{2019}avez pas ? "
+                            {crate::interface::lang::t("Vous ne l’avez pas ? ")}
                             <crate::interface::design::Link href=crate::interface::lang::href("/fr/app")>
-                                "L\u{2019}installer"
+                                {crate::interface::lang::t("L’installer")}
                             </crate::interface::design::Link>
                         </p>
 
@@ -261,7 +265,7 @@ pub fn OpenInApp() -> impl IntoView {
                                         "\u{2713}"
                                     </span>
                                 </span>
-                                "Toujours ouvrir dans l\u{2019}app"
+                                {crate::interface::lang::t("Toujours ouvrir dans l’app")}
                             </label>
                             <a
                                 href=url
@@ -279,7 +283,7 @@ pub fn OpenInApp() -> impl IntoView {
                                     }
                                 }
                             >
-                                "Ouvrir"
+                                {crate::interface::lang::t("Ouvrir")}
                             </a>
                         </div>
                     </div>

@@ -72,7 +72,7 @@ pub fn ReadingBar(
             <a
                 href=crate::interface::lang::href(&path.clone())
                 class="pressed glass pointer-events-auto flex size-9 shrink-0 items-center justify-center rounded-full text-ink no-underline"
-                aria-label="Retour"
+                aria-label=crate::interface::lang::t("Retour")
                 on:click=move |_ev| {
                     #[cfg(feature = "hydrate")]
                     if crate::interface::history::previous_site_screen() {
@@ -175,7 +175,7 @@ pub fn SearchButton() -> impl IntoView {
     view! {
         <A
             href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree()))
-            attr:aria-label="Rechercher dans le corpus"
+            attr:aria-label=crate::interface::lang::t("Rechercher dans le corpus")
             attr:class="pressed pointer-events-auto flex size-9 items-center justify-center rounded-full glass glass--capsule text-accent no-underline"
         >
             <svg

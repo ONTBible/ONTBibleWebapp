@@ -1,0 +1,338 @@
+{
+  ". La traduction est en cours.": {
+    "en": ". The translation is in progress.",
+    "es": ". La traducción está en curso.",
+    "de": ". Die Übersetzung ist im Gange.",
+    "he": ". התרגום בעבודה.",
+    "ja": "されています。翻訳は進行中です。",
+    "zh-Hans": "。翻译仍在进行中。"
+  },
+  "Accessibilité": {
+    "en": "Accessibility",
+    "es": "Accesibilidad",
+    "de": "Barrierefreiheit",
+    "he": "נגישות",
+    "ja": "アクセシビリティ",
+    "zh-Hans": "无障碍"
+  },
+  "Assistance": {
+    "en": "Support",
+    "es": "Asistencia",
+    "de": "Hilfe",
+    "he": "תמיכה",
+    "ja": "サポート",
+    "zh-Hans": "帮助"
+  },
+  "Ce que l'ONT n'est pas": {
+    "en": "What the ONT is not",
+    "es": "Lo que la ONT no es",
+    "de": "Was die ONT nicht ist",
+    "he": "מה ONT איננו",
+    "ja": "ONTではないもの",
+    "zh-Hans": "ONT 不是什么"
+  },
+  "Cette page n'existe pas": {
+    "en": "This page does not exist",
+    "es": "Esta página no existe",
+    "de": "Diese Seite gibt es nicht",
+    "he": "הדף הזה אינו קיים",
+    "ja": "このページは存在しません",
+    "zh-Hans": "此页面不存在"
+  },
+  "Cette page n'existe pas.": {
+    "en": "This page does not exist.",
+    "es": "Esta página no existe.",
+    "de": "Diese Seite gibt es nicht.",
+    "he": "הדף הזה אינו קיים.",
+    "ja": "このページは存在しません。",
+    "zh-Hans": "此页面不存在。"
+  },
+  "Chercher": {
+    "en": "Search",
+    "es": "Buscar",
+    "de": "Suchen",
+    "he": "חיפוש",
+    "ja": "検索",
+    "zh-Hans": "搜索"
+  },
+  "Conditions": {
+    "en": "Terms",
+    "es": "Condiciones",
+    "de": "Bedingungen",
+    "he": "תנאים",
+    "ja": "利用規約",
+    "zh-Hans": "条款"
+  },
+  "Confidentialité": {
+    "en": "Privacy",
+    "es": "Privacidad",
+    "de": "Datenschutz",
+    "he": "פרטיות",
+    "ja": "プライバシー",
+    "zh-Hans": "隐私"
+  },
+  "Continuer sur le site": {
+    "en": "Continue on the site",
+    "es": "Seguir en el sitio",
+    "de": "Auf der Website bleiben",
+    "he": "להמשיך באתר",
+    "ja": "サイトで続ける",
+    "zh-Hans": "继续浏览网站"
+  },
+  "Couper les mots resserre la justification et supprime les lézardes blanches d'une colonne étroite. Éteint par défaut : la césure hache les mots, et qui grossit le texte pour le voir se retrouve avec plus de coupures, pas moins.": {
+    "en": "Hyphenation tightens the justification and removes the white rivers of a narrow column. Off by default: it chops words, and whoever enlarges the text to see it ends up with more breaks, not fewer.",
+    "es": "Cortar las palabras ajusta la justificación y quita los ríos blancos de una columna estrecha. Apagado por defecto: el corte trocea las palabras, y quien agranda el texto para verlo acaba con más cortes, no con menos.",
+    "de": "Silbentrennung strafft den Blocksatz und tilgt die weißen Gassen einer schmalen Spalte. Standardmäßig aus: Sie zerhackt die Wörter, und wer den Text vergrößert, um ihn zu sehen, bekommt mehr Trennungen, nicht weniger.",
+    "he": "חיתוך מילים מהדק את היישור ומסלק את הנהרות הלבנים של טור צר. כבוי כברירת מחדל: החיתוך מקצץ את המילים, ומי שמגדיל את הטקסט כדי לראות אותו מקבל יותר חיתוכים, לא פחות.",
+    "ja": "語の分割は両端揃えを引き締め、狭い段に生じる白い隙間を消します。初期設定ではオフです。分割は語を切り刻み、文字を大きくして読む人ほど、切れ目は減らずに増えるからです。",
+    "zh-Hans": "断词能收紧两端对齐，消除窄栏里的白色缝隙。默认关闭：断词会把词切碎，而为了看清而放大文字的人，得到的断口只会更多，不会更少。"
+  },
+  "Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.": {
+    "en": "It touches only the text, never the navigation or this panel: chrome that grows with the body eats the room where the text is shown. The browser's zoom enlarges everything, and the two multiply.",
+    "es": "Solo toca el texto, nunca la navegación ni este panel: una interfaz que crece con el cuerpo se come el espacio donde se muestra el texto. El zoom del navegador, en cambio, lo agranda todo, y los dos se multiplican.",
+    "de": "Sie betrifft nur den Text, nie die Navigation oder dieses Feld: Eine Oberfläche, die mit dem Grundtext wächst, frisst den Platz, an dem der Text steht. Der Zoom des Browsers vergrößert alles, und beides multipliziert sich.",
+    "he": "הוא נוגע רק בטקסט, לעולם לא בניווט או בחלונית הזו: ממשק שגדל עם גוף הטקסט אוכל את המקום שבו הטקסט מוצג. הזום של הדפדפן מגדיל הכול, והשניים מוכפלים זה בזה.",
+    "ja": "変わるのは本文だけで、ナビゲーションやこのパネルは変わりません。本文とともに大きくなる操作部は、本文を表示する場所を奪ってしまうからです。ブラウザのズームはすべてを拡大し、二つは掛け合わされます。",
+    "zh-Hans": "它只改变正文，从不改变导航和这个面板：随正文一起变大的界面，会挤占正文显示的位置。浏览器的缩放则放大一切，两者相乘。"
+  },
+  "Introuvable": {
+    "en": "Not found",
+    "es": "No encontrada",
+    "de": "Nicht gefunden",
+    "he": "לא נמצא",
+    "ja": "見つかりません",
+    "zh-Hans": "未找到"
+  },
+  "L'app": {
+    "en": "The app",
+    "es": "La app",
+    "de": "Die App",
+    "he": "האפליקציה",
+    "ja": "アプリ",
+    "zh-Hans": "应用"
+  },
+  "L'installer": {
+    "en": "Install it",
+    "es": "Instálela",
+    "de": "Installieren",
+    "he": "להתקין",
+    "ja": "インストール",
+    "zh-Hans": "去安装"
+  },
+  "La Bible ONT — accueil": {
+    "en": "ONT Bible — home",
+    "es": "La Biblia ONT — inicio",
+    "de": "ONT-Bibel — Startseite",
+    "he": "התנ״ך ONT — דף הבית",
+    "ja": "ONT聖書 — ホーム",
+    "zh-Hans": "ONT圣经 — 首页"
+  },
+  "La Bible ONT — l'accueil": {
+    "en": "ONT Bible — home",
+    "es": "La Biblia ONT — inicio",
+    "de": "ONT-Bibel — Startseite",
+    "he": "התנ״ך ONT — דף הבית",
+    "ja": "ONT聖書 — ホーム",
+    "zh-Hans": "ONT圣经 — 首页"
+  },
+  "La Bible ONT — מקרא הקדם": {
+    "en": "ONT Bible — מקרא הקדם",
+    "es": "La Biblia ONT — מקרא הקדם",
+    "de": "ONT-Bibel — מקרא הקדם",
+    "he": "התנ״ך ONT — מקרא הקדם",
+    "ja": "ONT聖書 — מקרא הקדם",
+    "zh-Hans": "ONT圣经 — מקרא הקדם"
+  },
+  "La liseuse": {
+    "en": "The reader",
+    "es": "El lector",
+    "de": "Der Reader",
+    "he": "הקורא",
+    "ja": "リーダー",
+    "zh-Hans": "阅读器"
+  },
+  "Largeur de la barre latérale": {
+    "en": "Sidebar width",
+    "es": "Anchura de la barra lateral",
+    "de": "Breite der Seitenleiste",
+    "he": "רוחב הסרגל הצדדי",
+    "ja": "サイドバーの幅",
+    "zh-Hans": "侧边栏宽度"
+  },
+  "Le corpus et l'application": {
+    "en": "The corpus and the app",
+    "es": "El corpus y la aplicación",
+    "de": "Der Korpus und die App",
+    "he": "הקורפוס והאפליקציה",
+    "ja": "コーパスとアプリ",
+    "zh-Hans": "文本与应用"
+  },
+  "Le corpus et le code sont ": {
+    "en": "The corpus and the code are ",
+    "es": "El corpus y el código son ",
+    "de": "Korpus und Code sind ",
+    "he": "הקורפוס והקוד ",
+    "ja": "コーパスとコードは",
+    "zh-Hans": "文本与代码均已"
+  },
+  "Le lien est peut-être ancien, ou le passage n'a pas encore été traduit.": {
+    "en": "The link may be old, or the passage has not been translated yet.",
+    "es": "Puede que el enlace sea antiguo, o que el pasaje aún no esté traducido.",
+    "de": "Der Link ist vielleicht alt, oder die Stelle ist noch nicht übersetzt.",
+    "he": "ייתכן שהקישור ישן, או שהקטע עוד לא תורגם.",
+    "ja": "リンクが古いか、その箇所がまだ翻訳されていないのかもしれません。",
+    "zh-Hans": "链接也许已经过时，或者这段经文尚未译出。"
+  },
+  "Le pourquoi": {
+    "en": "The why",
+    "es": "El porqué",
+    "de": "Das Warum",
+    "he": "הלמה",
+    "ja": "なぜ",
+    "zh-Hans": "缘由"
+  },
+  "Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.": {
+    "en": "The app's four skins, identical. Mystique was born here, the site's aubergine night, and was carried over to the phone; the other three make the opposite journey.",
+    "es": "Los cuatro aspectos de la aplicación, idénticos. Mystique nació aquí, la noche de berenjena del sitio, y se llevó al teléfono; los otros tres hacen el camino inverso.",
+    "de": "Die vier Oberflächen der App, unverändert. Mystique ist hier entstanden, die auberginefarbene Nacht der Website, und wurde aufs Telefon übertragen; die drei anderen gehen den umgekehrten Weg.",
+    "he": "ארבעת המראות של האפליקציה, זהים. מיסטיק נולדה כאן, ליל החציל של האתר, והועברה לטלפון; שלושת האחרים עושים את הדרך ההפוכה.",
+    "ja": "アプリの四つの外観を、そのままに。ミスティークはここで生まれたサイトの茄子色の夜で、のちに電話へ移されました。他の三つは逆の道をたどっています。",
+    "zh-Hans": "应用的四种外观，原样呈现。Mystique 诞生于此，是网站的茄紫之夜，后来被搬到手机上；其余三种则走了相反的路。"
+  },
+  "Les six familles sont embarquées avec le site, en trois coupes chacune — l'italique de la translittération est dessinée, jamais penchée à la main. Georgia vient de votre appareil.": {
+    "en": "The six families ship with the site, in three cuts each: the italic of the transliteration is drawn, never slanted by hand. Georgia comes from your device.",
+    "es": "Las seis familias vienen con el sitio, en tres cortes cada una: la cursiva de la transliteración está dibujada, nunca inclinada a mano. Georgia viene de su dispositivo.",
+    "de": "Die sechs Familien kommen mit der Website, in je drei Schnitten: Die Kursive der Transliteration ist gezeichnet, nie von Hand schräggestellt. Georgia stammt von Ihrem Gerät.",
+    "he": "שש המשפחות מגיעות עם האתר, בשלושה חיתוכים כל אחת: הנטוי של התעתיק משורטט, לעולם אינו מוטה ביד. ג׳ורג׳יה באה מהמכשיר שלך.",
+    "ja": "六つの書体ファミリーはサイトに同梱され、それぞれ三つのウェイトを持ちます。翻字のイタリックは描かれたもので、機械的に傾けたものではありません。Georgia はお使いの端末のものです。",
+    "zh-Hans": "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。"
+  },
+  "Lire": {
+    "en": "Read",
+    "es": "Leer",
+    "de": "Lesen",
+    "he": "קריאה",
+    "ja": "読む",
+    "zh-Hans": "阅读"
+  },
+  "Mentions et code source": {
+    "en": "Notices and source code",
+    "es": "Avisos y código fuente",
+    "de": "Hinweise und Quellcode",
+    "he": "הודעות וקוד מקור",
+    "ja": "表記とソースコード",
+    "zh-Hans": "声明与源代码"
+  },
+  "Navigation de la liseuse": {
+    "en": "Reader navigation",
+    "es": "Navegación del lector",
+    "de": "Navigation des Readers",
+    "he": "ניווט הקורא",
+    "ja": "リーダーのナビゲーション",
+    "zh-Hans": "阅读器导航"
+  },
+  "Navigation principale": {
+    "en": "Main navigation",
+    "es": "Navegación principal",
+    "de": "Hauptnavigation",
+    "he": "ניווט ראשי",
+    "ja": "メインナビゲーション",
+    "zh-Hans": "主导航"
+  },
+  "Ouvrir": {
+    "en": "Open",
+    "es": "Abrir",
+    "de": "Öffnen",
+    "he": "פתיחה",
+    "ja": "開く",
+    "zh-Hans": "打开"
+  },
+  "Ouvrir dans l'application": {
+    "en": "Open in the app",
+    "es": "Abrir en la aplicación",
+    "de": "In der App öffnen",
+    "he": "לפתוח באפליקציה",
+    "ja": "アプリで開く",
+    "zh-Hans": "在应用中打开"
+  },
+  "Ouvrir dans l'application La Bible ONT ?": {
+    "en": "Open in the ONT Bible app?",
+    "es": "¿Abrir en la aplicación La Biblia ONT?",
+    "de": "In der App ONT-Bibel öffnen?",
+    "he": "לפתוח באפליקציה התנ״ך ONT?",
+    "ja": "ONT聖書アプリで開きますか？",
+    "zh-Hans": "在 ONT圣经 应用中打开？"
+  },
+  "Page introuvable": {
+    "en": "Page not found",
+    "es": "Página no encontrada",
+    "de": "Seite nicht gefunden",
+    "he": "הדף לא נמצא",
+    "ja": "ページが見つかりません",
+    "zh-Hans": "页面未找到"
+  },
+  "Rechercher dans le corpus": {
+    "en": "Search the corpus",
+    "es": "Buscar en el corpus",
+    "de": "Im Korpus suchen",
+    "he": "חיפוש בקורפוס",
+    "ja": "コーパスを検索",
+    "zh-Hans": "在文本中搜索"
+  },
+  "Revenir à l'accueil": {
+    "en": "Back to home",
+    "es": "Volver al inicio",
+    "de": "Zur Startseite",
+    "he": "חזרה לדף הבית",
+    "ja": "ホームに戻る",
+    "zh-Hans": "返回首页"
+  },
+  "Taille du texte": {
+    "en": "Text size",
+    "es": "Tamaño del texto",
+    "de": "Textgröße",
+    "he": "גודל הטקסט",
+    "ja": "文字サイズ",
+    "zh-Hans": "文字大小"
+  },
+  "Toujours ouvrir dans l'app": {
+    "en": "Always open in the app",
+    "es": "Abrir siempre en la app",
+    "de": "Immer in der App öffnen",
+    "he": "לפתוח תמיד באפליקציה",
+    "ja": "常にアプリで開く",
+    "zh-Hans": "始终在应用中打开"
+  },
+  "Votre compte": {
+    "en": "Your account",
+    "es": "Su cuenta",
+    "de": "Ihr Konto",
+    "he": "החשבון שלך",
+    "ja": "アカウント",
+    "zh-Hans": "您的账户"
+  },
+  "Vous ne l'avez pas ? ": {
+    "en": "Don't have it? ",
+    "es": "¿No la tiene? ",
+    "de": "Sie haben sie nicht? ",
+    "he": "אין לך אותה? ",
+    "ja": "お持ちでない場合は",
+    "zh-Hans": "还没有安装？"
+  },
+  "publics": {
+    "en": "public",
+    "es": "públicos",
+    "de": "öffentlich",
+    "he": "פתוחים לציבור",
+    "ja": "公開",
+    "zh-Hans": "公开"
+  },
+  "À la suite, les versets coulent en prose et leurs numéros passent en exposant — c'est la lecture suivie. En blocs, chaque verset se tient seul : c'est le mode d'étude.": {
+    "en": "Continuous, the verses flow as prose and their numbers move to superscript: this is continuous reading. In blocks, each verse stands alone: this is study mode.",
+    "es": "Seguidos, los versículos fluyen como prosa y sus números pasan a superíndice: es la lectura continua. En bloques, cada versículo está solo: es el modo de estudio.",
+    "de": "Fortlaufend fließen die Verse als Prosa, und ihre Nummern rücken hoch: Das ist die fortlaufende Lektüre. In Blöcken steht jeder Vers für sich: Das ist der Studienmodus.",
+    "he": "ברצף, הפסוקים זורמים כפרוזה ומספריהם עולים לכתב עילי: זו הקריאה הרציפה. בגושים, כל פסוק עומד לבדו: זה מצב הלימוד.",
+    "ja": "続けて表示すると、節は散文のように流れ、節番号は上付きになります。これが通読です。ブロック表示では、一節ずつが独立します。これが学習モードです。",
+    "zh-Hans": "连续排列时，经节如散文般流动，节号变为上标：这是通读。分块排列时，每节独立成段：这是研读模式。"
+  }
+}

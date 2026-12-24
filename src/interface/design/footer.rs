@@ -82,12 +82,12 @@ pub fn Footer(
                 // lettre par lettre, et il ne dit pas où l'on va.
                 <A
                     href=crate::interface::lang::href("/fr")
-                    attr:aria-label="La Bible ONT — l'accueil"
+                    attr:aria-label=crate::interface::lang::t("La Bible ONT — l'accueil")
                     attr:class="flex items-center gap-3 no-underline transition-opacity hover:opacity-80"
                 >
                     <span class="mountain-sign w-8 text-accent" aria-hidden="true"></span>
                     <span aria-hidden="true" class="uppercase tracking-caps">
-                        "La Bible ONT"
+                        {crate::interface::lang::t("La Bible ONT")}
                     </span>
                 </A>
 
@@ -101,17 +101,17 @@ pub fn Footer(
                 // du tout — or c'est le seul chemin d'installation du site, et
                 // un lecteur arrivé en bas de page l'y cherche.
                 <nav
-                    aria-label="Le corpus et l'application"
+                    aria-label=crate::interface::lang::t("Le corpus et l'application")
                     class="flex flex-wrap justify-center gap-x-6 gap-y-2 uppercase tracking-caps text-ink"
                 >
-                    <a href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) class=LINK>"Lire"</a>
-                    <a href=crate::interface::lang::href(&crate::domain::paths::lexicon(crate::interface::tree::current_tree())) class=LINK>"Lexique"</a>
-                    <a href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree())) class=LINK>"Rechercher"</a>
-                    <a href=crate::interface::lang::href("/fr/app") class=LINK>"L'app"</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Lire")}</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::lexicon(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Lexique")}</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Rechercher")}</a>
+                    <a href=crate::interface::lang::href("/fr/app") class=LINK>{crate::interface::lang::t("L'app")}</a>
                 </nav>
 
                 <nav
-                    aria-label="Mentions et code source"
+                    aria-label=crate::interface::lang::t("Mentions et code source")
                     class="flex flex-wrap justify-center gap-x-6 gap-y-2"
                 >
                     // Le compte est dans le second rang, avec les mentions, et
@@ -119,11 +119,11 @@ pub fn Footer(
                     // à lire. C'est un réglage, pas une façon d'entrer dans le
                     // corpus — le mettre en tête laisserait croire qu'il faut
                     // s'inscrire pour lire.
-                    <a href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree())) class=LINK>"Votre compte"</a>
-                    <a href=crate::interface::lang::href("/fr/accessibility") class=LINK>"Accessibilité"</a>
-                    <a href=crate::interface::lang::href("/fr/support") class=LINK>"Assistance"</a>
-                    <a href=crate::interface::lang::href("/fr/privacy") class=LINK>"Confidentialité"</a>
-                    <a href=crate::interface::lang::href("/fr/terms") class=LINK>"Conditions"</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Votre compte")}</a>
+                    <a href=crate::interface::lang::href("/fr/accessibility") class=LINK>{crate::interface::lang::t("Accessibilité")}</a>
+                    <a href=crate::interface::lang::href("/fr/support") class=LINK>{crate::interface::lang::t("Assistance")}</a>
+                    <a href=crate::interface::lang::href("/fr/privacy") class=LINK>{crate::interface::lang::t("Confidentialité")}</a>
+                    <a href=crate::interface::lang::href("/fr/terms") class=LINK>{crate::interface::lang::t("Conditions")}</a>
                     <a href="https://github.com/ONTBible" rel="noopener" class=LINK>
                         "GitHub"
                     </a>
@@ -132,15 +132,15 @@ pub fn Footer(
                 <div class="flex flex-col items-center gap-2 text-center text-xs">
                     <p>"© " {env!("ANNEE_DE_COMPILATION")} " Gloire Bikouta"</p>
                     <p>
-                        "Le corpus et le code sont "
+                        {crate::interface::lang::t("Le corpus et le code sont ")}
                         <a
                             href="https://github.com/ONTBible/ONTBibleTranslation"
                             rel="noopener"
                             class="underline"
                         >
-                            "publics"
+                            {crate::interface::lang::t("publics")}
                         </a>
-                        ". La traduction est en cours."
+                        {crate::interface::lang::t(". La traduction est en cours.")}
                     </p>
                 </div>
             </div>

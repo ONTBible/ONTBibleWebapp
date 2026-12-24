@@ -2126,6 +2126,13 @@ select,
  * isolated, « 1:1 — 2:3 » keeps its order instead of the bidi algorithm
  * swapping the two numbers around the dash (24 December 2026). Inline spans
  * only: a block given `direction: ltr` would also move to the left edge. */
+/* Spaced capitals are a Latin device. Hebrew has no capitals, and Japanese and
+ * Chinese set every character in its own square: tracking only breaks the word
+ * apart (24 December 2026). The corpus carries `lang="fr"`, so it keeps its own. */
+:is(:lang(he), :lang(ja), :lang(zh)) :is(.uppercase, [class*="tracking-"]) {
+  letter-spacing: normal;
+}
+
 [dir="rtl"] span.tabular-figures {
   direction: ltr;
   unicode-bidi: isolate;

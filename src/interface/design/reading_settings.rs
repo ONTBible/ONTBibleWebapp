@@ -520,7 +520,7 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                 type="button"
                 on:click=move |_| open.update(|o| *o = !*o)
                 aria-expanded=move || open.get().to_string()
-                aria-label="Réglages de lecture"
+                aria-label=crate::interface::lang::t("Réglages de lecture")
                 // `active:scale-95` : le bouton s'enfonce sous le doigt. C'est
                 // le seul retour tactile qu'un navigateur laisse donner, et son
                 // absence fait douter que le clic ait été pris.
@@ -585,7 +585,7 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-label="Réglages de lecture"
+                aria-label=crate::interface::lang::t("Réglages de lecture")
                 // `inert` quand elle est fermée — et rendu **absent** plutôt que
                 // « faux » : c'est un attribut booléen, donc `inert="false"`
                 // rendrait la feuille inerte tout autant. Sans lui, une feuille
@@ -630,13 +630,13 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                     ></span>
 
                     <div class="mb-6 flex items-center justify-between gap-4">
-                        <p class="m-0 text-sm uppercase tracking-caps text-accent">"Lecture"</p>
+                        <p class="m-0 text-sm uppercase tracking-caps text-accent">{crate::interface::lang::t("Lecture")}</p>
                         <button
                             type="button"
                             on:click=move |_| open.set(false)
                             class="-me-2 px-2 py-1 text-sm uppercase tracking-caps text-ink-soft hover:text-ink"
                         >
-                            "OK"
+                            {crate::interface::lang::t("OK")}
                         </button>
                     </div>
 
@@ -677,7 +677,7 @@ const NOTE: &str = "mt-3 mb-8 text-sm leading-relaxed text-ink-soft last:mb-0";
 #[component]
 fn ThemePicker(preferences: RwSignal<Preferences>) -> impl IntoView {
     view! {
-        <div role="radiogroup" aria-label="Thème" class="mt-1 grid grid-cols-4 gap-2">
+        <div role="radiogroup" aria-label=crate::interface::lang::t("Thème") class="mt-1 grid grid-cols-4 gap-2">
             {Theme::ALL
                 .into_iter()
                 .map(|theme| {
@@ -687,7 +687,7 @@ fn ThemePicker(preferences: RwSignal<Preferences>) -> impl IntoView {
                             type="button"
                             role="radio"
                             aria-checked=move || active.get().to_string()
-                            aria-label=theme.label()
+                            aria-label=crate::interface::lang::t(theme.label())
                             on:click=move |_| preferences.update(|p| p.theme = theme)
                             data-theme=theme.attribute()
                             // Le fond, l'encre et le filet sont ceux du thème
@@ -728,7 +728,7 @@ fn ThemePicker(preferences: RwSignal<Preferences>) -> impl IntoView {
                             class=("text-accent", move || preferences.get().theme == theme)
                             class=("text-ink-soft", move || preferences.get().theme != theme)
                         >
-                            {theme.label()}
+                            {crate::interface::lang::t(theme.label())}
                         </span>
                     }
                 })
@@ -774,7 +774,7 @@ fn ThemePicker(preferences: RwSignal<Preferences>) -> impl IntoView {
 #[component]
 fn FontPicker(preferences: RwSignal<Preferences>) -> impl IntoView {
     view! {
-        <div role="radiogroup" aria-label="Fonte" class="mt-1 flex flex-col">
+        <div role="radiogroup" aria-label=crate::interface::lang::t("Fonte") class="mt-1 flex flex-col">
             {Font::ALL
                 .into_iter()
                 .map(|font| {
@@ -795,7 +795,7 @@ fn FontPicker(preferences: RwSignal<Preferences>) -> impl IntoView {
                             // vient de redéclarer pour son sous-arbre.
                             <span class="font-body text-base leading-none">{font.label()}</span>
                             <span class="flex-1 text-sm leading-tight text-ink-soft">
-                                {font.note()}
+                                {crate::interface::lang::t(font.note())}
                             </span>
                             // La coche, à la fin : elle confirme, elle n'annonce
                             // pas. Masquée à l'oreille — `aria-checked` le dit
@@ -844,7 +844,7 @@ fn HebrewFontPicker(
                             <span class="flex flex-1 flex-col gap-0.5">
                                 <span class="text-base leading-tight">{font.label()}</span>
                                 <span class="text-sm leading-tight text-ink-soft">
-                                    {font.note()}
+                                    {crate::interface::lang::t(font.note())}
                                 </span>
                             </span>
                             <span
@@ -885,7 +885,7 @@ fn TextSize(preferences: RwSignal<Preferences>) -> impl IntoView {
                 min=Theme::MIN_BODY_SIZE.to_string()
                 max=Theme::MAX_BODY_SIZE.to_string()
                 step="1"
-                aria-label="Taille du texte"
+                aria-label=crate::interface::lang::t("Taille du texte")
                 // La valeur **et** le texte de la valeur : un lecteur d'écran
                 // annoncerait « 19 » sans dire de quoi, là où « 19 points »
                 // situe. C'est l'unité de l'app, et elle est la même ici.
@@ -943,7 +943,7 @@ fn LineSpacing(preferences: RwSignal<Preferences>) -> impl IntoView {
                 min=Theme::MIN_LINE_SPACING.to_string()
                 max=Theme::MAX_LINE_SPACING.to_string()
                 step="1"
-                aria-label="Interligne"
+                aria-label=crate::interface::lang::t("Interligne")
                 aria-valuetext=move || format!("line-spacing {:.2}", total())
                 prop:value=move || steps.get().to_string()
                 on:input=move |event| {
@@ -1171,27 +1171,23 @@ mod contract {
 #[component]
 pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
     view! {
-    <Group title="Thème">
+    <Group title=crate::interface::lang::t("Thème")>
         <ThemePicker preferences />
     </Group>
     <p class=NOTE>
-        "Les quatre peaux de l'application, à l'identique. Mystique est née "
-        "ici — c'est la nuit d'aubergine du site — et elle a été portée sur le "
-        "téléphone ; les trois autres font le chemin inverse."
+        {crate::interface::lang::t("Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.")}
     </p>
 
-    <Group title="Fonte">
+    <Group title=crate::interface::lang::t("Fonte")>
         <FontPicker preferences />
     </Group>
     <p class=NOTE>
-        "Les six familles sont embarquées avec le site, en trois coupes "
-        "chacune — l'italique de la translittération est dessinée, jamais "
-        "penchée à la main. Georgia vient de votre appareil."
+        {crate::interface::lang::t("Les six familles sont embarquées avec le site, en trois coupes chacune — l'italique de la translittération est dessinée, jamais penchée à la main. Georgia vient de votre appareil.")}
     </p>
 
     // Two settings for the Hebrew, not one (Gloire, 23 December 2026,
     // ONTBibleApp#796): see `HebrewFont`.
-    <Group title="Hébreu du texte">
+    <Group title=crate::interface::lang::t("Hébreu du texte")>
         <HebrewFontPicker
             preferences
             fonts=&HebrewFont::FOR_CORPUS
@@ -1201,11 +1197,10 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
         />
     </Group>
     <p class=NOTE>
-        "Seules ces deux fontes posent la voyelle et l'accent de cantillation "
-        "côte à côte sous une même lettre."
+        {crate::interface::lang::t("Seules ces deux fontes posent la voyelle et l'accent de cantillation côte à côte sous une même lettre.")}
     </p>
 
-    <Group title="Hébreu de l'interface">
+    <Group title=crate::interface::lang::t("Hébreu de l'interface")>
         <HebrewFontPicker
             preferences
             fonts=&HebrewFont::ALL
@@ -1214,24 +1209,21 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
             write=|p, font| p.interface_hebrew_font = font
         />
     </Group>
-    <p class=NOTE>"Le lexique, les fiches, les introductions et les titres."</p>
+    <p class=NOTE>{crate::interface::lang::t("Le lexique, les fiches, les introductions et les titres.")}</p>
 
     // **« Corps » chez l'app**, et les deux curseurs y vont
     // ensemble : la taille et l'interligne se règlent l'un contre
     // l'autre, et les séparer ferait remonter chercher le second
     // après avoir touché le premier.
-    <Group title="Corps">
+    <Group title=crate::interface::lang::t("Corps")>
         <TextSize preferences />
         <LineSpacing preferences />
     </Group>
     <p class=NOTE>
-        "Elle ne touche que le texte, jamais la navigation ni ce panneau — "
-        "une chrome qui grandit avec le corps mange la place où ce texte "
-        "s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux "
-        "se multiplient."
+        {crate::interface::lang::t("Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.")}
     </p>
 
-    <Group title="Disposition">
+    <Group title=crate::interface::lang::t("Disposition")>
         <Bascule
             label="Versets à la suite"
             active=Signal::derive(move || preferences.get().continuous)
@@ -1248,15 +1240,10 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
         />
     </Group>
     <p class=NOTE>
-        "À la suite, les versets coulent en prose et leurs numéros passent en "
-        "exposant — c'est la lecture suivie. En blocs, chaque verset se tient "
-        "seul : c'est le mode d'étude."
+        {crate::interface::lang::t("À la suite, les versets coulent en prose et leurs numéros passent en exposant — c'est la lecture suivie. En blocs, chaque verset se tient seul : c'est le mode d'étude.")}
     </p>
     <p class=NOTE>
-        "Couper les mots resserre la justification et supprime les lézardes "
-        "blanches d'une colonne étroite. Éteint par défaut : la césure hache "
-        "les mots, et qui grossit le texte pour le voir se retrouve avec plus "
-        "de coupures, pas moins."
+        {crate::interface::lang::t("Couper les mots resserre la justification et supprime les lézardes blanches d'une colonne étroite. Éteint par défaut : la césure hache les mots, et qui grossit le texte pour le voir se retrouve avec plus de coupures, pas moins.")}
     </p>
 
     // **Le registre est parti**, et ce n'est pas un retrait :
@@ -1275,7 +1262,7 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
     // ouvre au milieu d'un chapitre pour éteindre une glose.
 
 
-    <Group title="Niveaux du texte">
+    <Group title=crate::interface::lang::t("Niveaux du texte")>
         <Bascule
             label="Gloses"
             active=Signal::derive(move || preferences.get().glosses)
@@ -1292,8 +1279,7 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
         />
     </Group>
     <p class=NOTE>
-        "Le corps de la traduction reste toujours visible. Les gloses "
-        "explicitent l'implicite hébreu ; le niveau 3 donne le mot original."
+        {crate::interface::lang::t("Le corps de la traduction reste toujours visible. Les gloses explicitent l'implicite hébreu ; le niveau 3 donne le mot original.")}
     </p>
     }
 }
