@@ -14401,3 +14401,33 @@ Rien n'est écrit dans le texte : le copier-coller, la recherche et les attribut
 | `ONTBibleApp` | rien à porter. Si Android rend une transcription par blocs séparés plutôt que par un joint, la ponctuation fermante doit les suivre, pour la raison ci-dessus |
 | `ONTBibleWebapp` | fait — #429, #431 |
 | `ONTBibleTranslation` | rien. Les fiches `ja` et `zh-Hans` passeront par la même fonction (`domain::transcription`) dès qu'elles atteindront le site : titres de fiches et rangées du lexique l'appellent déjà |
+
+## 24 décembre 2026 — la feuille de prononciation suit la langue de l'interface, sur iOS et sur Android
+
+**Les deux apps lisent la feuille traduite** (iOS : app #969 ; Android : app #1011). Le pipeline écrit `prononciation/<langue>.json` quand le vault porte `traductions/<langue>/lexique/prononciation.md`. L'app la cherche dans la même chaîne de langues que les fiches, sur le disque puis dans le paquet, et finit par la feuille française. La feuille change de langue tout entière, jamais par morceaux.
+
+Avec elle, Android lit tout ce que le pipeline émet : `emissions.rs` le passe de `Lacune` à `Lit` pour `prononciation/`, et `exclusDeLaCopie` est vide.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | rien à faire. Les feuilles traduites sont sur `traductions-essai`, et atteindront les lecteurs quand cette branche entrera dans `lambda-corpus` |
+| `ONTBibleApp` | fait — #969, #1011. `tests.yml` recopie `dist/prononciation`, comme `corpus.sh` |
+| `ONTBibleWebapp` | rien de cassé. Le site ne lit que `prononciation.json`, la feuille française ; il est la dernière plateforme en `Lacune` pour `prononciation/` |
+
+## 24 décembre 2026 — Android ne coupe plus une transcription, et l'hébreu des rangées se replie par mot
+
+Suite des deux entrées du même jour sur l'écriture du pays (« en japonais et en chinois… » et « le site parle sept langues… »). Android a fusionné son pendant (app #1020) ; celui d'iOS (app #1018) est encore ouvert à l'heure où ceci s'écrit.
+
+Les deux apps posent un U+2060 entre les graphèmes de « （…） », ==à l'affichage seulement== : en-tête des fiches, rangées des mots d'or et des noms. Les données, la recherche et le tri gardent le titre tel qu'écrit, et le lecteur d'écran le lit sans joint. Trois bornes, que le site partage pour les deux premières :
+
+- au-delà de 24 graphèmes, rien n'est soudé : c'est de la prose ;
+- pas de joint juste après ・ ＝ ゠ · - : un nom composé se coupe entre ses mots ;
+- une parenthèse non fermée laisse la suite telle quelle.
+
+Dans une rangée d'Android, le titre se sert d'abord, sans jamais prendre au mot hébreu le plus large ; l'hébreu prend le reste et se replie par mot.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | ==un titre de fiche dont la transcription dépasserait 24 graphèmes ne serait plus soudé==. Aucun ne les dépasse aujourd'hui. Dans le corps des fiches, quelques phrases entières transcrites les dépassent, et c'est voulu : elles doivent pouvoir se couper |
+| `ONTBibleApp` | Android fait — #1020. iOS — #1018, ouverte. La remarque sur la ponctuation fermante ne concerne pas Android : il pose un joint, pas des blocs séparés |
+| `ONTBibleWebapp` | rien. Sa forme propre est dans l'entrée précédente (#431) |
