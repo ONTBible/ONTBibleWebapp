@@ -8,6 +8,14 @@
 //!
 //! Shown only where the temple runs (`html.temple`): without the scene there
 //! is no fire to hear.
+//!
+//! **Mounted once, by `App`, not by the homepage** — Gloire, 24 December
+//! 2026: « le bruit de feu il faut qu'il reste sur toutes les pages ». Mounted
+//! by the door, it lived and died with the homepage: the button vanished on
+//! « Le pourquoi » while the fire kept burning, with nothing left to stop it.
+//! It now follows the path the way the temple does: it sounds on every page
+//! of the showcase, falls silent in the webapp — without touching the
+//! reader's choice — and comes back with the showcase.
 
 use leptos::prelude::*;
 
@@ -23,6 +31,22 @@ fn storage() -> Option<web_sys::Storage> {
 #[component]
 pub fn FireSound() -> impl IntoView {
     let on = RwSignal::new(false);
+    // A gesture has happened: until then the browser would refuse the sound.
+    #[cfg(feature = "hydrate")]
+    let unlocked = RwSignal::new(false);
+
+    #[cfg(feature = "hydrate")]
+    {
+        let location = leptos_router::hooks::use_location();
+        Effect::new(move |_| {
+            let path = location.pathname.get();
+            // The temple's own test (`temple.rs`): where it draws, it burns.
+            let showcase = !crate::domain::reading::is_reader(&path) && !path.starts_with("/admin");
+            if unlocked.get_untracked() {
+                super::fire_sound_audio::set(showcase && on.get_untracked());
+            }
+        });
+    }
 
     // The reader's choice, restored after hydration: set during it, the
     // signal would change without the page — rendered off by the server —
@@ -41,6 +65,7 @@ pub fn FireSound() -> impl IntoView {
         // the page — the gesture the browser waits for.
         on.set(true);
         let first = wasm_bindgen::closure::Closure::once_into_js(move || {
+            unlocked.set(true);
             if on.get_untracked() {
                 super::fire_sound_audio::set(true);
             }
@@ -67,6 +92,7 @@ pub fn FireSound() -> impl IntoView {
             if let Some(storage) = storage() {
                 let _ = storage.set_item(KEY, if now { "1" } else { "0" });
             }
+            unlocked.set(true);
             super::fire_sound_audio::set(now);
         }
     };

@@ -337,6 +337,8 @@ pub fn App() -> impl IntoView {
             // The temple behind every page of the showcase, one canvas for
             // all, the camera walking from room to room (`design/temple.rs`).
             <crate::interface::design::Temple />
+            // Its fire's voice, kept across pages (`design/fire_sound.rs`).
+            <crate::interface::design::FireSound />
             <crate::interface::design::TempleAir />
             <crate::interface::design::Torch />
             <DocumentLanguage />

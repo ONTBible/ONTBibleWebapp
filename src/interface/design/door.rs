@@ -76,7 +76,6 @@ pub fn Door(
         // The temple itself is drawn behind every page of the showcase by
         // `Temple`, mounted by `App`: this threshold is where its door
         // stands. Where it does not run, the CSS door below is the door.
-        <super::FireSound />
         <div id=id class="threshold">
             <div class="threshold-stage">
                 // Le fond, c'est-à-dire le contenu. Il n'y a pas de décor ici :
