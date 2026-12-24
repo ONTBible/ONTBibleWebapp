@@ -2615,7 +2615,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "常用名称",
     ]),
     // site
-    ("Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.", [
+    ("Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.", [
         "The plan of the corpus is being reshaped: yesterday's address may name a part that has changed its name. The contents give today's.",
         "El plan del corpus se reorganiza: una dirección de ayer puede nombrar una parte que ha cambiado de nombre. El índice dice las de hoy.",
         "Der Aufbau des Korpus wird umgestaltet: Eine Adresse von gestern kann einen Teil nennen, der umbenannt wurde. Das Inhaltsverzeichnis nennt die heutigen.",
@@ -3479,7 +3479,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "在应用中打开",
     ]),
     // site
-    ("Ouvrir dans l’application La Bible ONT ?", [
+    ("Ouvrir dans l’application La Bible ONT ?", [
         "Open in the ONT Bible app?",
         "¿Abrir en la aplicación La Biblia ONT?",
         "In der App ONT-Bibel öffnen?",
@@ -3605,7 +3605,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "比七十士译本的历史更令人不安的是：奠定希腊本体论的那个动作，就描写在经书本身里，在第二章，而且被描写成一次断裂。",
     ]),
     // site
-    ("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.", [
+    ("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.", [
         "To add a passkey, sign in again first — the sign-in must be less than ten minutes old. Then tap “Add” again.",
         "Para añadir una llave de acceso, vuelva a iniciar sesión primero — el inicio de sesión debe tener menos de diez minutos. Luego toque «Añadir» de nuevo.",
         "Um einen Passkey hinzuzufügen, melden Sie sich zuerst erneut an — die Anmeldung darf höchstens zehn Minuten alt sein. Tippen Sie dann erneut auf „Hinzufügen“.",
@@ -4811,7 +4811,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "您还没有写下任何关于自己的内容。在这里填写的内容也会同步到应用中。",
     ]),
     // site
-    ("Vous ne l’avez pas ? ", [
+    ("Vous ne l’avez pas ? ", [
         "Don't have it? ",
         "¿No la tiene? ",
         "Sie haben sie nicht? ",

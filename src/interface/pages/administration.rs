@@ -149,7 +149,7 @@ pub fn Administration() -> impl IntoView {
                         Err(error) => {
                             view! {
                                 <Warning>
-                                    "Le serveur n'a pas pu répondre : " {error.to_string()}
+                                    "Le serveur n'a pas pu répondre : " {error.to_string()}
                                 </Warning>
                             }
                                 .into_any()
@@ -201,7 +201,7 @@ fn RegistryList(subjects: Vec<RegistrySubject>) -> impl IntoView {
                 .collect_view()}
         </ul>
         <p class="mt-6 text-sm text-ink-soft">
-            "Un sujet qui ne désigne personne n'est pas une erreur de configuration visible : "
+            "Un sujet qui ne désigne personne n'est pas une erreur de configuration visible : "
             "il entre dans le registre sans déclencher aucune alerte, et les journaux du "
             "serveur diront que tout va bien. Cette carte est le seul endroit où ça se voit."
         </p>
@@ -248,7 +248,7 @@ fn SubjectCard(subject: RegistrySubject) -> impl IntoView {
                 .clone()
                 .map(|name| view! { <p class="m-0 mt-1 text-sm text-ink-soft">"aujourd'hui @" {name}</p> })}
             <p class="m-0 mt-1 text-sm">
-                "Désigne un compte : " <Designated state=subject.designated />
+                "Désigne un compte : " <Designated state=subject.designated />
             </p>
             {match editable {
                 Some((base, granted)) => view! {
@@ -283,9 +283,9 @@ fn SubjectCard(subject: RegistrySubject) -> impl IntoView {
                 // Rule 8: the backend did not say what is base and what is
                 // granted. « We do not know » is not « none » — no switch.
                 None => view! {
-                    <p class="m-0 mt-3 text-sm">"Droits : " {rights_text}</p>
+                    <p class="m-0 mt-3 text-sm">"Droits : " {rights_text}</p>
                     <p class="m-0 mt-1 text-sm text-ink-soft">
-                        "Le serveur n'a pas dit ce qui relève du socle : cette carte reste en lecture."
+                        "Le serveur n'a pas dit ce qui relève du socle : cette carte reste en lecture."
                     </p>
                 }
                     .into_any(),
@@ -348,7 +348,7 @@ fn RightRow(
                 }
                 Ok(Err(refusal)) => failure.set(Some(refusal_sentence(&refusal))),
                 Err(error) => {
-                    failure.set(Some(format!("Le serveur n'a pas pu répondre : {error}")))
+                    failure.set(Some(format!("Le serveur n'a pas pu répondre : {error}")))
                 }
             }
         });
@@ -417,7 +417,7 @@ fn confirm_removal(key: &str, subject: &str) -> bool {
     #[cfg(feature = "hydrate")]
     {
         let question = format!(
-            "Retirer « {} » à {subject} ?",
+            "Retirer « {} » à {subject} ?",
             crate::domain::administration::right_label(key)
         );
         web_sys::window()
@@ -434,13 +434,13 @@ fn confirm_removal(key: &str, subject: &str) -> bool {
 fn refusal_sentence(refusal: &RegistryRefusal) -> String {
     match refusal {
         RegistryRefusal::NoSession => {
-            "La session a expiré : rouvrez-la, puis recommencez.".to_string()
+            "La session a expiré : rouvrez-la, puis recommencez.".to_string()
         }
         RegistryRefusal::MissingRight => {
             "Ce compte n'a plus le droit d'administration.".to_string()
         }
         RegistryRefusal::Refused(why) => why.clone(),
-        RegistryRefusal::Unavailable(why) => format!("Le serveur n'a pas répondu : {why}"),
+        RegistryRefusal::Unavailable(why) => format!("Le serveur n'a pas répondu : {why}"),
     }
 }
 
@@ -485,7 +485,7 @@ fn AddSubject(subjects: Vec<RegistrySubject>) -> impl IntoView {
                 }
                 Ok(Err(refusal)) => failure.set(Some(refusal_sentence(&refusal))),
                 Err(error) => {
-                    failure.set(Some(format!("Le serveur n'a pas pu répondre : {error}")))
+                    failure.set(Some(format!("Le serveur n'a pas pu répondre : {error}")))
                 }
             }
         });
@@ -601,7 +601,7 @@ fn Journal(entries: Vec<JournalEntry>, subjects: Vec<RegistrySubject>) -> impl I
                         <li class="border-t border-hairline/40 py-3 first:border-t-0">
                             <p class="m-0 text-sm text-ink-soft">{when} " · par " <code>{by}</code></p>
                             <p class="m-0 mt-1">
-                                <code class="text-sm">{subject}</code> " : " {list(&e.before)} " → " {list(&e.after)}
+                                <code class="text-sm">{subject}</code> " : " {list(&e.before)} " → " {list(&e.after)}
                             </p>
                         </li>
                     }
@@ -641,11 +641,11 @@ fn Designated(state: Option<bool>) -> impl IntoView {
 fn EmptyRegistry() -> impl IntoView {
     view! {
         <Warning>
-            "Le registre est vide : " <code>"ONT_DROITS"</code>
+            "Le registre est vide : " <code>"ONT_DROITS"</code>
             " ne porte aucune déclaration sur ce déploiement."
         </Warning>
         <p class="mt-4 text-sm text-ink-soft">
-            "Ce n'est pas une panne. C'est l'état par défaut, et il est voulu : un compte "
+            "Ce n'est pas une panne. C'est l'état par défaut, et il est voulu : un compte "
             "absent du registre n'a aucun droit, donc une configuration oubliée ferme un "
             "accès au lieu d'en ouvrir un."
         </p>
@@ -680,14 +680,14 @@ fn Refusal(refusal: RegistryRefusal) -> impl IntoView {
                 "Ce compte n'a pas le droit d'administration."
             </Warning>
             <p class="mt-4 text-sm text-ink-soft">
-                "Se reconnecter n'y changera rien : la session est valide, c'est le droit "
+                "Se reconnecter n'y changera rien : la session est valide, c'est le droit "
                 "qui manque. Il s'accorde dans " <code>"ONT_DROITS"</code>
                 ", côté serveur, et demande un déploiement."
             </p>
         }
         .into_any(),
         RegistryRefusal::Unavailable(reason) => {
-            view! { <Warning>"Le serveur n'a pas répondu : " {reason}</Warning> }.into_any()
+            view! { <Warning>"Le serveur n'a pas répondu : " {reason}</Warning> }.into_any()
         }
         RegistryRefusal::Refused(reason) => view! { <Warning>{reason}</Warning> }.into_any(),
     }
