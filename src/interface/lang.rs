@@ -78,6 +78,18 @@ pub fn href(path: &str) -> String {
     localize(path, current_lang())
 }
 
+/// A word between the quotation marks of the page's language — « âme »,
+/// “soul”, „Seele“, 「魂」.
+pub fn quoted(text: &str) -> String {
+    match current_lang() {
+        Lang::French => format!("«\u{202F}{text}\u{202F}»"),
+        Lang::Spanish => format!("«{text}»"),
+        Lang::German => format!("„{text}“"),
+        Lang::Japanese => format!("「{text}」"),
+        Lang::English | Lang::Chinese | Lang::Hebrew => format!("“{text}”"),
+    }
+}
+
 /// A sentence of the interface, in the language of the page.
 ///
 /// The key is the French sentence, as in the app's catalogue: the code keeps
