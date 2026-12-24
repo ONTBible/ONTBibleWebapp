@@ -2862,24 +2862,26 @@ html.temple {
     var(--color-night);
 }
 
-/* ── The cursor: a lamp ────────────────────────────────────────────────────
+/* ── The cursor: an oil lamp ───────────────────────────────────────────────
  *
- * On the showcase the pointer is a small lamp — a ring of gold edged with
- * night, readable on stone and on text alike — that fills on what can be
- * clicked; the scene lights the stone under it. A real system cursor, so it
- * never lags behind the hand. Never in the webapp, which keeps the
- * platform's. */
+ * On the showcase the pointer is a clay oil lamp of the land, turned so its
+ * flame leads: the tip of the flame is the point that clicks. Clay body, a
+ * shoulder in gold, the filling hole; a night edge so it reads on stone as on
+ * text. On what can be clicked the flame rises and glows. The scene lights
+ * the stone under it. A real system cursor, so it never lags behind the hand.
+ * Never in the webapp, which keeps the platform's. (Gloire, 24 December 2026:
+ * the ring was not old enough — the lamp, yes, but antique.) */
 html:is(.showcase, .temple) {
   cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='11' fill='none' stroke='%2318090D' stroke-opacity='.85' stroke-width='5'/%3E%3Ccircle cx='18' cy='18' r='11' fill='none' stroke='%23CDBE83' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='2.6' fill='%23CDBE83' stroke='%2318090D' stroke-width='1.2'/%3E%3C/svg%3E")
-      18 18,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg transform='rotate%2845 20 20%29'%3E%3Cg fill='none' stroke='%2318090D' stroke-opacity='.9' stroke-width='3.4' stroke-linejoin='round'%3E%3Cpath d='M6 18.6 C9 18.2 11.5 17.6 14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C35 23.4 31 26.2 25 26.6 C21 26.8 17 25.6 14 23.6 C11.5 22.4 9 21.8 6 21.4 C5.2 21.2 5.2 18.8 6 18.6Z'/%3E%3Cpath d='M34.4 17.6 C38.4 17.2 39.6 22.8 34.4 22.4'/%3E%3Cpath d='M-4 20 C0 17.2 4 16.6 6.6 18 C8.6 19.1 8.6 20.9 6.6 22 C4 23.4 0 22.8 -4 20Z'/%3E%3C/g%3E%3Cpath d='M34.4 17.6 C38.4 17.2 39.6 22.8 34.4 22.4' fill='none' stroke='%239C7A48' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M6 18.6 C9 18.2 11.5 17.6 14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C35 23.4 31 26.2 25 26.6 C21 26.8 17 25.6 14 23.6 C11.5 22.4 9 21.8 6 21.4 C5.2 21.2 5.2 18.8 6 18.6Z' fill='%239C7A48'/%3E%3Cpath d='M14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C29 17.6 20 17.4 14 16.4Z' fill='%23CDBE83'/%3E%3Cellipse cx='25' cy='19.6' rx='5.2' ry='3' fill='none' stroke='%2318090D' stroke-opacity='.55' stroke-width='.9'/%3E%3Ccircle cx='25' cy='19.6' r='1.6' fill='%2318090D'/%3E%3Cpath d='M-4 20 C0 17.2 4 16.6 6.6 18 C8.6 19.1 8.6 20.9 6.6 22 C4 23.4 0 22.8 -4 20Z' fill='%23CDBE83'/%3E%3Cpath d='M0 20 C2 18.9 4.4 18.7 5.8 19.4 C6.5 19.8 6.5 20.2 5.8 20.6 C4.4 21.3 2 21.1 0 20Z' fill='%23EDE3D6'/%3E%3C/g%3E%3C/svg%3E")
+      3 3,
     auto;
 }
 
 html:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
   cursor:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='12' fill='%23CDBE83' fill-opacity='.28' stroke='%2318090D' stroke-opacity='.85' stroke-width='5'/%3E%3Ccircle cx='18' cy='18' r='12' fill='none' stroke='%23EDE3D6' stroke-width='2.4'/%3E%3Ccircle cx='18' cy='18' r='4' fill='%23EDE3D6' stroke='%2318090D' stroke-width='1.2'/%3E%3C/svg%3E")
-      18 18,
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'%3E%3Cg transform='rotate%2845 20 20%29'%3E%3Ccircle cx='1.5' cy='20' r='9' fill='%23CDBE83' fill-opacity='.28'/%3E%3Cg fill='none' stroke='%2318090D' stroke-opacity='.9' stroke-width='3.4' stroke-linejoin='round'%3E%3Cpath d='M6 18.6 C9 18.2 11.5 17.6 14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C35 23.4 31 26.2 25 26.6 C21 26.8 17 25.6 14 23.6 C11.5 22.4 9 21.8 6 21.4 C5.2 21.2 5.2 18.8 6 18.6Z'/%3E%3Cpath d='M34.4 17.6 C38.4 17.2 39.6 22.8 34.4 22.4'/%3E%3Cpath d='M-5 20 C-1 16.2 4 15.6 6.8 17.4 C9.2 18.8 9.2 21.2 6.8 22.6 C4 24.4 -1 23.8 -5 20Z'/%3E%3C/g%3E%3Cpath d='M34.4 17.6 C38.4 17.2 39.6 22.8 34.4 22.4' fill='none' stroke='%239C7A48' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M6 18.6 C9 18.2 11.5 17.6 14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C35 23.4 31 26.2 25 26.6 C21 26.8 17 25.6 14 23.6 C11.5 22.4 9 21.8 6 21.4 C5.2 21.2 5.2 18.8 6 18.6Z' fill='%239C7A48'/%3E%3Cpath d='M14 16.4 C17 14.4 21 13.2 25 13.4 C31 13.8 35 16.6 35 20 C29 17.6 20 17.4 14 16.4Z' fill='%23CDBE83'/%3E%3Cellipse cx='25' cy='19.6' rx='5.2' ry='3' fill='none' stroke='%2318090D' stroke-opacity='.55' stroke-width='.9'/%3E%3Ccircle cx='25' cy='19.6' r='1.6' fill='%2318090D'/%3E%3Cpath d='M-5 20 C-1 16.2 4 15.6 6.8 17.4 C9.2 18.8 9.2 21.2 6.8 22.6 C4 24.4 -1 23.8 -5 20Z' fill='%23E8C96A'/%3E%3Cpath d='M0 20 C2 18.9 4.4 18.7 5.8 19.4 C6.5 19.8 6.5 20.2 5.8 20.6 C4.4 21.3 2 21.1 0 20Z' fill='%23EDE3D6'/%3E%3C/g%3E%3C/svg%3E")
+      3 3,
     pointer;
 }
 

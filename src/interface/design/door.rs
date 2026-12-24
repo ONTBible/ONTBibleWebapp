@@ -165,10 +165,14 @@ pub fn traverse(anchor: &'static str) -> impl Fn(leptos::ev::MouseEvent) + Clone
 /// La durée d'un seuil.
 ///
 /// Quatre dixièmes de seconde — ce que donne le navigateur — se lisent comme un
-/// claquement. Trois secondes se lisent comme une panne. Un seuil se franchit
-/// posément : on voit la fente s'ouvrir, la lumière venir, et l'on est dedans.
+/// claquement. Un seuil se franchit posément : on voit la fente s'ouvrir, la
+/// lumière venir, et l'on est dedans.
+///
+/// 1,6 s tenait pour la porte CSS. Depuis que le clic emmène dans un temple —
+/// la façade qui s'approche, les battants, le rai, la salle —, c'était trop
+/// rapide (Gloire, 24 décembre 2026) : 4,2 s.
 #[cfg(feature = "hydrate")]
-const DURATION: f64 = 1600.0;
+const DURATION: f64 = 4200.0;
 
 #[cfg(feature = "hydrate")]
 mod crossing {
