@@ -506,7 +506,6 @@ fn four_faces(mesh: &mut Mesh, f: &Frame, centre: [f32; 3], r: f32, m: Material)
     );
     for s in [-1.0_f32, 1.0] {
         blob(mesh, at([0.27 * s, 0.1, 0.84]), x, z, [0.13, 0.075, 0.1]);
-        blob(mesh, at([0.38 * s, -0.22, 0.72]), x, z, [0.2, 0.2, 0.16]);
     }
     limb(
         mesh,
@@ -768,61 +767,69 @@ fn keruv(
         (0.84, 0.042, 0.042, 0.0),
     ];
     loft(mesh, &f, &robe, if large { 66 } else { 44 }, m);
-    // The girdle's ends.
-    for s in [-1.0_f32, 1.0] {
-        limb(
-            mesh,
-            &[
-                f.at([0.012 * s, 0.57, 0.077]),
-                f.at([0.02 * s, 0.46, 0.086]),
-                f.at([0.024 * s, 0.37, 0.094]),
-            ],
-            0.006 * h,
-            0.008 * h,
-            m,
-        );
-    }
+    // Bands of gold wire: a collar in three rows, and the girdle's edges.
+    let mut band = |y: f32, a: f32, b: f32, r: f32| {
+        let points: Vec<[f32; 3]> = (0..=20)
+            .map(|k| {
+                let th = std::f32::consts::TAU * k as f32 / 20.0;
+                f.at([a * th.cos(), y, b * th.sin()])
+            })
+            .collect();
+        limb(mesh, &points, r * h, r * h, m);
+    };
+    band(0.792, 0.054, 0.05, 0.0055);
+    band(0.779, 0.084, 0.058, 0.0055);
+    band(0.766, 0.112, 0.067, 0.0055);
+    band(0.558, 0.095, 0.077, 0.005);
+    band(0.588, 0.095, 0.077, 0.005);
 
     // A man's hands under the wings (1:8): the arms bent, the palms before.
+    // One skin from the breast to the wrist.
     for s in [-1.0_f32, 1.0] {
-        blob_at(mesh, &f, [0.128 * s, 0.735, 0.0], [0.045, 0.045, 0.045], m);
-        let elbow = f.at([0.168 * s, 0.585, 0.01]);
-        limb(
+        let arm = [
+            f.at([0.085 * s, 0.728, 0.0]),
+            f.at([0.132 * s, 0.722, 0.0]),
+            f.at([0.158 * s, 0.67, -0.004]),
+            f.at([0.166 * s, 0.6, 0.004]),
+            f.at([0.158 * s, 0.576, 0.045]),
+            f.at([0.132 * s, 0.598, 0.105]),
+            f.at([0.104 * s, 0.632, 0.165]),
+        ];
+        limb(mesh, &arm, 0.043 * h, 0.017 * h, m);
+        blob_at(
             mesh,
-            &[
-                f.at([0.135 * s, 0.735, 0.0]),
-                f.at([0.16 * s, 0.66, -0.005]),
-                elbow,
-            ],
-            0.036 * h,
-            0.028 * h,
+            &f,
+            [0.097 * s, 0.655, 0.186],
+            [0.013, 0.031, 0.025],
             m,
         );
-        limb(
-            mesh,
-            &[
-                elbow,
-                f.at([0.14 * s, 0.6, 0.1]),
-                f.at([0.1 * s, 0.63, 0.17]),
-            ],
-            0.028 * h,
-            0.018 * h,
-            m,
-        );
-        blob_at(mesh, &f, [0.094 * s, 0.645, 0.19], [0.014, 0.028, 0.024], m);
         for finger in 0..4 {
-            let q = finger as f32 * 0.011 - 0.016;
+            let q = finger as f32 - 1.5;
+            let long = 0.05 - 0.004 * (q - 0.3) * (q - 0.3);
+            let knuckle = [0.095 * s, 0.676, 0.188 + 0.0115 * q];
             limb(
                 mesh,
                 &[
-                    f.at([0.092 * s, 0.665, 0.195 + q]),
-                    f.at([0.086 * s, 0.712, 0.2 + q]),
+                    f.at(knuckle),
+                    f.at([0.091 * s, 0.676 + long * 0.55, 0.19 + 0.0135 * q]),
+                    f.at([0.083 * s, 0.676 + long, 0.194 + 0.0145 * q]),
                 ],
-                0.0065 * h,
+                0.0066 * h,
                 0.0045 * h,
                 m,
             );
         }
+        limb(
+            mesh,
+            &[
+                f.at([0.095 * s, 0.645, 0.168]),
+                f.at([0.084 * s, 0.668, 0.158]),
+                f.at([0.076 * s, 0.692, 0.156]),
+            ],
+            0.0075 * h,
+            0.005 * h,
+            m,
+        );
     }
     four_faces(
         mesh,
