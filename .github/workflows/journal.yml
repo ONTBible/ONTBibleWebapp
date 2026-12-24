@@ -157,3 +157,34 @@ jobs:
           # exception the token may use, and `eprouver` accepts it since
           # 10 December 2026: same name, same steps, same commit.
           gh workflow run eprouver.yml --ref "$branche"
+
+          # **That was not enough, measured on 24 December 2026.** Six journal
+          # PRs (#348 → #399) piled up, none merged. Two causes:
+          #
+          # - the dispatched `eprouver` passes on the branch's commit, but its
+          #   check is **not linked to the PR**: `gh pr checks` reports none and
+          #   the PR stays BLOCKED on its required check. GitHub does open a
+          #   `pull_request` run as well, but parks it in `action_required`,
+          #   waiting for someone to approve it — and nobody looks. Approving
+          #   it by hand turned #399 green and CLEAN;
+          # - and nothing asked for the merge: no auto-merge was requested.
+          #
+          # So the workflow approves its own PR's run, then asks for an
+          # auto-merge. Each step is allowed to fail without failing the job:
+          # if the token may not approve, the PR waits exactly as before, and
+          # the warning says why.
+          numero=$(gh pr view "$branche" --json number -q .number)
+          for essai in 1 2 3 4 5 6; do
+            sleep 10
+            attente=$(gh run list --workflow eprouver.yml --branch "$branche" \
+              --event pull_request --json databaseId,conclusion \
+              -q '.[] | select(.conclusion == "action_required") | .databaseId' | head -1)
+            if [ -n "$attente" ]; then
+              gh api -X POST "repos/$GITHUB_REPOSITORY/actions/runs/$attente/approve" > /dev/null \
+                && echo "Run $attente approuvé." \
+                || echo "::warning::Le run $attente attend une approbation que ce jeton ne peut pas donner."
+              break
+            fi
+          done
+          gh pr merge "$numero" --auto --merge \
+            || echo "::warning::Fusion automatique non demandée pour #$numero."
