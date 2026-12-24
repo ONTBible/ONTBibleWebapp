@@ -347,6 +347,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "网站和应用收集什么，不收集什么。网站没有任何追踪器；应用只收集同步所必需的数据。",
     ]),
     // site
+    ("Ce que vous avez marqué", [
+        "What you have marked",
+        "Lo que ha marcado",
+        "Was Sie markiert haben",
+        "מה שסימנתם",
+        "マークしたもの",
+        "您标记的内容",
+    ]),
+    // site
     ("Ce que vous surlignez dans une Bible peut révéler vos convictions religieuses. L'article 9 du RGPD range cette information parmi les données sensibles, et l'app est conçue en conséquence :", [
         "What you highlight in a Bible can reveal your religious beliefs. Article 9 of the GDPR classes this information as sensitive data, and the app is designed accordingly:",
         "Lo que usted resalta en una Biblia puede revelar sus convicciones religiosas. El artículo 9 del RGPD clasifica esta información entre los datos sensibles, y la aplicación está diseñada en consecuencia:",
@@ -501,10 +510,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, ou en hébreu. Les résultats mènent au verset.", [
-        "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
-        "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
+        "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
+        "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
         "Ein Wort in der ONT-Bibel suchen — im Text, in den Glossen oder auf Hebräisch. Die Treffer führen zum Vers.",
-        "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
+        "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
         "ONT聖書の中で語を検索 — 本文、注解、またはヘブライ語で。結果は該当の節へ導きます。",
         "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。",
     ]),
@@ -636,6 +645,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // app
     ("Corps", [
+        "Body text",
+        "Cuerpo del texto",
+        "Fließtext",
+        "גוף הטקסט",
+        "本文",
+        "正文",
+    ]),
+    // site
+    ("Corps du texte", [
         "Body text",
         "Cuerpo del texto",
         "Fließtext",
@@ -842,6 +860,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "存储",
     ]),
     // app
+    ("Entrées de lexique", [
+        "Lexicon entries",
+        "Entradas del léxico",
+        "Lexikoneinträge",
+        "ערכי מילון",
+        "辞典の項目",
+        "词典条目",
+    ]),
+    // app
     ("Fermer", [
         "Close",
         "Cerrar",
@@ -921,6 +948,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גאומטרית — הגופן של המהדורה המודפסת",
         "幾何学的 — 印刷版の書体",
         "几何体——印刷版所用字体",
+    ]),
+    // app
+    ("Hébreu", [
+        "Hebrew",
+        "Hebreo",
+        "Hebräisch",
+        "עברית",
+        "ヘブライ語",
+        "希伯来文",
     ]),
     // app
     ("Hébreu de l'interface", [
@@ -1113,37 +1149,37 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.", [
-        "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
-        "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
+        "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
+        "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
         "Die ONT-Bibel ist eine Wiederherstellung im Werden. Das Korpus wächst, sobald die Einheiten abgeschlossen sind.",
-        "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
+        "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
         "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
         "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。",
     ]),
     // site
     ("La Bible ONT — accueil", [
-        "ONT Bible — home",
-        "La Biblia ONT — inicio",
+        "ONT Bible — home",
+        "La Biblia ONT — inicio",
         "ONT-Bibel — Startseite",
-        "התנ״ך ONT — דף הבית",
+        "התנ״ך ONT — דף הבית",
         "ONT聖書 — ホーム",
         "ONT圣经 — 首页",
     ]),
     // site
     ("La Bible ONT — l'accueil", [
-        "ONT Bible — home",
-        "La Biblia ONT — inicio",
+        "ONT Bible — home",
+        "La Biblia ONT — inicio",
         "ONT-Bibel — Startseite",
-        "התנ״ך ONT — דף הבית",
+        "התנ״ך ONT — דף הבית",
         "ONT聖書 — ホーム",
         "ONT圣经 — 首页",
     ]),
     // site
     ("La Bible ONT — מקרא הקדם", [
-        "ONT Bible — מקרא הקדם",
-        "La Biblia ONT — מקרא הקדם",
+        "ONT Bible — מקרא הקדם",
+        "La Biblia ONT — מקרא הקדם",
         "ONT-Bibel — מקרא הקדם",
-        "התנ״ך ONT — מקרא הקדם",
+        "התנ״ך ONT — מקרא הקדם",
         "ONT聖書 — מקרא הקדם",
         "ONT圣经 — מקרא הקדם",
     ]),
@@ -1245,6 +1281,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "התעתיק והעברית, תמיד שניהם. כדי שאפשר יהיה לבדוק במקום להאמין.",
         "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
         "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。",
+    ]),
+    // site
+    ("Langue", [
+        "Language",
+        "Idioma",
+        "Sprache",
+        "שפה",
+        "言語",
+        "语言",
     ]),
     // app
     ("Langue du pont", [
@@ -1445,6 +1490,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "缘由",
     ]),
     // site
+    ("Le propos, l'auteur, et ce que l'ONT n'est pas", [
+        "The purpose, the author, and what the ONT is not",
+        "El propósito, el autor, y lo que la ONT no es",
+        "Das Anliegen, der Autor, und was die ONT nicht ist",
+        "המטרה, המחבר, ומה ONT איננו",
+        "趣旨、著者、そしてONTではないもの",
+        "宗旨、作者，以及ONT不是什么",
+    ]),
+    // site
     ("Le second niveau du texte, celui qui explique un mot, passe AA à 4,62 et rate le plancher du site. C'est le texte qu'on lit **quand on ne comprend pas**, donc celui qui mérite le plus de marge. Il reste dû.", [
         "The second level of the text, the one that explains a word, passes AA at 4.62 and misses the site's floor. It is the text you read **when you do not understand**, so the one that deserves the most margin. It is still owed.",
         "El segundo nivel del texto, el que explica una palabra, pasa AA con 4,62 y no alcanza el umbral del sitio. Es el texto que se lee **cuando no se entiende**, y por tanto el que más margen merece. Sigue pendiente.",
@@ -1526,11 +1580,20 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "火的声音",
     ]),
     // site
+    ("Le texte de la traduction reste en français : il n'existe pas encore dans une autre langue.", [
+        "The text of the translation stays in French: it does not yet exist in another language.",
+        "El texto de la traducción sigue en francés: todavía no existe en otro idioma.",
+        "Der Text der Übersetzung bleibt auf Französisch: In einer anderen Sprache gibt es ihn noch nicht.",
+        "טקסט התרגום נשאר בצרפתית: הוא עדיין אינו קיים בשפה אחרת.",
+        "翻訳の本文はフランス語のままです。ほかの言語ではまだ存在しません。",
+        "译文正文仍为法语：它还没有其他语言的版本。",
+    ]),
+    // site
     ("Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.", [
-        "ONT Bible's verse of the day, and what the assembly of readers will carry.",
-        "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
+        "ONT Bible's verse of the day, and what the assembly of readers will carry.",
+        "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
         "Der Vers des Tages der ONT-Bibel, und was die Versammlung der Lesenden tragen wird.",
-        "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
+        "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
         "ONT聖書の今日の一節と、読者の集いがこれから担うもの。",
         "ONT圣经的每日经文，以及读者聚会将承载的内容。",
     ]),
@@ -1635,10 +1698,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.", [
-        "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
-        "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
+        "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
+        "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
         "Das Unübersetzbare und die hebräischen Eigennamen der ONT-Bibel — die stehen gelassenen Wörter, und warum.",
-        "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
+        "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
         "ONT聖書の翻訳不能語とヘブライ語の固有名詞——訳さずに残した語と、その理由。",
         "ONT圣经中的不可译词与希伯来专有名词——原样保留的词语，以及缘由。",
     ]),
@@ -1689,10 +1752,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Les ḥuqqot de La Bible ONT — les régularités de l'ontologie hébraïque, énoncées comme des nécessités.", [
-        "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
-        "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
+        "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
+        "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
         "Die ḥuqqot der ONT-Bibel — die Gesetzmäßigkeiten der hebräischen Ontologie, als Notwendigkeiten ausgesprochen.",
-        "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
+        "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
         "ONT聖書のフッコート——ヘブライ的存在論の規則性を、必然として言い表したもの。",
         "ONT圣经的 ḥuqqot——希伯来本体论的规律，以必然的形式陈述。",
     ]),
@@ -1740,6 +1803,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הספר לא נמצא",
         "書が見つかりません",
         "未找到此书",
+    ]),
+    // site
+    ("Livres rédigés", [
+        "Books written",
+        "Libros redactados",
+        "Verfasste Bücher",
+        "ספרים שנכתבו",
+        "書き上げた書",
+        "已撰写的书卷",
     ]),
     // site
     ("L’installer", [
@@ -1959,10 +2031,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Ouvrir dans l’application La Bible ONT ?", [
-        "Open in the ONT Bible app?",
-        "¿Abrir en la aplicación La Biblia ONT?",
+        "Open in the ONT Bible app?",
+        "¿Abrir en la aplicación La Biblia ONT?",
         "In der App ONT-Bibel öffnen?",
-        "לפתוח באפליקציה התנ״ך ONT?",
+        "לפתוח באפליקציה התנ״ך ONT?",
         "ONT聖書アプリで開きますか？",
         "在 ONT圣经 应用中打开？",
     ]),
@@ -2010,6 +2082,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מפתחות גישה",
         "パスキー",
         "通行密钥",
+    ]),
+    // site
+    ("Personnes", [
+        "People",
+        "Personas",
+        "Personen",
+        "אנשים",
+        "人物",
+        "人物",
     ]),
     // site
     ("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.", [
@@ -2110,6 +2191,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "こちら側で問題が発生しました。もう一度お試しください。",
         "我们这边出了点问题。请重试。",
     ]),
+    // app
+    ("Qui porte quel droit", [
+        "Who holds which right",
+        "Quién tiene qué permiso",
+        "Wer welches Recht hat",
+        "מי מחזיק באיזו הרשאה",
+        "誰がどの権限を持つか",
+        "谁拥有哪项权限",
+    ]),
     // site
     ("Rapports calculés sur la palette réelle, et **recalculés pour cette page** avant d'y être écrits :", [
         "Ratios calculated on the real palette, and **recalculated for this page** before being written here:",
@@ -2145,6 +2235,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "חיפוש בקורפוס העברי",
         "ヘブライ語コーパスを検索",
         "在希伯来语料中搜索",
+    ]),
+    // app
+    ("Registre des droits", [
+        "Rights registry",
+        "Registro de permisos",
+        "Rechteregister",
+        "מרשם ההרשאות",
+        "権限の登録簿",
+        "权限登记册",
     ]),
     // app
     ("Reprendre", [
@@ -2354,6 +2453,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "报告错误、提出问题、要求删除个人数据——写信到哪里，可以期待什么。",
     ]),
     // app
+    ("Slots rédigés", [
+        "Slots written",
+        "Espacios redactados",
+        "Verfasste Slots",
+        "משבצות שנכתבו",
+        "執筆済みの枠",
+        "已撰写的位置",
+    ]),
+    // app
     ("Sombre", [
         "Dark",
         "Oscuro",
@@ -2407,6 +2515,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "羊皮紙のスキンでは、セクション見出しの金色が3.12:1です。AAを下回り、しかも通常のテキストに使われています。装飾の負債ではありません。",
         "在羊皮纸外观上，章节标题的金色只有 3.12:1。这低于 AA，而且它承载的是正文文字：这不是装饰上的欠账。",
     ]),
+    // app
+    ("Surlignages", [
+        "Highlights",
+        "Resaltados",
+        "Markierungen",
+        "סימונים",
+        "ハイライト",
+        "标记",
+    ]),
     // site
     ("Taille du texte", [
         "Text size",
@@ -2444,6 +2561,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "深色界面",
     ]),
     // site
+    ("Thème, fonte, taille, niveaux du texte", [
+        "Theme, font, size, text levels",
+        "Tema, fuente, tamaño, niveles del texto",
+        "Design, Schrift, Größe, Textebenen",
+        "ערכת נושא, גופן, גודל, רמות הטקסט",
+        "テーマ、フォント、サイズ、本文の階層",
+        "主题、字体、字号、文本层级",
+    ]),
+    // app
+    ("Titres", [
+        "Headings",
+        "Títulos",
+        "Überschriften",
+        "כותרות",
+        "見出し",
+        "标题",
+    ]),
+    // site
     ("Toujours ouvrir dans l’app", [
         "Always open in the app",
         "Abrir siempre en la app",
@@ -2469,6 +2604,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "כל שינוי במסמך זה גלוי בהיסטוריה הציבורית של המאגר, עם תאריכו וסיבתו. התאריך בראש הדף הוא תאריך השינוי האחרון.",
         "この文書の変更はすべて、日付と理由とともに、リポジトリの公開履歴で確認できます。このページ上部の日付は、最後の変更の日付です。",
         "本文件的每一次修改都可在代码仓库的公开历史中查看，并附有日期和原因。本页顶部的日期即最近一次修改的日期。",
+    ]),
+    // app
+    ("Traduction", [
+        "Translation",
+        "Traducción",
+        "Übersetzung",
+        "תרגום",
+        "翻訳",
+        "翻译",
     ]),
     // site
     ("Traduction en cours", [
@@ -2641,6 +2785,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "単位が見つからない、または「草稿」と表示される",
         "某个单元缺失，或标着“草稿”",
     ]),
+    // site
+    ("Unités", [
+        "Units",
+        "Unidades",
+        "Einheiten",
+        "יחידות",
+        "単位",
+        "单元",
+    ]),
     // app
     ("Verset du jour", [
         "Verse of the Day",
@@ -2649,6 +2802,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "פסוק היום",
         "今日の一節",
         "每日经文",
+    ]),
+    // app
+    ("Versets", [
+        "Verses",
+        "Versículos",
+        "Verse",
+        "פסוקים",
+        "節",
+        "经节",
     ]),
     // site
     ("Versets sélectionnés", [

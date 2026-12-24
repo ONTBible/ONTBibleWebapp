@@ -255,6 +255,14 @@
     "ja": "サイトとアプリが収集するもの、収集しないもの。サイトにトラッカーはなく、アプリでは同期に必要な最小限だけです。",
     "zh-Hans": "网站和应用收集什么，不收集什么。网站没有任何追踪器；应用只收集同步所必需的数据。"
   },
+  "Ce que vous avez marqué": {
+    "en": "What you have marked",
+    "es": "Lo que ha marcado",
+    "de": "Was Sie markiert haben",
+    "he": "מה שסימנתם",
+    "ja": "マークしたもの",
+    "zh-Hans": "您标记的内容"
+  },
   "Ce que vous surlignez dans une Bible peut révéler vos convictions religieuses. L'article 9 du RGPD range cette information parmi les données sensibles, et l'app est conçue en conséquence :": {
     "en": "What you highlight in a Bible can reveal your religious beliefs. Article 9 of the GDPR classes this information as sensitive data, and the app is designed accordingly:",
     "es": "Lo que usted resalta en una Biblia puede revelar sus convicciones religiosas. El artículo 9 del RGPD clasifica esta información entre los datos sensibles, y la aplicación está diseñada en consecuencia:",
@@ -392,10 +400,10 @@
     "zh-Hans": "搜索"
   },
   "Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, ou en hébreu. Les résultats mènent au verset.": {
-    "en": "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
-    "es": "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
+    "en": "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
+    "es": "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
     "de": "Ein Wort in der ONT-Bibel suchen — im Text, in den Glossen oder auf Hebräisch. Die Treffer führen zum Vers.",
-    "he": "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
+    "he": "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
     "ja": "ONT聖書の中で語を検索 — 本文、注解、またはヘブライ語で。結果は該当の節へ導きます。",
     "zh-Hans": "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。"
   },
@@ -462,6 +470,14 @@
     "he": "שליטה קולית",
     "ja": "音声コントロール",
     "zh-Hans": "语音控制"
+  },
+  "Corps du texte": {
+    "en": "Body text",
+    "es": "Cuerpo del texto",
+    "de": "Fließtext",
+    "he": "גוף הטקסט",
+    "ja": "本文",
+    "zh-Hans": "正文"
   },
   "Couper le réglage **l'efface de nos serveurs** : l'app le retire avant de se désabonner d'Apple. Désinstaller l'app suffit aussi — Apple nous signale l'appareil comme injoignable, et nous le supprimons.": {
     "en": "Turning the setting off **erases the token from our servers**: the app removes it before unsubscribing from Apple. Uninstalling the app also works — Apple reports the device to us as unreachable, and we delete it.",
@@ -752,34 +768,34 @@
     "zh-Hans": "浅色外观上的金色——3.12:1"
   },
   "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.": {
-    "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
-    "es": "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
+    "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
+    "es": "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
     "de": "Die ONT-Bibel ist eine Wiederherstellung im Werden. Das Korpus wächst, sobald die Einheiten abgeschlossen sind.",
-    "he": "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
+    "he": "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
     "ja": "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
     "zh-Hans": "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。"
   },
   "La Bible ONT — accueil": {
-    "en": "ONT Bible — home",
-    "es": "La Biblia ONT — inicio",
+    "en": "ONT Bible — home",
+    "es": "La Biblia ONT — inicio",
     "de": "ONT-Bibel — Startseite",
-    "he": "התנ״ך ONT — דף הבית",
+    "he": "התנ״ך ONT — דף הבית",
     "ja": "ONT聖書 — ホーム",
     "zh-Hans": "ONT圣经 — 首页"
   },
   "La Bible ONT — l'accueil": {
-    "en": "ONT Bible — home",
-    "es": "La Biblia ONT — inicio",
+    "en": "ONT Bible — home",
+    "es": "La Biblia ONT — inicio",
     "de": "ONT-Bibel — Startseite",
-    "he": "התנ״ך ONT — דף הבית",
+    "he": "התנ״ך ONT — דף הבית",
     "ja": "ONT聖書 — ホーム",
     "zh-Hans": "ONT圣经 — 首页"
   },
   "La Bible ONT — מקרא הקדם": {
-    "en": "ONT Bible — מקרא הקדם",
-    "es": "La Biblia ONT — מקרא הקדם",
+    "en": "ONT Bible — מקרא הקדם",
+    "es": "La Biblia ONT — מקרא הקדם",
     "de": "ONT-Bibel — מקרא הקדם",
-    "he": "התנ״ך ONT — מקרא הקדם",
+    "he": "התנ״ך ONT — מקרא הקדם",
     "ja": "ONT聖書 — מקרא הקדם",
     "zh-Hans": "ONT圣经 — מקרא הקדם"
   },
@@ -830,6 +846,14 @@
     "he": "התעתיק והעברית, תמיד שניהם. כדי שאפשר יהיה לבדוק במקום להאמין.",
     "ja": "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
     "zh-Hans": "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。"
+  },
+  "Langue": {
+    "en": "Language",
+    "es": "Idioma",
+    "de": "Sprache",
+    "he": "שפה",
+    "ja": "言語",
+    "zh-Hans": "语言"
   },
   "Largeur de la barre latérale": {
     "en": "Sidebar width",
@@ -967,6 +991,14 @@
     "ja": "なぜ",
     "zh-Hans": "缘由"
   },
+  "Le propos, l'auteur, et ce que l'ONT n'est pas": {
+    "en": "The purpose, the author, and what the ONT is not",
+    "es": "El propósito, el autor, y lo que la ONT no es",
+    "de": "Das Anliegen, der Autor, und was die ONT nicht ist",
+    "he": "המטרה, המחבר, ומה ONT איננו",
+    "ja": "趣旨、著者、そしてONTではないもの",
+    "zh-Hans": "宗旨、作者，以及ONT不是什么"
+  },
   "Le second niveau du texte, celui qui explique un mot, passe AA à 4,62 et rate le plancher du site. C'est le texte qu'on lit **quand on ne comprend pas**, donc celui qui mérite le plus de marge. Il reste dû.": {
     "en": "The second level of the text, the one that explains a word, passes AA at 4.62 and misses the site's floor. It is the text you read **when you do not understand**, so the one that deserves the most margin. It is still owed.",
     "es": "El segundo nivel del texto, el que explica una palabra, pasa AA con 4,62 y no alcanza el umbral del sitio. Es el texto que se lee **cuando no se entiende**, y por tanto el que más margen merece. Sigue pendiente.",
@@ -1039,11 +1071,19 @@
     "ja": "火の音",
     "zh-Hans": "火的声音"
   },
+  "Le texte de la traduction reste en français : il n'existe pas encore dans une autre langue.": {
+    "en": "The text of the translation stays in French: it does not yet exist in another language.",
+    "es": "El texto de la traducción sigue en francés: todavía no existe en otro idioma.",
+    "de": "Der Text der Übersetzung bleibt auf Französisch: In einer anderen Sprache gibt es ihn noch nicht.",
+    "he": "טקסט התרגום נשאר בצרפתית: הוא עדיין אינו קיים בשפה אחרת.",
+    "ja": "翻訳の本文はフランス語のままです。ほかの言語ではまだ存在しません。",
+    "zh-Hans": "译文正文仍为法语：它还没有其他语言的版本。"
+  },
   "Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.": {
-    "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
-    "es": "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
+    "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
+    "es": "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
     "de": "Der Vers des Tages der ONT-Bibel, und was die Versammlung der Lesenden tragen wird.",
-    "he": "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
+    "he": "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
     "ja": "ONT聖書の今日の一節と、読者の集いがこれから担うもの。",
     "zh-Hans": "ONT圣经的每日经文，以及读者聚会将承载的内容。"
   },
@@ -1120,10 +1160,10 @@
     "zh-Hans": "不可译词"
   },
   "Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.": {
-    "en": "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
-    "es": "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
+    "en": "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
+    "es": "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
     "de": "Das Unübersetzbare und die hebräischen Eigennamen der ONT-Bibel — die stehen gelassenen Wörter, und warum.",
-    "he": "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
+    "he": "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
     "ja": "ONT聖書の翻訳不能語とヘブライ語の固有名詞——訳さずに残した語と、その理由。",
     "zh-Hans": "ONT圣经中的不可译词与希伯来专有名词——原样保留的词语，以及缘由。"
   },
@@ -1168,10 +1208,10 @@
     "zh-Hans": "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。"
   },
   "Les ḥuqqot de La Bible ONT — les régularités de l'ontologie hébraïque, énoncées comme des nécessités.": {
-    "en": "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
-    "es": "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
+    "en": "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
+    "es": "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
     "de": "Die ḥuqqot der ONT-Bibel — die Gesetzmäßigkeiten der hebräischen Ontologie, als Notwendigkeiten ausgesprochen.",
-    "he": "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
+    "he": "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
     "ja": "ONT聖書のフッコート——ヘブライ的存在論の規則性を、必然として言い表したもの。",
     "zh-Hans": "ONT圣经的 ḥuqqot——希伯来本体论的规律，以必然的形式陈述。"
   },
@@ -1190,6 +1230,14 @@
     "he": "לקרוא את הקורפוס העברי והארמי",
     "ja": "ヘブライ語・アラム語のコーパスを読む",
     "zh-Hans": "阅读希伯来文与亚兰文语料"
+  },
+  "Livres rédigés": {
+    "en": "Books written",
+    "es": "Libros redactados",
+    "de": "Verfasste Bücher",
+    "he": "ספרים שנכתבו",
+    "ja": "書き上げた書",
+    "zh-Hans": "已撰写的书卷"
   },
   "Mais le voile posé sur le verset lui-même reste une teinte seule : cinq surlignages dans un même chapitre ne se séparent pas encore à la lecture. La catégorie n'est donc pas déclarée.": {
     "en": "But the tint laid over the verse itself is still color alone: five highlights in the same chapter cannot yet be told apart while reading. So the category is not declared.",
@@ -1288,10 +1336,10 @@
     "zh-Hans": "在应用中打开"
   },
   "Ouvrir dans l'application La Bible ONT ?": {
-    "en": "Open in the ONT Bible app?",
-    "es": "¿Abrir en la aplicación La Biblia ONT?",
+    "en": "Open in the ONT Bible app?",
+    "es": "¿Abrir en la aplicación La Biblia ONT?",
     "de": "In der App ONT-Bibel öffnen?",
-    "he": "לפתוח באפליקציה התנ״ך ONT?",
+    "he": "לפתוח באפליקציה התנ״ך ONT?",
     "ja": "ONT聖書アプリで開きますか？",
     "zh-Hans": "在 ONT圣经 应用中打开？"
   },
@@ -1326,6 +1374,14 @@
     "he": "מפתחות גישה",
     "ja": "パスキー",
     "zh-Hans": "通行密钥"
+  },
+  "Personnes": {
+    "en": "People",
+    "es": "Personas",
+    "de": "Personen",
+    "he": "אנשים",
+    "ja": "人物",
+    "zh-Hans": "人物"
   },
   "Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.": {
     "en": "To add a passkey, sign in again first — the sign-in must be less than ten minutes old. Then tap “Add” again.",
@@ -1575,6 +1631,14 @@
     "ja": "ダークインターフェイス",
     "zh-Hans": "深色界面"
   },
+  "Thème, fonte, taille, niveaux du texte": {
+    "en": "Theme, font, size, text levels",
+    "es": "Tema, fuente, tamaño, niveles del texto",
+    "de": "Design, Schrift, Größe, Textebenen",
+    "he": "ערכת נושא, גופן, גודל, רמות הטקסט",
+    "ja": "テーマ、フォント、サイズ、本文の階層",
+    "zh-Hans": "主题、字体、字号、文本层级"
+  },
   "Toujours ouvrir dans l'app": {
     "en": "Always open in the app",
     "es": "Abrir siempre en la app",
@@ -1710,6 +1774,14 @@
     "he": "יחידה חסרה, או מסומנת \"טיוטה\"",
     "ja": "単位が見つからない、または「草稿」と表示される",
     "zh-Hans": "某个单元缺失，或标着“草稿”"
+  },
+  "Unités": {
+    "en": "Units",
+    "es": "Unidades",
+    "de": "Einheiten",
+    "he": "יחידות",
+    "ja": "単位",
+    "zh-Hans": "单元"
   },
   "Versets sélectionnés": {
     "en": "Selected verses",
