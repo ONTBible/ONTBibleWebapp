@@ -14296,3 +14296,49 @@ Le réglage de l'appareil n'éteignait qu'une partie des mouvements.
 | `ONTBibleApp` | fait, dans `device`. Une animation neuve passe par ces deux points d'entrée. Sur iOS, l'épreuve à l'écran avec le réglage allumé reste à faire |
 | `ONTBibleWebapp` | rien ne change de son côté |
 | `ONTBibleTranslation` | rien |
+
+## 24 décembre 2026 — le syriaque du Ḥazon Barukh, sixième témoin
+
+Décision de l'auteur, au sélecteur : « Importer maintenant ». Le livre 43 reçoit
+son texte en langue source (vault #335, issue #334).
+
+- **Le texte.** 2 Baruch, chapitres 1-77, d'après le Codex Ambrosianus, dans la
+  saisie de l'Online Critical Pseudepigrapha. Licence CC BY 4.0, et permission
+  écrite de Ken Penner du 2 septembre 2026. Clé `syr-ocp`, langue `syr`,
+  611 versets.
+- **Déclaré au manifeste.** La Lettre (78-87) manque à l'amont ; le verset 27:8
+  est blanc dans le manuscrit ; la suscription dit elle-même « traduit du grec
+  en syriaque ».
+- **`corpus-order.md`.** Le livre 43 quitte le tableau des livres sans texte en
+  langue source : il en reste cinq.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | rien aujourd'hui : le pipeline émet `syr-ocp` sans changement, essayé sur `device`. iOS a ouvert une issue pour la police syriaque (iOS, macOS, Android), à traiter avant la première parashah du livre |
+| `ONTBibleWebapp` | rien : `/sources/` publie les témoins du manifeste sans liste de clés, et aucune page n'affiche leur texte |
+| `ONTBibleTranslation` | fait. La session qui écrira la première parashah de *Ḥazon Barukh* prévient iOS d'abord |
+
+## 24 décembre 2026 — le syriaque de 4 Esdras, second témoin du Ḥazon Ezra
+
+Décision de l'auteur, au sélecteur : « Second témoin entier ». Le livre 42
+reçoit le syriaque de l'Ambrosianus à côté du latin, comme les deux grecs sont
+côte à côte (vault, issue #338).
+
+- **Le texte.** La version syriaque de `4Ezra.xml` (OCP, saisie d'Andy Chi Kit
+  Wong, CC BY 4.0), chapitres 3-14, 713 versets. Elle porte 7:36-105, que le
+  latin a perdus.
+- **Une seule source.** `syr-ocp` porte désormais deux livres, Baruch et Ezra :
+  c'est le même manuscrit. Le script devient
+  `importer-le-syriaque-de-l-ambrosianus.py`.
+- **La numérotation est celle du latin.** Trois écarts de l'amont sont ramenés
+  (le second 10:4 est 10:44 ; 7:139 est défusionné en 139 + 140) ; 14:11-12
+  n'existent pas en syriaque.
+- **Le latin corrigé au passage.** La Clémentine fusionnait aussi 5:55 et 5:56 ;
+  `lat-vulgata` les sépare désormais à « Et dixi ». Le latin passe de 644 à 645
+  versets.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | rien aujourd'hui : le livre 42 n'a aucune **parashah**. Quand il en aura, l'appui long montrera deux témoins, latin et syriaque — et la police syriaque déjà demandée servira ici aussi |
+| `ONTBibleWebapp` | rien : `/sources/` suit le manifeste |
+| `ONTBibleTranslation` | fait |
