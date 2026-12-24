@@ -9,7 +9,8 @@
 //!
 //! **On the window, in the capture phase**: before the router's listener on
 //! the document, and before a sheet's on its dialog — both would take the
-//! click otherwise. On an unknown host (the local server) it stands aside.
+//! click otherwise. On an unknown host (`127.0.0.1`) it stands aside, so what
+//! it does shows locally only on `ontbible.localhost:3000` (`Host::from_name`).
 
 #[cfg(feature = "hydrate")]
 pub fn install() {
@@ -63,10 +64,15 @@ pub fn install() {
             }
             event.prevent_default();
             event.stop_immediate_propagation();
+            let address = format!("{}{href}", wanted.origin());
+            // The temple's own listener comes after this one and never sees
+            // the click: from the showcase, « Lire » opened the webapp at once,
+            // without the walk to the ark (24 December 2026).
+            if wanted == Host::App && crate::interface::design::door_gl::walk_out(address.clone()) {
+                return;
+            }
             if let Some(window) = web_sys::window() {
-                let _ = window
-                    .location()
-                    .assign(&format!("{}{href}", wanted.origin()));
+                let _ = window.location().assign(&address);
             }
         });
     let _ = window.add_event_listener_with_callback_and_bool(

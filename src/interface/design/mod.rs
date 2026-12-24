@@ -44,7 +44,7 @@ mod devir_scene;
 mod digits;
 mod door;
 #[cfg(feature = "hydrate")]
-mod door_gl;
+pub mod door_gl;
 #[cfg(any(test, feature = "hydrate"))]
 mod door_scene;
 mod draft_notice;

@@ -35,6 +35,12 @@ impl Host {
         match name {
             SHOWCASE_HOST => Some(Host::Showcase),
             APP_HOST => Some(Host::App),
+            // Browsers send every `*.localhost` to this machine: the only way
+            // to see locally what happens on the two hosts.
+            #[cfg(debug_assertions)]
+            "ontbible.localhost" => Some(Host::Showcase),
+            #[cfg(debug_assertions)]
+            "app.ontbible.localhost" => Some(Host::App),
             _ => None,
         }
     }
