@@ -1564,19 +1564,22 @@ impl Renderer {
         p.scene.f1(gl, "uSun", moment.sun);
         p.scene.v3(gl, "uStele", stele);
         let lamp = self.lamp.get();
+        let raised = super::torch_gl::raised();
         p.scene.v3(
             gl,
             "uPointer",
             [
                 (lamp[0] + 1.0) / 2.0 * w as f32,
                 (lamp[1] + 1.0) / 2.0 * h as f32,
-                lamp[2],
+                lamp[2] * (1.0 + 1.2 * raised),
             ],
         );
+        // A torch held raised (the mouse button down) throws its light wider
+        // and stronger on the stone.
         p.scene.f1(
             gl,
             "uPointerRadius",
-            0.16 * h.min(w) as f32 + 0.04 * h as f32,
+            (0.16 * h.min(w) as f32 + 0.04 * h as f32) * (1.0 + 0.3 * raised),
         );
         p.scene.f1(gl, "uSteleLight", stele_light);
         p.scene.f1(gl, "uTime", time);

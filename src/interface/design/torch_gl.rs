@@ -27,7 +27,7 @@ const EMBERS: usize = 220;
 const EMBER_STRIDE: usize = 4;
 /// The rectangle drawn around the hotspot, in CSS pixels: left, up, right,
 /// down. Wide enough for a flame bent all the way, and the handle.
-const REACH: [f32; 4] = [100.0, 150.0, 115.0, 160.0];
+const REACH: [f32; 4] = [110.0, 190.0, 145.0, 165.0];
 
 const COMMON: &str = r#"#version 300 es
 precision highp float;
@@ -258,6 +258,15 @@ struct Torch {
     last_pointer: Cell<[f32; 2]>,
     hover: Cell<f32>,
     tilt: Cell<f32>,
+    /// The bow of a click: an angle off the lean, its speed, and the
+    /// flare of the flame, all fading back to rest.
+    swing: Cell<[f32; 2]>,
+    flare: Cell<f32>,
+    /// Embers still owed to the last click.
+    burst: Cell<u32>,
+    /// The button held down: the torch stays bowed and burns brighter.
+    held: Cell<bool>,
+    raise: Cell<f32>,
     spawn: Cell<f32>,
     seed: Cell<u32>,
     embers: RefCell<Vec<Ember>>,
@@ -335,6 +344,11 @@ fn build(canvas: HtmlCanvasElement, gl: Gl) -> Option<Torch> {
         last_pointer: Cell::new([0.0, 0.0]),
         hover: Cell::new(0.0),
         tilt: Cell::new(TILT),
+        swing: Cell::new([0.0, 0.0]),
+        flare: Cell::new(0.0),
+        burst: Cell::new(0),
+        held: Cell::new(false),
+        raise: Cell::new(0.0),
         spawn: Cell::new(0.0),
         seed: Cell::new(0x7_0C4E),
         embers: RefCell::new(Vec::with_capacity(EMBERS)),
@@ -345,6 +359,25 @@ fn build(canvas: HtmlCanvasElement, gl: Gl) -> Option<Torch> {
 
 /// The lean of the torch at rest, in radians off the vertical.
 const TILT: f32 = 0.42;
+/// The kick a click gives the torch, in radians a second; the spring that
+/// brings it back (stiffness, damping) — a nod with one small rebound.
+const BOW: f32 = 7.5;
+const SPRING: [f32; 2] = [140.0, 11.0];
+/// Sparks thrown by a click.
+const BURST: u32 = 16;
+/// The bow held while the button stays down, in radians.
+const HELD_BOW: f32 = 0.34;
+
+thread_local! {
+    /// How brightly the torch is raised, 0 to 1 — read by the temple
+    /// (`door_gl.rs`), whose walls catch more of its light.
+    static RAISED: Cell<f32> = const { Cell::new(0.0) };
+}
+
+/// How brightly the torch burns over its rest, from 0 to 1.
+pub fn raised() -> f32 {
+    RAISED.with(Cell::get)
+}
 
 fn listen(window: &web_sys::Window, torch: &Rc<Torch>) {
     let weak = Rc::downgrade(torch);
@@ -380,6 +413,40 @@ fn listen(window: &web_sys::Window, torch: &Rc<Torch>) {
     let _ =
         window.add_event_listener_with_callback("pointermove", on_move.as_ref().unchecked_ref());
     on_move.forget();
+
+    // A click: the torch bows, the flame flares, sparks fly. Only the mouse —
+    // a finger has no torch.
+    let weak = Rc::downgrade(torch);
+    let on_down = Closure::<dyn Fn(web_sys::PointerEvent)>::new(move |e: web_sys::PointerEvent| {
+        let Some(torch) = weak.upgrade() else {
+            return;
+        };
+        if e.pointer_type() != "mouse" || e.button() != 0 {
+            return;
+        }
+        let [angle, speed] = torch.swing.get();
+        torch.swing.set([angle, speed + BOW]);
+        torch.flare.set(1.0);
+        torch.burst.set(BURST);
+        torch.held.set(true);
+        torch.wake();
+    });
+    let _ =
+        window.add_event_listener_with_callback("pointerdown", on_down.as_ref().unchecked_ref());
+    on_down.forget();
+
+    // Released — or lost, when the window loses the hand — it rises back.
+    let weak = Rc::downgrade(torch);
+    let on_up = Closure::<dyn Fn()>::new(move || {
+        if let Some(torch) = weak.upgrade() {
+            torch.held.set(false);
+            torch.wake();
+        }
+    });
+    for kind in ["pointerup", "pointercancel", "blur"] {
+        let _ = window.add_event_listener_with_callback(kind, on_up.as_ref().unchecked_ref());
+    }
+    on_up.forget();
 
     // Out of the window, the torch goes with the hand.
     let weak = Rc::downgrade(torch);
@@ -503,12 +570,35 @@ impl Torch {
         let tilt_target = TILT - (v[0] * 0.0007).clamp(-0.35, 0.35);
         let tilt = self.tilt.get() + (tilt_target - self.tilt.get()) * (1.0 - (-dt * 6.0).exp());
         self.tilt.set(tilt);
-        // The flame bends away from the motion: left when the hand goes right.
-        // In the shader y is up; on screen it is down.
+        // The bow of a click: a damped spring, stepped in small slices so a
+        // slow frame cannot make it blow up.
+        let held = self.held.get();
+        let rest = if held { HELD_BOW } else { 0.0 };
+        let [mut angle, mut speed] = self.swing.get();
+        let steps = (dt / 0.004).ceil().max(1.0);
+        for _ in 0..steps as u32 {
+            let h = dt / steps;
+            speed += (-SPRING[0] * (angle - rest) - SPRING[1] * speed) * h;
+            angle += speed * h;
+        }
+        // Held, the fire climbs; let go, it settles back more slowly.
+        let rate = if held { 7.0 } else { 2.5 };
+        let raise = self.raise.get()
+            + ((held as u8 as f32) - self.raise.get()) * (1.0 - (-dt * rate).exp());
+        self.raise.set(raise);
+        RAISED.with(|r| r.set(raise));
+        self.swing.set([angle, speed]);
+        let flare = self.flare.get() * (-dt * 4.0).exp();
+        self.flare.set(flare);
+        // The flame bends away from the motion: left when the hand goes right,
+        // and away from the bow as the torch dips. In the shader y is up; on
+        // screen it is down.
         let lean = [
-            (-v[0] * 0.03).clamp(-34.0, 34.0),
+            (-v[0] * 0.03 - speed * 3.2).clamp(-34.0, 34.0),
             (v[1] * 0.03).clamp(-34.0, 34.0),
         ];
+        let tilt = tilt + angle;
+        let hover = (hover + 0.6 * flare + 0.9 * raise).min(1.8);
 
         self.update_embers(at, v, hover, dt);
 
@@ -568,6 +658,24 @@ impl Torch {
         let mut embers = self.embers.borrow_mut();
         let rate = 10.0 + speed * 0.045 + hover * 10.0;
         let mut due = self.spawn.get() + rate * dt;
+        // The sparks of a click leave at once, faster and wider.
+        for _ in 0..self.burst.replace(0) {
+            if embers.len() >= EMBERS {
+                break;
+            }
+            let angle = -std::f32::consts::FRAC_PI_2 + (self.random() - 0.5) * 2.2;
+            let speed = 90.0 + self.random() * 140.0;
+            embers.push(Ember {
+                x: at[0] + (self.random() - 0.5) * 10.0,
+                y: at[1] - 10.0 - self.random() * 14.0,
+                vx: angle.cos() * speed,
+                vy: angle.sin() * speed,
+                age: 0.0,
+                life: 0.4 + self.random() * 0.7,
+                size: 1.4 + self.random() * 2.0,
+                seed: self.random() * std::f32::consts::TAU,
+            });
+        }
         while due >= 1.0 && embers.len() < EMBERS {
             due -= 1.0;
             let e = Ember {
