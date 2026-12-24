@@ -4788,3 +4788,41 @@ html.temple .hero-content {
     visibility: visible;
   }
 }
+
+/* ── The visitor's device, in 3D (`design/device_model.rs`) ─────────────
+   The box is the device's: a phone's portrait, a laptop's landscape. The
+   flat capture holds the place until WebGL has drawn, then fades. */
+.device-model {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.device-model--phone { width: min(19rem, 76vw); aspect-ratio: 3 / 5; }
+.device-model--tablet { width: min(24rem, 84vw); aspect-ratio: 5 / 6; }
+.device-model--laptop { width: min(44rem, 100%); aspect-ratio: 16 / 11; }
+.device-model-flat {
+  grid-area: 1 / 1;
+  max-width: 62%;
+  max-height: 84%;
+  border-radius: 1rem;
+  box-shadow: 0 0 0 1px rgb(205 190 131 / 0.15);
+  transition: opacity 0.5s ease;
+}
+.device-model--laptop .device-model-flat { max-width: 84%; border-radius: 0.5rem; }
+.device-model-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  /* A vertical swipe still scrolls the page; a horizontal one spins. */
+  touch-action: pan-y;
+}
+.device-model--live .device-model-canvas { opacity: 1; }
+.device-model--live .device-model-flat { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .device-model-flat, .device-model-canvas { transition: none; }
+}

@@ -13,6 +13,7 @@
 pub mod account;
 pub mod administration;
 pub mod corpus;
+pub mod device;
 pub mod highlight;
 pub mod hosts;
 pub mod lang;
