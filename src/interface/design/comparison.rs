@@ -41,7 +41,7 @@ pub fn Comparison(
         <div>
             <p class="mb-6 text-sm uppercase tracking-caps text-ink-soft">{cross_reference}</p>
 
-            <div class="grid items-center gap-8 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
+            <div class="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
                 <figure class="m-0 rounded-card border border-hairline bg-surface/40 px-6 py-6">
                     <blockquote class="m-0 text-ink-soft">{classic}</blockquote>
                     <figcaption class="mt-4 text-sm text-ink-soft/70">{source}</figcaption>

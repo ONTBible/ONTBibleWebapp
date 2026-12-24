@@ -4971,3 +4971,76 @@ html.temple .hero-content {
   display: inline-block;
   max-width: 100%;
 }
+
+/* ── Le texte agrandi ───────────────────────────────────────────────────────
+   Gloire lit avec le texte très agrandi. À 1,6 × sur 320 px, une adresse
+   (« contact@ontbible.com »), un mot comme « Yəřūshālayim » ou « audio-
+   description » dépassent la ligne et font défiler la page de côté.
+   `anywhere` ne coupe un mot que s'il ne tient sur aucune ligne : au corps
+   par défaut, rien ne bouge (mesuré sur les neuf pages de la vitrine, à 320,
+   390 et 1280 px, 24 décembre 2026).
+
+   `anywhere` et non `break-word`, et la différence est toute la correction :
+   `break-word` coupe le mot dans une ligne, mais laisse sa largeur entière à
+   la largeur minimale du bloc. Une piste de grille ou un élément flexible se
+   dimensionnent sur cette largeur minimale — les cartes de l'accueil, les
+   correspondances de « Le pourquoi », le bouton au-dessus du portrait
+   s'élargissaient donc au mot le plus long et débordaient quand même. */
+body {
+  overflow-wrap: anywhere;
+}
+
+/* La lettrine, au texte très agrandi. `initial-letter: 3` la dimensionne sur
+   trois lignes : à 2,5 × sur 320 px, elle prenait plus que la colonne restée
+   à côté, et le paragraphe débordait de 90 px. Sous 6 em de colonne — 13 em
+   au corps par défaut, 7,2 à 1,6 × —, elle redevient une lettre du texte. Les
+   `em` d'une requête de conteneur se lisent sur le conteneur, donc ils suivent
+   l'agrandissement du texte, là où ceux d'une requête média ne le suivent pas. */
+:has(> .drop-cap),
+:has(> .stats) {
+  container-type: inline-size;
+}
+
+@container (width < 6em) {
+  .drop-cap::first-letter {
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0;
+    -webkit-initial-letter: normal;
+    initial-letter: normal;
+  }
+}
+
+/* En japonais et en chinois, la lettre carrée — souvent précédée d'un « 「 »,
+   que `::first-letter` embarque — est plus large : elle débordait encore à
+   9,4 em de colonne (1,3 × sur 320 px). Le seuil y est de 11 em ; au corps
+   par défaut, la colonne en fait 13. */
+@container (width < 11em) {
+  :is(:lang(ja), :lang(zh)) .drop-cap::first-letter {
+    float: none;
+    font-size: inherit;
+    line-height: inherit;
+    padding: 0;
+    -webkit-initial-letter: normal;
+    initial-letter: normal;
+  }
+}
+
+/* Les chiffres du corpus, sur deux colonnes, ne se coupent pas — « 3 / 70 »
+   est une seule valeur. Dès 1,2 × sur 320 px, ils sortaient donc de leur
+   carte, et la liste, en `overflow-hidden`, les rognait. Sous 11,5 em de
+   colonne — 12,2 au corps par défaut —, les cartes passent l'une sous
+   l'autre. */
+@container (width < 11.5em) {
+  .stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Seules, elles débordent encore à 2 × : « 2 033 » à 2,5 × est plus large
+     que sa carte, et un nombre coupé entre deux chiffres ne se lit plus. Sa
+     taille est donc bornée par la colonne (`cqi`), dans ce cas seulement. */
+  .stats dd {
+    font-size: min(var(--text-2xl), 16cqi);
+  }
+}
