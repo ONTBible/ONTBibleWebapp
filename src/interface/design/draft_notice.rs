@@ -41,7 +41,7 @@ pub fn DraftNotice(
             // demande d'être lu pour ce qu'il est.
             <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-current"></span>
             <span class="uppercase tracking-caps">
-                {if brief { "Brouillon" } else { "Traduction en cours" }}
+                {if brief { crate::interface::lang::t("Brouillon") } else { crate::interface::lang::t("Traduction en cours") }}
             </span>
         </p>
     }

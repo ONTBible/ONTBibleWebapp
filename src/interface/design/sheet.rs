@@ -339,14 +339,9 @@ pub fn Sheet(
     // fixed box stops at the small viewport — the Bible showed through
     // beneath it. The rows pay the difference back in their padding.
     let scrim = if full {
-        "full-sheet fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 \
-         transition-opacity duration-200 motion-reduce:transition-none \
-         max-lg:bottom-auto max-lg:z-[35] max-lg:h-[100lvh] max-lg:items-stretch max-lg:bg-night \
-         max-lg:px-0 max-lg:transition-none"
+        "full-sheet fixed inset-0 z-50 flex items-center justify-center bg-black/50 px-4 transition-opacity duration-200 motion-reduce:transition-none max-lg:bottom-auto max-lg:z-[35] max-lg:h-[100lvh] max-lg:items-stretch max-lg:bg-night max-lg:px-0 max-lg:transition-none"
     } else {
-        "rise fixed inset-0 z-50 flex items-end justify-center bg-night/70 px-4 \
-         pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm \
-         transition-opacity duration-200 motion-reduce:transition-none sm:items-center"
+        "rise fixed inset-0 z-50 flex items-end justify-center bg-night/70 px-4 pb-[calc(1rem+env(safe-area-inset-bottom))] backdrop-blur-sm transition-opacity duration-200 motion-reduce:transition-none sm:items-center"
     };
     let object = if full {
         // **Aucun contour.** Gloire, devant les deux côte à côte : « je veux la
@@ -359,13 +354,9 @@ pub fn Sheet(
         // Coins de 25 : iOS lisse les siens (une courbe continue, pas un arc),
         // et un cercle de 25 s'y cale à un ou deux points près sur tout le
         // profil mesuré.
-        "relative flex h-[min(41rem,calc(100dvh-2rem))] w-[min(36.3125rem,calc(100vw-2rem))] \
-         flex-col overflow-hidden rounded-[1.5625rem] bg-night shadow-2xl outline-none \
-         focus:outline-none focus-visible:outline-none \
-         max-lg:h-full max-lg:w-full max-lg:rounded-none max-lg:shadow-none"
+        "relative flex h-[min(41rem,calc(100dvh-2rem))] w-[min(36.3125rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5625rem] bg-night shadow-2xl outline-none focus:outline-none focus-visible:outline-none max-lg:h-full max-lg:w-full max-lg:rounded-none max-lg:shadow-none"
     } else {
-        "glass relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] \
-         overflow-y-auto rounded-sheet border border-hairline p-5"
+        "glass relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-sheet border border-hairline p-5"
     };
     let visible_title = title.clone();
     #[cfg(feature = "hydrate")]
@@ -439,9 +430,7 @@ pub fn Sheet(
                     view! {
                         <span
                             aria-hidden="true"
-                            class="pointer-events-none absolute start-1/2 top-[5px] z-10 h-[4px] \
-                                   w-[3.75rem] -translate-x-1/2 rounded-full bg-[var(--ont-label-3)] \
-                                   max-lg:hidden"
+                            class="pointer-events-none absolute start-1/2 top-[5px] z-10 h-[4px] w-[3.75rem] -translate-x-1/2 rounded-full bg-[var(--ont-label-3)] max-lg:hidden"
                         ></span>
                     }
                         .into_any()
@@ -452,12 +441,8 @@ pub fn Sheet(
                     view! {
                         <button
                             type="button"
-                            class="absolute end-3 top-3 grid size-9 place-items-center rounded-full \
-                                   text-ink-soft transition-colors hover:text-ink \
-                                   focus-visible:outline focus-visible:outline-2 \
-                                   focus-visible:outline-offset-2 focus-visible:outline-accent \
-                                   motion-reduce:transition-none"
-                            aria-label="Fermer"
+                            class="absolute end-3 top-3 grid size-9 place-items-center rounded-full text-ink-soft transition-colors hover:text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent motion-reduce:transition-none"
+                            aria-label=crate::interface::lang::t("Fermer")
                             on:click=move |_| open.set(false)
                         >
                             <svg aria-hidden="true" viewBox="0 0 256 256" fill="currentColor" class="size-[1.1rem]">
@@ -474,8 +459,7 @@ pub fn Sheet(
                 <div class=if full {
                     // Below `lg` the tab bar floats over the bottom of the
                     // screen: the last row must scroll clear of it.
-                    "app-screen flex-1 overflow-y-auto px-4 pb-6 \
-                     max-lg:pb-[calc(var(--tab-bar)+env(safe-area-inset-bottom)+100lvh-100dvh+1.5rem)]"
+                    "app-screen flex-1 overflow-y-auto px-4 pb-6 max-lg:pb-[calc(var(--tab-bar)+env(safe-area-inset-bottom)+100lvh-100dvh+1.5rem)]"
                 } else {
                     "pe-9"
                 }>
@@ -485,8 +469,7 @@ pub fn Sheet(
                     {full
                         .then(|| {
                             view! {
-                                <h2 class="m-0 pt-[69.5px] max-lg:pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-3 font-heading text-[length:var(--ont-ui-largeTitle-size)] \
-                                           font-bold leading-[1.1] label-ink">
+                                <h2 class="m-0 pt-[69.5px] max-lg:pt-[calc(env(safe-area-inset-top)+3.5rem)] pb-3 font-heading text-[length:var(--ont-ui-largeTitle-size)] font-bold leading-[1.1] label-ink">
                                     {visible_title}
                                 </h2>
                             }

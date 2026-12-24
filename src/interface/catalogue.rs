@@ -49,6 +49,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "名前を追加",
         "添加您的名字",
     ]),
+    // site
+    ("Aller à une lettre", [
+        "Go to a letter",
+        "Ir a una letra",
+        "Zu einem Buchstaben springen",
+        "מעבר לאות",
+        "文字へ移動",
+        "跳到字母",
+    ]),
     // app
     ("Allumé, les livres portent le nom qu'on leur connaît — « Apocalypse », « la Loi », « Chapitre 7 ». Éteint, ils portent ce que leur nom hébreu veut dire : « le machazeh de Yohanan », « la Fondation », « Parashah 7 ».\n\nL'écart entre les deux n'est pas une nuance de traduction. La torah est l'instruction qui vise ; le grec l'a rendue par nomos, le code qui contraint, et le français en a hérité « la Loi ».\n\nCe réglage est une béquille, et il est allumé pour qu'on puisse marcher avant de savoir. En l'éteignant, des mots apparaissent que vous n'avez peut-être jamais lus — parashah, la division que le scribe hébreu traçait en laissant un blanc, mille ans avant qu'on numérote des chapitres.", [
         "On, books bear the names they are known by — “Revelation”, “the Law”, “Chapter 7”. Off, they bear what their Hebrew name means: “the machazeh of Yohanan”, “the Foundation”, “Parashah 7”.\n\nThe gap between the two is not a nuance of translation. The torah is the instruction that aims; Greek rendered it as nomos, the code that constrains, and English inherited “the Law”.\n\nThis setting is a crutch, and it is on so that you can walk before you know. Turn it off, and words appear that you may never have read — parashah, the division the Hebrew scribe marked by leaving a blank, a thousand years before anyone numbered chapters.",
@@ -95,6 +104,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "简介",
     ]),
     // site
+    ("Brouillon", [
+        "Draft",
+        "Borrador",
+        "Entwurf",
+        "טיוטה",
+        "草稿",
+        "草稿",
+    ]),
+    // site
     ("Ce livre n'a pas encore été restitué.", [
         "This book has not been restored yet.",
         "Este libro aún no ha sido restituido.",
@@ -131,6 +149,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "这段经文尚未上线",
     ]),
     // site
+    ("Ce que ce verset vous dit…", [
+        "What this verse tells you…",
+        "Lo que este versículo le dice…",
+        "Was dieser Vers Ihnen sagt …",
+        "מה הפסוק הזה אומר לך…",
+        "この節があなたに語ること…",
+        "这节经文对您说了什么…",
+    ]),
+    // site
     ("Ce que l'ONT n'est pas", [
         "What the ONT is not",
         "Lo que la ONT no es",
@@ -138,6 +165,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מה ONT איננו",
         "ONTではないもの",
         "ONT 不是什么",
+    ]),
+    // site
+    ("Ce que l'hébreu dit directement. Rien d'ajouté.", [
+        "What the Hebrew says directly. Nothing added.",
+        "Lo que el hebreo dice directamente. Nada añadido.",
+        "Was das Hebräische unmittelbar sagt. Nichts hinzugefügt.",
+        "מה שהעברית אומרת ישירות. דבר לא נוסף.",
+        "ヘブライ語がそのまま語ること。何も足していません。",
+        "希伯来文直接说出的。不添一字。",
+    ]),
+    // site
+    ("Ce que le champ sémantique hébreu portait pour son lecteur, et que le français perd. Elle explicite l'implicite ; elle n'invente pas.", [
+        "What the Hebrew semantic field carried for its reader, and French loses. It makes the implicit explicit; it does not invent.",
+        "Lo que el campo semántico hebreo llevaba para su lector, y que el francés pierde. Hace explícito lo implícito; no inventa.",
+        "Was das hebräische Bedeutungsfeld für seinen Leser trug und was das Französische verliert. Sie macht das Mitgemeinte ausdrücklich; sie erfindet nichts.",
+        "מה שהשדה הסמנטי העברי נשא לקוראו, והצרפתית מאבדת. הביאור מפרש את המשתמע; הוא אינו ממציא.",
+        "ヘブライ語の意味の広がりが読み手に運んでいたもので、フランス語では失われるもの。暗黙のものを明らかにするだけで、何も作り出しません。",
+        "希伯来语义场为其读者所承载、而法语丢失的内容。注解把隐含的说明白，不作任何杜撰。",
     ]),
     // site
     ("Ce terme n'a pas de fiche", [
@@ -257,6 +302,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "书面文字如何发音",
     ]),
     // app
+    ("Comment ça se prononce", [
+        "How It's Pronounced",
+        "Cómo se pronuncia",
+        "Wie man es ausspricht",
+        "איך מבטאים",
+        "発音のしかた",
+        "如何发音",
+    ]),
+    // app
     ("Compte", [
         "Account",
         "Cuenta",
@@ -293,6 +347,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "继续浏览网站",
     ]),
     // app
+    ("Copier", [
+        "Copy",
+        "Copiar",
+        "Kopieren",
+        "העתקה",
+        "コピー",
+        "拷贝",
+    ]),
+    // app
     ("Corps", [
         "Body text",
         "Cuerpo del texto",
@@ -300,6 +363,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גוף הטקסט",
         "本文",
         "正文",
+    ]),
+    // app
+    ("Couper les mots", [
+        "Hyphenate",
+        "Dividir palabras",
+        "Silbentrennung",
+        "מקף מילים",
+        "単語を分割",
+        "断词",
     ]),
     // site
     ("Couper les mots resserre la justification et supprime les lézardes blanches d'une colonne étroite. Éteint par défaut : la césure hache les mots, et qui grossit le texte pour le voir se retrouve avec plus de coupures, pas moins.", [
@@ -327,6 +399,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "דרכים נוספות להתחבר בדרך.",
         "他のサインイン方法も準備中です。",
         "更多登录方式即将推出。",
+    ]),
+    // site
+    ("Dans le corpus", [
+        "In the corpus",
+        "En el corpus",
+        "Im Korpus",
+        "בקורפוס",
+        "コーパスの中で",
+        "在语料中",
     ]),
     // app
     ("Dessinée pour la lecture longue à l'écran", [
@@ -373,6 +454,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "レイアウト",
         "排版",
     ]),
+    // app
+    ("Effacer", [
+        "Clear",
+        "Borrar",
+        "Löschen",
+        "ניקוי",
+        "消去",
+        "清除",
+    ]),
     // site
     ("Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.", [
         "It touches only the text, never the navigation or this panel: chrome that grows with the body eats the room where the text is shown. The browser's zoom enlarges everything, and the two multiply.",
@@ -392,6 +482,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "存储",
     ]),
     // app
+    ("Fermer", [
+        "Close",
+        "Cerrar",
+        "Schließen",
+        "סגירה",
+        "閉じる",
+        "关闭",
+    ]),
+    // site
+    ("Fiche d'un terme", [
+        "A term's entry",
+        "Ficha de un término",
+        "Eintrag eines Begriffs",
+        "ערך של מונח",
+        "語の項目",
+        "词条",
+    ]),
+    // app
     ("Fiche introuvable", [
         "Entry not found",
         "Ficha no encontrada",
@@ -399,6 +507,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הערך לא נמצא",
         "項目が見つかりません",
         "未找到词条",
+    ]),
+    // site
+    ("Fil d'Ariane", [
+        "Breadcrumb",
+        "Ruta de navegación",
+        "Brotkrumen",
+        "פירורי לחם",
+        "パンくずリスト",
+        "面包屑导航",
     ]),
     // site
     ("Filtrer par couleur", [
@@ -417,6 +534,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גופן",
         "フォント",
         "字体",
+    ]),
+    // app
+    ("Gloses", [
+        "Glosses",
+        "Glosas",
+        "Glossen",
+        "ביאורים",
+        "注解",
+        "注释",
     ]),
     // app
     ("Géométrique — la fonte de l'édition imprimée", [
@@ -473,6 +599,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "未找到",
     ]),
     // site
+    ("L'accentuation", [
+        "The emphasis",
+        "El énfasis",
+        "Die Hervorhebung",
+        "ההדגשה",
+        "強調",
+        "强调",
+    ]),
+    // site
     ("L'app", [
         "The app",
         "La app",
@@ -480,6 +615,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "האפליקציה",
         "アプリ",
         "应用",
+    ]),
+    // site
+    ("L'intraduisible", [
+        "The untranslatable",
+        "El intraducible",
+        "Das Unübersetzbare",
+        "הבלתי־מתורגם",
+        "翻訳不能語",
+        "不可译词",
     ]),
     // app
     ("La Bible ONT", [
@@ -525,6 +669,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "התנ״ך ONT — מקרא הקדם",
         "ONT聖書 — מקרא הקדם",
         "ONT圣经 — מקרא הקדם",
+    ]),
+    // site
+    ("La fiche entière", [
+        "The full entry",
+        "La ficha completa",
+        "Der ganze Eintrag",
+        "הערך המלא",
+        "項目全体",
+        "完整词条",
     ]),
     // app
     ("La fonte du système, robuste et familière", [
@@ -579,6 +732,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המחיקה מוחקת את העותק שבשרת. ההערות נשארות במכשיר הזה.",
         "削除するとサーバー上のコピーが消去されます。注釈はこの端末に残ります。",
         "删除会清除服务器上的副本。您的批注会保留在此设备上。",
+    ]),
+    // site
+    ("La translittération et l'hébreu, toujours les deux. Pour qu'on puisse vérifier au lieu de croire.", [
+        "The transliteration and the Hebrew, always both. So that one can check instead of believing.",
+        "La transliteración y el hebreo, siempre los dos. Para poder comprobar en vez de creer.",
+        "Die Transliteration und das Hebräische, immer beides. Damit man prüfen kann, statt zu glauben.",
+        "התעתיק והעברית, תמיד שניהם. כדי שאפשר יהיה לבדוק במקום להאמין.",
+        "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
+        "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。",
     ]),
     // app
     ("Langue du pont", [
@@ -725,6 +887,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "网站",
     ]),
     // site
+    ("Le son du feu", [
+        "The sound of the fire",
+        "El sonido del fuego",
+        "Der Klang des Feuers",
+        "קול האש",
+        "火の音",
+        "火的声音",
+    ]),
+    // site
     ("Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.", [
         "ONT Bible's verse of the day, and what the assembly of readers will carry.",
         "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
@@ -741,6 +912,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "קריאה",
         "読書",
         "阅读",
+    ]),
+    // app
+    ("Les cinq sons que le français n'a pas", [
+        "The five sounds French doesn't have",
+        "Los cinco sonidos que el francés no tiene",
+        "Die fünf Laute, die das Französische nicht hat",
+        "חמשת הצלילים שאין בצרפתית",
+        "フランス語にない五つの音",
+        "法语没有的五个音",
     ]),
     // site
     ("Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.", [
@@ -948,6 +1128,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שמות מלאים",
         "正式名",
         "完整名称",
+    ]),
+    // app
+    ("Noter", [
+        "Note",
+        "Anotar",
+        "Notieren",
+        "הערה",
+        "メモ",
+        "记笔记",
     ]),
     // site
     ("Notes de traduction", [
@@ -1166,6 +1355,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "永久移除",
     ]),
     // app
+    ("Retirer le surlignage", [
+        "Remove highlight",
+        "Quitar el resaltado",
+        "Markierung entfernen",
+        "הסרת ההדגשה",
+        "ハイライトを削除",
+        "移除高亮",
+    ]),
+    // app
     ("Retour", [
         "Back",
         "Atrás",
@@ -1273,6 +1471,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ダーク",
         "深色",
     ]),
+    // site
+    ("Son", [
+        "Sound",
+        "Sonido",
+        "Ton",
+        "צליל",
+        "音",
+        "声音",
+    ]),
+    // site
+    ("Son coupé", [
+        "Sound off",
+        "Sonido apagado",
+        "Ton aus",
+        "צליל כבוי",
+        "消音",
+        "已静音",
+    ]),
     // app
     ("Supprimer mon compte", [
         "Delete my account",
@@ -1310,6 +1526,51 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "始终在应用中打开",
     ]),
     // app
+    ("Tout", [
+        "All",
+        "Todo",
+        "Alle",
+        "הכול",
+        "すべて",
+        "全部",
+    ]),
+    // site
+    ("Traduction en cours", [
+        "Translation in progress",
+        "Traducción en curso",
+        "Übersetzung im Gange",
+        "תרגום בעבודה",
+        "翻訳中",
+        "翻译中",
+    ]),
+    // app
+    ("Translittération et hébreu", [
+        "Transliteration and Hebrew",
+        "Transliteración y hebreo",
+        "Transliteration und Hebräisch",
+        "תעתיק ועברית",
+        "翻字とヘブライ語",
+        "音译与希伯来文",
+    ]),
+    // site
+    ("Un mot qu'aucun mot français ne rend sans perte. Il reste en hébreu, en or — et il mène à sa fiche. L'or promet une explication, et il la tient.", [
+        "A word no French word renders without loss. It stays in Hebrew, in gold — and it leads to its entry. Gold promises an explanation, and keeps it.",
+        "Una palabra que ninguna palabra francesa traduce sin pérdida. Queda en hebreo, en oro — y lleva a su ficha. El oro promete una explicación, y la cumple.",
+        "Ein Wort, das kein französisches Wort ohne Verlust wiedergibt. Es bleibt hebräisch, in Gold — und führt zu seinem Eintrag. Das Gold verspricht eine Erklärung und hält sie.",
+        "מילה שאף מילה צרפתית אינה מעבירה בלי אובדן. היא נשארת בעברית, בזהב — ומובילה לערך שלה. הזהב מבטיח הסבר, ומקיים.",
+        "フランス語のどの語でも欠けずには訳せない語。ヘブライ語のまま金色で残り、その項目へと導きます。金色は説明を約束し、その約束を守ります。",
+        "任何法语词都无法无损译出的词。它保留希伯来原文，以金色标出——并通向它的词条。金色许诺一个解释，并兑现这个许诺。",
+    ]),
+    // site
+    ("Un mot qui porte le poids de la phrase, mais qui se traduit. Il est marqué, et il ne promet rien : il ne mène nulle part.", [
+        "A word that carries the weight of the sentence, but translates. It is marked, and promises nothing: it leads nowhere.",
+        "Una palabra que lleva el peso de la frase, pero que se traduce. Está marcada, y no promete nada: no lleva a ninguna parte.",
+        "Ein Wort, das das Gewicht des Satzes trägt, sich aber übersetzen lässt. Es ist markiert und verspricht nichts: Es führt nirgendwohin.",
+        "מילה שנושאת את משקל המשפט, אבל מתורגמת. היא מסומנת, ואינה מבטיחה דבר: היא אינה מובילה לשום מקום.",
+        "文の重みを担いながら、訳せる語。印はついていますが、何も約束しません。どこにも導きません。",
+        "承载整句分量、却可以翻译的词。它被标出，但不作任何许诺：它不通向任何地方。",
+    ]),
+    // app
     ("Un énoncé permanent ne se publie pas « en attente » : il se contredirait lui-même.", [
         "A permanent statement is not published as “pending”: it would contradict itself.",
         "Un enunciado permanente no se publica «pendiente»: se contradiría a sí mismo.",
@@ -1344,6 +1605,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מפתח גישה מחבר אתכם במבט או במגע אצבע — Face ID, ‏Touch ID או קוד המכשיר — באתר הזה כמו באפליקציה. הוא מתווסף לחשבון שנפתח דרך Apple, ‏Google או GitHub, שנשאר הגיבוי שלכם אם תאבדו אותו.",
         "パスキーを使えば、視線ひとつ、指ひとつでサインインできます——Face ID、Touch ID、またはデバイスのパスコードで。このサイトでもアプリでも同じです。Apple、Google、GitHub で開いたアカウントに追加され、パスキーを失くしたときはそのアカウントが頼りになります。",
         "通行密钥让您一瞥或一触即可登录——Face ID、触控 ID 或设备密码——在本网站和应用中都一样。它附加在通过 Apple、Google 或 GitHub 开设的账户上，万一丢失，那个账户仍是您的后备。",
+    ]),
+    // app
+    ("Verset du jour", [
+        "Verse of the Day",
+        "Versículo del día",
+        "Vers des Tages",
+        "פסוק היום",
+        "今日の一節",
+        "每日经文",
+    ]),
+    // site
+    ("Versets sélectionnés", [
+        "Selected verses",
+        "Versículos seleccionados",
+        "Ausgewählte Verse",
+        "פסוקים נבחרים",
+        "選択した節",
+        "已选经节",
+    ]),
+    // app
+    ("Versets à la suite", [
+        "Continuous verses",
+        "Versículos seguidos",
+        "Fortlaufende Verse",
+        "פסוקים ברצף",
+        "節を続けて表示",
+        "经文连排",
     ]),
     // site
     ("Vos versets", [
@@ -1418,6 +1706,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "还没有安装？",
     ]),
     // site
+    ("[La glose]", [
+        "[The gloss]",
+        "[La glosa]",
+        "[Die Glosse]",
+        "[הביאור]",
+        "［注解］",
+        "［注解］",
+    ]),
+    // site
+    ("brouillon", [
+        "draft",
+        "borrador",
+        "Entwurf",
+        "טיוטה",
+        "草稿",
+        "草稿",
+    ]),
+    // site
     ("dans une glose", [
         "in a gloss",
         "en una glosa",
@@ -1434,6 +1740,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הבלתי־מתורגם העברי",
         "ヘブライ語の翻訳不能語",
         "希伯来不可译词",
+    ]),
+    // site
+    ("la source", [
+        "the source",
+        "la fuente",
+        "die Quelle",
+        "המקור",
+        "原語",
+        "原文",
     ]),
     // site
     ("le nom propre hébreu", [
@@ -1489,6 +1804,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "近日公開",
         "即将推出",
     ]),
+    // site
+    ("Écrire une note", [
+        "Write a note",
+        "Escribir una nota",
+        "Eine Notiz schreiben",
+        "כתיבת הערה",
+        "メモを書く",
+        "写笔记",
+    ]),
     // app
     ("Élancée, une lettre de titre", [
         "Slender, a display letter",
@@ -1506,6 +1830,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "צרה, יותר טקסט בכל מסך",
         "幅が狭く、一画面により多くの文字",
         "窄体，每屏显示更多文字",
+    ]),
+    // app
+    ("à venir", [
+        "coming soon",
+        "próximamente",
+        "demnächst",
+        "בקרוב",
+        "近日公開",
+        "即将推出",
     ]),
     // app
     ("Ḥuqqot", [

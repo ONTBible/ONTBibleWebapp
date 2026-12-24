@@ -91,9 +91,7 @@ pub fn preferences() -> Signal<Preferences> {
             // l'on peut le voir sans relire tout l'arbre.
             debug_assert!(
                 false,
-                "les réglages de lecture sont lus sans avoir été fournis : \
-                 appeler `fournir_preferences()` dans la page qui compose ce \
-                 texte, sinon aucune bascule n'aura d'effet"
+                "les réglages de lecture sont lus sans avoir été fournis : appeler `fournir_preferences()` dans la page qui compose ce texte, sinon aucune bascule n'aura d'effet"
             );
             #[cfg(feature = "hydrate")]
             web_sys::console::warn_1(
@@ -541,9 +539,7 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                 // La zone sûre s'ajoute au retrait : sans elle, le bouton se
                 // pose sur la barre d'accueil d'un iPhone, où le geste de
                 // retour prend le clic en premier.
-                class="pressed glass settle flex size-9 items-center justify-center \
-                       rounded-full text-accent focus-visible:outline focus-visible:outline-2 \
-                       focus-visible:outline-offset-2 focus-visible:outline-accent"
+                class="pressed glass settle flex size-9 items-center justify-center rounded-full text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 // Il s'efface pendant une sélection, et il n'en reste
                 // qu'une raison sur deux.
                 //
@@ -603,11 +599,7 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                 // flotte en bas. Une feuille qui pousse du coin opposé à celui
                 // qu'on vient de toucher ne se lit plus comme venant de là.
                 class=move || {
-                    let common = "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto \
-                                  rounded-t-sheet border-t border-hairline bg-surface-raised px-6 \
-                                  pt-6 transition-[transform,opacity] duration-300 ease-out \
-                                  sm:inset-x-auto sm:end-6 sm:w-96 sm:rounded-sheet sm:border \
-                                  motion-reduce:transition-none";
+                    let common = "fixed inset-x-0 bottom-0 z-50 max-h-[85dvh] overflow-y-auto rounded-t-sheet border-t border-hairline bg-surface-raised px-6 pt-6 transition-[transform,opacity] duration-300 ease-out sm:inset-x-auto sm:end-6 sm:w-96 sm:rounded-sheet sm:border motion-reduce:transition-none";
                     format!("{common} sm:bottom-auto sm:top-16 sm:origin-top-right")
                 }
                 class=("translate-y-full", move || !open.get())
@@ -1135,10 +1127,7 @@ mod contract {
             }
             assert!(
                 source.contains("provide_preferences()"),
-                "la page `{page}` compose {lus:?}, qui lit les réglages de lecture, \
-                 et n'appelle pas `fournir_preferences()`. Le réglage n'aura donc aucun \
-                 effet sur cette page — et en `--release` rien ne le dira, puisque le \
-                 `debug_assert!` ne s'arme pas et que la page rend `200`."
+                "la page `{page}` compose {lus:?}, qui lit les réglages de lecture, et n'appelle pas `fournir_preferences()`. Le réglage n'aura donc aucun effet sur cette page — et en `--release` rien ne le dira, puisque le `debug_assert!` ne s'arme pas et que la page rend `200`."
             );
         }
     }
@@ -1191,7 +1180,7 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
         <HebrewFontPicker
             preferences
             fonts=&HebrewFont::FOR_CORPUS
-            label="Hébreu du texte"
+            label=crate::interface::lang::t("Hébreu du texte")
             read=|p| p.corpus_hebrew_font
             write=|p, font| p.corpus_hebrew_font = font
         />
@@ -1204,7 +1193,7 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
         <HebrewFontPicker
             preferences
             fonts=&HebrewFont::ALL
-            label="Hébreu de l'interface"
+            label=crate::interface::lang::t("Hébreu de l'interface")
             read=|p| p.interface_hebrew_font
             write=|p, font| p.interface_hebrew_font = font
         />
@@ -1225,14 +1214,14 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
 
     <Group title=crate::interface::lang::t("Disposition")>
         <Bascule
-            label="Versets à la suite"
+            label=crate::interface::lang::t("Versets à la suite")
             active=Signal::derive(move || preferences.get().continuous)
             on_change=move |v| {
                 preferences.update(|p| p.continuous = v);
             }
         />
         <Bascule
-            label="Couper les mots"
+            label=crate::interface::lang::t("Couper les mots")
             active=Signal::derive(move || preferences.get().hyphenation)
             on_change=move |v| {
                 preferences.update(|p| p.hyphenation = v);
@@ -1264,14 +1253,14 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
 
     <Group title=crate::interface::lang::t("Niveaux du texte")>
         <Bascule
-            label="Gloses"
+            label=crate::interface::lang::t("Gloses")
             active=Signal::derive(move || preferences.get().glosses)
             on_change=move |v| {
                 preferences.update(|p| p.glosses = v);
             }
         />
         <Bascule
-            label="Translittération et hébreu"
+            label=crate::interface::lang::t("Translittération et hébreu")
             active=Signal::derive(move || preferences.get().level_3)
             on_change=move |v| {
                 preferences.update(|p| p.level_3 = v);

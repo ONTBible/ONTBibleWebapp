@@ -282,21 +282,17 @@ pub fn SheetPage(
             // bar, which lets it show through, blurred — on the app's capture,
             // a line of the profile's header is still legible behind « Profil ».
             <div
-                class="sheet-page__bar absolute inset-x-0 top-0 z-10 flex h-[3.96875rem] items-center \
-                       justify-center border-b-[0.5px] border-transparent"
+                class="sheet-page__bar absolute inset-x-0 top-0 z-10 flex h-[3.96875rem] items-center justify-center border-b-[0.5px] border-transparent"
                 class=("sheet-page__bar--scrolled", move || scrolled.get())
             >
                 <button
                     type="button"
                     node_ref=back
-                    aria-label="Retour"
+                    aria-label=crate::interface::lang::t("Retour")
                     // `glass--capsule` without `glass`: the latter's
                     // `saturate(180%)` turned the bar's red up beneath the
                     // circle — #422831 where the app measures #463237.
-                    class="glass--capsule pressed absolute start-2.5 top-2.5 grid size-11 \
-                           place-items-center rounded-full label-ink \
-                           focus-visible:outline focus-visible:outline-2 \
-                           focus-visible:outline-offset-2 focus-visible:outline-accent"
+                    class="glass--capsule pressed absolute start-2.5 top-2.5 grid size-11 place-items-center rounded-full label-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                     on:click=move |_| on_back.run(())
                 >
                     // `chevron.backward`: 11 × 18.5 pt, one point left of
@@ -314,17 +310,14 @@ pub fn SheetPage(
                         <path d="M9.5 1.5 1.75 9.25 9.5 17" />
                     </svg>
                 </button>
-                <h2 class="system-font m-0 max-w-[calc(100%-7.5rem)] truncate \
-                           text-[length:var(--ont-ui-headline-size)] font-semibold \
-                           leading-[1.375rem] label-ink">
+                <h2 class="system-font m-0 max-w-[calc(100%-7.5rem)] truncate text-[length:var(--ont-ui-headline-size)] font-semibold leading-[1.375rem] label-ink">
                     {title}
                 </h2>
             </div>
             <div
                 // Below `lg` the sheet is a full screen under the floating
                 // tab bar (see `Sheet`): the last row scrolls clear of it.
-                class="app-screen absolute inset-0 overflow-y-auto px-4 pt-[3.96875rem] pb-6 \
-                       max-lg:pb-[calc(var(--tab-bar)+env(safe-area-inset-bottom)+100lvh-100dvh+1.5rem)]"
+                class="app-screen absolute inset-0 overflow-y-auto px-4 pt-[3.96875rem] pb-6 max-lg:pb-[calc(var(--tab-bar)+env(safe-area-inset-bottom)+100lvh-100dvh+1.5rem)]"
                 on:scroll=move |event| {
                     let now = event_target::<leptos::web_sys::Element>(&event).scroll_top() > 0;
                     if scrolled.get_untracked() != now {

@@ -23,6 +23,14 @@
     "ja": "パスキーを追加",
     "zh-Hans": "添加通行密钥"
   },
+  "Aller à une lettre": {
+    "en": "Go to a letter",
+    "es": "Ir a una letra",
+    "de": "Zu einem Buchstaben springen",
+    "he": "מעבר לאות",
+    "ja": "文字へ移動",
+    "zh-Hans": "跳到字母"
+  },
   "Assistance": {
     "en": "Support",
     "es": "Asistencia",
@@ -30,6 +38,14 @@
     "he": "תמיכה",
     "ja": "サポート",
     "zh-Hans": "帮助"
+  },
+  "Brouillon": {
+    "en": "Draft",
+    "es": "Borrador",
+    "de": "Entwurf",
+    "he": "טיוטה",
+    "ja": "草稿",
+    "zh-Hans": "草稿"
   },
   "Ce livre n'a pas encore été restitué.": {
     "en": "This book has not been restored yet.",
@@ -63,6 +79,14 @@
     "ja": "この箇所はまだありません",
     "zh-Hans": "这段经文尚未上线"
   },
+  "Ce que ce verset vous dit…": {
+    "en": "What this verse tells you…",
+    "es": "Lo que este versículo le dice…",
+    "de": "Was dieser Vers Ihnen sagt …",
+    "he": "מה הפסוק הזה אומר לך…",
+    "ja": "この節があなたに語ること…",
+    "zh-Hans": "这节经文对您说了什么…"
+  },
   "Ce que l'ONT n'est pas": {
     "en": "What the ONT is not",
     "es": "Lo que la ONT no es",
@@ -70,6 +94,22 @@
     "he": "מה ONT איננו",
     "ja": "ONTではないもの",
     "zh-Hans": "ONT 不是什么"
+  },
+  "Ce que l'hébreu dit directement. Rien d'ajouté.": {
+    "en": "What the Hebrew says directly. Nothing added.",
+    "es": "Lo que el hebreo dice directamente. Nada añadido.",
+    "de": "Was das Hebräische unmittelbar sagt. Nichts hinzugefügt.",
+    "he": "מה שהעברית אומרת ישירות. דבר לא נוסף.",
+    "ja": "ヘブライ語がそのまま語ること。何も足していません。",
+    "zh-Hans": "希伯来文直接说出的。不添一字。"
+  },
+  "Ce que le champ sémantique hébreu portait pour son lecteur, et que le français perd. Elle explicite l'implicite ; elle n'invente pas.": {
+    "en": "What the Hebrew semantic field carried for its reader, and French loses. It makes the implicit explicit; it does not invent.",
+    "es": "Lo que el campo semántico hebreo llevaba para su lector, y que el francés pierde. Hace explícito lo implícito; no inventa.",
+    "de": "Was das hebräische Bedeutungsfeld für seinen Leser trug und was das Französische verliert. Sie macht das Mitgemeinte ausdrücklich; sie erfindet nichts.",
+    "he": "מה שהשדה הסמנטי העברי נשא לקוראו, והצרפתית מאבדת. הביאור מפרש את המשתמע; הוא אינו ממציא.",
+    "ja": "ヘブライ語の意味の広がりが読み手に運んでいたもので、フランス語では失われるもの。暗黙のものを明らかにするだけで、何も作り出しません。",
+    "zh-Hans": "希伯来语义场为其读者所承载、而法语丢失的内容。注解把隐含的说明白，不作任何杜撰。"
   },
   "Ce terme n'a pas de fiche": {
     "en": "This term has no entry",
@@ -191,6 +231,14 @@
     "ja": "他のサインイン方法も準備中です。",
     "zh-Hans": "更多登录方式即将推出。"
   },
+  "Dans le corpus": {
+    "en": "In the corpus",
+    "es": "En el corpus",
+    "de": "Im Korpus",
+    "he": "בקורפוס",
+    "ja": "コーパスの中で",
+    "zh-Hans": "在语料中"
+  },
   "Deux lettres au moins. Une seule ramènerait la moitié du corpus.": {
     "en": "Two letters at least. A single one would bring back half the corpus.",
     "es": "Dos letras como mínimo. Una sola traería la mitad del corpus.",
@@ -206,6 +254,22 @@
     "he": "הוא נוגע רק בטקסט, לעולם לא בניווט או בחלונית הזו: ממשק שגדל עם גוף הטקסט אוכל את המקום שבו הטקסט מוצג. הזום של הדפדפן מגדיל הכול, והשניים מוכפלים זה בזה.",
     "ja": "変わるのは本文だけで、ナビゲーションやこのパネルは変わりません。本文とともに大きくなる操作部は、本文を表示する場所を奪ってしまうからです。ブラウザのズームはすべてを拡大し、二つは掛け合わされます。",
     "zh-Hans": "它只改变正文，从不改变导航和这个面板：随正文一起变大的界面，会挤占正文显示的位置。浏览器的缩放则放大一切，两者相乘。"
+  },
+  "Fiche d'un terme": {
+    "en": "A term's entry",
+    "es": "Ficha de un término",
+    "de": "Eintrag eines Begriffs",
+    "he": "ערך של מונח",
+    "ja": "語の項目",
+    "zh-Hans": "词条"
+  },
+  "Fil d'Ariane": {
+    "en": "Breadcrumb",
+    "es": "Ruta de navegación",
+    "de": "Brotkrumen",
+    "he": "פירורי לחם",
+    "ja": "パンくずリスト",
+    "zh-Hans": "面包屑导航"
   },
   "Filtrer par couleur": {
     "en": "Filter by color",
@@ -231,6 +295,14 @@
     "ja": "見つかりません",
     "zh-Hans": "未找到"
   },
+  "L'accentuation": {
+    "en": "The emphasis",
+    "es": "El énfasis",
+    "de": "Die Hervorhebung",
+    "he": "ההדגשה",
+    "ja": "強調",
+    "zh-Hans": "强调"
+  },
   "L'app": {
     "en": "The app",
     "es": "La app",
@@ -246,6 +318,14 @@
     "he": "להתקין",
     "ja": "インストール",
     "zh-Hans": "去安装"
+  },
+  "L'intraduisible": {
+    "en": "The untranslatable",
+    "es": "El intraducible",
+    "de": "Das Unübersetzbare",
+    "he": "הבלתי־מתורגם",
+    "ja": "翻訳不能語",
+    "zh-Hans": "不可译词"
   },
   "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.": {
     "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
@@ -279,6 +359,14 @@
     "ja": "ONT聖書 — מקרא הקדם",
     "zh-Hans": "ONT圣经 — מקרא הקדם"
   },
+  "La fiche entière": {
+    "en": "The full entry",
+    "es": "La ficha completa",
+    "de": "Der ganze Eintrag",
+    "he": "הערך המלא",
+    "ja": "項目全体",
+    "zh-Hans": "完整词条"
+  },
   "La liseuse": {
     "en": "The reader",
     "es": "El lector",
@@ -286,6 +374,14 @@
     "he": "הקורא",
     "ja": "リーダー",
     "zh-Hans": "阅读器"
+  },
+  "La translittération et l'hébreu, toujours les deux. Pour qu'on puisse vérifier au lieu de croire.": {
+    "en": "The transliteration and the Hebrew, always both. So that one can check instead of believing.",
+    "es": "La transliteración y el hebreo, siempre los dos. Para poder comprobar en vez de creer.",
+    "de": "Die Transliteration und das Hebräische, immer beides. Damit man prüfen kann, statt zu glauben.",
+    "he": "התעתיק והעברית, תמיד שניהם. כדי שאפשר יהיה לבדוק במקום להאמין.",
+    "ja": "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
+    "zh-Hans": "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。"
   },
   "Largeur de la barre latérale": {
     "en": "Sidebar width",
@@ -374,6 +470,14 @@
     "he": "האתר",
     "ja": "サイト",
     "zh-Hans": "网站"
+  },
+  "Le son du feu": {
+    "en": "The sound of the fire",
+    "es": "El sonido del fuego",
+    "de": "Der Klang des Feuers",
+    "he": "קול האש",
+    "ja": "火の音",
+    "zh-Hans": "火的声音"
   },
   "Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.": {
     "en": "ONT Bible's verse of the day, and what the assembly of readers will carry.",
@@ -623,6 +727,22 @@
     "ja": "パスキーでサインイン",
     "zh-Hans": "使用通行密钥登录"
   },
+  "Son": {
+    "en": "Sound",
+    "es": "Sonido",
+    "de": "Ton",
+    "he": "צליל",
+    "ja": "音",
+    "zh-Hans": "声音"
+  },
+  "Son coupé": {
+    "en": "Sound off",
+    "es": "Sonido apagado",
+    "de": "Ton aus",
+    "he": "צליל כבוי",
+    "ja": "消音",
+    "zh-Hans": "已静音"
+  },
   "Taille du texte": {
     "en": "Text size",
     "es": "Tamaño del texto",
@@ -639,6 +759,30 @@
     "ja": "常にアプリで開く",
     "zh-Hans": "始终在应用中打开"
   },
+  "Traduction en cours": {
+    "en": "Translation in progress",
+    "es": "Traducción en curso",
+    "de": "Übersetzung im Gange",
+    "he": "תרגום בעבודה",
+    "ja": "翻訳中",
+    "zh-Hans": "翻译中"
+  },
+  "Un mot qu'aucun mot français ne rend sans perte. Il reste en hébreu, en or — et il mène à sa fiche. L'or promet une explication, et il la tient.": {
+    "en": "A word no French word renders without loss. It stays in Hebrew, in gold — and it leads to its entry. Gold promises an explanation, and keeps it.",
+    "es": "Una palabra que ninguna palabra francesa traduce sin pérdida. Queda en hebreo, en oro — y lleva a su ficha. El oro promete una explicación, y la cumple.",
+    "de": "Ein Wort, das kein französisches Wort ohne Verlust wiedergibt. Es bleibt hebräisch, in Gold — und führt zu seinem Eintrag. Das Gold verspricht eine Erklärung und hält sie.",
+    "he": "מילה שאף מילה צרפתית אינה מעבירה בלי אובדן. היא נשארת בעברית, בזהב — ומובילה לערך שלה. הזהב מבטיח הסבר, ומקיים.",
+    "ja": "フランス語のどの語でも欠けずには訳せない語。ヘブライ語のまま金色で残り、その項目へと導きます。金色は説明を約束し、その約束を守ります。",
+    "zh-Hans": "任何法语词都无法无损译出的词。它保留希伯来原文，以金色标出——并通向它的词条。金色许诺一个解释，并兑现这个许诺。"
+  },
+  "Un mot qui porte le poids de la phrase, mais qui se traduit. Il est marqué, et il ne promet rien : il ne mène nulle part.": {
+    "en": "A word that carries the weight of the sentence, but translates. It is marked, and promises nothing: it leads nowhere.",
+    "es": "Una palabra que lleva el peso de la frase, pero que se traduce. Está marcada, y no promete nada: no lleva a ninguna parte.",
+    "de": "Ein Wort, das das Gewicht des Satzes trägt, sich aber übersetzen lässt. Es ist markiert und verspricht nichts: Es führt nirgendwohin.",
+    "he": "מילה שנושאת את משקל המשפט, אבל מתורגמת. היא מסומנת, ואינה מבטיחה דבר: היא אינה מובילה לשום מקום.",
+    "ja": "文の重みを担いながら、訳せる語。印はついていますが、何も約束しません。どこにも導きません。",
+    "zh-Hans": "承载整句分量、却可以翻译的词。它被标出，但不作任何许诺：它不通向任何地方。"
+  },
   "Une passkey vous connecte d'un regard ou d'un doigt — Face ID, Touch ID, ou le code de l'appareil —, sur ce site comme dans l'app. Elle s'ajoute au compte ouvert par Apple, Google ou GitHub, qui reste votre secours si vous la perdez.": {
     "en": "A passkey signs you in with a glance or a finger — Face ID, Touch ID, or the device passcode — on this site as in the app. It adds to the account opened with Apple, Google or GitHub, which remains your fallback if you lose it.",
     "es": "Una llave de acceso le conecta con una mirada o un dedo — Face ID, Touch ID o el código del dispositivo —, en este sitio como en la app. Se añade a la cuenta abierta con Apple, Google o GitHub, que sigue siendo su respaldo si la pierde.",
@@ -646,6 +790,14 @@
     "he": "מפתח גישה מחבר אתכם במבט או במגע אצבע — Face ID, ‏Touch ID או קוד המכשיר — באתר הזה כמו באפליקציה. הוא מתווסף לחשבון שנפתח דרך Apple, ‏Google או GitHub, שנשאר הגיבוי שלכם אם תאבדו אותו.",
     "ja": "パスキーを使えば、視線ひとつ、指ひとつでサインインできます——Face ID、Touch ID、またはデバイスのパスコードで。このサイトでもアプリでも同じです。Apple、Google、GitHub で開いたアカウントに追加され、パスキーを失くしたときはそのアカウントが頼りになります。",
     "zh-Hans": "通行密钥让您一瞥或一触即可登录——Face ID、触控 ID 或设备密码——在本网站和应用中都一样。它附加在通过 Apple、Google 或 GitHub 开设的账户上，万一丢失，那个账户仍是您的后备。"
+  },
+  "Versets sélectionnés": {
+    "en": "Selected verses",
+    "es": "Versículos seleccionados",
+    "de": "Ausgewählte Verse",
+    "he": "פסוקים נבחרים",
+    "ja": "選択した節",
+    "zh-Hans": "已选经节"
   },
   "Vos versets": {
     "en": "Your verses",
@@ -703,6 +855,22 @@
     "ja": "お持ちでない場合は",
     "zh-Hans": "还没有安装？"
   },
+  "[La glose]": {
+    "en": "[The gloss]",
+    "es": "[La glosa]",
+    "de": "[Die Glosse]",
+    "he": "[הביאור]",
+    "ja": "［注解］",
+    "zh-Hans": "［注解］"
+  },
+  "brouillon": {
+    "en": "draft",
+    "es": "borrador",
+    "de": "Entwurf",
+    "he": "טיוטה",
+    "ja": "草稿",
+    "zh-Hans": "草稿"
+  },
   "dans une glose": {
     "en": "in a gloss",
     "es": "en una glosa",
@@ -718,6 +886,14 @@
     "he": "הבלתי־מתורגם העברי",
     "ja": "ヘブライ語の翻訳不能語",
     "zh-Hans": "希伯来不可译词"
+  },
+  "la source": {
+    "en": "the source",
+    "es": "la fuente",
+    "de": "die Quelle",
+    "he": "המקור",
+    "ja": "原語",
+    "zh-Hans": "原文"
   },
   "le nom propre hébreu": {
     "en": "the Hebrew proper name",
@@ -758,6 +934,14 @@
     "he": "ברצף, הפסוקים זורמים כפרוזה ומספריהם עולים לכתב עילי: זו הקריאה הרציפה. בגושים, כל פסוק עומד לבדו: זה מצב הלימוד.",
     "ja": "続けて表示すると、節は散文のように流れ、節番号は上付きになります。これが通読です。ブロック表示では、一節ずつが独立します。これが学習モードです。",
     "zh-Hans": "连续排列时，经节如散文般流动，节号变为上标：这是通读。分块排列时，每节独立成段：这是研读模式。"
+  },
+  "Écrire une note": {
+    "en": "Write a note",
+    "es": "Escribir una nota",
+    "de": "Eine Notiz schreiben",
+    "he": "כתיבת הערה",
+    "ja": "メモを書く",
+    "zh-Hans": "写笔记"
   },
   "Ḥuqqot — ce qui est gravé et demeure": {
     "en": "Ḥuqqot — what is engraved and remains",

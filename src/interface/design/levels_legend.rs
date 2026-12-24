@@ -16,43 +16,39 @@ pub fn LevelsLegend() -> impl IntoView {
         <dl class="mt-10">
             <Level>
                 <Term slot>{"Le corps"}</Term>
-                "Ce que l'hébreu dit directement. Rien d'ajouté."
+                {crate::interface::lang::t("Ce que l'hébreu dit directement. Rien d'ajouté.")}
             </Level>
 
             <Level>
                 <Term slot>
-                    <span class="font-semibold text-accent">"L'intraduisible"</span>
+                    <span class="font-semibold text-accent">{crate::interface::lang::t("L'intraduisible")}</span>
                 </Term>
-                "Un mot qu'aucun mot français ne rend sans perte. Il reste en hébreu, en or — "
-                "et il mène à sa fiche. L'or promet une explication, et il la tient."
+                {crate::interface::lang::t("Un mot qu'aucun mot français ne rend sans perte. Il reste en hébreu, en or — et il mène à sa fiche. L'or promet une explication, et il la tient.")}
             </Level>
 
             <Level>
                 <Term slot>
-                    <span class="font-semibold text-emphasis">"L'accentuation"</span>
+                    <span class="font-semibold text-emphasis">{crate::interface::lang::t("L'accentuation")}</span>
                 </Term>
-                "Un mot qui porte le poids de la phrase, mais qui se traduit. Il est marqué, "
-                "et il ne promet rien : il ne mène nulle part."
+                {crate::interface::lang::t("Un mot qui porte le poids de la phrase, mais qui se traduit. Il est marqué, et il ne promet rien : il ne mène nulle part.")}
             </Level>
 
             <Level>
                 <Term slot>
-                    <span class="italic text-ink-soft">"[La glose]"</span>
+                    <span class="italic text-ink-soft">{crate::interface::lang::t("[La glose]")}</span>
                 </Term>
-                "Ce que le champ sémantique hébreu portait pour son lecteur, et que le "
-                "français perd. Elle explicite l'implicite ; elle n'invente pas."
+                {crate::interface::lang::t("Ce que le champ sémantique hébreu portait pour son lecteur, et que le français perd. Elle explicite l'implicite ; elle n'invente pas.")}
             </Level>
 
             <Level>
                 <Term slot>
                     <span class="text-ink-soft">
-                        "("<i>"la source"</i>" / "
+                        "("<i>{crate::interface::lang::t("la source")}</i>" / "
                         <span dir="rtl" lang="he" class="font-hebrew not-italic">"הָעִבְרִית"</span>
                         ")"
                     </span>
                 </Term>
-                "La translittération et l'hébreu, toujours les deux. Pour qu'on puisse "
-                "vérifier au lieu de croire."
+                {crate::interface::lang::t("La translittération et l'hébreu, toujours les deux. Pour qu'on puisse vérifier au lieu de croire.")}
             </Level>
         </dl>
     }

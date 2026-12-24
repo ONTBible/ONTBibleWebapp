@@ -378,7 +378,7 @@ pub fn ReadingPage(
                 .then(|| {
                     view! {
                         <nav
-                            aria-label="Fil d'Ariane"
+                            aria-label=crate::interface::lang::t("Fil d'Ariane")
                             class="mb-8 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm uppercase tracking-caps text-ink-soft"
                         >
                             {fil
