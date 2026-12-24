@@ -620,7 +620,10 @@ impl crate::application::ports::Administration for BackendAdministration {
         // pas n'a pas à traverser jusqu'à la page.
         #[derive(serde::Deserialize)]
         struct Body {
-            #[serde(rename = "droits")]
+            #[serde(
+                rename = "droits",
+                deserialize_with = "crate::domain::administration::read_rights"
+            )]
             rights: Vec<String>,
         }
 
