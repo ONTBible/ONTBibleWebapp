@@ -13842,6 +13842,28 @@ maintenant ces trois formes, sauf les mots cités : seule la lecture les trouve.
 | `ONTBibleWebapp` | rien à coder pour lire. La comparaison d'un titre et de son pont (`register.rs`, `fold`) ne retire pas les marques : *Řūth* et « Ruth » paraîtraient tous les deux |
 | Pinkha | les identifiants et `?v=` ne changent pas ; les textes insérés changent de graphie |
 
+## 23 décembre 2026 — les fiches disent d'où elles le savent
+
+**Ce qui traverse** : l'auteur demande de nommer les sources au lecteur. Chaque
+fiche de `lexique/` finit par une rubrique ==« D'où nous le savons »==, une puce
+par source lue, avec son lien quand il répond. Le texte hébreu et la Septante y
+sont des sources comme les autres. Ce qui n'a pas été trouvé a été retiré, ou se
+dit inconnu.
+
+==Vérifier les sources a montré des erreurs, et le document de référence les
+portait aussi== : le §2.5 et le §3 de `CLAUDE.md` sont corrigés (*berit* se coupe,
+*teshuvah* n'a son sens plein que chez les rabbins, *Ézéchiel* n'écrit jamais
+*merkavah*, *mevasser* n'a pas la racine de *basar*…), puis les gloses qui les
+répétaient.
+
+Le gras des fiches est rendu aux seuls intraduisibles déclarés.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | toutes les fiches, `CLAUDE.md`, les gloses |
+| `ONTBibleApp` | #825 : le pipeline émet les listes, et ne montre plus `## Formes` ni `## Source`. ==Elle doit atteindre `webapp` avant la fusion du vault==, sinon le site affiche les tirets des listes |
+| `ONTBibleWebapp` | rien à coder. `/fr/shemot/naḥor` se scinde en deux clés : une redirection à poser |
+
 ## 23 décembre 2026 — un intraduisible garde sa Literata, dans un titre comme dans une glose
 
 **Ce qui traverse** : dans un intertitre de lecture ou un titre de fiche, un
@@ -13970,7 +13992,7 @@ de Strong. Les règles sont au §2.10 de `CLAUDE.md`.
 | dépôt | ce que ça engage |
 |---|---|
 | `ONTBibleTranslation` | les fiches, la carte, un contrôle en CI |
-| `ONTBibleApp` | #879 : lire la carte, livrer toute personne même sans lien, découper `shemot.json`. ==Elle doit atteindre `webapp` et `app-store` avant la fusion du vault==. Et le crédit STEPBible à ajouter |
+| `ONTBibleApp` | #879 : lire la carte, livrer toute personne même sans lien, découper `shemot.json`. ==Elle doit atteindre `webapp` et `app-store` avant la fusion du vault==. Et le crédit STEPBible à ajouter. **Android** : crédit fait (#897), découpage lu (#905) |
 | `ONTBibleWebapp` | la liste des noms passe à plus de 3 000 entrées ; même crédit |
 | Pinkha | rien |
 
@@ -13996,7 +14018,7 @@ version installée chez tous les détenteurs du droit d'atelier.
 
 | dépôt | ce que ça engage |
 |---|---|
-| `ONTBibleApp` | backend et iOS : faits. **Android** : demander le pointeur, télécharger sans `Authorization`, accepter les deux formes. **Déploiement du backend : décision de l'auteur** |
+| `ONTBibleApp` | backend et iOS : faits. **Android** : fait (#901) — demande le pointeur, télécharge sans `Authorization`, accepte les deux formes. **Déploiement du backend : décision de l'auteur** |
 | `ONTBibleWebapp` | rien : le site ne sert jamais l'atelier |
 | `ONTBibleTranslation` | ne publier un paquet de plus de 6 Mo en base64 qu'après le déploiement du backend **et** l'installation de la version au pointeur chez les détenteurs du droit |
 
@@ -14028,7 +14050,115 @@ langue courante. Une langue de plus de 2 Mo gzippés n'embarque que son index.
 
 | dépôt | ce que ça engage |
 |---|---|
-| `ONTBibleApp` | iOS : fait. **Android** : parts faites (#905) ; langues à porter |
+| `ONTBibleApp` | iOS : fait. **Android** : parts (#905) et langues (#915, parité de #911) faites ; une langue que le vault ne couvre pas retombe sur l'anglais, écart approuvé par iOS. `scripts/trim-shemot-languages.sh` porte la règle des 2 Mo, et le job Android l'appelle |
 | `ONTBibleWebapp` | `corpus-publie.py` publie `shemot/` et `shemot/<langue>/` avec empreintes, écrit les cartes `shemot` et `shemot.languages`, garde `fichiers.shemot`, et laisse `SCHEMA_DU_MANIFESTE` à 2. Le site compile toujours `shemot.json` entier |
 | `ONTBibleTranslation` | les fiches traduites gardent la clé française, et `## Source` et `## Formes` en français ; les renvois restent dans la langue de la fiche |
 | Pinkha | lit le manifeste de `/corpus/` : deux cartes facultatives de plus, rien de retiré |
+
+## 24 décembre 2026 — l'ordre des ḥuqqot est celui que déclare l'introduction
+
+Gloire lit maintenant les ḥuqqot sur son téléphone. Il y a vu deux défauts :
+
+- la feuille d'introduction montrait au lecteur une table de noms de fichiers ;
+- l'app rangeait les ḥuqqot par ordre alphabétique, et non dans l'ordre déclaré.
+
+**Le texte.** La table d'ordre de l'introduction devient une liste numérotée.
+Chaque item commence par le titre exact d'une ḥuqqah, tel que l'écrit sa
+ligne `# `, puis dit ce qu'elle ajoute.
+
+**Le pipeline (ONTBibleApp #917, issue #916).** Le rang d'une ḥuqqah est la
+position de l'item qui commence par son titre, dans la première liste
+numérotée de l'introduction.
+
+- La comparaison se fait sur le texte brut, balisage compris, par préfixe et à
+  une frontière de mot ; le plus long titre l'emporte.
+- L'introduction garde le rang 0.
+- Une ḥuqqah que la liste ne nomme pas passe à la fin, par ordre alphabétique.
+- Le rapport signale ces ḥuqqot et les items orphelins, dans la section
+  « Chuqqot et liste d'ordre en désaccord ».
+
+> ==Le titre d'une ḥuqqah et sa ligne dans la liste d'ordre changent ensemble.==
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | fait (#917). L'ordre atteint les lecteurs au prochain paquet construit avec le pipeline de `device` |
+| `ONTBibleWebapp` | rien : le site reçoit `chuqqot.json` déjà trié |
+| `ONTBibleTranslation` | qui retouche le titre d'une ḥuqqah retouche la même ligne de la liste d'ordre ; sinon la ḥuqqah passe en fin de liste, et le rapport le dit |
+
+## 24 décembre 2026 — « atelier » devient « workshop » dans le code, les contrats en service sous les deux noms
+
+Décision de Gloire, au sélecteur : « tout, contrats en douceur ». Le mot
+« atelier » était le dernier gros reste français dans les identifiants, les
+fichiers, les routes et les clés. Il devient « workshop » partout dans le code,
+et l'interface française garde « atelier ».
+
+**L'invariant : aucune app installée ne perd l'atelier.** Les contrats déjà en
+service s'apprennent donc sous les deux noms avant que l'ancien ne parte.
+
+| contrat | ce qui change | qui le lit |
+|---|---|---|
+| routes | `/workshop` et `/workshop/manifest` s'ajoutent ; `/atelier` reste | iOS, Android |
+| type du pointeur | `application/vnd.ont.workshop-pointer+json` accepté à côté de l'ancien ; la réponse reprend celui qui a été demandé | iOS, Android |
+| droits | `workshop` et `workshop-preview` acceptés **en entrée** (ONT_DROITS, PUT, base) ; le serveur **émet toujours** `atelier` et `atelier-essai` | iOS, Android, **le site** (écran d'administration) |
+| variables d'environnement | `ONT_WORKSHOP_*` lue d'abord, puis `ONT_ATELIER_*` | backend, pipeline |
+| dossier sur l'appareil | `atelier/` migré vers `workshop/` au lancement | iOS, Android |
+| dossier du vault | `atelier/` → `workshop/`, **en dernier** | scripts d'empaquetage |
+
+### Pourquoi l'émission ne change pas encore
+
+Android et le site comparent la chaîne littérale `"atelier"`. Un serveur qui
+répondrait `workshop` leur couperait l'accès, sans qu'aucune compilation ne
+rougisse. Le basculement de l'émission viendra quand toutes les versions
+installées liront les deux noms, sur décision de Gloire.
+
+### L'ordre
+
+1. Le backend (#932), qui apprend les deux noms. Son déploiement est la
+   décision de Gloire. Terraform a déjà ajouté `ONT_WORKSHOP_BUCKET` à côté de
+   l'ancien nom (1 modification, 0 destruction) ; le bucket, l'IAM et les clés
+   S3 gardent leur nom, parce que les renommer remplacerait des ressources.
+2. Les clients : iOS/macOS (#944), Android (#931, fusionnée), le site (son
+   écran d'administration accepte les deux clés).
+3. Le pipeline (#942) et les scripts (#943). Les scripts passent **après** le
+   backend : le paquet embarque `workshop.json.gz`, que seul ce backend lit.
+4. Le vault déplace `atelier/` une fois les scripts sur toutes les voies qui
+   empaquettent : `webapp` et `app-store`.
+5. Plus tard, avec Gloire : retirer `ONT_ATELIER_BUCKET` (un `terraform apply`),
+   basculer l'émission des droits, renommer les branches du dépôt privé.
+
+`Status::Atelier`, le statut d'unité du pipeline, garde son nom : le site le
+nomme dans un `match`, et ce n'est pas le même mot que le canal.
+
+| dépôt | état |
+|---|---|
+| ONTBibleApp | backend #932, iOS #944, pipeline #942, scripts #943 ouvertes ; Android #931 fusionnée. Android lit encore les anciens contrats : routes `/atelier`, pointeur sous les deux types, droits `workshop*` ramenés à `atelier*`, `files/atelier` migré vers `files/workshop` au lancement, canal de notification renommé sans perdre son importance |
+| ONTBibleWebapp | à faire : accepter `workshop` et `workshop-preview` à côté des anciennes clés |
+| ONTBibleTranslation | à faire en dernier : déplacer `atelier/` |
+
+## 24 décembre 2026 — la variante britannique des fiches, en-GB
+
+`traductions/en-GB/lexique/` ne porte que les fiches dont la version britannique
+diffère de l'anglais, sous la clé de la fiche française. `## Source` et
+`## Formes` restent ceux du français. Le pipeline en fait `shemot/en-GB/`, sur la
+forme de `shemot/<langue>/`. Un appareil en anglais réglé sur le Royaume-Uni lit
+en-GB, puis en, puis le français, fiche par fiche.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | écrire `traductions/en-GB/lexique/` : en cours, sur la branche `traductions-essai` |
+| `ONTBibleApp` | iOS : codé (#950), fusion après #898. **Android** : à porter |
+| `ONTBibleWebapp` | `corpus-publie.py` publie `shemot/en-GB/` sous `shemot.languages["en-GB"]` |
+
+## 24 décembre 2026 — les scripts du vault lisent l'ancien et le nouveau rangement
+
+Les textes passeront sous `corpus/{locked,drafts,in-writing}`.
+`scripts/vault_trees.py` liste les arbres d'avant et d'après, et tous les scripts
+s'y réfèrent (#329) : un déplacement d'essai de tous les textes laisse les six
+contrôles identiques. ==Rien n'est encore déplacé== : le vault attend que
+`webapp` et `app-store` lisent les nouveaux noms.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | déplacer les textes et corriger les chemins cités, dans un seul commit, au signal d'iOS |
+| `ONTBibleApp` | porter #926 sur toutes les voies, puis prévenir le vault |
+| `ONTBibleWebapp` | rien |
