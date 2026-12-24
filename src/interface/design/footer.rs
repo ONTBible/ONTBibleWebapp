@@ -129,6 +129,47 @@ pub fn Footer(
                     </a>
                 </nav>
 
+                // The seven languages, each named in itself — the reader who
+                // lands on a page in the wrong one has to recognise their own
+                // (24 December 2026, at Gloire's request).
+                <nav
+                    aria-label=crate::interface::lang::t("Langue")
+                    class="flex flex-wrap justify-center gap-x-5 gap-y-2"
+                >
+                    {crate::domain::lang::Lang::ALL
+                        .into_iter()
+                        .map(|lang| {
+                            let location = leptos_router::hooks::use_location();
+                            let chosen = lang == crate::interface::lang::current_lang();
+                            let target = move || {
+                                let mut target = crate::domain::lang::localize(
+                                    &location.pathname.get(),
+                                    lang,
+                                );
+                                let query = location.search.get();
+                                if !query.is_empty() {
+                                    target.push('?');
+                                    target.push_str(query.trim_start_matches('?'));
+                                }
+                                target
+                            };
+                            view! {
+                                <a
+                                    href=target
+                                    rel="external"
+                                    hreflang=lang.tag()
+                                    lang=lang.tag()
+                                    dir=lang.direction().attribute()
+                                    aria-current=chosen.then_some("page")
+                                    class=if chosen { "text-ink no-underline" } else { LINK }
+                                >
+                                    {lang.endonym()}
+                                </a>
+                            }
+                        })
+                        .collect_view()}
+                </nav>
+
                 <div class="flex flex-col items-center gap-2 text-center text-xs">
                     <p>"© " {env!("ANNEE_DE_COMPILATION")} " Gloire Bikouta"</p>
                     <p>
