@@ -447,6 +447,14 @@
     "ja": "お問い合わせ",
     "zh-Hans": "联系方式"
   },
+  "Continuer avec {0}": {
+    "en": "Continue with {0}",
+    "es": "Continuar con {0}",
+    "de": "Weiter mit {0}",
+    "he": "המשך עם {0}",
+    "ja": "{0}で続ける",
+    "zh-Hans": "通过 {0} 继续"
+  },
   "Continuer sur le site": {
     "en": "Continue on the site",
     "es": "Seguir en el sitio",

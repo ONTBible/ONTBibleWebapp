@@ -247,7 +247,7 @@ fn Closed() -> impl IntoView {
                                     false,
                                 ) />
                             </svg>
-                            <span>"Continuer avec " {f.name()}</span>
+                            <span>{crate::interface::lang::t_with("Continuer avec {0}", &[f.name().to_string()])}</span>
                         </a>
                     }
                 })
@@ -1441,7 +1441,9 @@ pub fn AccountSheet() -> impl IntoView {
             trigger.set_value(None);
         }
     });
-    let root = account(tree);
+    // In the page's language: opened from `/ja/…`, the address stays
+    // `/ja/account` (it went to `/fr/account`, 24 December 2026).
+    let root = crate::interface::lang::href(&account(tree));
     let root_for_back = root.clone();
     let on_back = Callback::new(move |_: ()| {
         #[cfg(feature = "hydrate")]
@@ -1479,7 +1481,7 @@ pub fn AccountSheet() -> impl IntoView {
             title=crate::interface::lang::t("Compte")
             full=true
             url=root
-            return_path=bible(tree)
+            return_path=crate::interface::lang::href(&bible(tree))
             on_location=on_location
             // **A closure that returns a closure**: the sheet runs the outer
             // one once, to build its card; the inner one is the reactive view,
@@ -1497,7 +1499,7 @@ pub fn AccountSheet() -> impl IntoView {
                     .map(|screen| {
                         view! {
                             <crate::interface::design::sheet_page::SheetPage
-                                title=screen.title()
+                                title=crate::interface::lang::t(screen.title())
                                 on_back=on_back
                                 leaving=leaving
                                 on_left=on_left
@@ -1570,7 +1572,7 @@ fn AccountClosedInApp() -> impl IntoView {
                                         false,
                                     ) />
                                 </svg>
-                                <span>"Continuer avec " {f.name()}</span>
+                                <span>{crate::interface::lang::t_with("Continuer avec {0}", &[f.name().to_string()])}</span>
                             </a>
                         }
                     })
