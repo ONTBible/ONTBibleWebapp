@@ -7,7 +7,7 @@
 //! where its own grammar wants:
 //!
 //! ```text
-//! **bold**   `code`   [text](address)
+//! **bold**   *emphasis*   `code`   [text](address)
 //! {{word|lemma}}   an untranslatable, in gold, linked to its entry
 //! {{word}}         an untranslatable with no entry
 //! ==name==         a Hebrew proper name — the vault's own mark for it
@@ -21,6 +21,7 @@
 pub enum Piece<'a> {
     Text(&'a str),
     Strong(&'a str),
+    Emphasis(&'a str),
     Code(&'a str),
     Link {
         text: &'a str,
@@ -44,6 +45,11 @@ pub fn parse(sentence: &str) -> Vec<Piece<'_>> {
             inner
                 .find("**")
                 .map(|end| (Piece::Strong(&inner[..end]), 2 + end + 2))
+        } else if let Some(inner) = rest.strip_prefix('*') {
+            inner
+                .find('*')
+                .filter(|end| *end > 0)
+                .map(|end| (Piece::Emphasis(&inner[..end]), 1 + end + 1))
         } else if let Some(inner) = rest.strip_prefix('`') {
             inner
                 .find('`')
@@ -158,6 +164,18 @@ mod tests {
                 },
                 Piece::Text(" à "),
                 Piece::Name("Yerushalayim"),
+            ]
+        );
+    }
+
+    #[test]
+    fn one_star_is_emphasis_two_are_bold() {
+        assert_eq!(
+            parse("*avec* et **pas**"),
+            vec![
+                Piece::Emphasis("avec"),
+                Piece::Text(" et "),
+                Piece::Strong("pas")
             ]
         );
     }
