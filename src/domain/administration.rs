@@ -30,7 +30,7 @@ pub struct RegistrySubject {
     pub nature: String,
 
     /// Les clés des droits portés, dans l'ordre du backend.
-    #[serde(rename = "droits")]
+    #[serde(rename = "droits", deserialize_with = "read_rights")]
     pub rights: Vec<String>,
 
     /// Ce sujet désigne-t-il un compte réel ?
@@ -67,13 +67,13 @@ pub struct RegistrySubject {
     /// **`None` when the backend does not say** — « we do not know » is not
     /// « none », and the card stays read-only rather than offer switches over
     /// an unknown base.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "read_some_rights")]
     #[serde(rename = "socle")]
     pub base: Option<Vec<String>>,
 
     /// The rights granted from a screen, on top of the base. This is what a
     /// `PUT` replaces.
-    #[serde(default)]
+    #[serde(default, deserialize_with = "read_some_rights")]
     #[serde(rename = "accordes")]
     pub granted: Option<Vec<String>>,
 }
@@ -151,6 +151,49 @@ impl RegistrySubject {
 /// l'énumération du backend. Une clé est le contrat — `Droit::key()` le dit
 /// là-bas, « on ne renomme pas une clé sans casser les apps déjà
 /// installées » —, et c'est la seule dont la page « Vous » a besoin.
+/// The names a right goes by on the wire, old and new, and the one this
+/// screen uses for it. ONTBibleApp renames « atelier » to « workshop »
+/// (#929, #933, #936): the backend already **accepts** both and still
+/// **emits** the old names. Read either, write the old ones, and the day the
+/// emission switches nothing here moves.
+const RENAMED_RIGHTS: [(&str, &str); 2] = [
+    ("workshop", "atelier"),
+    ("workshop-preview", "atelier-essai"),
+];
+
+/// A right key as this screen knows it, whichever name the backend gave it.
+pub fn known_name(key: &str) -> String {
+    RENAMED_RIGHTS
+        .iter()
+        .find(|(new, _)| *new == key)
+        .map_or(key, |(_, old)| old)
+        .to_owned()
+}
+
+fn known_names(keys: Vec<String>) -> Vec<String> {
+    let mut names: Vec<String> = Vec::with_capacity(keys.len());
+    for key in keys {
+        let name = known_name(&key);
+        // Both names of one right, sent together, are one right.
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    names
+}
+
+/// Reads a list of right keys under the names this screen uses.
+pub fn read_rights<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Vec<String>, D::Error> {
+    Vec::<String>::deserialize(d).map(known_names)
+}
+
+/// The same, for a list the backend may leave out.
+pub fn read_some_rights<'de, D: serde::Deserializer<'de>>(
+    d: D,
+) -> Result<Option<Vec<String>>, D::Error> {
+    Option::<Vec<String>>::deserialize(d).map(|keys| keys.map(known_names))
+}
+
 pub const ADMINISTRATION_KEY: &str = "administration";
 
 /// The rights a screen can grant, with the label it shows.
@@ -211,11 +254,11 @@ pub struct RightsChange {
     #[serde(rename = "sujet")]
     pub subject: String,
     pub nature: String,
-    #[serde(rename = "avant")]
+    #[serde(rename = "avant", deserialize_with = "read_rights")]
     pub before: Vec<String>,
-    #[serde(rename = "accordes")]
+    #[serde(rename = "accordes", deserialize_with = "read_rights")]
     pub granted: Vec<String>,
-    #[serde(rename = "socle")]
+    #[serde(rename = "socle", deserialize_with = "read_rights")]
     pub base: Vec<String>,
 }
 
@@ -231,9 +274,9 @@ pub struct JournalEntry {
     #[serde(rename = "sujet")]
     pub subject: String,
     pub nature: String,
-    #[serde(rename = "avant")]
+    #[serde(rename = "avant", deserialize_with = "read_rights")]
     pub before: Vec<String>,
-    #[serde(rename = "apres")]
+    #[serde(rename = "apres", deserialize_with = "read_rights")]
     pub after: Vec<String>,
 }
 
@@ -398,5 +441,33 @@ mod tests {
             vec!["atelier-essai", "futur"]
         );
         assert!(held_but_not_offered(&[], &["atelier".to_string()]).is_empty());
+    }
+
+    #[test]
+    fn the_workshop_names_read_as_the_atelier_ones() {
+        assert_eq!(known_name("workshop"), "atelier");
+        assert_eq!(known_name("workshop-preview"), "atelier-essai");
+        assert_eq!(known_name("administration"), "administration");
+        let read: RegistrySubject = serde_json::from_str(
+            r#"{"sujet":"x","nature":"nom","droits":["workshop","atelier","workshop-preview"],"socle":["workshop"],"accordes":["workshop-preview"]}"#,
+        )
+        .expect("a registry line with the new names");
+        assert_eq!(read.rights, vec!["atelier", "atelier-essai"]);
+        assert_eq!(read.base.as_deref(), Some(&["atelier".to_string()][..]));
+        assert_eq!(
+            read.granted.as_deref(),
+            Some(&["atelier-essai".to_string()][..])
+        );
+        let entry: JournalEntry = serde_json::from_str(
+            r#"{"quand":"2026-12-24T06:00:00Z","par":"x","sujet":"x","nature":"nom","avant":["workshop"],"apres":[]}"#,
+        )
+        .expect("a journal line with the new names");
+        assert_eq!(entry.before, vec!["atelier"]);
+        // And what goes back out keeps the old name.
+        let json = serde_json::to_string(&read).expect("serialise");
+        assert!(
+            json.contains(r#""droits":["atelier","atelier-essai"]"#),
+            "{json}"
+        );
     }
 }
