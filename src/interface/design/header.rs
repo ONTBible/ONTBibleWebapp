@@ -103,7 +103,7 @@ pub fn Header(
             // de gauche et celui de droite encadrent le titre.
             <A
                 href=crate::domain::paths::search(crate::interface::tree::current_tree())
-                attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline transition-colors hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
+                attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
                 attr:aria-label="Rechercher dans le corpus"
             >
                 <svg
@@ -121,7 +121,7 @@ pub fn Header(
             </A>
             <A
                 href=crate::domain::paths::account(crate::interface::tree::current_tree())
-                attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline transition-colors hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
+                attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
                 attr:aria-label="Votre compte"
             >
                 // Une silhouette, pas un mot seul : à cette taille, l'icône se
@@ -158,13 +158,11 @@ pub fn Header(
                 aria-label="Navigation principale"
                 class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.8rem] uppercase tracking-[0.09em] sm:gap-x-6 sm:gap-y-2 sm:text-sm sm:tracking-caps"
             >
-                // « Lire » et « Lexique » en tête, et ce n'est pas un détail
-                // d'ordre : ce sont le corpus, le reste est le discours sur le
-                // corpus. Tant qu'ils manquaient, la liseuse existait sans
-                // qu'aucun lien n'y mène — on y arrivait en tapant une adresse,
-                // ou par le renvoi du verset du jour. Ce n'était pas un chemin.
+                // « Lire » en tête : c'est le corpus, le reste est le discours
+                // sur le corpus. The lexicon left this menu on 23 December 2026
+                // (Gloire): it is reached from inside the reader, where the
+                // webapp's own tab bar carries it.
                 <A href=crate::domain::paths::bible(crate::interface::tree::current_tree()) attr:class=LINK>"Lire"</A>
-                <A href=crate::domain::paths::lexicon(crate::interface::tree::current_tree()) attr:class=LINK>"Lexique"</A>
                 <A href="/fr/why" attr:class=LINK>"Le pourquoi"</A>
                 <A href="/fr/what-ont-is-not" attr:class=LINK>"Ce que l'ONT n'est pas"</A>
                 <A href="/fr/app" attr:class=LINK>"L'app"</A>
@@ -180,7 +178,8 @@ pub fn Header(
 /// copies finiraient par diverger d'un pixel, et personne ne saurait laquelle
 /// fait foi. `aria-current` marque la page en cours — c'est le routeur qui la
 /// pose, donc elle reste juste sans qu'on y pense.
-const LINK: &str = "py-2 text-ink-soft no-underline transition-colors \
-                    hover:text-ink hover:underline hover:underline-offset-4 \
-                    aria-[current=page]:text-ink aria-[current=page]:underline \
-                    aria-[current=page]:underline-offset-4";
+// The underline is always there, in a transparent ink: a line that appears
+// cannot fade, a colour can (`lamp-text`).
+const LINK: &str = "lamp-text py-2 text-ink-soft underline decoration-transparent \
+                    underline-offset-4 hover:text-ink hover:decoration-current \
+                    aria-[current=page]:text-ink aria-[current=page]:decoration-current";

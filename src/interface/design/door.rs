@@ -33,6 +33,18 @@ use leptos::prelude::*;
 ///
 /// La forme est dans `style/main.css`, sous « Le seuil », y compris le repli et
 /// la garde de mouvement réduit. Ce fichier ne pose que la structure.
+/// The scanned materials, in `public/images/`: colour then relief for the
+/// wall, the wood and the floor. Preloaded by the page, bound by the renderer
+/// in this order.
+pub(super) const TEXTURES: [&str; 6] = [
+    "temple-wall-color.webp",
+    "temple-wall-relief.webp",
+    "temple-wood-color.webp",
+    "temple-wood-relief.webp",
+    "temple-floor-color.webp",
+    "temple-floor-relief.webp",
+];
+
 #[component]
 pub fn Door(
     /// L'ancre du bloc enveloppé — c'est vers elle que pointe « Entrer ».
@@ -40,7 +52,47 @@ pub fn Door(
     id: String,
     children: Children,
 ) -> impl IntoView {
+    #[cfg(feature = "hydrate")]
+    {
+        let anchor = id.clone();
+        Effect::new(move |_| super::door_gl::install(&anchor));
+        // Leaving the page leaves the temple: the other pages keep their own
+        // backgrounds.
+        on_cleanup(|| {
+            if let Some(root) = document().document_element() {
+                let _ = root.class_list().remove_1("temple");
+            }
+        });
+    }
+
+    // The door's six textures are asked for with the HTML, not when the wasm
+    // wakes up: by the time the reader scrolls to the door it already has its
+    // stone and its wood (Gloire, 24 December 2026: « charge les éléments dès
+    // l'arrivée sur la page, pas à leur apparition »). Only where the door can
+    // run — a reader who asked for less motion never sees it.
+    let preloads = TEXTURES
+        .iter()
+        .map(|name| {
+            view! {
+                <leptos_meta::Link
+                    rel="preload"
+                    href=super::image(name)
+                    as_="image"
+                    media="(prefers-reduced-motion: no-preference)"
+                />
+            }
+        })
+        .collect_view();
+
     view! {
+        {preloads}
+        // The temple (`door_gl`): one canvas behind the whole page, from the
+        // façade on arrival to the nave at the bottom. Outside the stage on
+        // purpose — fixed and behind everything, it must not belong to any
+        // stacking context but the page's. Hidden until the scene runs, so
+        // the CSS door stays the fallback everywhere WebGL does not.
+        <canvas aria-hidden="true" class="temple-gl"></canvas>
+        <super::FireSound />
         <div id=id class="threshold">
             <div class="threshold-stage">
                 // Le fond, c'est-à-dire le contenu. Il n'y a pas de décor ici :
@@ -114,10 +166,14 @@ pub fn traverse(anchor: &'static str) -> impl Fn(leptos::ev::MouseEvent) + Clone
 /// La durée d'un seuil.
 ///
 /// Quatre dixièmes de seconde — ce que donne le navigateur — se lisent comme un
-/// claquement. Trois secondes se lisent comme une panne. Un seuil se franchit
-/// posément : on voit la fente s'ouvrir, la lumière venir, et l'on est dedans.
+/// claquement. Un seuil se franchit posément : on voit la fente s'ouvrir, la
+/// lumière venir, et l'on est dedans.
+///
+/// 1,6 s tenait pour la porte CSS. Depuis que le clic emmène dans un temple —
+/// la façade qui s'approche, les battants, le rai, la salle —, c'était trop
+/// rapide (Gloire, 24 décembre 2026) : 4,2 s.
 #[cfg(feature = "hydrate")]
-const DURATION: f64 = 1600.0;
+const DURATION: f64 = 4200.0;
 
 #[cfg(feature = "hydrate")]
 mod crossing {

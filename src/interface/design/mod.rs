@@ -25,6 +25,7 @@
 //! ne sait plus laquelle fait foi.
 
 pub mod animated_navigation;
+mod app_screen;
 pub mod avatar;
 mod block;
 mod blocks;
@@ -33,10 +34,19 @@ mod citation;
 mod comparison;
 mod correspondences;
 mod daily_card;
+mod device_showcase;
 mod digits;
 mod door;
+#[cfg(feature = "hydrate")]
+mod door_gl;
+#[cfg(any(test, feature = "hydrate"))]
+mod door_scene;
 mod draft_notice;
 mod exergue;
+mod feature_cards;
+mod fire_sound;
+#[cfg(feature = "hydrate")]
+mod fire_sound_audio;
 mod footer;
 mod grouped_list;
 mod header;
@@ -66,8 +76,14 @@ mod statements_list;
 mod symbol_guards;
 pub mod symbols;
 mod table_of_contents;
+mod temple_air;
+#[cfg(feature = "hydrate")]
+mod temple_air_gl;
 pub mod term_sheet;
 mod timeline;
+mod torch;
+#[cfg(feature = "hydrate")]
+mod torch_gl;
 mod unit_list;
 pub mod verse;
 mod verse_card;
@@ -75,6 +91,7 @@ pub mod verse_selection;
 pub mod waiting;
 
 pub use animated_navigation::{direction, DirectionTracker};
+pub use app_screen::AppScreen;
 pub use avatar::Avatar;
 pub use block::Block;
 pub use blocks::Blocks;
@@ -83,10 +100,13 @@ pub use citation::Quote;
 pub use comparison::Comparison;
 pub use correspondences::{Correspondence, Correspondences};
 pub use daily_card::DailyCard;
+pub use device_showcase::DeviceShowcase;
 pub use digits::Stats;
 pub use door::{traverse, Door};
 pub use draft_notice::DraftNotice;
 pub use exergue::Epigraph;
+pub use feature_cards::{FeatureCard, FeatureCards};
+pub use fire_sound::FireSound;
 pub use footer::Footer;
 pub use grouped_list::{
     Badge, Chevron, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader,
@@ -115,7 +135,9 @@ pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
+pub use temple_air::TempleAir;
 pub use timeline::{Milestone, Timeline, Title};
+pub use torch::Torch;
 pub use unit_list::{unit_name, UnitList};
 pub use verse::Verse;
 pub use verse_card::VerseOfTheDayCard;

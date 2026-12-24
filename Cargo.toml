@@ -67,6 +67,20 @@ web-sys = { version = "0.3", features = [
     # mot. Sans lui, un verset long sort du carré.
     "HtmlCanvasElement",
     "CanvasRenderingContext2d",
+    # The threshold's door in WebGL (`design/door_gl.rs`): raw WebGL2, no
+    # library — these six interfaces are the whole of what it needs.
+    "WebGl2RenderingContext",
+    "WebGlProgram",
+    "WebGlShader",
+    "WebGlBuffer",
+    "WebGlUniformLocation",
+    "WebGlVertexArrayObject",
+    "WebGlTexture",
+    "WebGlFramebuffer",
+    "HtmlImageElement",
+    "PointerEvent",
+    "CssStyleDeclaration",
+    "NodeList",
     "TextMetrics",
     "HtmlAnchorElement",
     # Le presse-papier, pour copier un passage sélectionné. Trois drapeaux pour
@@ -84,6 +98,21 @@ web-sys = { version = "0.3", features = [
     # L'horloge du navigateur. Une animation comptée en images serait deux
     # fois plus rapide sur une dalle à 120 Hz que sur une à 60.
     "Performance",
+    # The altar's fire, heard (`design/fire_sound_audio.rs`): synthesised from
+    # noise as it plays, so nothing to download and no loop to hear.
+    "AudioContext",
+    "BaseAudioContext",
+    "AudioContextState",
+    "AudioBuffer",
+    "AudioBufferSourceNode",
+    "AudioScheduledSourceNode",
+    "AudioNode",
+    "AudioParam",
+    "AudioDestinationNode",
+    "BiquadFilterNode",
+    "BiquadFilterType",
+    "GainNode",
+    "AddEventListenerOptions",
     # Défiler **sans** repasser par le `scroll-behavior` de la feuille. Sans
     # elles, `window.scrollTo(x, y)` hérite du `smooth` posé sur `html` : la
     # traversée du seuil relançait alors un défilement doux du navigateur à

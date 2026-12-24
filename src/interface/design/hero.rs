@@ -70,13 +70,13 @@ pub fn Hero(
 ) -> impl IntoView {
     view! {
         <section
-            class="relative isolate flex min-h-dvh flex-col overflow-hidden pb-14 text-center sm:pb-20"
+            class="hero relative isolate flex min-h-dvh flex-col overflow-hidden pb-14 text-center sm:pb-20"
             class=("vault", !subdued)
             class=("low-vault", subdued)
         >
             <span
                 aria-hidden="true"
-                class="massif horizon pointer-events-none absolute left-1/2 -z-10 -translate-x-1/2 text-aubergine"
+                class="hero-massif massif horizon pointer-events-none absolute left-1/2 -z-10 -translate-x-1/2 text-aubergine"
                 class=("-bottom-[6%]", !subdued)
                 class=("opacity-80", !subdued)
                 class=("-bottom-[14%]", subdued)
@@ -85,7 +85,7 @@ pub fn Hero(
             ></span>
             <span
                 aria-hidden="true"
-                class="massif horizon pointer-events-none absolute -bottom-[13%] left-1/2 -z-10 [--part:200] -translate-x-1/2 text-gold opacity-[0.055]"
+                class="hero-massif massif horizon pointer-events-none absolute -bottom-[13%] left-1/2 -z-10 [--part:200] -translate-x-1/2 text-gold opacity-[0.055]"
                 class=("hidden", subdued)
             ></span>
 
@@ -103,7 +103,7 @@ pub fn Hero(
             // ouverture au contenu plus haut commençant plus haut. C'est le
             // prix, et il est assumé : toutes les ouvertures remplissent
             // l'écran, donc toutes se centrent de la même façon.
-            <div class="flex flex-1 flex-col items-center justify-center gap-4 px-6 sm:gap-8">
+            <div class="hero-content flex flex-1 flex-col items-center justify-center gap-4 px-6 sm:gap-8">
                 {children()}
             </div>
         </section>
