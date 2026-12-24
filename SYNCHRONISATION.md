@@ -14296,3 +14296,24 @@ Le réglage de l'appareil n'éteignait qu'une partie des mouvements.
 | `ONTBibleApp` | fait, dans `device`. Une animation neuve passe par ces deux points d'entrée. Sur iOS, l'épreuve à l'écran avec le réglage allumé reste à faire |
 | `ONTBibleWebapp` | rien ne change de son côté |
 | `ONTBibleTranslation` | rien |
+
+## 24 décembre 2026 — le syriaque du Ḥazon Barukh, sixième témoin
+
+Décision de l'auteur, au sélecteur : « Importer maintenant ». Le livre 43 reçoit
+son texte en langue source (vault #335, issue #334).
+
+- **Le texte.** 2 Baruch, chapitres 1-77, d'après le Codex Ambrosianus, dans la
+  saisie de l'Online Critical Pseudepigrapha. Licence CC BY 4.0, et permission
+  écrite de Ken Penner du 2 septembre 2026. Clé `syr-ocp`, langue `syr`,
+  611 versets.
+- **Déclaré au manifeste.** La Lettre (78-87) manque à l'amont ; le verset 27:8
+  est blanc dans le manuscrit ; la suscription dit elle-même « traduit du grec
+  en syriaque ».
+- **`corpus-order.md`.** Le livre 43 quitte le tableau des livres sans texte en
+  langue source : il en reste cinq.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | rien aujourd'hui : le pipeline émet `syr-ocp` sans changement, essayé sur `device`. iOS a ouvert une issue pour la police syriaque (iOS, macOS, Android), à traiter avant la première parashah du livre |
+| `ONTBibleWebapp` | rien : `/sources/` publie les témoins du manifeste sans liste de clés, et aucune page n'affiche leur texte |
+| `ONTBibleTranslation` | fait. La session qui écrira la première parashah de *Ḥazon Barukh* prévient iOS d'abord |
