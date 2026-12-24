@@ -82,11 +82,19 @@ fn Upcoming() -> impl IntoView {
     let entries = [
         (
             "retenu",
-            "Ce que le Qahal a retenu",
-            "les versets les plus repris",
+            crate::interface::lang::t_key("Ce que le Qahal a retenu"),
+            crate::interface::lang::t_key("les versets les plus repris"),
         ),
-        ("echanges", "Échanges", "commenter un passage"),
-        ("feuillets", "Parcours", "lire le corpus à plusieurs"),
+        (
+            "echanges",
+            crate::interface::lang::t_key("Échanges"),
+            crate::interface::lang::t_key("commenter un passage"),
+        ),
+        (
+            "feuillets",
+            crate::interface::lang::t_key("Parcours"),
+            crate::interface::lang::t_key("lire le corpus à plusieurs"),
+        ),
     ];
 
     view! {
@@ -122,8 +130,8 @@ fn Upcoming() -> impl IntoView {
                                     </svg>
                                 </span>
                                 <span>
-                                    <span class="block text-ink-soft">{title}</span>
-                                    <span class="block text-sm text-ink-soft/70">{note}</span>
+                                    <span class="block text-ink-soft">{crate::interface::lang::t(title)}</span>
+                                    <span class="block text-sm text-ink-soft/70">{crate::interface::lang::t(note)}</span>
                                 </span>
                             </li>
                         }
