@@ -610,6 +610,13 @@ impl Walk {
                 opening_near(eye[2], house::LEAF_PLANE).max(opening_near(eye[2], INNER_PLANE));
             gaze[1] += 0.14 * lintel;
         }
+        if end.eye[2] < sanctuary::VEIL_Z {
+            // Coming to the veil, one looks at what is behind it — round the
+            // altar and under the doorway — and not at the wall one passes.
+            let ark = normalize(sub(end.look, eye));
+            let near = 1.0 - smoothstep(2.6, 4.8, eye[2] - sanctuary::VEIL_Z);
+            gaze = turned(normalize(gaze), ark, near, 1.0);
+        }
         let gaze = normalize(gaze);
         let reach = 4.0;
         Pose {
@@ -652,6 +659,31 @@ impl Walk {
     pub fn done(&self, now: f64) -> bool {
         now - self.began >= self.duration
     }
+}
+
+/// Where the walk to the webapp ends, and the walk back from it begins: past
+/// the veil, on the threshold of the Devir. From there the whole of it is
+/// seen — a step farther and the great keruvim are out of the frame.
+pub fn devir() -> Pose {
+    let [x, _, z] = super::devir_scene::CENTRE;
+    Pose {
+        eye: [0.0, 1.7, sanctuary::BACK + 0.18],
+        look: [x, 1.82, z],
+    }
+}
+
+/// Seconds one stands before the ark, before the webapp opens.
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+pub const BEFORE_THE_ARK: f64 = 2.0;
+
+/// The veil drawn aside and the light behind it, for an eye at `z`: shut and
+/// dark far up the Heikhal, both whole as one goes through.
+pub fn threshold(z: f32) -> (f32, f32) {
+    let to_veil = z - sanctuary::VEIL_Z;
+    (
+        1.0 - smoothstep(1.3, 5.6, to_veil),
+        1.0 - smoothstep(-0.1, 4.6, to_veil),
+    )
 }
 
 /// How open a pair of doors stands while the eye walks through it: shut far
@@ -776,10 +808,7 @@ mod tests {
                 sway: [0.0; 2],
             },
         );
-        let devir = Pose {
-            eye: [0.0, 1.75, sanctuary::VEIL_Z + 0.35],
-            look: [0.0, 1.7, sanctuary::DEVIR_BACK],
-        };
+        let devir = devir();
         let mut poses = vec![court, devir];
         for room in [Room::Ulam, Room::Heikhal, Room::Lishkah] {
             poses.push(rest(room, 0.0));
@@ -821,6 +850,14 @@ mod tests {
         assert!(long.duration <= LONGEST + TURNING && long.duration > SHORTEST);
         // At a walking pace: some fifteen seconds across the court, not three.
         assert!(long.duration > 12.0, "{}", long.duration);
+    }
+
+    #[test]
+    fn the_veil_is_drawn_before_one_reaches_it() {
+        assert_eq!(threshold(sanctuary::ALTAR[2] + 4.2), (0.0, 0.0));
+        let (veil, _) = threshold(sanctuary::VEIL_Z + 1.2);
+        assert_eq!(veil, 1.0, "one would walk into the cloth");
+        assert_eq!(threshold(devir().eye[2]), (1.0, 1.0));
     }
 
     #[test]
