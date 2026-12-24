@@ -370,13 +370,26 @@ const BOW: f32 = 7.5;
 const SPRING: [f32; 2] = [140.0, 11.0];
 /// Sparks thrown by a click.
 const BURST: u32 = 16;
-/// How much larger the torch is inside the temple than on arrival.
-const GROW: f32 = 0.5;
+/// How much larger the torch is at the altar, then inside the temple, than
+/// on arrival — Gloire, 24 December 2026: already grown before the fire,
+/// and a little more past the door.
+const GROW: [f32; 2] = [0.5, 0.8];
 
-/// How far into the temple the page has gone, from 0 (arrival, before the
-/// threshold) to 1 (through the door, and in the nave): read from where the
-/// threshold stands in the page — the scroll that also moves the camera.
-fn nearness(window: &web_sys::Window) -> f32 {
+/// The torch's size over its rest at `way`, the share of the threshold
+/// scrolled: grown by the time the altar is reached (near 0.45), grown a
+/// little more once through the door.
+fn grow_at(way: f32) -> f32 {
+    let step = |a: f32, b: f32| {
+        let t = ((way - a) / (b - a)).clamp(0.0, 1.0);
+        t * t * (3.0 - 2.0 * t)
+    };
+    1.0 + GROW[0] * step(0.02, 0.45) + (GROW[1] - GROW[0]) * step(0.65, 1.0)
+}
+
+/// How far into the threshold the page has gone, from 0 (arrival) to 1
+/// (through the door, and in the nave): read from where the threshold stands
+/// in the page — the scroll that also moves the camera.
+fn way_in(window: &web_sys::Window) -> f32 {
     let Some(threshold) = window
         .document()
         .and_then(|d| d.query_selector(".threshold").ok().flatten())
@@ -390,9 +403,7 @@ fn nearness(window: &web_sys::Window) -> f32 {
         .and_then(|h| h.as_f64())
         .unwrap_or(800.0);
     let run = (rect.height() - view).max(1.0);
-    let t = ((-rect.top() / run).clamp(0.0, 1.0)) as f32;
-    let t = ((t - 0.05) / 0.85).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
+    (-rect.top() / run).clamp(0.0, 1.0) as f32
 }
 
 /// The bow held while the button stays down, in radians.
@@ -631,7 +642,7 @@ impl Torch {
         let hover = (hover + 0.6 * flare + 0.9 * raise).min(1.8);
 
         // Nearer the temple, and inside it, the torch is held closer: larger.
-        let grow_target = 1.0 + GROW * nearness(&window);
+        let grow_target = grow_at(way_in(&window));
         let grow = self.grow.get() + (grow_target - self.grow.get()) * (1.0 - (-dt * 3.0).exp());
         self.grow.set(grow);
 
