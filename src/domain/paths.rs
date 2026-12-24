@@ -26,6 +26,7 @@
 //! donc le bon étage — il n'a besoin ni de Leptos ni d'un contexte, et il
 //! s'éprouve sans navigateur.
 
+use crate::domain::lang::t_key;
 use crate::domain::reading::Tree;
 
 /// L'entrée du corpus — le sommaire des livres.
@@ -175,9 +176,9 @@ impl AccountScreen {
     /// word: `ProfilDuLecteur.swift`, `ChapterView.swift`, `MesSurlignages.swift`.
     pub fn title(self) -> &'static str {
         match self {
-            Self::Profile => "Profil",
-            Self::Reading => "Lecture",
-            Self::Highlights => "Surlignages",
+            Self::Profile => t_key("Profil"),
+            Self::Reading => t_key("Lecture"),
+            Self::Highlights => t_key("Surlignages"),
         }
     }
 }
@@ -189,6 +190,9 @@ impl AccountScreen {
 /// « je voulais vraiment que l'URL déclenche l'event ». Opening it, pushing a
 /// screen, going back: each is an address, and each address is one of these.
 pub fn account_location(path: &str, tree: Tree) -> Option<Option<AccountScreen>> {
+    // The sheet's links carry the page's language (`/ja/account/reading`);
+    // the screens are named by their French address.
+    let path = crate::domain::lang::localize(path, crate::domain::lang::Lang::French);
     let path = path.trim_end_matches('/');
     if path == account(tree) {
         return Some(None);
@@ -344,6 +348,25 @@ pub fn to_english(path: &str) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn an_account_address_in_another_language_names_the_same_screen() {
+        for tree in [Tree::Reader, Tree::Webapp] {
+            let french = account(tree);
+            let japanese =
+                crate::domain::lang::localize(&french, crate::domain::lang::Lang::Japanese);
+            assert_ne!(french, japanese);
+            assert_eq!(account_location(&japanese, tree), Some(None));
+            for screen in AccountScreen::ALL {
+                let there = crate::domain::lang::localize(
+                    &screen.path(tree),
+                    crate::domain::lang::Lang::Hebrew,
+                );
+                assert_eq!(account_location(&there, tree), Some(Some(screen)));
+            }
+        }
+    }
+
     /// Le lien partagé reste celui que les deux liseuses savent lire.
     ///
     /// ## Ce que cette garde empêche, et pourquoi il le faut

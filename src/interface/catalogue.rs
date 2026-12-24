@@ -608,6 +608,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "联系方式",
     ]),
     // site
+    ("Continuer avec {0}", [
+        "Continue with {0}",
+        "Continuar con {0}",
+        "Weiter mit {0}",
+        "המשך עם {0}",
+        "{0}で続ける",
+        "通过 {0} 继续",
+    ]),
+    // site
     ("Continuer sur le site", [
         "Continue on the site",
         "Seguir en el sitio",
@@ -2127,6 +2136,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "למה הפרויקט הזה מקפיד על כך",
         "このプロジェクトがこだわる理由",
         "这个项目为何如此看重这一点",
+    ]),
+    // app
+    ("Profil", [
+        "Profile",
+        "Perfil",
+        "Profil",
+        "פרופיל",
+        "プロフィール",
+        "个人资料",
     ]),
     // site
     ("Prononcer l'hébreu translittéré", [
