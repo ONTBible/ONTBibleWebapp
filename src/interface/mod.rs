@@ -11,6 +11,7 @@
 pub mod account;
 pub mod app;
 pub mod association;
+pub mod catalogue;
 pub mod defilement;
 pub mod design;
 pub mod fallback;

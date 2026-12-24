@@ -555,6 +555,9 @@ pub fn ReadingPage(
                 // chrome mirrors and the text does not (Gloire, 10 December
                 // 2026). Absent elsewhere: an interface page follows `<html>`.
                 dir=corpus.then_some("ltr")
+                // French too: hyphenation, quotation marks and the `:lang` rules
+                // of the feuille follow the text, not the interface around it.
+                lang=corpus.then_some("fr")
             >
                 {children()}
                 // **Sur toutes les pages du lecteur, et nulle part ailleurs.**

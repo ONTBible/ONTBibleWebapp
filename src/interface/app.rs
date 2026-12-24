@@ -636,19 +636,19 @@ fn NotFound() -> impl IntoView {
     }
     view! {
         <Head
-            title="Page introuvable"
-            description="Cette page n'existe pas."
+            title=crate::interface::lang::t("Page introuvable")
+            description=crate::interface::lang::t("Cette page n'existe pas.")
             path="/fr"
             no_index=true
         />
 
         <Hero subdued=true>
-            <p class="text-sm uppercase tracking-caps text-accent">"Introuvable"</p>
-            <h1 class="text-balance">"Cette page n'existe pas"</h1>
+            <p class="text-sm uppercase tracking-caps text-accent">{crate::interface::lang::t("Introuvable")}</p>
+            <h1 class="text-balance">{crate::interface::lang::t("Cette page n'existe pas")}</h1>
             <p class="max-w-xl text-ink-soft text-balance">
-                "Le lien est peut-être ancien, ou le passage n'a pas encore été traduit."
+                {crate::interface::lang::t("Le lien est peut-être ancien, ou le passage n'a pas encore été traduit.")}
             </p>
-            <Button href="/fr" principal=true>"Revenir à l'accueil"</Button>
+            <Button href="/fr" principal=true>{crate::interface::lang::t("Revenir à l'accueil")}</Button>
         </Hero>
     }
 }

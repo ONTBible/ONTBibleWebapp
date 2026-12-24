@@ -185,6 +185,15 @@ pub fn localize(path: &str, lang: Lang) -> String {
     }
 }
 
+/// **A key written now, translated at render.** A label returned by the domain
+/// (`Theme::label`) or held in a `const` table keeps its French here; the
+/// interface passes it to `interface::lang::t`. This identity marks the literal
+/// so the catalogue's generator and its test still see it, the role of
+/// gettext's `N_()`.
+pub const fn t_key(french: &'static str) -> &'static str {
+    french
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

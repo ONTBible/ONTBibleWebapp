@@ -104,7 +104,7 @@ pub fn Header(
             <A
                 href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree()))
                 attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
-                attr:aria-label="Rechercher dans le corpus"
+                attr:aria-label=crate::interface::lang::t("Rechercher dans le corpus")
             >
                 <svg
                     viewBox="0 0 24 24"
@@ -117,12 +117,12 @@ pub fn Header(
                     <circle cx="11" cy="11" r="6.5" />
                     <path d="M16 16l4 4" stroke-linecap="round" />
                 </svg>
-                <span class="hidden sm:inline">"Chercher"</span>
+                <span class="hidden sm:inline">{crate::interface::lang::t("Chercher")}</span>
             </A>
             <A
                 href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree()))
                 attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
-                attr:aria-label="Votre compte"
+                attr:aria-label=crate::interface::lang::t("Votre compte")
             >
                 // Une silhouette, pas un mot seul : à cette taille, l'icône se
                 // reconnaît avant que le mot ne se lise. Le mot reste à côté sur
@@ -138,16 +138,16 @@ pub fn Header(
                     <circle cx="12" cy="8" r="3.5" />
                     <path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6" stroke-linecap="round" />
                 </svg>
-                <span class="hidden sm:inline">"Compte"</span>
+                <span class="hidden sm:inline">{crate::interface::lang::t("Compte")}</span>
             </A>
             <A
                 href=crate::interface::lang::href("/fr")
                 attr:class="block text-accent"
-                attr:aria-label="La Bible ONT — accueil"
+                attr:aria-label=crate::interface::lang::t("La Bible ONT — accueil")
             >
                 <img
                     src=image("wordmark.svg")
-                    alt="La Bible ONT — מקרא הקדם"
+                    alt=crate::interface::lang::t("La Bible ONT — מקרא הקדם")
                     width="765"
                     height="307"
                     class="block h-auto w-brand"
@@ -155,17 +155,17 @@ pub fn Header(
             </A>
 
             <nav
-                aria-label="Navigation principale"
+                aria-label=crate::interface::lang::t("Navigation principale")
                 class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.8rem] uppercase tracking-[0.09em] sm:gap-x-6 sm:gap-y-2 sm:text-sm sm:tracking-caps"
             >
                 // « Lire » en tête : c'est le corpus, le reste est le discours
                 // sur le corpus. The lexicon left this menu on 23 December 2026
                 // (Gloire): it is reached from inside the reader, where the
                 // webapp's own tab bar carries it.
-                <A href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) attr:class=LINK>"Lire"</A>
-                <A href=crate::interface::lang::href("/fr/why") attr:class=LINK>"Le pourquoi"</A>
-                <A href=crate::interface::lang::href("/fr/what-ont-is-not") attr:class=LINK>"Ce que l'ONT n'est pas"</A>
-                <A href=crate::interface::lang::href("/fr/app") attr:class=LINK>"L'app"</A>
+                <A href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) attr:class=LINK>{crate::interface::lang::t("Lire")}</A>
+                <A href=crate::interface::lang::href("/fr/why") attr:class=LINK>{crate::interface::lang::t("Le pourquoi")}</A>
+                <A href=crate::interface::lang::href("/fr/what-ont-is-not") attr:class=LINK>{crate::interface::lang::t("Ce que l'ONT n'est pas")}</A>
+                <A href=crate::interface::lang::href("/fr/app") attr:class=LINK>{crate::interface::lang::t("L'app")}</A>
                 // « L'auteur » revient quand sa page aura été relue — voir `app.rs`.
             </nav>
         </header>

@@ -33,6 +33,7 @@
 //! l'ôter en laisse deux. C'est le même défaut que celui déjà corrigé sur les
 //! aperçus de messagerie, et il se corrige au même endroit.
 
+use crate::domain::lang::t_key;
 use serde::{Deserialize, Serialize};
 
 use crate::domain::text::Node;
@@ -136,10 +137,10 @@ impl Theme {
     /// Le nom dans le menu — celui de l'app, capitale comprise.
     pub fn label(self) -> &'static str {
         match self {
-            Theme::Parchment => "Parchemin",
-            Theme::Light => "Clair",
-            Theme::Dark => "Sombre",
-            Theme::Mystique => "Mystique",
+            Theme::Parchment => t_key("Parchemin"),
+            Theme::Light => t_key("Clair"),
+            Theme::Dark => t_key("Sombre"),
+            Theme::Mystique => t_key("Mystique"),
         }
     }
 }
@@ -238,13 +239,13 @@ impl Font {
     /// typographe ».
     pub fn note(self) -> &'static str {
         match self {
-            Font::Literata => "Dessinée pour la lecture longue à l'écran",
-            Font::EbGaramond => "La lettre du livre imprimé classique",
-            Font::Spectral => "Ouverte et franche, tient les petites tailles",
-            Font::SourceSerif => "Neutre, elle s'efface derrière le texte",
-            Font::Newsreader => "Étroite, plus de texte par écran",
-            Font::Jost => "Géométrique — la fonte de l'édition imprimée",
-            Font::Georgia => "La fonte du système, robuste et familière",
+            Font::Literata => t_key("Dessinée pour la lecture longue à l'écran"),
+            Font::EbGaramond => t_key("La lettre du livre imprimé classique"),
+            Font::Spectral => t_key("Ouverte et franche, tient les petites tailles"),
+            Font::SourceSerif => t_key("Neutre, elle s'efface derrière le texte"),
+            Font::Newsreader => t_key("Étroite, plus de texte par écran"),
+            Font::Jost => t_key("Géométrique — la fonte de l'édition imprimée"),
+            Font::Georgia => t_key("La fonte du système, robuste et familière"),
         }
     }
 }
@@ -362,15 +363,15 @@ impl HebrewFont {
     /// One line on what the face brings — **the app's sentences**, word for word.
     pub fn note(self) -> &'static str {
         match self {
-            HebrewFont::EzraSil => "Dessinée pour le texte biblique, teʿamim compris",
-            HebrewFont::Cardo => "Dessinée pour les philologues, teʿamim compris",
-            HebrewFont::FrankRuhlLibre => "La lettre classique de l'imprimerie hébraïque",
-            HebrewFont::DavidLibre => "Une lettre de livre, sobre",
-            HebrewFont::LibertinusSerif => "Une lettre de livre, fine",
-            HebrewFont::Bellefair => "Élancée, une lettre de titre",
-            HebrewFont::NotoSansHebrew => "Sans empattement, nette et légère",
-            HebrewFont::Arimo => "Sans empattement, franche",
-            HebrewFont::Alef => "Sans empattement, ronde",
+            HebrewFont::EzraSil => t_key("Dessinée pour le texte biblique, teʿamim compris"),
+            HebrewFont::Cardo => t_key("Dessinée pour les philologues, teʿamim compris"),
+            HebrewFont::FrankRuhlLibre => t_key("La lettre classique de l'imprimerie hébraïque"),
+            HebrewFont::DavidLibre => t_key("Une lettre de livre, sobre"),
+            HebrewFont::LibertinusSerif => t_key("Une lettre de livre, fine"),
+            HebrewFont::Bellefair => t_key("Élancée, une lettre de titre"),
+            HebrewFont::NotoSansHebrew => t_key("Sans empattement, nette et légère"),
+            HebrewFont::Arimo => t_key("Sans empattement, franche"),
+            HebrewFont::Alef => t_key("Sans empattement, ronde"),
         }
     }
 
