@@ -383,13 +383,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "它不是把现代神学强加于古代文本。",
     ]),
     // site
-    ("Ce n'est pas une intuition isolée. C'est le paradigme du Temple cosmique, documenté dans tout le Proche-Orient ancien, et travaillé notamment par John H. Walton dans *The Lost World of Genesis One*. Les récits d'inauguration de temples de la région suivent la même structure : sept jours, l'installation des fonctions, puis la venue de la divinité qui y prend son repos. Le septième jour n'est pas une récupération après l'effort — c'est l'entrée en résidence.", [
-        "This is not an isolated intuition. It is the paradigm of the cosmic Temple, documented throughout the ancient Near East, and developed notably by John H. Walton in *The Lost World of Genesis One*. The temple inauguration accounts of the region follow the same structure: seven days, the installation of functions, then the coming of the deity who takes up rest there. The seventh day is not recovery after effort — it is the entry into residence.",
-        "No es una intuición aislada. Es el paradigma del Templo cósmico, documentado en todo el Próximo Oriente antiguo, y trabajado en particular por John H. Walton en *The Lost World of Genesis One*. Los relatos de inauguración de templos de la región siguen la misma estructura: siete días, la instalación de las funciones, luego la llegada de la divinidad que toma allí su reposo. El séptimo día no es una recuperación tras el esfuerzo — es la entrada en residencia.",
-        "Das ist keine vereinzelte Intuition. Es ist das Paradigma des kosmischen Tempels, im ganzen Alten Orient belegt und namentlich von John H. Walton in *The Lost World of Genesis One* erarbeitet. Die Berichte von Tempeleinweihungen der Region folgen derselben Struktur: sieben Tage, die Einsetzung der Funktionen, dann das Kommen der Gottheit, die dort ihre Ruhe nimmt. Der siebte Tag ist keine Erholung nach der Anstrengung — er ist der Einzug in die Residenz.",
-        "אין זו אינטואיציה בודדת. זו הפרדיגמה של המקדש הקוסמי, המתועדת בכל המזרח הקדום, ושנחקרה בין היתר בידי ג'ון ה. וולטון ב־*The Lost World of Genesis One*. סיפורי חנוכת המקדשים באזור הולכים לפי אותו מבנה: שבעה ימים, הצבת התפקידים, ואחר כך בואה של האלוהות, שמוצאת בו מנוחה. היום השביעי אינו התאוששות אחרי מאמץ – זו הכניסה לשכון בו.",
-        "これは孤立した直観ではありません。宇宙の神殿という範型で、古代オリエント全域で記録されており、とりわけJohn H. Waltonが*The Lost World of Genesis One*で論じています。この地域の神殿奉献の物語は同じ構造に従います。七日間、機能の設置、そして神がそこに来て休むこと。七日目は労働の後の回復ではありません — 住まいに入ることです。",
-        "这不是一个孤立的直觉。这是宇宙圣殿的范式，在整个古代近东都有记录，John H. Walton 在 *The Lost World of Genesis One* 中尤其作了阐述。这一地区的圣殿落成记述都遵循同样的结构：七天，功能的设立，然后神明降临，在其中安息。第七天不是劳累之后的恢复——而是入住。",
+    ("Ce n'est pas une intuition isolée. C'est le paradigme du Temple cosmique, documenté dans tout le Proche-Orient ancien, et travaillé notamment par John H. Walton dans *The Lost World of Genesis One*. Plusieurs récits d'inauguration de temples de la région suivent une structure voisine ; Walton y lit sept jours, l'installation des fonctions, puis la venue de la divinité qui y prend son repos. Le septième jour n'est pas une récupération après l'effort — c'est l'entrée en résidence.", [
+        "This is not an isolated intuition. It is the paradigm of the cosmic Temple, documented throughout the ancient Near East, and developed notably by John H. Walton in *The Lost World of Genesis One*. Several temple inauguration accounts of the region follow a similar structure; Walton reads in them seven days, the installation of functions, then the coming of the deity who takes up rest there. The seventh day is not recovery after effort — it is the entry into residence.",
+        "No es una intuición aislada. Es el paradigma del Templo cósmico, documentado en todo el Próximo Oriente antiguo, y trabajado en particular por John H. Walton en *The Lost World of Genesis One*. Varios relatos de inauguración de templos de la región siguen una estructura cercana; Walton lee en ellos siete días, la instalación de las funciones, luego la llegada de la divinidad que toma allí su reposo. El séptimo día no es una recuperación tras el esfuerzo — es la entrada en residencia.",
+        "Das ist keine vereinzelte Intuition. Es ist das Paradigma des kosmischen Tempels, im ganzen Alten Orient belegt und namentlich von John H. Walton in *The Lost World of Genesis One* erarbeitet. Mehrere Berichte von Tempeleinweihungen der Region folgen einer ähnlichen Struktur; Walton liest darin sieben Tage, die Einsetzung der Funktionen, dann das Kommen der Gottheit, die dort ihre Ruhe nimmt. Der siebte Tag ist keine Erholung nach der Anstrengung — er ist der Einzug in die Residenz.",
+        "אין זו אינטואיציה בודדת. זו הפרדיגמה של המקדש הקוסמי, המתועדת בכל המזרח הקדום, ושנחקרה בין היתר בידי ג'ון ה. וולטון ב־*The Lost World of Genesis One*. כמה מסיפורי חנוכת המקדשים באזור הולכים לפי מבנה קרוב; וולטון קורא בהם שבעה ימים, הצבת התפקידים, ואחר כך בואה של האלוהות, שמוצאת בו מנוחה. היום השביעי אינו התאוששות אחרי מאמץ – זו הכניסה לשכון בו.",
+        "これは孤立した直観ではありません。宇宙の神殿という範型で、古代オリエント全域で記録されており、とりわけJohn H. Waltonが*The Lost World of Genesis One*で論じています。この地域の神殿奉献の物語のいくつかは、よく似た構造に従います。Waltonはそこに、七日間、機能の設置、そして神がそこに来て休むこと。七日目は労働の後の回復ではありません — 住まいに入ることです。",
+        "这不是一个孤立的直觉。这是宇宙圣殿的范式，在整个古代近东都有记录，John H. Walton 在 *The Lost World of Genesis One* 中尤其作了阐述。这一地区的若干圣殿落成记述遵循相近的结构；Walton 从中读出七天，功能的设立，然后神明降临，在其中安息。第七天不是劳累之后的恢复——而是入住。",
     ]),
     // site
     ("Ce n'est pas une panne. {0} livres sur {1} sont traduits, et une unité qui n'a pas été relue le dit — c'est délibéré. Le sommaire du [corpus]({2}) montre ce qui se lit aujourd'hui.", [
@@ -2291,13 +2291,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "这一机制已经存在，而且是**强制的**：每个动画都必须声明，当系统要求减少动态效果时它是否消失，否则代码无法编译。每次调用都得记着的规则不是规则，而是一次次重复的赌博。",
     ]),
     // site
-    ("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.", [
-        "The same criterion decides everything, including what gets translated. The ONT does not limit itself to the canonical Bible, because the canon is a late construction — fourth century and after — that the authors of the texts never knew. The project works on the library of a learned Jew of the Second Temple period.",
-        "El mismo criterio lo decide todo, incluido lo que se traduce. La ONT no se limita a la Biblia canónica, porque el canon es una construcción tardía — siglo IV y después — que los autores de los textos nunca conocieron. El proyecto trabaja sobre la biblioteca de un judío letrado del Segundo Templo.",
-        "Dasselbe Kriterium entscheidet über alles, auch darüber, was übersetzt wird. Die ONT beschränkt sich nicht auf die kanonische Bibel, denn der Kanon ist eine späte Konstruktion — viertes Jahrhundert und danach —, die die Autoren der Texte nie gekannt haben. Das Projekt arbeitet an der Bibliothek eines gebildeten Juden der Zeit des Zweiten Tempels.",
-        "אותו קריטריון מכריע בכול, כולל במה שמתרגמים. ה־ONT אינו מוגבל למקרא הקאנוני, כי הקאנון הוא מבנה מאוחר – המאה הרביעית ואילך – שמחברי הכתובים לא הכירו מעולם. הפרויקט עובד על הספרייה של יהודי משכיל בימי בית שני.",
-        "同じ基準が、何を訳すかも含めてすべてを決めます。ONTは正典の聖書にとどまりません。正典は後代の構築物 — 4世紀以降 — で、本文の書き手たちが一度も知らなかったものだからです。このプロジェクトは、第二神殿時代の学識あるユダヤ人の書庫を扱っています。",
-        "同一个标准决定一切，包括翻译什么。ONT 不局限于正典圣经，因为正典是一个很晚的建构——四世纪及以后——文本的作者们从来不知道。这个项目处理的是第二圣殿时期一位有学识的犹太人的书库。",
+    ("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon chrétien est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.", [
+        "The same criterion decides everything, including what gets translated. The ONT does not limit itself to the canonical Bible, because the Christian canon is a late construction — fourth century and after — that the authors of the texts never knew. The project works on the library of a learned Jew of the Second Temple period.",
+        "El mismo criterio lo decide todo, incluido lo que se traduce. La ONT no se limita a la Biblia canónica, porque el canon cristiano es una construcción tardía — siglo IV y después — que los autores de los textos nunca conocieron. El proyecto trabaja sobre la biblioteca de un judío letrado del Segundo Templo.",
+        "Dasselbe Kriterium entscheidet über alles, auch darüber, was übersetzt wird. Die ONT beschränkt sich nicht auf die kanonische Bibel, denn der christliche Kanon ist eine späte Konstruktion — viertes Jahrhundert und danach —, die die Autoren der Texte nie gekannt haben. Das Projekt arbeitet an der Bibliothek eines gebildeten Juden der Zeit des Zweiten Tempels.",
+        "אותו קריטריון מכריע בכול, כולל במה שמתרגמים. ה־ONT אינו מוגבל למקרא הקאנוני, כי הקאנון הנוצרי הוא מבנה מאוחר – המאה הרביעית ואילך – שמחברי הכתובים לא הכירו מעולם. חתימת התנ״ך קדומה ממנו, ומועדה שנוי במחלוקת. הפרויקט עובד על הספרייה של יהודי משכיל בימי בית שני.",
+        "同じ基準が、何を訳すかも含めてすべてを決めます。ONTは正典の聖書にとどまりません。キリスト教の正典は後代の構築物 — 4世紀以降 — で、本文の書き手たちが一度も知らなかったものだからです。このプロジェクトは、第二神殿時代の学識あるユダヤ人の書庫を扱っています。",
+        "同一个标准决定一切，包括翻译什么。ONT 不局限于正典圣经，因为基督教的正典是一个很晚的建构——四世纪及以后——文本的作者们从来不知道。这个项目处理的是第二圣殿时期一位有学识的犹太人的书库。",
     ]),
     // app
     ("Le nom reçu", [
@@ -2345,13 +2345,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "那站到实在之上、把它切成范畴的目光——那就是那棵树，也是希腊本体论之父。",
     ]),
     // site
-    ("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kāvōd|kavod}} se mesure, elle ne se contemple pas.", [
-        "The sharpest reversal. In classical Greek, ~doxa~ is appearance, opinion — in Plato, precisely what is opposed to true knowledge. So Greek took the word for *what appears* to translate the word for *what weighs*. The {{kāvōd|kavod}} is measured; it is not contemplated.",
-        "El vuelco más neto. En griego clásico, ~doxa~ es la apariencia, la opinión — en Platón, precisamente lo que se opone al saber verdadero. El griego tomó, pues, la palabra de *lo que aparece* para traducir la palabra de *lo que pesa*. La {{kāvōd|kavod}} se mide, no se contempla.",
-        "Die deutlichste Umkehrung. Im klassischen Griechisch ist ~doxa~ der Schein, die Meinung — bei Platon genau das, was dem wahren Wissen entgegensteht. Das Griechische hat also das Wort für *das, was scheint* genommen, um das Wort für *das, was wiegt* zu übersetzen. Die {{kāvōd|kavod}} misst man, man betrachtet sie nicht.",
-        "המהפך החד ביותר. ביוונית הקלאסית ~doxa~ היא המראה החיצוני, הדעה – ואצל אפלטון, בדיוק מה שעומד מול הידיעה האמיתית. היוונית לקחה אפוא את המילה של *מה שנראה* כדי לתרגם את המילה של *מה שכבד*. את ה־{{kāvōd|kavod}} (<<כָּבוֹד>>) מודדים, לא מתבוננים בו.",
-        "最もはっきりした逆転です。古典ギリシア語で~doxa~は見かけ、意見です — プラトンにおいては、まさに真の知に対立するものです。つまりギリシア語は、*見えるもの*を表す語を取って、*重みのあるもの*を表す語を訳したのです。{{kāvōd|kavod}}（カーヴォーㇳ゙）は量るもので、眺めるものではありません。",
-        "最鲜明的颠倒。在古典希腊语里，~doxa~ 是表象、意见——在柏拉图那里，恰恰是和真知相对的东西。于是希腊语拿*显现之物*的词，去译*有分量之物*的词。{{kāvōd|kavod}}（卡¯沃¯德） 是可以称量的，不是用来凝视的。",
+    ("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kāvōd|kavod}} peut se voir, mais elle est d'abord un poids.", [
+        "The sharpest reversal. In classical Greek, ~doxa~ is appearance, opinion — in Plato, precisely what is opposed to true knowledge. So Greek took the word for *what appears* to translate the word for *what weighs*. The {{kāvōd|kavod}} can be seen, but it is first of all a weight.",
+        "El vuelco más neto. En griego clásico, ~doxa~ es la apariencia, la opinión — en Platón, precisamente lo que se opone al saber verdadero. El griego tomó, pues, la palabra de *lo que aparece* para traducir la palabra de *lo que pesa*. La {{kāvōd|kavod}} puede verse, pero es ante todo un peso.",
+        "Die deutlichste Umkehrung. Im klassischen Griechisch ist ~doxa~ der Schein, die Meinung — bei Platon genau das, was dem wahren Wissen entgegensteht. Das Griechische hat also das Wort für *das, was scheint* genommen, um das Wort für *das, was wiegt* zu übersetzen. Die {{kāvōd|kavod}} kann man sehen, aber sie ist zuerst ein Gewicht.",
+        "המהפך החד ביותר. ביוונית הקלאסית ~doxa~ היא המראה החיצוני, הדעה – ואצל אפלטון, בדיוק מה שעומד מול הידיעה האמיתית. היוונית לקחה אפוא את המילה של *מה שנראה* כדי לתרגם את המילה של *מה שכבד*. את ה־{{kāvōd|kavod}} (<<כָּבוֹד>>) אפשר לראות, אבל קודם כול הוא משקל.",
+        "最もはっきりした逆転です。古典ギリシア語で~doxa~は見かけ、意見です — プラトンにおいては、まさに真の知に対立するものです。つまりギリシア語は、*見えるもの*を表す語を取って、*重みのあるもの*を表す語を訳したのです。{{kāvōd|kavod}}（カーヴォーㇳ゙）は見ることもできますが、まず重みです。",
+        "最鲜明的颠倒。在古典希腊语里，~doxa~ 是表象、意见——在柏拉图那里，恰恰是和真知相对的东西。于是希腊语拿*显现之物*的词，去译*有分量之物*的词。{{kāvōd|kavod}}（卡¯沃¯德） 可以被看见，但它首先是分量。",
     ]),
     // site
     ("Le récit ne raconte pas la fabrication de la matière. Il raconte la mise en ordre d'un sanctuaire.", [
@@ -3081,6 +3081,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "לא פותרים את מה שהכתוב אינו פותר",
         "本文が決めないことは決めない",
         "文本不下定论的，我们也不下定论",
+    ]),
+    // site
+    ("On rapproche souvent {{ʿŌlām|ʿolam}} d'un verbe qui veut dire être caché : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose.", [
+        "{{ʿŌlām|ʿolam}} is often linked to a verb meaning to be hidden: what lies beyond the visible. The Latin *aeternitas* turns it into an infinite duration, then into something outside time. A promise “unto the horizon” and an “everlasting” promise do not say the same thing.",
+        "A {{ʿŌlām|ʿolam}} se le suele relacionar con un verbo que significa estar oculto: lo que está más allá de lo visible. El latín *aeternitas* hace de él una duración infinita, y luego un fuera-del-tiempo. Una promesa «hasta el horizonte» y una promesa «eterna» no dicen lo mismo.",
+        "{{ʿŌlām|ʿolam}} wird oft mit einem Verb verbunden, das verborgen sein bedeutet: das, was jenseits des Sichtbaren liegt. Das lateinische *aeternitas* macht daraus eine unendliche Dauer, dann ein Außerhalb der Zeit. Ein Versprechen „bis zum Horizont“ und ein Versprechen „in Ewigkeit“ sagen nicht dasselbe.",
+        "את המילה {{ʿŌlām|ʿolam}} (<<עוֹלָם>>) מקרבים לעתים קרובות לפועל שפירושו להיות נסתר: מה שמעבר לנראה. ה־*aeternitas* הלטינית הופכת אותה למשך אינסופי, ואחר כך למה שמחוץ לזמן. הבטחה \"עד האופק\" והבטחה \"לנצח\" אינן אומרות אותו דבר.",
+        "{{ʿŌlām|ʿolam}}（ʿオーラ゚ーㇺ）は、隠れているという意味の動詞としばしば結びつけられます。見えるものの向こうにあるもの。ラテン語の*aeternitas*はそれを無限の持続にし、次に時間の外にしました。「地平まで」という約束と「永遠に」という約束は、同じことを言っていません。",
+        "{{ʿŌlām|ʿolam}}（俄¯拉¯姆） 常被联系到一个意为隐藏的动词：在可见之物以外的。拉丁语的 *aeternitas* 把它变成无限的延续，再变成时间之外。“直到地平线”的许诺和“直到永远”的许诺，说的不是一回事。",
     ]),
     // site
     ("On signale la démythologisation", [
@@ -4775,13 +4784,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "{{Bāřāʾ|baraʾ}}（巴¯喇¯′）——统筹安排。开启进入功能上的存在，分派角色。它的主语总是 {{ʾĔlohīm|ʾelohim}}（艾˘罗熙¯姆），而且从不提到任何原材料。",
     ]),
     // site
-    ("{{Yātsař|yatsar}} — façonner. Le verbe du potier, matériel et artisanal, toujours suivi d'une matière première.", [
-        "{{Yātsař|yatsar}} — to shape. The potter's verb, material and artisanal, always followed by a raw material.",
-        "{{Yātsař|yatsar}} — modelar. El verbo del alfarero, material y artesanal, siempre seguido de una materia prima.",
-        "{{Yātsař|yatsar}} — formen. Das Verb des Töpfers, stofflich und handwerklich, immer gefolgt von einem Rohstoff.",
-        "הפועל {{Yātsař|yatsar}} (<<יָצַר>>) – לעצב. פועלו של הקדר, חומרי ומלאכתי, ותמיד בא אחריו חומר גלם.",
-        "{{Yātsař|yatsar}}（ヤーツァㇽ） — 形づくる。陶工の動詞、物質的で職人的で、いつも原材料を伴います。",
-        "{{Yātsař|yatsar}}（雅¯察尔）——塑造。陶匠的动词，物质性的、手工的，后面总跟着原材料。",
+    ("{{Yātsař|yatsar}} — façonner. Le verbe du potier : donner une forme. En Genèse 2:7, la matière est nommée.", [
+        "{{Yātsař|yatsar}} — to shape. The potter's verb: to give a form. In Genesis 2:7, the material is named.",
+        "{{Yātsař|yatsar}} — modelar. El verbo del alfarero: dar una forma. En Génesis 2:7, la materia se nombra.",
+        "{{Yātsař|yatsar}} — formen. Das Verb des Töpfers: eine Form geben. In Genesis 2,7 wird der Stoff genannt.",
+        "הפועל {{Yātsař|yatsar}} (<<יָצַר>>) – לעצב. פועלו של הקדר: לתת צורה. בבראשית ב, ז החומר נקרא בשמו.",
+        "{{Yātsař|yatsar}}（ヤーツァㇽ） — 形づくる。陶工の動詞で、形を与えることです。創世記2章7節では、その素材の名が挙げられています。",
+        "{{Yātsař|yatsar}}（雅¯察尔）——塑造。陶匠的动词：赋予形状。在创世记2章7节，材料被点了名。",
     ]),
     // site
     ("{{ʿĀsāh|ʿasah}} — mettre en place. La dimension structurelle de la parole : sa réalisation concrète.", [
@@ -4791,15 +4800,6 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הפועל {{ʿĀsāh|ʿasah}} (<<עָשָׂה>>) – להעמיד במקום. הממד המבני של הדיבור: מימושו המוחשי.",
         "{{ʿĀsāh|ʿasah}}（ʿアーサー） — 据える。言葉の構造的な面、その具体的な実現。",
         "{{ʿĀsāh|ʿasah}}（亚¯萨¯°）——安置到位。话语在结构上的一面：它具体的实现。",
-    ]),
-    // site
-    ("{{ʿŌlām|ʿolam}} vient d'une racine de dissimulation : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose.", [
-        "{{ʿŌlām|ʿolam}} comes from a root of concealment: what lies beyond the visible. The Latin *aeternitas* turns it into an infinite duration, then into something outside time. A promise “unto the horizon” and an “everlasting” promise do not say the same thing.",
-        "{{ʿŌlām|ʿolam}} viene de una raíz de ocultación: lo que está más allá de lo visible. El latín *aeternitas* hace de él una duración infinita, y luego un fuera-del-tiempo. Una promesa «hasta el horizonte» y una promesa «eterna» no dicen lo mismo.",
-        "{{ʿŌlām|ʿolam}} kommt von einer Wurzel des Verbergens: das, was jenseits des Sichtbaren liegt. Das lateinische *aeternitas* macht daraus eine unendliche Dauer, dann ein Außerhalb der Zeit. Ein Versprechen „bis zum Horizont“ und ein Versprechen „in Ewigkeit“ sagen nicht dasselbe.",
-        "המילה {{ʿŌlām|ʿolam}} (<<עוֹלָם>>) באה משורש של הסתרה: מה שמעבר לנראה. ה־*aeternitas* הלטינית הופכת אותה למשך אינסופי, ואחר כך למה שמחוץ לזמן. הבטחה \"עד האופק\" והבטחה \"לנצח\" אינן אומרות אותו דבר.",
-        "{{ʿŌlām|ʿolam}}（ʿオーラ゚ーㇺ）は隠すことを表す語根から来ています。見えるものの向こうにあるもの。ラテン語の*aeternitas*はそれを無限の持続にし、次に時間の外にしました。「地平まで」という約束と「永遠に」という約束は、同じことを言っていません。",
-        "{{ʿŌlām|ʿolam}}（俄¯拉¯姆） 来自一个表示隐藏的词根：在可见之物以外的。拉丁语的 *aeternitas* 把它变成无限的延续，再变成时间之外。“直到地平线”的许诺和“直到永远”的许诺，说的不是一回事。",
     ]),
     // site
     ("~Dikaiosunē~ est une vertu de la cité, une qualité morale du sujet. {{Tsèdèq|tsedeq}} est un état du monde : l'ordre juste, ce qui est ajusté. Tout le droit divin hébraïque se lit de travers dès qu'on remplace un état de l'ordre par une qualité de la personne.", [
