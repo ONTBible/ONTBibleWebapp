@@ -98,6 +98,21 @@ web-sys = { version = "0.3", features = [
     # L'horloge du navigateur. Une animation comptée en images serait deux
     # fois plus rapide sur une dalle à 120 Hz que sur une à 60.
     "Performance",
+    # The altar's fire, heard (`design/fire_sound_audio.rs`): synthesised from
+    # noise as it plays, so nothing to download and no loop to hear.
+    "AudioContext",
+    "BaseAudioContext",
+    "AudioContextState",
+    "AudioBuffer",
+    "AudioBufferSourceNode",
+    "AudioScheduledSourceNode",
+    "AudioNode",
+    "AudioParam",
+    "AudioDestinationNode",
+    "BiquadFilterNode",
+    "BiquadFilterType",
+    "GainNode",
+    "AddEventListenerOptions",
     # Défiler **sans** repasser par le `scroll-behavior` de la feuille. Sans
     # elles, `window.scrollTo(x, y)` hérite du `smooth` posé sur `html` : la
     # traversée du seuil relançait alors un défilement doux du navigateur à

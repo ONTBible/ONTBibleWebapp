@@ -44,6 +44,9 @@ mod door_scene;
 mod draft_notice;
 mod exergue;
 mod feature_cards;
+mod fire_sound;
+#[cfg(feature = "hydrate")]
+mod fire_sound_audio;
 mod footer;
 mod grouped_list;
 mod header;
@@ -103,6 +106,7 @@ pub use door::{traverse, Door};
 pub use draft_notice::DraftNotice;
 pub use exergue::Epigraph;
 pub use feature_cards::{FeatureCard, FeatureCards};
+pub use fire_sound::FireSound;
 pub use footer::Footer;
 pub use grouped_list::{
     Badge, Chevron, ExpandableRow, Group, ListTitle, Row, SectionFooter, SectionHeader,

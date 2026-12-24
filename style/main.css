@@ -2854,14 +2854,10 @@ html.temple .threshold-stage {
 }
 
 /* The sky above the temple: wherever the scene draws nothing, the page shows,
- * and a faint aubergine glow high up lets the parapet stand out. Stars, few
- * and dim, in three tiles of sizes that never line up: a grid of stars is a
- * wallpaper, scattered ones are a sky. */
+ * and a faint aubergine glow high up lets the parapet stand out. The stars
+ * are the scene's: they wheel and twinkle (`door_gl.rs`). */
 html.temple {
   background:
-    radial-gradient(circle at 23% 31%, rgb(237 227 214 / 0.55) 0 0.7px, transparent 1.2px) 0 0 / 173px 191px fixed,
-    radial-gradient(circle at 71% 64%, rgb(237 227 214 / 0.4) 0 0.6px, transparent 1.1px) 0 0 / 251px 233px fixed,
-    radial-gradient(circle at 48% 12%, rgb(205 190 131 / 0.5) 0 0.9px, transparent 1.5px) 0 0 / 397px 359px fixed,
     radial-gradient(ellipse 110% 55% at 50% 0%, var(--color-aubergine), transparent 70%) fixed,
     var(--color-night);
 }
@@ -2990,6 +2986,14 @@ html.temple .threshold ~ section {
   text-shadow:
     0 0 14px rgb(12 4 7 / 0.9),
     0 1px 3px rgb(12 4 7 / 0.9);
+}
+
+/* The fire's voice: only where the fire is (`fire_sound.rs`). */
+.fire-sound {
+  display: none;
+}
+html.temple .fire-sound {
+  display: flex;
 }
 
 /* The second button of the opening stands over the altar's fire: a ground

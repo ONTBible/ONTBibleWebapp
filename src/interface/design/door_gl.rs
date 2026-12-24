@@ -86,7 +86,9 @@ fn prelude(hdr_scale: f32) -> String {
          const float GROUND = {:.4};\n\
          const float ALTAR_Z = {:.4};\n\
          const float ALTAR_TOP = {:.4};\n\
-         const float ALTAR_FLAME = {:.4};\n",
+         const float ALTAR_HALF = {:.4};\n\
+         const int FLAME_TAG = {};\n\
+         const vec4 FLAMES[7] = vec4[7]({});\n",
         scene::STELES as f32,
         scene::STELE_HALF,
         scene::HALL_HALF - 0.1,
@@ -97,7 +99,13 @@ fn prelude(hdr_scale: f32) -> String {
         scene::GROUND,
         scene::ALTAR_Z,
         scene::ALTAR_TOP,
-        scene::ALTAR_FLAME,
+        scene::ALTAR_HALF,
+        scene::FLAME_TAG,
+        scene::FLAMES
+            .iter()
+            .map(|[x, z, h, t]| format!("vec4({x:.4}, {z:.4}, {h:.4}, {t:.4})"))
+            .collect::<Vec<_>>()
+            .join(", "),
     )
 }
 
@@ -355,7 +363,7 @@ void main() {
     albedo *= 0.8 + 0.3 * valueNoise(vLocal * 11.0);
     rough = 0.42 + 0.3 * patina;
     metal = 1.0 - 0.6 * patina;
-  } else if (vMat == 6 || vMat == 7) {
+  } else if (vMat == 7) {
     n = nLocal;
     albedo = vec3(0.0);
     rough = 1.0;
@@ -430,6 +438,22 @@ void main() {
   c += albedo * (inside ? vec3(0.006, 0.004, 0.006) : vec3(0.05, 0.03, 0.045));
 
   // The braziers' fire: white at the heart, red at the tips, alive.
+  // The bed of coals on the altar's grating: the fire's foot, glowing and
+  // breathing, so the flames rise out of something.
+  if (vMat == 8 && abs(p.y - ALTAR_TOP) < 0.01 && abs(p.x) < ALTAR_HALF - 0.12
+      && abs(p.z - ALTAR_Z) < ALTAR_HALF - 0.12) {
+    // Dark charcoal, lit from within along its cracks; hotter towards the
+    // middle, under the tallest tongue.
+    vec2 q = vec2(p.x, p.z - ALTAR_Z);
+    float coal = valueNoise(vec3(q * 4.0, uTime * 0.25)) * 0.6 + valueNoise(vec3(q * 9.0, 3.0)) * 0.4;
+    float crack = smoothstep(0.62, 0.8, valueNoise(vec3(q * 15.0, uTime * 0.4)));
+    float heart = 1.0 - smoothstep(0.2, ALTAR_HALF, length(q));
+    float breathe = 0.8 + 0.2 * sin(uTime * 1.7 + coal * 9.0);
+    vec3 char_ = vec3(0.035, 0.018, 0.014) * (0.6 + 0.8 * coal);
+    vec3 ember = mix(vec3(0.55, 0.07, 0.02), vec3(1.0, 0.42, 0.1), crack * heart);
+    c = char_ + ember * (0.08 + 1.3 * crack * coal) * (0.4 + 0.6 * heart) * breathe;
+  }
+
   // The far mountains: a silhouette, lit at the ridge by the night sky, the
   // farther range paler — the way distance reads.
   if (vMat == 7) {
@@ -470,23 +494,24 @@ void main() {
 const FIRE_FRAGMENT: &str = r#"
 in vec3 vWorld;
 in vec3 vLocalNormal;
+flat in int vMat;
+#define vTag vMat
 uniform float uTime;
 uniform vec3 uCam;
 out vec4 outColor;
 void main() {
   vec3 p = vWorld;
   vec3 nLocal = normalize(vLocalNormal);
-  // A teardrop of rising noise, faded out at its edges so no pane shows.
-  // Its colour is the one Gloire chose for every fire of the site, the
-  // torch's included (`torch_gl.rs`): a white-gold heart that blooms,
-  // orange at the edges, red only at the tips. Three tongues across the
-  // altar's grating, the middle one tallest.
-  float k = clamp(floor(p.x / (2.0 * ALTAR_FLAME) + 0.5), -1.0, 1.0);
-  vec2 centre = vec2(k * 2.0 * ALTAR_FLAME, ALTAR_Z);
-  float half_ = ALTAR_FLAME;
-  float base = ALTAR_TOP;
+  // A teardrop of rising noise, faded out at its edges so no pane shows,
+  // and born out of the coals rather than cut at the grating. Its colour is
+  // the one Gloire chose for every fire of the site, the torch's included
+  // (`torch_gl.rs`): a white-gold heart that blooms, orange at the edges,
+  // red only at the tips.
+  vec4 f = FLAMES[clamp(vTag - FLAME_TAG, 0, 6)];
+  vec2 centre = f.xy;
+  float half_ = f.z;
   float across = abs(nLocal.z) > 0.5 ? p.x - centre.x : p.z - centre.y;
-  float t = (p.y - base) / (half_ * (k == 0.0 ? 4.2 : 3.4));
+  float t = (p.y - ALTAR_TOP) / (half_ * f.w);
   float x = across / half_;
   float seed = centre.x * 3.1 + centre.y * 1.7;
   float rise = uTime * 2.7;
@@ -506,6 +531,8 @@ void main() {
   vec3 view = normalize(uCam - p);
   float facing = abs(dot(normalize(vLocalNormal), view));
   float soft = smoothstep(0.0, 0.3, density) * smoothstep(0.08, 0.5, facing);
+  // The foot of the flame sinks into the glow of the coals.
+  soft *= smoothstep(-0.02, 0.1 + 0.08 * n1, t);
   outColor = vec4(fire * 4.2 * flicker * soft, 0.0);
 }
 "#;
@@ -560,6 +587,60 @@ void main() {
   vColor = light * glint * smoothstep(0.25, 0.9, d) + vec3(0.003, 0.002, 0.002);
   gl_Position = uViewProj * vec4(p, 1.0);
   gl_PointSize = clamp(uPixels * (0.006 + 0.009 * fract(aSeed.w * 7.31)) / d, 1.0, 22.0);
+}
+"#;
+
+const STAR_VERTEX: &str = r#"
+layout(location = 0) in vec4 aSeed;
+uniform mat4 uViewProj;
+uniform vec3 uCam;
+uniform float uTime;
+uniform float uPixels;
+out vec3 vColor;
+
+// Turns `v` by `angle` around the unit axis `k` (Rodrigues).
+vec3 turn(vec3 v, vec3 k, float angle) {
+  float c = cos(angle), s = sin(angle);
+  return v * c + cross(k, v) * s + k * dot(k, v) * (1.0 - c);
+}
+
+void main() {
+  // A point on the upper half of the sky, the whole sky wheeling slowly
+  // round a tilted pole — a sky that turns, as a night does.
+  float phi = aSeed.x * 6.2831853;
+  float y = mix(-0.05, 1.0, aSeed.y);
+  vec3 dir = vec3(sqrt(1.0 - y * y) * cos(phi), y, sqrt(1.0 - y * y) * sin(phi));
+  dir = turn(dir, normalize(vec3(0.25, 0.92, -0.3)), uTime * 0.012);
+  // Far away and following the eye: they move only when the gaze turns.
+  vec3 p = uCam + dir * 70.0;
+  float mag = pow(aSeed.z, 7.0);
+  float phase = aSeed.w * 6.2831853;
+  // Each twinkles on its own beat; the bright ones less, as in a real sky.
+  float twinkle = 0.62 + 0.38 * sin(uTime * (1.3 + 3.1 * aSeed.w) + phase)
+                * sin(uTime * (0.37 + 0.9 * fract(aSeed.w * 7.3)) + phase * 3.0);
+  twinkle = mix(twinkle, 1.0, mag * 0.5);
+  // Dimmed towards the horizon, where the air is thick.
+  float clear = smoothstep(0.0, 0.3, dir.y);
+  vec3 tint = mix(vec3(1.0, 0.86, 0.72), vec3(0.8, 0.86, 1.0), fract(aSeed.w * 13.7));
+  vColor = tint * (0.07 + 0.1 * aSeed.z + 2.6 * mag) * twinkle * clear;
+  gl_Position = uViewProj * vec4(p, 1.0);
+  gl_PointSize = clamp(uPixels * (0.0016 + 0.0045 * mag), 1.0, 8.0);
+}
+"#;
+
+const STAR_FRAGMENT: &str = r#"
+in vec3 vColor;
+out vec4 outColor;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float r = dot(c, c);
+  if (r > 1.0) discard;
+  // A sharp core and a faint halo, rather than a flat disc.
+  float light = exp(-r * 9.0) + 0.15 * (1.0 - r);
+  // The sky is where the scene is transparent: a star must carry its own
+  // coverage, or the page would never show it.
+  vec3 glow = vColor * light;
+  outColor = vec4(glow * HDR_SCALE, clamp(max(glow.r, max(glow.g, glow.b)) * 2.5, 0.0, 1.0));
 }
 "#;
 
@@ -750,6 +831,8 @@ type Listener = Closure<dyn Fn()>;
 
 /// How many motes of dust.
 const DUST: usize = 2600;
+/// Stars in the sky above the temple.
+const STARS: usize = 4200;
 /// The sun's shadow map, in texels a side.
 const SHADOW: i32 = 1024;
 /// Bloom levels at most, each half the last.
@@ -824,6 +907,7 @@ struct Programs {
     shadow: Program,
     dust: Program,
     fire: Program,
+    star: Program,
     volume: Program,
     prefilter: Program,
     down: Program,
@@ -843,6 +927,7 @@ struct Renderer {
     left: Part,
     right: Part,
     motes: WebGlVertexArrayObject,
+    stars: WebGlVertexArrayObject,
     empty: WebGlVertexArrayObject,
     /// Wall, wood and floor: colour then relief for each.
     textures: [WebGlTexture; 6],
@@ -1058,6 +1143,10 @@ impl Renderer {
                 format!("{head}{SCENE_VERTEX}"),
                 format!("{with_light}{FIRE_FRAGMENT}"),
             )?,
+            star: program(
+                format!("{head}{STAR_VERTEX}"),
+                format!("{head}{STAR_FRAGMENT}"),
+            )?,
             volume: program(fullscreen.clone(), format!("{with_light}{VOLUME_FRAGMENT}"))?,
             prefilter: program(fullscreen.clone(), format!("{head}{PREFILTER_FRAGMENT}"))?,
             down: program(fullscreen.clone(), format!("{head}{DOWN_FRAGMENT}"))?,
@@ -1102,6 +1191,7 @@ impl Renderer {
             left: upload(&gl, &scene::leaf(1.0))?,
             right: upload(&gl, &scene::leaf(-1.0))?,
             motes: upload_dust(&gl)?,
+            stars: upload_points(&gl, &scene::stars(STARS))?,
             empty,
             textures,
             shadow,
@@ -1512,6 +1602,14 @@ impl Renderer {
         p.fire.v3(gl, "uCam", eye);
         p.fire.f1(gl, "uTime", time);
         self.draw_part(&self.fires);
+        // The stars, behind everything, hidden by the temple and the hills.
+        gl.use_program(Some(&p.star.handle));
+        p.star.m4(gl, "uViewProj", &view_projection);
+        p.star.v3(gl, "uCam", eye);
+        p.star.f1(gl, "uTime", time);
+        p.star.f1(gl, "uPixels", h as f32);
+        gl.bind_vertex_array(Some(&self.stars));
+        gl.draw_arrays(Gl::POINTS, 0, STARS as i32);
         gl.use_program(Some(&p.dust.handle));
         p.dust.i1(gl, "uShadow", 6);
         p.dust.m4(gl, "uViewProj", &view_projection);
@@ -1805,6 +1903,19 @@ fn depth_target(gl: &Gl, w: i32, h: i32) -> Option<Target> {
         width: w,
         height: h,
     })
+}
+
+fn upload_points(gl: &Gl, seeds: &[f32]) -> Option<WebGlVertexArrayObject> {
+    let vao = gl.create_vertex_array()?;
+    gl.bind_vertex_array(Some(&vao));
+    let buffer = gl.create_buffer()?;
+    gl.bind_buffer(Gl::ARRAY_BUFFER, Some(&buffer));
+    let seeds = js_sys::Float32Array::from(seeds);
+    gl.buffer_data_with_array_buffer_view(Gl::ARRAY_BUFFER, &seeds, Gl::STATIC_DRAW);
+    gl.enable_vertex_attrib_array(0);
+    gl.vertex_attrib_pointer_with_i32(0, 4, Gl::FLOAT, false, 0, 0);
+    gl.bind_vertex_array(None);
+    Some(vao)
 }
 
 fn upload_dust(gl: &Gl) -> Option<WebGlVertexArrayObject> {

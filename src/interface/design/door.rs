@@ -92,6 +92,7 @@ pub fn Door(
         // stacking context but the page's. Hidden until the scene runs, so
         // the CSS door stays the fallback everywhere WebGL does not.
         <canvas aria-hidden="true" class="temple-gl"></canvas>
+        <super::FireSound />
         <div id=id class="threshold">
             <div class="threshold-stage">
                 // Le fond, c'est-à-dire le contenu. Il n'y a pas de décor ici :

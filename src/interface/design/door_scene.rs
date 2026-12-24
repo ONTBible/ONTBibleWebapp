@@ -58,9 +58,18 @@ pub const PILLAR_TOP: f32 = 6.3;
 pub const ALTAR_Z: f32 = 4.0;
 pub const ALTAR_HALF: f32 = 1.15;
 pub const ALTAR_TOP: f32 = 1.4;
-/// Three tongues of fire across the grating, the middle one tallest.
-pub const ALTAR_FLAME: f32 = 0.3;
-pub const ALTAR_FLAME_TOP: f32 = ALTAR_TOP + ALTAR_FLAME * 4.2;
+/// The tongues of the fire on the grating: centre `x`, centre `z`, half
+/// width, and height in half widths. Uneven on purpose — a fire laid in a
+/// row reads as a row of candles.
+pub const FLAMES: [[f32; 4]; 7] = [
+    [0.0, ALTAR_Z, 0.32, 4.2],
+    [-0.6, ALTAR_Z + 0.05, 0.28, 3.4],
+    [0.62, ALTAR_Z - 0.06, 0.27, 3.6],
+    [-0.3, ALTAR_Z + 0.45, 0.2, 2.8],
+    [0.32, ALTAR_Z + 0.42, 0.2, 3.1],
+    [-0.36, ALTAR_Z - 0.46, 0.19, 2.6],
+    [0.28, ALTAR_Z - 0.5, 0.18, 2.9],
+];
 /// How high the eye rises to pass over the fire, at the altar.
 pub const OVER_ALTAR: f32 = 1.45;
 /// The sea of cast bronze on its twelve oxen, at the right side of the house,
@@ -85,8 +94,6 @@ pub enum Material {
     Floor = 4,
     /// The beaten earth of the plain below the forecourt.
     Earth = 5,
-    /// What burns in the braziers: it gives light, it takes none.
-    Fire = 6,
     /// The far mountains, a silhouette on the sky.
     Far = 7,
     /// Cast bronze, dark and patinated: the altar, the sea, the stands, the
@@ -160,25 +167,65 @@ impl Mesh {
     }
 
     /// Where a fire burns: two crossed upright panes, one facing along `z`,
-    /// one along `x`. They hold no shape of their own — the shader cuts the
-    /// flame out of them, the same flame as the torch's.
-    pub fn flame(&mut self, [x, z]: [f32; 2], half: f32, y0: f32, y1: f32) {
-        self.quad(
+    /// one along `x`. They hold no shape of their own — the shader draws the
+    /// flame on them. Each carries its flame's number in place of a material,
+    /// so the shader knows which of [`FLAMES`] it is drawing.
+    fn flame(&mut self, index: usize, [x, z, half, tall]: [f32; 4]) {
+        let tag = (FLAME_TAG + index) as f32;
+        let (y0, y1) = (ALTAR_TOP - 0.05, ALTAR_TOP + half * tall);
+        let mut pane = |a: [f32; 3], b: [f32; 3], c: [f32; 3], d: [f32; 3], n: [f32; 3]| {
+            for p in [a, b, c, a, c, d] {
+                self.data
+                    .extend_from_slice(&[p[0], p[1], p[2], n[0], n[1], n[2], tag]);
+            }
+        };
+        pane(
             [x - half, y0, z],
             [x + half, y0, z],
             [x + half, y1, z],
             [x - half, y1, z],
             [0.0, 0.0, 1.0],
-            Material::Fire,
         );
-        self.quad(
+        pane(
             [x, y0, z + half],
             [x, y0, z - half],
             [x, y1, z - half],
             [x, y1, z + half],
             [1.0, 0.0, 0.0],
-            Material::Fire,
         );
+    }
+
+    /// A tapered round limb from `a` to `b`, radius `ra` at one end and `rb`
+    /// at the other, closed at both: the stuff the oxen are made of.
+    pub fn tube(&mut self, a: [f32; 3], b: [f32; 3], ra: f32, rb: f32, m: Material) {
+        let axis = normalize(sub(b, a));
+        let helper = if axis[1].abs() < 0.9 {
+            [0.0, 1.0, 0.0]
+        } else {
+            [1.0, 0.0, 0.0]
+        };
+        let u = normalize(cross(axis, helper));
+        let v = cross(axis, u);
+        let ring = |c: [f32; 3], r: f32, k: usize| {
+            let t = std::f32::consts::TAU * k as f32 / LIMB as f32;
+            let (cs, sn) = (t.cos(), t.sin());
+            let n = [
+                u[0] * cs + v[0] * sn,
+                u[1] * cs + v[1] * sn,
+                u[2] * cs + v[2] * sn,
+            ];
+            ([c[0] + n[0] * r, c[1] + n[1] * r, c[2] + n[2] * r], n)
+        };
+        for k in 0..LIMB {
+            let (pa0, n0) = ring(a, ra, k);
+            let (pa1, n1) = ring(a, ra, k + 1);
+            let (pb0, _) = ring(b, rb, k);
+            let (pb1, _) = ring(b, rb, k + 1);
+            let n = normalize([n0[0] + n1[0], n0[1] + n1[1], n0[2] + n1[2]]);
+            self.quad(pa0, pa1, pb1, pb0, n, m);
+            self.triangle(a, pa1, pa0, [-axis[0], -axis[1], -axis[2]], m);
+            self.triangle(b, pb0, pb1, axis, m);
+        }
     }
 
     pub fn cuboid(&mut self, min: [f32; 3], max: [f32; 3], m: Material) {
@@ -238,6 +285,10 @@ impl Mesh {
 const ARC_SEGMENTS: usize = 48;
 /// Facets of a round thing: enough that a pillar reads round under the fire.
 const ROUND: usize = 24;
+/// Facets of a limb: fewer, it is small.
+const LIMB: usize = 10;
+/// Fire panes carry `FLAME_TAG + n` where a surface carries its material.
+pub const FLAME_TAG: usize = 16;
 
 fn arc(radius: f32, i: usize, z: f32) -> [f32; 3] {
     let a = std::f32::consts::PI * i as f32 / ARC_SEGMENTS as f32;
@@ -559,27 +610,9 @@ fn add_court(mesh: &mut Mesh) {
     let [sx, sz] = SEA;
     for (dx, dz) in [(1.0_f32, 0.0_f32), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
         for i in [-1.0_f32, 0.0, 1.0] {
-            // Across the facing direction, the three oxen stand side by side.
-            let (ax, az) = (-dz, dx);
-            let cx = sx + dx * 0.78 + ax * i * 0.36;
-            let cz = sz + dz * 0.78 + az * i * 0.36;
-            let (lx, lz) = (0.16 + dx.abs() * 0.22, 0.16 + dz.abs() * 0.22);
-            mesh.cuboid(
-                [cx - lx * 0.8, 0.0, cz - lz * 0.8],
-                [cx + lx * 0.8, 0.36, cz + lz * 0.8],
-                Material::Bronze,
-            );
-            mesh.cuboid(
-                [cx - lx, 0.36, cz - lz],
-                [cx + lx, 0.74, cz + lz],
-                Material::Bronze,
-            );
-            let (hx, hz) = (cx + dx * 0.42, cz + dz * 0.42);
-            mesh.cuboid(
-                [hx - 0.11, 0.5, hz - 0.11],
-                [hx + 0.11, 0.8, hz + 0.11],
-                Material::Bronze,
-            );
+            // Side by side across the facing direction, hindquarters inward.
+            let at = [sx + dx * 0.7 - dz * i * 0.42, sz + dz * 0.7 + dx * i * 0.42];
+            add_ox(mesh, at, [dx, dz]);
         }
     }
     mesh.cylinder([sx, sz], 0.95, 0.74, 0.95, Material::Bronze);
@@ -641,20 +674,70 @@ fn add_court(mesh: &mut Mesh) {
 /// a flame has no edge, and an opaque pane would give it one.
 pub fn fires() -> Mesh {
     let mut mesh = Mesh::default();
-    for k in [-1.0_f32, 0.0, 1.0] {
-        let top = if k == 0.0 {
-            ALTAR_FLAME_TOP
-        } else {
-            ALTAR_TOP + ALTAR_FLAME * 3.4
-        };
-        mesh.flame(
-            [k * 2.0 * ALTAR_FLAME, ALTAR_Z],
-            ALTAR_FLAME,
-            ALTAR_TOP,
-            top,
-        );
+    for (i, flame) in FLAMES.iter().enumerate() {
+        mesh.flame(i, *flame);
     }
     mesh
+}
+
+/// One ox of the sea, standing at `at`, facing `facing` (a unit vector on
+/// the ground). Drawn along `+x` in its own frame, from round limbs: a
+/// barrel of a body, the hump of the withers, a dewlap, a head that drops to
+/// the muzzle, horns that sweep out and forward, the legs in two segments on
+/// their hooves, and the tail.
+fn add_ox(mesh: &mut Mesh, at: [f32; 2], facing: [f32; 2]) {
+    const S: f32 = 0.85;
+    let [fx, fz] = facing;
+    let place = |[x, y, z]: [f32; 3]| {
+        [
+            at[0] + (fx * x - fz * z) * S,
+            y * S,
+            at[1] + (fz * x + fx * z) * S,
+        ]
+    };
+    let mut limb = |a: [f32; 3], b: [f32; 3], ra: f32, rb: f32| {
+        mesh.tube(place(a), place(b), ra * S, rb * S, Material::Bronze);
+    };
+    // The body: rump, barrel, chest, withers.
+    limb([-0.4, 0.56, 0.0], [-0.3, 0.56, 0.0], 0.1, 0.17);
+    limb([-0.3, 0.56, 0.0], [0.2, 0.57, 0.0], 0.17, 0.19);
+    limb([0.2, 0.57, 0.0], [0.33, 0.6, 0.0], 0.19, 0.14);
+    limb([0.05, 0.66, 0.0], [0.28, 0.68, 0.0], 0.08, 0.1);
+    // The neck, the dewlap under it, the head down to the muzzle.
+    limb([0.31, 0.6, 0.0], [0.46, 0.56, 0.0], 0.13, 0.1);
+    limb([0.34, 0.47, 0.0], [0.46, 0.42, 0.0], 0.05, 0.02);
+    limb([0.45, 0.59, 0.0], [0.61, 0.41, 0.0], 0.1, 0.066);
+    limb([0.61, 0.41, 0.0], [0.65, 0.37, 0.0], 0.066, 0.06);
+    for side in [-1.0_f32, 1.0] {
+        // Horns, out then forward to a point; ears behind them.
+        limb(
+            [0.48, 0.64, side * 0.06],
+            [0.5, 0.7, side * 0.17],
+            0.026,
+            0.018,
+        );
+        limb(
+            [0.5, 0.7, side * 0.17],
+            [0.57, 0.77, side * 0.15],
+            0.018,
+            0.004,
+        );
+        limb(
+            [0.46, 0.6, side * 0.08],
+            [0.44, 0.6, side * 0.17],
+            0.03,
+            0.01,
+        );
+        // Fore legs, straight; hind legs, bent at the hock.
+        let z = side * 0.1;
+        limb([0.2, 0.48, z], [0.2, 0.22, z], 0.056, 0.04);
+        limb([0.2, 0.22, z], [0.21, 0.04, z], 0.035, 0.032);
+        limb([0.21, 0.05, z], [0.22, 0.0, z], 0.045, 0.047);
+        limb([-0.26, 0.48, z], [-0.31, 0.25, z], 0.065, 0.04);
+        limb([-0.31, 0.25, z], [-0.27, 0.04, z], 0.035, 0.032);
+        limb([-0.27, 0.05, z], [-0.26, 0.0, z], 0.045, 0.047);
+    }
+    limb([-0.39, 0.6, 0.0], [-0.43, 0.26, 0.0], 0.016, 0.01);
 }
 
 /// One leaf, in its own frame: the hinge on the `y` axis, the leaf running
@@ -1253,6 +1336,17 @@ pub fn columns() -> Mesh {
     mesh
 }
 
+/// Stars: `count` seeds — two for a place in the sky, one for brightness,
+/// one for the beat of its twinkling. The same sky on every visit.
+pub fn stars(count: usize) -> Vec<f32> {
+    let mut state: u32 = 0x57A2_5EED;
+    let mut next = move || {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        (state >> 8) as f32 / (1u32 << 24) as f32
+    };
+    (0..count * 4).map(|_| next()).collect()
+}
+
 /// Floats per mote: a position in the unit cube, and a phase.
 pub const MOTE_STRIDE: usize = 4;
 
@@ -1289,8 +1383,8 @@ mod tests {
             assert!(x.abs() - PILLAR_RADIUS * 1.7 > FRAME + 0.15);
             assert!(x.abs() + 0.55 < FACADE_HALF - 0.7);
         }
-        // Over the fire the eye clears its tongues; over the rest of the
-        // altar, its horns — with the pointer leaning the eye down.
+        // Over each tongue of fire the eye clears its tip; over the rest of
+        // the altar, its horns — with the pointer leaning the eye down.
         for i in 0..=400 {
             let shot = Shot {
                 approach: 1.0,
@@ -1299,15 +1393,17 @@ mod tests {
                 sway: [0.0, -1.0],
             };
             let (eye, _) = camera_at(1.6, shot);
-            let off = (eye[2] - ALTAR_Z).abs();
-            if off < ALTAR_FLAME + 0.3 {
-                assert!(
-                    eye[1] > ALTAR_FLAME_TOP + 0.25,
-                    "the eye goes through the fire at z = {}: y = {}",
-                    eye[2],
-                    eye[1]
-                );
-            } else if off < ALTAR_HALF + 0.3 {
+            for [_, z, half, tall] in FLAMES {
+                if (eye[2] - z).abs() < half + 0.3 {
+                    assert!(
+                        eye[1] > ALTAR_TOP + half * tall + 0.25,
+                        "the eye goes through the fire at z = {}: y = {}",
+                        eye[2],
+                        eye[1]
+                    );
+                }
+            }
+            if (eye[2] - ALTAR_Z).abs() < ALTAR_HALF + 0.3 {
                 assert!(
                     eye[1] > ALTAR_TOP + 0.32 + 0.3,
                     "the eye grazes a horn at z = {}: y = {}",
