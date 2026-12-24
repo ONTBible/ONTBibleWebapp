@@ -83,13 +83,10 @@ fn prelude(hdr_scale: f32) -> String {
          const float STELE_STEP = {:.4};\n\
          const float ENGRAVE_LOW = {:.4};\n\
          const float ENGRAVE_HEIGHT = {:.4};\n\
-         const vec3 BRAZIER = {};\n\
          const float GROUND = {:.4};\n\
-         const float COURT_HALF = {:.4};\n\
-         const float COURT_FRONT = {:.4};\n\
-         const float POST_TOP = {:.4};\n\
-         const float BRAZIER_FLAME = {:.4};\n\
-         const float POST_FLAME = {:.4};\n",
+         const float ALTAR_Z = {:.4};\n\
+         const float ALTAR_TOP = {:.4};\n\
+         const float ALTAR_FLAME = {:.4};\n",
         scene::STELES as f32,
         scene::STELE_HALF,
         scene::HALL_HALF - 0.1,
@@ -97,13 +94,10 @@ fn prelude(hdr_scale: f32) -> String {
         scene::stele(0).1 - scene::stele(1).1,
         ENGRAVE_LOW,
         ENGRAVE_HEIGHT,
-        v(scene::BRAZIER),
         scene::GROUND,
-        scene::COURT_HALF,
-        scene::COURT_FRONT,
-        scene::POST_TOP,
-        scene::BRAZIER_FLAME,
-        scene::POST_FLAME,
+        scene::ALTAR_Z,
+        scene::ALTAR_TOP,
+        scene::ALTAR_FLAME,
     )
 }
 
@@ -352,6 +346,15 @@ void main() {
     n = triplanar(uFloorColor, uFloorRelief, vLocal, nLocal, 0.11, false, albedo, rough);
     albedo = tint(albedo, lin(vec3(0.34, 0.22, 0.22))) * (0.75 + 0.5 * valueNoise(vLocal * 0.7));
     rough = 0.95;
+  } else if (vMat == 8) {
+    // Bronze: dark, warm, a little rough, with a green-brown patina in the
+    // hollows the noise picks out.
+    n = nLocal;
+    float patina = smoothstep(0.45, 0.8, valueNoise(vLocal * 3.1));
+    albedo = mix(lin(vec3(0.42, 0.27, 0.16)), lin(vec3(0.24, 0.26, 0.18)), patina * 0.7);
+    albedo *= 0.8 + 0.3 * valueNoise(vLocal * 11.0);
+    rough = 0.42 + 0.3 * patina;
+    metal = 1.0 - 0.6 * patina;
   } else if (vMat == 6 || vMat == 7) {
     n = nLocal;
     albedo = vec3(0.0);
@@ -416,49 +419,17 @@ void main() {
     float foot = exp(-max(p.y, 0.0) * 0.32) * (1.0 - smoothstep(3.0, 7.5, abs(p.x)));
     float facing = smoothstep(-0.8, 0.4, p.z);
     c += albedo * WARM * 0.7 * foot * facing * (0.5 + 0.5 * max(n.z, 0.0));
-    // The two braziers: real points of fire, flickering out of step.
-    for (int i = 0; i < 2; i++) {
-      float side = i == 0 ? -1.0 : 1.0;
-      vec3 l = vec3(side * BRAZIER.x, BRAZIER.y + 0.25, BRAZIER.z) - p;
+    // The fire on the altar: the one light of the court, flickering.
+    {
+      vec3 l = vec3(0.0, ALTAR_TOP + 0.55, ALTAR_Z) - p;
       float d2 = dot(l, l);
-      float flicker = 0.82 + 0.1 * sin(uTime * 11.0 + side * 1.7) + 0.08 * sin(uTime * 23.0 + side * 4.1);
-      c += brdf(n, v, normalize(l), albedo, rough, metal) * WARM * 26.0 * flicker / (1.0 + d2);
+      float flicker = 0.82 + 0.1 * sin(uTime * 11.0) + 0.08 * sin(uTime * 23.0 + 4.1);
+      c += brdf(n, v, normalize(l), albedo, rough, metal) * WARM * 46.0 * flicker / (1.0 + d2);
     }
   }
   c += albedo * (inside ? vec3(0.006, 0.004, 0.006) : vec3(0.05, 0.03, 0.045));
 
   // The braziers' fire: white at the heart, red at the tips, alive.
-  if (vMat == 6) {
-    // A teardrop of rising noise whose tongues are cut out of the pane, so
-    // no geometry shows. Its colour is the one Gloire chose for every fire
-    // of the site, the torch's included (`torch_gl.rs`): a white-gold heart
-    // that blooms, orange at the edges, red only at the tips.
-    bool post = abs(p.x) > 7.0;
-    float k = clamp(floor((COURT_FRONT - 2.0 - p.z) / 3.4 + 0.5), 0.0, 3.0);
-    vec2 centre = post
-      ? vec2(sign(p.x) * (COURT_HALF - 0.25), COURT_FRONT - 2.0 - 3.4 * k)
-      : vec2(sign(p.x) * BRAZIER.x, BRAZIER.z);
-    float half_ = post ? POST_FLAME : BRAZIER_FLAME;
-    float base = post ? POST_TOP + 0.12 : 1.2;
-    float across = abs(nLocal.z) > 0.5 ? p.x - centre.x : p.z - centre.y;
-    float t = (p.y - base) / (half_ * 3.4);
-    float x = across / half_;
-    float seed = centre.x * 3.1 + centre.y * 1.7;
-    float rise = uTime * (post ? 3.4 : 2.7);
-    float n1 = valueNoise(vec3(x * 1.2, t * 2.3 - rise, seed)) * 0.6
-             + valueNoise(vec3(x * 2.5, t * 4.6 - rise * 1.5, seed)) * 0.4;
-    float n2 = valueNoise(vec3(x * 2.7 + 3.1, t * 4.4 - rise * 1.6, seed + 5.0)) * 0.6
-             + valueNoise(vec3(x * 5.4, t * 8.8 - rise * 2.2, seed + 9.0)) * 0.4;
-    x += (n1 - 0.5) * 1.1 * clamp(t, 0.0, 1.0);
-    float profile = pow(clamp(1.0 - t, 0.0, 1.0), 0.75) * smoothstep(-0.28, 0.12, t);
-    float density = (1.0 - abs(x) / max(profile, 0.001)) * (0.55 + 0.9 * n2) - max(t, 0.0) * 0.45;
-    if (density < 0.03) discard;
-    float heat = clamp(density * 1.7, 0.0, 1.0);
-    vec3 fire = mix(vec3(0.75, 0.16, 0.04), vec3(1.0, 0.42, 0.08), smoothstep(0.04, 0.4, heat));
-    fire = mix(fire, vec3(1.0, 0.78, 0.42), smoothstep(0.4, 0.85, heat));
-    float flicker = 0.88 + 0.12 * sin(uTime * 17.0 + seed) * sin(uTime * 9.0 + seed * 2.0);
-    c = fire * (post ? 3.4 : 4.2) * flicker;
-  }
   // The far mountains: a silhouette, lit at the ridge by the night sky, the
   // farther range paler — the way distance reads.
   if (vMat == 7) {
@@ -493,6 +464,49 @@ void main() {
     c = mix(night, c, exp(-pow(r / 10.5, 2.0)));
   }
   outColor = vec4(c * HDR_SCALE, 1.0);
+}
+"#;
+
+const FIRE_FRAGMENT: &str = r#"
+in vec3 vWorld;
+in vec3 vLocalNormal;
+uniform float uTime;
+uniform vec3 uCam;
+out vec4 outColor;
+void main() {
+  vec3 p = vWorld;
+  vec3 nLocal = normalize(vLocalNormal);
+  // A teardrop of rising noise, faded out at its edges so no pane shows.
+  // Its colour is the one Gloire chose for every fire of the site, the
+  // torch's included (`torch_gl.rs`): a white-gold heart that blooms,
+  // orange at the edges, red only at the tips. Three tongues across the
+  // altar's grating, the middle one tallest.
+  float k = clamp(floor(p.x / (2.0 * ALTAR_FLAME) + 0.5), -1.0, 1.0);
+  vec2 centre = vec2(k * 2.0 * ALTAR_FLAME, ALTAR_Z);
+  float half_ = ALTAR_FLAME;
+  float base = ALTAR_TOP;
+  float across = abs(nLocal.z) > 0.5 ? p.x - centre.x : p.z - centre.y;
+  float t = (p.y - base) / (half_ * (k == 0.0 ? 4.2 : 3.4));
+  float x = across / half_;
+  float seed = centre.x * 3.1 + centre.y * 1.7;
+  float rise = uTime * 2.7;
+  float n1 = valueNoise(vec3(x * 1.2, t * 2.3 - rise, seed)) * 0.6
+           + valueNoise(vec3(x * 2.5, t * 4.6 - rise * 1.5, seed)) * 0.4;
+  float n2 = valueNoise(vec3(x * 2.7 + 3.1, t * 4.4 - rise * 1.6, seed + 5.0)) * 0.6
+           + valueNoise(vec3(x * 5.4, t * 8.8 - rise * 2.2, seed + 9.0)) * 0.4;
+  x += (n1 - 0.5) * 1.1 * clamp(t, 0.0, 1.0);
+  float profile = pow(clamp(1.0 - t, 0.0, 1.0), 0.75) * smoothstep(-0.28, 0.12, t);
+  float density = (1.0 - abs(x) / max(profile, 0.001)) * (0.55 + 0.9 * n2) - max(t, 0.0) * 0.45;
+  float heat = clamp(density * 1.7, 0.0, 1.0);
+  vec3 fire = mix(vec3(0.75, 0.16, 0.04), vec3(1.0, 0.42, 0.08), smoothstep(0.04, 0.4, heat));
+  fire = mix(fire, vec3(1.0, 0.78, 0.42), smoothstep(0.4, 0.85, heat));
+  float flicker = 0.88 + 0.12 * sin(uTime * 17.0 + seed) * sin(uTime * 9.0 + seed * 2.0);
+  // Soft at the edge, and gone when a pane is seen edge-on: two crossed
+  // panes must read as one flame from every side.
+  vec3 view = normalize(uCam - p);
+  float facing = abs(dot(normalize(vLocalNormal), view));
+  float soft = smoothstep(0.0, 0.3, density) * smoothstep(0.08, 0.5, facing);
+  outColor = vec4(fire * 4.2 * flicker * soft, 0.0);
 }
 "#;
 
@@ -809,6 +823,7 @@ struct Programs {
     scene: Program,
     shadow: Program,
     dust: Program,
+    fire: Program,
     volume: Program,
     prefilter: Program,
     down: Program,
@@ -822,6 +837,7 @@ struct Renderer {
     threshold: web_sys::Element,
     programs: Programs,
     building: Part,
+    fires: Part,
     hall: Part,
     columns: Part,
     left: Part,
@@ -1038,6 +1054,10 @@ impl Renderer {
                 format!("{with_light}{DUST_VERTEX}"),
                 format!("{head}{DUST_FRAGMENT}"),
             )?,
+            fire: program(
+                format!("{head}{SCENE_VERTEX}"),
+                format!("{with_light}{FIRE_FRAGMENT}"),
+            )?,
             volume: program(fullscreen.clone(), format!("{with_light}{VOLUME_FRAGMENT}"))?,
             prefilter: program(fullscreen.clone(), format!("{head}{PREFILTER_FRAGMENT}"))?,
             down: program(fullscreen.clone(), format!("{head}{DOWN_FRAGMENT}"))?,
@@ -1076,6 +1096,7 @@ impl Renderer {
         )?;
         Some(Self {
             building: upload(&gl, &scene::building())?,
+            fires: upload(&gl, &scene::fires())?,
             hall: upload(&gl, &scene::hall())?,
             columns: upload(&gl, &scene::columns())?,
             left: upload(&gl, &scene::leaf(1.0))?,
@@ -1480,11 +1501,18 @@ impl Renderer {
             self.draw_part(part);
         }
 
-        // The dust, added into the light, hidden by what stands in front.
-        gl.use_program(Some(&p.dust.handle));
+        // The altar's fire, then the dust: both added into the light, both
+        // hidden by what stands in front, neither hiding anything.
         gl.enable(Gl::BLEND);
         gl.blend_func(Gl::ONE, Gl::ONE);
         gl.depth_mask(false);
+        gl.use_program(Some(&p.fire.handle));
+        p.fire.m4(gl, "uModel", &scene::IDENTITY);
+        p.fire.m4(gl, "uViewProj", &view_projection);
+        p.fire.v3(gl, "uCam", eye);
+        p.fire.f1(gl, "uTime", time);
+        self.draw_part(&self.fires);
+        gl.use_program(Some(&p.dust.handle));
         p.dust.i1(gl, "uShadow", 6);
         p.dust.m4(gl, "uViewProj", &view_projection);
         p.dust.m4(gl, "uSunVP", &sun);

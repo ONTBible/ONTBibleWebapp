@@ -50,12 +50,22 @@ pub const PILLAR_RADIUS: f32 = 0.36;
 pub const PILLAR_TOP: f32 = 6.3;
 /// The braziers by the way: where their fire burns. The renderer lights the
 /// court from these two points.
-pub const POSTS: usize = 4;
-pub const POST_TOP: f32 = 1.02;
-/// Half the width of a fire, in the braziers and in the bowls on the walls.
-pub const BRAZIER_FLAME: f32 = 0.36;
-pub const POST_FLAME: f32 = 0.2;
-pub const BRAZIER: [f32; 3] = [2.4, 1.45, 3.4];
+/// The altar of bronze before the porch — the *mizbeach ha-nechoshet*, on
+/// the axis, where the court has it — and the fire that does not go out on
+/// it, the *esh tamid* (Leviticus 6:6). The proportions are the Mishkan's,
+/// five cubits square and three high (Exodus 27:1); Shlomo's, twenty by ten,
+/// would wall off the door.
+pub const ALTAR_Z: f32 = 4.0;
+pub const ALTAR_HALF: f32 = 1.15;
+pub const ALTAR_TOP: f32 = 1.4;
+/// Three tongues of fire across the grating, the middle one tallest.
+pub const ALTAR_FLAME: f32 = 0.3;
+pub const ALTAR_FLAME_TOP: f32 = ALTAR_TOP + ALTAR_FLAME * 4.2;
+/// How high the eye rises to pass over the fire, at the altar.
+pub const OVER_ALTAR: f32 = 1.45;
+/// The sea of cast bronze on its twelve oxen, at the right side of the house,
+/// to the south-east (1 Kings 7:23–25, 39) — on the viewer's left.
+pub const SEA: [f32; 2] = [-5.0, 3.6];
 
 /// Floats per vertex: position (3), normal (3), material (1).
 pub const STRIDE: usize = 7;
@@ -79,6 +89,9 @@ pub enum Material {
     Fire = 6,
     /// The far mountains, a silhouette on the sky.
     Far = 7,
+    /// Cast bronze, dark and patinated: the altar, the sea, the stands, the
+    /// bands of the pillars. Not the gold of the door's straps.
+    Bronze = 8,
 }
 
 /// Interleaved triangles, ready for `ARRAY_BUFFER`.
@@ -488,7 +501,7 @@ fn add_court(mesh: &mut Mesh) {
             r * 1.08,
             PILLAR_TOP - 1.0,
             PILLAR_TOP - 0.85,
-            Material::Metal,
+            Material::Bronze,
         );
         mesh.cylinder(
             [x, z],
@@ -503,17 +516,6 @@ fn add_court(mesh: &mut Mesh) {
             Material::Dressed,
         );
 
-        // A brazier: a stone pedestal, a bowl of bronze, and its fire.
-        let [bx, _, bz] = BRAZIER;
-        let bx = side * bx;
-        mesh.cuboid(
-            [bx - 0.3, 0.0, bz - 0.3],
-            [bx + 0.3, 0.95, bz + 0.3],
-            Material::Dressed,
-        );
-        mesh.cylinder([bx, bz], 0.46, 0.95, 1.2, Material::Metal);
-        mesh.flame([bx, bz], BRAZIER_FLAME, 1.2, 1.2 + BRAZIER_FLAME * 3.4);
-
         // A low wall along each side of the platform, so the court is an
         // enclosure and not a slab floating on the plain.
         let wx = side * (COURT_HALF - 0.25);
@@ -527,17 +529,82 @@ fn add_court(mesh: &mut Mesh) {
             [wx + 0.33, 1.02, COURT_FRONT - 0.6],
             Material::Dressed,
         );
-        // Fire bowls along the wall's coping, receding: the eye reads the
-        // depth of the court in their shrinking flames.
-        for k in 0..POSTS {
-            let z = COURT_FRONT - 2.0 - 3.4 * k as f32;
-            mesh.cylinder([wx, z], 0.26, POST_TOP, POST_TOP + 0.12, Material::Metal);
-            mesh.flame(
-                [wx, z],
-                POST_FLAME,
-                POST_TOP + 0.12,
-                POST_TOP + 0.12 + POST_FLAME * 3.4,
+    }
+
+    // The altar: a hollow chest of bronze-plated wood (Exodus 27:1–8), a
+    // horn at each corner, the grating halfway up, and its fire.
+    let (h, z) = (ALTAR_HALF, ALTAR_Z);
+    mesh.cuboid([-h, 0.0, z - h], [h, ALTAR_TOP, z + h], Material::Bronze);
+    mesh.cuboid(
+        [-h - 0.06, 0.62, z - h - 0.06],
+        [h + 0.06, 0.74, z + h + 0.06],
+        Material::Bronze,
+    );
+    for (sx, sz) in [(-1.0_f32, -1.0_f32), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+        let (cx, cz) = (sx * (h - 0.14), z + sz * (h - 0.14));
+        mesh.cuboid(
+            [cx - 0.14, ALTAR_TOP, cz - 0.14],
+            [cx + 0.14, ALTAR_TOP + 0.2, cz + 0.14],
+            Material::Bronze,
+        );
+        mesh.cuboid(
+            [cx - 0.08, ALTAR_TOP + 0.2, cz - 0.08],
+            [cx + 0.08, ALTAR_TOP + 0.32, cz + 0.08],
+            Material::Bronze,
+        );
+    }
+
+    // The sea: a great basin of cast bronze with a flared brim, standing on
+    // twelve oxen, three facing each way, their hindquarters inward.
+    let [sx, sz] = SEA;
+    for (dx, dz) in [(1.0_f32, 0.0_f32), (-1.0, 0.0), (0.0, 1.0), (0.0, -1.0)] {
+        for i in [-1.0_f32, 0.0, 1.0] {
+            // Across the facing direction, the three oxen stand side by side.
+            let (ax, az) = (-dz, dx);
+            let cx = sx + dx * 0.78 + ax * i * 0.36;
+            let cz = sz + dz * 0.78 + az * i * 0.36;
+            let (lx, lz) = (0.16 + dx.abs() * 0.22, 0.16 + dz.abs() * 0.22);
+            mesh.cuboid(
+                [cx - lx * 0.8, 0.0, cz - lz * 0.8],
+                [cx + lx * 0.8, 0.36, cz + lz * 0.8],
+                Material::Bronze,
             );
+            mesh.cuboid(
+                [cx - lx, 0.36, cz - lz],
+                [cx + lx, 0.74, cz + lz],
+                Material::Bronze,
+            );
+            let (hx, hz) = (cx + dx * 0.42, cz + dz * 0.42);
+            mesh.cuboid(
+                [hx - 0.11, 0.5, hz - 0.11],
+                [hx + 0.11, 0.8, hz + 0.11],
+                Material::Bronze,
+            );
+        }
+    }
+    mesh.cylinder([sx, sz], 0.95, 0.74, 0.95, Material::Bronze);
+    mesh.cylinder([sx, sz], 1.3, 0.95, 1.72, Material::Bronze);
+    mesh.cylinder([sx, sz], 1.42, 1.66, 1.76, Material::Bronze);
+
+    // The ten stands, five on each side of the house (1 Kings 7:27–39): a
+    // square base on wheels, a laver on it.
+    for side in [-1.0_f32, 1.0] {
+        for k in 0..5 {
+            let (x, z) = (side * 7.1, 5.2 - 1.1 * k as f32);
+            mesh.cuboid(
+                [x - 0.38, 0.12, z - 0.38],
+                [x + 0.38, 0.72, z + 0.38],
+                Material::Bronze,
+            );
+            for (wx, wz) in [(-0.3_f32, -0.3_f32), (0.3, -0.3), (-0.3, 0.3), (0.3, 0.3)] {
+                mesh.cuboid(
+                    [x + wx - 0.04, 0.0, z + wz - 0.1],
+                    [x + wx + 0.04, 0.2, z + wz + 0.1],
+                    Material::Bronze,
+                );
+            }
+            mesh.cylinder([x, z], 0.16, 0.72, 0.82, Material::Bronze);
+            mesh.cylinder([x, z], 0.34, 0.82, 1.02, Material::Bronze);
         }
     }
 
@@ -567,6 +634,27 @@ fn add_court(mesh: &mut Mesh) {
             x = x2;
         }
     }
+}
+
+/// The fire on the altar: three tongues across its grating, the middle one
+/// tallest. Drawn in a pass of its own, added into the light (`door_gl.rs`):
+/// a flame has no edge, and an opaque pane would give it one.
+pub fn fires() -> Mesh {
+    let mut mesh = Mesh::default();
+    for k in [-1.0_f32, 0.0, 1.0] {
+        let top = if k == 0.0 {
+            ALTAR_FLAME_TOP
+        } else {
+            ALTAR_TOP + ALTAR_FLAME * 3.4
+        };
+        mesh.flame(
+            [k * 2.0 * ALTAR_FLAME, ALTAR_Z],
+            ALTAR_FLAME,
+            ALTAR_TOP,
+            top,
+        );
+    }
+    mesh
 }
 
 /// One leaf, in its own frame: the hinge on the `y` axis, the leaf running
@@ -966,7 +1054,13 @@ pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
     let a = smoothstep(0.0, 1.0, shot.approach);
     let z = far_z + (start - far_z) * a + (-1.4 - start) * shot.travel;
     let y = far_y + (2.3 - far_y) * a + (1.6 - 2.3) * shot.travel;
-    let eye = [shot.sway[0] * 0.45, y + shot.sway[1] * 0.25, z];
+    // Over the altar the eye rises and passes above its fire, then comes down
+    // to the door (Gloire, 24 December 2026). It keeps looking at the door's
+    // height, so it dips a little towards the fire as it crosses.
+    // A bump that is exactly nothing three metres off — a bell curve never
+    // is, and the walk down the nave must start where the threshold ends.
+    let over = OVER_ALTAR * (1.0 - smoothstep(0.0, 3.0, (z - ALTAR_Z).abs()));
+    let eye = [shot.sway[0] * 0.45, y + over + shot.sway[1] * 0.25, z];
     // Looking level, at a point some way ahead: leaning the eye turns the
     // view a little, and what is near moves more than what is far.
     let view = look_at(eye, [0.0, y, z - 9.0]);
@@ -1188,18 +1282,43 @@ mod tests {
     }
 
     #[test]
-    fn the_way_in_passes_between_the_pillars_and_the_braziers() {
+    fn the_way_in_passes_between_the_pillars_and_over_the_altar_fire() {
         for side in [-1.0_f32, 1.0] {
             // The pillars stand clear of the doorway and of the façade's corner.
             let x = side * PILLAR_X;
             assert!(x.abs() - PILLAR_RADIUS * 1.7 > FRAME + 0.15);
             assert!(x.abs() + 0.55 < FACADE_HALF - 0.7);
-            // The braziers stand off the way, which the eye walks down.
-            assert!(BRAZIER[0] - 0.46 > 1.3);
         }
-        // The fire sits on its bowl, and the steps lead down to the plain.
-        assert!(BRAZIER[1] > 1.2);
-        assert!(GROUND < 0.0);
+        // Over the fire the eye clears its tongues; over the rest of the
+        // altar, its horns — with the pointer leaning the eye down.
+        for i in 0..=400 {
+            let shot = Shot {
+                approach: 1.0,
+                travel: i as f32 / 400.0,
+                stop: -1.0,
+                sway: [0.0, -1.0],
+            };
+            let (eye, _) = camera_at(1.6, shot);
+            let off = (eye[2] - ALTAR_Z).abs();
+            if off < ALTAR_FLAME + 0.3 {
+                assert!(
+                    eye[1] > ALTAR_FLAME_TOP + 0.25,
+                    "the eye goes through the fire at z = {}: y = {}",
+                    eye[2],
+                    eye[1]
+                );
+            } else if off < ALTAR_HALF + 0.3 {
+                assert!(
+                    eye[1] > ALTAR_TOP + 0.32 + 0.3,
+                    "the eye grazes a horn at z = {}: y = {}",
+                    eye[2],
+                    eye[1]
+                );
+            }
+        }
+        // The sea stands off the way, clear of the pillar on its side.
+        assert!(SEA[0].abs() - 1.42 > 1.3);
+        assert!((SEA[0] + PILLAR_X).abs() + (SEA[1] - PILLAR_Z).abs() > 1.42 + 0.55);
     }
 
     #[test]

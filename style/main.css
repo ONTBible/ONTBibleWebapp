@@ -2992,6 +2992,13 @@ html.temple .threshold ~ section {
     0 1px 3px rgb(12 4 7 / 0.9);
 }
 
+/* The second button of the opening stands over the altar's fire: a ground
+ * of night behind its label keeps it readable, whatever burns behind. */
+html.temple .hero-content a.lamp-hover:not(.bg-gold) {
+  background-color: rgb(24 9 13 / 0.72);
+  backdrop-filter: blur(6px);
+}
+
 /* Not on a button: it has its own ground, and a halo blurs its label. */
 html.temple .threshold-backdrop > section .lamp-hover,
 html.temple .threshold ~ section .lamp-hover {
