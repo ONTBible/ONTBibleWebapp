@@ -221,7 +221,13 @@ pub fn Home() -> impl IntoView {
             // Le `-ml-32` partait du même principe : laisser le découpé déborder
             // hors de la colonne. Un cercle qui déborde paraît mal cadré.
             <div class="md:grid md:grid-cols-[auto_1fr] md:items-center md:gap-10">
-                <div class="mx-auto w-52 md:mx-0 md:w-64 lg:w-80">
+                // `max-w-[80%]` : la largeur est en `rem`, donc elle grandit avec le
+                // texte ; à 1,6 × sur 320 px le cercle et sa lueur (−12 % de
+                // chaque côté) sortaient de l’écran. 80 % de la colonne laisse la lueur
+                // dedans, et ne mord jamais au corps par défaut. Pas au-delà de
+                // `md` : la colonne y est une piste `auto`, que ce pourcentage
+                // rétrécissait (320 → 256 px à 1280, mesuré).
+                <div class="mx-auto w-52 max-w-[80%] md:mx-0 md:max-w-none md:w-64 lg:w-80">
                     // Le portrait **dessiné**, en cercle. C'est celui que
                     // l'auteur emploie dans l'app, et le site le reprend pour
                     // qu'un lecteur retrouve le même visage d'un bout à l'autre.

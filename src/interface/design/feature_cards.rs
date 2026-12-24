@@ -13,7 +13,7 @@ use leptos::prelude::*;
 #[component]
 pub fn FeatureCards(children: Children) -> impl IntoView {
     view! {
-        <ul class="m-0 grid list-none gap-5 p-0 md:grid-cols-[max-content_minmax(0,1fr)]">{children()}</ul>
+        <ul class="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-5 p-0 md:grid-cols-[max-content_minmax(0,1fr)]">{children()}</ul>
     }
 }
 

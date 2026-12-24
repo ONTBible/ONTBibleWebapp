@@ -14,7 +14,7 @@ use leptos::prelude::*;
 #[component]
 pub fn Stats() -> impl IntoView {
     view! {
-        <dl class="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-4">
+        <dl class="stats grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-4">
             <Stat
                 // Une espace insécable fine autour de la barre : le nombre est
                 // une seule valeur, il ne se coupe pas en deux lignes.
