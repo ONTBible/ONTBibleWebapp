@@ -1,4 +1,20 @@
 {
+  "**Sous-titres** et **audiodescription** : l'application ne porte ni vidéo ni audio. Ces deux cases restent vides parce qu'elles ne s'appliquent pas, et non parce qu'il manque quelque chose.": {
+    "en": "**Captions** and **Audio Descriptions**: the app carries no video and no audio. These two boxes stay empty because they do not apply, not because something is missing.",
+    "es": "**Subtítulos** y **Audiodescripción**: la aplicación no contiene ni vídeo ni audio. Estas dos casillas quedan vacías porque no se aplican, no porque falte algo.",
+    "de": "**Untertitel** und **Audiobeschreibungen**: Die App enthält weder Video noch Audio. Diese beiden Felder bleiben leer, weil sie nicht zutreffen, und nicht, weil etwas fehlt.",
+    "he": "**כתוביות** ו**תיאור קולי**: באפליקציה אין וידאו ואין שמע. שתי התיבות האלה נשארות ריקות כי הן לא רלוונטיות, ולא כי משהו חסר.",
+    "ja": "**字幕**と**オーディオディスクリプション**：このアプリには動画も音声もありません。この2つの項目が空欄なのは該当しないからで、何かが欠けているからではありません。",
+    "zh-Hans": "**字幕**和**音频描述**：本应用不含视频，也不含音频。这两项留空，是因为它们不适用，而不是因为缺了什么。"
+  },
+  "**sept fontes de lecture** : une fonte n'est pas un goût quand on lit mal — l'œil qui bute sur une romane à fort contraste ne bute pas sur une linéale": {
+    "en": "**seven reading typefaces**: a typeface is not a matter of taste when you read poorly — an eye that stumbles on a high-contrast serif does not stumble on a sans-serif",
+    "es": "**siete tipografías de lectura**: una tipografía no es cuestión de gusto cuando se lee mal — el ojo que tropieza con una romana de alto contraste no tropieza con una de palo seco",
+    "de": "**sieben Leseschriften**: Eine Schrift ist keine Geschmacksfrage, wenn man schlecht liest — ein Auge, das an einer kontrastreichen Antiqua hängen bleibt, bleibt an einer Grotesk nicht hängen",
+    "he": "**שבעה גופני קריאה**: כשקוראים בקושי, גופן הוא לא עניין של טעם — עין שנתקלת בקושי בגופן סריפי עם ניגוד חזק לא נתקלת בו בגופן ללא סריפים",
+    "ja": "**7種類の読書用フォント**：読むことが困難なとき、フォントは好みの問題ではありません——コントラストの強いセリフ体でつまずく目も、サンセリフ体ではつまずきません",
+    "zh-Hans": "**七种阅读字体**：对阅读困难的人来说，字体不是品味问题——在高对比度衬线体上磕绊的眼睛，在无衬线体上不会磕绊"
+  },
   ". La traduction est en cours.": {
     "en": ". The translation is in progress.",
     "es": ". La traducción está en curso.",
@@ -55,6 +71,14 @@
     "ja": "返信期限はお約束しません。このプロジェクトは一人で運営しており、常時対応をうたえば、忙しい月には破られる約束になります。届いたものはすべて読みます。",
     "zh-Hans": "不承诺回复时限。这个项目由一个人承担，宣称随时有人值守，就是许下一个忙碌的月份便会打破的承诺。收到的每一封都会读。"
   },
+  "Aucune couleur n'est écrite en blanc ou noir en dur, et rien dans la configuration ne force le thème clair : l'application suit le système. La liseuse propose en plus quatre peaux — parchemin, clair, sombre, mystique.": {
+    "en": "No color is hard-coded as white or black, and nothing in the configuration forces the light theme: the app follows the system. The reading view also offers four themes — Parchment, Light, Dark, Mystique.",
+    "es": "Ningún color está fijado en blanco o negro en el código, y nada en la configuración fuerza el tema claro: la aplicación sigue al sistema. La vista de lectura ofrece además cuatro temas — Pergamino, Claro, Oscuro, Mystique.",
+    "de": "Keine Farbe ist fest als Weiß oder Schwarz hinterlegt, und nichts in der Konfiguration erzwingt das helle Design: Die App folgt dem System. Die Leseansicht bietet zusätzlich vier Designs — Pergament, Hell, Dunkel, Mystique.",
+    "he": "אף צבע לא מוגדר בקוד כלבן או כשחור, ושום דבר בתצורה לא כופה את ערכת הנושא הבהירה: האפליקציה עוקבת אחרי המערכת. בנוסף, תצוגת הקריאה מציעה ארבע ערכות מראה — קלף, בהיר, כהה, Mystique.",
+    "ja": "白や黒をハードコードした色はひとつもなく、設定で明るいテーマを強制する箇所もありません。アプリはシステムの設定に従います。さらにリーダーでは、羊皮紙、ライト、ダーク、Mystiqueの4つのスキンを選べます。",
+    "zh-Hans": "没有任何颜色被硬编码为白色或黑色，配置中也没有任何地方强制使用浅色主题：应用跟随系统设置。阅读器另外提供四种外观——羊皮纸、浅色、深色、Mystique。"
+  },
   "Brouillon": {
     "en": "Draft",
     "es": "Borrador",
@@ -63,6 +87,14 @@
     "ja": "草稿",
     "zh-Hans": "草稿"
   },
+  "C'est aussi pourquoi les écarts sont écrits ici plutôt que tus : il est le premier à les rencontrer.": {
+    "en": "It is also why the gaps are written here rather than kept quiet: he is the first to run into them.",
+    "es": "Por eso también las carencias se escriben aquí en lugar de callarse: él es el primero en toparse con ellas.",
+    "de": "Deshalb werden die Lücken auch hier aufgeschrieben, statt verschwiegen zu werden: Er stößt als Erster auf sie.",
+    "he": "זו גם הסיבה שהפערים כתובים כאן ולא מוסתרים: הוא הראשון שנתקל בהם.",
+    "ja": "不足をここに書き、黙っておかないのもそのためです。最初にそれにぶつかるのは作者自身だからです。",
+    "zh-Hans": "这也是为什么这些差距写在这里，而不是闭口不提：他是第一个碰到它们的人。"
+  },
   "C'est ce qui aide le plus. La traduction est en cours, et une paire d'yeux de plus vaut mieux qu'une relecture de plus.": {
     "en": "This helps the most. The translation is in progress, and one more pair of eyes is worth more than one more proofreading pass.",
     "es": "Es lo que más ayuda. La traducción está en curso, y un par de ojos más vale más que una relectura más.",
@@ -70,6 +102,14 @@
     "he": "זה מה שעוזר הכי הרבה. התרגום בעבודה, וזוג עיניים נוסף שווה יותר מעוד הגהה.",
     "ja": "これがいちばん助かります。翻訳は進行中で、校正をもう一度重ねるより、もう一組の目のほうが役に立ちます。",
     "zh-Hans": "这是最有帮助的。翻译仍在进行中，多一双眼睛胜过多一次校对。"
+  },
+  "C'est pourquoi la fiche Mac porte **une case de moins** : le serveur d'Apple rend huit attributs pour le Mac et neuf pour l'iPhone et l'iPad. La case du texte agrandi n'y existe pas. **Ce n'est pas un manque de l'application**, et ce n'est pas nous qui le disons : c'est ce que répond son interface de publication.": {
+    "en": "That is why the Mac listing has **one box fewer**: Apple's server returns eight attributes for the Mac and nine for iPhone and iPad. The Larger Text box does not exist there. **This is not a shortcoming of the app**, and we are not the ones saying so: it is what its publishing interface returns.",
+    "es": "Por eso la ficha de Mac tiene **una casilla menos**: el servidor de Apple devuelve ocho atributos para Mac y nueve para iPhone y iPad. La casilla de Texto más grande no existe allí. **No es una carencia de la aplicación**, y no somos nosotros quienes lo decimos: es lo que responde su interfaz de publicación.",
+    "de": "Deshalb hat die Mac-Seite **ein Feld weniger**: Apples Server liefert acht Attribute für den Mac und neun für iPhone und iPad. Das Feld „Größerer Text“ gibt es dort nicht. **Das ist kein Mangel der App**, und nicht wir sagen das: Es ist die Antwort ihrer Veröffentlichungsschnittstelle.",
+    "he": "לכן בדף של Mac יש **תיבה אחת פחות**: השרת של Apple מחזיר שמונה מאפיינים ל־Mac ותשעה ל־iPhone ול־iPad. התיבה של טקסט גדול יותר לא קיימת שם. **זה לא חיסרון של האפליקציה**, ולא אנחנו אומרים את זה: זו התשובה של ממשק הפרסום עצמו.",
+    "ja": "そのため、Mac版のページには**項目が1つ少なく**なっています。Appleのサーバーは、Mac向けに8つ、iPhoneとiPad向けに9つの属性を返します。Macには「さらに大きな文字」の項目がありません。**アプリに欠けているわけではありません**。そう言っているのは私たちではなく、公開用インターフェイスそのものの回答です。",
+    "zh-Hans": "因此，Mac 版页面**少一项**：Apple 的服务器为 Mac 返回八个属性，为 iPhone 和 iPad 返回九个。那里根本没有“更大字体”这一项。**这不是应用的缺失**，也不是我们这么说：这是其发布接口给出的答复。"
   },
   "Ce document dit ce qui est collecté, pourquoi, où c'est conservé et comment le faire effacer. Il vaut pour le site `ontbible.com` et pour l'application La Bible ONT.": {
     "en": "This document says what is collected, why, where it is stored, and how to have it erased. It applies to the `ontbible.com` site and to the ONT Bible app.",
@@ -183,6 +223,14 @@
     "ja": "ONTではないもの",
     "zh-Hans": "ONT 不是什么"
   },
+  "Ce que l'application et le site tiennent, ce qui est en cours, et les deux écarts mesurés — avec leurs chiffres.": {
+    "en": "What the app and the site deliver, what is in progress, and the two measured gaps — with their figures.",
+    "es": "Lo que la aplicación y el sitio cumplen, lo que está en curso y las dos carencias medidas — con sus cifras.",
+    "de": "Was App und Website einhalten, was in Arbeit ist, und die zwei gemessenen Lücken — mit ihren Zahlen.",
+    "he": "מה שהאפליקציה והאתר עומדים בו, מה שנמצא בעבודה, ושני הפערים שנמדדו — עם המספרים שלהם.",
+    "ja": "アプリとサイトが満たしていること、対応中のこと、そして測定した2つの不足——その数値とともに。",
+    "zh-Hans": "应用和网站已经做到的、正在进行的，以及测得的两处差距——附上数据。"
+  },
   "Ce que l'hébreu dit directement. Rien d'ajouté.": {
     "en": "What the Hebrew says directly. Nothing added.",
     "es": "Lo que el hebreo dice directamente. Nada añadido.",
@@ -231,6 +279,14 @@
     "ja": "この設定は**初期状態ではオフ**です。オフのあいだは、端末の外には何も出ません。新しく公開された書・章・用語は、次にアプリを開いたとき、またはiOSがアプリを起動したときにお知らせします。",
     "zh-Hans": "此设置**默认关闭**。只要它处于关闭状态，任何数据都不会离开您的设备：有新的书卷、章节或词条发布时，您会在下次打开应用时，或在 iOS 唤醒应用时收到提示。"
   },
+  "Ce site": {
+    "en": "This site",
+    "es": "Este sitio",
+    "de": "Diese Website",
+    "he": "האתר הזה",
+    "ja": "このサイト",
+    "zh-Hans": "本网站"
+  },
   "Ce terme n'a pas de fiche": {
     "en": "This term has no entry",
     "es": "Este término no tiene ficha",
@@ -246,6 +302,14 @@
     "he": "למונח הזה אין ערך במילון.",
     "ja": "この語には辞典の項目がありません。",
     "zh-Hans": "此词在词典中没有词条。"
+  },
+  "Ces catégories ne sont **pas** déclarées, et c'est volontaire : la barre d'Apple est que *toutes* les tâches principales passent avec la fonctionnalité. Les nôtres sont lire un verset, chercher, ouvrir la fiche d'un mot, surligner.": {
+    "en": "These categories are **not** declared, and that is deliberate: Apple's bar is that *all* main tasks work with the feature. Ours are reading a verse, searching, opening a word's entry, highlighting.",
+    "es": "Estas categorías **no** están declaradas, y es deliberado: el listón de Apple es que *todas* las tareas principales funcionen con la característica. Las nuestras son leer un versículo, buscar, abrir la ficha de una palabra, resaltar.",
+    "de": "Diese Kategorien sind **nicht** deklariert, und das ist Absicht: Apples Maßstab ist, dass *alle* Hauptaufgaben mit der Funktion gelingen. Unsere sind: einen Vers lesen, suchen, den Eintrag eines Wortes öffnen, markieren.",
+    "he": "הקטגוריות האלה **לא** מוצהרות, וזה מכוון: הרף של Apple הוא ש*כל* המשימות העיקריות יעבדו עם התכונה. המשימות שלנו הן קריאת פסוק, חיפוש, פתיחת הערך של מילה, הדגשה.",
+    "ja": "これらのカテゴリは**申告していません**。意図的です。Appleの基準では、*すべての*主要なタスクがその機能で行えなければなりません。私たちの主要なタスクは、聖句を読む、検索する、単語の項目を開く、ハイライトすることです。",
+    "zh-Hans": "这些类别**没有**申报，这是有意的：Apple 的标准是，*所有*主要任务都能借助该功能完成。我们的主要任务是阅读语料、搜索、打开词条、高亮标注。"
   },
   "Ces données sont conservées en France, sur des serveurs situés dans la région `eu-west-3` (Paris). Elles ne quittent pas l'Union européenne et ne sont ni vendues, ni partagées, ni analysées.": {
     "en": "This data is stored in France, on servers located in the `eu-west-3` region (Paris). It does not leave the European Union and is not sold, shared or analyzed.",
@@ -270,6 +334,14 @@
     "he": "הדף הזה יסביר איך הוגים את מה שכתוב. הוא עוד לא פורסם.",
     "ja": "このシートは、書かれたものの発音を説明します。まだ公開されていません。",
     "zh-Hans": "这一页将说明所写文字如何发音。尚未发布。"
+  },
+  "Cette page dit ce qui est **mesuré**, ce qui est en cours, et ce qui ne tient pas encore. Elle ne promet rien qu'on n'ait vérifié — une page d'accessibilité qui exagère trompe exactement les gens qui en dépendent.": {
+    "en": "This page states what is **measured**, what is in progress, and what does not hold yet. It promises nothing that has not been verified — an accessibility page that exaggerates misleads exactly the people who depend on it.",
+    "es": "Esta página dice lo que está **medido**, lo que está en curso y lo que todavía no se cumple. No promete nada que no se haya verificado — una página de accesibilidad que exagera engaña precisamente a quienes dependen de ella.",
+    "de": "Diese Seite sagt, was **gemessen** ist, was in Arbeit ist und was noch nicht hält. Sie verspricht nichts, was nicht geprüft wurde — eine Barrierefreiheitsseite, die übertreibt, täuscht genau die Menschen, die auf sie angewiesen sind.",
+    "he": "הדף הזה אומר מה **נמדד**, מה נמצא בעבודה, ומה עוד לא עומד בדרישות. הוא לא מבטיח דבר שלא נבדק — דף נגישות שמגזים מטעה בדיוק את האנשים שתלויים בו.",
+    "ja": "このページでは、**測定済み**のこと、対応中のこと、まだ満たしていないことを記します。検証していないことは何も約束しません——誇張したアクセシビリティのページは、それを頼りにする人々をまさに欺くことになります。",
+    "zh-Hans": "本页说明哪些已经**测量**过，哪些正在进行，哪些尚未达到。凡未经验证的，一概不作承诺——夸大其词的无障碍页面，恰恰欺骗了依赖它的人。"
   },
   "Cette page n'existe pas": {
     "en": "This page does not exist",
@@ -375,6 +447,22 @@
     "ja": "サイトで続ける",
     "zh-Hans": "继续浏览网站"
   },
+  "Contraste suffisant": {
+    "en": "Sufficient Contrast",
+    "es": "Contraste suficiente",
+    "de": "Ausreichender Kontrast",
+    "he": "ניגודיות מספקת",
+    "ja": "十分なコントラスト",
+    "zh-Hans": "足够的对比度"
+  },
+  "Contrôle vocal": {
+    "en": "Voice Control",
+    "es": "Control por voz",
+    "de": "Sprachsteuerung",
+    "he": "שליטה קולית",
+    "ja": "音声コントロール",
+    "zh-Hans": "语音控制"
+  },
   "Couper le réglage **l'efface de nos serveurs** : l'app le retire avant de se désabonner d'Apple. Désinstaller l'app suffit aussi — Apple nous signale l'appareil comme injoignable, et nous le supprimons.": {
     "en": "Turning the setting off **erases the token from our servers**: the app removes it before unsubscribing from Apple. Uninstalling the app also works — Apple reports the device to us as unreachable, and we delete it.",
     "es": "Desactivar el ajuste **borra el token de nuestros servidores**: la aplicación lo retira antes de darse de baja en Apple. Desinstalar la aplicación también basta — Apple nos señala el dispositivo como inalcanzable, y lo eliminamos.",
@@ -431,6 +519,14 @@
     "ja": "2文字以上で。1文字ではコーパスの半分が出てきます。",
     "zh-Hans": "至少两个字母。只输一个会带回半个语料。"
   },
+  "Distinguer sans la couleur": {
+    "en": "Differentiate Without Color Alone",
+    "es": "Diferenciar sin color",
+    "de": "Ohne Farbe unterscheiden",
+    "he": "הבחנה ללא צבע",
+    "ja": "カラー以外で区別",
+    "zh-Hans": "不以颜色区分"
+  },
   "Dites ce que vous faisiez, ce que vous attendiez, ce qui est arrivé. L'appareil et la version d'iOS aident, quand vous les avez sous la main.": {
     "en": "Say what you were doing, what you expected, and what happened. The device and the iOS version help, when you have them at hand.",
     "es": "Diga qué estaba haciendo, qué esperaba y qué ocurrió. El dispositivo y la versión de iOS ayudan, si los tiene a mano.",
@@ -438,6 +534,14 @@
     "he": "ספרו מה עשיתם, למה ציפיתם ומה קרה. סוג המכשיר וגרסת ה־iOS עוזרים, אם הם בהישג יד.",
     "ja": "何をしていたか、何を期待していたか、何が起きたかを書いてください。端末とiOSのバージョンも、わかれば役に立ちます。",
     "zh-Hans": "请说明您当时在做什么、期望发生什么、实际发生了什么。设备和 iOS 版本信息也有帮助，如果您手边有的话。"
+  },
+  "Douze animations restent à y passer. La catégorie reste non déclarée jusque-là : une animation oubliée rendrait la déclaration fausse.": {
+    "en": "Twelve animations are still to be moved over to it. Until then the category stays undeclared: one forgotten animation would make the declaration false.",
+    "es": "Quedan doce animaciones por pasar a él. Hasta entonces, la categoría sigue sin declararse: una animación olvidada haría falsa la declaración.",
+    "de": "Zwölf Animationen müssen noch darauf umgestellt werden. Bis dahin bleibt die Kategorie undeklariert: Eine vergessene Animation würde die Deklaration falsch machen.",
+    "he": "נותרו עוד שתים־עשרה אנימציות להעביר דרכו. עד אז הקטגוריה נשארת לא מוצהרת: אנימציה אחת שנשכחה הייתה הופכת את ההצהרה לשקרית.",
+    "ja": "まだ12個のアニメーションをこの仕組みに移す必要があります。それまでこのカテゴリは申告しません。1つでも見落としたアニメーションがあれば、申告が偽りになるからです。",
+    "zh-Hans": "还有十二个动画有待接入这一机制。在此之前，该类别仍不申报：只要漏掉一个动画，申报就是假的。"
   },
   "Droit applicable": {
     "en": "Governing law",
@@ -551,6 +655,14 @@
     "ja": "強調",
     "zh-Hans": "强调"
   },
+  "L'amplitude réelle est un **facteur 9,6** : le curseur de l'application va de 11 à 28 points, et le réglage du système le multiplie encore. Au maximum, un verset s'affiche à 87 points.": {
+    "en": "The real range is a **factor of 9.6**: the app's slider goes from 11 to 28 points, and the system setting multiplies it further. At the maximum, a verse displays at 87 points.",
+    "es": "La amplitud real es un **factor de 9,6**: el control deslizante de la aplicación va de 11 a 28 puntos, y el ajuste del sistema lo multiplica aún más. Al máximo, un versículo se muestra a 87 puntos.",
+    "de": "Die tatsächliche Spanne ist ein **Faktor 9,6**: Der Schieberegler der App reicht von 11 bis 28 Punkt, und die Systemeinstellung multipliziert ihn noch. Im Maximum erscheint ein Vers in 87 Punkt.",
+    "he": "הטווח האמיתי הוא **פי 9.6**: המחוון של האפליקציה נע בין 11 ל־28 נקודות, והגדרת המערכת מכפילה אותו עוד יותר. במקסימום, פסוק מוצג ב־87 נקודות.",
+    "ja": "実際の拡大幅は**9.6倍**です。アプリのスライダーは11〜28ポイントで、システムの設定がさらに倍率をかけます。最大では、聖句が87ポイントで表示されます。",
+    "zh-Hans": "实际的放大幅度是 **9.6 倍**：应用的滑块范围为 11 到 28 磅，系统设置还会在此基础上再放大。最大时，一节语料以 87 磅显示。"
+  },
   "L'app": {
     "en": "The app",
     "es": "La app",
@@ -566,6 +678,30 @@
     "he": "האפליקציה מדווחת על תקלות בעצמה, בלי לשלוח דבר ממה שאתם קוראים או רושמים — ראו את [מדיניות הפרטיות](/fr/privacy).",
     "ja": "アプリは不具合を自動で報告します。読んでいる内容やメモの内容は一切送りません。詳しくは[プライバシーポリシー](/fr/privacy)をご覧ください。",
     "zh-Hans": "应用会自动报告故障，不会发送您阅读或记录的任何内容——参见[隐私政策](/fr/privacy)。"
+  },
+  "L'application — ce qui est déclaré": {
+    "en": "The app — what is declared",
+    "es": "La aplicación — lo que está declarado",
+    "de": "Die App — was deklariert ist",
+    "he": "האפליקציה — מה שמוצהר",
+    "ja": "アプリ——申告済みの項目",
+    "zh-Hans": "应用——已申报的项目"
+  },
+  "L'application — ce qui est en cours": {
+    "en": "The app — what is in progress",
+    "es": "La aplicación — lo que está en curso",
+    "de": "Die App — was in Arbeit ist",
+    "he": "האפליקציה — מה שבעבודה",
+    "ja": "アプリ——対応中の項目",
+    "zh-Hans": "应用——正在进行的项目"
+  },
+  "L'application — sans objet": {
+    "en": "The app — not applicable",
+    "es": "La aplicación — no aplica",
+    "de": "Die App — nicht zutreffend",
+    "he": "האפליקציה — לא רלוונטי",
+    "ja": "アプリ——該当しない項目",
+    "zh-Hans": "应用——不适用的项目"
   },
   "L'application, avec un compte": {
     "en": "The app, with an account",
@@ -583,6 +719,14 @@
     "ja": "アプリ（アカウントなし）",
     "zh-Hans": "应用：无账户时"
   },
+  "L'auteur a un **kératocône bilatéral sévère** : il voit à moins d'un dixième d'une vue normale, *avec* ses lunettes. Le mode sombre, le corps du texte à 21 px, le plancher de contraste à 6,4:1 — là où la norme WCAG demande 4,5 — ne sont pas des égards. Ce sont les conditions pour qu'il lise sa propre traduction.": {
+    "en": "The author has **severe bilateral keratoconus**: he sees less than a tenth of normal vision, *with* his glasses. Dark mode, body text at 21 px, the contrast floor of 6.4:1 — where the WCAG standard asks for 4.5 — are not courtesies. They are the conditions for him to read his own translation.",
+    "es": "El autor tiene un **queratocono bilateral severo**: ve menos de una décima parte de una vista normal, *con* sus gafas. El modo oscuro, el cuerpo del texto a 21 px, el umbral de contraste de 6,4:1 — donde la norma WCAG pide 4,5 — no son deferencias. Son las condiciones para que lea su propia traducción.",
+    "de": "Der Autor hat einen **schweren beidseitigen Keratokonus**: Er sieht weniger als ein Zehntel eines normalen Sehvermögens, *mit* seiner Brille. Der Dunkelmodus, der Fließtext in 21 px, die Kontrastuntergrenze von 6,4:1 — wo die WCAG-Norm 4,5 verlangt — sind keine Gefälligkeiten. Sie sind die Bedingung dafür, dass er seine eigene Übersetzung lesen kann.",
+    "he": "למחבר יש **קרטוקונוס דו־צדדי חמור**: הוא רואה פחות מעשירית מראייה תקינה, *עם* המשקפיים שלו. המצב הכהה, גוף הטקסט ב־21 px, רף הניגודיות של 6.4:1 — כשתקן WCAG דורש 4.5 — אינם מחוות של נימוס. אלה התנאים שבזכותם הוא יכול לקרוא את התרגום שלו עצמו.",
+    "ja": "作者は**重度の両眼性円錐角膜**です。眼鏡を*かけても*、正常な視力の10分の1にも届きません。ダークモード、21 pxの本文、6.4:1のコントラスト下限（WCAGが求めるのは4.5）は、配慮ではありません。作者が自分の翻訳を読むための条件です。",
+    "zh-Hans": "作者患有**严重的双眼圆锥角膜**：即使*戴着*眼镜，他的视力也不到正常视力的十分之一。深色模式、21 px 的正文、6.4:1 的对比度下限——而 WCAG 只要求 4.5——都不是照顾。它们是他能读自己译本的前提。"
+  },
   "L'installer": {
     "en": "Install it",
     "es": "Instálela",
@@ -598,6 +742,14 @@
     "he": "הבלתי־מתורגם",
     "ja": "翻訳不能語",
     "zh-Hans": "不可译词"
+  },
+  "L'or sur les peaux claires — 3,12:1": {
+    "en": "Gold on the light themes — 3.12:1",
+    "es": "El oro sobre los temas claros — 3,12:1",
+    "de": "Gold auf den hellen Designs — 3,12:1",
+    "he": "הזהב על ערכות המראה הבהירות — 3.12:1",
+    "ja": "明るいスキン上の金色——3.12:1",
+    "zh-Hans": "浅色外观上的金色——3.12:1"
   },
   "La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.": {
     "en": "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
@@ -654,6 +806,14 @@
     "he": "הערך המלא",
     "ja": "項目全体",
     "zh-Hans": "完整词条"
+  },
+  "La glose — 4,62:1": {
+    "en": "The gloss — 4.62:1",
+    "es": "La glosa — 4,62:1",
+    "de": "Die Glosse — 4,62:1",
+    "he": "הביאור — 4.62:1",
+    "ja": "注釈——4.62:1",
+    "zh-Hans": "注释——4.62:1"
   },
   "La liseuse": {
     "en": "The reader",
@@ -783,6 +943,14 @@
     "ja": "検索する語",
     "zh-Hans": "要查找的词"
   },
+  "Le mécanisme existe et il est **obligatoire** : une animation doit déclarer si elle s'efface quand le système demande moins de mouvement, sinon le code ne compile pas. Une règle qu'il faut se rappeler à chaque appel n'est pas une règle, c'est un pari répété.": {
+    "en": "The mechanism exists and it is **mandatory**: an animation must declare whether it turns off when the system asks for less motion, or the code does not compile. A rule you have to remember at every call is not a rule, it is a repeated bet.",
+    "es": "El mecanismo existe y es **obligatorio**: una animación debe declarar si se desactiva cuando el sistema pide menos movimiento; si no, el código no compila. Una regla que hay que recordar en cada llamada no es una regla, es una apuesta repetida.",
+    "de": "Der Mechanismus existiert und ist **verpflichtend**: Eine Animation muss angeben, ob sie ausgeblendet wird, wenn das System weniger Bewegung verlangt, sonst kompiliert der Code nicht. Eine Regel, an die man bei jedem Aufruf denken muss, ist keine Regel, sondern eine wiederholte Wette.",
+    "he": "המנגנון קיים והוא **חובה**: כל אנימציה חייבת להצהיר אם היא מתבטלת כשהמערכת מבקשת פחות תנועה, אחרת הקוד לא עובר הידור. כלל שצריך לזכור בכל קריאה אינו כלל, אלא הימור חוזר.",
+    "ja": "仕組みはすでにあり、**必須**です。各アニメーションは、システムが動きを減らすよう求めたときに消えるかどうかを宣言しなければならず、宣言がなければコードはコンパイルされません。呼び出すたびに思い出す必要がある規則は、規則ではなく、繰り返される賭けです。",
+    "zh-Hans": "这一机制已经存在，而且是**强制的**：每个动画都必须声明，当系统要求减少动态效果时它是否消失，否则代码无法编译。每次调用都得记着的规则不是规则，而是一次次重复的赌博。"
+  },
   "Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.": {
     "en": "The plan of the corpus is being reshaped: yesterday's address may name a part that has changed its name. The contents give today's.",
     "es": "El plan del corpus se reorganiza: una dirección de ayer puede nombrar una parte que ha cambiado de nombre. El índice dice las de hoy.",
@@ -799,6 +967,14 @@
     "ja": "なぜ",
     "zh-Hans": "缘由"
   },
+  "Le second niveau du texte, celui qui explique un mot, passe AA à 4,62 et rate le plancher du site. C'est le texte qu'on lit **quand on ne comprend pas**, donc celui qui mérite le plus de marge. Il reste dû.": {
+    "en": "The second level of the text, the one that explains a word, passes AA at 4.62 and misses the site's floor. It is the text you read **when you do not understand**, so the one that deserves the most margin. It is still owed.",
+    "es": "El segundo nivel del texto, el que explica una palabra, pasa AA con 4,62 y no alcanza el umbral del sitio. Es el texto que se lee **cuando no se entiende**, y por tanto el que más margen merece. Sigue pendiente.",
+    "de": "Die zweite Textebene, die ein Wort erklärt, besteht AA mit 4,62 und verfehlt die Untergrenze der Website. Es ist der Text, den man liest, **wenn man nicht versteht**, also der, der den meisten Spielraum verdient. Er steht noch aus.",
+    "he": "הרמה השנייה של הטקסט, זו שמסבירה מילה, עוברת AA עם 4.62 ולא מגיעה לרף של האתר. זה הטקסט שקוראים **כשלא מבינים**, ולכן הוא זה שמגיע לו המרווח הגדול ביותר. זה עדיין חוב פתוח.",
+    "ja": "語を説明するテキストの第2階層は、4.62でAAを満たしますが、サイトの下限には届きません。**わからないときに**読むテキストだからこそ、最も余裕が必要です。これはまだ未対応です。",
+    "zh-Hans": "文本的第二层，即解释词义的那一层，以 4.62 通过 AA，却达不到本站的下限。这是**看不懂时**才读的文字，所以最该留足余量。这一项仍然欠着。"
+  },
   "Le serveur écrit des journaux techniques — adresse IP, page demandée, code de réponse — que l'hébergeur conserve un temps limité. C'est le minimum nécessaire pour qu'un serveur fonctionne et pour repérer un abus.": {
     "en": "The server writes technical logs — IP address, requested page, response code — that the host keeps for a limited time. This is the minimum a server needs to run and to detect abuse.",
     "es": "El servidor escribe registros técnicos — dirección IP, página solicitada, código de respuesta — que el proveedor de alojamiento conserva durante un tiempo limitado. Es lo mínimo necesario para que un servidor funcione y para detectar un abuso.",
@@ -814,6 +990,14 @@
     "he": "האתר",
     "ja": "サイト",
     "zh-Hans": "网站"
+  },
+  "Le site est rendu par le serveur : le texte entier arrive dans la page, sans JavaScript. Un lecteur d'écran, un navigateur en mode texte ou une connexion qui coupe trouvent le corpus.": {
+    "en": "The site is rendered by the server: the whole text arrives in the page, without JavaScript. A screen reader, a text-mode browser, or a connection that drops still finds the corpus.",
+    "es": "El sitio se renderiza en el servidor: el texto completo llega en la página, sin JavaScript. Un lector de pantalla, un navegador en modo texto o una conexión que se corta encuentran el corpus.",
+    "de": "Die Website wird vom Server gerendert: Der gesamte Text kommt in der Seite an, ohne JavaScript. Ein Screenreader, ein Textbrowser oder eine abbrechende Verbindung finden den Korpus.",
+    "he": "האתר מרונדר בשרת: הטקסט כולו מגיע בדף, בלי JavaScript. קורא מסך, דפדפן במצב טקסט או חיבור שמתנתק — כולם מוצאים את הקורפוס.",
+    "ja": "サイトはサーバーでレンダリングされます。テキスト全体が、JavaScriptなしでページに届きます。スクリーンリーダーでも、テキストモードのブラウザでも、途切れがちな接続でも、コーパスにたどり着けます。",
+    "zh-Hans": "本站由服务器渲染：全部文本都随页面送达，无需 JavaScript。屏幕阅读器、文本模式浏览器，或时断时续的网络连接，都能读到语料。"
   },
   "Le site et l'application sont fournis sans garantie d'aucune sorte, expresse ou implicite. L'auteur n'est pas responsable d'une perte de données ni d'un dommage découlant de leur usage. Vos annotations vous appartiennent : gardez-en une copie si elles comptent.": {
     "en": "The site and the app are provided without warranty of any kind, express or implied. The author is not liable for any data loss or damage arising from their use. Your annotations belong to you: keep a copy if they matter.",
@@ -839,6 +1023,14 @@
     "ja": "サイトはあなたを追跡しません",
     "zh-Hans": "网站不会追踪您"
   },
+  "Le site se donne un plancher de **6,4:1**, au-dessus des 4,5 d'AA. Sa peau par défaut le tient partout. Les trois autres viennent de l'application, et deux lignes ne le tiennent pas.": {
+    "en": "The site sets itself a floor of **6.4:1**, above AA's 4.5. Its default theme meets it everywhere. The other three come from the app, and two lines do not meet it.",
+    "es": "El sitio se fija un umbral de **6,4:1**, por encima del 4,5 de AA. Su tema por defecto lo cumple en todas partes. Los otros tres vienen de la aplicación, y dos líneas no lo cumplen.",
+    "de": "Die Website setzt sich eine Untergrenze von **6,4:1**, über den 4,5 von AA. Ihr Standarddesign hält sie überall ein. Die drei anderen stammen aus der App, und zwei Zeilen halten sie nicht ein.",
+    "he": "האתר מציב לעצמו רף של **6.4:1**, מעל ה־4.5 של AA. ערכת המראה ברירת המחדל שלו עומדת בו בכל מקום. שלוש האחרות מגיעות מהאפליקציה, ושתי שורות לא עומדות בו.",
+    "ja": "サイトは**6.4:1**という下限を自らに課しています。AAの4.5を上回る値です。既定のスキンはどこでもこれを満たします。残る3つのスキンはアプリから来ており、2つの行がこれを満たしていません。",
+    "zh-Hans": "本站给自己定了 **6.4:1** 的下限，高于 AA 的 4.5。默认外观处处达标。另外三种来自应用，其中有两行没有达标。"
+  },
   "Le son du feu": {
     "en": "The sound of the fire",
     "es": "El sonido del fuego",
@@ -854,6 +1046,14 @@
     "he": "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
     "ja": "ONT聖書の今日の一節と、読者の集いがこれから担うもの。",
     "zh-Hans": "ONT圣经的每日经文，以及读者聚会将承载的内容。"
+  },
+  "Les autres pages utiles : l'[assistance](/fr/support) pour signaler une faute dans le texte, et la [politique de confidentialité](/fr/privacy) pour ce que l'application fait de vos données.": {
+    "en": "The other useful pages: [support](/fr/support) to report an error in the text, and the [privacy policy](/fr/privacy) for what the app does with your data.",
+    "es": "Las demás páginas útiles: la [asistencia](/fr/support) para señalar un error en el texto, y la [política de privacidad](/fr/privacy) para saber qué hace la aplicación con sus datos.",
+    "de": "Die anderen nützlichen Seiten: der [Support](/fr/support), um einen Fehler im Text zu melden, und die [Datenschutzerklärung](/fr/privacy) dazu, was die App mit Ihren Daten macht.",
+    "he": "דפים שימושיים נוספים: [התמיכה](/fr/support) כדי לדווח על טעות בטקסט, ו[מדיניות הפרטיות](/fr/privacy) כדי לדעת מה האפליקציה עושה בנתונים שלכם.",
+    "ja": "そのほかの役立つページ：本文の誤りを報告するには[サポート](/fr/support)を、アプリによるデータの扱いについては[プライバシーポリシー](/fr/privacy)をご覧ください。",
+    "zh-Hans": "其他有用的页面：[支持](/fr/support)，用于报告文本中的错误；[隐私政策](/fr/privacy)，说明应用如何处理您的数据。"
   },
   "Les caractères employés — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, et pour l'hébreu Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — sont diffusés sous [SIL Open Font License](https://openfontlicense.org). Leur texte de licence accompagne les fichiers, comme cette licence l'exige.": {
     "en": "The typefaces used — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, and for Hebrew Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — are distributed under the [SIL Open Font License](https://openfontlicense.org). Their license text accompanies the files, as that license requires.",
@@ -871,6 +1071,14 @@
     "ja": "変更について",
     "zh-Hans": "变更"
   },
+  "Les cinq couleurs de surlignage ont désormais chacune une **forme** — rond, carré, triangle, losange, hexagone — dans le sélecteur et dans la liste des surlignages. Une information portée par la seule couleur n'est pas portée pour tout le monde.": {
+    "en": "The five highlight colors now each have a **shape** — circle, square, triangle, diamond, hexagon — in the picker and in the list of highlights. Information carried by color alone is not carried for everyone.",
+    "es": "Los cinco colores de resaltado tienen ahora cada uno una **forma** — círculo, cuadrado, triángulo, rombo, hexágono — en el selector y en la lista de resaltados. Una información transmitida solo por el color no llega a todo el mundo.",
+    "de": "Die fünf Markierungsfarben haben jetzt jeweils eine **Form** — Kreis, Quadrat, Dreieck, Raute, Sechseck — in der Auswahl und in der Liste der Markierungen. Eine Information, die nur die Farbe trägt, erreicht nicht alle.",
+    "he": "לכל אחד מחמשת צבעי ההדגשה יש עכשיו **צורה** — עיגול, ריבוע, משולש, מעוין, משושה — בבורר וברשימת ההדגשות. מידע שמועבר בצבע בלבד לא מגיע לכולם.",
+    "ja": "5色のハイライトには、それぞれ**形**がつきました。丸、四角、三角、ひし形、六角形で、選択画面にもハイライトの一覧にも表示されます。色だけで伝える情報は、すべての人には伝わりません。",
+    "zh-Hans": "五种高亮颜色现在各有一个**形状**——圆形、方形、三角形、菱形、六边形——显示在选择器和高亮列表中。只靠颜色传达的信息，并不能传达给每一个人。"
+  },
   "Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.": {
     "en": "The five sounds French lacks, and how to read ḥokhmah, malʾakh or Chanokh without stumbling.",
     "es": "Los cinco sonidos que el francés no tiene, y cómo leer ḥokhmah, malʾakh o Chanokh sin equivocarse.",
@@ -878,6 +1086,22 @@
     "he": "חמשת הצלילים שאין בצרפתית, ואיך לקרוא ḥokhmah, malʾakh או Chanokh בלי לטעות.",
     "ja": "フランス語にない五つの音と、ḥokhmah、malʾakh、Chanokh を正しく読む方法。",
     "zh-Hans": "法语没有的五个音，以及如何准确读出 ḥokhmah、malʾakh 或 Chanokh。"
+  },
+  "Les deux écarts du site, et leurs chiffres": {
+    "en": "The site's two gaps, and their figures",
+    "es": "Las dos carencias del sitio y sus cifras",
+    "de": "Die zwei Lücken der Website und ihre Zahlen",
+    "he": "שני הפערים של האתר, והמספרים שלהם",
+    "ja": "サイトの2つの不足と、その数値",
+    "zh-Hans": "本站的两处差距及其数据"
+  },
+  "Les espacements se mettent à l'échelle avec le curseur du système, pas seulement les lettres : vingt-et-un emplacements du code lient leur mesure au corps du texte. Sans ça, un texte agrandi se tasse dans une boîte restée petite.": {
+    "en": "Spacing scales with the system slider, not just the letters: twenty-one places in the code tie their measurement to the body text. Without that, enlarged text crowds into a box that stayed small.",
+    "es": "Los espaciados se escalan con el control deslizante del sistema, no solo las letras: veintiún lugares del código vinculan su medida al cuerpo del texto. Sin eso, un texto agrandado se apretuja en una caja que se quedó pequeña.",
+    "de": "Die Abstände skalieren mit dem Systemregler, nicht nur die Buchstaben: Einundzwanzig Stellen im Code binden ihr Maß an den Fließtext. Ohne das drängt sich vergrößerter Text in einer Box, die klein geblieben ist.",
+    "he": "גם המרווחים משתנים לפי המחוון של המערכת, לא רק האותיות: עשרים ואחד מקומות בקוד קושרים את המידה שלהם לגודל גוף הטקסט. בלי זה, טקסט מוגדל נדחס בתוך תיבה שנשארה קטנה.",
+    "ja": "システムのスライダーに合わせて拡大されるのは、文字だけではありません。余白も拡大されます。コード内の21か所で、寸法が本文の文字サイズに連動しています。そうしなければ、大きくした文字が小さいままの枠に詰め込まれてしまいます。",
+    "zh-Hans": "随系统滑块缩放的不只是字母，间距也一样：代码中有二十一处把尺寸与正文字号绑定。不这样做，放大的文字就会挤在一个仍然很小的框里。"
   },
   "Les fontes": {
     "en": "Fonts",
@@ -967,6 +1191,14 @@
     "ja": "ヘブライ語・アラム語のコーパスを読む",
     "zh-Hans": "阅读希伯来文与亚兰文语料"
   },
+  "Mais le voile posé sur le verset lui-même reste une teinte seule : cinq surlignages dans un même chapitre ne se séparent pas encore à la lecture. La catégorie n'est donc pas déclarée.": {
+    "en": "But the tint laid over the verse itself is still color alone: five highlights in the same chapter cannot yet be told apart while reading. So the category is not declared.",
+    "es": "Pero el velo sobre el propio versículo sigue siendo solo un tono: cinco resaltados en un mismo capítulo todavía no se distinguen al leer. Por eso la categoría no está declarada.",
+    "de": "Doch der Schleier über dem Vers selbst bleibt reiner Farbton: Fünf Markierungen im selben Kapitel lassen sich beim Lesen noch nicht unterscheiden. Die Kategorie ist daher nicht deklariert.",
+    "he": "אבל הגוון שמונח על הפסוק עצמו הוא עדיין צבע בלבד: חמש הדגשות באותו פרק עוד לא נבדלות זו מזו בזמן הקריאה. לכן הקטגוריה לא מוצהרת.",
+    "ja": "ただし、聖句そのものに重ねる色は、まだ色だけです。同じ章にある5つのハイライトは、読んでいるときにまだ見分けられません。そのため、このカテゴリは申告していません。",
+    "zh-Hans": "但覆盖在语料本身上的底色仍然只有颜色：同一章里的五处高亮，阅读时还分辨不出来。因此该类别没有申报。"
+  },
   "Mentions et code source": {
     "en": "Notices and source code",
     "es": "Avisos y código fuente",
@@ -974,6 +1206,14 @@
     "he": "הודעות וקוד מקור",
     "ja": "表記とソースコード",
     "zh-Hans": "声明与源代码"
+  },
+  "Mouvement réduit": {
+    "en": "Reduced Motion",
+    "es": "Movimiento reducido",
+    "de": "Reduzierte Bewegung",
+    "he": "הפחתת תנועה",
+    "ja": "視差効果を減らす",
+    "zh-Hans": "减弱动态效果"
   },
   "Navigation de la liseuse": {
     "en": "Reader navigation",
@@ -1006,6 +1246,14 @@
     "he": "לא שם, לא תמונה, לא רשימת אנשי קשר ולא מזהה פרסום. הסיסמה שלכם אצל הספק לעולם אינה עוברת דרך האפליקציה.",
     "ja": "名前、写真、連絡先リスト、広告識別子は受け取りません。ご利用のサービスのパスワードがアプリを経由することもありません。",
     "zh-Hans": "不包括姓名、照片、通讯录或广告标识符。您在服务商处的密码从不经过本应用。"
+  },
+  "Non mesuré. Il faudrait un test réel pour le dire.": {
+    "en": "Not measured. It would take a real test to say.",
+    "es": "No medido. Haría falta una prueba real para decirlo.",
+    "de": "Nicht gemessen. Dafür bräuchte es einen echten Test.",
+    "he": "לא נמדד. כדי לקבוע צריך בדיקה אמיתית.",
+    "ja": "未測定です。判断するには実際のテストが必要です。",
+    "zh-Hans": "尚未测量。要下结论，需要真实测试。"
   },
   "Notes de traduction": {
     "en": "Translation notes",
@@ -1103,6 +1351,14 @@
     "ja": "ご請求はすべて[contact@ontbible.com](mailto:contact@ontbible.com)まで。CNIL（フランスのデータ保護機関）に申し立てることもできます。",
     "zh-Hans": "如有任何请求：[contact@ontbible.com](mailto:contact@ontbible.com)。您也可以向 CNIL（法国数据保护机构）提出申诉。"
   },
+  "Pourquoi ce projet y tient": {
+    "en": "Why this project cares",
+    "es": "Por qué este proyecto le da importancia",
+    "de": "Warum diesem Projekt das wichtig ist",
+    "he": "למה הפרויקט הזה מקפיד על כך",
+    "ja": "このプロジェクトがこだわる理由",
+    "zh-Hans": "这个项目为何如此看重这一点"
+  },
   "Prononcer l'hébreu translittéré": {
     "en": "Pronouncing transliterated Hebrew",
     "es": "Pronunciar el hebreo transliterado",
@@ -1127,6 +1383,14 @@
     "ja": "アプリで不具合が起きると、技術的なレポートがSentryに送られます。Sentryのサーバーはドイツにあります。レポートに含まれるのは、コールスタック、端末のモデル、OSのバージョンです。読んでいた本文やメモは含まれません。",
     "zh-Hans": "应用出现故障时，会向 Sentry 发送一份技术报告，其服务器位于德国。报告包含调用栈、设备型号和系统版本，不包含您当时阅读的文本，也不包含您的笔记。"
   },
+  "Quarante-et-une étiquettes d'accessibilité sont posées, sur neuf fichiers. C'est insuffisant pour affirmer que les quatre tâches se font sans voir l'écran. Ce qui reste : étendre les étiquettes, puis tester l'application VoiceOver allumé, et publier le résultat ici.": {
+    "en": "Forty-one accessibility labels are in place, across nine files. That is not enough to claim that the four tasks can be done without seeing the screen. What remains: extend the labels, then test the app with VoiceOver on, and publish the result here.",
+    "es": "Hay cuarenta y una etiquetas de accesibilidad colocadas, en nueve archivos. Es insuficiente para afirmar que las cuatro tareas se hacen sin ver la pantalla. Lo que queda: ampliar las etiquetas, luego probar la aplicación con VoiceOver activado y publicar el resultado aquí.",
+    "de": "Einundvierzig Barrierefreiheits-Labels sind gesetzt, verteilt auf neun Dateien. Das reicht nicht, um zu behaupten, dass sich die vier Aufgaben ohne Blick auf den Bildschirm erledigen lassen. Was bleibt: die Labels erweitern, dann die App mit eingeschaltetem VoiceOver testen und das Ergebnis hier veröffentlichen.",
+    "he": "ארבעים ואחת תוויות נגישות הוצבו, בתשעה קבצים. זה לא מספיק כדי לטעון שאפשר לבצע את ארבע המשימות בלי לראות את המסך. מה שנותר: להרחיב את התוויות, לבדוק את האפליקציה כש־VoiceOver פועל, ולפרסם כאן את התוצאה.",
+    "ja": "アクセシビリティラベルは、9つのファイルに41個設定しています。これでは、画面を見ずに4つのタスクを行えるとは言えません。残る作業は、ラベルを増やし、VoiceOverをオンにしてアプリをテストし、その結果をここで公開することです。",
+    "zh-Hans": "目前在九个文件中设置了四十一个无障碍标签。这还不足以断言四项任务可以在不看屏幕的情况下完成。接下来要做的是：扩充标签，然后在开启 VoiceOver 的状态下测试应用，并在此公布结果。"
+  },
   "Quelque chose s'est mal passé de notre côté. Réessayez.": {
     "en": "Something went wrong on our side. Try again.",
     "es": "Algo salió mal de nuestro lado. Inténtelo de nuevo.",
@@ -1134,6 +1398,14 @@
     "he": "משהו השתבש אצלנו. נסו שוב.",
     "ja": "こちら側で問題が発生しました。もう一度お試しください。",
     "zh-Hans": "我们这边出了点问题。请重试。"
+  },
+  "Rapports calculés sur la palette réelle, et **recalculés pour cette page** avant d'y être écrits :": {
+    "en": "Ratios calculated on the real palette, and **recalculated for this page** before being written here:",
+    "es": "Proporciones calculadas sobre la paleta real, y **recalculadas para esta página** antes de escribirse aquí:",
+    "de": "Verhältnisse, berechnet auf der echten Palette und **für diese Seite neu berechnet**, bevor sie hier stehen:",
+    "he": "יחסים שחושבו על הפלטה האמיתית, ו**חושבו מחדש עבור הדף הזה** לפני שנכתבו בו:",
+    "ja": "実際のパレットで計算し、ここに記す前に**このページのために再計算した**比率です：",
+    "zh-Hans": "以下比值基于实际配色计算，并在写入前**为本页重新计算**过："
   },
   "Rechercher dans le corpus": {
     "en": "Search the corpus",
@@ -1199,6 +1471,30 @@
     "ja": "パスキーでサインイン",
     "zh-Hans": "使用通行密钥登录"
   },
+  "Si cette valeur vous gêne, les deux peaux sombres tiennent 9,83 et 10,42 — et le dire ici sert à ce que vous sachiez quoi choisir.": {
+    "en": "If this value bothers you, the two dark themes reach 9.83 and 10.42 — and saying so here is so that you know what to choose.",
+    "es": "Si este valor le molesta, los dos temas oscuros alcanzan 9,83 y 10,42 — y decirlo aquí sirve para que sepa qué elegir.",
+    "de": "Wenn Sie dieser Wert stört: Die zwei dunklen Designs erreichen 9,83 und 10,42 — und es hier zu sagen, dient dazu, dass Sie wissen, was Sie wählen können.",
+    "he": "אם הערך הזה מפריע לכם, שתי ערכות המראה הכהות עומדות על 9.83 ועל 10.42 — ואנחנו אומרים את זה כאן כדי שתדעו מה לבחור.",
+    "ja": "この値が見づらい場合、2つのダークスキンは9.83と10.42です——ここに書くのは、どれを選べばよいかわかるようにするためです。",
+    "zh-Hans": "如果这个数值让您不适，两种深色外观分别达到 9.83 和 10.42——写在这里，是为了让您知道该选哪种。"
+  },
+  "Si quelque chose vous bloque": {
+    "en": "If something blocks you",
+    "es": "Si algo le bloquea",
+    "de": "Wenn Sie etwas blockiert",
+    "he": "אם משהו חוסם אתכם",
+    "ja": "何かが妨げになっている場合",
+    "zh-Hans": "如果有什么阻碍了您"
+  },
+  "Si quelque chose vous bloque, écrivez à [contact@ontbible.com](mailto:contact@ontbible.com). Dites ce que vous utilisiez et ce qui n'a pas marché. Un blocage d'accessibilité passe avant le reste.": {
+    "en": "If something blocks you, write to [contact@ontbible.com](mailto:contact@ontbible.com). Say what you were using and what did not work. An accessibility blocker comes before everything else.",
+    "es": "Si algo le bloquea, escriba a [contact@ontbible.com](mailto:contact@ontbible.com). Diga qué estaba usando y qué no funcionó. Un bloqueo de accesibilidad pasa por delante de todo lo demás.",
+    "de": "Wenn Sie etwas blockiert, schreiben Sie an [contact@ontbible.com](mailto:contact@ontbible.com). Sagen Sie, was Sie benutzt haben und was nicht funktioniert hat. Ein Barrierefreiheitsproblem geht allem anderen vor.",
+    "he": "אם משהו חוסם אתכם, כתבו אל [contact@ontbible.com](mailto:contact@ontbible.com). ספרו במה השתמשתם ומה לא עבד. חסם נגישות קודם לכל השאר.",
+    "ja": "何かが妨げになっている場合は、[contact@ontbible.com](mailto:contact@ontbible.com)までご連絡ください。何を使っていて、何がうまくいかなかったかをお書きください。アクセシビリティの問題は、ほかの何よりも優先します。",
+    "zh-Hans": "如果有什么阻碍了您，请写信至 [contact@ontbible.com](mailto:contact@ontbible.com)。请说明您当时在用什么，以及哪里出了问题。无障碍方面的障碍优先于其他一切。"
+  },
   "Si vous l'activez, l'app envoie à La Bible ONT **un identifiant d'appareil fourni par Apple** — un jeton, et rien d'autre. Il permet à Apple de vous livrer une notification au moment où un texte paraît.": {
     "en": "If you turn it on, the app sends ONT Bible **a device identifier provided by Apple** — a token, and nothing else. It lets Apple deliver a notification to you when a text is published.",
     "es": "Si lo activa, la aplicación envía a La Biblia ONT **un identificador de dispositivo proporcionado por Apple** — un token, y nada más. Permite a Apple entregarle una notificación en el momento en que se publica un texto.",
@@ -1239,6 +1535,22 @@
     "ja": "消音",
     "zh-Hans": "已静音"
   },
+  "Sur Mac, le réglage système de taille de texte d'iOS n'existe pas — c'est le curseur de l'application qui s'en charge, et il fonctionne des deux côtés. L'application y ajoute son propre réglage d'échelle d'interface, au clavier.": {
+    "en": "On Mac, the iOS system text size setting does not exist — the app's slider takes care of it, and it works on both. The app adds its own interface scale setting, from the keyboard.",
+    "es": "En Mac, el ajuste de tamaño de texto del sistema de iOS no existe — el control deslizante de la aplicación se encarga de ello, y funciona en ambos. La aplicación añade su propio ajuste de escala de interfaz, con el teclado.",
+    "de": "Auf dem Mac gibt es die Systemeinstellung für die Textgröße von iOS nicht — der Schieberegler der App übernimmt das, und er funktioniert auf beiden. Die App ergänzt eine eigene Einstellung für die Skalierung der Oberfläche, per Tastatur.",
+    "he": "ב־Mac אין את הגדרת גודל הטקסט של המערכת שקיימת ב־iOS — המחוון של האפליקציה ממלא את התפקיד הזה, והוא עובד בשתי הפלטפורמות. שם האפליקציה מוסיפה גם הגדרה משלה לקנה המידה של הממשק, מהמקלדת.",
+    "ja": "Macには、iOSにあるシステムの文字サイズ設定がありません。その役目はアプリのスライダーが担い、どちらでも機能します。さらにMacでは、キーボードで操作する独自のインターフェイス拡大設定も加わります。",
+    "zh-Hans": "Mac 上没有 iOS 那样的系统文字大小设置——由应用的滑块来承担，而且它在两边都能用。应用还在 Mac 上加入了自己的界面缩放设置，可用键盘操作。"
+  },
+  "Sur parchemin, l'or des titres de section donne 3,12:1. C'est sous AA, et il porte du texte courant : ce n'est pas une dette d'ornement.": {
+    "en": "On parchment, the gold of the section titles gives 3.12:1. That is below AA, and it carries running text: this is not an ornamental debt.",
+    "es": "Sobre pergamino, el oro de los títulos de sección da 3,12:1. Está por debajo de AA, y lleva texto corriente: no es una deuda de ornamento.",
+    "de": "Auf Pergament ergibt das Gold der Abschnittstitel 3,12:1. Das liegt unter AA, und es trägt Fließtext: Das ist keine dekorative Schuld.",
+    "he": "על ערכת הקלף, הזהב של כותרות הסעיפים נותן 3.12:1. זה מתחת ל־AA, והוא נושא טקסט רגיל: זה לא חוב של קישוט.",
+    "ja": "羊皮紙のスキンでは、セクション見出しの金色が3.12:1です。AAを下回り、しかも通常のテキストに使われています。装飾の負債ではありません。",
+    "zh-Hans": "在羊皮纸外观上，章节标题的金色只有 3.12:1。这低于 AA，而且它承载的是正文文字：这不是装饰上的欠账。"
+  },
   "Taille du texte": {
     "en": "Text size",
     "es": "Tamaño del texto",
@@ -1246,6 +1558,22 @@
     "he": "גודל הטקסט",
     "ja": "文字サイズ",
     "zh-Hans": "文字大小"
+  },
+  "Texte agrandi": {
+    "en": "Larger Text",
+    "es": "Texto más grande",
+    "de": "Größerer Text",
+    "he": "טקסט גדול יותר",
+    "ja": "さらに大きな文字",
+    "zh-Hans": "更大字体"
+  },
+  "Thème sombre": {
+    "en": "Dark Interface",
+    "es": "Interfaz oscura",
+    "de": "Dunkle Oberfläche",
+    "he": "ממשק כהה",
+    "ja": "ダークインターフェイス",
+    "zh-Hans": "深色界面"
   },
   "Toujours ouvrir dans l'app": {
     "en": "Always open in the app",
@@ -1270,6 +1598,22 @@
     "he": "תרגום בעבודה",
     "ja": "翻訳中",
     "zh-Hans": "翻译中"
+  },
+  "Trois des neuf catégories de l'étiquette d'Apple sont déclarées, et chacune repose sur un relevé dans le code, pas sur une impression.": {
+    "en": "Three of the nine categories on Apple's label are declared, and each rests on a check in the code, not on an impression.",
+    "es": "Tres de las nueve categorías de la etiqueta de Apple están declaradas, y cada una se apoya en una verificación en el código, no en una impresión.",
+    "de": "Drei der neun Kategorien von Apples Label sind deklariert, und jede beruht auf einer Prüfung im Code, nicht auf einem Eindruck.",
+    "he": "שלוש מתוך תשע הקטגוריות של התווית של Apple מוצהרות, וכל אחת מהן נשענת על בדיקה בקוד, לא על התרשמות.",
+    "ja": "Appleのラベルにある9つのカテゴリのうち、3つを申告しています。いずれも印象ではなく、コードの確認に基づいています。",
+    "zh-Hans": "Apple 标签的九个类别中，有三个已申报，每一个都基于对代码的核查，而不是凭印象。"
+  },
+  "Trois versions réelles ont été mises sous l'œil de l'auteur — 3,11, puis 4,50 qui passe AA, puis 6,40 qui tient le plancher, à teinte et saturation constantes. **Il a gardé la première**, en demandant qu'elle soit notée. C'est son œil qui tranche, puisque c'est lui qui lit.": {
+    "en": "Three real versions were put before the author's eyes — 3.11, then 4.50 which passes AA, then 6.40 which meets the floor, at constant hue and saturation. **He kept the first**, and asked that it be noted. His eye decides, since he is the one who reads.",
+    "es": "Se pusieron ante los ojos del autor tres versiones reales — 3,11, luego 4,50 que pasa AA, luego 6,40 que cumple el umbral, con tono y saturación constantes. **Se quedó con la primera**, y pidió que se dejara constancia. Es su ojo el que decide, puesto que es él quien lee.",
+    "de": "Drei echte Versionen wurden dem Autor vorgelegt — 3,11, dann 4,50, das AA besteht, dann 6,40, das die Untergrenze hält, bei gleichem Farbton und gleicher Sättigung. **Er hat die erste behalten** und darum gebeten, dass dies vermerkt wird. Sein Auge entscheidet, denn er ist es, der liest.",
+    "he": "שלוש גרסאות אמיתיות הוצגו לעיני המחבר — 3.11, אחר כך 4.50 שעוברת AA, ואחר כך 6.40 שעומדת ברף, בגוון וברוויה קבועים. **הוא בחר בראשונה**, וביקש שזה יירשם. העין שלו מכריעה, כי הוא זה שקורא.",
+    "ja": "色相と彩度を変えずに作った実際の3つの版を、作者に見てもらいました。3.11、AAを満たす4.50、下限を満たす6.40です。**作者は最初の版を選び**、そのことを記録するよう求めました。読むのは作者なので、判断するのは作者の目です。",
+    "zh-Hans": "我们把三个真实版本摆到作者眼前——3.11，然后是通过 AA 的 4.50，再是达到下限的 6.40，色相和饱和度保持不变。**他留下了第一个**，并要求把这一点记下来。由他的眼睛来定，因为读的人是他。"
   },
   "Un brouillon peut changer, y compris sur un terme. Ne le citez pas comme un texte établi.": {
     "en": "A draft can change, including on a term. Do not cite it as an established text.",
@@ -1335,6 +1679,14 @@
     "ja": "特別な配慮",
     "zh-Hans": "特别的防护"
   },
+  "Une règle en est sortie, et elle vaut au-delà du chiffre : **distinguer deux niveaux de texte par l'inclinaison est le pire choix possible**. Un italique se lit à la pente de ses jambages — exactement ce qu'un halo efface. Ce qui tient est la couleur, la taille, l'air autour.": {
+    "en": "A rule came out of it, and it holds beyond the figure: **distinguishing two levels of text by slant is the worst possible choice**. An italic reads by the angle of its strokes — exactly what a halo erases. What holds is color, size, space around.",
+    "es": "De ahí salió una regla, y vale más allá de la cifra: **distinguir dos niveles de texto por la inclinación es la peor elección posible**. Una cursiva se lee por la pendiente de sus astas — justo lo que un halo borra. Lo que funciona es el color, el tamaño, el aire alrededor.",
+    "de": "Daraus ist eine Regel entstanden, und sie gilt über die Zahl hinaus: **Zwei Textebenen durch Neigung zu unterscheiden, ist die schlechteste mögliche Wahl**. Eine Kursive liest man an der Schräge ihrer Striche — genau das, was ein Lichthof auslöscht. Was trägt, sind Farbe, Größe, Raum drumherum.",
+    "he": "יצא מזה כלל, והוא תקף מעבר למספר: **להבחין בין שתי רמות טקסט באמצעות הטיה זו הבחירה הגרועה ביותר**. אות נטויה נקראת לפי שיפוע הקווים שלה — בדיוק מה שהילה מוחקת. מה שעובד הוא הצבע, הגודל, והמרווח מסביב.",
+    "ja": "ここから一つの規則が生まれました。この数値を超えて通用する規則です。**2つの階層のテキストを傾きで区別するのは、考えうる最悪の選択です**。イタリック体は縦画の傾きで読まれます——それこそ、光のにじみが消してしまうものです。有効なのは、色、大きさ、周りの余白です。",
+    "zh-Hans": "由此得出一条规则，它的意义超出这个数字：**用倾斜来区分两个层级的文字，是最糟糕的选择**。斜体靠笔画的倾斜来辨认——而这恰恰是光晕会抹掉的。真正管用的是颜色、大小和周围的留白。"
+  },
   "Une seule adresse, pour tout : [contact@ontbible.com](mailto:contact@ontbible.com).": {
     "en": "One address, for everything: [contact@ontbible.com](mailto:contact@ontbible.com).",
     "es": "Una sola dirección, para todo: [contact@ontbible.com](mailto:contact@ontbible.com).",
@@ -1366,6 +1718,14 @@
     "he": "פסוקים נבחרים",
     "ja": "選択した節",
     "zh-Hans": "已选经节"
+  },
+  "VoiceOver": {
+    "en": "VoiceOver",
+    "es": "VoiceOver",
+    "de": "VoiceOver",
+    "he": "VoiceOver",
+    "ja": "VoiceOver",
+    "zh-Hans": "VoiceOver"
   },
   "Vos données": {
     "en": "Your data",
@@ -1447,6 +1807,14 @@
     "ja": "ご自身のデータについて、開示、訂正、削除、読み取り可能な形式での書き出しを請求できます。アプリからアカウントを削除すると、同期されたデータは消去されます。端末に残ったデータは、アプリとともに消えます。",
     "zh-Hans": "您可以要求查阅、更正、删除您的数据，或以可读格式导出。在应用中删除账户会清除已同步的数据；留在您设备上的数据会随应用一同消失。"
   },
+  "WCAG demande 4,5:1 pour du texte courant. Les trois passent.": {
+    "en": "WCAG asks for 4.5:1 for running text. All three pass.",
+    "es": "WCAG pide 4,5:1 para texto corriente. Las tres pasan.",
+    "de": "WCAG verlangt 4,5:1 für Fließtext. Alle drei bestehen.",
+    "he": "WCAG דורש 4.5:1 לטקסט רגיל. שלושתם עוברים.",
+    "ja": "WCAGは通常のテキストに4.5:1を求めています。3つともこれを満たしています。",
+    "zh-Hans": "WCAG 要求正文文字达到 4.5:1。三项都达标。"
+  },
   "[La glose]": {
     "en": "[The gloss]",
     "es": "[La glosa]",
@@ -1462,6 +1830,14 @@
     "he": "[contact@ontbible.com](mailto:contact@ontbible.com)",
     "ja": "[contact@ontbible.com](mailto:contact@ontbible.com)",
     "zh-Hans": "[contact@ontbible.com](mailto:contact@ontbible.com)"
+  },
+  "aucun blanc pur : sur une dalle OLED, un texte blanc sur du noir déborde et les lettres se dédoublent": {
+    "en": "no pure white: on an OLED panel, white text on black bleeds and the letters double",
+    "es": "ningún blanco puro: en una pantalla OLED, un texto blanco sobre negro se desborda y las letras se desdoblan",
+    "de": "kein reines Weiß: Auf einem OLED-Display überstrahlt weißer Text auf Schwarz, und die Buchstaben verdoppeln sich",
+    "he": "אין לבן טהור: על מסך OLED, טקסט לבן על רקע שחור זולג והאותיות נראות כפולות",
+    "ja": "純白は使いません：OLEDパネルでは、黒地の白い文字がにじみ、文字が二重に見えます",
+    "zh-Hans": "不用纯白：在 OLED 屏幕上，黑底白字会溢出，字母会出现重影"
   },
   "brouillon": {
     "en": "draft",
@@ -1495,6 +1871,14 @@
     "ja": "原語",
     "zh-Hans": "原文"
   },
+  "le **corps à 21 px** et non 16, parce que la fonte a une chasse étroite et que du texte clair sur un fond sombre paraît plus petit qu'il ne l'est": {
+    "en": "**body text at 21 px** rather than 16, because the typeface is narrow and light text on a dark background looks smaller than it is",
+    "es": "el **cuerpo a 21 px** y no a 16, porque la tipografía es estrecha y un texto claro sobre fondo oscuro parece más pequeño de lo que es",
+    "de": "der **Fließtext in 21 px** statt 16, weil die Schrift schmal läuft und heller Text auf dunklem Grund kleiner wirkt, als er ist",
+    "he": "**גוף טקסט ב־21 px** ולא 16, כי לגופן יש רוחב צר, וטקסט בהיר על רקע כהה נראה קטן ממה שהוא באמת",
+    "ja": "**本文は21 px**で、16ではありません。このフォントは字幅が狭く、暗い背景の明るい文字は実際より小さく見えるからです",
+    "zh-Hans": "**正文 21 px**，而不是 16，因为这款字体字宽较窄，而深色背景上的浅色文字看起来比实际更小"
+  },
   "le nom propre hébreu": {
     "en": "the Hebrew proper name",
     "es": "el nombre propio hebreo",
@@ -1527,6 +1911,14 @@
     "ja": "ウィジェットと閲覧は機内モードでも動きます。",
     "zh-Hans": "小组件和阅读在飞行模式下也能使用。"
   },
+  "les animations s'effacent quand le système demande moins de mouvement": {
+    "en": "animations turn off when the system asks for less motion",
+    "es": "las animaciones se desactivan cuando el sistema pide menos movimiento",
+    "de": "Animationen werden ausgeblendet, wenn das System weniger Bewegung verlangt",
+    "he": "האנימציות נעלמות כשהמערכת מבקשת פחות תנועה",
+    "ja": "システムが動きを減らすよう求めると、アニメーションは消えます",
+    "zh-Hans": "当系统要求减少动态效果时，动画随之消失"
+  },
   "les parutions vous sont signalées **sans rien envoyer**, tant que vous n'activez pas les notifications distantes : l'app compare le corpus qu'elle vient de télécharger à ce qu'elle en savait, et vous prévient elle-même ;": {
     "en": "new releases are announced to you **without sending anything**, as long as you do not turn on remote notifications: the app compares the corpus it has just downloaded with what it knew of it, and tells you itself;",
     "es": "las nuevas publicaciones se le señalan **sin enviar nada**, mientras no active las notificaciones remotas: la aplicación compara el corpus que acaba de descargar con lo que sabía de él, y le avisa ella misma;",
@@ -1543,6 +1935,14 @@
     "ja": "ヘブライ語の固有名詞",
     "zh-Hans": "希伯来专有名词"
   },
+  "or sombre sur le fond profond — **5,72:1**, niveau AA": {
+    "en": "dark gold on the deep background — **5.72:1**, level AA",
+    "es": "oro oscuro sobre el fondo profundo — **5,72:1**, nivel AA",
+    "de": "dunkles Gold auf dem tiefen Hintergrund — **5,72:1**, Stufe AA",
+    "he": "זהב כהה על הרקע העמוק — **5.72:1**, רמת AA",
+    "ja": "濃い背景の上の暗い金色——**5.72:1**、AAレベル",
+    "zh-Hans": "深色底上的暗金色——**5.72:1**，AA 级"
+  },
   "publics": {
     "en": "public",
     "es": "públicos",
@@ -1551,6 +1951,38 @@
     "ja": "公開",
     "zh-Hans": "公开"
   },
+  "texte or sur le bordeaux de la marque — **7,97:1**, niveau AAA": {
+    "en": "gold text on the brand burgundy — **7.97:1**, level AAA",
+    "es": "texto oro sobre el burdeos de la marca — **7,97:1**, nivel AAA",
+    "de": "goldener Text auf dem Bordeaux der Marke — **7,97:1**, Stufe AAA",
+    "he": "טקסט זהוב על הבורדו של המותג — **7.97:1**, רמת AAA",
+    "ja": "ブランドのボルドー上の金色の文字——**7.97:1**、AAAレベル",
+    "zh-Hans": "品牌酒红色上的金色文字——**7.97:1**，AAA 级"
+  },
+  "texte or sur le fond profond — **10,42:1**, niveau AAA": {
+    "en": "gold text on the deep background — **10.42:1**, level AAA",
+    "es": "texto oro sobre el fondo profundo — **10,42:1**, nivel AAA",
+    "de": "goldener Text auf dem tiefen Hintergrund — **10,42:1**, Stufe AAA",
+    "he": "טקסט זהוב על הרקע העמוק — **10.42:1**, רמת AAA",
+    "ja": "濃い背景の上の金色の文字——**10.42:1**、AAAレベル",
+    "zh-Hans": "深色底上的金色文字——**10.42:1**，AAA 级"
+  },
+  "toute la feuille de style en unités relatives : le zoom et la taille de police du navigateur commandent réellement": {
+    "en": "the whole stylesheet in relative units: the browser's zoom and font size are really in control",
+    "es": "toda la hoja de estilos en unidades relativas: el zoom y el tamaño de letra del navegador mandan de verdad",
+    "de": "das gesamte Stylesheet in relativen Einheiten: Zoom und Schriftgröße des Browsers greifen wirklich",
+    "he": "כל גיליון הסגנונות ביחידות יחסיות: הזום וגודל הגופן של הדפדפן באמת שולטים",
+    "ja": "スタイルシートはすべて相対単位です：ブラウザのズームとフォントサイズの設定が、実際に効きます",
+    "zh-Hans": "整个样式表都使用相对单位：浏览器的缩放和字号设置真正起作用"
+  },
+  "un **curseur de taille** pour le corpus, et pour le corpus seulement — agrandir le texte ne doit pas faire enfler les boutons autour": {
+    "en": "a **size slider** for the corpus, and for the corpus only — enlarging the text must not make the buttons around it swell",
+    "es": "un **control de tamaño** para el corpus, y solo para el corpus — agrandar el texto no debe hinchar los botones de alrededor",
+    "de": "ein **Größenregler** für den Korpus, und nur für den Korpus — den Text zu vergrößern, darf die Schaltflächen ringsum nicht aufblähen",
+    "he": "**מחוון גודל** לקורפוס, ולקורפוס בלבד — הגדלת הטקסט לא אמורה לנפח את הכפתורים שמסביב",
+    "ja": "コーパスのための、コーパスだけの**サイズスライダー**——文字を大きくしても、周りのボタンまで大きくなってはいけません",
+    "zh-Hans": "供语料使用、且只供语料使用的**字号滑块**——放大文字不应让周围的按钮跟着变大"
+  },
   "un **identifiant stable** chez ce fournisseur — une chaîne opaque qui ne dit rien de vous ;": {
     "en": "a **stable identifier** at that provider — an opaque string that says nothing about you;",
     "es": "un **identificador estable** en ese proveedor — una cadena opaca que no dice nada de usted;",
@@ -1558,6 +1990,14 @@
     "he": "**מזהה קבוע** אצל אותו ספק — מחרוזת אטומה שאינה אומרת דבר עליכם;",
     "ja": "そのサービスでの**固定の識別子**。あなたについて何も語らない、意味を持たない文字列です。",
     "zh-Hans": "该服务商处的**固定标识符**——一串不透露您任何信息的不透明字符；"
+  },
+  "un réglage d'interligne, et un pour couper ou non les mots": {
+    "en": "a line spacing setting, and one to hyphenate words or not",
+    "es": "un ajuste de interlineado, y otro para cortar o no las palabras",
+    "de": "eine Einstellung für den Zeilenabstand und eine, um Wörter zu trennen oder nicht",
+    "he": "הגדרה של מרווח בין שורות, ואחת שקובעת אם לחלק מילים בסוף שורה",
+    "ja": "行間の設定と、単語をハイフンで区切るかどうかの設定",
+    "zh-Hans": "行距设置，以及是否断词的设置"
   },
   "vos notes ;": {
     "en": "your notes;",
@@ -1614,6 +2054,14 @@
     "he": "כתיבת הערה",
     "ja": "メモを書く",
     "zh-Hans": "写笔记"
+  },
+  "Écrivez à [contact@ontbible.com](mailto:contact@ontbible.com). Aucun délai n'est promis — le projet est porté par une personne — mais tout ce qui arrive est lu, et un blocage d'accessibilité passe devant le reste.": {
+    "en": "Write to [contact@ontbible.com](mailto:contact@ontbible.com). No response time is promised — the project is carried by one person — but everything that arrives is read, and an accessibility blocker goes ahead of everything else.",
+    "es": "Escriba a [contact@ontbible.com](mailto:contact@ontbible.com). No se promete ningún plazo — el proyecto lo lleva una sola persona — pero todo lo que llega se lee, y un bloqueo de accesibilidad pasa delante de todo lo demás.",
+    "de": "Schreiben Sie an [contact@ontbible.com](mailto:contact@ontbible.com). Eine Frist wird nicht versprochen — das Projekt wird von einer Person getragen —, aber alles, was ankommt, wird gelesen, und ein Barrierefreiheitsproblem geht allem anderen vor.",
+    "he": "כתבו אל [contact@ontbible.com](mailto:contact@ontbible.com). לא מובטח זמן תגובה — את הפרויקט מוביל אדם אחד — אבל כל מה שמגיע נקרא, וחסם נגישות קודם לכל השאר.",
+    "ja": "[contact@ontbible.com](mailto:contact@ontbible.com)までご連絡ください。返信の期限はお約束できません——このプロジェクトは一人で運営しています——が、届いたものはすべて読みます。アクセシビリティの問題は、ほかより先に対応します。",
+    "zh-Hans": "请写信至 [contact@ontbible.com](mailto:contact@ontbible.com)。我们不承诺回复时限——这个项目由一个人维持——但收到的每一封都会阅读，无障碍方面的障碍会优先处理。"
   },
   "Ḥuqqot — ce qui est gravé et demeure": {
     "en": "Ḥuqqot — what is engraved and remains",

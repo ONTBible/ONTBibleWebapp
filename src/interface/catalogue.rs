@@ -5,6 +5,24 @@
 
 pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     // site
+    ("**Sous-titres** et **audiodescription** : l'application ne porte ni vidéo ni audio. Ces deux cases restent vides parce qu'elles ne s'appliquent pas, et non parce qu'il manque quelque chose.", [
+        "**Captions** and **Audio Descriptions**: the app carries no video and no audio. These two boxes stay empty because they do not apply, not because something is missing.",
+        "**Subtítulos** y **Audiodescripción**: la aplicación no contiene ni vídeo ni audio. Estas dos casillas quedan vacías porque no se aplican, no porque falte algo.",
+        "**Untertitel** und **Audiobeschreibungen**: Die App enthält weder Video noch Audio. Diese beiden Felder bleiben leer, weil sie nicht zutreffen, und nicht, weil etwas fehlt.",
+        "**כתוביות** ו**תיאור קולי**: באפליקציה אין וידאו ואין שמע. שתי התיבות האלה נשארות ריקות כי הן לא רלוונטיות, ולא כי משהו חסר.",
+        "**字幕**と**オーディオディスクリプション**：このアプリには動画も音声もありません。この2つの項目が空欄なのは該当しないからで、何かが欠けているからではありません。",
+        "**字幕**和**音频描述**：本应用不含视频，也不含音频。这两项留空，是因为它们不适用，而不是因为缺了什么。",
+    ]),
+    // site
+    ("**sept fontes de lecture** : une fonte n'est pas un goût quand on lit mal — l'œil qui bute sur une romane à fort contraste ne bute pas sur une linéale", [
+        "**seven reading typefaces**: a typeface is not a matter of taste when you read poorly — an eye that stumbles on a high-contrast serif does not stumble on a sans-serif",
+        "**siete tipografías de lectura**: una tipografía no es cuestión de gusto cuando se lee mal — el ojo que tropieza con una romana de alto contraste no tropieza con una de palo seco",
+        "**sieben Leseschriften**: Eine Schrift ist keine Geschmacksfrage, wenn man schlecht liest — ein Auge, das an einer kontrastreichen Antiqua hängen bleibt, bleibt an einer Grotesk nicht hängen",
+        "**שבעה גופני קריאה**: כשקוראים בקושי, גופן הוא לא עניין של טעם — עין שנתקלת בקושי בגופן סריפי עם ניגוד חזק לא נתקלת בו בגופן ללא סריפים",
+        "**7種類の読書用フォント**：読むことが困難なとき、フォントは好みの問題ではありません——コントラストの強いセリフ体でつまずく目も、サンセリフ体ではつまずきません",
+        "**七种阅读字体**：对阅读困难的人来说，字体不是品味问题——在高对比度衬线体上磕绊的眼睛，在无衬线体上不会磕绊",
+    ]),
+    // site
     (". La traduction est en cours.", [
         ". The translation is in progress.",
         ". La traducción está en curso.",
@@ -103,6 +121,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "返信期限はお約束しません。このプロジェクトは一人で運営しており、常時対応をうたえば、忙しい月には破られる約束になります。届いたものはすべて読みます。",
         "不承诺回复时限。这个项目由一个人承担，宣称随时有人值守，就是许下一个忙碌的月份便会打破的承诺。收到的每一封都会读。",
     ]),
+    // site
+    ("Aucune couleur n'est écrite en blanc ou noir en dur, et rien dans la configuration ne force le thème clair : l'application suit le système. La liseuse propose en plus quatre peaux — parchemin, clair, sombre, mystique.", [
+        "No color is hard-coded as white or black, and nothing in the configuration forces the light theme: the app follows the system. The reading view also offers four themes — Parchment, Light, Dark, Mystique.",
+        "Ningún color está fijado en blanco o negro en el código, y nada en la configuración fuerza el tema claro: la aplicación sigue al sistema. La vista de lectura ofrece además cuatro temas — Pergamino, Claro, Oscuro, Mystique.",
+        "Keine Farbe ist fest als Weiß oder Schwarz hinterlegt, und nichts in der Konfiguration erzwingt das helle Design: Die App folgt dem System. Die Leseansicht bietet zusätzlich vier Designs — Pergament, Hell, Dunkel, Mystique.",
+        "אף צבע לא מוגדר בקוד כלבן או כשחור, ושום דבר בתצורה לא כופה את ערכת הנושא הבהירה: האפליקציה עוקבת אחרי המערכת. בנוסף, תצוגת הקריאה מציעה ארבע ערכות מראה — קלף, בהיר, כהה, Mystique.",
+        "白や黒をハードコードした色はひとつもなく、設定で明るいテーマを強制する箇所もありません。アプリはシステムの設定に従います。さらにリーダーでは、羊皮紙、ライト、ダーク、Mystiqueの4つのスキンを選べます。",
+        "没有任何颜色被硬编码为白色或黑色，配置中也没有任何地方强制使用浅色主题：应用跟随系统设置。阅读器另外提供四种外观——羊皮纸、浅色、深色、Mystique。",
+    ]),
     // app
     ("Bible", [
         "Bible",
@@ -131,6 +158,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "草稿",
     ]),
     // site
+    ("C'est aussi pourquoi les écarts sont écrits ici plutôt que tus : il est le premier à les rencontrer.", [
+        "It is also why the gaps are written here rather than kept quiet: he is the first to run into them.",
+        "Por eso también las carencias se escriben aquí en lugar de callarse: él es el primero en toparse con ellas.",
+        "Deshalb werden die Lücken auch hier aufgeschrieben, statt verschwiegen zu werden: Er stößt als Erster auf sie.",
+        "זו גם הסיבה שהפערים כתובים כאן ולא מוסתרים: הוא הראשון שנתקל בהם.",
+        "不足をここに書き、黙っておかないのもそのためです。最初にそれにぶつかるのは作者自身だからです。",
+        "这也是为什么这些差距写在这里，而不是闭口不提：他是第一个碰到它们的人。",
+    ]),
+    // site
     ("C'est ce qui aide le plus. La traduction est en cours, et une paire d'yeux de plus vaut mieux qu'une relecture de plus.", [
         "This helps the most. The translation is in progress, and one more pair of eyes is worth more than one more proofreading pass.",
         "Es lo que más ayuda. La traducción está en curso, y un par de ojos más vale más que una relectura más.",
@@ -138,6 +174,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "זה מה שעוזר הכי הרבה. התרגום בעבודה, וזוג עיניים נוסף שווה יותר מעוד הגהה.",
         "これがいちばん助かります。翻訳は進行中で、校正をもう一度重ねるより、もう一組の目のほうが役に立ちます。",
         "这是最有帮助的。翻译仍在进行中，多一双眼睛胜过多一次校对。",
+    ]),
+    // site
+    ("C'est pourquoi la fiche Mac porte **une case de moins** : le serveur d'Apple rend huit attributs pour le Mac et neuf pour l'iPhone et l'iPad. La case du texte agrandi n'y existe pas. **Ce n'est pas un manque de l'application**, et ce n'est pas nous qui le disons : c'est ce que répond son interface de publication.", [
+        "That is why the Mac listing has **one box fewer**: Apple's server returns eight attributes for the Mac and nine for iPhone and iPad. The Larger Text box does not exist there. **This is not a shortcoming of the app**, and we are not the ones saying so: it is what its publishing interface returns.",
+        "Por eso la ficha de Mac tiene **una casilla menos**: el servidor de Apple devuelve ocho atributos para Mac y nueve para iPhone y iPad. La casilla de Texto más grande no existe allí. **No es una carencia de la aplicación**, y no somos nosotros quienes lo decimos: es lo que responde su interfaz de publicación.",
+        "Deshalb hat die Mac-Seite **ein Feld weniger**: Apples Server liefert acht Attribute für den Mac und neun für iPhone und iPad. Das Feld „Größerer Text“ gibt es dort nicht. **Das ist kein Mangel der App**, und nicht wir sagen das: Es ist die Antwort ihrer Veröffentlichungsschnittstelle.",
+        "לכן בדף של Mac יש **תיבה אחת פחות**: השרת של Apple מחזיר שמונה מאפיינים ל־Mac ותשעה ל־iPhone ול־iPad. התיבה של טקסט גדול יותר לא קיימת שם. **זה לא חיסרון של האפליקציה**, ולא אנחנו אומרים את זה: זו התשובה של ממשק הפרסום עצמו.",
+        "そのため、Mac版のページには**項目が1つ少なく**なっています。Appleのサーバーは、Mac向けに8つ、iPhoneとiPad向けに9つの属性を返します。Macには「さらに大きな文字」の項目がありません。**アプリに欠けているわけではありません**。そう言っているのは私たちではなく、公開用インターフェイスそのものの回答です。",
+        "因此，Mac 版页面**少一项**：Apple 的服务器为 Mac 返回八个属性，为 iPhone 和 iPad 返回九个。那里根本没有“更大字体”这一项。**这不是应用的缺失**，也不是我们这么说：这是其发布接口给出的答复。",
     ]),
     // site
     ("Ce document dit ce qui est collecté, pourquoi, où c'est conservé et comment le faire effacer. Il vaut pour le site `ontbible.com` et pour l'application La Bible ONT.", [
@@ -266,6 +311,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ONT 不是什么",
     ]),
     // site
+    ("Ce que l'application et le site tiennent, ce qui est en cours, et les deux écarts mesurés — avec leurs chiffres.", [
+        "What the app and the site deliver, what is in progress, and the two measured gaps — with their figures.",
+        "Lo que la aplicación y el sitio cumplen, lo que está en curso y las dos carencias medidas — con sus cifras.",
+        "Was App und Website einhalten, was in Arbeit ist, und die zwei gemessenen Lücken — mit ihren Zahlen.",
+        "מה שהאפליקציה והאתר עומדים בו, מה שנמצא בעבודה, ושני הפערים שנמדדו — עם המספרים שלהם.",
+        "アプリとサイトが満たしていること、対応中のこと、そして測定した2つの不足——その数値とともに。",
+        "应用和网站已经做到的、正在进行的，以及测得的两处差距——附上数据。",
+    ]),
+    // site
     ("Ce que l'hébreu dit directement. Rien d'ajouté.", [
         "What the Hebrew says directly. Nothing added.",
         "Lo que el hebreo dice directamente. Nada añadido.",
@@ -320,6 +374,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "此设置**默认关闭**。只要它处于关闭状态，任何数据都不会离开您的设备：有新的书卷、章节或词条发布时，您会在下次打开应用时，或在 iOS 唤醒应用时收到提示。",
     ]),
     // site
+    ("Ce site", [
+        "This site",
+        "Este sitio",
+        "Diese Website",
+        "האתר הזה",
+        "このサイト",
+        "本网站",
+    ]),
+    // site
     ("Ce terme n'a pas de fiche", [
         "This term has no entry",
         "Este término no tiene ficha",
@@ -336,6 +399,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "למונח הזה אין ערך במילון.",
         "この語には辞典の項目がありません。",
         "此词在词典中没有词条。",
+    ]),
+    // site
+    ("Ces catégories ne sont **pas** déclarées, et c'est volontaire : la barre d'Apple est que *toutes* les tâches principales passent avec la fonctionnalité. Les nôtres sont lire un verset, chercher, ouvrir la fiche d'un mot, surligner.", [
+        "These categories are **not** declared, and that is deliberate: Apple's bar is that *all* main tasks work with the feature. Ours are reading a verse, searching, opening a word's entry, highlighting.",
+        "Estas categorías **no** están declaradas, y es deliberado: el listón de Apple es que *todas* las tareas principales funcionen con la característica. Las nuestras son leer un versículo, buscar, abrir la ficha de una palabra, resaltar.",
+        "Diese Kategorien sind **nicht** deklariert, und das ist Absicht: Apples Maßstab ist, dass *alle* Hauptaufgaben mit der Funktion gelingen. Unsere sind: einen Vers lesen, suchen, den Eintrag eines Wortes öffnen, markieren.",
+        "הקטגוריות האלה **לא** מוצהרות, וזה מכוון: הרף של Apple הוא ש*כל* המשימות העיקריות יעבדו עם התכונה. המשימות שלנו הן קריאת פסוק, חיפוש, פתיחת הערך של מילה, הדגשה.",
+        "これらのカテゴリは**申告していません**。意図的です。Appleの基準では、*すべての*主要なタスクがその機能で行えなければなりません。私たちの主要なタスクは、聖句を読む、検索する、単語の項目を開く、ハイライトすることです。",
+        "这些类别**没有**申报，这是有意的：Apple 的标准是，*所有*主要任务都能借助该功能完成。我们的主要任务是阅读语料、搜索、打开词条、高亮标注。",
     ]),
     // site
     ("Ces données sont conservées en France, sur des serveurs situés dans la région `eu-west-3` (Paris). Elles ne quittent pas l'Union européenne et ne sont ni vendues, ni partagées, ni analysées.", [
@@ -363,6 +435,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הדף הזה יסביר איך הוגים את מה שכתוב. הוא עוד לא פורסם.",
         "このシートは、書かれたものの発音を説明します。まだ公開されていません。",
         "这一页将说明所写文字如何发音。尚未发布。",
+    ]),
+    // site
+    ("Cette page dit ce qui est **mesuré**, ce qui est en cours, et ce qui ne tient pas encore. Elle ne promet rien qu'on n'ait vérifié — une page d'accessibilité qui exagère trompe exactement les gens qui en dépendent.", [
+        "This page states what is **measured**, what is in progress, and what does not hold yet. It promises nothing that has not been verified — an accessibility page that exaggerates misleads exactly the people who depend on it.",
+        "Esta página dice lo que está **medido**, lo que está en curso y lo que todavía no se cumple. No promete nada que no se haya verificado — una página de accesibilidad que exagera engaña precisamente a quienes dependen de ella.",
+        "Diese Seite sagt, was **gemessen** ist, was in Arbeit ist und was noch nicht hält. Sie verspricht nichts, was nicht geprüft wurde — eine Barrierefreiheitsseite, die übertreibt, täuscht genau die Menschen, die auf sie angewiesen sind.",
+        "הדף הזה אומר מה **נמדד**, מה נמצא בעבודה, ומה עוד לא עומד בדרישות. הוא לא מבטיח דבר שלא נבדק — דף נגישות שמגזים מטעה בדיוק את האנשים שתלויים בו.",
+        "このページでは、**測定済み**のこと、対応中のこと、まだ満たしていないことを記します。検証していないことは何も約束しません——誇張したアクセシビリティのページは、それを頼りにする人々をまさに欺くことになります。",
+        "本页说明哪些已经**测量**过，哪些正在进行，哪些尚未达到。凡未经验证的，一概不作承诺——夸大其词的无障碍页面，恰恰欺骗了依赖它的人。",
     ]),
     // site
     ("Cette page n'existe pas", [
@@ -526,6 +607,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "サイトで続ける",
         "继续浏览网站",
     ]),
+    // site
+    ("Contraste suffisant", [
+        "Sufficient Contrast",
+        "Contraste suficiente",
+        "Ausreichender Kontrast",
+        "ניגודיות מספקת",
+        "十分なコントラスト",
+        "足够的对比度",
+    ]),
+    // site
+    ("Contrôle vocal", [
+        "Voice Control",
+        "Control por voz",
+        "Sprachsteuerung",
+        "שליטה קולית",
+        "音声コントロール",
+        "语音控制",
+    ]),
     // app
     ("Copier", [
         "Copy",
@@ -662,6 +761,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "排版",
     ]),
     // site
+    ("Distinguer sans la couleur", [
+        "Differentiate Without Color Alone",
+        "Diferenciar sin color",
+        "Ohne Farbe unterscheiden",
+        "הבחנה ללא צבע",
+        "カラー以外で区別",
+        "不以颜色区分",
+    ]),
+    // site
     ("Dites ce que vous faisiez, ce que vous attendiez, ce qui est arrivé. L'appareil et la version d'iOS aident, quand vous les avez sous la main.", [
         "Say what you were doing, what you expected, and what happened. The device and the iOS version help, when you have them at hand.",
         "Diga qué estaba haciendo, qué esperaba y qué ocurrió. El dispositivo y la versión de iOS ayudan, si los tiene a mano.",
@@ -669,6 +777,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ספרו מה עשיתם, למה ציפיתם ומה קרה. סוג המכשיר וגרסת ה־iOS עוזרים, אם הם בהישג יד.",
         "何をしていたか、何を期待していたか、何が起きたかを書いてください。端末とiOSのバージョンも、わかれば役に立ちます。",
         "请说明您当时在做什么、期望发生什么、实际发生了什么。设备和 iOS 版本信息也有帮助，如果您手边有的话。",
+    ]),
+    // site
+    ("Douze animations restent à y passer. La catégorie reste non déclarée jusque-là : une animation oubliée rendrait la déclaration fausse.", [
+        "Twelve animations are still to be moved over to it. Until then the category stays undeclared: one forgotten animation would make the declaration false.",
+        "Quedan doce animaciones por pasar a él. Hasta entonces, la categoría sigue sin declararse: una animación olvidada haría falsa la declaración.",
+        "Zwölf Animationen müssen noch darauf umgestellt werden. Bis dahin bleibt die Kategorie undeklariert: Eine vergessene Animation würde die Deklaration falsch machen.",
+        "נותרו עוד שתים־עשרה אנימציות להעביר דרכו. עד אז הקטגוריה נשארת לא מוצהרת: אנימציה אחת שנשכחה הייתה הופכת את ההצהרה לשקרית.",
+        "まだ12個のアニメーションをこの仕組みに移す必要があります。それまでこのカテゴリは申告しません。1つでも見落としたアニメーションがあれば、申告が偽りになるからです。",
+        "还有十二个动画有待接入这一机制。在此之前，该类别仍不申报：只要漏掉一个动画，申报就是假的。",
     ]),
     // site
     ("Droit applicable", [
@@ -887,6 +1004,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "强调",
     ]),
     // site
+    ("L'amplitude réelle est un **facteur 9,6** : le curseur de l'application va de 11 à 28 points, et le réglage du système le multiplie encore. Au maximum, un verset s'affiche à 87 points.", [
+        "The real range is a **factor of 9.6**: the app's slider goes from 11 to 28 points, and the system setting multiplies it further. At the maximum, a verse displays at 87 points.",
+        "La amplitud real es un **factor de 9,6**: el control deslizante de la aplicación va de 11 a 28 puntos, y el ajuste del sistema lo multiplica aún más. Al máximo, un versículo se muestra a 87 puntos.",
+        "Die tatsächliche Spanne ist ein **Faktor 9,6**: Der Schieberegler der App reicht von 11 bis 28 Punkt, und die Systemeinstellung multipliziert ihn noch. Im Maximum erscheint ein Vers in 87 Punkt.",
+        "הטווח האמיתי הוא **פי 9.6**: המחוון של האפליקציה נע בין 11 ל־28 נקודות, והגדרת המערכת מכפילה אותו עוד יותר. במקסימום, פסוק מוצג ב־87 נקודות.",
+        "実際の拡大幅は**9.6倍**です。アプリのスライダーは11〜28ポイントで、システムの設定がさらに倍率をかけます。最大では、聖句が87ポイントで表示されます。",
+        "实际的放大幅度是 **9.6 倍**：应用的滑块范围为 11 到 28 磅，系统设置还会在此基础上再放大。最大时，一节语料以 87 磅显示。",
+    ]),
+    // site
     ("L'app", [
         "The app",
         "La app",
@@ -903,6 +1029,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "האפליקציה מדווחת על תקלות בעצמה, בלי לשלוח דבר ממה שאתם קוראים או רושמים — ראו את [מדיניות הפרטיות](/fr/privacy).",
         "アプリは不具合を自動で報告します。読んでいる内容やメモの内容は一切送りません。詳しくは[プライバシーポリシー](/fr/privacy)をご覧ください。",
         "应用会自动报告故障，不会发送您阅读或记录的任何内容——参见[隐私政策](/fr/privacy)。",
+    ]),
+    // site
+    ("L'application — ce qui est déclaré", [
+        "The app — what is declared",
+        "La aplicación — lo que está declarado",
+        "Die App — was deklariert ist",
+        "האפליקציה — מה שמוצהר",
+        "アプリ——申告済みの項目",
+        "应用——已申报的项目",
+    ]),
+    // site
+    ("L'application — ce qui est en cours", [
+        "The app — what is in progress",
+        "La aplicación — lo que está en curso",
+        "Die App — was in Arbeit ist",
+        "האפליקציה — מה שבעבודה",
+        "アプリ——対応中の項目",
+        "应用——正在进行的项目",
+    ]),
+    // site
+    ("L'application — sans objet", [
+        "The app — not applicable",
+        "La aplicación — no aplica",
+        "Die App — nicht zutreffend",
+        "האפליקציה — לא רלוונטי",
+        "アプリ——該当しない項目",
+        "应用——不适用的项目",
     ]),
     // site
     ("L'application, avec un compte", [
@@ -923,6 +1076,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "应用：无账户时",
     ]),
     // site
+    ("L'auteur a un **kératocône bilatéral sévère** : il voit à moins d'un dixième d'une vue normale, *avec* ses lunettes. Le mode sombre, le corps du texte à 21 px, le plancher de contraste à 6,4:1 — là où la norme WCAG demande 4,5 — ne sont pas des égards. Ce sont les conditions pour qu'il lise sa propre traduction.", [
+        "The author has **severe bilateral keratoconus**: he sees less than a tenth of normal vision, *with* his glasses. Dark mode, body text at 21 px, the contrast floor of 6.4:1 — where the WCAG standard asks for 4.5 — are not courtesies. They are the conditions for him to read his own translation.",
+        "El autor tiene un **queratocono bilateral severo**: ve menos de una décima parte de una vista normal, *con* sus gafas. El modo oscuro, el cuerpo del texto a 21 px, el umbral de contraste de 6,4:1 — donde la norma WCAG pide 4,5 — no son deferencias. Son las condiciones para que lea su propia traducción.",
+        "Der Autor hat einen **schweren beidseitigen Keratokonus**: Er sieht weniger als ein Zehntel eines normalen Sehvermögens, *mit* seiner Brille. Der Dunkelmodus, der Fließtext in 21 px, die Kontrastuntergrenze von 6,4:1 — wo die WCAG-Norm 4,5 verlangt — sind keine Gefälligkeiten. Sie sind die Bedingung dafür, dass er seine eigene Übersetzung lesen kann.",
+        "למחבר יש **קרטוקונוס דו־צדדי חמור**: הוא רואה פחות מעשירית מראייה תקינה, *עם* המשקפיים שלו. המצב הכהה, גוף הטקסט ב־21 px, רף הניגודיות של 6.4:1 — כשתקן WCAG דורש 4.5 — אינם מחוות של נימוס. אלה התנאים שבזכותם הוא יכול לקרוא את התרגום שלו עצמו.",
+        "作者は**重度の両眼性円錐角膜**です。眼鏡を*かけても*、正常な視力の10分の1にも届きません。ダークモード、21 pxの本文、6.4:1のコントラスト下限（WCAGが求めるのは4.5）は、配慮ではありません。作者が自分の翻訳を読むための条件です。",
+        "作者患有**严重的双眼圆锥角膜**：即使*戴着*眼镜，他的视力也不到正常视力的十分之一。深色模式、21 px 的正文、6.4:1 的对比度下限——而 WCAG 只要求 4.5——都不是照顾。它们是他能读自己译本的前提。",
+    ]),
+    // site
     ("L'intraduisible", [
         "The untranslatable",
         "El intraducible",
@@ -930,6 +1092,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הבלתי־מתורגם",
         "翻訳不能語",
         "不可译词",
+    ]),
+    // site
+    ("L'or sur les peaux claires — 3,12:1", [
+        "Gold on the light themes — 3.12:1",
+        "El oro sobre los temas claros — 3,12:1",
+        "Gold auf den hellen Designs — 3,12:1",
+        "הזהב על ערכות המראה הבהירות — 3.12:1",
+        "明るいスキン上の金色——3.12:1",
+        "浅色外观上的金色——3.12:1",
     ]),
     // app
     ("La Bible ONT", [
@@ -1011,6 +1182,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גופן המערכת, יציב ומוכר",
         "システムフォント、堅牢で親しみやすい",
         "系统字体，稳健而熟悉",
+    ]),
+    // site
+    ("La glose — 4,62:1", [
+        "The gloss — 4.62:1",
+        "La glosa — 4,62:1",
+        "Die Glosse — 4,62:1",
+        "הביאור — 4.62:1",
+        "注釈——4.62:1",
+        "注释——4.62:1",
     ]),
     // app
     ("La lecture, les surlignages et les notes fonctionnent entièrement sans compte. La connexion ne sert qu'à les retrouver sur un autre appareil.", [
@@ -1228,6 +1408,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "検索する語",
         "要查找的词",
     ]),
+    // site
+    ("Le mécanisme existe et il est **obligatoire** : une animation doit déclarer si elle s'efface quand le système demande moins de mouvement, sinon le code ne compile pas. Une règle qu'il faut se rappeler à chaque appel n'est pas une règle, c'est un pari répété.", [
+        "The mechanism exists and it is **mandatory**: an animation must declare whether it turns off when the system asks for less motion, or the code does not compile. A rule you have to remember at every call is not a rule, it is a repeated bet.",
+        "El mecanismo existe y es **obligatorio**: una animación debe declarar si se desactiva cuando el sistema pide menos movimiento; si no, el código no compila. Una regla que hay que recordar en cada llamada no es una regla, es una apuesta repetida.",
+        "Der Mechanismus existiert und ist **verpflichtend**: Eine Animation muss angeben, ob sie ausgeblendet wird, wenn das System weniger Bewegung verlangt, sonst kompiliert der Code nicht. Eine Regel, an die man bei jedem Aufruf denken muss, ist keine Regel, sondern eine wiederholte Wette.",
+        "המנגנון קיים והוא **חובה**: כל אנימציה חייבת להצהיר אם היא מתבטלת כשהמערכת מבקשת פחות תנועה, אחרת הקוד לא עובר הידור. כלל שצריך לזכור בכל קריאה אינו כלל, אלא הימור חוזר.",
+        "仕組みはすでにあり、**必須**です。各アニメーションは、システムが動きを減らすよう求めたときに消えるかどうかを宣言しなければならず、宣言がなければコードはコンパイルされません。呼び出すたびに思い出す必要がある規則は、規則ではなく、繰り返される賭けです。",
+        "这一机制已经存在，而且是**强制的**：每个动画都必须声明，当系统要求减少动态效果时它是否消失，否则代码无法编译。每次调用都得记着的规则不是规则，而是一次次重复的赌博。",
+    ]),
     // app
     ("Le nom reçu", [
         "Familiar Name",
@@ -1256,6 +1445,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "缘由",
     ]),
     // site
+    ("Le second niveau du texte, celui qui explique un mot, passe AA à 4,62 et rate le plancher du site. C'est le texte qu'on lit **quand on ne comprend pas**, donc celui qui mérite le plus de marge. Il reste dû.", [
+        "The second level of the text, the one that explains a word, passes AA at 4.62 and misses the site's floor. It is the text you read **when you do not understand**, so the one that deserves the most margin. It is still owed.",
+        "El segundo nivel del texto, el que explica una palabra, pasa AA con 4,62 y no alcanza el umbral del sitio. Es el texto que se lee **cuando no se entiende**, y por tanto el que más margen merece. Sigue pendiente.",
+        "Die zweite Textebene, die ein Wort erklärt, besteht AA mit 4,62 und verfehlt die Untergrenze der Website. Es ist der Text, den man liest, **wenn man nicht versteht**, also der, der den meisten Spielraum verdient. Er steht noch aus.",
+        "הרמה השנייה של הטקסט, זו שמסבירה מילה, עוברת AA עם 4.62 ולא מגיעה לרף של האתר. זה הטקסט שקוראים **כשלא מבינים**, ולכן הוא זה שמגיע לו המרווח הגדול ביותר. זה עדיין חוב פתוח.",
+        "語を説明するテキストの第2階層は、4.62でAAを満たしますが、サイトの下限には届きません。**わからないときに**読むテキストだからこそ、最も余裕が必要です。これはまだ未対応です。",
+        "文本的第二层，即解释词义的那一层，以 4.62 通过 AA，却达不到本站的下限。这是**看不懂时**才读的文字，所以最该留足余量。这一项仍然欠着。",
+    ]),
+    // site
     ("Le serveur écrit des journaux techniques — adresse IP, page demandée, code de réponse — que l'hébergeur conserve un temps limité. C'est le minimum nécessaire pour qu'un serveur fonctionne et pour repérer un abus.", [
         "The server writes technical logs — IP address, requested page, response code — that the host keeps for a limited time. This is the minimum a server needs to run and to detect abuse.",
         "El servidor escribe registros técnicos — dirección IP, página solicitada, código de respuesta — que el proveedor de alojamiento conserva durante un tiempo limitado. Es lo mínimo necesario para que un servidor funcione y para detectar un abuso.",
@@ -1272,6 +1470,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "האתר",
         "サイト",
         "网站",
+    ]),
+    // site
+    ("Le site est rendu par le serveur : le texte entier arrive dans la page, sans JavaScript. Un lecteur d'écran, un navigateur en mode texte ou une connexion qui coupe trouvent le corpus.", [
+        "The site is rendered by the server: the whole text arrives in the page, without JavaScript. A screen reader, a text-mode browser, or a connection that drops still finds the corpus.",
+        "El sitio se renderiza en el servidor: el texto completo llega en la página, sin JavaScript. Un lector de pantalla, un navegador en modo texto o una conexión que se corta encuentran el corpus.",
+        "Die Website wird vom Server gerendert: Der gesamte Text kommt in der Seite an, ohne JavaScript. Ein Screenreader, ein Textbrowser oder eine abbrechende Verbindung finden den Korpus.",
+        "האתר מרונדר בשרת: הטקסט כולו מגיע בדף, בלי JavaScript. קורא מסך, דפדפן במצב טקסט או חיבור שמתנתק — כולם מוצאים את הקורפוס.",
+        "サイトはサーバーでレンダリングされます。テキスト全体が、JavaScriptなしでページに届きます。スクリーンリーダーでも、テキストモードのブラウザでも、途切れがちな接続でも、コーパスにたどり着けます。",
+        "本站由服务器渲染：全部文本都随页面送达，无需 JavaScript。屏幕阅读器、文本模式浏览器，或时断时续的网络连接，都能读到语料。",
     ]),
     // site
     ("Le site et l'application sont fournis sans garantie d'aucune sorte, expresse ou implicite. L'auteur n'est pas responsable d'une perte de données ni d'un dommage découlant de leur usage. Vos annotations vous appartiennent : gardez-en une copie si elles comptent.", [
@@ -1301,6 +1508,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "网站不会追踪您",
     ]),
     // site
+    ("Le site se donne un plancher de **6,4:1**, au-dessus des 4,5 d'AA. Sa peau par défaut le tient partout. Les trois autres viennent de l'application, et deux lignes ne le tiennent pas.", [
+        "The site sets itself a floor of **6.4:1**, above AA's 4.5. Its default theme meets it everywhere. The other three come from the app, and two lines do not meet it.",
+        "El sitio se fija un umbral de **6,4:1**, por encima del 4,5 de AA. Su tema por defecto lo cumple en todas partes. Los otros tres vienen de la aplicación, y dos líneas no lo cumplen.",
+        "Die Website setzt sich eine Untergrenze von **6,4:1**, über den 4,5 von AA. Ihr Standarddesign hält sie überall ein. Die drei anderen stammen aus der App, und zwei Zeilen halten sie nicht ein.",
+        "האתר מציב לעצמו רף של **6.4:1**, מעל ה־4.5 של AA. ערכת המראה ברירת המחדל שלו עומדת בו בכל מקום. שלוש האחרות מגיעות מהאפליקציה, ושתי שורות לא עומדות בו.",
+        "サイトは**6.4:1**という下限を自らに課しています。AAの4.5を上回る値です。既定のスキンはどこでもこれを満たします。残る3つのスキンはアプリから来ており、2つの行がこれを満たしていません。",
+        "本站给自己定了 **6.4:1** 的下限，高于 AA 的 4.5。默认外观处处达标。另外三种来自应用，其中有两行没有达标。",
+    ]),
+    // site
     ("Le son du feu", [
         "The sound of the fire",
         "El sonido del fuego",
@@ -1328,6 +1544,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "阅读",
     ]),
     // site
+    ("Les autres pages utiles : l'[assistance](/fr/support) pour signaler une faute dans le texte, et la [politique de confidentialité](/fr/privacy) pour ce que l'application fait de vos données.", [
+        "The other useful pages: [support](/fr/support) to report an error in the text, and the [privacy policy](/fr/privacy) for what the app does with your data.",
+        "Las demás páginas útiles: la [asistencia](/fr/support) para señalar un error en el texto, y la [política de privacidad](/fr/privacy) para saber qué hace la aplicación con sus datos.",
+        "Die anderen nützlichen Seiten: der [Support](/fr/support), um einen Fehler im Text zu melden, und die [Datenschutzerklärung](/fr/privacy) dazu, was die App mit Ihren Daten macht.",
+        "דפים שימושיים נוספים: [התמיכה](/fr/support) כדי לדווח על טעות בטקסט, ו[מדיניות הפרטיות](/fr/privacy) כדי לדעת מה האפליקציה עושה בנתונים שלכם.",
+        "そのほかの役立つページ：本文の誤りを報告するには[サポート](/fr/support)を、アプリによるデータの扱いについては[プライバシーポリシー](/fr/privacy)をご覧ください。",
+        "其他有用的页面：[支持](/fr/support)，用于报告文本中的错误；[隐私政策](/fr/privacy)，说明应用如何处理您的数据。",
+    ]),
+    // site
     ("Les caractères employés — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, et pour l'hébreu Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — sont diffusés sous [SIL Open Font License](https://openfontlicense.org). Leur texte de licence accompagne les fichiers, comme cette licence l'exige.", [
         "The typefaces used — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, and for Hebrew Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — are distributed under the [SIL Open Font License](https://openfontlicense.org). Their license text accompanies the files, as that license requires.",
         "Los tipos de letra utilizados — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, y para el hebreo Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — se distribuyen bajo la [SIL Open Font License](https://openfontlicense.org). El texto de su licencia acompaña a los archivos, como exige esa licencia.",
@@ -1344,6 +1569,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שינויים",
         "変更について",
         "变更",
+    ]),
+    // site
+    ("Les cinq couleurs de surlignage ont désormais chacune une **forme** — rond, carré, triangle, losange, hexagone — dans le sélecteur et dans la liste des surlignages. Une information portée par la seule couleur n'est pas portée pour tout le monde.", [
+        "The five highlight colors now each have a **shape** — circle, square, triangle, diamond, hexagon — in the picker and in the list of highlights. Information carried by color alone is not carried for everyone.",
+        "Los cinco colores de resaltado tienen ahora cada uno una **forma** — círculo, cuadrado, triángulo, rombo, hexágono — en el selector y en la lista de resaltados. Una información transmitida solo por el color no llega a todo el mundo.",
+        "Die fünf Markierungsfarben haben jetzt jeweils eine **Form** — Kreis, Quadrat, Dreieck, Raute, Sechseck — in der Auswahl und in der Liste der Markierungen. Eine Information, die nur die Farbe trägt, erreicht nicht alle.",
+        "לכל אחד מחמשת צבעי ההדגשה יש עכשיו **צורה** — עיגול, ריבוע, משולש, מעוין, משושה — בבורר וברשימת ההדגשות. מידע שמועבר בצבע בלבד לא מגיע לכולם.",
+        "5色のハイライトには、それぞれ**形**がつきました。丸、四角、三角、ひし形、六角形で、選択画面にもハイライトの一覧にも表示されます。色だけで伝える情報は、すべての人には伝わりません。",
+        "五种高亮颜色现在各有一个**形状**——圆形、方形、三角形、菱形、六边形——显示在选择器和高亮列表中。只靠颜色传达的信息，并不能传达给每一个人。",
     ]),
     // app
     ("Les cinq sons que le français n'a pas", [
@@ -1362,6 +1596,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "חמשת הצלילים שאין בצרפתית, ואיך לקרוא ḥokhmah, malʾakh או Chanokh בלי לטעות.",
         "フランス語にない五つの音と、ḥokhmah、malʾakh、Chanokh を正しく読む方法。",
         "法语没有的五个音，以及如何准确读出 ḥokhmah、malʾakh 或 Chanokh。",
+    ]),
+    // site
+    ("Les deux écarts du site, et leurs chiffres", [
+        "The site's two gaps, and their figures",
+        "Las dos carencias del sitio y sus cifras",
+        "Die zwei Lücken der Website und ihre Zahlen",
+        "שני הפערים של האתר, והמספרים שלהם",
+        "サイトの2つの不足と、その数値",
+        "本站的两处差距及其数据",
+    ]),
+    // site
+    ("Les espacements se mettent à l'échelle avec le curseur du système, pas seulement les lettres : vingt-et-un emplacements du code lient leur mesure au corps du texte. Sans ça, un texte agrandi se tasse dans une boîte restée petite.", [
+        "Spacing scales with the system slider, not just the letters: twenty-one places in the code tie their measurement to the body text. Without that, enlarged text crowds into a box that stayed small.",
+        "Los espaciados se escalan con el control deslizante del sistema, no solo las letras: veintiún lugares del código vinculan su medida al cuerpo del texto. Sin eso, un texto agrandado se apretuja en una caja que se quedó pequeña.",
+        "Die Abstände skalieren mit dem Systemregler, nicht nur die Buchstaben: Einundzwanzig Stellen im Code binden ihr Maß an den Fließtext. Ohne das drängt sich vergrößerter Text in einer Box, die klein geblieben ist.",
+        "גם המרווחים משתנים לפי המחוון של המערכת, לא רק האותיות: עשרים ואחד מקומות בקוד קושרים את המידה שלהם לגודל גוף הטקסט. בלי זה, טקסט מוגדל נדחס בתוך תיבה שנשארה קטנה.",
+        "システムのスライダーに合わせて拡大されるのは、文字だけではありません。余白も拡大されます。コード内の21か所で、寸法が本文の文字サイズに連動しています。そうしなければ、大きくした文字が小さいままの枠に詰め込まれてしまいます。",
+        "随系统滑块缩放的不只是字母，间距也一样：代码中有二十一处把尺寸与正文字号绑定。不这样做，放大的文字就会挤在一个仍然很小的框里。",
     ]),
     // site
     ("Les fontes", [
@@ -1499,6 +1751,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "去安装",
     ]),
     // site
+    ("Mais le voile posé sur le verset lui-même reste une teinte seule : cinq surlignages dans un même chapitre ne se séparent pas encore à la lecture. La catégorie n'est donc pas déclarée.", [
+        "But the tint laid over the verse itself is still color alone: five highlights in the same chapter cannot yet be told apart while reading. So the category is not declared.",
+        "Pero el velo sobre el propio versículo sigue siendo solo un tono: cinco resaltados en un mismo capítulo todavía no se distinguen al leer. Por eso la categoría no está declarada.",
+        "Doch der Schleier über dem Vers selbst bleibt reiner Farbton: Fünf Markierungen im selben Kapitel lassen sich beim Lesen noch nicht unterscheiden. Die Kategorie ist daher nicht deklariert.",
+        "אבל הגוון שמונח על הפסוק עצמו הוא עדיין צבע בלבד: חמש הדגשות באותו פרק עוד לא נבדלות זו מזו בזמן הקריאה. לכן הקטגוריה לא מוצהרת.",
+        "ただし、聖句そのものに重ねる色は、まだ色だけです。同じ章にある5つのハイライトは、読んでいるときにまだ見分けられません。そのため、このカテゴリは申告していません。",
+        "但覆盖在语料本身上的底色仍然只有颜色：同一章里的五处高亮，阅读时还分辨不出来。因此该类别没有申报。",
+    ]),
+    // site
     ("Mentions et code source", [
         "Notices and source code",
         "Avisos y código fuente",
@@ -1515,6 +1776,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "עריכת הפרופיל",
         "プロフィールを編集します",
         "编辑您的个人资料",
+    ]),
+    // site
+    ("Mouvement réduit", [
+        "Reduced Motion",
+        "Movimiento reducido",
+        "Reduzierte Bewegung",
+        "הפחתת תנועה",
+        "視差効果を減らす",
+        "减弱动态效果",
     ]),
     // app
     ("Mystique", [
@@ -1605,6 +1875,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שמות מלאים",
         "正式名",
         "完整名称",
+    ]),
+    // site
+    ("Non mesuré. Il faudrait un test réel pour le dire.", [
+        "Not measured. It would take a real test to say.",
+        "No medido. Haría falta una prueba real para decirlo.",
+        "Nicht gemessen. Dafür bräuchte es einen echten Test.",
+        "לא נמדד. כדי לקבוע צריך בדיקה אמיתית.",
+        "未測定です。判断するには実際のテストが必要です。",
+        "尚未测量。要下结论，需要真实测试。",
     ]),
     // app
     ("Noter", [
@@ -1760,6 +2039,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "如有任何请求：[contact@ontbible.com](mailto:contact@ontbible.com)。您也可以向 CNIL（法国数据保护机构）提出申诉。",
     ]),
     // site
+    ("Pourquoi ce projet y tient", [
+        "Why this project cares",
+        "Por qué este proyecto le da importancia",
+        "Warum diesem Projekt das wichtig ist",
+        "למה הפרויקט הזה מקפיד על כך",
+        "このプロジェクトがこだわる理由",
+        "这个项目为何如此看重这一点",
+    ]),
+    // site
     ("Prononcer l'hébreu translittéré", [
         "Pronouncing transliterated Hebrew",
         "Pronunciar el hebreo transliterado",
@@ -1805,6 +2093,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "应用出现故障时，会向 Sentry 发送一份技术报告，其服务器位于德国。报告包含调用栈、设备型号和系统版本，不包含您当时阅读的文本，也不包含您的笔记。",
     ]),
     // site
+    ("Quarante-et-une étiquettes d'accessibilité sont posées, sur neuf fichiers. C'est insuffisant pour affirmer que les quatre tâches se font sans voir l'écran. Ce qui reste : étendre les étiquettes, puis tester l'application VoiceOver allumé, et publier le résultat ici.", [
+        "Forty-one accessibility labels are in place, across nine files. That is not enough to claim that the four tasks can be done without seeing the screen. What remains: extend the labels, then test the app with VoiceOver on, and publish the result here.",
+        "Hay cuarenta y una etiquetas de accesibilidad colocadas, en nueve archivos. Es insuficiente para afirmar que las cuatro tareas se hacen sin ver la pantalla. Lo que queda: ampliar las etiquetas, luego probar la aplicación con VoiceOver activado y publicar el resultado aquí.",
+        "Einundvierzig Barrierefreiheits-Labels sind gesetzt, verteilt auf neun Dateien. Das reicht nicht, um zu behaupten, dass sich die vier Aufgaben ohne Blick auf den Bildschirm erledigen lassen. Was bleibt: die Labels erweitern, dann die App mit eingeschaltetem VoiceOver testen und das Ergebnis hier veröffentlichen.",
+        "ארבעים ואחת תוויות נגישות הוצבו, בתשעה קבצים. זה לא מספיק כדי לטעון שאפשר לבצע את ארבע המשימות בלי לראות את המסך. מה שנותר: להרחיב את התוויות, לבדוק את האפליקציה כש־VoiceOver פועל, ולפרסם כאן את התוצאה.",
+        "アクセシビリティラベルは、9つのファイルに41個設定しています。これでは、画面を見ずに4つのタスクを行えるとは言えません。残る作業は、ラベルを増やし、VoiceOverをオンにしてアプリをテストし、その結果をここで公開することです。",
+        "目前在九个文件中设置了四十一个无障碍标签。这还不足以断言四项任务可以在不看屏幕的情况下完成。接下来要做的是：扩充标签，然后在开启 VoiceOver 的状态下测试应用，并在此公布结果。",
+    ]),
+    // site
     ("Quelque chose s'est mal passé de notre côté. Réessayez.", [
         "Something went wrong on our side. Try again.",
         "Algo salió mal de nuestro lado. Inténtelo de nuevo.",
@@ -1812,6 +2109,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "משהו השתבש אצלנו. נסו שוב.",
         "こちら側で問題が発生しました。もう一度お試しください。",
         "我们这边出了点问题。请重试。",
+    ]),
+    // site
+    ("Rapports calculés sur la palette réelle, et **recalculés pour cette page** avant d'y être écrits :", [
+        "Ratios calculated on the real palette, and **recalculated for this page** before being written here:",
+        "Proporciones calculadas sobre la paleta real, y **recalculadas para esta página** antes de escribirse aquí:",
+        "Verhältnisse, berechnet auf der echten Palette und **für diese Seite neu berechnet**, bevor sie hier stehen:",
+        "יחסים שחושבו על הפלטה האמיתית, ו**חושבו מחדש עבור הדף הזה** לפני שנכתבו בו:",
+        "実際のパレットで計算し、ここに記す前に**このページのために再計算した**比率です：",
+        "以下比值基于实际配色计算，并在写入前**为本页重新计算**过：",
     ]),
     // app
     ("Rechercher", [
@@ -1994,6 +2300,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "只有这两种字体能将同一字母下的元音符号与诵读符号并排放置。",
     ]),
     // site
+    ("Si cette valeur vous gêne, les deux peaux sombres tiennent 9,83 et 10,42 — et le dire ici sert à ce que vous sachiez quoi choisir.", [
+        "If this value bothers you, the two dark themes reach 9.83 and 10.42 — and saying so here is so that you know what to choose.",
+        "Si este valor le molesta, los dos temas oscuros alcanzan 9,83 y 10,42 — y decirlo aquí sirve para que sepa qué elegir.",
+        "Wenn Sie dieser Wert stört: Die zwei dunklen Designs erreichen 9,83 und 10,42 — und es hier zu sagen, dient dazu, dass Sie wissen, was Sie wählen können.",
+        "אם הערך הזה מפריע לכם, שתי ערכות המראה הכהות עומדות על 9.83 ועל 10.42 — ואנחנו אומרים את זה כאן כדי שתדעו מה לבחור.",
+        "この値が見づらい場合、2つのダークスキンは9.83と10.42です——ここに書くのは、どれを選べばよいかわかるようにするためです。",
+        "如果这个数值让您不适，两种深色外观分别达到 9.83 和 10.42——写在这里，是为了让您知道该选哪种。",
+    ]),
+    // site
+    ("Si quelque chose vous bloque", [
+        "If something blocks you",
+        "Si algo le bloquea",
+        "Wenn Sie etwas blockiert",
+        "אם משהו חוסם אתכם",
+        "何かが妨げになっている場合",
+        "如果有什么阻碍了您",
+    ]),
+    // site
+    ("Si quelque chose vous bloque, écrivez à [contact@ontbible.com](mailto:contact@ontbible.com). Dites ce que vous utilisiez et ce qui n'a pas marché. Un blocage d'accessibilité passe avant le reste.", [
+        "If something blocks you, write to [contact@ontbible.com](mailto:contact@ontbible.com). Say what you were using and what did not work. An accessibility blocker comes before everything else.",
+        "Si algo le bloquea, escriba a [contact@ontbible.com](mailto:contact@ontbible.com). Diga qué estaba usando y qué no funcionó. Un bloqueo de accesibilidad pasa por delante de todo lo demás.",
+        "Wenn Sie etwas blockiert, schreiben Sie an [contact@ontbible.com](mailto:contact@ontbible.com). Sagen Sie, was Sie benutzt haben und was nicht funktioniert hat. Ein Barrierefreiheitsproblem geht allem anderen vor.",
+        "אם משהו חוסם אתכם, כתבו אל [contact@ontbible.com](mailto:contact@ontbible.com). ספרו במה השתמשתם ומה לא עבד. חסם נגישות קודם לכל השאר.",
+        "何かが妨げになっている場合は、[contact@ontbible.com](mailto:contact@ontbible.com)までご連絡ください。何を使っていて、何がうまくいかなかったかをお書きください。アクセシビリティの問題は、ほかの何よりも優先します。",
+        "如果有什么阻碍了您，请写信至 [contact@ontbible.com](mailto:contact@ontbible.com)。请说明您当时在用什么，以及哪里出了问题。无障碍方面的障碍优先于其他一切。",
+    ]),
+    // site
     ("Si vous l'activez, l'app envoie à La Bible ONT **un identifiant d'appareil fourni par Apple** — un jeton, et rien d'autre. Il permet à Apple de vous livrer une notification au moment où un texte paraît.", [
         "If you turn it on, the app sends ONT Bible **a device identifier provided by Apple** — a token, and nothing else. It lets Apple deliver a notification to you when a text is published.",
         "Si lo activa, la aplicación envía a La Biblia ONT **un identificador de dispositivo proporcionado por Apple** — un token, y nada más. Permite a Apple entregarle una notificación en el momento en que se publica un texto.",
@@ -2057,6 +2390,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "删除我的账户",
     ]),
     // site
+    ("Sur Mac, le réglage système de taille de texte d'iOS n'existe pas — c'est le curseur de l'application qui s'en charge, et il fonctionne des deux côtés. L'application y ajoute son propre réglage d'échelle d'interface, au clavier.", [
+        "On Mac, the iOS system text size setting does not exist — the app's slider takes care of it, and it works on both. The app adds its own interface scale setting, from the keyboard.",
+        "En Mac, el ajuste de tamaño de texto del sistema de iOS no existe — el control deslizante de la aplicación se encarga de ello, y funciona en ambos. La aplicación añade su propio ajuste de escala de interfaz, con el teclado.",
+        "Auf dem Mac gibt es die Systemeinstellung für die Textgröße von iOS nicht — der Schieberegler der App übernimmt das, und er funktioniert auf beiden. Die App ergänzt eine eigene Einstellung für die Skalierung der Oberfläche, per Tastatur.",
+        "ב־Mac אין את הגדרת גודל הטקסט של המערכת שקיימת ב־iOS — המחוון של האפליקציה ממלא את התפקיד הזה, והוא עובד בשתי הפלטפורמות. שם האפליקציה מוסיפה גם הגדרה משלה לקנה המידה של הממשק, מהמקלדת.",
+        "Macには、iOSにあるシステムの文字サイズ設定がありません。その役目はアプリのスライダーが担い、どちらでも機能します。さらにMacでは、キーボードで操作する独自のインターフェイス拡大設定も加わります。",
+        "Mac 上没有 iOS 那样的系统文字大小设置——由应用的滑块来承担，而且它在两边都能用。应用还在 Mac 上加入了自己的界面缩放设置，可用键盘操作。",
+    ]),
+    // site
+    ("Sur parchemin, l'or des titres de section donne 3,12:1. C'est sous AA, et il porte du texte courant : ce n'est pas une dette d'ornement.", [
+        "On parchment, the gold of the section titles gives 3.12:1. That is below AA, and it carries running text: this is not an ornamental debt.",
+        "Sobre pergamino, el oro de los títulos de sección da 3,12:1. Está por debajo de AA, y lleva texto corriente: no es una deuda de ornamento.",
+        "Auf Pergament ergibt das Gold der Abschnittstitel 3,12:1. Das liegt unter AA, und es trägt Fließtext: Das ist keine dekorative Schuld.",
+        "על ערכת הקלף, הזהב של כותרות הסעיפים נותן 3.12:1. זה מתחת ל־AA, והוא נושא טקסט רגיל: זה לא חוב של קישוט.",
+        "羊皮紙のスキンでは、セクション見出しの金色が3.12:1です。AAを下回り、しかも通常のテキストに使われています。装飾の負債ではありません。",
+        "在羊皮纸外观上，章节标题的金色只有 3.12:1。这低于 AA，而且它承载的是正文文字：这不是装饰上的欠账。",
+    ]),
+    // site
     ("Taille du texte", [
         "Text size",
         "Tamaño del texto",
@@ -2064,6 +2415,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גודל הטקסט",
         "文字サイズ",
         "文字大小",
+    ]),
+    // site
+    ("Texte agrandi", [
+        "Larger Text",
+        "Texto más grande",
+        "Größerer Text",
+        "טקסט גדול יותר",
+        "さらに大きな文字",
+        "更大字体",
     ]),
     // app
     ("Thème", [
@@ -2073,6 +2433,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ערכת נושא",
         "テーマ",
         "主题",
+    ]),
+    // site
+    ("Thème sombre", [
+        "Dark Interface",
+        "Interfaz oscura",
+        "Dunkle Oberfläche",
+        "ממשק כהה",
+        "ダークインターフェイス",
+        "深色界面",
     ]),
     // site
     ("Toujours ouvrir dans l’app", [
@@ -2118,6 +2487,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "תעתיק ועברית",
         "翻字とヘブライ語",
         "音译与希伯来文",
+    ]),
+    // site
+    ("Trois des neuf catégories de l'étiquette d'Apple sont déclarées, et chacune repose sur un relevé dans le code, pas sur une impression.", [
+        "Three of the nine categories on Apple's label are declared, and each rests on a check in the code, not on an impression.",
+        "Tres de las nueve categorías de la etiqueta de Apple están declaradas, y cada una se apoya en una verificación en el código, no en una impresión.",
+        "Drei der neun Kategorien von Apples Label sind deklariert, und jede beruht auf einer Prüfung im Code, nicht auf einem Eindruck.",
+        "שלוש מתוך תשע הקטגוריות של התווית של Apple מוצהרות, וכל אחת מהן נשענת על בדיקה בקוד, לא על התרשמות.",
+        "Appleのラベルにある9つのカテゴリのうち、3つを申告しています。いずれも印象ではなく、コードの確認に基づいています。",
+        "Apple 标签的九个类别中，有三个已申报，每一个都基于对代码的核查，而不是凭印象。",
+    ]),
+    // site
+    ("Trois versions réelles ont été mises sous l'œil de l'auteur — 3,11, puis 4,50 qui passe AA, puis 6,40 qui tient le plancher, à teinte et saturation constantes. **Il a gardé la première**, en demandant qu'elle soit notée. C'est son œil qui tranche, puisque c'est lui qui lit.", [
+        "Three real versions were put before the author's eyes — 3.11, then 4.50 which passes AA, then 6.40 which meets the floor, at constant hue and saturation. **He kept the first**, and asked that it be noted. His eye decides, since he is the one who reads.",
+        "Se pusieron ante los ojos del autor tres versiones reales — 3,11, luego 4,50 que pasa AA, luego 6,40 que cumple el umbral, con tono y saturación constantes. **Se quedó con la primera**, y pidió que se dejara constancia. Es su ojo el que decide, puesto que es él quien lee.",
+        "Drei echte Versionen wurden dem Autor vorgelegt — 3,11, dann 4,50, das AA besteht, dann 6,40, das die Untergrenze hält, bei gleichem Farbton und gleicher Sättigung. **Er hat die erste behalten** und darum gebeten, dass dies vermerkt wird. Sein Auge entscheidet, denn er ist es, der liest.",
+        "שלוש גרסאות אמיתיות הוצגו לעיני המחבר — 3.11, אחר כך 4.50 שעוברת AA, ואחר כך 6.40 שעומדת ברף, בגוון וברוויה קבועים. **הוא בחר בראשונה**, וביקש שזה יירשם. העין שלו מכריעה, כי הוא זה שקורא.",
+        "色相と彩度を変えずに作った実際の3つの版を、作者に見てもらいました。3.11、AAを満たす4.50、下限を満たす6.40です。**作者は最初の版を選び**、そのことを記録するよう求めました。読むのは作者なので、判断するのは作者の目です。",
+        "我们把三个真实版本摆到作者眼前——3.11，然后是通过 AA 的 4.50，再是达到下限的 6.40，色相和饱和度保持不变。**他留下了第一个**，并要求把这一点记下来。由他的眼睛来定，因为读的人是他。",
     ]),
     // site
     ("Un brouillon peut changer, y compris sur un terme. Ne le citez pas comme un texte établi.", [
@@ -2219,6 +2606,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "特别的防护",
     ]),
     // site
+    ("Une règle en est sortie, et elle vaut au-delà du chiffre : **distinguer deux niveaux de texte par l'inclinaison est le pire choix possible**. Un italique se lit à la pente de ses jambages — exactement ce qu'un halo efface. Ce qui tient est la couleur, la taille, l'air autour.", [
+        "A rule came out of it, and it holds beyond the figure: **distinguishing two levels of text by slant is the worst possible choice**. An italic reads by the angle of its strokes — exactly what a halo erases. What holds is color, size, space around.",
+        "De ahí salió una regla, y vale más allá de la cifra: **distinguir dos niveles de texto por la inclinación es la peor elección posible**. Una cursiva se lee por la pendiente de sus astas — justo lo que un halo borra. Lo que funciona es el color, el tamaño, el aire alrededor.",
+        "Daraus ist eine Regel entstanden, und sie gilt über die Zahl hinaus: **Zwei Textebenen durch Neigung zu unterscheiden, ist die schlechteste mögliche Wahl**. Eine Kursive liest man an der Schräge ihrer Striche — genau das, was ein Lichthof auslöscht. Was trägt, sind Farbe, Größe, Raum drumherum.",
+        "יצא מזה כלל, והוא תקף מעבר למספר: **להבחין בין שתי רמות טקסט באמצעות הטיה זו הבחירה הגרועה ביותר**. אות נטויה נקראת לפי שיפוע הקווים שלה — בדיוק מה שהילה מוחקת. מה שעובד הוא הצבע, הגודל, והמרווח מסביב.",
+        "ここから一つの規則が生まれました。この数値を超えて通用する規則です。**2つの階層のテキストを傾きで区別するのは、考えうる最悪の選択です**。イタリック体は縦画の傾きで読まれます——それこそ、光のにじみが消してしまうものです。有効なのは、色、大きさ、周りの余白です。",
+        "由此得出一条规则，它的意义超出这个数字：**用倾斜来区分两个层级的文字，是最糟糕的选择**。斜体靠笔画的倾斜来辨认——而这恰恰是光晕会抹掉的。真正管用的是颜色、大小和周围的留白。",
+    ]),
+    // site
     ("Une seule adresse, pour tout : [contact@ontbible.com](mailto:contact@ontbible.com).", [
         "One address, for everything: [contact@ontbible.com](mailto:contact@ontbible.com).",
         "Una sola dirección, para todo: [contact@ontbible.com](mailto:contact@ontbible.com).",
@@ -2271,6 +2667,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "פסוקים ברצף",
         "節を続けて表示",
         "经文连排",
+    ]),
+    // site
+    ("VoiceOver", [
+        "VoiceOver",
+        "VoiceOver",
+        "VoiceOver",
+        "VoiceOver",
+        "VoiceOver",
+        "VoiceOver",
     ]),
     // site
     ("Vos données", [
@@ -2372,6 +2777,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "您可以要求查阅、更正、删除您的数据，或以可读格式导出。在应用中删除账户会清除已同步的数据；留在您设备上的数据会随应用一同消失。",
     ]),
     // site
+    ("WCAG demande 4,5:1 pour du texte courant. Les trois passent.", [
+        "WCAG asks for 4.5:1 for running text. All three pass.",
+        "WCAG pide 4,5:1 para texto corriente. Las tres pasan.",
+        "WCAG verlangt 4,5:1 für Fließtext. Alle drei bestehen.",
+        "WCAG דורש 4.5:1 לטקסט רגיל. שלושתם עוברים.",
+        "WCAGは通常のテキストに4.5:1を求めています。3つともこれを満たしています。",
+        "WCAG 要求正文文字达到 4.5:1。三项都达标。",
+    ]),
+    // site
     ("[La glose]", [
         "[The gloss]",
         "[La glosa]",
@@ -2388,6 +2802,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "[contact@ontbible.com](mailto:contact@ontbible.com)",
         "[contact@ontbible.com](mailto:contact@ontbible.com)",
         "[contact@ontbible.com](mailto:contact@ontbible.com)",
+    ]),
+    // site
+    ("aucun blanc pur : sur une dalle OLED, un texte blanc sur du noir déborde et les lettres se dédoublent", [
+        "no pure white: on an OLED panel, white text on black bleeds and the letters double",
+        "ningún blanco puro: en una pantalla OLED, un texto blanco sobre negro se desborda y las letras se desdoblan",
+        "kein reines Weiß: Auf einem OLED-Display überstrahlt weißer Text auf Schwarz, und die Buchstaben verdoppeln sich",
+        "אין לבן טהור: על מסך OLED, טקסט לבן על רקע שחור זולג והאותיות נראות כפולות",
+        "純白は使いません：OLEDパネルでは、黒地の白い文字がにじみ、文字が二重に見えます",
+        "不用纯白：在 OLED 屏幕上，黑底白字会溢出，字母会出现重影",
     ]),
     // site
     ("brouillon", [
@@ -2426,6 +2849,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "原文",
     ]),
     // site
+    ("le **corps à 21 px** et non 16, parce que la fonte a une chasse étroite et que du texte clair sur un fond sombre paraît plus petit qu'il ne l'est", [
+        "**body text at 21 px** rather than 16, because the typeface is narrow and light text on a dark background looks smaller than it is",
+        "el **cuerpo a 21 px** y no a 16, porque la tipografía es estrecha y un texto claro sobre fondo oscuro parece más pequeño de lo que es",
+        "der **Fließtext in 21 px** statt 16, weil die Schrift schmal läuft und heller Text auf dunklem Grund kleiner wirkt, als er ist",
+        "**גוף טקסט ב־21 px** ולא 16, כי לגופן יש רוחב צר, וטקסט בהיר על רקע כהה נראה קטן ממה שהוא באמת",
+        "**本文は21 px**で、16ではありません。このフォントは字幅が狭く、暗い背景の明るい文字は実際より小さく見えるからです",
+        "**正文 21 px**，而不是 16，因为这款字体字宽较窄，而深色背景上的浅色文字看起来比实际更小",
+    ]),
+    // site
     ("le nom propre hébreu", [
         "the Hebrew proper name",
         "el nombre propio hebreo",
@@ -2462,6 +2894,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "小组件和阅读在飞行模式下也能使用。",
     ]),
     // site
+    ("les animations s'effacent quand le système demande moins de mouvement", [
+        "animations turn off when the system asks for less motion",
+        "las animaciones se desactivan cuando el sistema pide menos movimiento",
+        "Animationen werden ausgeblendet, wenn das System weniger Bewegung verlangt",
+        "האנימציות נעלמות כשהמערכת מבקשת פחות תנועה",
+        "システムが動きを減らすよう求めると、アニメーションは消えます",
+        "当系统要求减少动态效果时，动画随之消失",
+    ]),
+    // site
     ("les parutions vous sont signalées **sans rien envoyer**, tant que vous n'activez pas les notifications distantes : l'app compare le corpus qu'elle vient de télécharger à ce qu'elle en savait, et vous prévient elle-même ;", [
         "new releases are announced to you **without sending anything**, as long as you do not turn on remote notifications: the app compares the corpus it has just downloaded with what it knew of it, and tells you itself;",
         "las nuevas publicaciones se le señalan **sin enviar nada**, mientras no active las notificaciones remotas: la aplicación compara el corpus que acaba de descargar con lo que sabía de él, y le avisa ella misma;",
@@ -2480,6 +2921,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "希伯来专有名词",
     ]),
     // site
+    ("or sombre sur le fond profond — **5,72:1**, niveau AA", [
+        "dark gold on the deep background — **5.72:1**, level AA",
+        "oro oscuro sobre el fondo profundo — **5,72:1**, nivel AA",
+        "dunkles Gold auf dem tiefen Hintergrund — **5,72:1**, Stufe AA",
+        "זהב כהה על הרקע העמוק — **5.72:1**, רמת AA",
+        "濃い背景の上の暗い金色——**5.72:1**、AAレベル",
+        "深色底上的暗金色——**5.72:1**，AA 级",
+    ]),
+    // site
     ("publics", [
         "public",
         "públicos",
@@ -2489,6 +2939,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "公开",
     ]),
     // site
+    ("texte or sur le bordeaux de la marque — **7,97:1**, niveau AAA", [
+        "gold text on the brand burgundy — **7.97:1**, level AAA",
+        "texto oro sobre el burdeos de la marca — **7,97:1**, nivel AAA",
+        "goldener Text auf dem Bordeaux der Marke — **7,97:1**, Stufe AAA",
+        "טקסט זהוב על הבורדו של המותג — **7.97:1**, רמת AAA",
+        "ブランドのボルドー上の金色の文字——**7.97:1**、AAAレベル",
+        "品牌酒红色上的金色文字——**7.97:1**，AAA 级",
+    ]),
+    // site
+    ("texte or sur le fond profond — **10,42:1**, niveau AAA", [
+        "gold text on the deep background — **10.42:1**, level AAA",
+        "texto oro sobre el fondo profundo — **10,42:1**, nivel AAA",
+        "goldener Text auf dem tiefen Hintergrund — **10,42:1**, Stufe AAA",
+        "טקסט זהוב על הרקע העמוק — **10.42:1**, רמת AAA",
+        "濃い背景の上の金色の文字——**10.42:1**、AAAレベル",
+        "深色底上的金色文字——**10.42:1**，AAA 级",
+    ]),
+    // site
+    ("toute la feuille de style en unités relatives : le zoom et la taille de police du navigateur commandent réellement", [
+        "the whole stylesheet in relative units: the browser's zoom and font size are really in control",
+        "toda la hoja de estilos en unidades relativas: el zoom y el tamaño de letra del navegador mandan de verdad",
+        "das gesamte Stylesheet in relativen Einheiten: Zoom und Schriftgröße des Browsers greifen wirklich",
+        "כל גיליון הסגנונות ביחידות יחסיות: הזום וגודל הגופן של הדפדפן באמת שולטים",
+        "スタイルシートはすべて相対単位です：ブラウザのズームとフォントサイズの設定が、実際に効きます",
+        "整个样式表都使用相对单位：浏览器的缩放和字号设置真正起作用",
+    ]),
+    // site
+    ("un **curseur de taille** pour le corpus, et pour le corpus seulement — agrandir le texte ne doit pas faire enfler les boutons autour", [
+        "a **size slider** for the corpus, and for the corpus only — enlarging the text must not make the buttons around it swell",
+        "un **control de tamaño** para el corpus, y solo para el corpus — agrandar el texto no debe hinchar los botones de alrededor",
+        "ein **Größenregler** für den Korpus, und nur für den Korpus — den Text zu vergrößern, darf die Schaltflächen ringsum nicht aufblähen",
+        "**מחוון גודל** לקורפוס, ולקורפוס בלבד — הגדלת הטקסט לא אמורה לנפח את הכפתורים שמסביב",
+        "コーパスのための、コーパスだけの**サイズスライダー**——文字を大きくしても、周りのボタンまで大きくなってはいけません",
+        "供语料使用、且只供语料使用的**字号滑块**——放大文字不应让周围的按钮跟着变大",
+    ]),
+    // site
     ("un **identifiant stable** chez ce fournisseur — une chaîne opaque qui ne dit rien de vous ;", [
         "a **stable identifier** at that provider — an opaque string that says nothing about you;",
         "un **identificador estable** en ese proveedor — una cadena opaca que no dice nada de usted;",
@@ -2496,6 +2982,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "**מזהה קבוע** אצל אותו ספק — מחרוזת אטומה שאינה אומרת דבר עליכם;",
         "そのサービスでの**固定の識別子**。あなたについて何も語らない、意味を持たない文字列です。",
         "该服务商处的**固定标识符**——一串不透露您任何信息的不透明字符；",
+    ]),
+    // site
+    ("un réglage d'interligne, et un pour couper ou non les mots", [
+        "a line spacing setting, and one to hyphenate words or not",
+        "un ajuste de interlineado, y otro para cortar o no las palabras",
+        "eine Einstellung für den Zeilenabstand und eine, um Wörter zu trennen oder nicht",
+        "הגדרה של מרווח בין שורות, ואחת שקובעת אם לחלק מילים בסוף שורה",
+        "行間の設定と、単語をハイフンで区切るかどうかの設定",
+        "行距设置，以及是否断词的设置",
     ]),
     // site
     ("vos notes ;", [
@@ -2568,6 +3063,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "כתיבת הערה",
         "メモを書く",
         "写笔记",
+    ]),
+    // site
+    ("Écrivez à [contact@ontbible.com](mailto:contact@ontbible.com). Aucun délai n'est promis — le projet est porté par une personne — mais tout ce qui arrive est lu, et un blocage d'accessibilité passe devant le reste.", [
+        "Write to [contact@ontbible.com](mailto:contact@ontbible.com). No response time is promised — the project is carried by one person — but everything that arrives is read, and an accessibility blocker goes ahead of everything else.",
+        "Escriba a [contact@ontbible.com](mailto:contact@ontbible.com). No se promete ningún plazo — el proyecto lo lleva una sola persona — pero todo lo que llega se lee, y un bloqueo de accesibilidad pasa delante de todo lo demás.",
+        "Schreiben Sie an [contact@ontbible.com](mailto:contact@ontbible.com). Eine Frist wird nicht versprochen — das Projekt wird von einer Person getragen —, aber alles, was ankommt, wird gelesen, und ein Barrierefreiheitsproblem geht allem anderen vor.",
+        "כתבו אל [contact@ontbible.com](mailto:contact@ontbible.com). לא מובטח זמן תגובה — את הפרויקט מוביל אדם אחד — אבל כל מה שמגיע נקרא, וחסם נגישות קודם לכל השאר.",
+        "[contact@ontbible.com](mailto:contact@ontbible.com)までご連絡ください。返信の期限はお約束できません——このプロジェクトは一人で運営しています——が、届いたものはすべて読みます。アクセシビリティの問題は、ほかより先に対応します。",
+        "请写信至 [contact@ontbible.com](mailto:contact@ontbible.com)。我们不承诺回复时限——这个项目由一个人维持——但收到的每一封都会阅读，无障碍方面的障碍会优先处理。",
     ]),
     // app
     ("Élancée, une lettre de titre", [
