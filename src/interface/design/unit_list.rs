@@ -83,7 +83,7 @@ pub fn UnitList(book: String, units: Vec<UnitDto>) -> impl IntoView {
                             // qu'elle qualifie.
                             pill=Box::new(move || {
                                 draft
-                                    .then(|| view! { <Badge>"brouillon"</Badge> })
+                                    .then(|| view! { <Badge>{crate::interface::lang::t("brouillon")}</Badge> })
                                     .into_any()
                             })
                             value=Box::new(move || {

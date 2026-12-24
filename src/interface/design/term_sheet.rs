@@ -120,7 +120,7 @@ pub fn TermSheet() -> impl IntoView {
     );
 
     view! {
-        <Sheet open=visible title="Fiche d'un terme">
+        <Sheet open=visible title=crate::interface::lang::t("Fiche d'un terme")>
             <Suspense fallback=|| {
                 view! { <crate::interface::design::waiting::Loading rows=3 /> }
             }>
@@ -158,7 +158,7 @@ pub fn TermSheet() -> impl IntoView {
                         // balisage sont là-bas.
                         <p class="mt-5 text-sm">
                             <crate::interface::design::Link href=crate::interface::lang::href(&path)>
-                                "La fiche entière"
+                                {crate::interface::lang::t("La fiche entière")}
                             </crate::interface::design::Link>
                         </p>
                     }

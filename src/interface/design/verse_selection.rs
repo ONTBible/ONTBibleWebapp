@@ -241,7 +241,7 @@ pub fn SelectionBar(
             class=("opacity-0", empty)
             class=("pointer-events-auto", move || !empty())
             inert=move || empty().then_some("")
-            aria-label="Versets sélectionnés"
+            aria-label=crate::interface::lang::t("Versets sélectionnés")
         >
             // 26 points de rayon, une ombre portée, un filet — les valeurs de
             // `VerseActionBar`. La carte ne touche aucun bord : c'est ce qui la
@@ -333,12 +333,12 @@ pub fn SelectionBar(
                                     class=("invisible", move || selection.with(|s| s.len() != 1))
                                     on:click=move |_| note_open.set(true)
                                 >
-                                    "Noter"
+                                    {crate::interface::lang::t("Noter")}
                                 </button>
                             }
                         })}
                     <SelectionAction
-                        label="Copier"
+                        label=crate::interface::lang::t("Copier")
                         text=Callback::new(move |()| shared_text())
                         erase_after=true
                         selection
@@ -364,13 +364,13 @@ pub fn SelectionBar(
                         link=Callback::new(move |()| url())
                     />
                     <SimpleAction
-                        label="Tout"
+                        label=crate::interface::lang::t("Tout")
                         on_click=Callback::new(move |()| {
                             all.with_value(|t| selection.set(t.iter().copied().collect()));
                         })
                     />
                     <SimpleAction
-                        label="Effacer"
+                        label=crate::interface::lang::t("Effacer")
                         on_click=Callback::new(move |()| selection.update(|s| s.clear()))
                     />
                 </div>
@@ -441,7 +441,7 @@ fn NoteSheet(
             <div
                 role="dialog"
                 aria-modal="true"
-                aria-label="Écrire une note"
+                aria-label=crate::interface::lang::t("Écrire une note")
                 class="w-full max-w-measure rounded-card border border-hairline bg-surface-raised p-6 shadow-2xl"
                 // Sans ça, un clic dans la feuille la fermerait : l'événement
                 // remonterait jusqu'au voile qui l'entoure.
@@ -452,7 +452,7 @@ fn NoteSheet(
 
                 <textarea
                     class="mb-5 min-h-32 w-full rounded-card border border-hairline bg-night px-4 py-3 text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                    placeholder="Ce que ce verset vous dit…"
+                    placeholder=crate::interface::lang::t("Ce que ce verset vous dit…")
                     prop:value=move || text.get()
                     on:input=move |e| text.set(event_target_value(&e))
                 ></textarea>
@@ -463,14 +463,14 @@ fn NoteSheet(
                         class="rounded-full px-4 py-2 text-sm uppercase tracking-caps text-ink-soft transition-colors hover:text-ink"
                         on:click=move |_| open.set(false)
                     >
-                        "Annuler"
+                        {crate::interface::lang::t("Annuler")}
                     </button>
                     <button
                         type="button"
                         class="rounded-full border border-gold/50 px-5 py-2 text-sm uppercase tracking-caps text-accent transition-colors hover:border-gold hover:bg-aubergine/40"
                         on:click=save
                     >
-                        "Enregistrer"
+                        {crate::interface::lang::t("Enregistrer")}
                     </button>
                 </div>
             </div>
@@ -694,7 +694,7 @@ fn Eraser(
         <button
             type="button"
             class="flex flex-1 items-center justify-center rounded-xl py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-            aria-label="Retirer le surlignage"
+            aria-label=crate::interface::lang::t("Retirer le surlignage")
             on:click=clear
         >
             // Un cercle **tracé** et non rempli, comme l'app : il ne propose pas

@@ -54,11 +54,7 @@ where
                             // cent. Le dépassement ne se remarque pas ; c'est
                             // son absence qui se remarque.
                             class=move || {
-                                let base = "segment flex-1 rounded-full px-3 py-1.5 \
-                                            font-heading text-[0.78rem] leading-none \
-                                            focus-visible:outline focus-visible:outline-2 \
-                                            focus-visible:outline-offset-2 \
-                                            focus-visible:outline-accent";
+                                let base = "segment flex-1 rounded-full px-3 py-1.5 font-heading text-[0.78rem] leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
                                 // **L'aplat de marque, pas un voile.** Relevé
                                 // le 10 décembre 2026 en mettant quatre pages
                                 // côte à côte avec l'app sur iPad : elle peint
@@ -109,7 +105,7 @@ where
 pub fn LetterRail(letters: Vec<char>) -> impl IntoView {
     view! {
         <nav
-            aria-label="Aller à une lettre"
+            aria-label=crate::interface::lang::t("Aller à une lettre")
             // Collé au bord droit et centré dans la hauteur, comme chez l'app.
             // `pointer-events-none` sur le cadre, `auto` sur les lettres : le
             // rail est étroit, et le reste de sa colonne doit rester au texte.

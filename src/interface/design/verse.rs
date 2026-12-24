@@ -601,8 +601,7 @@ mod tests {
         assert_eq!(
             merged[0],
             Node::Text(" lehaʾir\u{202F}".into()),
-            "l'espace finit un nœud et le point-virgule commence le suivant : \
-             `composer` ne peut pas les voir ensemble"
+            "l'espace finit un nœud et le point-virgule commence le suivant : `composer` ne peut pas les voir ensemble"
         );
     }
 
@@ -735,11 +734,7 @@ mod liens {
         relative_links.dedup();
         assert!(
             relative_links.is_empty(),
-            "{} lien(s) du corpus portent un `href` relatif : {:?}\n\
-             Le rendu les traite comme extérieurs — onglet neuf, `noopener` — et \
-             ils mènent à une page qui n'existe pas.\n\
-             Si c'est la couche des Shemot qui arrive, c'est le rendu qu'il faut \
-             faire avant, pas ce test qu'il faut assouplir.",
+            "{} lien(s) du corpus portent un `href` relatif : {:?}\nLe rendu les traite comme extérieurs — onglet neuf, `noopener` — et ils mènent à une page qui n'existe pas.\nSi c'est la couche des Shemot qui arrive, c'est le rendu qu'il faut faire avant, pas ce test qu'il faut assouplir.",
             relative_links.len(),
             relative_links.iter().take(6).collect::<Vec<_>>()
         );
@@ -854,9 +849,7 @@ mod liens {
             .collect();
         assert!(
             orphaned_lemmas.is_empty(),
-            "{} lemme(s) visés par un niveau 3 sans fiche, sur {} : {:?}\n\
-             Le mot hébreu est touchable et n'ouvre rien — le lecteur essaie, \
-             et rien ne vient.",
+            "{} lemme(s) visés par un niveau 3 sans fiche, sur {} : {:?}\nLe mot hébreu est touchable et n'ouvre rien — le lecteur essaie, et rien ne vient.",
             orphaned_lemmas.len(),
             lemmas.len(),
             orphaned_lemmas
@@ -902,8 +895,7 @@ mod liens {
             .collect();
         assert!(
             orphans.is_empty(),
-            "{} Shem sans fiche, sur {} : {:?}\n\
-             Un mot d'or qui n'ouvre rien est pire qu'un mot noir.",
+            "{} Shem sans fiche, sur {} : {:?}\nUn mot d'or qui n'ouvre rien est pire qu'un mot noir.",
             orphans.len(),
             lemmas.len(),
             orphans.iter().take(8).collect::<Vec<_>>()
