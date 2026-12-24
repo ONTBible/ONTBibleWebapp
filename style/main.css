@@ -4953,3 +4953,21 @@ html.temple .hero-content {
 @media (prefers-reduced-motion: reduce) {
   .device-model-flat, .device-model-canvas { transition: none; }
 }
+
+/* ── Transcriptions japonaises et chinoises ─────────────────────────────────
+   « （アレ゚ㇰサンㇳ゙ロㇲ′） » ne se coupe pas en fin de ligne : le japonais et
+   le chinois autorisent la coupure entre deux caractères quelconques, et la
+   moitié d'un nom n'est plus un nom. `domain::transcription` décide ce qui est
+   une transcription et la découpe après ・ ＝ ゠ · - ; chaque morceau passe à
+   la ligne d'un bloc, avec la ponctuation qui le suit.
+
+   `inline-block` et non `nowrap`, mesuré sur /ja/why à 320 px : « （イェ˘ルー
+   シャーラ゚イィㇺ） » est plus large que la colonne dès le corps par défaut, et
+   `nowrap` le poussait hors de l'écran — 84 morceaux débordaient au corps
+   agrandi. Le bloc, lui, se coupe à l'intérieur seulement quand il ne tient pas
+   sur une ligne entière. Bloc à part : il ne dépend de rien d'autre dans cette
+   feuille (24 décembre 2026). */
+.transcription > span {
+  display: inline-block;
+  max-width: 100%;
+}

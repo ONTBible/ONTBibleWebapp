@@ -14,7 +14,7 @@ pub fn rich(sentence: impl Into<String>) -> impl IntoView {
     let pieces: Vec<AnyView> = parse(&sentence)
         .into_iter()
         .map(|piece| match piece {
-            Piece::Text(text) => text.to_string().into_any(),
+            Piece::Text(text) => transcribed(text).into_any(),
             Piece::Strong(text) => view! { <strong>{text.to_string()}</strong> }.into_any(),
             Piece::Emphasis(text) => view! { <em>{text.to_string()}</em> }.into_any(),
             Piece::Greek(text) => view! { <i lang="grc">{text.to_string()}</i> }.into_any(),
@@ -45,4 +45,27 @@ pub fn rich(sentence: impl Into<String>) -> impl IntoView {
         })
         .collect();
     pieces
+}
+
+/// Plain text, with each Japanese or Chinese transcription kept from breaking
+/// inside — `domain::transcription` decides what is one. Each piece is a span
+/// that does not wrap; between pieces, after ・ ＝ ゠ · -, a line may break.
+/// Nothing is added to the characters: a copy gives back the text as written.
+pub fn transcribed(text: &str) -> impl IntoView {
+    use crate::domain::transcription::{runs, Run};
+    runs(text)
+        .into_iter()
+        .map(|run| match run {
+            Run::Text(text) => text.to_string().into_any(),
+            Run::Transcription(pieces) => view! {
+                <span class="transcription">
+                    {pieces
+                        .into_iter()
+                        .map(|piece| view! { <span>{piece.to_string()}</span> })
+                        .collect_view()}
+                </span>
+            }
+            .into_any(),
+        })
+        .collect_view()
 }

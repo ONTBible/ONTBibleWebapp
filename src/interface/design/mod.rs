@@ -145,7 +145,7 @@ pub use reading_settings::{
     preferences, provide_preferences, register, ReaderSkin, ReadingSettings, SettingsControls,
 };
 pub use resume_card::ResumeCard;
-pub use rich_text::rich;
+pub use rich_text::{rich, transcribed};
 pub use section_title::SectionTitle;
 pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
