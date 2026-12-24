@@ -2122,6 +2122,15 @@ select,
   font-variant-numeric: lining-nums tabular-nums;
 }
 
+/* A reference or a count reads left to right even in a Hebrew chrome:
+ * isolated, « 1:1 — 2:3 » keeps its order instead of the bidi algorithm
+ * swapping the two numbers around the dash (24 December 2026). Inline spans
+ * only: a block given `direction: ltr` would also move to the left edge. */
+[dir="rtl"] span.tabular-figures {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
 /* ── L'entrée du bouton de lecture ─────────────────────────────────────────
  *
  * Le bouton flottant n'existe qu'après l'hydratation : il ne peut pas être

@@ -47,7 +47,7 @@ pub fn VerseOfTheDayCard(verse: VerseOfTheDayDto) -> impl IntoView {
             // citation qui ne ramène pas à sa source est une affirmation sans
             // recours.
             <a
-                href=verse.path
+                href=crate::interface::lang::href(&verse.path)
                 class="mt-8 inline-block text-sm uppercase tracking-caps text-accent"
             >
                 {verse.cross_reference}

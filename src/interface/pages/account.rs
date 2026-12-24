@@ -1680,7 +1680,7 @@ fn IdentityCard() -> impl IntoView {
                     <Group>
                         <li class="identity-card hover-lift ps-5">
                             <A
-                                href=path
+                                href=crate::interface::lang::href(&path)
                                 attr:class="pressed--row flex items-center gap-3 text-ink no-underline"
                                 attr:aria-description="Modifie votre profil"
                             >
@@ -1775,7 +1775,7 @@ fn AccountOpenInApp() -> impl IntoView {
             </li>
             <li class="hover-lift ps-4">
                 <A
-                    href="/fr/privacy"
+                    href=crate::interface::lang::href("/fr/privacy")
                     attr:class="pressed--row hairline flex items-center py-2.5 pe-4 text-[var(--ont-danger)] no-underline"
                 >
                     "Supprimer mon compte"

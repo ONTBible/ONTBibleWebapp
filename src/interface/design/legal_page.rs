@@ -24,7 +24,7 @@ pub fn LegalPage(
         <Header />
         <Block>
             <a
-                href="/fr"
+                href=crate::interface::lang::href("/fr")
                 class="text-sm uppercase tracking-caps text-ink-soft no-underline hover:text-ink"
             >
                 "← Retour"

@@ -304,7 +304,7 @@ pub fn Row(
                 Some(path) if external => {
                     view! {
                         <a
-                            href=path
+                            href=crate::interface::lang::href(&path)
                             rel="external"
                             class="pressed--row flex items-center gap-3 text-ink no-underline"
                         >
@@ -342,7 +342,7 @@ pub fn Row(
                         // chevron, alors que c'est la rangée entière qui est la
                         // cible. Voir le `<li>` qui l'enveloppe.
                         <A
-                            href=path
+                            href=crate::interface::lang::href(&path)
                             attr:class="pressed--row flex items-center gap-3 text-ink no-underline"
                         >
                             {inside()}

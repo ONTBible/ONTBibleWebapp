@@ -70,7 +70,7 @@ pub fn ReadingBar(
             // partagé. Comparé au simulateur le 10 décembre 2026 : l'app porte
             // les deux, le site n'avait que la pastille.
             <a
-                href=path.clone()
+                href=crate::interface::lang::href(&path.clone())
                 class="pressed glass pointer-events-auto flex size-9 shrink-0 items-center justify-center rounded-full text-ink no-underline"
                 aria-label="Retour"
                 on:click=move |_ev| {
@@ -97,7 +97,7 @@ pub fn ReadingBar(
                 </svg>
             </a>
             <A
-                href=path
+                href=crate::interface::lang::href(&path)
                 attr:class="reading-badge pressed glass pointer-events-auto flex min-w-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-ink no-underline"
                 attr:aria-label=move || {
                     format!("Aller à un autre passage — actuellement {}", pill.get())
@@ -174,7 +174,7 @@ pub fn ReadingBar(
 pub fn SearchButton() -> impl IntoView {
     view! {
         <A
-            href=crate::domain::paths::search(crate::interface::tree::current_tree())
+            href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree()))
             attr:aria-label="Rechercher dans le corpus"
             attr:class="pressed pointer-events-auto flex size-9 items-center justify-center rounded-full glass glass--capsule text-accent no-underline"
         >

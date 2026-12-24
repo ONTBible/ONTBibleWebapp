@@ -36,7 +36,7 @@ use leptos_router::components::A;
 pub fn PronunciationCard() -> impl IntoView {
     view! {
         <A
-            href=crate::domain::paths::pronunciation(crate::interface::tree::current_tree())
+            href=crate::interface::lang::href(&crate::domain::paths::pronunciation(crate::interface::tree::current_tree()))
             // 16 px, like « Reprendre »: both are the app's `ONTHero`, measured
             // on the Bible tab on 10 December 2026 (see `resume_card.rs`).
             attr:class="pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 rounded-block bg-brand-ink px-4 py-4 text-on-brand-accent no-underline"

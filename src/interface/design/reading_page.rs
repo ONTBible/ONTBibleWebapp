@@ -386,7 +386,7 @@ pub fn ReadingPage(
                                 .map(|(path, name)| {
                                     view! {
                                         <>
-                                            <a href=path class="no-underline hover:text-ink">
+                                            <a href=crate::interface::lang::href(&path) class="no-underline hover:text-ink">
                                                 {name}
                                             </a>
                                             // Le séparateur est décoratif : à
@@ -550,6 +550,11 @@ pub fn ReadingPage(
                 // starting with it.
                 class=("arrival", true)
                 style:--rank="2"
+                // **The corpus reads left to right in every language.** It is
+                // French whatever the interface says, so under `/he/` the
+                // chrome mirrors and the text does not (Gloire, 10 December
+                // 2026). Absent elsewhere: an interface page follows `<html>`.
+                dir=corpus.then_some("ltr")
             >
                 {children()}
                 // **Sur toutes les pages du lecteur, et nulle part ailleurs.**

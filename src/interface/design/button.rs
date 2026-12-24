@@ -51,6 +51,9 @@ pub fn Button(
         }
     };
 
+    // In the page's language: a reader on `/en/…` stays on `/en/…`.
+    let href = crate::interface::lang::href(&href);
+
     if href.starts_with('#') {
         view! { <a href=href class=class on:click=click>{children()}</a> }.into_any()
     } else if href.starts_with("http") {

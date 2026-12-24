@@ -102,7 +102,7 @@ pub fn Header(
             // c'est la disposition d'une barre de navigation d'app, où le geste
             // de gauche et celui de droite encadrent le titre.
             <A
-                href=crate::domain::paths::search(crate::interface::tree::current_tree())
+                href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree()))
                 attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
                 attr:aria-label="Rechercher dans le corpus"
             >
@@ -120,7 +120,7 @@ pub fn Header(
                 <span class="hidden sm:inline">"Chercher"</span>
             </A>
             <A
-                href=crate::domain::paths::account(crate::interface::tree::current_tree())
+                href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree()))
                 attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
                 attr:aria-label="Votre compte"
             >
@@ -141,7 +141,7 @@ pub fn Header(
                 <span class="hidden sm:inline">"Compte"</span>
             </A>
             <A
-                href="/fr"
+                href=crate::interface::lang::href("/fr")
                 attr:class="block text-accent"
                 attr:aria-label="La Bible ONT — accueil"
             >
@@ -162,10 +162,10 @@ pub fn Header(
                 // sur le corpus. The lexicon left this menu on 23 December 2026
                 // (Gloire): it is reached from inside the reader, where the
                 // webapp's own tab bar carries it.
-                <A href=crate::domain::paths::bible(crate::interface::tree::current_tree()) attr:class=LINK>"Lire"</A>
-                <A href="/fr/why" attr:class=LINK>"Le pourquoi"</A>
-                <A href="/fr/what-ont-is-not" attr:class=LINK>"Ce que l'ONT n'est pas"</A>
-                <A href="/fr/app" attr:class=LINK>"L'app"</A>
+                <A href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) attr:class=LINK>"Lire"</A>
+                <A href=crate::interface::lang::href("/fr/why") attr:class=LINK>"Le pourquoi"</A>
+                <A href=crate::interface::lang::href("/fr/what-ont-is-not") attr:class=LINK>"Ce que l'ONT n'est pas"</A>
+                <A href=crate::interface::lang::href("/fr/app") attr:class=LINK>"L'app"</A>
                 // « L'auteur » revient quand sa page aura été relue — voir `app.rs`.
             </nav>
         </header>

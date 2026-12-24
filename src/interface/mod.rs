@@ -17,6 +17,7 @@ pub mod fallback;
 pub mod head;
 pub mod history;
 pub mod host_guard;
+pub mod lang;
 pub mod opening;
 pub mod pages;
 pub mod position;

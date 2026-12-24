@@ -81,7 +81,7 @@ pub fn Footer(
                 // ONT » en capitales espacées, qu'un lecteur d'écran épelle
                 // lettre par lettre, et il ne dit pas où l'on va.
                 <A
-                    href="/fr"
+                    href=crate::interface::lang::href("/fr")
                     attr:aria-label="La Bible ONT — l'accueil"
                     attr:class="flex items-center gap-3 no-underline transition-opacity hover:opacity-80"
                 >
@@ -104,10 +104,10 @@ pub fn Footer(
                     aria-label="Le corpus et l'application"
                     class="flex flex-wrap justify-center gap-x-6 gap-y-2 uppercase tracking-caps text-ink"
                 >
-                    <a href=crate::domain::paths::bible(crate::interface::tree::current_tree()) class=LINK>"Lire"</a>
-                    <a href=crate::domain::paths::lexicon(crate::interface::tree::current_tree()) class=LINK>"Lexique"</a>
-                    <a href=crate::domain::paths::search(crate::interface::tree::current_tree()) class=LINK>"Rechercher"</a>
-                    <a href="/fr/app" class=LINK>"L'app"</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) class=LINK>"Lire"</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::lexicon(crate::interface::tree::current_tree())) class=LINK>"Lexique"</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree())) class=LINK>"Rechercher"</a>
+                    <a href=crate::interface::lang::href("/fr/app") class=LINK>"L'app"</a>
                 </nav>
 
                 <nav
@@ -119,11 +119,11 @@ pub fn Footer(
                     // à lire. C'est un réglage, pas une façon d'entrer dans le
                     // corpus — le mettre en tête laisserait croire qu'il faut
                     // s'inscrire pour lire.
-                    <a href=crate::domain::paths::account(crate::interface::tree::current_tree()) class=LINK>"Votre compte"</a>
-                    <a href="/fr/accessibility" class=LINK>"Accessibilité"</a>
-                    <a href="/fr/support" class=LINK>"Assistance"</a>
-                    <a href="/fr/privacy" class=LINK>"Confidentialité"</a>
-                    <a href="/fr/terms" class=LINK>"Conditions"</a>
+                    <a href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree())) class=LINK>"Votre compte"</a>
+                    <a href=crate::interface::lang::href("/fr/accessibility") class=LINK>"Accessibilité"</a>
+                    <a href=crate::interface::lang::href("/fr/support") class=LINK>"Assistance"</a>
+                    <a href=crate::interface::lang::href("/fr/privacy") class=LINK>"Confidentialité"</a>
+                    <a href=crate::interface::lang::href("/fr/terms") class=LINK>"Conditions"</a>
                     <a href="https://github.com/ONTBible" rel="noopener" class=LINK>
                         "GitHub"
                     </a>

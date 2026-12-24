@@ -101,7 +101,7 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
 
     view! {
         <A
-            href=path
+            href=crate::interface::lang::href(&path)
             attr:class="pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 \
                  rounded-block bg-brand-ink px-4 py-4 text-on-brand-accent no-underline"
         >

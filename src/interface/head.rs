@@ -1,5 +1,6 @@
 use leptos::prelude::*;
 
+use crate::domain::lang::{localize, Lang};
 use crate::interface::design::verse::composer;
 use leptos_meta::{Link, Meta, Title};
 
@@ -188,10 +189,14 @@ pub fn Head(
     // Le test porte sur le **début** et non sur l'égalité : une page qui
     // s'annonce déjà comme La Bible ONT n'a pas à le redire, quelle que soit
     // la suite de sa phrase.
-    let full = if title.starts_with("La Bible ONT") {
+    // The interface language decides the site's name in the title (« ONT
+    // Bible » under `/en/`), the locale and the alternates — 24 December 2026.
+    let lang = crate::interface::lang::current_lang();
+    let site_name = lang.app_name();
+    let full = if title.starts_with(site_name) {
         title.clone()
     } else {
-        format!("{title} — La Bible ONT")
+        format!("{title} — {site_name}")
     };
 
     // Le titre et la description sont du **français**, donc ils prennent la
@@ -220,7 +225,31 @@ pub fn Head(
     // declare `app.ontbible.com`, the showcase's `ontbible.com`
     // (`domain::hosts`). A canonical that names an address answering 308 is
     // one the engines must second-guess.
-    let canonical = crate::domain::hosts::absolute(&crate::domain::paths::canonical(&path));
+    //
+    // **In the page's language**: `/en/why` is its own page, with its own
+    // canonical, and the alternates below tie the seven together. Pages pass
+    // their path under `/fr` (`domain::lang`); it is moved here.
+    let french_canonical = crate::domain::paths::canonical(&path);
+    let canonical = crate::domain::hosts::absolute(&localize(&french_canonical, lang));
+    // One alternate per **published** language, and `x-default` on French —
+    // the corpus's language. A language not yet translated is no alternate of
+    // anything: it would send a Spanish reader to a page in French.
+    let alternates = Lang::ALL
+        .into_iter()
+        .filter(|other| other.published())
+        .map(|other| {
+            let href = crate::domain::hosts::absolute(&localize(&french_canonical, other));
+            view! { <Link rel="alternate" hreflang=other.tag() href=href /> }
+        })
+        .collect_view();
+    let default_alternate = crate::domain::hosts::absolute(&french_canonical);
+    let other_locales = Lang::ALL
+        .into_iter()
+        .filter(|other| other.published() && *other != lang)
+        .map(|other| view! { <Meta property="og:locale:alternate" content=other.og_locale() /> })
+        .collect_view();
+    // An unpublished language is never indexed, whatever the page says.
+    let no_index = no_index || !lang.published();
 
     // La bannière d'app, quand l'identifiant est connu.
     //
@@ -246,8 +275,8 @@ pub fn Head(
         <Link rel="canonical" href=canonical.clone() />
         {banner}
 
-        <Link rel="alternate" hreflang="fr" href=canonical.clone() />
-        <Link rel="alternate" hreflang="x-default" href=canonical.clone() />
+        {alternates}
+        <Link rel="alternate" hreflang="x-default" href=default_alternate />
 
         // **Une seule balise, et c'est la raison d'être de `no_index`.**
         //
@@ -261,8 +290,9 @@ pub fn Head(
         }}
 
         <Meta property="og:type" content="website" />
-        <Meta property="og:site_name" content="La Bible ONT" />
-        <Meta property="og:locale" content="fr_FR" />
+        <Meta property="og:site_name" content=site_name />
+        <Meta property="og:locale" content=lang.og_locale() />
+        {other_locales}
         <Meta property="og:url" content=canonical />
         <Meta property="og:title" content=full.clone() />
         <Meta property="og:description" content=description.clone() />
