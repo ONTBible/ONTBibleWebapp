@@ -25,7 +25,6 @@
 //! ne sait plus laquelle fait foi.
 
 pub mod animated_navigation;
-mod app_screen;
 pub mod avatar;
 mod block;
 mod blocks;
@@ -36,7 +35,7 @@ mod correspondences;
 mod daily_card;
 #[cfg(feature = "hydrate")]
 mod device_gl;
-mod device_model;
+pub mod device_model;
 mod device_scene;
 mod device_showcase;
 #[cfg(any(test, feature = "hydrate"))]
@@ -104,7 +103,6 @@ pub mod verse_selection;
 pub mod waiting;
 
 pub use animated_navigation::{direction, DirectionTracker};
-pub use app_screen::AppScreen;
 pub use avatar::Avatar;
 pub use block::Block;
 pub use blocks::Blocks;

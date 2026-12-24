@@ -2,6 +2,7 @@ use leptos::prelude::*;
 
 use super::image;
 use crate::domain::device::Device;
+use crate::interface::lang::t;
 
 /// The device the visitor holds, in 3D, with the app on its screen.
 ///
@@ -14,18 +15,29 @@ use crate::domain::device::Device;
 /// The browser then refines the guess with what the server cannot see: the
 /// touch points. An iPad's Safari announces itself as a Mac.
 #[component]
-pub fn DeviceModel(device: RwSignal<Device>) -> impl IntoView {
+pub fn DeviceModel(
+    device: RwSignal<Device>,
+    /// Show only devices the app runs on (`Device::that_runs_the_app`).
+    #[prop(optional)]
+    app_only: bool,
+) -> impl IntoView {
     let canvas = NodeRef::<leptos::html::Canvas>::new();
     let live = RwSignal::new(false);
 
     #[cfg(feature = "hydrate")]
     Effect::new(move |_| {
         if let Some(canvas) = canvas.get() {
-            let refined = in_this_browser();
+            let mut refined = in_this_browser();
+            if app_only {
+                refined = refined.that_runs_the_app();
+            }
             device.set(refined);
             super::device_gl::install(canvas, refined, live);
         }
     });
+
+    #[cfg(not(feature = "hydrate"))]
+    let _ = app_only;
 
     view! {
         <div class=move || {
@@ -54,13 +66,13 @@ pub fn DeviceModel(device: RwSignal<Device>) -> impl IntoView {
 
 fn label(device: Device) -> &'static str {
     match device {
-        Device::IPhone => "L'application La Bible ONT sur un iPhone, ouverte sur Genèse 3.",
+        Device::IPhone => t("L'application La Bible ONT sur un iPhone, ouverte sur Genèse 3."),
         Device::Pixel => {
-            "L'application La Bible ONT sur un téléphone Android, ouverte sur Genèse 1."
+            t("L'application La Bible ONT sur un téléphone Android, ouverte sur Genèse 1.")
         }
-        Device::IPad => "L'application La Bible ONT sur un iPad, ouverte sur Genèse 3.",
-        Device::MacBook => "L'application La Bible ONT sur un MacBook, ouverte sur Genèse 3.",
-        Device::Pc => "La webapp La Bible ONT dans un navigateur, sur un ordinateur portable.",
+        Device::IPad => t("L'application La Bible ONT sur un iPad, ouverte sur Genèse 3."),
+        Device::MacBook => t("L'application La Bible ONT sur un MacBook, ouverte sur Genèse 3."),
+        Device::Pc => t("La webapp La Bible ONT dans un navigateur, sur un ordinateur portable."),
     }
 }
 

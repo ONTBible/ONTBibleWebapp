@@ -1769,6 +1769,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "应用",
     ]),
     // site
+    ("L'application La Bible ONT sur un MacBook, ouverte sur Genèse 3.", [
+        "The ONT Bible app on a MacBook, open at Genesis 3.",
+        "La aplicación La Biblia ONT en un MacBook, abierta en Génesis 3.",
+        "Die App ONT-Bibel auf einem MacBook, geöffnet bei Genesis 3.",
+        "אפליקציית התנ״ך ONT במקבוק, פתוחה בבראשית ג׳.",
+        "MacBookで創世記3章を開いているONT聖書アプリ。",
+        "MacBook 上的 ONT圣经应用，打开在创世记第3章。",
+    ]),
+    // site
+    ("L'application La Bible ONT sur un iPad, ouverte sur Genèse 3.", [
+        "The ONT Bible app on an iPad, open at Genesis 3.",
+        "La aplicación La Biblia ONT en un iPad, abierta en Génesis 3.",
+        "Die App ONT-Bibel auf einem iPad, geöffnet bei Genesis 3.",
+        "אפליקציית התנ״ך ONT באייפד, פתוחה בבראשית ג׳.",
+        "iPadで創世記3章を開いているONT聖書アプリ。",
+        "iPad 上的 ONT圣经应用，打开在创世记第3章。",
+    ]),
+    // site
+    ("L'application La Bible ONT sur un iPhone, ouverte sur Genèse 3.", [
+        "The ONT Bible app on an iPhone, open at Genesis 3.",
+        "La aplicación La Biblia ONT en un iPhone, abierta en Génesis 3.",
+        "Die App ONT-Bibel auf einem iPhone, geöffnet bei Genesis 3.",
+        "אפליקציית התנ״ך ONT באייפון, פתוחה בבראשית ג׳.",
+        "iPhoneで創世記3章を開いているONT聖書アプリ。",
+        "iPhone 上的 ONT圣经应用，打开在创世记第3章。",
+    ]),
+    // site
+    ("L'application La Bible ONT sur un téléphone Android, ouverte sur Genèse 1.", [
+        "The ONT Bible app on an Android phone, open at Genesis 1.",
+        "La aplicación La Biblia ONT en un teléfono Android, abierta en Génesis 1.",
+        "Die App ONT-Bibel auf einem Android-Telefon, geöffnet bei Genesis 1.",
+        "אפליקציית התנ״ך ONT בטלפון אנדרואיד, פתוחה בבראשית א׳.",
+        "Androidスマートフォンで創世記1章を開いているONT聖書アプリ。",
+        "安卓手机上的 ONT圣经应用，打开在创世记第1章。",
+    ]),
+    // site
     ("L'application signale ses pannes toute seule, sans rien envoyer de ce que vous lisez ni de ce que vous notez — voir la [politique de confidentialité](/fr/privacy).", [
         "The app reports its crashes on its own, without sending anything you read or anything you note — see the [privacy policy](/fr/privacy).",
         "La aplicación informa de sus fallos por sí sola, sin enviar nada de lo que usted lee ni de lo que anota — vea la [política de privacidad](/fr/privacy).",
@@ -2199,6 +2235,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "התעתיק והעברית, תמיד שניהם. כדי שאפשר יהיה לבדוק במקום להאמין.",
         "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
         "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。",
+    ]),
+    // site
+    ("La webapp La Bible ONT dans un navigateur, sur un ordinateur portable.", [
+        "The ONT Bible webapp in a browser, on a laptop.",
+        "La webapp La Biblia ONT en un navegador, en un ordenador portátil.",
+        "Die Web-App ONT-Bibel in einem Browser, auf einem Laptop.",
+        "אפליקציית הרשת התנ״ך ONT בדפדפן, במחשב נייד.",
+        "ノートパソコンのブラウザで開いているONT聖書のウェブアプリ。",
+        "笔记本电脑浏览器中的 ONT圣经网页应用。",
     ]),
     // site
     ("Langue", [
