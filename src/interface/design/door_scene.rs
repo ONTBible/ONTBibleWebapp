@@ -101,6 +101,20 @@ pub enum Material {
     /// Cast bronze, dark and patinated: the altar, the sea, the stands, the
     /// bands of the pillars. Not the gold of the door's straps.
     Bronze = 8,
+    /// Beaten gold over carved cedar: the walls, floor and furniture of the
+    /// Heikhal (1 Kings 6:22, 6:29–30) — keruvim, palms and open flowers.
+    Gold = 9,
+    /// Cedar beams and boards: the Heikhal's ceiling, the scribe's table.
+    Cedar = 10,
+    /// The parokhet before the Devir: blue, purple, scarlet and fine linen,
+    /// keruvim woven into it (2 Chronicles 3:14).
+    Veil = 11,
+    /// A scroll's parchment.
+    Linen = 12,
+    /// Fired clay: jars, a lamp, an inkwell.
+    Clay = 13,
+    /// Lime plaster: the walls of a chamber of the court.
+    Plaster = 14,
 }
 
 /// Interleaved triangles, ready for `ARRAY_BUFFER`.
@@ -114,19 +128,77 @@ impl Mesh {
         (self.data.len() / STRIDE) as i32
     }
 
-    fn vertex(&mut self, p: [f32; 3], n: [f32; 3], m: Material) {
+    pub(super) fn vertex(&mut self, p: [f32; 3], n: [f32; 3], m: Material) {
         self.data
             .extend_from_slice(&[p[0], p[1], p[2], n[0], n[1], n[2], m as i32 as f32]);
     }
 
-    fn triangle(&mut self, a: [f32; 3], b: [f32; 3], c: [f32; 3], n: [f32; 3], m: Material) {
+    pub(super) fn triangle(
+        &mut self,
+        a: [f32; 3],
+        b: [f32; 3],
+        c: [f32; 3],
+        n: [f32; 3],
+        m: Material,
+    ) {
         self.vertex(a, n, m);
         self.vertex(b, n, m);
         self.vertex(c, n, m);
     }
 
+    /// A quad whose corners each carry their own normal, so a round thing
+    /// shades round instead of showing its facets.
+    pub(super) fn smooth_quad(&mut self, p: [[f32; 3]; 4], n: [[f32; 3]; 4], m: Material) {
+        for i in [0, 1, 2, 0, 2, 3] {
+            self.vertex(p[i], n[i], m);
+        }
+    }
+
+    /// A body turned on a lathe about the upright through `[x, z]`: the
+    /// profile is a list of `(height, radius)` from the foot up, and each
+    /// ring's normal follows the slope of the profile there. A jar, a basin.
+    pub fn lathe(&mut self, [x, z]: [f32; 2], profile: &[(f32, f32)], m: Material) {
+        let around = |i: usize| {
+            let a = std::f32::consts::TAU * i as f32 / ROUND as f32;
+            (a.cos(), a.sin())
+        };
+        // The slope at each ring: along the profile, from its neighbours.
+        let slope = |k: usize| {
+            let (a, b) = (
+                profile[k.saturating_sub(1)],
+                profile[(k + 1).min(profile.len() - 1)],
+            );
+            let (dy, dr) = (b.0 - a.0, b.1 - a.1);
+            let length = (dy * dy + dr * dr).sqrt().max(1e-6);
+            // Outward and up: perpendicular to the profile's direction.
+            (dy / length, -dr / length)
+        };
+        for k in 0..profile.len() - 1 {
+            let ((y0, r0), (y1, r1)) = (profile[k], profile[k + 1]);
+            let ((h0, v0), (h1, v1)) = (slope(k), slope(k + 1));
+            for i in 0..ROUND {
+                let ((c0, s0), (c1, s1)) = (around(i), around(i + 1));
+                self.smooth_quad(
+                    [
+                        [x + r0 * c1, y0, z + r0 * s1],
+                        [x + r0 * c0, y0, z + r0 * s0],
+                        [x + r1 * c0, y1, z + r1 * s0],
+                        [x + r1 * c1, y1, z + r1 * s1],
+                    ],
+                    [
+                        [h0 * c1, v0, h0 * s1],
+                        [h0 * c0, v0, h0 * s0],
+                        [h1 * c0, v1, h1 * s0],
+                        [h1 * c1, v1, h1 * s1],
+                    ],
+                    m,
+                );
+            }
+        }
+    }
+
     /// A flat quad, corners in order around its edge.
-    fn quad(
+    pub(super) fn quad(
         &mut self,
         a: [f32; 3],
         b: [f32; 3],
@@ -149,13 +221,14 @@ impl Mesh {
         };
         for i in 0..ROUND {
             let ((c0, s0), (c1, s1)) = (at(i), at(i + 1));
-            let mid = std::f32::consts::TAU * (i as f32 + 0.5) / ROUND as f32;
-            self.quad(
-                [x + radius * c1, y0, z + radius * s1],
-                [x + radius * c0, y0, z + radius * s0],
-                [x + radius * c0, y1, z + radius * s0],
-                [x + radius * c1, y1, z + radius * s1],
-                [mid.cos(), 0.0, mid.sin()],
+            self.smooth_quad(
+                [
+                    [x + radius * c1, y0, z + radius * s1],
+                    [x + radius * c0, y0, z + radius * s0],
+                    [x + radius * c0, y1, z + radius * s0],
+                    [x + radius * c1, y1, z + radius * s1],
+                ],
+                [[c1, 0.0, s1], [c0, 0.0, s0], [c0, 0.0, s0], [c1, 0.0, s1]],
                 m,
             );
             self.triangle(
@@ -223,8 +296,7 @@ impl Mesh {
             let (pa1, n1) = ring(a, ra, k + 1);
             let (pb0, _) = ring(b, rb, k);
             let (pb1, _) = ring(b, rb, k + 1);
-            let n = normalize([n0[0] + n1[0], n0[1] + n1[1], n0[2] + n1[2]]);
-            self.quad(pa0, pa1, pb1, pb0, n, m);
+            self.smooth_quad([pa0, pa1, pb1, pb0], [n0, n1, n1, n0], m);
             self.triangle(a, pa1, pa0, [-axis[0], -axis[1], -axis[2]], m);
             self.triangle(b, pb0, pb1, axis, m);
         }
@@ -571,17 +643,26 @@ fn add_court(mesh: &mut Mesh) {
 
         // A low wall along each side of the platform, so the court is an
         // enclosure and not a slab floating on the plain.
+        //
+        // On the right it opens on the scribe's chamber that stands against
+        // it (`sanctuary_scene::lishkah`): a gap the width of its door.
         let wx = side * (COURT_HALF - 0.25);
-        mesh.cuboid(
-            [wx - 0.25, 0.0, -HALL_DEPTH - 2.0],
-            [wx + 0.25, 0.9, COURT_FRONT - 0.6],
-            Material::Wall,
-        );
-        mesh.cuboid(
-            [wx - 0.33, 0.9, -HALL_DEPTH - 2.0],
-            [wx + 0.33, 1.02, COURT_FRONT - 0.6],
-            Material::Dressed,
-        );
+        let runs: &[[f32; 2]] = if side > 0.0 {
+            &[
+                [-HALL_DEPTH - 2.0, super::sanctuary_scene::LISHKAH_GATE[0]],
+                [super::sanctuary_scene::LISHKAH_GATE[1], COURT_FRONT - 0.6],
+            ]
+        } else {
+            &[[-HALL_DEPTH - 2.0, COURT_FRONT - 0.6]]
+        };
+        for &[z0, z1] in runs {
+            mesh.cuboid([wx - 0.25, 0.0, z0], [wx + 0.25, 0.9, z1], Material::Wall);
+            mesh.cuboid(
+                [wx - 0.33, 0.9, z0],
+                [wx + 0.33, 1.02, z1],
+                Material::Dressed,
+            );
+        }
     }
 
     // The altar: a hollow chest of bronze-plated wood (Exodus 27:1–8), a
@@ -617,9 +698,24 @@ fn add_court(mesh: &mut Mesh) {
             add_ox(mesh, at, [dx, dz]);
         }
     }
-    mesh.cylinder([sx, sz], 0.95, 0.74, 0.95, Material::Bronze);
-    mesh.cylinder([sx, sz], 1.3, 0.95, 1.72, Material::Bronze);
-    mesh.cylinder([sx, sz], 1.42, 1.66, 1.76, Material::Bronze);
+    // Turned, not stacked: a foot, a round belly, and a brim that flares
+    // « like the brim of a cup, like a lily blossom » (1 Kings 7:26).
+    mesh.lathe(
+        [sx, sz],
+        &[
+            (0.74, 0.9),
+            (0.86, 1.08),
+            (1.02, 1.24),
+            (1.22, 1.32),
+            (1.44, 1.34),
+            (1.6, 1.36),
+            (1.7, 1.44),
+            (1.76, 1.52),
+        ],
+        Material::Bronze,
+    );
+    // The water, dark under the brim.
+    mesh.cylinder([sx, sz], 1.38, 1.6, 1.62, Material::Bronze);
 
     // The ten stands, five on each side of the house (1 Kings 7:27–39): a
     // square base on wheels, a laver on it.
@@ -813,7 +909,7 @@ pub fn aperture(angle_degrees: f32) -> f32 {
     open.clamp(0.006, HALF_WIDTH)
 }
 
-fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
+pub(super) fn smoothstep(edge0: f32, edge1: f32, x: f32) -> f32 {
     let t = ((x - edge0) / (edge1 - edge0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
 }
@@ -902,11 +998,11 @@ pub fn perspective(fovy: f32, aspect: f32, near: f32, far: f32) -> Mat4 {
     ]
 }
 
-fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+pub(super) fn sub(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
 }
 
-fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
+pub(super) fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     [
         a[1] * b[2] - a[2] * b[1],
         a[2] * b[0] - a[0] * b[2],
@@ -914,11 +1010,11 @@ fn cross(a: [f32; 3], b: [f32; 3]) -> [f32; 3] {
     ]
 }
 
-fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
+pub(super) fn dot(a: [f32; 3], b: [f32; 3]) -> f32 {
     a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 }
 
-fn normalize(a: [f32; 3]) -> [f32; 3] {
+pub(super) fn normalize(a: [f32; 3]) -> [f32; 3] {
     let l = dot(a, a).sqrt();
     [a[0] / l, a[1] / l, a[2] / l]
 }
@@ -1077,6 +1173,40 @@ pub fn leaf_model(side: f32, angle_degrees: f32) -> Mat4 {
 /// Vertical field of view, in radians.
 pub const FIELD: f32 = 0.66;
 
+/// The vertical field of view for a canvas of this aspect.
+///
+/// The homepage's lens has one vertical angle everywhere, `FIELD`. On a
+/// landscape screen that gives some fifty-eight degrees across; on a phone held
+/// upright — an aspect near 0.46 — it gives eighteen, a slit through which a
+/// room shows one pillar. So the camera keeps a **horizontal** angle instead: at
+/// least what a 4:3 screen sees across, the vertical angle opening as the
+/// screen narrows (24 December 2026, « là c'est étroit »).
+///
+/// It stops at seventy-seven degrees vertically: past that the edges of the
+/// frame stretch, and a lampstand at the border leans out of the picture. A
+/// phone in portrait then sees some forty degrees across — twice what it saw.
+/// A landscape screen keeps `FIELD` exactly.
+pub fn field(aspect: f32) -> f32 {
+    const ACROSS_AT: f32 = 1.33;
+    const WIDEST: f32 = 1.35;
+    let tan = (FIELD / 2.0).tan();
+    let aspect = aspect.max(0.1);
+    let needed = 2.0 * (tan * ACROSS_AT / aspect).atan();
+    needed.clamp(FIELD, WIDEST)
+}
+
+/// The field for an eye standing here: `field`, opened a little more as the
+/// eye comes to the veil. Before the Devir the great keruvim stand 3.6 m high
+/// and the altar of gold keeps one from stepping back: a landscape screen,
+/// which keeps the homepage's 38 degrees, cut their heads (24 December 2026).
+/// It opens to 46 over the last metre and a half before the veil — a function
+/// of where the eye is, so it opens as one walks and never jumps.
+pub fn field_at(aspect: f32, eye: [f32; 3]) -> f32 {
+    const BEFORE_THE_ARK: f32 = 0.8;
+    let near = 1.0 - smoothstep(1.0, 2.5, eye[2] - super::sanctuary_scene::VEIL_Z);
+    field(aspect).max(FIELD + (BEFORE_THE_ARK - FIELD) * near)
+}
+
 /// The camera at a point of its travel, for a canvas of this aspect.
 ///
 /// It starts as close as the portal allows — the whole arch in the height,
@@ -1117,13 +1247,44 @@ pub struct Shot {
 /// parapet in the frame, the title over the wall above the arch.
 pub const ARRIVAL: [f32; 2] = [22.0, 5.6];
 
+/// Where the eye stands and the point it looks at — what a camera is, before
+/// a lens is put on it. Two poses blend; two matrices do not.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pose {
+    pub eye: [f32; 3],
+    pub look: [f32; 3],
+}
+
+impl Pose {
+    /// The view through this pose, for a canvas of this aspect.
+    pub fn view_projection(&self, aspect: f32) -> Mat4 {
+        multiply(
+            &perspective(field_at(aspect, self.eye), aspect, 0.05, 80.0),
+            &look_at(self.eye, self.look),
+        )
+    }
+}
+
+#[cfg(test)]
 pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
-    let tan = (FIELD / 2.0).tan();
+    let pose = pose_at(aspect, shot);
+    (pose.eye, pose.view_projection(aspect))
+}
+
+/// The homepage's camera, as a pose.
+pub fn pose_at(aspect: f32, shot: Shot) -> Pose {
+    let tan = (field(aspect) / 2.0).tan();
     let height = ARCH_SPRING + ARCHIVOLT + 0.5;
-    let start = (height / 2.0 / tan).max((2.0 * HALF_WIDTH / 0.88) / 2.0 / (tan * aspect));
+    // The crown, seen from the eye's height and not from the middle of the
+    // portal: with the lens a phone held upright gets, the height term no
+    // longer leaves room for it. On a landscape screen this term is the
+    // smaller one and changes nothing.
+    let crown = (ARCH_SPRING + ARCHIVOLT - 2.3) / (0.97 * tan) + 0.1;
+    let start = (height / 2.0 / tan)
+        .max(crown)
+        .max((2.0 * HALF_WIDTH / 0.88) / 2.0 / (tan * aspect));
     let [far_z, far_y] = ARRIVAL;
     let far_z = far_z.max(start);
-    let projection = perspective(FIELD, aspect, 0.05, 80.0);
     if shot.stop > -1.0 {
         let (eye, yaw, look) = walk_view(shot.stop);
         let ahead = [yaw.sin(), 0.0, -yaw.cos()];
@@ -1134,7 +1295,10 @@ pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
             eye[2] + right[2] * shot.sway[0] * 0.18,
         ];
         let target = [eye[0] + ahead[0] * 4.0, look, eye[2] + ahead[2] * 4.0];
-        return (lean, multiply(&projection, &look_at(lean, target)));
+        return Pose {
+            eye: lean,
+            look: target,
+        };
     }
     let a = smoothstep(0.0, 1.0, shot.approach);
     let walked = linger(shot.travel);
@@ -1143,8 +1307,10 @@ pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
     let eye = [shot.sway[0] * 0.45, y + shot.sway[1] * 0.25, z];
     // Looking level, at a point some way ahead: leaning the eye turns the
     // view a little, and what is near moves more than what is far.
-    let view = look_at(eye, [0.0, y, z - 9.0]);
-    (eye, multiply(&projection, &view))
+    Pose {
+        eye,
+        look: [0.0, y, z - 9.0],
+    }
 }
 
 /// The share of the way walked at `travel`: the same ends, but slower across
@@ -1241,14 +1407,77 @@ pub fn hall() -> Mesh {
         [0.0, -1.0, 0.0],
         Material::Wall,
     );
+    // The far wall, pierced by the doorway to the Heikhal: the same opening
+    // as the door of the house, so its leaves are the same leaves
+    // (`sanctuary_scene::inner_leaf_model`). Under the oculus.
+    let (d, top, back) = (HALF_WIDTH, HEIGHT, z1 - REVEAL);
+    let toward = [0.0, 0.0, 1.0];
     mesh.quad(
         [-x, 0.0, z1],
-        [x, 0.0, z1],
-        [x, h, z1],
+        [-d, 0.0, z1],
+        [-d, h, z1],
         [-x, h, z1],
-        [0.0, 0.0, 1.0],
+        toward,
         Material::Wall,
     );
+    mesh.quad(
+        [d, 0.0, z1],
+        [x, 0.0, z1],
+        [x, h, z1],
+        [d, h, z1],
+        toward,
+        Material::Wall,
+    );
+    mesh.quad(
+        [-d, top, z1],
+        [d, top, z1],
+        [d, h, z1],
+        [-d, h, z1],
+        toward,
+        Material::Wall,
+    );
+    // The reveal: jambs, lintel's underside, sill.
+    mesh.quad(
+        [-d, 0.0, z1],
+        [-d, 0.0, back],
+        [-d, top, back],
+        [-d, top, z1],
+        [1.0, 0.0, 0.0],
+        Material::Dressed,
+    );
+    mesh.quad(
+        [d, 0.0, back],
+        [d, 0.0, z1],
+        [d, top, z1],
+        [d, top, back],
+        [-1.0, 0.0, 0.0],
+        Material::Dressed,
+    );
+    mesh.quad(
+        [-d, top, z1],
+        [-d, top, back],
+        [d, top, back],
+        [d, top, z1],
+        [0.0, -1.0, 0.0],
+        Material::Dressed,
+    );
+    mesh.quad(
+        [-d, 0.0, back],
+        [-d, 0.0, z1],
+        [d, 0.0, z1],
+        [d, 0.0, back],
+        [0.0, 1.0, 0.0],
+        Material::Floor,
+    );
+    // Its frame of dressed stone on the hall's side, a hand proud of the wall.
+    let f = 0.32;
+    mesh.cuboid(
+        [-d - f, 0.0, z1],
+        [-d, top + f, z1 + 0.06],
+        Material::Dressed,
+    );
+    mesh.cuboid([d, 0.0, z1], [d + f, top + f, z1 + 0.06], Material::Dressed);
+    mesh.cuboid([-d, top, z1], [d, top + f, z1 + 0.06], Material::Dressed);
     add_steles(&mut mesh);
     mesh
 }

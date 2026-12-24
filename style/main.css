@@ -2984,6 +2984,8 @@ html.temple .hero::before {
 /* The sections let the nave through at the sides and keep a veil of night
  * under the text: the temple is the backdrop, the words are read. On a phone
  * the veil covers the whole width. */
+html.temple main section:not(.hero),
+html.temple .site-footer,
 html.temple .threshold-backdrop > section,
 html.temple .threshold ~ section {
   background: linear-gradient(
@@ -2997,11 +2999,77 @@ html.temple .threshold ~ section {
 
 /* The veil is light enough to show the stèle behind the text; a halo of night
  * around each letter keeps it read against lit stone. */
+html.temple main section:not(.hero),
+html.temple .site-footer,
 html.temple .threshold-backdrop > section,
 html.temple .threshold ~ section {
   text-shadow:
     0 0 14px rgb(12 4 7 / 0.9),
     0 1px 3px rgb(12 4 7 / 0.9);
+}
+
+/* The air of the other pages stands in for the temple only where the temple
+ * is not drawn. */
+html.temple .temple-air {
+  display: none;
+}
+
+/* Between two rooms (`temple_path.rs`): the page steps aside while the camera
+ * walks, and comes back as it arrives. The words are in the document all the
+ * while — a reader of the screen, a search engine, read them as ever. */
+html.temple :is(main#contenu, .site-footer) {
+  transition: opacity 0.5s ease-out;
+}
+
+html.temple-transit :is(main#contenu, .site-footer) {
+  opacity: 0;
+  transition: none;
+  pointer-events: none;
+}
+
+/* Out of the veil: the webapp rises from the night the showcase left in
+ * (`skin_script`, `app.rs`). The night is the temple's, whatever the skin the
+ * reader chose, so nothing flashes between the two documents. An overlay and
+ * not an opacity on the page: the text is laid out and readable beneath, and
+ * the overlay never takes a click. */
+html.into-the-veil::after,
+html.from-the-veil::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  background: #18090d;
+  animation: out-of-the-veil 1.4s cubic-bezier(0.3, 0, 0.3, 1) 0.1s both;
+}
+
+/* And the night falling, on the showcase's side, before the browser goes. */
+html.into-the-veil::after {
+  animation: into-the-veil 0.85s ease-in both;
+}
+
+@keyframes out-of-the-veil {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes into-the-veil {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.from-the-veil::after {
+    content: none;
+  }
 }
 
 /* The fire's voice: only where the fire is (`fire_sound.rs`). */
@@ -3010,6 +3078,66 @@ html.temple .threshold ~ section {
 }
 html.temple .fire-sound {
   display: flex;
+}
+
+/* ── Phones and tablets ──────────────────────────────────────────────────
+ *
+ * The page asks for `viewport-fit=cover`, so it runs under the notch, the
+ * island and the home bar. The header and the fire's button keep clear of
+ * them: a phone turned sideways put « Chercher » under the island and « Son »
+ * on the home bar (24 December 2026).
+ *
+ * Physical margins, not logical ones: the insets are physical — the island
+ * is on the left of a phone turned one way, whatever the language reads. A
+ * corner placed by `start-*` only feels the margin on its own side. */
+.site-header {
+  margin-top: env(safe-area-inset-top);
+  margin-left: env(safe-area-inset-left);
+  margin-right: env(safe-area-inset-right);
+}
+
+.fire-sound {
+  margin-left: env(safe-area-inset-left);
+  margin-right: env(safe-area-inset-right);
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
+/* A phone held sideways is 390 points high. The opening is one screen
+ * (§5), and the header alone took 179 of them: the title landed at the foot
+ * and its sentence below the fold. Under 32 rem of height in landscape the
+ * header tightens — smaller mark, less air — and so does the opening. The
+ * text itself keeps its size, except the title, which is borne by the width
+ * and would otherwise be sized for a desk. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .site-header {
+    --container-brand: 7rem;
+    padding-top: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .hero {
+    padding-bottom: 1.5rem;
+  }
+
+  .hero-content {
+    gap: 0.75rem;
+  }
+
+  /* The prose margins of a paragraph and a title (between 24 and 32 pixels)
+   * come on top of the gap: on 390 points they pushed the homepage's two
+   * buttons under the fold. */
+  .hero-content > * {
+    margin-block: 0;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(1.9rem, 10dvh, 2.6rem);
+  }
+
+  /* « C'est un Temple. » — the homepage's second line, sized like a title. */
+  .hero-content > p.font-heading {
+    font-size: clamp(1.5rem, 8dvh, 2.1rem);
+  }
 }
 
 /* The second button of the opening stands over the altar's fire: a ground
@@ -3030,8 +3158,7 @@ html.temple .threshold ~ section .lamp-hover {
  * scene sets `--tilt-x` and `--tilt-y` on these elements only — never on the
  * root, where every descendant would be restyled each frame. */
 html.temple .hero-content,
-html.temple .threshold-backdrop > section > div,
-html.temple .threshold ~ section > div {
+html.temple main section:not(.hero) > div {
   transform: perspective(1200px) rotateY(calc(var(--tilt-x, 0) * 5deg))
     rotateX(calc(var(--tilt-y, 0) * 3.5deg));
 }

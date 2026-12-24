@@ -52,19 +52,6 @@ pub fn Door(
     id: String,
     children: Children,
 ) -> impl IntoView {
-    #[cfg(feature = "hydrate")]
-    {
-        let anchor = id.clone();
-        Effect::new(move |_| super::door_gl::install(&anchor));
-        // Leaving the page leaves the temple: the other pages keep their own
-        // backgrounds.
-        on_cleanup(|| {
-            if let Some(root) = document().document_element() {
-                let _ = root.class_list().remove_1("temple");
-            }
-        });
-    }
-
     // The door's six textures are asked for with the HTML, not when the wasm
     // wakes up: by the time the reader scrolls to the door it already has its
     // stone and its wood (Gloire, 24 December 2026: « charge les éléments dès
@@ -86,13 +73,9 @@ pub fn Door(
 
     view! {
         {preloads}
-        // The temple (`door_gl`): one canvas behind the whole page, from the
-        // façade on arrival to the nave at the bottom. Outside the stage on
-        // purpose — fixed and behind everything, it must not belong to any
-        // stacking context but the page's. Hidden until the scene runs, so
-        // the CSS door stays the fallback everywhere WebGL does not.
-        <canvas aria-hidden="true" class="temple-gl"></canvas>
-        <super::FireSound />
+        // The temple itself is drawn behind every page of the showcase by
+        // `Temple`, mounted by `App`: this threshold is where its door
+        // stands. Where it does not run, the CSS door below is the door.
         <div id=id class="threshold">
             <div class="threshold-stage">
                 // Le fond, c'est-à-dire le contenu. Il n'y a pas de décor ici :

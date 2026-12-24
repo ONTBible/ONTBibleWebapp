@@ -51,7 +51,7 @@ pub fn Footer(
             format!(
                 "{} {} border-t border-hairline px-6 py-12 text-sm text-ink-soft",
                 class.unwrap_or_default(),
-                "",
+                "site-footer",
             )
         }>
             <div class="mx-auto flex max-w-large flex-col items-center gap-8">
