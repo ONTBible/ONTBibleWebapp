@@ -6,7 +6,8 @@
   "fichiers",
   "genere",
   "livres",
-  "schema"
+  "schema",
+  "shemot"
  ],
  "fichier_publie": [
   "chemin",
