@@ -14356,3 +14356,29 @@ côte à côte (vault, issue #338).
 | `ONTBibleApp` | rien aujourd'hui : le livre 42 n'a aucune **parashah**. Quand il en aura, l'appui long montrera deux témoins, latin et syriaque — et la police syriaque déjà demandée servira ici aussi |
 | `ONTBibleWebapp` | rien : `/sources/` suit le manifeste |
 | `ONTBibleTranslation` | fait |
+
+## 24 décembre 2026 — en japonais et en chinois, chaque nom porte aussi l'écriture du pays
+
+Décision de l'auteur, au sélecteur : garder la forme latine et mettre à côté la
+transcription du pays, « aussi rigoureuse », ==partout, à chaque fois== —
+`ʾAvřāhām（アヴラーハーㇺ）`, `ʾAvřāhām（阿弗喇¯哈¯姆）`. Un programme retrouve la
+forme latine exacte à partir d'elle. **YHWH** n'en reçoit jamais : elle
+choisirait des voyelles.
+
+- **Où elle vit.** Dans les fiches `ja` et `zh-Hans` du vault, titres compris, sur
+  la branche `traductions-essai` ; l'outil et ses tables sont dans
+  `scripts/transcriptions/`. Elle ne s'écrit pas à la main.
+- **Jamais de NFKC** sur ces formes : il réécrit leurs marques. NFC est sans danger.
+- **Une transcription ne se coupe pas en fin de ligne.** Le japonais et le chinois
+  permettent une coupure entre deux caractères quelconques, et un titre long se
+  coupait au milieu de la sienne. Le remède est à l'affichage seulement : les
+  données, la recherche et le tri ne changent pas.
+- **Vu au simulateur iPhone**, en parchemin et en mystique : signes justes, aucun
+  carré vide. ==Aucun locuteur ne les a encore relues==, et ni un vrai iPhone ni un
+  Android ne les ont montrées.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | iOS : U+2060 entre les graphèmes de « （…） », à l'affichage, libellé VoiceOver sans joint (issue #1017, PR #1018, ouverte à l'heure où ceci s'écrit). Android : le même geste, avec un `BreakIterator` de caractères et une `contentDescription` sans joint |
+| `ONTBibleWebapp` | un `span` en `white-space: nowrap` autour de chaque « （…） », plutôt qu'un caractère invisible dans la page. « Le pourquoi » les porte déjà sur sa branche (PR #416) |
+| `ONTBibleTranslation` | fait sur `traductions-essai`, qui attend le passage d'iOS comme les autres langues |
