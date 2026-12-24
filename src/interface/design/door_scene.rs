@@ -27,6 +27,15 @@ pub const ARCHIVOLT: f32 = 1.45;
 pub const FRAME: f32 = 1.45;
 /// Where the leaves open to, in degrees: past square, against the reveal.
 pub const OPEN_ANGLE: f32 = 98.0;
+/// The façade: its half width, the top of its wall, the string course, and
+/// the top of the parapet above the cornice.
+pub const FACADE_HALF: f32 = 6.0;
+pub const FACADE_TOP: f32 = 8.0;
+pub const COURSE: f32 = 5.6;
+pub const PARAPET: f32 = 9.2;
+/// How bright the temple stays once one is inside and reading: the hall is
+/// the page's backdrop from then on, not its subject.
+pub const REST: f32 = 0.5;
 
 /// Floats per vertex: position (3), normal (3), material (1).
 pub const STRIDE: usize = 7;
@@ -148,8 +157,8 @@ fn arc(radius: f32, i: usize, z: f32) -> [f32; 3] {
 /// Everything that does not move: wall, frame, arch, sill, floor.
 pub fn building() -> Mesh {
     let mut mesh = Mesh::default();
-    let far = 14.0;
-    let top = 12.0;
+    let far = FACADE_HALF;
+    let top = FACADE_TOP;
     let front = [0.0, 0.0, 1.0];
 
     // The wall, around a hole that is the frame plus the half-disc of the
@@ -262,14 +271,64 @@ pub fn building() -> Mesh {
         Material::Dressed,
     );
 
-    // Flagstones in front. Nothing behind the door: there, the page shows.
+    // Flagstones in front, wider than the façade: the forecourt.
+    let court = 16.0;
     mesh.quad(
-        [-far, 0.0, -REVEAL],
-        [far, 0.0, -REVEAL],
-        [far, 0.0, far],
-        [-far, 0.0, far],
+        [-court, 0.0, -REVEAL],
+        [court, 0.0, -REVEAL],
+        [court, 0.0, court],
+        [-court, 0.0, court],
         [0.0, 1.0, 0.0],
         Material::Floor,
+    );
+
+    // The building has an end, and a top: it is there from the first screen,
+    // behind the title, so it never comes out of nowhere (Gloire, 24 December
+    // 2026). Sober on purpose — mass and shadow, no ornament: a busy temple
+    // would tip the page into an antique shop.
+    //
+    // Its flanks, running back, give it a volume once the eye moves.
+    for side in [-1.0_f32, 1.0] {
+        let x = side * FACADE_HALF;
+        mesh.quad(
+            [x, 0.0, 0.0],
+            [x, 0.0, -HALL_DEPTH - 1.0],
+            [x, top, -HALL_DEPTH - 1.0],
+            [x, top, 0.0],
+            [side, 0.0, 0.0],
+            Material::Wall,
+        );
+        // A corner pilaster, standing proud, the height of the wall.
+        let (inner, outer) = (x - side * 0.7, x + side * 0.05);
+        mesh.cuboid(
+            [inner.min(outer), 0.0, -0.05],
+            [inner.max(outer), top, 0.22],
+            Material::Dressed,
+        );
+    }
+    // A string course at two thirds: a band of dressed stone that gives the
+    // wall its scale.
+    mesh.cuboid(
+        [-FACADE_HALF, COURSE, -0.05],
+        [FACADE_HALF, COURSE + 0.22, 0.12],
+        Material::Dressed,
+    );
+    // The cornice, overhanging, then a parapet and its coping: the top of the
+    // temple, against the night.
+    mesh.cuboid(
+        [-FACADE_HALF - 0.4, top, -0.3],
+        [FACADE_HALF + 0.4, top + 0.42, 0.42],
+        Material::Dressed,
+    );
+    mesh.cuboid(
+        [-FACADE_HALF - 0.15, top + 0.42, -0.15],
+        [FACADE_HALF + 0.15, PARAPET, 0.14],
+        Material::Wall,
+    );
+    mesh.cuboid(
+        [-FACADE_HALF - 0.25, PARAPET, -0.22],
+        [FACADE_HALF + 0.25, PARAPET + 0.16, 0.22],
+        Material::Dressed,
     );
 
     mesh
@@ -380,8 +439,8 @@ pub struct Moment {
     pub haze: f32,
     /// The eye dazzled at the threshold, then adjusting.
     pub dazzle: f32,
-    /// The building itself: it fades once the camera is through, so the
-    /// verse is the page again.
+    /// The whole scene: it dims to `REST` once the camera is through, and
+    /// stays — the temple is the backdrop of the rest of the page.
     pub fade: f32,
 }
 
@@ -395,7 +454,7 @@ pub fn moment(progress: f32) -> Moment {
         sun: smoothstep(0.16, 0.3, p),
         haze: 1.0 - 0.4 * smoothstep(0.7, 0.9, p),
         dazzle: smoothstep(0.78, 0.88, p) * (1.0 - smoothstep(0.88, 0.99, p)),
-        fade: 1.0 - smoothstep(0.88, 0.93, p),
+        fade: 1.0 - (1.0 - REST) * smoothstep(0.88, 0.93, p),
     }
 }
 
@@ -616,18 +675,67 @@ pub const FIELD: f32 = 0.66;
 /// the doorway in nine tenths of the width on a phone, where the frame may
 /// leave the screen — and ends past the wall, at eye height, under the lintel.
 /// Looking level, so the frame is centred on the portal and nothing tilts.
+#[cfg(test)]
 pub fn camera(aspect: f32, travel: f32) -> ([f32; 3], Mat4) {
+    camera_at(
+        aspect,
+        Shot {
+            approach: 1.0,
+            travel,
+            stop: -1.0,
+            sway: [0.0, 0.0],
+        },
+    )
+}
+
+/// Where the camera is along the whole homepage, in three stretches that
+/// follow one another as the page scrolls.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Shot {
+    /// 0 on arrival — the whole façade, its top against the night, behind
+    /// the title — to 1 where the door fills the frame.
+    pub approach: f32,
+    /// Through the door: the threshold's travel, as `moment` gives it.
+    pub travel: f32,
+    /// Down the nave, from stèle to stèle — see [`walk_view`]. −1 until the
+    /// door is crossed.
+    pub stop: f32,
+    /// The pointer, −1 to 1 each way: the eye leans with it, so the wall moves
+    /// behind the text and the text reads as standing in front of it.
+    pub sway: [f32; 2],
+}
+
+/// How far back the arrival is, and at what height: the façade and its
+/// parapet in the frame, the title over the wall above the arch.
+pub const ARRIVAL: [f32; 2] = [22.0, 5.6];
+
+pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
     let tan = (FIELD / 2.0).tan();
     let height = ARCH_SPRING + ARCHIVOLT + 0.5;
     let start = (height / 2.0 / tan).max((2.0 * HALF_WIDTH / 0.88) / 2.0 / (tan * aspect));
-    let z = start + (-1.4 - start) * travel;
-    let y = 2.3 + (1.6 - 2.3) * travel;
-    let eye = [0.0, y, z];
-    let view = look_at(eye, [0.0, y, z - start]);
-    (
-        eye,
-        multiply(&perspective(FIELD, aspect, 0.05, 60.0), &view),
-    )
+    let [far_z, far_y] = ARRIVAL;
+    let far_z = far_z.max(start);
+    let projection = perspective(FIELD, aspect, 0.05, 80.0);
+    if shot.stop > -1.0 {
+        let (eye, yaw, look) = walk_view(shot.stop);
+        let ahead = [yaw.sin(), 0.0, -yaw.cos()];
+        let right = [yaw.cos(), 0.0, yaw.sin()];
+        let lean = [
+            eye[0] + right[0] * shot.sway[0] * 0.18,
+            eye[1] + shot.sway[1] * 0.12,
+            eye[2] + right[2] * shot.sway[0] * 0.18,
+        ];
+        let target = [eye[0] + ahead[0] * 4.0, look, eye[2] + ahead[2] * 4.0];
+        return (lean, multiply(&projection, &look_at(lean, target)));
+    }
+    let a = smoothstep(0.0, 1.0, shot.approach);
+    let z = far_z + (start - far_z) * a + (-1.4 - start) * shot.travel;
+    let y = far_y + (2.3 - far_y) * a + (1.6 - 2.3) * shot.travel;
+    let eye = [shot.sway[0] * 0.45, y + shot.sway[1] * 0.25, z];
+    // Looking level, at a point some way ahead: leaning the eye turns the
+    // view a little, and what is near moves more than what is far.
+    let view = look_at(eye, [0.0, y, z - 9.0]);
+    (eye, multiply(&projection, &view))
 }
 
 /// The hall behind the door: half its width, its depth, its height.
@@ -696,7 +804,97 @@ pub fn hall() -> Mesh {
         [0.0, 0.0, 1.0],
         Material::Wall,
     );
+    add_steles(&mut mesh);
     mesh
+}
+
+/// The stèles: one panel of dressed stone per section of the homepage, on
+/// the walls of the nave, left then right. Each section of the page halts the
+/// walk in front of its stèle — the text stands before the wall it belongs to
+/// (Gloire, 24 December 2026: « on voit le contenu écrit sur les murs »).
+///
+/// The text itself stays HTML, sharp and frontal; only short marks are cut
+/// in the stone.
+pub const STELES: usize = 7;
+
+/// The stèle `k`: which wall (−1 left, 1 right) and where along the nave.
+pub fn stele(k: usize) -> (f32, f32) {
+    let side = if k.is_multiple_of(2) { -1.0 } else { 1.0 };
+    (side, -1.6 - 1.4 * k as f32)
+}
+
+/// The stèle's face: half its width along the nave, its foot and its head.
+pub const STELE_HALF: f32 = 0.8;
+pub const STELE_LOW: f32 = 0.9;
+pub const STELE_HIGH: f32 = 3.7;
+
+fn add_steles(mesh: &mut Mesh) {
+    for k in 0..STELES {
+        let (side, z) = stele(k);
+        let wall = side * HALL_HALF;
+        let span = |depth: f32| {
+            let face = wall - side * depth;
+            (wall.min(face), wall.max(face))
+        };
+        // The slab, standing proud of the wall.
+        let (x0, x1) = span(0.1);
+        mesh.cuboid(
+            [x0, STELE_LOW, z - STELE_HALF],
+            [x1, STELE_HIGH, z + STELE_HALF],
+            Material::Dressed,
+        );
+        // Its plinth and its cap come forward further: a stone, not a sheet.
+        let (x0, x1) = span(0.2);
+        mesh.cuboid(
+            [x0, STELE_LOW - 0.22, z - STELE_HALF - 0.08],
+            [x1, STELE_LOW, z + STELE_HALF + 0.08],
+            Material::Dressed,
+        );
+        mesh.cuboid(
+            [x0, STELE_HIGH, z - STELE_HALF - 0.1],
+            [x1, STELE_HIGH + 0.16, z + STELE_HALF + 0.1],
+            Material::Dressed,
+        );
+    }
+}
+
+/// Where the camera stands for the stèle `k`, and what it looks at: across
+/// the aisle from it, a little above eye height, so the stèle fills the frame
+/// on any screen.
+pub fn stele_view(k: usize) -> ([f32; 3], [f32; 3]) {
+    let (side, z) = stele(k);
+    ([-side * 0.6, 1.75, z], [side * HALL_HALF, 2.25, z])
+}
+
+/// The view at a point of the walk: `stop` is −1 just through the door,
+/// looking down the nave, then `k` in front of the stèle `k`. Between two
+/// stops the walk eases out and in, so the camera rests while a section is
+/// read and moves while the page moves on.
+pub fn walk_view(stop: f32) -> ([f32; 3], f32, f32) {
+    let last = STELES as f32 - 1.0;
+    let stop = stop.clamp(-1.0, last);
+    let pose = |k: i32| -> ([f32; 3], f32, f32) {
+        if k < 0 {
+            ([0.0, 1.6, -1.4], 0.0, 1.6)
+        } else {
+            let (eye, target) = stele_view(k as usize);
+            let yaw = (target[0] - eye[0]).atan2(-(target[2] - eye[2]));
+            (eye, yaw, target[1])
+        }
+    };
+    let i = stop.floor() as i32;
+    let f = smoothstep(0.2, 0.8, stop - i as f32);
+    let (a, b) = (pose(i), pose((i + 1).min(last as i32)));
+    let mix = |x: f32, y: f32| x + (y - x) * f;
+    (
+        [
+            mix(a.0[0], b.0[0]),
+            mix(a.0[1], b.0[1]),
+            mix(a.0[2], b.0[2]),
+        ],
+        mix(a.1, b.1),
+        mix(a.2, b.2),
+    )
 }
 
 /// Two rows of columns down the hall. They are what the sun's shadow map is
@@ -802,9 +1000,9 @@ mod tests {
     }
 
     #[test]
-    fn the_building_is_gone_before_the_verse_is_reached() {
+    fn the_temple_settles_into_a_backdrop_before_the_verse() {
         let end = moment(1.0);
-        assert!(end.dazzle < 1e-4 && end.fade < 1e-4);
+        assert!(end.dazzle < 1e-4 && (end.fade - REST).abs() < 1e-4);
         let start = moment(0.0);
         assert!(start.lamp > 0.5 && start.fade > 0.99 && start.dazzle < 1e-4 && start.sun < 1e-4);
     }
@@ -895,6 +1093,100 @@ mod tests {
                     "aspect {aspect}: {corner:?} at {x}, {y}"
                 );
             }
+        }
+    }
+
+    #[test]
+    fn on_arrival_the_whole_facade_and_its_top_are_in_frame() {
+        // On a laptop the façade fits whole; on a phone at least the parapet
+        // and the arch, the flanks may leave the screen.
+        for (aspect, whole) in [(1.6, true), (2.4, true), (0.46, false)] {
+            let shot = Shot {
+                approach: 0.0,
+                travel: 0.0,
+                stop: -1.0,
+                sway: [0.0, 0.0],
+            };
+            let (_, vp) = camera_at(aspect, shot);
+            let mut corners = vec![[0.0, PARAPET + 0.16, 0.2], [0.0, 0.0, 0.3]];
+            if whole {
+                corners.push([-FACADE_HALF, PARAPET, 0.2]);
+                corners.push([FACADE_HALF, PARAPET, 0.2]);
+            }
+            for c in corners {
+                let v = [c[0], c[1], c[2], 1.0];
+                let clip: Vec<f32> = (0..4)
+                    .map(|row| (0..4).map(|k| vp[k * 4 + row] * v[k]).sum())
+                    .collect();
+                let (x, y) = (clip[0] / clip[3], clip[1] / clip[3]);
+                assert!(
+                    x.abs() < 1.0 && y.abs() < 1.0,
+                    "aspect {aspect}: {c:?} at {x}, {y}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn the_three_stretches_meet_without_a_jump() {
+        let at = |approach, travel, stop| {
+            camera_at(
+                1.6,
+                Shot {
+                    approach,
+                    travel,
+                    stop,
+                    sway: [0.0, 0.0],
+                },
+            )
+            .0
+        };
+        let close = |a: [f32; 3], b: [f32; 3]| a.iter().zip(b).all(|(x, y)| (x - y).abs() < 1e-4);
+        // The end of the arrival is the start of the threshold…
+        assert!(close(at(1.0, 0.0, -1.0), camera(1.6, 0.0).0));
+        // …and the end of the threshold the start of the nave.
+        assert!(close(at(1.0, 1.0, -0.999), camera(1.6, 1.0).0));
+        let end = at(1.0, 1.0, STELES as f32);
+        assert!(end[2] > -HALL_DEPTH + 1.0, "{end:?}");
+    }
+
+    #[test]
+    fn each_stele_is_in_the_hall_and_clear_of_the_columns() {
+        for k in 0..STELES {
+            let (side, z) = stele(k);
+            assert!(side.abs() == 1.0);
+            assert!(
+                z - STELE_HALF > -HALL_DEPTH && z + STELE_HALF < -REVEAL,
+                "stèle {k} at {z}"
+            );
+            for c in [-2.6_f32, -5.4, -8.2, -11.0] {
+                // A column may frame a stèle; it must not stand square in it.
+                assert!((z - c).abs() > 0.3, "stèle {k} behind the column at {c}");
+            }
+        }
+    }
+
+    #[test]
+    fn at_each_stop_the_stele_fills_the_middle_of_the_frame() {
+        for k in 0..STELES {
+            let shot = Shot {
+                approach: 1.0,
+                travel: 1.0,
+                stop: k as f32,
+                sway: [0.0, 0.0],
+            };
+            let (_, vp) = camera_at(0.75, shot);
+            let (side, z) = stele(k);
+            let face = [side * (HALL_HALF - 0.1), 2.3, z];
+            let v = [face[0], face[1], face[2], 1.0];
+            let clip: Vec<f32> = (0..4)
+                .map(|row| (0..4).map(|kk| vp[kk * 4 + row] * v[kk]).sum())
+                .collect();
+            let (x, y) = (clip[0] / clip[3], clip[1] / clip[3]);
+            assert!(
+                clip[3] > 0.0 && x.abs() < 0.15 && y.abs() < 0.3,
+                "stèle {k} at {x}, {y}"
+            );
         }
     }
 }

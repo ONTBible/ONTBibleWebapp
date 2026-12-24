@@ -56,6 +56,13 @@ pub fn Door(
     {
         let anchor = id.clone();
         Effect::new(move |_| super::door_gl::install(&anchor));
+        // Leaving the page leaves the temple: the other pages keep their own
+        // backgrounds.
+        on_cleanup(|| {
+            if let Some(root) = document().document_element() {
+                let _ = root.class_list().remove_1("temple");
+            }
+        });
     }
 
     // The door's six textures are asked for with the HTML, not when the wasm
@@ -79,6 +86,12 @@ pub fn Door(
 
     view! {
         {preloads}
+        // The temple (`door_gl`): one canvas behind the whole page, from the
+        // façade on arrival to the nave at the bottom. Outside the stage on
+        // purpose — fixed and behind everything, it must not belong to any
+        // stacking context but the page's. Hidden until the scene runs, so
+        // the CSS door stays the fallback everywhere WebGL does not.
+        <canvas aria-hidden="true" class="temple-gl"></canvas>
         <div id=id class="threshold">
             <div class="threshold-stage">
                 // Le fond, c'est-à-dire le contenu. Il n'y a pas de décor ici :
@@ -90,11 +103,6 @@ pub fn Door(
                 // prend pas le clic. Un lecteur d'écran traverse le bloc sans
                 // jamais la rencontrer.
                 <div aria-hidden="true" class="threshold-glow"></div>
-
-                // The WebGL door (`door_gl`). Always in the markup, shown only
-                // once the scene has started — so the CSS portal stays the
-                // fallback everywhere WebGL does not run.
-                <canvas aria-hidden="true" class="threshold-gl"></canvas>
 
                 // Le portique — tout ce qui est bâti, et qui avance d'un bloc.
                 //

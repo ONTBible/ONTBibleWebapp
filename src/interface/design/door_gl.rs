@@ -75,8 +75,29 @@ fn prelude(hdr_scale: f32) -> String {
         scene::WINDOW_HALF,
         scene::WINDOW_LOW,
         scene::WINDOW_HIGH,
+    ) + &format!(
+        "const float STELES = {:.1};\n\
+         const float STELE_HALF = {:.4};\n\
+         const float STELE_FACE = {:.4};\n\
+         const float STELE_FIRST = {:.4};\n\
+         const float STELE_STEP = {:.4};\n\
+         const float ENGRAVE_LOW = {:.4};\n\
+         const float ENGRAVE_HEIGHT = {:.4};\n",
+        scene::STELES as f32,
+        scene::STELE_HALF,
+        scene::HALL_HALF - 0.1,
+        scene::stele(0).1,
+        scene::stele(0).1 - scene::stele(1).1,
+        ENGRAVE_LOW,
+        ENGRAVE_HEIGHT,
     )
 }
+
+/// The band of the stèle the numeral is cut into, near its head.
+const ENGRAVE_LOW: f32 = 2.75;
+const ENGRAVE_HEIGHT: f32 = 0.8;
+/// The atlas of numerals: one square cell per stèle, stacked.
+const ENGRAVE_CELL: u32 = 256;
 
 /// The light of the scene, shared by the surfaces, the air and the dust.
 /// Every light falls off through a soft edge — a penumbra that widens with
@@ -187,6 +208,32 @@ uniform vec3 uCam;
 uniform float uAperture;
 uniform float uLamp;
 uniform float uSun;
+uniform vec3 uStele;
+uniform float uSteleLight;
+uniform vec3 uPointer;
+uniform float uPointerRadius;
+uniform sampler2D uEngraving;
+
+// How deep the numeral of its section is cut at this point of a stèle's face:
+// 0 off the letters, 1 in them. Read from the atlas the renderer draws with
+// the page's own numerals, so a section renumbered is a stèle re-cut.
+float engraving(vec3 p, vec3 n) {
+  if (abs(abs(p.x) - STELE_FACE) > 0.01) return 0.0;
+  float side = sign(p.x);
+  if (n.x * side > -0.5) return 0.0;
+  float k = floor((STELE_FIRST - p.z) / STELE_STEP + 0.5);
+  if (k < 0.0 || k > STELES - 1.0) return 0.0;
+  // Left wall for the even stèles, right for the odd.
+  if ((mod(k, 2.0) < 0.5) != (side < 0.0)) return 0.0;
+  float zk = STELE_FIRST - STELE_STEP * k;
+  // Left to right as seen from the aisle.
+  float u = (p.z - zk) * side / (2.0 * STELE_HALF) + 0.5;
+  float v = (p.y - ENGRAVE_LOW) / ENGRAVE_HEIGHT;
+  // The cell is square; the band is wider than tall: keep the letters' shape.
+  u = (u - 0.5) * (2.0 * STELE_HALF) / ENGRAVE_HEIGHT + 0.5;
+  if (u < 0.0 || u > 1.0 || v < 0.0 || v > 1.0) return 0.0;
+  return texture(uEngraving, vec2(u, (k + 1.0 - v) / STELES)).r;
+}
 uniform sampler2D uWallColor;
 uniform sampler2D uWallRelief;
 uniform sampler2D uWoodColor;
@@ -292,6 +339,14 @@ void main() {
   n = normalize(mat3(uModel) * n);
   rough = clamp(rough, 0.12, 1.0);
 
+  // The numeral cut into the stèle: the groove holds shadow, and a trace of
+  // old gilding at its bottom catches the lamp.
+  if (vMat == 1) {
+    float cut = engraving(vWorld, n);
+    albedo = mix(albedo * (1.0 - 0.55 * cut), lin(vec3(0.80, 0.66, 0.40)) * 0.55, 0.6 * cut);
+    rough = mix(rough, 0.35, cut);
+  }
+
   vec3 p = vWorld;
   vec3 v = normalize(uCam - p);
   bool inside = p.z < -REVEAL + 0.001;
@@ -309,8 +364,33 @@ void main() {
       c += brdf(n, v, -normalize(SUN_STEP), albedo, rough, metal) * SUN * uSun * SUN_POWER * m * shadowSoft(p);
   }
 
+  // The stèle being read: a lamp held up in front of it, warm and soft.
+  if (uSteleLight > 0.0) {
+    vec3 toLamp = uStele - p;
+    float d = length(toLamp);
+    float fall = uSteleLight * 9.0 / (1.0 + d * d * 1.2) * smoothstep(3.6, 1.0, d);
+    c += brdf(n, v, toLamp / d, albedo, rough, metal) * WARM * fall;
+  }
+
+  // The pointer is a small lamp held up to the stone: where it passes, the
+  // wall warms. In screen space, so it is always under the cursor; turned to
+  // the eye, so a face seen square catches it best.
+  if (uPointer.z > 0.0) {
+    vec2 dp = (gl_FragCoord.xy - uPointer.xy) / uPointerRadius;
+    float glow = uPointer.z * exp(-dot(dp, dp));
+    c += albedo * WARM * glow * (0.35 + 0.65 * max(dot(n, v), 0.0)) * (inside ? 7.0 : 6.0);
+  }
+
   // Outside, a cool night from above, just enough to read the stone.
-  if (!inside) c += brdf(n, v, normalize(vec3(-0.35, 0.8, 0.6)), albedo, rough, metal) * vec3(0.34, 0.26, 0.46) * 1.3;
+  if (!inside) {
+    c += brdf(n, v, normalize(vec3(-0.35, 0.8, 0.6)), albedo, rough, metal) * vec3(0.34, 0.26, 0.46) * 2.0;
+    // Fires at the foot of the façade: the stone glows warm from below and
+    // sinks into the night towards the top, where the parapet stands out
+    // against the sky.
+    float foot = exp(-max(p.y, 0.0) * 0.32) * (1.0 - smoothstep(3.0, 7.5, abs(p.x)));
+    float facing = smoothstep(-0.8, 0.4, p.z);
+    c += albedo * WARM * 1.6 * foot * facing * (0.5 + 0.5 * max(n.z, 0.0));
+  }
   c += albedo * (inside ? vec3(0.006, 0.004, 0.006) : vec3(0.05, 0.03, 0.045));
 
   // What burns: the oculus, and the windows once the sun is up.
@@ -331,8 +411,10 @@ void main() {
   if (inside) {
     c = mix(night * 0.5, c, exp(-distance(p, uCam) * 0.035));
   } else {
-    float r = length(vec3(p.x, (p.y - 1.8) * 1.1, p.z));
-    c = mix(night, c, exp(-pow(r / 6.4, 2.0)));
+    // Wide enough for the whole façade and its parapet, seen from the
+    // forecourt on arrival; beyond, the night of the page.
+    float r = length(vec3(p.x * 0.9, (p.y - 3.0) * 0.8, p.z * 0.7));
+    c = mix(night, c, exp(-pow(r / 10.5, 2.0)));
   }
   outColor = vec4(c * HDR_SCALE, 1.0);
 }
@@ -677,6 +759,22 @@ struct Renderer {
     hdr: Hdr,
     running: Cell<bool>,
     frame: Cell<u32>,
+    /// The sections the walk halts at: the one behind the door, then the
+    /// ones that follow it on the page.
+    sections: Vec<web_sys::Element>,
+    /// What leans with the pointer: the hero's content, then each section's.
+    leaning: Vec<web_sys::HtmlElement>,
+    /// The pointer, −1 to 1 each way, as last seen; and the eye's lean, which
+    /// follows it with some weight.
+    pointer: Rc<Cell<[f32; 3]>>,
+    sway: Cell<[f32; 2]>,
+    /// The lamp under the cursor follows it quickly; its brightness rises
+    /// the first time a mouse is seen, and never on a touch screen.
+    lamp: Cell<[f32; 3]>,
+    /// The numerals of the sections, and the atlas they are cut from.
+    numerals: Vec<String>,
+    engraving: WebGlTexture,
+    clock: Cell<f64>,
 }
 
 /// Installs the WebGL door on the threshold whose id is `anchor`, if the
@@ -687,11 +785,60 @@ pub fn install(anchor: &str) {
     };
     let renderer = Rc::new(renderer);
     let _ = renderer.threshold.class_list().add_1("threshold--gl");
+    // From here the whole page stands in the temple: the sections let it
+    // show through (`html.temple` in the stylesheet).
+    if let Some(root) = document().document_element() {
+        let _ = root.class_list().add_1("temple");
+    }
+    renderer.engrave();
     renderer.run();
+    {
+        // The numerals are set in Jost; once the page's fonts are in, cut
+        // them again, so a first visit does not keep a fallback face.
+        let weak = Rc::downgrade(&renderer);
+        leptos::task::spawn_local(async move {
+            let ready = js_sys::Reflect::get(&document(), &"fonts".into())
+                .and_then(|fonts| js_sys::Reflect::get(&fonts, &"ready".into()))
+                .ok()
+                .and_then(|ready| ready.dyn_into::<js_sys::Promise>().ok());
+            if let Some(ready) = ready {
+                let _ = wasm_bindgen_futures::JsFuture::from(ready).await;
+            }
+            if let Some(renderer) = weak.upgrade() {
+                renderer.engrave();
+            }
+        });
+    }
 
     let Some(window) = web_sys::window() else {
         return;
     };
+    {
+        let pointer = Rc::downgrade(&renderer.pointer);
+        let on_move =
+            Closure::<dyn Fn(web_sys::PointerEvent)>::new(move |e: web_sys::PointerEvent| {
+                let (Some(pointer), Some(window)) = (pointer.upgrade(), web_sys::window()) else {
+                    return;
+                };
+                // A finger dragging the page is scrolling, not looking around.
+                if e.pointer_type() != "mouse" {
+                    return;
+                }
+                let size = |v: Result<wasm_bindgen::JsValue, _>| {
+                    v.ok().and_then(|v| v.as_f64()).unwrap_or(1.0)
+                };
+                let (w, h) = (size(window.inner_width()), size(window.inner_height()));
+                pointer.set([
+                    (e.client_x() as f64 / w * 2.0 - 1.0) as f32,
+                    (1.0 - e.client_y() as f64 / h * 2.0) as f32,
+                    1.0,
+                ]);
+            });
+        let _ = window
+            .add_event_listener_with_callback("pointermove", on_move.as_ref().unchecked_ref());
+        // Holds only a weak link: once the page is left it does nothing.
+        on_move.forget();
+    }
     // Scrolling back to the door restarts the loop, which stops itself once
     // the door is off screen. The listener drops itself the day the door
     // leaves the document — a navigation away.
@@ -738,11 +885,43 @@ impl Renderer {
         if position != "sticky" {
             return None;
         }
-        let canvas: HtmlCanvasElement = threshold
-            .query_selector(".threshold-gl")
+        let canvas: HtmlCanvasElement = document
+            .query_selector(".temple-gl")
             .ok()??
             .dyn_into()
             .ok()?;
+        let all = |selector: &str| -> Vec<web_sys::Element> {
+            document
+                .query_selector_all(selector)
+                .map(|list| {
+                    (0..list.length())
+                        .filter_map(|i| list.item(i))
+                        .filter_map(|node| node.dyn_into::<web_sys::Element>().ok())
+                        .collect()
+                })
+                .unwrap_or_default()
+        };
+        let sections = all(".threshold-backdrop > section, .threshold ~ section");
+        // The stèles stand for the sections after the door, in order; each
+        // carries its section's numeral, read off the page.
+        let numerals = sections
+            .iter()
+            .skip(1)
+            .map(|s| {
+                s.query_selector("div[aria-hidden='true'] > span:first-child")
+                    .ok()
+                    .flatten()
+                    .and_then(|e| e.text_content())
+                    .unwrap_or_default()
+                    .trim()
+                    .to_owned()
+            })
+            .collect();
+        let leaning =
+            all(".hero-content, .threshold-backdrop > section > div, .threshold ~ section > div")
+                .into_iter()
+                .filter_map(|e| e.dyn_into::<web_sys::HtmlElement>().ok())
+                .collect();
         let gl: Gl = canvas.get_context("webgl2").ok()??.dyn_into().ok()?;
 
         let can_render_floats = ["EXT_color_buffer_float", "EXT_color_buffer_half_float"]
@@ -811,6 +990,14 @@ impl Renderer {
         let shadow = depth_target(&gl, SHADOW, SHADOW)?;
         let empty = gl.create_vertex_array()?;
 
+        let engraving = empty_texture(
+            &gl,
+            Gl::RGBA8,
+            Gl::RGBA,
+            Gl::UNSIGNED_BYTE,
+            (1, 1),
+            Gl::LINEAR,
+        )?;
         Some(Self {
             building: upload(&gl, &scene::building())?,
             hall: upload(&gl, &scene::hall())?,
@@ -829,6 +1016,14 @@ impl Renderer {
             programs,
             running: Cell::new(false),
             frame: Cell::new(0),
+            sections,
+            leaning,
+            pointer: Rc::new(Cell::new([0.0, 0.0, 0.0])),
+            sway: Cell::new([0.0, 0.0]),
+            lamp: Cell::new([0.0, 0.0, 0.0]),
+            engraving,
+            numerals,
+            clock: Cell::new(0.0),
         })
     }
 
@@ -842,8 +1037,14 @@ impl Renderer {
     }
 
     fn tick(self: &Rc<Self>) {
-        let visible = self.canvas.is_connected() && self.draw();
-        if !visible {
+        if !self.canvas.is_connected() {
+            if let Some(root) = document().document_element() {
+                let _ = root.class_list().remove_1("temple");
+            }
+            self.running.set(false);
+            return;
+        }
+        if !self.draw() {
             self.running.set(false);
             return;
         }
@@ -851,19 +1052,135 @@ impl Renderer {
         request_animation_frame(move || this.tick());
     }
 
-    /// Progress through the pinned stretch, as the CSS timeline measures it:
-    /// `contain 0%` when the stage pins, `contain 100%` when it lets go.
-    fn progress(&self, viewport: f64) -> Option<f32> {
+    /// Where the page stands, in the scene's three stretches: the approach to
+    /// the door while the hero scrolls away, the threshold's progress as the
+    /// CSS timeline measures it, and the stop in the nave — the section whose
+    /// middle is at the middle of the screen, with the fraction to the next.
+    fn placement(&self, viewport: f64, scroll: f64) -> (f32, f32, f32) {
         let bounds = self.threshold.get_bounding_client_rect();
-        if bounds.bottom() < 0.0 || bounds.top() > viewport {
-            return None;
-        }
+        let door = bounds.top() + scroll;
+        let approach = if door > 1.0 {
+            (scroll / door).clamp(0.0, 1.0)
+        } else {
+            1.0
+        };
         let travel = bounds.height() - viewport;
-        Some(if travel > 1.0 {
-            (-bounds.top() / travel).clamp(0.0, 1.0) as f32
+        let progress = if travel > 1.0 {
+            (-bounds.top() / travel).clamp(0.0, 1.0)
         } else {
             0.0
-        })
+        };
+        let mut stop = -1.0;
+        if progress >= 1.0 {
+            let middle = viewport / 2.0;
+            let centres: Vec<f64> = self
+                .sections
+                .iter()
+                .map(|s| {
+                    let r = s.get_bounding_client_rect();
+                    (r.top() + r.bottom()) / 2.0
+                })
+                .collect();
+            for (i, pair) in centres.windows(2).enumerate() {
+                if middle >= pair[0] && middle < pair[1] {
+                    stop = i as f64 - 1.0 + (middle - pair[0]) / (pair[1] - pair[0]);
+                }
+            }
+            if centres.last().is_some_and(|last| middle >= *last) {
+                stop = centres.len() as f64 - 2.0;
+            }
+        }
+        (approach as f32, progress as f32, stop as f32)
+    }
+
+    /// Draws the numerals into the atlas and uploads it.
+    fn engrave(&self) {
+        let Some(canvas) = document()
+            .create_element("canvas")
+            .ok()
+            .and_then(|e| e.dyn_into::<HtmlCanvasElement>().ok())
+        else {
+            return;
+        };
+        let cells = scene::STELES as u32;
+        canvas.set_width(ENGRAVE_CELL);
+        canvas.set_height(ENGRAVE_CELL * cells);
+        let Some(ctx) = canvas
+            .get_context("2d")
+            .ok()
+            .flatten()
+            .and_then(|c| c.dyn_into::<web_sys::CanvasRenderingContext2d>().ok())
+        else {
+            return;
+        };
+        ctx.set_fill_style_str("#000");
+        ctx.fill_rect(0.0, 0.0, ENGRAVE_CELL as f64, (ENGRAVE_CELL * cells) as f64);
+        ctx.set_fill_style_str("#fff");
+        ctx.set_text_align("center");
+        ctx.set_text_baseline("middle");
+        // Soft-edged: a chisel leaves a bevel, not a cut-out.
+        ctx.set_shadow_color("#fff");
+        ctx.set_shadow_blur(5.0);
+        let cell = ENGRAVE_CELL as f64;
+        for (k, numeral) in self.numerals.iter().take(cells as usize).enumerate() {
+            let size = if numeral.chars().count() > 3 {
+                0.42
+            } else {
+                0.56
+            };
+            ctx.set_font(&format!(
+                "500 {}px Jost, 'Futura', sans-serif",
+                (cell * size) as u32
+            ));
+            let _ = ctx.fill_text(numeral, cell / 2.0, cell * (k as f64 + 0.52));
+        }
+        let gl = &self.gl;
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&self.engraving));
+        let _ = gl.tex_image_2d_with_u32_and_u32_and_html_canvas_element(
+            Gl::TEXTURE_2D,
+            0,
+            Gl::RGBA as i32,
+            Gl::RGBA,
+            Gl::UNSIGNED_BYTE,
+            &canvas,
+        );
+        gl.generate_mipmap(Gl::TEXTURE_2D);
+        gl.tex_parameteri(
+            Gl::TEXTURE_2D,
+            Gl::TEXTURE_MIN_FILTER,
+            Gl::LINEAR_MIPMAP_LINEAR as i32,
+        );
+        gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_MAG_FILTER, Gl::LINEAR as i32);
+        gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_WRAP_S, Gl::CLAMP_TO_EDGE as i32);
+        gl.tex_parameteri(Gl::TEXTURE_2D, Gl::TEXTURE_WRAP_T, Gl::CLAMP_TO_EDGE as i32);
+    }
+
+    /// The pointer, followed with some weight; and the text that leans with it,
+    /// standing in front of the wall.
+    fn lean(&self, dt: f32) -> [f32; 2] {
+        let [x, y, seen] = self.pointer.get();
+        let target = [x, y];
+        let mut lamp = self.lamp.get();
+        let quick = 1.0 - (-dt * 14.0).exp();
+        let slow = 1.0 - (-dt * 1.5).exp();
+        lamp[0] += (x - lamp[0]) * quick;
+        lamp[1] += (y - lamp[1]) * quick;
+        lamp[2] += (seen - lamp[2]) * slow;
+        self.lamp.set(lamp);
+        let mut sway = self.sway.get();
+        let k = 1.0 - (-dt * 4.0).exp();
+        let moved = (target[0] - sway[0]).abs() + (target[1] - sway[1]).abs() > 1e-4;
+        sway[0] += (target[0] - sway[0]) * k;
+        sway[1] += (target[1] - sway[1]) * k;
+        self.sway.set(sway);
+        if moved {
+            for element in &self.leaning {
+                let style = element.style();
+                let _ = style.set_property("--tilt-x", &format!("{:.4}", sway[0]));
+                let _ = style.set_property("--tilt-y", &format!("{:.4}", sway[1]));
+            }
+        }
+        sway
     }
 
     /// Makes sure the render targets match the canvas.
@@ -927,14 +1244,16 @@ impl Renderer {
             .ok()
             .and_then(|h| h.as_f64())
             .unwrap_or(0.0);
-        let Some(progress) = self.progress(viewport) else {
-            return false;
-        };
+        let scroll = window.scroll_y().unwrap_or(0.0);
+        let (approach, progress, stop) = self.placement(viewport, scroll);
         let moment = scene::moment(progress);
-        let time = window
+        let now = window
             .performance()
-            .map(|clock| (clock.now() / 1000.0) as f32)
+            .map(|clock| clock.now() / 1000.0)
             .unwrap_or(0.0);
+        let dt = (now - self.clock.replace(now)).clamp(0.0, 0.1) as f32;
+        let sway = self.lean(dt);
+        let time = now as f32;
 
         // Sharp, but bounded: a phone at 3× would shade nine times the pixels
         // of 1× for a difference nobody sees through haze and grain.
@@ -972,7 +1291,28 @@ impl Renderer {
 
         let frame = self.frame.get().wrapping_add(1);
         self.frame.set(frame);
-        let (eye, view_projection) = scene::camera(w as f32 / h as f32, moment.travel);
+        let (eye, view_projection) = scene::camera_at(
+            w as f32 / h as f32,
+            scene::Shot {
+                approach,
+                travel: moment.travel,
+                stop,
+                sway,
+            },
+        );
+        // The stèle nearest the stop gets the lamp, full while the camera
+        // rests in front of it, out between two.
+        let (stele, stele_light) = if stop > -0.5 {
+            let k = stop.round().clamp(0.0, scene::STELES as f32 - 1.0);
+            let (side, z) = scene::stele(k as usize);
+            let rest = 1.0 - ((stop - k).abs() * 2.2).min(1.0);
+            (
+                [side * (scene::HALL_HALF - 1.2), 2.6, z],
+                rest * rest * (3.0 - 2.0 * rest),
+            )
+        } else {
+            ([0.0, 0.0, 0.0], 0.0)
+        };
         let inverse = scene::inverse(&view_projection).unwrap_or(scene::IDENTITY);
         let sun = scene::sun_view_projection();
         let aperture = scene::aperture(moment.angle);
@@ -1012,6 +1352,9 @@ impl Renderer {
         }
         gl.active_texture(Gl::TEXTURE6);
         gl.bind_texture(Gl::TEXTURE_2D, self.shadow.depth.as_ref());
+        gl.active_texture(Gl::TEXTURE7);
+        gl.bind_texture(Gl::TEXTURE_2D, Some(&self.engraving));
+        p.scene.i1(gl, "uEngraving", 7);
         for (unit, name) in [
             "uWallColor",
             "uWallRelief",
@@ -1032,6 +1375,23 @@ impl Renderer {
         p.scene.f1(gl, "uAperture", aperture);
         p.scene.f1(gl, "uLamp", moment.lamp);
         p.scene.f1(gl, "uSun", moment.sun);
+        p.scene.v3(gl, "uStele", stele);
+        let lamp = self.lamp.get();
+        p.scene.v3(
+            gl,
+            "uPointer",
+            [
+                (lamp[0] + 1.0) / 2.0 * w as f32,
+                (lamp[1] + 1.0) / 2.0 * h as f32,
+                lamp[2],
+            ],
+        );
+        p.scene.f1(
+            gl,
+            "uPointerRadius",
+            0.16 * h.min(w) as f32 + 0.04 * h as f32,
+        );
+        p.scene.f1(gl, "uSteleLight", stele_light);
         for (part, model) in [
             (&self.building, scene::IDENTITY),
             (&self.hall, scene::IDENTITY),
@@ -1355,7 +1715,7 @@ fn upload_dust(gl: &Gl) -> Option<WebGlVertexArrayObject> {
     Some(vao)
 }
 
-fn compile(gl: &Gl, kind: u32, source: &str) -> Option<web_sys::WebGlShader> {
+pub(super) fn compile(gl: &Gl, kind: u32, source: &str) -> Option<web_sys::WebGlShader> {
     let shader = gl.create_shader(kind)?;
     gl.shader_source(&shader, source);
     gl.compile_shader(&shader);
@@ -1374,7 +1734,7 @@ fn compile(gl: &Gl, kind: u32, source: &str) -> Option<web_sys::WebGlShader> {
     }
 }
 
-fn link(gl: &Gl, vertex: &str, fragment: &str) -> Option<WebGlProgram> {
+pub(super) fn link(gl: &Gl, vertex: &str, fragment: &str) -> Option<WebGlProgram> {
     let vertex = compile(gl, Gl::VERTEX_SHADER, vertex)?;
     let fragment = compile(gl, Gl::FRAGMENT_SHADER, fragment)?;
     let program = gl.create_program()?;

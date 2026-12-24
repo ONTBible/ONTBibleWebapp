@@ -73,6 +73,9 @@ mod statements_list;
 mod symbol_guards;
 pub mod symbols;
 mod table_of_contents;
+mod temple_air;
+#[cfg(feature = "hydrate")]
+mod temple_air_gl;
 pub mod term_sheet;
 mod timeline;
 mod unit_list;
@@ -125,6 +128,7 @@ pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
+pub use temple_air::TempleAir;
 pub use timeline::{Milestone, Timeline, Title};
 pub use unit_list::{unit_name, UnitList};
 pub use verse::Verse;

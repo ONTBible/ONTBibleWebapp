@@ -103,7 +103,7 @@ pub fn Header(
             // de gauche et celui de droite encadrent le titre.
             <A
                 href=crate::domain::paths::search(crate::interface::tree::current_tree())
-                attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline transition-colors hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
+                attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
                 attr:aria-label="Rechercher dans le corpus"
             >
                 <svg
@@ -121,7 +121,7 @@ pub fn Header(
             </A>
             <A
                 href=crate::domain::paths::account(crate::interface::tree::current_tree())
-                attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline transition-colors hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
+                attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
                 attr:aria-label="Votre compte"
             >
                 // Une silhouette, pas un mot seul : à cette taille, l'icône se
@@ -178,7 +178,8 @@ pub fn Header(
 /// copies finiraient par diverger d'un pixel, et personne ne saurait laquelle
 /// fait foi. `aria-current` marque la page en cours — c'est le routeur qui la
 /// pose, donc elle reste juste sans qu'on y pense.
-const LINK: &str = "py-2 text-ink-soft no-underline transition-colors \
-                    hover:text-ink hover:underline hover:underline-offset-4 \
-                    aria-[current=page]:text-ink aria-[current=page]:underline \
-                    aria-[current=page]:underline-offset-4";
+// The underline is always there, in a transparent ink: a line that appears
+// cannot fade, a colour can (`lamp-text`).
+const LINK: &str = "lamp-text py-2 text-ink-soft underline decoration-transparent \
+                    underline-offset-4 hover:text-ink hover:decoration-current \
+                    aria-[current=page]:text-ink aria-[current=page]:decoration-current";

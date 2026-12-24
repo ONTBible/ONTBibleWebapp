@@ -1910,6 +1910,57 @@ select,
     );
 }
 
+/* ── A lamp brought close ───────────────────────────────────────────────────
+ *
+ * The hover of a button, both ways (Gloire, 24 December 2026). It lifts by
+ * two pixels and a gold glow comes up around it, quickly — 0.28 s; leaving,
+ * it settles and goes out more slowly — 0.5 s — the way a light fades rather
+ * than switches off. The keyboard gets the same. With less motion asked for,
+ * it changes colour and glow but does not move.
+ *
+ * The two durations are the whole trick: a transition on the element plays
+ * on the way out, the one on `:hover` on the way in. */
+@utility lamp-hover {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover,
+  &:focus-visible {
+    transition-duration: 280ms;
+    transform: translateY(-2px);
+    box-shadow:
+      0 8px 24px -10px color-mix(in srgb, var(--color-gold) 70%, transparent),
+      0 0 18px -6px color-mix(in srgb, var(--color-gold) 45%, transparent);
+  }
+
+  &:active {
+    transition-duration: 90ms;
+    transform: translateY(0) scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:hover,
+    &:focus-visible,
+    &:active {
+      transform: none;
+    }
+  }
+}
+
+/* The same for a link of the navigation: its colour and its underline come
+ * up in 0.28 s and go in 0.5 s. */
+@utility lamp-text {
+  transition-property: color, text-decoration-color, text-underline-offset;
+  transition-duration: 500ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+
+  &:hover,
+  &:focus-visible {
+    transition-duration: 280ms;
+  }
+}
+
 /* Le massif — la montagne employée en grand, comme un horizon ou un relief
  * lointain, jamais comme une illustration. Elle prend la couleur du texte
  * courant, donc son opacité se règle par la couleur et non par un filtre.
@@ -2772,22 +2823,191 @@ select,
  * battants aient bougé, une ligne d'or apparaît entre eux, et l'œil comprend
  * qu'il y a quelque chose derrière. Une porte sans lumière au joint est une
  * cloison. */
-/* The WebGL door (`design/door_gl.rs`). The canvas is always in the markup
- * and hidden; the scene adds `threshold--gl` only once it runs, and then the
- * CSS portal and its glow step aside. Anywhere WebGL does not run, nothing
- * here applies and the CSS door is the door. */
-.threshold-gl {
+/* ═══ The temple ═══════════════════════════════════════════════════════════
+ *
+ * The homepage stands in a temple drawn in WebGL (`design/door_gl.rs`): the
+ * façade behind the title on arrival, the door, then the nave, one stèle per
+ * section — and it stays to the bottom of the page (Gloire, 24 December 2026).
+ *
+ * Everything here hangs on `html.temple`, which the scene sets only once it
+ * runs. Without WebGL, or with less motion asked for, none of it applies and
+ * the page is the page it always was. */
+.temple-gl {
   display: none;
 }
 
-.threshold--gl .threshold-gl {
+html.temple .temple-gl {
   display: block;
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 2;
+  /* Behind everything, in the page's own stacking context: the sections
+   * paint over it, and let it through where they are see-through. */
+  z-index: -1;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+html.temple body,
+html.temple .threshold-stage {
+  background: transparent;
+}
+
+/* The sky above the temple: wherever the scene draws nothing, the page shows,
+ * and a faint aubergine glow high up lets the parapet stand out. */
+html.temple {
+  background:
+    radial-gradient(ellipse 110% 55% at 50% 0%, var(--color-aubergine), transparent 70%)
+      fixed,
+    var(--color-night);
+}
+
+/* ── The cursor: a lamp ────────────────────────────────────────────────────
+ *
+ * On the showcase the pointer is a small lamp — a ring of gold edged with
+ * night, readable on stone and on text alike — that fills on what can be
+ * clicked; the scene lights the stone under it. A real system cursor, so it
+ * never lags behind the hand. Never in the webapp, which keeps the
+ * platform's. */
+html:is(.showcase, .temple) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='11' fill='none' stroke='%2318090D' stroke-opacity='.85' stroke-width='5'/%3E%3Ccircle cx='18' cy='18' r='11' fill='none' stroke='%23CDBE83' stroke-width='2'/%3E%3Ccircle cx='18' cy='18' r='2.6' fill='%23CDBE83' stroke='%2318090D' stroke-width='1.2'/%3E%3C/svg%3E")
+      18 18,
+    auto;
+}
+
+html:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
+  cursor:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='18' cy='18' r='12' fill='%23CDBE83' fill-opacity='.28' stroke='%2318090D' stroke-opacity='.85' stroke-width='5'/%3E%3Ccircle cx='18' cy='18' r='12' fill='none' stroke='%23EDE3D6' stroke-width='2.4'/%3E%3Ccircle cx='18' cy='18' r='4' fill='%23EDE3D6' stroke='%2318090D' stroke-width='1.2'/%3E%3C/svg%3E")
+      18 18,
+    pointer;
+}
+
+html:is(.showcase, .temple) :is(input, textarea, [contenteditable='true']) {
+  cursor: text;
+}
+
+/* The CSS door's seam of light belongs to the CSS door. */
+html.temple .threshold-stage::before {
+  display: none;
+}
+
+/* The air of the temple on the other pages of the showcase
+ * (`design/temple_air.rs`): over the page, adding light only, never taking
+ * the pointer. */
+.temple-air {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce), print {
+  .temple-air {
+    display: none;
+  }
+}
+
+/* The façade replaces the drawn mountain behind the title. A soft night stays
+ * right behind the words, so they never sit on lit stone. */
+html.temple .hero {
+  background: none;
+}
+
+html.temple .hero-massif {
+  display: none;
+}
+
+html.temple .hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 44% at 50% 54%,
+    color-mix(in srgb, var(--color-night) 66%, transparent),
+    transparent 78%
+  );
+}
+
+/* The sections let the nave through at the sides and keep a veil of night
+ * under the text: the temple is the backdrop, the words are read. On a phone
+ * the veil covers the whole width. */
+html.temple .threshold-backdrop > section,
+html.temple .threshold ~ section {
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in srgb, var(--color-night) 58%, transparent) calc(50% - 26rem),
+    color-mix(in srgb, var(--color-night) 58%, transparent) calc(50% + 26rem),
+    transparent
+  );
+}
+
+/* The veil is light enough to show the stèle behind the text; a halo of night
+ * around each letter keeps it read against lit stone. */
+html.temple .threshold-backdrop > section,
+html.temple .threshold ~ section {
+  text-shadow:
+    0 0 14px rgb(12 4 7 / 0.9),
+    0 1px 3px rgb(12 4 7 / 0.9);
+}
+
+/* Not on a button: it has its own ground, and a halo blurs its label. */
+html.temple .threshold-backdrop > section .lamp-hover,
+html.temple .threshold ~ section .lamp-hover {
+  text-shadow: none;
+}
+
+/* The text stands in front of the wall, not in it: it leans away from the
+ * pointer, a few degrees, and the title casts a shadow on the stone. The
+ * scene sets `--tilt-x` and `--tilt-y` on these elements only — never on the
+ * root, where every descendant would be restyled each frame. */
+html.temple .hero-content,
+html.temple .threshold-backdrop > section > div,
+html.temple .threshold ~ section > div {
+  transform: perspective(1200px) rotateY(calc(var(--tilt-x, 0) * 5deg))
+    rotateX(calc(var(--tilt-y, 0) * 3.5deg));
+}
+
+html.temple .hero-content {
+  text-shadow: calc(var(--tilt-x, 0) * -10px) calc(8px + var(--tilt-y, 0) * 8px) 26px
+    rgb(8 2 4 / 0.9);
+}
+
+/* While the door is closed and opening, the verse behind it waits: the door is
+ * the temple's own, drawn behind the page, so the verse would cover it. It
+ * comes up as the camera crosses the threshold. */
+@keyframes threshold-temple-reveal {
+  0%,
+  88% {
+    opacity: 0;
+  }
+  97%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  html.temple .threshold-backdrop {
+    animation:
+      threshold-backdrop linear both,
+      threshold-temple-reveal linear both;
+    animation-timeline: --threshold, --threshold;
+    animation-range:
+      contain 0% contain 100%,
+      contain 0% contain 100%;
+  }
+}
+
+@media print {
+  html.temple .temple-gl {
+    display: none;
+  }
 }
 
 .threshold--gl .threshold-portal,
