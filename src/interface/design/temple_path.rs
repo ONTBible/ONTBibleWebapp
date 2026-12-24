@@ -668,7 +668,7 @@ pub fn devir() -> Pose {
     let [x, _, z] = super::devir_scene::CENTRE;
     Pose {
         eye: [0.0, 1.7, sanctuary::BACK + 0.18],
-        look: [x, 1.82, z],
+        look: [x, 1.9, z],
     }
 }
 
