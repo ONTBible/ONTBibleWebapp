@@ -1,7 +1,8 @@
 use leptos::prelude::*;
 
 use crate::domain::lang::Lang;
-use crate::interface::design::{image, rich, AppScreen, Block, Button, Hero, Link, SectionTitle};
+use crate::interface::design::device_model::first_guess;
+use crate::interface::design::{image, rich, Block, Button, DeviceModel, Hero, Link, SectionTitle};
 use crate::interface::head::Head;
 use crate::interface::lang::{current_lang, t, t_key};
 
@@ -51,6 +52,10 @@ pub fn Application() -> impl IntoView {
     // partie tant qu'elle dure ; son départ ne doit pas laisser une page qui
     // commence à « II ».
     let (features_number, android) = if EN_BETA { ("II", "III") } else { ("I", "II") };
+    // The visitor's device in 3D, as on the homepage. A laptop is wider than
+    // the column beside the text could hold: it stands above, and the text
+    // and the badge share the row below.
+    let device = RwSignal::new(first_guess().that_runs_the_app());
 
     view! {
         <Head
@@ -88,8 +93,21 @@ pub fn Application() -> impl IntoView {
             // ce dont il s'agit, puis on voit à quoi ça ressemble. L'inverse
             // ferait tomber un lecteur d'écran sur une image avant d'avoir la
             // moindre phrase pour la situer.
-            <div class="flex flex-col items-center gap-14 lg:flex-row lg:items-center lg:gap-20">
-                <div class="flex flex-col items-center gap-7 text-center lg:items-start lg:text-left">
+            <div class=move || {
+                if device.get().is_laptop() {
+                    "flex flex-col-reverse items-center gap-14"
+                } else {
+                    "flex flex-col items-center gap-14 lg:flex-row lg:items-center lg:gap-16"
+                }
+            }>
+                <div class=move || {
+                    if device.get().is_laptop() {
+                        "flex w-full flex-col items-center gap-10 text-center lg:flex-row lg:justify-between lg:gap-16 lg:text-left"
+                    } else {
+                        "flex flex-1 flex-col items-center gap-7 text-center lg:items-start lg:text-left"
+                    }
+                }>
+                <div class="flex flex-col items-center gap-7 lg:items-start">
                     // L'icône et le nom, côte à côte, comme sur la fiche de
                     // l'App Store. C'est ce qu'on reconnaîtra sur l'écran
                     // d'accueil — le montrer ici, c'est promettre exactement ce
@@ -118,11 +136,12 @@ pub fn Application() -> impl IntoView {
                     <p class="text-[0.95em] text-ink-soft text-pretty">
                         {t("Les intraduisibles en or, les gloses qui éclairent, la translittération et l'hébreu — chacun se coupe d'un geste, si l'on veut le texte nu.")}
                     </p>
-
-                    <Install />
                 </div>
 
-                <AppScreen />
+                <Install />
+                </div>
+
+                <DeviceModel device app_only=true />
             </div>
         </Block>
 
@@ -282,7 +301,9 @@ fn Install() -> impl IntoView {
         //
         // Le seuil est l'inverse de l'habituel : on repasse en colonne **en
         // montant**, parce que c'est en montant que la place se perd ici.
-        <div class="flex flex-col items-center gap-8 sm:flex-row sm:items-center lg:flex-col lg:items-start">
+        //
+        // `shrink-0` : beside the text, on a laptop, the QR was squeezed.
+        <div class="flex shrink-0 flex-col items-center gap-8 sm:flex-row sm:items-center lg:flex-col lg:items-start">
             <a
                 href=listing_url(current_lang())
                 // Le badge sort du site : `noopener` coupe l'accès de la page

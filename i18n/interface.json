@@ -1319,6 +1319,38 @@
     "ja": "アプリ",
     "zh-Hans": "应用"
   },
+  "L'application La Bible ONT sur un MacBook, ouverte sur Genèse 3.": {
+    "en": "The ONT Bible app on a MacBook, open at Genesis 3.",
+    "es": "La aplicación La Biblia ONT en un MacBook, abierta en Génesis 3.",
+    "de": "Die App ONT-Bibel auf einem MacBook, geöffnet bei Genesis 3.",
+    "he": "אפליקציית התנ״ך ONT במקבוק, פתוחה בבראשית ג׳.",
+    "ja": "MacBookで創世記3章を開いているONT聖書アプリ。",
+    "zh-Hans": "MacBook 上的 ONT圣经应用，打开在创世记第3章。"
+  },
+  "L'application La Bible ONT sur un iPad, ouverte sur Genèse 3.": {
+    "en": "The ONT Bible app on an iPad, open at Genesis 3.",
+    "es": "La aplicación La Biblia ONT en un iPad, abierta en Génesis 3.",
+    "de": "Die App ONT-Bibel auf einem iPad, geöffnet bei Genesis 3.",
+    "he": "אפליקציית התנ״ך ONT באייפד, פתוחה בבראשית ג׳.",
+    "ja": "iPadで創世記3章を開いているONT聖書アプリ。",
+    "zh-Hans": "iPad 上的 ONT圣经应用，打开在创世记第3章。"
+  },
+  "L'application La Bible ONT sur un iPhone, ouverte sur Genèse 3.": {
+    "en": "The ONT Bible app on an iPhone, open at Genesis 3.",
+    "es": "La aplicación La Biblia ONT en un iPhone, abierta en Génesis 3.",
+    "de": "Die App ONT-Bibel auf einem iPhone, geöffnet bei Genesis 3.",
+    "he": "אפליקציית התנ״ך ONT באייפון, פתוחה בבראשית ג׳.",
+    "ja": "iPhoneで創世記3章を開いているONT聖書アプリ。",
+    "zh-Hans": "iPhone 上的 ONT圣经应用，打开在创世记第3章。"
+  },
+  "L'application La Bible ONT sur un téléphone Android, ouverte sur Genèse 1.": {
+    "en": "The ONT Bible app on an Android phone, open at Genesis 1.",
+    "es": "La aplicación La Biblia ONT en un teléfono Android, abierta en Génesis 1.",
+    "de": "Die App ONT-Bibel auf einem Android-Telefon, geöffnet bei Genesis 1.",
+    "he": "אפליקציית התנ״ך ONT בטלפון אנדרואיד, פתוחה בבראשית א׳.",
+    "ja": "Androidスマートフォンで創世記1章を開いているONT聖書アプリ。",
+    "zh-Hans": "安卓手机上的 ONT圣经应用，打开在创世记第1章。"
+  },
   "L'application signale ses pannes toute seule, sans rien envoyer de ce que vous lisez ni de ce que vous notez — voir la [politique de confidentialité](/fr/privacy).": {
     "en": "The app reports its crashes on its own, without sending anything you read or anything you note — see the [privacy policy](/fr/privacy).",
     "es": "La aplicación informa de sus fallos por sí sola, sin enviar nada de lo que usted lee ni de lo que anota — vea la [política de privacidad](/fr/privacy).",
@@ -1662,6 +1694,14 @@
     "he": "התעתיק והעברית, תמיד שניהם. כדי שאפשר יהיה לבדוק במקום להאמין.",
     "ja": "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
     "zh-Hans": "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。"
+  },
+  "La webapp La Bible ONT dans un navigateur, sur un ordinateur portable.": {
+    "en": "The ONT Bible webapp in a browser, on a laptop.",
+    "es": "La webapp La Biblia ONT en un navegador, en un ordenador portátil.",
+    "de": "Die Web-App ONT-Bibel in einem Browser, auf einem Laptop.",
+    "he": "אפליקציית הרשת התנ״ך ONT בדפדפן, במחשב נייד.",
+    "ja": "ノートパソコンのブラウザで開いているONT聖書のウェブアプリ。",
+    "zh-Hans": "笔记本电脑浏览器中的 ONT圣经网页应用。"
   },
   "Langue": {
     "en": "Language",

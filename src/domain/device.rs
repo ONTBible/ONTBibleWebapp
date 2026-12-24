@@ -67,6 +67,10 @@ impl Device {
 
     /// The picture on its screen, in `public/images/`: the app as it runs on
     /// that device, taken from the app's own captures.
+    ///
+    /// They age without a word: nothing here turns red when the app's reading
+    /// screen moves. They are retaken by hand — `ONTBibleApp/scripts/captures.sh`,
+    /// then `scripts/device-screens.py` (last on 24 December 2026).
     pub fn screen(self) -> &'static str {
         match self {
             Device::IPhone => "app-lecture.webp",
@@ -74,6 +78,16 @@ impl Device {
             Device::IPad => "device-ipad.webp",
             Device::MacBook => "device-mac.webp",
             Device::Pc => "device-pc.webp",
+        }
+    }
+
+    /// The device to show where the app itself is offered: the visitor's own if
+    /// the app runs on it, an iPhone otherwise. A page that installs the app
+    /// must not picture it on a device that cannot have it.
+    pub fn that_runs_the_app(self) -> Self {
+        match self {
+            Device::IPhone | Device::IPad | Device::MacBook => self,
+            Device::Pixel | Device::Pc => Device::IPhone,
         }
     }
 
@@ -110,6 +124,14 @@ mod tests {
             Device::detect("Mozilla/5.0 (iPad; CPU OS 12_0 like Mac OS X)", 5),
             Device::IPad
         );
+    }
+
+    #[test]
+    fn the_app_is_only_pictured_where_it_runs() {
+        assert_eq!(Device::IPad.that_runs_the_app(), Device::IPad);
+        assert_eq!(Device::MacBook.that_runs_the_app(), Device::MacBook);
+        assert_eq!(Device::Pixel.that_runs_the_app(), Device::IPhone);
+        assert_eq!(Device::Pc.that_runs_the_app(), Device::IPhone);
     }
 
     #[test]
