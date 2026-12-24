@@ -531,7 +531,13 @@ mod tests {
                         if let Some(title) = value(block, "title") {
                             let key: &'static str = Box::leak(title.into_boxed_str());
                             let shown = crate::interface::lang::translate(key, lang);
-                            let full = shown.chars().count() + 3 + lang.app_name().chars().count();
+                            // As `Head` does: no suffix on a title that already
+                            // begins with the app's name.
+                            let full = if shown.starts_with(lang.app_name()) {
+                                shown.chars().count()
+                            } else {
+                                shown.chars().count() + 3 + lang.app_name().chars().count()
+                            };
                             assert!(
                                 full <= TITLE_MAX,
                                 "{name} : « {shown} » ({}) fait {full} signes une fois suffixé",

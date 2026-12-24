@@ -1,11 +1,13 @@
 use leptos::prelude::*;
 
 use crate::api::verse_of_the_day;
+use crate::interface::design::rich;
 use crate::interface::design::{
     image, traverse, Block, Button, Comparison, DeviceShowcase, Door, FeatureCard, FeatureCards,
-    Hero, LevelsLegend, Portrait, SectionTitle, Stats, Term, VerseOfTheDayCard,
+    Hero, LevelsLegend, Portrait, SectionTitle, Stats, VerseOfTheDayCard,
 };
 use crate::interface::head::Head;
+use crate::interface::lang::{count, t, t_key, t_with};
 use crate::interface::sample::{bereshit_1_1, SEGOND_1910, SEGOND_SOURCE};
 
 /// L'accueil.
@@ -35,22 +37,20 @@ pub fn Home() -> impl IntoView {
             // « La Bible ONT » seul ne portait aucun des mots par lesquels on
             // cherche ce projet : ni « bible ontologique », ni « ontologie
             // hébraïque ». Le nom y est deux fois, et ça ne se voit pas.
-            title="La Bible ONT — la Bible depuis l'ontologie hébraïque"
+            title=t("La Bible ONT — la Bible depuis l'ontologie hébraïque")
             // Cent cinquante-deux signes, et c'est une borne et non un goût :
             // au-delà d'environ cent soixante, un moteur coupe au milieu d'un
             // mot et la dernière phrase disparaît. L'ancienne en faisait cent
             // soixante-treize, donc « c'est un Temple » — la phrase qui porte
             // tout le site — tombait hors du cadre.
-            description="La restitution française du corpus hébreu et araméen antique, \
-                         lue depuis l'ontologie hébraïque. Le cosmos hébreu n'est pas \
-                         une usine : c'est un Temple."
+            description=t("La restitution française du corpus hébreu et araméen antique, lue depuis l'ontologie hébraïque. Le cosmos hébreu n'est pas une usine : c'est un Temple.")
             path="/fr"
         />
 
         <Hero>
-            <p class="text-sm uppercase tracking-caps text-accent">"Restitution"</p>
-            <h1 class="text-balance">"Le cosmos hébreu n'est pas une usine"</h1>
-            <p class="font-heading text-2xl text-accent">"C'est un Temple."</p>
+            <p class="text-sm uppercase tracking-caps text-accent">{t("Restitution")}</p>
+            <h1 class="text-balance">{t("Le cosmos hébreu n'est pas une usine")}</h1>
+            <p class="font-heading text-2xl text-accent">{t("C'est un Temple.")}</p>
             // **Two ways in** since the showcase and the webapp parted
             // (23 December 2026): the door, which stays the page's own gesture,
             // and the Bible itself, one click away — the way Notion and
@@ -61,10 +61,10 @@ pub fn Home() -> impl IntoView {
                     principal=true
                     on_click=Callback::new(traverse("aujourd-hui"))
                 >
-                    "Entrer"
+                    {t("Entrer")}
                 </Button>
                 <Button href=crate::domain::paths::bible(crate::domain::reading::Tree::Webapp)>
-                    "Ouvrir la Bible"
+                    {t("Ouvrir la Bible")}
                 </Button>
             </div>
         </Hero>
@@ -83,7 +83,7 @@ pub fn Home() -> impl IntoView {
         // simplement là.
         <Door id="aujourd-hui">
         <Block light=true>
-            <SectionTitle number="I" title="Aujourd'hui" />
+            <SectionTitle number="I" title=t("Aujourd'hui") />
 
             <Suspense fallback=|| ()>
                 {move || Suspend::new(async move {
@@ -97,8 +97,7 @@ pub fn Home() -> impl IntoView {
             </Suspense>
 
             <p class="mt-10 text-sm text-ink-soft">
-                "Une fonction de la date, non un tirage : le site, l'application et son widget "
-                "tombent sur le même verset le même matin, sans jamais se parler."
+                {t("Une fonction de la date, non un tirage : le site, l'application et son widget tombent sur le même verset le même matin, sans jamais se parler.")}
             </p>
         </Block>
         </Door>
@@ -109,39 +108,34 @@ pub fn Home() -> impl IntoView {
         // argument: three doors into the reader, a word each (Gloire's review,
         // 23 December 2026).
         <Block wide=true>
-            <SectionTitle number="II" title="Une Bible qu'on habite" />
+            <SectionTitle number="II" title=t("Une Bible qu'on habite") />
             <FeatureCards>
-                <FeatureCard title="Lire">
-                    "Le corpus hébreu et araméen, unité par unité. Les mots qui ne se "
-                    "traduisent pas restent debout. Ils sont en or. On les touche, et leur "
-                    "fiche s'ouvre."
+                <FeatureCard title=t_key("Lire")>
+                    {t("Le corpus hébreu et araméen, unité par unité. Les mots qui ne se traduisent pas restent debout. Ils sont en or. On les touche, et leur fiche s'ouvre.")}
                 </FeatureCard>
-                <FeatureCard title="Comprendre">
-                    "Chaque intraduisible a sa fiche. Sa racine. Ce qu'il porte. Chaque "
-                    "endroit où il paraît."
+                <FeatureCard title=t_key("Comprendre")>
+                    {t("Chaque intraduisible a sa fiche. Sa racine. Ce qu'il porte. Chaque endroit où il paraît.")}
                 </FeatureCard>
-                <FeatureCard title="Garder">
-                    "On surligne. On note. On reprend où l'on était. Un seul compte, sur "
-                    "l'iPhone, l'iPad, le Mac et le web."
+                <FeatureCard title=t_key("Garder")>
+                    {t("On surligne. On note. On reprend où l'on était. Un seul compte, sur l'iPhone, l'iPad, le Mac et le web.")}
                 </FeatureCard>
             </FeatureCards>
             <p class="mt-10 text-center">
                 <Button href=crate::domain::paths::bible(crate::domain::reading::Tree::Webapp) principal=true>
-                    "Ouvrir la Bible"
+                    {t("Ouvrir la Bible")}
                 </Button>
             </p>
         </Block>
 
         // ── La démonstration ──────────────────────────────────────────────
         <Block wide=true>
-            <SectionTitle number="III" title="Le même verset, deux mondes" />
+            <SectionTitle number="III" title=t("Le même verset, deux mondes") />
 
             // La phrase commence par une lettre, et ce n'est pas un hasard :
             // `::first-letter` embarque la ponctuation qui précède, donc un
             // guillemet ouvrant se retrouverait dans la lettrine.
             <p class="drop-cap">
-                "Créer suppose un atelier, de la matière, un avant et un après. "
-                "Rien de tout cela n'est dans le verbe hébreu."
+                {t("Créer suppose un atelier, de la matière, un avant et un après. Rien de tout cela n'est dans le verbe hébreu.")}
             </p>
 
             <Comparison
@@ -152,38 +146,33 @@ pub fn Home() -> impl IntoView {
             />
 
             <p class="mt-10">
-                <Term lemma="baraʾ">"Baraʾ"</Term> " n'est pas un acte d'artisan. C'est un acte de roi : inaugurer "
-                "un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas "
-                "d'une usine — il est inauguré comme on inaugure un Temple."
+                {rich(t("{{Baraʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple."))}
             </p>
         </Block>
 
         // ── La clé de lecture ─────────────────────────────────────────────
         <Block light=true>
-            <SectionTitle number="IV" title="Trois niveaux, jamais confondus" />
+            <SectionTitle number="IV" title=t("Trois niveaux, jamais confondus") />
             <p>
-                "Une restitution ne peut pas tout dire dans la même ligne. L'ONT sépare ce "
-                "que l'hébreu dit, ce qu'il portait implicitement pour son lecteur, et ce "
-                "qu'il dit littéralement."
+                {t("Une restitution ne peut pas tout dire dans la même ligne. L'ONT sépare ce que l'hébreu dit, ce qu'il portait implicitement pour son lecteur, et ce qu'il dit littéralement.")}
             </p>
             <LevelsLegend />
             <p class="mt-10">
-                <Button href=crate::domain::paths::lexicon(crate::interface::tree::current_tree())>"Les intraduisibles"</Button>
+                <Button href=crate::domain::paths::lexicon(crate::interface::tree::current_tree())>{t("Les intraduisibles")}</Button>
             </p>
         </Block>
 
         // ── Partout ───────────────────────────────────────────────────────
         <Block wide=true>
-            <SectionTitle number="V" title="Sur chaque écran" />
+            <SectionTitle number="V" title=t("Sur chaque écran") />
             <DeviceShowcase>
                 <p>
-                    "L'app sur l'iPhone, l'iPad et le Mac. La webapp dans n'importe quel "
-                    "navigateur. Le même texte, les mêmes marques, la même place."
+                    {t("L'app sur l'iPhone, l'iPad et le Mac. La webapp dans n'importe quel navigateur. Le même texte, les mêmes marques, la même place.")}
                 </p>
                 <div class="mt-8 flex flex-wrap gap-4">
-                    <Button href="/fr/app" principal=true>"Télécharger l'app"</Button>
+                    <Button href="/fr/app" principal=true>{t("Télécharger l'app")}</Button>
                     <Button href=crate::domain::paths::bible(crate::domain::reading::Tree::Webapp)>
-                        "Ouvrir la webapp"
+                        {t("Ouvrir la webapp")}
                     </Button>
                 </div>
             </DeviceShowcase>
@@ -191,7 +180,7 @@ pub fn Home() -> impl IntoView {
 
         // ── L'état du chantier ────────────────────────────────────────────
         <Block light=true wide=true>
-            <SectionTitle number="VI" title="Où en est la restitution" />
+            <SectionTitle number="VI" title=t("Où en est la restitution") />
             <p>
                 // **Le compte vient du pipeline**, il ne s'écrit pas ici.
                 //
@@ -204,30 +193,26 @@ pub fn Home() -> impl IntoView {
                 // `Stats` rend des chiffres dans une grille, ce qui est
                 // juste pour un tableau de bord et faux au milieu d'une
                 // phrase. Vingt lignes de `domain::numbers` le règlent.
-                {crate::domain::numbers::in_words_capitalized(
-                    env!("CORPUS_LIVRES_ECRITS").parse().unwrap_or(0),
+                {t_with(
+                    "{0} livres sur {1}. Le compte est public, et il est tenu par le pipeline lui-même — ces chiffres viennent du corpus, ils ne sont pas recopiés à la main.",
+                    &[
+                        count(env!("CORPUS_LIVRES_ECRITS").parse().unwrap_or(0), true),
+                        count(env!("CORPUS_LIVRES").parse().unwrap_or(0), false),
+                    ],
                 )}
-                " livres sur "
-                {crate::domain::numbers::in_words(
-                    env!("CORPUS_LIVRES").parse().unwrap_or(0),
-                )}
-                ". Le compte est public, et il est tenu par le "
-                "pipeline lui-même — ces chiffres viennent du corpus, ils ne sont pas "
-                "recopiés à la main."
             </p>
             <Stats />
             <p class="mt-10 text-sm text-ink-soft">
-                "Une unité verrouillée a été relue et validée : elle fait référence. "
-                "Une unité qui ne l'est pas est un brouillon, et le dit."
+                {t("Une unité verrouillée a été relue et validée : elle fait référence. Une unité qui ne l'est pas est un brouillon, et le dit.")}
             </p>
             <p class="mt-8">
-                <Button href=crate::domain::paths::bible(crate::interface::tree::current_tree()) principal=true>"Entrer dans le corpus"</Button>
+                <Button href=crate::domain::paths::bible(crate::interface::tree::current_tree()) principal=true>{t("Entrer dans le corpus")}</Button>
             </p>
         </Block>
 
         // ── Qui écrit ─────────────────────────────────────────────────────
         <Block wide=true>
-            <SectionTitle number="VII" title="Qui traduit" />
+            <SectionTitle number="VII" title=t("Qui traduit") />
             // **`items-center` et non `items-end`.** L'alignement bas servait le
             // portrait découpé, qui se fond par le bas : son pied n'est pas une
             // ligne mais une disparition, et l'aligner sur le texte le posait
@@ -250,10 +235,9 @@ pub fn Home() -> impl IntoView {
                 </div>
                 <div class="mt-8 md:mt-0 md:pb-4">
                     <p class="font-heading text-xl text-ink-strong">"Gloire Bikouta"</p>
-                    <p class="mt-4">"Ni chercheur, ni chaire, ni juif du Second Temple."</p>
+                    <p class="mt-4">{t("Ni chercheur, ni chaire, ni juif du Second Temple.")}</p>
                     <p>
-                        "Il ne fait pas une traduction de plus. Il restitue — et il laisse "
-                        "debout ce qui ne se traduit pas."
+                        {t("Il ne fait pas une traduction de plus. Il restitue — et il laisse debout ce qui ne se traduit pas.")}
                     </p>
                     // Le lien vers la page de l'auteur reviendra avec elle.
                 </div>
@@ -264,18 +248,18 @@ pub fn Home() -> impl IntoView {
         <Block>
             <div class="flex flex-col items-center gap-8 text-center">
                 <p class="text-lg text-balance">
-                    "L'ONT affirme, il ne polémique pas. Ce qu'elle refuse tient en cinq lignes."
+                    {t("L'ONT affirme, il ne polémique pas. Ce qu'elle refuse tient en cinq lignes.")}
                 </p>
                 <Button href=crate::domain::paths::bible(crate::domain::reading::Tree::Webapp) principal=true>
-                    "Ouvrir la Bible"
+                    {t("Ouvrir la Bible")}
                 </Button>
                 <div class="flex flex-wrap justify-center gap-4">
-                    <Button href="/fr/why">"Le pourquoi"</Button>
-                    <Button href="/fr/what-ont-is-not">"Ce que l'ONT n'est pas"</Button>
+                    <Button href="/fr/why">{t("Le pourquoi")}</Button>
+                    <Button href="/fr/what-ont-is-not">{t("Ce que l'ONT n'est pas")}</Button>
                     // L'app n'était atteignable que par la navigation du haut.
                     // Or c'est en bas de l'accueil qu'on se trouve quand on a
                     // fini de lire, et c'est là qu'on emporte quelque chose.
-                    <Button href="/fr/app">"L'application"</Button>
+                    <Button href="/fr/app">{t("L'application")}</Button>
                 </div>
             </div>
         </Block>

@@ -29,7 +29,7 @@ pub fn FeatureCards(children: Children) -> impl IntoView {
 pub fn FeatureCard(title: &'static str, children: Children) -> impl IntoView {
     view! {
         <li class="grid items-baseline gap-x-8 gap-y-3 rounded-card border border-hairline bg-surface px-7 py-7 md:col-span-2 md:grid-cols-subgrid">
-            <p class="m-0 font-heading text-xl text-accent">{title}</p>
+            <p class="m-0 font-heading text-xl text-accent">{crate::interface::lang::t(title)}</p>
             <div class="leading-relaxed text-ink">{children()}</div>
         </li>
     }
