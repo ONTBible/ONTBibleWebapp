@@ -3080,6 +3080,66 @@ html.temple .fire-sound {
   display: flex;
 }
 
+/* ── Phones and tablets ──────────────────────────────────────────────────
+ *
+ * The page asks for `viewport-fit=cover`, so it runs under the notch, the
+ * island and the home bar. The header and the fire's button keep clear of
+ * them: a phone turned sideways put « Chercher » under the island and « Son »
+ * on the home bar (24 December 2026).
+ *
+ * Physical margins, not logical ones: the insets are physical — the island
+ * is on the left of a phone turned one way, whatever the language reads. A
+ * corner placed by `start-*` only feels the margin on its own side. */
+.site-header {
+  margin-top: env(safe-area-inset-top);
+  margin-left: env(safe-area-inset-left);
+  margin-right: env(safe-area-inset-right);
+}
+
+.fire-sound {
+  margin-left: env(safe-area-inset-left);
+  margin-right: env(safe-area-inset-right);
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
+/* A phone held sideways is 390 points high. The opening is one screen
+ * (§5), and the header alone took 179 of them: the title landed at the foot
+ * and its sentence below the fold. Under 32 rem of height in landscape the
+ * header tightens — smaller mark, less air — and so does the opening. The
+ * text itself keeps its size, except the title, which is borne by the width
+ * and would otherwise be sized for a desk. */
+@media (orientation: landscape) and (max-height: 32rem) {
+  .site-header {
+    --container-brand: 7rem;
+    padding-top: 0.75rem;
+    gap: 0.5rem;
+  }
+
+  .hero {
+    padding-bottom: 1.5rem;
+  }
+
+  .hero-content {
+    gap: 0.75rem;
+  }
+
+  /* The prose margins of a paragraph and a title (between 24 and 32 pixels)
+   * come on top of the gap: on 390 points they pushed the homepage's two
+   * buttons under the fold. */
+  .hero-content > * {
+    margin-block: 0;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(1.9rem, 10dvh, 2.6rem);
+  }
+
+  /* « C'est un Temple. » — the homepage's second line, sized like a title. */
+  .hero-content > p.font-heading {
+    font-size: clamp(1.5rem, 8dvh, 2.1rem);
+  }
+}
+
 /* The second button of the opening stands over the altar's fire: a ground
  * of night behind its label keeps it readable, whatever burns behind. */
 html.temple .hero-content a.lamp-hover:not(.bg-gold) {

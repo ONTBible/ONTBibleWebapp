@@ -57,7 +57,7 @@ pub fn Header(
     view! {
         <header class=move || {
             format!(
-                "{} relative z-20 flex flex-col items-center gap-5 px-6 pt-8 text-center \
+                "{} site-header relative z-20 flex flex-col items-center gap-5 px-6 pt-8 text-center \
                  sm:gap-6 sm:pt-10",
                 class.unwrap_or_default(),
             )

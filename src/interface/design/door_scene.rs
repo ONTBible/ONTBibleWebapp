@@ -1173,6 +1173,40 @@ pub fn leaf_model(side: f32, angle_degrees: f32) -> Mat4 {
 /// Vertical field of view, in radians.
 pub const FIELD: f32 = 0.66;
 
+/// The vertical field of view for a canvas of this aspect.
+///
+/// The homepage's lens has one vertical angle everywhere, `FIELD`. On a
+/// landscape screen that gives some fifty-eight degrees across; on a phone held
+/// upright — an aspect near 0.46 — it gives eighteen, a slit through which a
+/// room shows one pillar. So the camera keeps a **horizontal** angle instead: at
+/// least what a 4:3 screen sees across, the vertical angle opening as the
+/// screen narrows (24 December 2026, « là c'est étroit »).
+///
+/// It stops at seventy-seven degrees vertically: past that the edges of the
+/// frame stretch, and a lampstand at the border leans out of the picture. A
+/// phone in portrait then sees some forty degrees across — twice what it saw.
+/// A landscape screen keeps `FIELD` exactly.
+pub fn field(aspect: f32) -> f32 {
+    const ACROSS_AT: f32 = 1.33;
+    const WIDEST: f32 = 1.35;
+    let tan = (FIELD / 2.0).tan();
+    let aspect = aspect.max(0.1);
+    let needed = 2.0 * (tan * ACROSS_AT / aspect).atan();
+    needed.clamp(FIELD, WIDEST)
+}
+
+/// The field for an eye standing here: `field`, opened a little more as the
+/// eye comes to the veil. Before the Devir the great keruvim stand 3.6 m high
+/// and the altar of gold keeps one from stepping back: a landscape screen,
+/// which keeps the homepage's 38 degrees, cut their heads (24 December 2026).
+/// It opens to 46 over the last metre and a half before the veil — a function
+/// of where the eye is, so it opens as one walks and never jumps.
+pub fn field_at(aspect: f32, eye: [f32; 3]) -> f32 {
+    const BEFORE_THE_ARK: f32 = 0.8;
+    let near = 1.0 - smoothstep(1.0, 2.5, eye[2] - super::sanctuary_scene::VEIL_Z);
+    field(aspect).max(FIELD + (BEFORE_THE_ARK - FIELD) * near)
+}
+
 /// The camera at a point of its travel, for a canvas of this aspect.
 ///
 /// It starts as close as the portal allows — the whole arch in the height,
@@ -1225,7 +1259,7 @@ impl Pose {
     /// The view through this pose, for a canvas of this aspect.
     pub fn view_projection(&self, aspect: f32) -> Mat4 {
         multiply(
-            &perspective(FIELD, aspect, 0.05, 80.0),
+            &perspective(field_at(aspect, self.eye), aspect, 0.05, 80.0),
             &look_at(self.eye, self.look),
         )
     }
@@ -1239,9 +1273,16 @@ pub fn camera_at(aspect: f32, shot: Shot) -> ([f32; 3], Mat4) {
 
 /// The homepage's camera, as a pose.
 pub fn pose_at(aspect: f32, shot: Shot) -> Pose {
-    let tan = (FIELD / 2.0).tan();
+    let tan = (field(aspect) / 2.0).tan();
     let height = ARCH_SPRING + ARCHIVOLT + 0.5;
-    let start = (height / 2.0 / tan).max((2.0 * HALF_WIDTH / 0.88) / 2.0 / (tan * aspect));
+    // The crown, seen from the eye's height and not from the middle of the
+    // portal: with the lens a phone held upright gets, the height term no
+    // longer leaves room for it. On a landscape screen this term is the
+    // smaller one and changes nothing.
+    let crown = (ARCH_SPRING + ARCHIVOLT - 2.3) / (0.97 * tan) + 0.1;
+    let start = (height / 2.0 / tan)
+        .max(crown)
+        .max((2.0 * HALF_WIDTH / 0.88) / 2.0 / (tan * aspect));
     let [far_z, far_y] = ARRIVAL;
     let far_z = far_z.max(start);
     if shot.stop > -1.0 {

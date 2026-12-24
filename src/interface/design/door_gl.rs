@@ -1848,7 +1848,7 @@ impl Renderer {
         let start = if first && came_from_the_webapp() {
             // Back from the webapp: out of the Devir, through the veil.
             Some((
-                walk::devir(),
+                walk::devir(self.aspect()),
                 Light {
                     veil: 1.0,
                     glory: 1.0,
@@ -1893,7 +1893,7 @@ impl Renderer {
             return false;
         };
         *self.moving.borrow_mut() = Some(Moving {
-            walk: Walk::new(pose, walk::devir(), seconds()),
+            walk: Walk::new(pose, walk::devir(self.aspect()), seconds()),
             from: light,
             exit: Some(href),
             shown: false,
@@ -2256,7 +2256,7 @@ impl Renderer {
                     // with every step, one stands before the ark a moment —
                     // and the scene sinks into the night the webapp rises
                     // from (`main.css`, `from-the-veil`).
-                    pose = m.walk.at(now, walk::devir());
+                    pose = m.walk.at(now, walk::devir(aspect));
                     let (veil, glory) = walk::threshold(pose.eye[2]);
                     let end = Light {
                         fade: 1.0,

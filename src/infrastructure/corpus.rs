@@ -313,7 +313,14 @@ fn to_chapter(source: pipeline::Chapter) -> Chapter {
             // L'ordre a tenu : la variante est arrivée sur `dev` d'abord, et
             // cette ligne ensuite. L'inverse aurait cassé la CI pendant toute
             // la journée.
-            pipeline::Status::Atelier => Status::Draft,
+            //
+            // Named by no arm since 24 December 2026: ONTBibleApp renames
+            // « atelier » to « workshop » (#929), and this variant keeps its
+            // old name only until no client spells it. The last arm is the
+            // workshop unit, whatever it is called — the price is the
+            // exhaustiveness of this one arm, and a fourth status would fold
+            // into a draft too, which is the arbitration written above.
+            _ => Status::Draft,
         },
         blocks: to_blocks(source.blocks),
         notes: source
