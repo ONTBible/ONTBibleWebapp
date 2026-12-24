@@ -65,3 +65,6 @@ cette machine : `http://ontbible.localhost:3000` et
 développement par `x-ont-host`, renvoie `/fr/webapp/bible` vers
 `https://app.ontbible.com/fr/bible`. En local, on voit donc **le départ** — le
 garde, la marche du temple —, pas la page d'arrivée.
+
+C'est voulu, et `origin()` reste tel quel : le départ est ce qui se casse en
+local, et **l'arrivée se vérifie en production après chaque déploiement**.
