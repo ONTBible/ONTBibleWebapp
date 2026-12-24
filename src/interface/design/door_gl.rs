@@ -84,7 +84,12 @@ fn prelude(hdr_scale: f32) -> String {
          const float ENGRAVE_LOW = {:.4};\n\
          const float ENGRAVE_HEIGHT = {:.4};\n\
          const vec3 BRAZIER = {};\n\
-         const float GROUND = {:.4};\n",
+         const float GROUND = {:.4};\n\
+         const float COURT_HALF = {:.4};\n\
+         const float COURT_FRONT = {:.4};\n\
+         const float POST_TOP = {:.4};\n\
+         const float BRAZIER_FLAME = {:.4};\n\
+         const float POST_FLAME = {:.4};\n",
         scene::STELES as f32,
         scene::STELE_HALF,
         scene::HALL_HALF - 0.1,
@@ -94,6 +99,11 @@ fn prelude(hdr_scale: f32) -> String {
         ENGRAVE_HEIGHT,
         v(scene::BRAZIER),
         scene::GROUND,
+        scene::COURT_HALF,
+        scene::COURT_FRONT,
+        scene::POST_TOP,
+        scene::BRAZIER_FLAME,
+        scene::POST_FLAME,
     )
 }
 
@@ -419,19 +429,35 @@ void main() {
 
   // The braziers' fire: white at the heart, red at the tips, alive.
   if (vMat == 6) {
-    // The cones only give the fire its volume; its tongues are cut out of
-    // them by noise rising with time, so the edge is ragged and alive.
+    // A teardrop of rising noise whose tongues are cut out of the pane, so
+    // no geometry shows. Its colour is the one Gloire chose for every fire
+    // of the site, the torch's included (`torch_gl.rs`): a white-gold heart
+    // that blooms, orange at the edges, red only at the tips.
     bool post = abs(p.x) > 7.0;
-    float base = post ? 1.14 : 1.2;
-    float tall = post ? 0.5 : 1.0;
-    float rise = clamp((p.y - base) / tall, 0.0, 1.0);
-    float tongue = valueNoise(vec3(p.x * 7.0, p.y * 4.5 - uTime * 3.2, p.z * 7.0))
-                 * 0.65 + valueNoise(vec3(p.x * 15.0, p.y * 9.0 - uTime * 5.0, p.z * 15.0)) * 0.35;
-    if (tongue < rise * 0.95 - 0.05) discard;
-    float flicker = 0.85 + 0.15 * sin(uTime * 17.0 + p.x * 3.0) * sin(uTime * 9.0 + p.y * 7.0);
-    vec3 hot = mix(vec3(1.0, 0.78, 0.42), vec3(1.0, 0.42, 0.08), smoothstep(0.0, 0.55, rise));
-    hot = mix(hot, vec3(0.75, 0.16, 0.04), smoothstep(0.55, 1.0, rise));
-    c = hot * (post ? 3.2 : 4.2) * flicker;
+    float k = clamp(floor((COURT_FRONT - 2.0 - p.z) / 3.4 + 0.5), 0.0, 3.0);
+    vec2 centre = post
+      ? vec2(sign(p.x) * (COURT_HALF - 0.25), COURT_FRONT - 2.0 - 3.4 * k)
+      : vec2(sign(p.x) * BRAZIER.x, BRAZIER.z);
+    float half_ = post ? POST_FLAME : BRAZIER_FLAME;
+    float base = post ? POST_TOP + 0.12 : 1.2;
+    float across = abs(nLocal.z) > 0.5 ? p.x - centre.x : p.z - centre.y;
+    float t = (p.y - base) / (half_ * 3.4);
+    float x = across / half_;
+    float seed = centre.x * 3.1 + centre.y * 1.7;
+    float rise = uTime * (post ? 3.4 : 2.7);
+    float n1 = valueNoise(vec3(x * 1.2, t * 2.3 - rise, seed)) * 0.6
+             + valueNoise(vec3(x * 2.5, t * 4.6 - rise * 1.5, seed)) * 0.4;
+    float n2 = valueNoise(vec3(x * 2.7 + 3.1, t * 4.4 - rise * 1.6, seed + 5.0)) * 0.6
+             + valueNoise(vec3(x * 5.4, t * 8.8 - rise * 2.2, seed + 9.0)) * 0.4;
+    x += (n1 - 0.5) * 1.1 * clamp(t, 0.0, 1.0);
+    float profile = pow(clamp(1.0 - t, 0.0, 1.0), 0.75) * smoothstep(-0.28, 0.12, t);
+    float density = (1.0 - abs(x) / max(profile, 0.001)) * (0.55 + 0.9 * n2) - max(t, 0.0) * 0.45;
+    if (density < 0.03) discard;
+    float heat = clamp(density * 1.7, 0.0, 1.0);
+    vec3 fire = mix(vec3(0.75, 0.16, 0.04), vec3(1.0, 0.42, 0.08), smoothstep(0.04, 0.4, heat));
+    fire = mix(fire, vec3(1.0, 0.78, 0.42), smoothstep(0.4, 0.85, heat));
+    float flicker = 0.88 + 0.12 * sin(uTime * 17.0 + seed) * sin(uTime * 9.0 + seed * 2.0);
+    c = fire * (post ? 3.4 : 4.2) * flicker;
   }
   // The far mountains: a silhouette, lit at the ridge by the night sky, the
   // farther range paler — the way distance reads.

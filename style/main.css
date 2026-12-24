@@ -2889,11 +2889,15 @@ html:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
     pointer;
 }
 
-/* With the torch lit, the point that clicks is a small bright dot in the
+/* `torch-lit`, never `torch`: that is the canvas's class, and on the root it
+ * made the whole page transparent to the pointer — no hover, no click
+ * (24 December 2026).
+ *
+ * With the torch lit, the point that clicks is a small bright dot in the
  * heart of its fire, drawn by the system so it never lags the hand
  * (`design/torch.rs`). */
-html.torch:is(.showcase, .temple),
-html.torch:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
+html.torch-lit:is(.showcase, .temple),
+html.torch-lit:is(.showcase, .temple) :is(a, button, summary, label, [role='button']) {
   cursor:
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Ccircle cx='6' cy='6' r='2.6' fill='%23FFF4DC' stroke='%2318090D' stroke-opacity='.8' stroke-width='1.4'/%3E%3C/svg%3E")
       6 6,

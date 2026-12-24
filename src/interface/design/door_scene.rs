@@ -52,6 +52,9 @@ pub const PILLAR_TOP: f32 = 6.3;
 /// court from these two points.
 pub const POSTS: usize = 4;
 pub const POST_TOP: f32 = 1.02;
+/// Half the width of a fire, in the braziers and in the bowls on the walls.
+pub const BRAZIER_FLAME: f32 = 0.36;
+pub const POST_FLAME: f32 = 0.2;
 pub const BRAZIER: [f32; 3] = [2.4, 1.45, 3.4];
 
 /// Floats per vertex: position (3), normal (3), material (1).
@@ -143,20 +146,26 @@ impl Mesh {
         }
     }
 
-    /// An upright cone, from a disc at `y0` to a point at `y1`.
-    pub fn cone(&mut self, [x, z]: [f32; 2], radius: f32, y0: f32, y1: f32, m: Material) {
-        for i in 0..ROUND {
-            let a0 = std::f32::consts::TAU * i as f32 / ROUND as f32;
-            let a1 = std::f32::consts::TAU * (i + 1) as f32 / ROUND as f32;
-            let mid = (a0 + a1) / 2.0;
-            self.triangle(
-                [x + radius * a1.cos(), y0, z + radius * a1.sin()],
-                [x + radius * a0.cos(), y0, z + radius * a0.sin()],
-                [x, y1, z],
-                [mid.cos(), 0.4, mid.sin()],
-                m,
-            );
-        }
+    /// Where a fire burns: two crossed upright panes, one facing along `z`,
+    /// one along `x`. They hold no shape of their own — the shader cuts the
+    /// flame out of them, the same flame as the torch's.
+    pub fn flame(&mut self, [x, z]: [f32; 2], half: f32, y0: f32, y1: f32) {
+        self.quad(
+            [x - half, y0, z],
+            [x + half, y0, z],
+            [x + half, y1, z],
+            [x - half, y1, z],
+            [0.0, 0.0, 1.0],
+            Material::Fire,
+        );
+        self.quad(
+            [x, y0, z + half],
+            [x, y0, z - half],
+            [x, y1, z - half],
+            [x, y1, z + half],
+            [1.0, 0.0, 0.0],
+            Material::Fire,
+        );
     }
 
     pub fn cuboid(&mut self, min: [f32; 3], max: [f32; 3], m: Material) {
@@ -495,7 +504,7 @@ fn add_court(mesh: &mut Mesh) {
         );
 
         // A brazier: a stone pedestal, a bowl of bronze, and its fire.
-        let [bx, by, bz] = BRAZIER;
+        let [bx, _, bz] = BRAZIER;
         let bx = side * bx;
         mesh.cuboid(
             [bx - 0.3, 0.0, bz - 0.3],
@@ -503,8 +512,7 @@ fn add_court(mesh: &mut Mesh) {
             Material::Dressed,
         );
         mesh.cylinder([bx, bz], 0.46, 0.95, 1.2, Material::Metal);
-        mesh.cone([bx, bz], 0.3, 1.2, by + 0.45, Material::Fire);
-        mesh.cone([bx, bz], 0.2, 1.2, by + 0.75, Material::Fire);
+        mesh.flame([bx, bz], BRAZIER_FLAME, 1.2, 1.2 + BRAZIER_FLAME * 3.4);
 
         // A low wall along each side of the platform, so the court is an
         // enclosure and not a slab floating on the plain.
@@ -524,12 +532,11 @@ fn add_court(mesh: &mut Mesh) {
         for k in 0..POSTS {
             let z = COURT_FRONT - 2.0 - 3.4 * k as f32;
             mesh.cylinder([wx, z], 0.26, POST_TOP, POST_TOP + 0.12, Material::Metal);
-            mesh.cone(
+            mesh.flame(
                 [wx, z],
-                0.17,
+                POST_FLAME,
                 POST_TOP + 0.12,
-                POST_TOP + 0.62,
-                Material::Fire,
+                POST_TOP + 0.12 + POST_FLAME * 3.4,
             );
         }
     }

@@ -143,15 +143,17 @@ void main() {
   float density = (1.0 - dist) * (0.55 + 0.9 * n2) - max(t, 0.0) * 0.45;
   density *= step(-0.3, t);
   float heat = clamp(density * 1.7, 0.0, 1.0);
-  vec3 fire = mix(vec3(0.5, 0.05, 0.02), vec3(1.0, 0.42, 0.07), smoothstep(0.04, 0.42, heat));
-  fire = mix(fire, vec3(1.0, 0.82, 0.5), smoothstep(0.5, 0.82, heat));
-  fire = mix(fire, vec3(1.0, 0.97, 0.9), smoothstep(0.86, 1.0, heat));
+  // The braziers' fire, as it reaches the screen once the scene's light has
+  // been tone-mapped and bloomed: one colour for every fire of the site.
+  vec3 fire = mix(vec3(0.92, 0.38, 0.1), vec3(1.0, 0.66, 0.3), smoothstep(0.04, 0.35, heat));
+  fire = mix(fire, vec3(1.0, 0.88, 0.6), smoothstep(0.35, 0.7, heat));
+  fire = mix(fire, vec3(1.0, 0.98, 0.9), smoothstep(0.7, 0.95, heat));
   float fa = smoothstep(0.0, 0.22, density);
   fire *= fa * (1.0 + 0.35 * uHover);
 
   // A glow around it, faint: it warms the page, it does not cover the text.
   vec2 g = (q - base - vec2(uLean.x * 0.3, height * 0.28)) / (36.0 + 10.0 * uHover);
-  vec3 glow = vec3(1.0, 0.5, 0.18) * exp(-dot(g, g) * 1.6) * (0.16 + 0.1 * uHover);
+  vec3 glow = vec3(1.0, 0.7, 0.36) * exp(-dot(g, g) * 1.6) * (0.2 + 0.1 * uHover);
 
   vec3 rgb = body.rgb * (1.0 - fa * 0.6) + fire + glow * (1.0 - body.a);
   float alpha = max(body.a, fa * 0.6);
@@ -452,7 +454,7 @@ impl Torch {
         };
         let lit = self.lit();
         if let Some(root) = window.document().and_then(|d| d.document_element()) {
-            let _ = root.class_list().toggle_with_force("torch", lit);
+            let _ = root.class_list().toggle_with_force("torch-lit", lit);
         }
         let gl = &self.gl;
         if !lit {
