@@ -68,13 +68,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "公元前586年",
     ]),
     // site
-    ("==Yehudah== tombe, le Temple brûle, la population lettrée part en exil. L'araméen s'installe comme langue parlée. Pour la première fois, la langue du texte cesse d'être la langue de tous les jours : l'hébreu devient une langue qu'on apprend.", [
-        "==Yehudah== falls, the Temple burns, the literate population goes into exile. Aramaic settles in as the spoken language. For the first time, the language of the text stops being the everyday language: Hebrew becomes a language one learns.",
-        "==Yehudah== cae, el Templo arde, la población letrada parte al exilio. El arameo se instala como lengua hablada. Por primera vez, la lengua del texto deja de ser la lengua de todos los días: el hebreo se convierte en una lengua que se aprende.",
-        "==Yehudah== fällt, der Tempel brennt, die gebildete Bevölkerung geht ins Exil. Das Aramäische setzt sich als gesprochene Sprache durch. Zum ersten Mal hört die Sprache des Textes auf, die Alltagssprache zu sein: Das Hebräische wird eine Sprache, die man lernt.",
-        "ממלכת ==Yehudah== נופלת, המקדש עולה באש, האוכלוסייה המשכילה יוצאת לגלות. הארמית מתבססת כשפה המדוברת. לראשונה, שפת הכתוב חדלה להיות שפת היומיום: העברית נעשית שפה שלומדים.",
-        "==Yehudah==は倒れ、神殿は燃え、読み書きのできる人々は捕囚として去ります。アラム語が話し言葉として根づきます。初めて、本文の言語が日常の言語ではなくなります。ヘブライ語は学ぶ言語になります。",
-        "==Yehudah== 陷落，圣殿被焚，有学识的人被流放。阿拉米语作为口语扎下根来。文本的语言第一次不再是日常的语言：希伯来语成了一门要学的语言。",
+    ("==Yəhūdāh== tombe, le Temple brûle, la population lettrée part en exil. L'araméen s'installe comme langue parlée. Pour la première fois, la langue du texte cesse d'être la langue de tous les jours : l'hébreu devient une langue qu'on apprend.", [
+        "==Yəhūdāh== falls, the Temple burns, the literate population goes into exile. Aramaic settles in as the spoken language. For the first time, the language of the text stops being the everyday language: Hebrew becomes a language one learns.",
+        "==Yəhūdāh== cae, el Templo arde, la población letrada parte al exilio. El arameo se instala como lengua hablada. Por primera vez, la lengua del texto deja de ser la lengua de todos los días: el hebreo se convierte en una lengua que se aprende.",
+        "==Yəhūdāh== fällt, der Tempel brennt, die gebildete Bevölkerung geht ins Exil. Das Aramäische setzt sich als gesprochene Sprache durch. Zum ersten Mal hört die Sprache des Textes auf, die Alltagssprache zu sein: Das Hebräische wird eine Sprache, die man lernt.",
+        "ממלכת ==יהודה== נופלת, המקדש עולה באש, האוכלוסייה המשכילה יוצאת לגלות. הארמית מתבססת כשפה המדוברת. לראשונה, שפת הכתוב חדלה להיות שפת היומיום: העברית נעשית שפה שלומדים.",
+        "==Yəhūdāh==（イェ˘フーダー）は倒れ、神殿は燃え、読み書きのできる人々は捕囚として去ります。アラム語が話し言葉として根づきます。初めて、本文の言語が日常の言語ではなくなります。ヘブライ語は学ぶ言語になります。",
+        "==Yəhūdāh==（耶胡¯达¯°） 陷落，圣殿被焚，有学识的人被流放。阿拉米语作为口语扎下根来。文本的语言第一次不再是日常的语言：希伯来语成了一门要学的语言。",
     ]),
     // site
     ("Accessibilité", [
@@ -711,7 +711,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "This language has a name: the ==Lāshōn ha-Qodèsh== <<לְשׁוֹן הַקֹּדֶשׁ>> — the consecrated language, set apart, the language of the sanctuary. And we must be exact about what we hold: the Hebrew of the corpus is not it. It is its best *vestige* — what has come down to us of it, and the most complete witness we have.",
         "Esta lengua tiene un nombre: la ==Lāshōn ha-Qodèsh== <<לְשׁוֹן הַקֹּדֶשׁ>> — la lengua consagrada, apartada, la del santuario. Y hay que ser exactos sobre lo que tenemos: el hebreo del corpus no es ella. Es su mejor *vestigio* — lo que nos ha llegado de ella, y el testigo más completo del que disponemos.",
         "Diese Sprache hat einen Namen: die ==Lāshōn ha-Qodèsh== <<לְשׁוֹן הַקֹּדֶשׁ>> — die geweihte, ausgesonderte Sprache, die des Heiligtums. Und wir müssen genau sein in dem, was wir in Händen halten: Das Hebräische des Korpus ist nicht sie. Es ist ihr bestes *Überbleibsel* — das, was uns von ihr erreicht hat, und der vollständigste Zeuge, über den wir verfügen.",
-        "לשפה הזאת יש שם: ==Lāshōn ha-Qodèsh== <<לְשׁוֹן הַקֹּדֶשׁ>> – השפה המקודשת, המובדלת, שפת המקדש. ויש לדייק במה שבידינו: העברית של הכתבים אינה היא. היא *השריד* הטוב ביותר שלה – מה שהגיע אלינו ממנה, והעד השלם ביותר שיש.",
+        "לשפה הזאת יש שם: ==לשון הקודש== <<לְשׁוֹן הַקֹּדֶשׁ>> – השפה המקודשת, המובדלת, שפת המקדש. ויש לדייק במה שבידינו: העברית של הכתבים אינה היא. היא *השריד* הטוב ביותר שלה – מה שהגיע אלינו ממנה, והעד השלם ביותר שיש.",
         "この言語には名があります：==Lāshōn ha-Qodèsh==（ラ゚ーショーン・ハ＝ʿコデㇱ） <<לְשׁוֹן הַקֹּדֶשׁ>> — 聖別された言語、取り分けられた言語、聖所の言語です。そして私たちが手にしているものについて、正確でなければなりません。書物のヘブライ語は、それそのものではありません。その最良の*名残*です — 私たちに届いたもの、手元にある最も完全な証人です。",
         "这种语言有一个名字：==Lāshōn ha-Qodèsh==（拉¯硕¯恩·哈-廓戴什） <<לְשׁוֹן הַקֹּדֶשׁ>>——归给圣所、单独分出来的语言。而对于我们手里有的东西，必须说得准确：经书里的希伯来语并不是它。它是它最好的*遗存*——传到我们手里的，是我们拥有的最完整的见证。",
     ]),
@@ -765,7 +765,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "This sentence seems absurd in English. The text, for its part, writes it in black and white, from the second verse of ==Bə-řéʾshīth== — the book English calls Genesis:",
         "Esta frase parece absurda en español. El texto, en cambio, la escribe negro sobre blanco, desde el segundo versículo de ==Bə-řéʾshīth== — el libro que el español llama Génesis:",
         "Dieser Satz wirkt im Deutschen absurd. Der Text dagegen schreibt ihn schwarz auf weiß, schon im zweiten Vers von ==Bə-řéʾshīth== — dem Buch, das im Deutschen Genesis oder das erste Buch Mose heißt:",
-        "בצרפתית המשפט הזה נשמע אבסורדי. הכתוב, לעומת זאת, כותב אותו שחור על גבי לבן, כבר בפסוק השני של ==Bə-řéʾshīth== – ספר בראשית, שבצרפתית נקרא בשם יווני, Genèse:",
+        "בצרפתית המשפט הזה נשמע אבסורדי. הכתוב, לעומת זאת, כותב אותו שחור על גבי לבן, כבר בפסוק השני של ==בראשית== – ספר בראשית, שבצרפתית נקרא בשם יווני, Genèse:",
         "この文は日本語では不条理に聞こえます。本文のほうは、==Bə-řéʾshīth==（ベ˘＝レーʾシーㇲ゚） — 日本語の聖書が「創世記」と呼ぶ書 — の第2節で、もうそれをはっきり書いています：",
         "这句话在中文里听起来很荒谬。文本却白纸黑字写着，就在 ==Bə-řéʾshīth==（伯-嘞′席¯思）——中文圣经称为“创世记”的那卷书——的第二节：",
     ]),
@@ -1175,13 +1175,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "清除",
     ]),
     // site
-    ("Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohanim}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre.", [
-        "It is not imposed on the city. It is *bought*, by the high priest, with the Temple's money. And the {{kohanim}} — the priests of the Temple — rush there: the account in *Maccabees* shows them abandoning the service for the wrestling ground.",
-        "No se le impone. Es *comprada*, por el sumo sacerdote, con el dinero del Templo. Y los {{kohanim}} — los sacerdotes del Templo — acuden corriendo: el relato de *Macabeos* los muestra abandonando el servicio por la palestra.",
-        "Sie wird ihr nicht aufgezwungen. Sie wird *gekauft*, vom Hohenpriester, mit dem Geld des Tempels. Und die {{kohanim}} — die Priester des Tempels — eilen dorthin: Der Bericht der *Makkabäer* zeigt, wie sie den Dienst für die Palästra verlassen.",
-        "היא אינה נכפית עליה. היא *נקנית*, בידי הכוהן הגדול, בכסף המקדש. וה־{{kohanim}} (<<כֹּהֲנִים>>) – כוהני המקדש – רצים לשם: הסיפור ב*ספר מקבים* מראה אותם מזניחים את עבודת המקדש למען הפלסטרה.",
-        "町はそれを押しつけられたのではありません。大祭司が神殿の金で*買った*のです。そして{{kohanim}} — 神殿の祭司たち — はそこへ駆けつけます。*マカバイ記*の物語は、彼らが務めをおろそかにして競技場へ向かう姿を描いています。",
-        "这不是强加给它的。它是被大祭司用圣殿的钱*买来*的。而 {{kohanim}}——圣殿的祭司们——蜂拥而去：*马加比书*的记述描写他们撇下圣职，奔向角力场。",
+    ("Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohănīm}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre.", [
+        "It is not imposed on the city. It is *bought*, by the high priest, with the Temple's money. And the {{kohănīm}} — the priests of the Temple — rush there: the account in *Maccabees* shows them abandoning the service for the wrestling ground.",
+        "No se le impone. Es *comprada*, por el sumo sacerdote, con el dinero del Templo. Y los {{kohănīm}} — los sacerdotes del Templo — acuden corriendo: el relato de *Macabeos* los muestra abandonando el servicio por la palestra.",
+        "Sie wird ihr nicht aufgezwungen. Sie wird *gekauft*, vom Hohenpriester, mit dem Geld des Tempels. Und die {{kohănīm}} — die Priester des Tempels — eilen dorthin: Der Bericht der *Makkabäer* zeigt, wie sie den Dienst für die Palästra verlassen.",
+        "היא אינה נכפית עליה. היא *נקנית*, בידי הכוהן הגדול, בכסף המקדש. וה־{{kohănīm}} (<<כֹּהֲנִים>>) – כוהני המקדש – רצים לשם: הסיפור ב*ספר מקבים* מראה אותם מזניחים את עבודת המקדש למען הפלסטרה.",
+        "町はそれを押しつけられたのではありません。大祭司が神殿の金で*買った*のです。そして{{kohănīm}}（コハ˘ニーㇺ） — 神殿の祭司たち — はそこへ駆けつけます。*マカバイ記*の物語は、彼らが務めをおろそかにして競技場へ向かう姿を描いています。",
+        "这不是强加给它的。它是被大祭司用圣殿的钱*买来*的。而 {{kohănīm}}（科哈˘尼¯姆）——圣殿的祭司们——蜂拥而去：*马加比书*的记述描写他们撇下圣职，奔向角力场。",
     ]),
     // site
     ("Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.", [
@@ -1193,20 +1193,20 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "它只改变正文，从不改变导航和这个面板：随正文一起变大的界面，会挤占正文显示的位置。浏览器的缩放则放大一切，两者相乘。",
     ]),
     // site
-    ("Elle passe par le {{tselem|tselem}}. Dans tout le Proche-Orient ancien, un *tselem* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tselem|tselem}} d'{{ʾĔlohīm|ʾelohim}} sur la Terre.", [
-        "It runs through the {{tselem|tselem}}. Throughout the ancient Near East, a *tselem* is the statue of a king, erected in a province he cannot govern in person: there it holds his presence and his authority. The human being is the {{tselem|tselem}} of {{ʾĔlohīm|ʾelohim}} on the Earth.",
-        "Pasa por el {{tselem|tselem}}. En todo el Próximo Oriente antiguo, un *tselem* es la estatua de un rey, erigida en una provincia que no puede gobernar en persona: allí sostiene su presencia y su autoridad. El ser humano es el {{tselem|tselem}} de {{ʾĔlohīm|ʾelohim}} en la Tierra.",
-        "Sie verläuft durch den {{tselem|tselem}}. Im ganzen Alten Orient ist ein *tselem* die Statue eines Königs, aufgestellt in einer Provinz, die er nicht persönlich regieren kann: Dort hält sie seine Gegenwart und seine Autorität. Der Mensch ist der {{tselem|tselem}} von {{ʾĔlohīm|ʾelohim}} auf der Erde.",
-        "הקו עובר דרך ה־{{tselem|tselem}} (<<צֶלֶם>>). בכל המזרח הקדום, *צֶלֶם* הוא פסל של מלך, המוצב במחוז שאינו יכול למשול בו בעצמו: הפסל מחזיק שם את נוכחותו ואת סמכותו. האדם הוא ה־{{tselem|tselem}} (<<צֶלֶם>>) של {{ʾĔlohīm|ʾelohim}} (<<אֱלֹהִים>>) על הארץ.",
-        "線は{{tselem|tselem}}を通ります。古代オリエント全域で、*tselem*とは王の像で、王が自ら治めることのできない地方に立てられ、そこで王の存在と権威を担います。人は地における{{ʾĔlohīm|ʾelohim}}（エ˘ロ゚ヒーㇺ）の{{tselem|tselem}}です。",
-        "界线在 {{tselem|tselem}} 上。在整个古代近东，*tselem* 是一位君王的像，立在他无法亲自治理的省份，在那里代表他的临在和权柄。人是 {{ʾĔlohīm|ʾelohim}}（艾˘罗熙¯姆） 在地上的 {{tselem|tselem}}。",
+    ("Elle passe par le {{tsèlèm|tselem}}. Dans tout le Proche-Orient ancien, un *tsèlèm* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tsèlèm|tselem}} d'{{ʾĔlohīm|ʾelohim}} sur la Terre.", [
+        "It runs through the {{tsèlèm|tselem}}. Throughout the ancient Near East, a *tsèlèm* is the statue of a king, erected in a province he cannot govern in person: there it holds his presence and his authority. The human being is the {{tsèlèm|tselem}} of {{ʾĔlohīm|ʾelohim}} on the Earth.",
+        "Pasa por el {{tsèlèm|tselem}}. En todo el Próximo Oriente antiguo, un *tsèlèm* es la estatua de un rey, erigida en una provincia que no puede gobernar en persona: allí sostiene su presencia y su autoridad. El ser humano es el {{tsèlèm|tselem}} de {{ʾĔlohīm|ʾelohim}} en la Tierra.",
+        "Sie verläuft durch den {{tsèlèm|tselem}}. Im ganzen Alten Orient ist ein *tsèlèm* die Statue eines Königs, aufgestellt in einer Provinz, die er nicht persönlich regieren kann: Dort hält sie seine Gegenwart und seine Autorität. Der Mensch ist der {{tsèlèm|tselem}} von {{ʾĔlohīm|ʾelohim}} auf der Erde.",
+        "הקו עובר דרך ה־{{tsèlèm|tselem}} (<<צֶלֶם>>). בכל המזרח הקדום, *צֶלֶם* הוא פסל של מלך, המוצב במחוז שאינו יכול למשול בו בעצמו: הפסל מחזיק שם את נוכחותו ואת סמכותו. האדם הוא ה־{{tsèlèm|tselem}} (<<צֶלֶם>>) של {{ʾĔlohīm|ʾelohim}} (<<אֱלֹהִים>>) על הארץ.",
+        "線は{{tsèlèm|tselem}}（ツェレ゚ㇺ）を通ります。古代オリエント全域で、*tsèlèm*とは王の像で、王が自ら治めることのできない地方に立てられ、そこで王の存在と権威を担います。人は地における{{ʾĔlohīm|ʾelohim}}（エ˘ロ゚ヒーㇺ）の{{tsèlèm|tselem}}（ツェレ゚ㇺ）です。",
+        "界线在 {{tsèlèm|tselem}}（蔡列姆） 上。在整个古代近东，*tsèlèm* 是一位君王的像，立在他无法亲自治理的省份，在那里代表他的临在和权柄。人是 {{ʾĔlohīm|ʾelohim}}（艾˘罗熙¯姆） 在地上的 {{tsèlèm|tselem}}（蔡列姆）。",
     ]),
     // site
     ("En ==Bə-řéʾshīth== 1:4, la Septante rend {{tōv|tov}} par ~kalon~ — « beau ». D'un verdict d'inspection, on passe à un jugement esthétique, puis, par le latin, à un jugement moral. {{Tōv|tov}} ne dit ni la beauté ni la vertu : il dit que la chose accomplit sa fonction.", [
         "In ==Bə-řéʾshīth== 1:4, the Septuagint renders {{tōv|tov}} as ~kalon~ — “beautiful.” From a verdict of inspection, one moves to an aesthetic judgment, then, through Latin, to a moral judgment. {{Tōv|tov}} says neither beauty nor virtue: it says that the thing accomplishes its function.",
         "En ==Bə-řéʾshīth== 1:4, la Septuaginta traduce {{tōv|tov}} por ~kalon~ — «bello». De un veredicto de inspección se pasa a un juicio estético, y luego, por el latín, a un juicio moral. {{Tōv|tov}} no dice ni la belleza ni la virtud: dice que la cosa cumple su función.",
         "In ==Bə-řéʾshīth== 1:4 gibt die Septuaginta {{tōv|tov}} mit ~kalon~ wieder — „schön“. Von einem Prüfurteil geht man zu einem ästhetischen Urteil über, dann, über das Lateinische, zu einem moralischen. {{Tōv|tov}} sagt weder Schönheit noch Tugend: Es sagt, dass das Ding seine Funktion erfüllt.",
-        "ב־==Bə-řéʾshīth== 1:4, תרגום השבעים מתרגם את {{tōv|tov}} (<<טוֹב>>) ב־~kalon~ – \"יפה\". מפסק דין של בדיקה עוברים לשיפוט אסתטי, ואחר כך, דרך הלטינית, לשיפוט מוסרי. {{Tōv|tov}} (<<טוֹב>>) אינו אומר לא יופי ולא מידה טובה: הוא אומר שהדבר ממלא את תפקידו.",
+        "ב־==בראשית== 1:4, תרגום השבעים מתרגם את {{tōv|tov}} (<<טוֹב>>) ב־~kalon~ – \"יפה\". מפסק דין של בדיקה עוברים לשיפוט אסתטי, ואחר כך, דרך הלטינית, לשיפוט מוסרי. {{Tōv|tov}} (<<טוֹב>>) אינו אומר לא יופי ולא מידה טובה: הוא אומר שהדבר ממלא את תפקידו.",
         "==Bə-řéʾshīth==（ベ˘＝レーʾシーㇲ゚） 1:4で、七十人訳は{{tōv|tov}}（トーヴ）を~kalon~ — 「美しい」 — と訳します。点検の判定から美的な判断へ、そしてラテン語を経て道徳的な判断へと移ります。{{Tōv|tov}}（トーヴ）は美も徳も言っていません。そのものが機能を果たしている、と言っているのです。",
         "在 ==Bə-řéʾshīth==（伯-嘞′席¯思） 1:4，七十士译本把 {{tōv|tov}}（托¯弗） 译成 ~kalon~——“美”。从一个验收的判定，变成一个审美的判断，再经由拉丁语变成一个道德的判断。{{Tōv|tov}}（托¯弗） 说的既不是美，也不是德：它说的是这东西完成了它的功能。",
     ]),
@@ -1733,13 +1733,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "浅色外观上的金色——3.12:1",
     ]),
     // site
-    ("La ==Berit Hadashah== cite la Septante", [
-        "The ==Berit Hadashah== quotes the Septuagint",
-        "La ==Berit Hadashah== cita la Septuaginta",
-        "Die ==Berit Hadashah== zitiert die Septuaginta",
-        "ה־==Berit Hadashah== מצטטת את תרגום השבעים",
-        "==Berit Hadashah==は七十人訳を引用する",
-        "==Berit Hadashah== 引用七十士译本",
+    ("La ==Bəřīth Ḥădāshāh== cite la Septante", [
+        "The ==Bəřīth Ḥădāshāh== quotes the Septuagint",
+        "La ==Bəřīth Ḥădāshāh== cita la Septuaginta",
+        "Die ==Bəřīth Ḥădāshāh== zitiert die Septuaginta",
+        "ה־==ברית חדשה== מצטטת את תרגום השבעים",
+        "==Bəřīth Ḥădāshāh==（ベ˘リーㇲ゚・ʿハ˘ダーシャー）は七十人訳を引用する",
+        "==Bəřīth Ḥădāshāh==（伯哩¯思·海˘达¯沙¯°） 引用七十士译本",
     ]),
     // app
     ("La Bible ONT", [
@@ -1796,13 +1796,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "七十士译本",
     ]),
     // site
-    ("La Terre *existait déjà*. La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est {{tohu wa-vohu|tohu-wa-vohu}} — sans ordre, sans fonction, sans habitant. Présente matériellement, inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase sans la casser : dans la substance, ce qui est là *est*, et il n'y a rien à ajouter.", [
-        "The Earth *already existed*. The matter is there. The waters are there. And yet the text says it is {{tohu wa-vohu|tohu-wa-vohu}} — without order, without function, without inhabitant. Materially present, functionally nonexistent. No Greek frame can carry this sentence without breaking it: in substance, what is there *is*, and there is nothing to add.",
-        "La Tierra *ya existía*. La materia está ahí. Las aguas están ahí. Y sin embargo el texto dice que es {{tohu wa-vohu|tohu-wa-vohu}} — sin orden, sin función, sin habitante. Presente materialmente, inexistente funcionalmente. Ningún marco griego puede sostener esta frase sin romperla: en la sustancia, lo que está ahí *es*, y no hay nada que añadir.",
-        "Die Erde *existierte bereits*. Die Materie ist da. Die Wasser sind da. Und doch sagt der Text, sie sei {{tohu wa-vohu|tohu-wa-vohu}} — ohne Ordnung, ohne Funktion, ohne Bewohner. Materiell vorhanden, funktional nicht existent. Kein griechischer Rahmen kann diesen Satz tragen, ohne ihn zu zerbrechen: In der Substanz *ist*, was da ist, und es gibt nichts hinzuzufügen.",
-        "הארץ *כבר הייתה קיימת*. החומר נמצא. המים נמצאים. ובכל זאת הכתוב אומר שהיא {{tohu wa-vohu|tohu-wa-vohu}} (<<תֹהוּ וָבֹהוּ>>) – בלי סדר, בלי תפקיד, בלי יושבים. נוכחת כחומר, אינה קיימת כתפקיד. שום מסגרת יוונית אינה יכולה לשאת את המשפט הזה בלי לשבור אותו: בעולם הסובסטנציה, מה שנמצא שם *קיים*, ואין מה להוסיף.",
-        "地は*すでに存在していました*。物質はそこにあります。水もそこにあります。それなのに本文は、地が{{tohu wa-vohu|tohu-wa-vohu}}だと言います — 秩序もなく、機能もなく、住む者もない。物質としてはそこにあり、機能としては存在しない。ギリシアの枠組みは、どれもこの文を壊さずに担うことができません。実体においては、そこにあるものは*ある*のであって、付け加えることは何もないからです。",
-        "地*已经存在*。物质在那里。水在那里。可是文本却说它是 {{tohu wa-vohu|tohu-wa-vohu}}——没有秩序，没有功能，没有居民。物质上在场，功能上不存在。没有任何希腊框架能承载这句话而不把它弄碎：在实体里，在那里的就*是*，没什么可补充的。",
+    ("La Terre *existait déjà*. La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est {{tohū wā-vohū|tohu-wa-vohu}} — sans ordre, sans fonction, sans habitant. Présente matériellement, inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase sans la casser : dans la substance, ce qui est là *est*, et il n'y a rien à ajouter.", [
+        "The Earth *already existed*. The matter is there. The waters are there. And yet the text says it is {{tohū wā-vohū|tohu-wa-vohu}} — without order, without function, without inhabitant. Materially present, functionally nonexistent. No Greek frame can carry this sentence without breaking it: in substance, what is there *is*, and there is nothing to add.",
+        "La Tierra *ya existía*. La materia está ahí. Las aguas están ahí. Y sin embargo el texto dice que es {{tohū wā-vohū|tohu-wa-vohu}} — sin orden, sin función, sin habitante. Presente materialmente, inexistente funcionalmente. Ningún marco griego puede sostener esta frase sin romperla: en la sustancia, lo que está ahí *es*, y no hay nada que añadir.",
+        "Die Erde *existierte bereits*. Die Materie ist da. Die Wasser sind da. Und doch sagt der Text, sie sei {{tohū wā-vohū|tohu-wa-vohu}} — ohne Ordnung, ohne Funktion, ohne Bewohner. Materiell vorhanden, funktional nicht existent. Kein griechischer Rahmen kann diesen Satz tragen, ohne ihn zu zerbrechen: In der Substanz *ist*, was da ist, und es gibt nichts hinzuzufügen.",
+        "הארץ *כבר הייתה קיימת*. החומר נמצא. המים נמצאים. ובכל זאת הכתוב אומר שהיא {{tohū wā-vohū|tohu-wa-vohu}} (<<תֹהוּ וָבֹהוּ>>) – בלי סדר, בלי תפקיד, בלי יושבים. נוכחת כחומר, אינה קיימת כתפקיד. שום מסגרת יוונית אינה יכולה לשאת את המשפט הזה בלי לשבור אותו: בעולם הסובסטנציה, מה שנמצא שם *קיים*, ואין מה להוסיף.",
+        "地は*すでに存在していました*。物質はそこにあります。水もそこにあります。それなのに本文は、地が{{tohū wā-vohū|tohu-wa-vohu}}（トフー・ワー＝ヴォフー）だと言います — 秩序もなく、機能もなく、住む者もない。物質としてはそこにあり、機能としては存在しない。ギリシアの枠組みは、どれもこの文を壊さずに担うことができません。実体においては、そこにあるものは*ある*のであって、付け加えることは何もないからです。",
+        "地*已经存在*。物质在那里。水在那里。可是文本却说它是 {{tohū wā-vohū|tohu-wa-vohu}}（托胡¯·娃¯-沃胡¯）——没有秩序，没有功能，没有居民。物质上在场，功能上不存在。没有任何希腊框架能承载这句话而不把它弄碎：在实体里，在那里的就*是*，没什么可补充的。",
     ]),
     // site
     ("La base légale est **votre consentement**, donné en activant le réglage et retiré en le coupant. La livraison passe par Apple (APNs) ; le jeton, lui, est conservé sur nos serveurs en Europe.", [
@@ -1850,22 +1850,22 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "这场退化有一段历史，而且可以断代。它不是始于中世纪，也不是始于宗教改革。它始于经书还在写成的时候。",
     ]),
     // site
-    ("La déportation en ==Mitsrayim== (l'Égypte)", [
-        "The deportation to ==Mitsrayim== (Egypt)",
-        "La deportación a ==Mitsrayim== (Egipto)",
-        "Die Deportation nach ==Mitsrayim== (Ägypten)",
-        "הגלות ל־==Mitsrayim== (מצרים)",
-        "==Mitsrayim==（エジプト）への捕囚",
-        "被掳到 ==Mitsrayim==（埃及）",
+    ("La déportation en ==Mitsřayim== (l'Égypte)", [
+        "The deportation to ==Mitsřayim== (Egypt)",
+        "La deportación a ==Mitsřayim== (Egipto)",
+        "Die Deportation nach ==Mitsřayim== (Ägypten)",
+        "הגלות ל־==מצרים== (מצרים)",
+        "==Mitsřayim==（エジプト）への捕囚",
+        "被掳到 ==Mitsřayim==（埃及）",
     ]),
     // site
-    ("La déportation à ==Bavel== (Babylone)", [
-        "The deportation to ==Bavel== (Babylon)",
-        "La deportación a ==Bavel== (Babilonia)",
-        "Die Deportation nach ==Bavel== (Babylon)",
-        "הגלות ל־==Bavel== (בבל)",
-        "==Bavel==（バビロン）への捕囚",
-        "被掳到 ==Bavel==（巴比伦）",
+    ("La déportation à ==Bāvèl== (Babylone)", [
+        "The deportation to ==Bāvèl== (Babylon)",
+        "La deportación a ==Bāvèl== (Babilonia)",
+        "Die Deportation nach ==Bāvèl== (Babylon)",
+        "הגלות ל־==בבל== (בבל)",
+        "==Bāvèl==（バビロン）への捕囚",
+        "被掳到 ==Bāvèl==（巴比伦）",
     ]),
     // site
     ("La fiche entière", [
@@ -2111,13 +2111,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "经书并不把这呈现为思想的进步。它把这呈现为一个整合的宇宙的裂痕，在那个宇宙里，一切都是 {{tōv|tov}}（托¯弗），因为一切都守着自己的位置。所以复原希伯来本体论，不是在两个学派间偏好一个。而是回到裂痕之前。",
     ]),
     // site
-    ("Le corpus porte un nom hébreu, la ==Kenesset== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Torah== institue, les ==Nevi'im== (les Prophètes) lisent l'alliance dans l'histoire, les ==Ketouvim== (les Écrits) habitent l'expérience, et les ==Nistarot== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qāřāʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom.", [
-        "The corpus bears a Hebrew name, the ==Kenesset== — the gathering — and it is ordered in four modes that are not canonical divisions but distinct ways of engaging reality: the ==Torah== institutes, the ==Nevi'im== (the Prophets) read the covenant in history, the ==Ketouvim== (the Writings) inhabit experience, and the ==Nistarot== — the veiled realities, which this arrangement alone names — run through the invisible structures. Here again, it is the principle of {{qāřāʾ|qaraʾ}} applied: if a functional distinction is real, it deserves a name.",
-        "El corpus lleva un nombre hebreo, la ==Kenesset== — la reunión — y está ordenado en cuatro modos que no son divisiones canónicas sino maneras distintas de abordar lo real: la ==Torah== instituye, los ==Nevi'im== (los Profetas) leen la alianza en la historia, los ==Ketouvim== (los Escritos) habitan la experiencia, y los ==Nistarot== — las realidades veladas, que solo esta división nombra — atraviesan las estructuras invisibles. Aquí también, es el principio de {{qāřāʾ|qaraʾ}} aplicado: si una distinción funcional es real, merece un nombre.",
-        "Das Korpus trägt einen hebräischen Namen, die ==Kenesset== — die Versammlung —, und es ist in vier Modi geordnet, die keine kanonischen Einteilungen sind, sondern unterschiedliche Weisen, sich auf das Wirkliche einzulassen: Die ==Torah== setzt ein, die ==Nevi'im== (die Propheten) lesen den Bund in der Geschichte, die ==Ketouvim== (die Schriften) bewohnen die Erfahrung, und die ==Nistarot== — die verhüllten Wirklichkeiten, die allein diese Einteilung benennt — durchdringen die unsichtbaren Strukturen. Auch hier ist es das Prinzip von {{qāřāʾ|qaraʾ}}, angewandt: Ist eine funktionale Unterscheidung wirklich, verdient sie einen Namen.",
-        "לכתבים יש שם עברי, ה־==Kenesset== – הכינוס – והם מסודרים בארבעה אופנים שאינם חלוקות קאנוניות אלא דרכים נבדלות לעסוק במציאות: ה־==Torah== מייסדת, ה־==Nevi'im== (הנביאים) קוראים את הברית בתוך ההיסטוריה, ה־==Ketouvim== (הכתובים) שוכנים בתוך החוויה, וה־==Nistarot== – המציאויות הנסתרות, שהחלוקה הזאת לבדה נותנת להן שם – חוצים את המבנים הבלתי נראים. גם כאן זה עקרון ה־{{qāřāʾ|qaraʾ}} (<<קָרָא>>) בפעולה: אם הבחנה בין תפקידים היא אמיתית, היא ראויה לשם.",
-        "書物にはヘブライの名があります。==Kenesset== — 集まり — です。そしてそれは四つの様式に整えられています。正典の区分ではなく、現実に関わる別々の仕方です。==Torah==は制定し、==Nevi'im==（預言者）は歴史の中に契約を読み、==Ketouvim==（諸書）は経験に住まい、==Nistarot== — 覆われた現実、この区分だけが名指すもの — は見えない構造を貫きます。ここでもまた、{{qāřāʾ|qaraʾ}}（ʿカーラーʾ）の原理が適用されています。機能の区別が現実のものなら、それは名にふさわしいのです。",
-        "经书有一个希伯来名字，==Kenesset==——聚集——它按四种方式编排，这些不是正典的分类，而是接触实在的不同方式：==Torah== 设立，==Nevi'im==（先知书）在历史中读出盟约，==Ketouvim==（圣卷）栖居于经验，==Nistarot==——被遮蔽的实在，只有这种划分才给它命名——穿透看不见的结构。这里同样是 {{qāřāʾ|qaraʾ}}（喀¯喇¯′） 原则的应用：一个功能上的区分若是真实的，它就配得一个名字。",
+    ("Le corpus porte un nom hébreu, la ==Kənèsèth== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Tōřāh== institue, les ==Nəvīʾīm== (les Prophètes) lisent l'alliance dans l'histoire, les ==Kəthūvīm== (les Écrits) habitent l'expérience, et les ==Nistāřōth== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qāřāʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom.", [
+        "The corpus bears a Hebrew name, the ==Kənèsèth== — the gathering — and it is ordered in four modes that are not canonical divisions but distinct ways of engaging reality: the ==Tōřāh== institutes, the ==Nəvīʾīm== (the Prophets) read the covenant in history, the ==Kəthūvīm== (the Writings) inhabit experience, and the ==Nistāřōth== — the veiled realities, which this arrangement alone names — run through the invisible structures. Here again, it is the principle of {{qāřāʾ|qaraʾ}} applied: if a functional distinction is real, it deserves a name.",
+        "El corpus lleva un nombre hebreo, la ==Kənèsèth== — la reunión — y está ordenado en cuatro modos que no son divisiones canónicas sino maneras distintas de abordar lo real: la ==Tōřāh== instituye, los ==Nəvīʾīm== (los Profetas) leen la alianza en la historia, los ==Kəthūvīm== (los Escritos) habitan la experiencia, y los ==Nistāřōth== — las realidades veladas, que solo esta división nombra — atraviesan las estructuras invisibles. Aquí también, es el principio de {{qāřāʾ|qaraʾ}} aplicado: si una distinción funcional es real, merece un nombre.",
+        "Das Korpus trägt einen hebräischen Namen, die ==Kənèsèth== — die Versammlung —, und es ist in vier Modi geordnet, die keine kanonischen Einteilungen sind, sondern unterschiedliche Weisen, sich auf das Wirkliche einzulassen: Die ==Tōřāh== setzt ein, die ==Nəvīʾīm== (die Propheten) lesen den Bund in der Geschichte, die ==Kəthūvīm== (die Schriften) bewohnen die Erfahrung, und die ==Nistāřōth== — die verhüllten Wirklichkeiten, die allein diese Einteilung benennt — durchdringen die unsichtbaren Strukturen. Auch hier ist es das Prinzip von {{qāřāʾ|qaraʾ}}, angewandt: Ist eine funktionale Unterscheidung wirklich, verdient sie einen Namen.",
+        "לכתבים יש שם עברי, ה־==כנסת== – הכינוס – והם מסודרים בארבעה אופנים שאינם חלוקות קאנוניות אלא דרכים נבדלות לעסוק במציאות: ה־==תורה== מייסדת, ה־==נביאים== (הנביאים) קוראים את הברית בתוך ההיסטוריה, ה־==כתובים== (הכתובים) שוכנים בתוך החוויה, וה־==נסתרות== – המציאויות הנסתרות, שהחלוקה הזאת לבדה נותנת להן שם – חוצים את המבנים הבלתי נראים. גם כאן זה עקרון ה־{{qāřāʾ|qaraʾ}} (<<קָרָא>>) בפעולה: אם הבחנה בין תפקידים היא אמיתית, היא ראויה לשם.",
+        "書物にはヘブライの名があります。==Kənèsèth==（ケ˘ネセㇲ゚） — 集まり — です。そしてそれは四つの様式に整えられています。正典の区分ではなく、現実に関わる別々の仕方です。==Tōřāh==（トーラー）は制定し、==Nəvīʾīm==（預言者）は歴史の中に契約を読み、==Kəthūvīm==（諸書）は経験に住まい、==Nistāřōth==（ニㇲターローㇲ゚） — 覆われた現実、この区分だけが名指すもの — は見えない構造を貫きます。ここでもまた、{{qāřāʾ|qaraʾ}}（ʿカーラーʾ）の原理が適用されています。機能の区別が現実のものなら、それは名にふさわしいのです。",
+        "经书有一个希伯来名字，==Kənèsèth==（柯聂赛思）——聚集——它按四种方式编排，这些不是正典的分类，而是接触实在的不同方式：==Tōřāh==（托¯喇¯°） 设立，==Nəvīʾīm==（先知书）在历史中读出盟约，==Kəthūvīm==（圣卷）栖居于经验，==Nistāřōth==（尼斯塔¯啰¯思）——被遮蔽的实在，只有这种划分才给它命名——穿透看不见的结构。这里同样是 {{qāřāʾ|qaraʾ}}（喀¯喇¯′） 原则的应用：一个功能上的区分若是真实的，它就配得一个名字。",
     ]),
     // site
     ("Le déplacement est considérable. Dans le cadre grec, la dignité humaine tient à ce que l'homme *est* — une nature supérieure. Dans le cadre hébreu, elle tient à ce qu'il a *reçu* — un mandat. La première se possède. La seconde s'exerce, et peut se trahir.", [
@@ -2156,22 +2156,22 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "希腊语谈论世界。希伯来语说出世界。",
     ]),
     // site
-    ("Le gymnase n'est pas une salle de sport. C'est l'institution qui forme un homme grec — corps, langue, poésie, façon de raisonner. En une génération, l'élite qui transmet le texte a été formée à penser dans l'autre cadre. C'est là que {{musar}}, la correction qui redresse, devient ~paideia~, la culture qui élève.", [
-        "The gymnasium is not a sports hall. It is the institution that forms a Greek man — body, language, poetry, way of reasoning. In one generation, the elite that transmits the text has been trained to think in the other frame. That is where {{musar}}, the correction that straightens, becomes ~paideia~, the culture that elevates.",
-        "El gimnasio no es una sala de deporte. Es la institución que forma a un hombre griego — cuerpo, lengua, poesía, manera de razonar. En una generación, la élite que transmite el texto ha sido formada para pensar en el otro marco. Ahí es donde {{musar}}, la corrección que endereza, se convierte en ~paideia~, la cultura que eleva.",
-        "Das Gymnasion ist keine Sporthalle. Es ist die Institution, die einen griechischen Menschen formt — Körper, Sprache, Dichtung, Denkweise. In einer Generation ist die Elite, die den Text weitergibt, dazu ausgebildet worden, im anderen Rahmen zu denken. Dort wird {{musar}}, die Zurechtweisung, die gerade richtet, zur ~paideia~, der Bildung, die erhebt.",
-        "הגימנסיון אינו אולם ספורט. זה המוסד שמעצב אדם יווני – גוף, שפה, שירה, דרך חשיבה. בתוך דור אחד, האליטה שמעבירה את הכתוב חונכה לחשוב במסגרת האחרת. שם {{musar}} (<<מוּסָר>>), התוכחה שמיישרת, נעשה ~paideia~, התרבות שמרוממת.",
-        "体育場はスポーツ施設ではありません。ギリシア人を形づくる制度です — 体、言語、詩、理屈の立て方。一世代のうちに、本文を伝えるエリートは、もう一方の枠組みで考えるよう形づくられていました。ここで{{musar}}、立て直す矯正は、~paideia~、高める教養になります。",
-        "体育场不是运动场馆。它是塑造一个希腊人的制度——身体、语言、诗歌、推理的方式。一代人之间，传承文本的精英已被培养成在另一个框架里思考。就是在这里，{{musar}}，那扶正人的管教，变成了 ~paideia~，那提升人的教养。",
+    ("Le gymnase n'est pas une salle de sport. C'est l'institution qui forme un homme grec — corps, langue, poésie, façon de raisonner. En une génération, l'élite qui transmet le texte a été formée à penser dans l'autre cadre. C'est là que {{mūsāř}}, la correction qui redresse, devient ~paideia~, la culture qui élève.", [
+        "The gymnasium is not a sports hall. It is the institution that forms a Greek man — body, language, poetry, way of reasoning. In one generation, the elite that transmits the text has been trained to think in the other frame. That is where {{mūsāř}}, the correction that straightens, becomes ~paideia~, the culture that elevates.",
+        "El gimnasio no es una sala de deporte. Es la institución que forma a un hombre griego — cuerpo, lengua, poesía, manera de razonar. En una generación, la élite que transmite el texto ha sido formada para pensar en el otro marco. Ahí es donde {{mūsāř}}, la corrección que endereza, se convierte en ~paideia~, la cultura que eleva.",
+        "Das Gymnasion ist keine Sporthalle. Es ist die Institution, die einen griechischen Menschen formt — Körper, Sprache, Dichtung, Denkweise. In einer Generation ist die Elite, die den Text weitergibt, dazu ausgebildet worden, im anderen Rahmen zu denken. Dort wird {{mūsāř}}, die Zurechtweisung, die gerade richtet, zur ~paideia~, der Bildung, die erhebt.",
+        "הגימנסיון אינו אולם ספורט. זה המוסד שמעצב אדם יווני – גוף, שפה, שירה, דרך חשיבה. בתוך דור אחד, האליטה שמעבירה את הכתוב חונכה לחשוב במסגרת האחרת. שם {{mūsāř}} (<<מוּסָר>>), התוכחה שמיישרת, נעשה ~paideia~, התרבות שמרוממת.",
+        "体育場はスポーツ施設ではありません。ギリシア人を形づくる制度です — 体、言語、詩、理屈の立て方。一世代のうちに、本文を伝えるエリートは、もう一方の枠組みで考えるよう形づくられていました。ここで{{mūsāř}}（ムーサーㇽ）、立て直す矯正は、~paideia~、高める教養になります。",
+        "体育场不是运动场馆。它是塑造一个希腊人的制度——身体、语言、诗歌、推理的方式。一代人之间，传承文本的精英已被培养成在另一个框架里思考。就是在这里，{{mūsāř}}（穆¯萨¯尔），那扶正人的管教，变成了 ~paideia~，那提升人的教养。",
     ]),
     // site
-    ("Le gymnase à ==Yerushalayim==", [
-        "The gymnasium in ==Yerushalayim==",
-        "El gimnasio en ==Yerushalayim==",
-        "Das Gymnasion in ==Yerushalayim==",
-        "הגימנסיון ב־==Yerushalayim==",
-        "==Yerushalayim==の体育場",
-        "==Yerushalayim== 的体育场",
+    ("Le gymnase à ==Yəřūshālayim==", [
+        "The gymnasium in ==Yəřūshālayim==",
+        "El gimnasio en ==Yəřūshālayim==",
+        "Das Gymnasion in ==Yəřūshālayim==",
+        "הגימנסיון ב־==ירושלים==",
+        "==Yəřūshālayim==（イェ˘ルーシャーラ゚イィㇺ）の体育場",
+        "==Yəřūshālayim==（耶噜¯沙¯拉易姆） 的体育场",
     ]),
     // site
     ("Le jeton est rangé sous son empreinte, jamais sous un identifiant de personne, et il **s'efface tout seul** après un an sans signe de vie.", [
@@ -2669,13 +2669,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。",
     ]),
     // site
-    ("Les textes de la ==Berit Hadashah== — ce que la tradition latine a nommé le Nouveau Testament — sont transmis en grec et citent l'Écriture dans sa version grecque. Le vocabulaire d'Alexandrie entre ainsi dans le texte sacré lui-même : ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Ce que les auteurs veulent dire reste hébreu. Les mots dont ils disposent, non.", [
-        "The texts of the ==Berit Hadashah== — what the Latin tradition named the New Testament — are transmitted in Greek and quote Scripture in its Greek version. The vocabulary of Alexandria thus enters the sacred text itself: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. What the authors mean remains Hebrew. The words at their disposal do not.",
-        "Los textos de la ==Berit Hadashah== — lo que la tradición latina llamó el Nuevo Testamento — se transmiten en griego y citan la Escritura en su versión griega. El vocabulario de Alejandría entra así en el propio texto sagrado: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Lo que los autores quieren decir sigue siendo hebreo. Las palabras de que disponen, no.",
-        "Die Texte der ==Berit Hadashah== — dessen, was die lateinische Tradition das Neue Testament genannt hat — werden auf Griechisch überliefert und zitieren die Schrift in ihrer griechischen Fassung. Der Wortschatz Alexandrias dringt so in den heiligen Text selbst ein: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Was die Autoren sagen wollen, bleibt hebräisch. Die Wörter, über die sie verfügen, nicht.",
-        "כתבי ה־==Berit Hadashah== – מה שהמסורת הלטינית קראה לו Novum Testamentum – נמסרים ביוונית ומצטטים את הכתובים בנוסחם היווני. אוצר המילים של אלכסנדריה נכנס כך אל הכתוב המקודש עצמו: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. מה שהמחברים רוצים לומר נשאר עברי. המילים שעומדות לרשותם – לא.",
-        "==Berit Hadashah==の本文 — ラテンの伝統が新約聖書と名づけたもの — はギリシア語で伝えられ、聖書をそのギリシア語版で引用します。こうしてアレクサンドリアの語彙が、聖なる本文そのものに入ります：~ψυχή~、~νόμος~、~δικαιοσύνη~。書き手たちが言おうとしていることはヘブライのままです。彼らが手にしている語は、そうではありません。",
-        "==Berit Hadashah== 的各卷——拉丁传统称为新约的——以希腊语流传，并按希腊语版本引用圣经。亚历山大的词汇就这样进入了神圣文本本身：~ψυχή~、~νόμος~、~δικαιοσύνη~。作者们想说的仍是希伯来的。他们手头的词，却不是了。",
+    ("Les textes de la ==Bəřīth Ḥădāshāh== — ce que la tradition latine a nommé le Nouveau Testament — sont transmis en grec et citent l'Écriture dans sa version grecque. Le vocabulaire d'Alexandrie entre ainsi dans le texte sacré lui-même : ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Ce que les auteurs veulent dire reste hébreu. Les mots dont ils disposent, non.", [
+        "The texts of the ==Bəřīth Ḥădāshāh== — what the Latin tradition named the New Testament — are transmitted in Greek and quote Scripture in its Greek version. The vocabulary of Alexandria thus enters the sacred text itself: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. What the authors mean remains Hebrew. The words at their disposal do not.",
+        "Los textos de la ==Bəřīth Ḥădāshāh== — lo que la tradición latina llamó el Nuevo Testamento — se transmiten en griego y citan la Escritura en su versión griega. El vocabulario de Alejandría entra así en el propio texto sagrado: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Lo que los autores quieren decir sigue siendo hebreo. Las palabras de que disponen, no.",
+        "Die Texte der ==Bəřīth Ḥădāshāh== — dessen, was die lateinische Tradition das Neue Testament genannt hat — werden auf Griechisch überliefert und zitieren die Schrift in ihrer griechischen Fassung. Der Wortschatz Alexandrias dringt so in den heiligen Text selbst ein: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Was die Autoren sagen wollen, bleibt hebräisch. Die Wörter, über die sie verfügen, nicht.",
+        "כתבי ה־==ברית חדשה== – מה שהמסורת הלטינית קראה לו Novum Testamentum – נמסרים ביוונית ומצטטים את הכתובים בנוסחם היווני. אוצר המילים של אלכסנדריה נכנס כך אל הכתוב המקודש עצמו: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. מה שהמחברים רוצים לומר נשאר עברי. המילים שעומדות לרשותם – לא.",
+        "==Bəřīth Ḥădāshāh==（ベ˘リーㇲ゚・ʿハ˘ダーシャー）の本文 — ラテンの伝統が新約聖書と名づけたもの — はギリシア語で伝えられ、聖書をそのギリシア語版で引用します。こうしてアレクサンドリアの語彙が、聖なる本文そのものに入ります：~ψυχή~、~νόμος~、~δικαιοσύνη~。書き手たちが言おうとしていることはヘブライのままです。彼らが手にしている語は、そうではありません。",
+        "==Bəřīth Ḥădāshāh==（伯哩¯思·海˘达¯沙¯°） 的各卷——拉丁传统称为新约的——以希腊语流传，并按希腊语版本引用圣经。亚历山大的词汇就这样进入了神圣文本本身：~ψυχή~、~νόμος~、~δικαιοσύνη~。作者们想说的仍是希伯来的。他们手头的词，却不是了。",
     ]),
     // site
     ("Les traducteurs modernes reviennent à l'hébreu, sérieusement et honnêtement. Mais ils écrivent dans une langue dont les mots religieux ont été forgés par mille ans de latin d'église. « Âme », « péché », « justice », « éternité », « enfer », « ange », « prêtre », « bénir » : chacun arrive déjà décidé. Le traducteur choisit le mot juste dans une langue dont les mots ne sont plus justes.", [
@@ -2921,13 +2921,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "用户名",
     ]),
     // site
-    ("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohu wa-vohu|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux.", [
-        "Naming is not labeling a thing already there. It is {{qāřāʾ|qaraʾ}}, the sovereign act par excellence: bringing into functional existence. What was {{tohu wa-vohu|tohu-wa-vohu}} in verse 2 enters its accomplished existence in verse 10, and nothing was manufactured in between.",
-        "Nombrar no es etiquetar una cosa que ya está ahí. Es {{qāřāʾ|qaraʾ}}, el acto soberano por excelencia: hacer entrar en la existencia funcional. Lo que era {{tohu wa-vohu|tohu-wa-vohu}} en el versículo 2 entra en su existencia cumplida en el versículo 10, y nada ha sido fabricado entre ambos.",
-        "Benennen heißt nicht, ein schon vorhandenes Ding zu etikettieren. Es ist {{qāřāʾ|qaraʾ}}, der souveräne Akt schlechthin: in die funktionale Existenz bringen. Was in Vers 2 {{tohu wa-vohu|tohu-wa-vohu}} war, tritt in Vers 10 in seine vollendete Existenz, und dazwischen wurde nichts hergestellt.",
-        "לקרוא בשם אינו להדביק תווית על דבר שכבר נמצא. זה {{qāřāʾ|qaraʾ}} (<<קָרָא>>), המעשה הריבוני במיטבו: להכניס אל הקיום, כלומר לתת תפקיד ומקום. מה שהיה {{tohu wa-vohu|tohu-wa-vohu}} (<<תֹהוּ וָבֹהוּ>>) בפסוק 2 נכנס אל קיומו השלם בפסוק 10, ושום דבר לא יוצר בין שני הפסוקים.",
-        "名づけるとは、すでにそこにあるものにラベルを貼ることではありません。それは{{qāřāʾ|qaraʾ}}（ʿカーラーʾ）、主権の行為そのもの、機能としての存在へと入らせることです。第2節で{{tohu wa-vohu|tohu-wa-vohu}}だったものが、第10節で完成した存在に入ります。そしてそのあいだに、何ひとつ製造されてはいません。",
-        "命名不是给一个已经在那里的东西贴标签。它是 {{qāřāʾ|qaraʾ}}（喀¯喇¯′），最典型的主权行为：使之进入功能上的存在。第 2 节里还是 {{tohu wa-vohu|tohu-wa-vohu}} 的，到第 10 节进入了它完成的存在，而在这两节之间，什么也没有被制造出来。",
+    ("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohū wā-vohū|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux.", [
+        "Naming is not labeling a thing already there. It is {{qāřāʾ|qaraʾ}}, the sovereign act par excellence: bringing into functional existence. What was {{tohū wā-vohū|tohu-wa-vohu}} in verse 2 enters its accomplished existence in verse 10, and nothing was manufactured in between.",
+        "Nombrar no es etiquetar una cosa que ya está ahí. Es {{qāřāʾ|qaraʾ}}, el acto soberano por excelencia: hacer entrar en la existencia funcional. Lo que era {{tohū wā-vohū|tohu-wa-vohu}} en el versículo 2 entra en su existencia cumplida en el versículo 10, y nada ha sido fabricado entre ambos.",
+        "Benennen heißt nicht, ein schon vorhandenes Ding zu etikettieren. Es ist {{qāřāʾ|qaraʾ}}, der souveräne Akt schlechthin: in die funktionale Existenz bringen. Was in Vers 2 {{tohū wā-vohū|tohu-wa-vohu}} war, tritt in Vers 10 in seine vollendete Existenz, und dazwischen wurde nichts hergestellt.",
+        "לקרוא בשם אינו להדביק תווית על דבר שכבר נמצא. זה {{qāřāʾ|qaraʾ}} (<<קָרָא>>), המעשה הריבוני במיטבו: להכניס אל הקיום, כלומר לתת תפקיד ומקום. מה שהיה {{tohū wā-vohū|tohu-wa-vohu}} (<<תֹהוּ וָבֹהוּ>>) בפסוק 2 נכנס אל קיומו השלם בפסוק 10, ושום דבר לא יוצר בין שני הפסוקים.",
+        "名づけるとは、すでにそこにあるものにラベルを貼ることではありません。それは{{qāřāʾ|qaraʾ}}（ʿカーラーʾ）、主権の行為そのもの、機能としての存在へと入らせることです。第2節で{{tohū wā-vohū|tohu-wa-vohu}}（トフー・ワー＝ヴォフー）だったものが、第10節で完成した存在に入ります。そしてそのあいだに、何ひとつ製造されてはいません。",
+        "命名不是给一个已经在那里的东西贴标签。它是 {{qāřāʾ|qaraʾ}}（喀¯喇¯′），最典型的主权行为：使之进入功能上的存在。第 2 节里还是 {{tohū wā-vohū|tohu-wa-vohu}}（托胡¯·娃¯-沃胡¯） 的，到第 10 节进入了它完成的存在，而在这两节之间，什么也没有被制造出来。",
     ]),
     // app
     ("Noms complets", [
@@ -3182,13 +3182,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "人物",
     ]),
     // site
-    ("Philon d'Alexandrie lit la ==Torah== avec les catégories de Platon et des stoïciens. Le grec n'est plus seulement dans le vocabulaire : il est dans la pensée. C'est le seuil que l'ONT tient pour disqualifiant — un texte d'auteur juif écrit en catégories hellénistiques ne dit plus le cosmos hébreu, et il n'entre pas au corpus.", [
-        "Philo of Alexandria reads the ==Torah== with the categories of Plato and the Stoics. Greek is no longer only in the vocabulary: it is in the thought. This is the threshold the ONT holds to be disqualifying — a text by a Jewish author written in Hellenistic categories no longer speaks the Hebrew cosmos, and it does not enter the corpus.",
-        "Filón de Alejandría lee la ==Torah== con las categorías de Platón y de los estoicos. El griego ya no está solo en el vocabulario: está en el pensamiento. Es el umbral que la ONT considera descalificante — un texto de autor judío escrito en categorías helenísticas ya no dice el cosmos hebreo, y no entra en el corpus.",
-        "Philo von Alexandria liest die ==Torah== mit den Kategorien Platons und der Stoiker. Das Griechische steckt nicht mehr nur im Wortschatz: Es steckt im Denken. Das ist die Schwelle, die die ONT für disqualifizierend hält — ein Text eines jüdischen Autors, in hellenistischen Kategorien geschrieben, sagt den hebräischen Kosmos nicht mehr, und er kommt nicht ins Korpus.",
-        "פילון האלכסנדרוני קורא את ה־==Torah== בקטגוריות של אפלטון ושל הסטואיקנים. היוונית כבר אינה רק באוצר המילים: היא במחשבה. זה הסף שה־ONT רואה בו פסילה – כתוב של מחבר יהודי שנכתב בקטגוריות הלניסטיות כבר אינו אומר את הקוסמוס העברי, והוא אינו נכנס לכתבים.",
-        "アレクサンドリアのフィロンは、プラトンとストア派の範疇で==Torah==を読みます。ギリシアはもう語彙の中だけにあるのではありません。思考の中にあります。これが、ONTが失格とする境目です — ヘレニズムの範疇で書かれたユダヤ人著者の本文は、もうヘブライの宇宙を語っておらず、書物には入りません。",
-        "亚历山大的斐洛用柏拉图和斯多葛派的范畴来读 ==Torah==。希腊已经不只在词汇里：它在思想里。这就是 ONT 视为取消资格的门槛——一个犹太作者用希腊化范畴写成的文本，已经不再说希伯来的宇宙，它不进入经书。",
+    ("Philon d'Alexandrie lit la ==Tōřāh== avec les catégories de Platon et des stoïciens. Le grec n'est plus seulement dans le vocabulaire : il est dans la pensée. C'est le seuil que l'ONT tient pour disqualifiant — un texte d'auteur juif écrit en catégories hellénistiques ne dit plus le cosmos hébreu, et il n'entre pas au corpus.", [
+        "Philo of Alexandria reads the ==Tōřāh== with the categories of Plato and the Stoics. Greek is no longer only in the vocabulary: it is in the thought. This is the threshold the ONT holds to be disqualifying — a text by a Jewish author written in Hellenistic categories no longer speaks the Hebrew cosmos, and it does not enter the corpus.",
+        "Filón de Alejandría lee la ==Tōřāh== con las categorías de Platón y de los estoicos. El griego ya no está solo en el vocabulario: está en el pensamiento. Es el umbral que la ONT considera descalificante — un texto de autor judío escrito en categorías helenísticas ya no dice el cosmos hebreo, y no entra en el corpus.",
+        "Philo von Alexandria liest die ==Tōřāh== mit den Kategorien Platons und der Stoiker. Das Griechische steckt nicht mehr nur im Wortschatz: Es steckt im Denken. Das ist die Schwelle, die die ONT für disqualifizierend hält — ein Text eines jüdischen Autors, in hellenistischen Kategorien geschrieben, sagt den hebräischen Kosmos nicht mehr, und er kommt nicht ins Korpus.",
+        "פילון האלכסנדרוני קורא את ה־==תורה== בקטגוריות של אפלטון ושל הסטואיקנים. היוונית כבר אינה רק באוצר המילים: היא במחשבה. זה הסף שה־ONT רואה בו פסילה – כתוב של מחבר יהודי שנכתב בקטגוריות הלניסטיות כבר אינו אומר את הקוסמוס העברי, והוא אינו נכנס לכתבים.",
+        "アレクサンドリアのフィロンは、プラトンとストア派の範疇で==Tōřāh==（トーラー）を読みます。ギリシアはもう語彙の中だけにあるのではありません。思考の中にあります。これが、ONTが失格とする境目です — ヘレニズムの範疇で書かれたユダヤ人著者の本文は、もうヘブライの宇宙を語っておらず、書物には入りません。",
+        "亚历山大的斐洛用柏拉图和斯多葛派的范畴来读 ==Tōřāh==（托¯喇¯°）。希腊已经不只在词汇里：它在思想里。这就是 ONT 视为取消资格的门槛——一个犹太作者用希腊化范畴写成的文本，已经不再说希伯来的宇宙，它不进入经书。",
     ]),
     // site
     ("Philon, et la lecture par Platon", [
@@ -3308,13 +3308,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "名",
     ]),
     // site
-    ("Ptolémée Iᵉʳ prend ==Yerushalayim== — Jérusalem — et emmène en Égypte des milliers de captifs de ==Yehudah== et de ==Shomron==, la Judée et la Samarie, qu'il installe comme colons et mercenaires. C'est l'un des actes fondateurs de la grande communauté d'Alexandrie. Une génération plus tard, elle est nombreuse, prospère — et elle ne lit plus l'hébreu.", [
-        "Ptolemy I takes ==Yerushalayim== — Jerusalem — and carries off to Egypt thousands of captives from ==Yehudah== and ==Shomron==, Judea and Samaria, whom he settles as colonists and mercenaries. It is one of the founding acts of the great community of Alexandria. A generation later, it is numerous, prosperous — and it no longer reads Hebrew.",
-        "Ptolomeo I toma ==Yerushalayim== — Jerusalén — y se lleva a Egipto a miles de cautivos de ==Yehudah== y de ==Shomron==, Judea y Samaria, a quienes instala como colonos y mercenarios. Es uno de los actos fundadores de la gran comunidad de Alejandría. Una generación más tarde, es numerosa, próspera — y ya no lee el hebreo.",
-        "Ptolemaios I. nimmt ==Yerushalayim== — Jerusalem — ein und führt Tausende Gefangene aus ==Yehudah== und ==Shomron==, Judäa und Samaria, nach Ägypten, wo er sie als Kolonisten und Söldner ansiedelt. Das ist einer der Gründungsakte der großen Gemeinde von Alexandria. Eine Generation später ist sie zahlreich, wohlhabend — und sie liest kein Hebräisch mehr.",
-        "תלמי הראשון כובש את ==Yerushalayim== – ירושלים – ומגלה למצרים אלפי שבויים מ־==Yehudah== ומ־==Shomron==, ומושיב אותם שם כמתיישבים וכשכירי חרב. זה אחד המעשים שייסדו את הקהילה הגדולה של אלכסנדריה. דור אחד אחר כך היא רבה, משגשגת – וכבר אינה קוראת עברית.",
-        "プトレマイオス1世が==Yerushalayim== — エルサレム — を取り、==Yehudah==と==Shomron==、ユダヤとサマリアから数千人の捕虜をエジプトへ連れて行き、入植者や傭兵として住まわせます。それが、アレクサンドリアの大きな共同体を生んだ出来事の一つです。一世代後、その共同体は大きく、豊かになっています — そして、もうヘブライ語を読みません。",
-        "托勒密一世攻取 ==Yerushalayim==——耶路撒冷——，把成千上万来自 ==Yehudah== 和 ==Shomron==（犹太和撒马利亚）的俘虏带到埃及，安置为殖民者和雇佣兵。这是亚历山大城那个大社群的奠基事件之一。一代人之后，这个社群人数众多、生活富足——却已经不读希伯来语了。",
+    ("Ptolémée Iᵉʳ prend ==Yəřūshālayim== — Jérusalem — et emmène en Égypte des milliers de captifs de ==Yəhūdāh== et de ==Shoməřōn==, la Judée et la Samarie, qu'il installe comme colons et mercenaires. C'est l'un des actes fondateurs de la grande communauté d'Alexandrie. Une génération plus tard, elle est nombreuse, prospère — et elle ne lit plus l'hébreu.", [
+        "Ptolemy I takes ==Yəřūshālayim== — Jerusalem — and carries off to Egypt thousands of captives from ==Yəhūdāh== and ==Shoməřōn==, Judea and Samaria, whom he settles as colonists and mercenaries. It is one of the founding acts of the great community of Alexandria. A generation later, it is numerous, prosperous — and it no longer reads Hebrew.",
+        "Ptolomeo I toma ==Yəřūshālayim== — Jerusalén — y se lleva a Egipto a miles de cautivos de ==Yəhūdāh== y de ==Shoməřōn==, Judea y Samaria, a quienes instala como colonos y mercenarios. Es uno de los actos fundadores de la gran comunidad de Alejandría. Una generación más tarde, es numerosa, próspera — y ya no lee el hebreo.",
+        "Ptolemaios I. nimmt ==Yəřūshālayim== — Jerusalem — ein und führt Tausende Gefangene aus ==Yəhūdāh== und ==Shoməřōn==, Judäa und Samaria, nach Ägypten, wo er sie als Kolonisten und Söldner ansiedelt. Das ist einer der Gründungsakte der großen Gemeinde von Alexandria. Eine Generation später ist sie zahlreich, wohlhabend — und sie liest kein Hebräisch mehr.",
+        "תלמי הראשון כובש את ==ירושלים== – ירושלים – ומגלה למצרים אלפי שבויים מ־==יהודה== ומ־==שומרון==, ומושיב אותם שם כמתיישבים וכשכירי חרב. זה אחד המעשים שייסדו את הקהילה הגדולה של אלכסנדריה. דור אחד אחר כך היא רבה, משגשגת – וכבר אינה קוראת עברית.",
+        "プトレマイオス1世が==Yəřūshālayim==（イェ˘ルーシャーラ゚イィㇺ） — エルサレム — を取り、==Yəhūdāh==（イェ˘フーダー）と==Shoməřōn==（ショメ˘ローン）、ユダヤとサマリアから数千人の捕虜をエジプトへ連れて行き、入植者や傭兵として住まわせます。それが、アレクサンドリアの大きな共同体を生んだ出来事の一つです。一世代後、その共同体は大きく、豊かになっています — そして、もうヘブライ語を読みません。",
+        "托勒密一世攻取 ==Yəřūshālayim==（耶噜¯沙¯拉易姆）——耶路撒冷——，把成千上万来自 ==Yəhūdāh==（耶胡¯达¯°） 和 ==Shoməřōn==（犹太和撒马利亚）的俘虏带到埃及，安置为殖民者和雇佣兵。这是亚历山大城那个大社群的奠基事件之一。一代人之后，这个社群人数众多、生活富足——却已经不读希伯来语了。",
     ]),
     // app
     ("Qahal", [
@@ -3569,13 +3569,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "阅读设置",
     ]),
     // site
-    ("S'y ajoute une décision qui surprend souvent : les noms propres restent hébreux. ==Qayin== et non Caïn, ==Noaḥ== et non Noé, ==Mitsrayim== et non Égypte. Ce n'est pas une coquetterie : un nom hébreu est sémantiquement chargé, son étymologie fait partie du récit, et le texte joue constamment dessus. Traduire le nom efface l'argument.", [
-        "Added to this is a decision that often surprises: proper names stay Hebrew. ==Qayin== and not Cain, ==Noaḥ== and not Noah, ==Mitsrayim== and not Egypt. This is not affectation: a Hebrew name is semantically loaded, its etymology is part of the story, and the text constantly plays on it. Translating the name erases the argument.",
-        "A ello se suma una decisión que a menudo sorprende: los nombres propios siguen siendo hebreos. ==Qayin== y no Caín, ==Noaḥ== y no Noé, ==Mitsrayim== y no Egipto. No es una coquetería: un nombre hebreo está cargado semánticamente, su etimología forma parte del relato, y el texto juega constantemente con ella. Traducir el nombre borra el argumento.",
-        "Dazu kommt eine Entscheidung, die oft überrascht: Die Eigennamen bleiben hebräisch. ==Qayin== und nicht Kain, ==Noaḥ== und nicht Noah, ==Mitsrayim== und nicht Ägypten. Das ist keine Koketterie: Ein hebräischer Name ist semantisch geladen, seine Etymologie gehört zur Erzählung, und der Text spielt ständig damit. Den Namen zu übersetzen löscht das Argument.",
-        "בתרגום לצרפתית נוספת החלטה שמפתיעה לעיתים קרובות: השמות הפרטיים נשארים עבריים. ==Qayin== ולא Caïn, ו־==Noaḥ== ולא Noé, ו־==Mitsrayim== ולא Égypte. אין זו גנדרנות: שם עברי טעון משמעות, האטימולוגיה שלו היא חלק מן הסיפור, והכתוב משחק בה בלי הרף. לתרגם את השם פירושו למחוק את הטיעון.",
-        "そこに、しばしば驚かれる決定が加わります。固有名詞はヘブライ語のままです。カインではなく==Qayin==、ノアではなく==Noaḥ==、エジプトではなく==Mitsrayim==。これは気取りではありません。ヘブライの名は意味を帯びていて、その語源は物語の一部であり、本文は絶えずそれで言葉遊びをしています。名を訳せば、論証が消えます。",
-        "此外还有一个常常令人意外的决定：专有名词保留希伯来语。是 ==Qayin== 而不是该隐，是 ==Noaḥ== 而不是挪亚，是 ==Mitsrayim== 而不是埃及。这不是故作姿态：一个希伯来名字带着意义，它的词源是故事的一部分，文本不断在上面做文章。把名字译掉，论证就消失了。",
+    ("S'y ajoute une décision qui surprend souvent : les noms propres restent hébreux. ==Qayin== et non Caïn, ==Noaḥ== et non Noé, ==Mitsřayim== et non Égypte. Ce n'est pas une coquetterie : un nom hébreu est sémantiquement chargé, son étymologie fait partie du récit, et le texte joue constamment dessus. Traduire le nom efface l'argument.", [
+        "Added to this is a decision that often surprises: proper names stay Hebrew. ==Qayin== and not Cain, ==Noaḥ== and not Noah, ==Mitsřayim== and not Egypt. This is not affectation: a Hebrew name is semantically loaded, its etymology is part of the story, and the text constantly plays on it. Translating the name erases the argument.",
+        "A ello se suma una decisión que a menudo sorprende: los nombres propios siguen siendo hebreos. ==Qayin== y no Caín, ==Noaḥ== y no Noé, ==Mitsřayim== y no Egipto. No es una coquetería: un nombre hebreo está cargado semánticamente, su etimología forma parte del relato, y el texto juega constantemente con ella. Traducir el nombre borra el argumento.",
+        "Dazu kommt eine Entscheidung, die oft überrascht: Die Eigennamen bleiben hebräisch. ==Qayin== und nicht Kain, ==Noaḥ== und nicht Noah, ==Mitsřayim== und nicht Ägypten. Das ist keine Koketterie: Ein hebräischer Name ist semantisch geladen, seine Etymologie gehört zur Erzählung, und der Text spielt ständig damit. Den Namen zu übersetzen löscht das Argument.",
+        "בתרגום לצרפתית נוספת החלטה שמפתיעה לעיתים קרובות: השמות הפרטיים נשארים עבריים. ==קין== ולא Caïn, ו־==נח== ולא Noé, ו־==מצרים== ולא Égypte. אין זו גנדרנות: שם עברי טעון משמעות, האטימולוגיה שלו היא חלק מן הסיפור, והכתוב משחק בה בלי הרף. לתרגם את השם פירושו למחוק את הטיעון.",
+        "そこに、しばしば驚かれる決定が加わります。固有名詞はヘブライ語のままです。カインではなく==Qayin==（ʿカイィン）、ノアではなく==Noaḥ==（ノァʿㇵ）、エジプトではなく==Mitsřayim==（ミツライィㇺ）。これは気取りではありません。ヘブライの名は意味を帯びていて、その語源は物語の一部であり、本文は絶えずそれで言葉遊びをしています。名を訳せば、論証が消えます。",
+        "此外还有一个常常令人意外的决定：专有名词保留希伯来语。是 ==Qayin==（喀易恩） 而不是该隐，是 ==Noaḥ==（诺娅合） 而不是挪亚，是 ==Mitsřayim==（米茨喇易姆） 而不是埃及。这不是故作姿态：一个希伯来名字带着意义，它的词源是故事的一部分，文本不断在上面做文章。把名字译掉，论证就消失了。",
     ]),
     // site
     ("Sans compte, **rien ne quitte votre appareil**. La lecture, les surlignages, les notes et le rappel quotidien fonctionnent hors ligne. Le verset du jour est calculé à partir de la date, pas demandé à un serveur.", [
@@ -3639,6 +3639,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "רק שני הגופנים האלה מציבים את הניקוד ואת הטעם זה לצד זה מתחת לאותה אות.",
         "同じ文字の下で母音記号とカンティレーション記号を並べて置けるのは、この2書体だけです。",
         "只有这两种字体能将同一字母下的元音符号与诵读符号并排放置。",
+    ]),
+    // site
+    ("Shəʾōl", [
+        "Shəʾōl",
+        "Shəʾōl",
+        "Shəʾōl",
+        "Shəʾōl",
+        "Shəʾōl（シェ˘オーㇽ゚）",
+        "Shəʾōl（舍奥¯勒）",
     ]),
     // site
     ("Si cette valeur vous gêne, les deux peaux sombres tiennent 9,83 et 10,42 — et le dire ici sert à ce que vous sachiez quoi choisir.", [
@@ -3731,22 +3740,22 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "已静音",
     ]),
     // site
-    ("Son nom est l'hellénisation. Et il faut d'emblée défaire l'image qu'on s'en fait : ce n'est pas une invasion culturelle imposée à un peuple qui résiste. C'est une adoption. Après Alexandre, le grec n'est pas la langue de l'occupant — c'est celle de la réussite. On l'apprend pour commercer, pour plaider, pour être lu. Le monde entier veut y entrer, et une partie de ==Yehudah== — la Judée — la première.", [
-        "Its name is Hellenization. And the image people have of it must be undone at once: it is not a cultural invasion imposed on a resisting people. It is an adoption. After Alexander, Greek is not the language of the occupier — it is the language of success. People learn it to trade, to plead, to be read. The whole world wants in, and part of ==Yehudah== — Judea — first of all.",
-        "Su nombre es la helenización. Y hay que deshacer de entrada la imagen que se tiene de ella: no es una invasión cultural impuesta a un pueblo que resiste. Es una adopción. Después de Alejandro, el griego no es la lengua del ocupante — es la del éxito. Se aprende para comerciar, para pleitear, para ser leído. El mundo entero quiere entrar en ella, y una parte de ==Yehudah== — Judea — la primera.",
-        "Ihr Name ist Hellenisierung. Und man muss gleich das Bild zerstören, das man sich von ihr macht: Sie ist keine kulturelle Invasion, die einem widerstrebenden Volk aufgezwungen wird. Sie ist eine Übernahme. Nach Alexander ist das Griechische nicht die Sprache des Besatzers — es ist die des Erfolgs. Man lernt es, um Handel zu treiben, um vor Gericht zu sprechen, um gelesen zu werden. Die ganze Welt will hinein, und ein Teil von ==Yehudah== — Judäa — als Erster.",
-        "שמה ההתייוונות. וצריך לפרק מיד את התמונה המקובלת עליה: אין זו פלישה תרבותית שנכפתה על עם שמתנגד. זה אימוץ. אחרי אלכסנדר, היוונית אינה שפת הכובש – היא שפת ההצלחה. לומדים אותה כדי לסחור, כדי לטעון בבית המשפט, כדי שיקראו אותך. העולם כולו רוצה להיכנס אליה, וחלק מ־==Yehudah== – יהודה – ראשון לכולם.",
-        "その名はヘレニズム化です。そしてまず、それについての思い込みを解いておかなければなりません。これは、抵抗する民に押しつけられた文化の侵略ではありません。採用です。アレクサンドロスの後、ギリシア語は占領者の言語ではありません — 成功者の言語です。商売のため、弁論のため、読まれるために、人はそれを学びます。世界中がそこに入りたがり、==Yehudah== — ユダヤ — の一部は、真っ先にそうしました。",
-        "它的名字是希腊化。首先得拆掉人们对它的想象：这不是强加在一个抗拒的民族身上的文化入侵。这是一种采纳。亚历山大之后，希腊语不是占领者的语言——而是成功者的语言。人们学它，为了做生意，为了打官司，为了被人读。全世界都想进去，而 ==Yehudah==——犹太——的一部分人抢在最前头。",
+    ("Son nom est l'hellénisation. Et il faut d'emblée défaire l'image qu'on s'en fait : ce n'est pas une invasion culturelle imposée à un peuple qui résiste. C'est une adoption. Après Alexandre, le grec n'est pas la langue de l'occupant — c'est celle de la réussite. On l'apprend pour commercer, pour plaider, pour être lu. Le monde entier veut y entrer, et une partie de ==Yəhūdāh== — la Judée — la première.", [
+        "Its name is Hellenization. And the image people have of it must be undone at once: it is not a cultural invasion imposed on a resisting people. It is an adoption. After Alexander, Greek is not the language of the occupier — it is the language of success. People learn it to trade, to plead, to be read. The whole world wants in, and part of ==Yəhūdāh== — Judea — first of all.",
+        "Su nombre es la helenización. Y hay que deshacer de entrada la imagen que se tiene de ella: no es una invasión cultural impuesta a un pueblo que resiste. Es una adopción. Después de Alejandro, el griego no es la lengua del ocupante — es la del éxito. Se aprende para comerciar, para pleitear, para ser leído. El mundo entero quiere entrar en ella, y una parte de ==Yəhūdāh== — Judea — la primera.",
+        "Ihr Name ist Hellenisierung. Und man muss gleich das Bild zerstören, das man sich von ihr macht: Sie ist keine kulturelle Invasion, die einem widerstrebenden Volk aufgezwungen wird. Sie ist eine Übernahme. Nach Alexander ist das Griechische nicht die Sprache des Besatzers — es ist die des Erfolgs. Man lernt es, um Handel zu treiben, um vor Gericht zu sprechen, um gelesen zu werden. Die ganze Welt will hinein, und ein Teil von ==Yəhūdāh== — Judäa — als Erster.",
+        "שמה ההתייוונות. וצריך לפרק מיד את התמונה המקובלת עליה: אין זו פלישה תרבותית שנכפתה על עם שמתנגד. זה אימוץ. אחרי אלכסנדר, היוונית אינה שפת הכובש – היא שפת ההצלחה. לומדים אותה כדי לסחור, כדי לטעון בבית המשפט, כדי שיקראו אותך. העולם כולו רוצה להיכנס אליה, וחלק מ־==יהודה== – יהודה – ראשון לכולם.",
+        "その名はヘレニズム化です。そしてまず、それについての思い込みを解いておかなければなりません。これは、抵抗する民に押しつけられた文化の侵略ではありません。採用です。アレクサンドロスの後、ギリシア語は占領者の言語ではありません — 成功者の言語です。商売のため、弁論のため、読まれるために、人はそれを学びます。世界中がそこに入りたがり、==Yəhūdāh==（イェ˘フーダー） — ユダヤ — の一部は、真っ先にそうしました。",
+        "它的名字是希腊化。首先得拆掉人们对它的想象：这不是强加在一个抗拒的民族身上的文化入侵。这是一种采纳。亚历山大之后，希腊语不是占领者的语言——而是成功者的语言。人们学它，为了做生意，为了打官司，为了被人读。全世界都想进去，而 ==Yəhūdāh==（耶胡¯达¯°）——犹太——的一部分人抢在最前头。",
     ]),
     // site
-    ("Sous Ptolémée II, la ==Torah== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende.", [
-        "Under Ptolemy II, the ==Torah== is translated into Greek in Alexandria. The rest will follow in the next century. It is neither a betrayal nor a negligence: it is a necessity. An entire people no longer understands the text that constitutes it, and it had to hear it.",
-        "Bajo Ptolomeo II, la ==Torah== se traduce al griego en Alejandría. El resto seguirá en el siglo siguiente. No es ni una traición ni una negligencia: es una necesidad. Un pueblo entero ya no comprende el texto que lo constituye, y era necesario que lo oyera.",
-        "Unter Ptolemaios II. wird die ==Torah== in Alexandria ins Griechische übersetzt. Der Rest folgt im nächsten Jahrhundert. Das ist weder Verrat noch Nachlässigkeit: Es ist eine Notwendigkeit. Ein ganzes Volk versteht den Text nicht mehr, der es konstituiert, und es musste ihn hören.",
-        "בימי תלמי השני מתורגמת ה־==Torah== ליוונית באלכסנדריה. השאר יבוא במאה שאחריה. אין זו בגידה ואין זו רשלנות: זה הכרח. ציבור שלם כבר אינו מבין את הכתוב שמכונן אותו, והיה עליו לשמוע אותו.",
-        "プトレマイオス2世のもと、アレクサンドリアで==Torah==がギリシア語に訳されます。残りは次の世紀に続きます。それは裏切りでも怠慢でもありません。必要だったのです。一つの民全体が、自分を形づくる本文をもう理解できなくなっていて、それを聞き取れるようにしなければならなかったのです。",
-        "在托勒密二世治下，==Torah== 在亚历山大城被译成希腊语。其余部分在下一个世纪陆续译出。这既不是背叛，也不是疏忽：这是必需。一整个民族已经读不懂构成它的那部文本，必须让它听得懂。",
+    ("Sous Ptolémée II, la ==Tōřāh== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende.", [
+        "Under Ptolemy II, the ==Tōřāh== is translated into Greek in Alexandria. The rest will follow in the next century. It is neither a betrayal nor a negligence: it is a necessity. An entire people no longer understands the text that constitutes it, and it had to hear it.",
+        "Bajo Ptolomeo II, la ==Tōřāh== se traduce al griego en Alejandría. El resto seguirá en el siglo siguiente. No es ni una traición ni una negligencia: es una necesidad. Un pueblo entero ya no comprende el texto que lo constituye, y era necesario que lo oyera.",
+        "Unter Ptolemaios II. wird die ==Tōřāh== in Alexandria ins Griechische übersetzt. Der Rest folgt im nächsten Jahrhundert. Das ist weder Verrat noch Nachlässigkeit: Es ist eine Notwendigkeit. Ein ganzes Volk versteht den Text nicht mehr, der es konstituiert, und es musste ihn hören.",
+        "בימי תלמי השני מתורגמת ה־==תורה== ליוונית באלכסנדריה. השאר יבוא במאה שאחריה. אין זו בגידה ואין זו רשלנות: זה הכרח. ציבור שלם כבר אינו מבין את הכתוב שמכונן אותו, והיה עליו לשמוע אותו.",
+        "プトレマイオス2世のもと、アレクサンドリアで==Tōřāh==（トーラー）がギリシア語に訳されます。残りは次の世紀に続きます。それは裏切りでも怠慢でもありません。必要だったのです。一つの民全体が、自分を形づくる本文をもう理解できなくなっていて、それを聞き取れるようにしなければならなかったのです。",
+        "在托勒密二世治下，==Tōřāh==（托¯喇¯°） 在亚历山大城被译成希腊语。其余部分在下一个世纪陆续译出。这既不是背叛，也不是疏忽：这是必需。一整个民族已经读不懂构成它的那部文本，必须让它听得懂。",
     ]),
     // app
     ("Supprimer mon compte", [
@@ -4154,13 +4163,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "我们是这样测出来的。我们请一个人工智能来评判这个网站。回馈很严厉：选择显得武断，术语无谓地晦涩，做法值得商榷。然后我们请它从古代希伯来的功能本体论——看一个事物为什么而存在、在秩序中占什么位置的看法——把同样的内容重新读一遍。",
     ]),
     // site
-    ("Voici l'hellénisation dans un seul fait, et c'est le plus parlant de toute cette page. ==Yason== — que l'histoire appelle Jason — achète le grand-sacerdoce à Antiochus IV, puis achète le droit d'ouvrir un ~gymnasion~ et un ~ephēbeion~ à ==Yerushalayim==, et de faire enregistrer les habitants comme citoyens d'Antioche. La ville devient une ~polis~ grecque.", [
-        "Here is Hellenization in a single fact, and it is the most telling one on this whole page. ==Yason== — whom history calls Jason — buys the high priesthood from Antiochus IV, then buys the right to open a ~gymnasion~ and an ~ephēbeion~ in ==Yerushalayim==, and to register the inhabitants as citizens of Antioch. The city becomes a Greek ~polis~.",
-        "He aquí la helenización en un solo hecho, y es el más elocuente de toda esta página. ==Yason== — a quien la historia llama Jasón — compra el sumo sacerdocio a Antíoco IV, luego compra el derecho de abrir un ~gymnasion~ y un ~ephēbeion~ en ==Yerushalayim==, y de inscribir a los habitantes como ciudadanos de Antioquía. La ciudad se convierte en una ~polis~ griega.",
-        "Hier ist die Hellenisierung in einer einzigen Tatsache, und sie ist die sprechendste dieser ganzen Seite. ==Yason== — den die Geschichte Jason nennt — kauft das Hohepriesteramt von Antiochos IV., dann kauft er das Recht, in ==Yerushalayim== ein ~gymnasion~ und ein ~ephēbeion~ zu eröffnen und die Einwohner als Bürger Antiochias eintragen zu lassen. Die Stadt wird eine griechische ~polis~.",
-        "הנה ההתייוונות בעובדה אחת, והיא המדברת ביותר בכל הדף הזה. ==Yason== – שההיסטוריה קוראת לו יאסון – קונה את הכהונה הגדולה מאנטיוכוס הרביעי, אחר כך קונה את הזכות לפתוח ~gymnasion~ ו־~ephēbeion~ ב־==Yerushalayim==, ולרשום את התושבים כאזרחי אנטיוכיה. העיר נעשית ~polis~ יוונית.",
-        "ヘレニズム化を一つの事実で示します。このページ全体で最も雄弁な事実です。==Yason== — 歴史がヤソンと呼ぶ人 — はアンティオコス4世から大祭司職を買い、続いて==Yerushalayim==に~gymnasion~と~ephēbeion~を開く権利、そして住民をアンティオキアの市民として登録させる権利を買います。町はギリシアの~polis~になります。",
-        "希腊化浓缩在一个事实里，而且是这一整页最有说服力的一个。==Yason==——历史上称他为雅松——从安条克四世手里买下大祭司职，又买下在 ==Yerushalayim== 开设 ~gymnasion~ 和 ~ephēbeion~ 的权利，以及把居民登记为安提阿公民的权利。这座城成了一个希腊的 ~polis~。",
+    ("Voici l'hellénisation dans un seul fait, et c'est le plus parlant de toute cette page. ==Iasōn== — que l'histoire appelle Jason — achète le grand-sacerdoce à Antiochus IV, puis achète le droit d'ouvrir un ~gymnasion~ et un ~ephēbeion~ à ==Yəřūshālayim==, et de faire enregistrer les habitants comme citoyens d'Antioche. La ville devient une ~polis~ grecque.", [
+        "Here is Hellenization in a single fact, and it is the most telling one on this whole page. ==Iasōn== — whom history calls Jason — buys the high priesthood from Antiochus IV, then buys the right to open a ~gymnasion~ and an ~ephēbeion~ in ==Yəřūshālayim==, and to register the inhabitants as citizens of Antioch. The city becomes a Greek ~polis~.",
+        "He aquí la helenización en un solo hecho, y es el más elocuente de toda esta página. ==Iasōn== — a quien la historia llama Jasón — compra el sumo sacerdocio a Antíoco IV, luego compra el derecho de abrir un ~gymnasion~ y un ~ephēbeion~ en ==Yəřūshālayim==, y de inscribir a los habitantes como ciudadanos de Antioquía. La ciudad se convierte en una ~polis~ griega.",
+        "Hier ist die Hellenisierung in einer einzigen Tatsache, und sie ist die sprechendste dieser ganzen Seite. ==Iasōn== — den die Geschichte Jason nennt — kauft das Hohepriesteramt von Antiochos IV., dann kauft er das Recht, in ==Yəřūshālayim== ein ~gymnasion~ und ein ~ephēbeion~ zu eröffnen und die Einwohner als Bürger Antiochias eintragen zu lassen. Die Stadt wird eine griechische ~polis~.",
+        "הנה ההתייוונות בעובדה אחת, והיא המדברת ביותר בכל הדף הזה. ==יאסון== – שההיסטוריה קוראת לו יאסון – קונה את הכהונה הגדולה מאנטיוכוס הרביעי, אחר כך קונה את הזכות לפתוח ~gymnasion~ ו־~ephēbeion~ ב־==ירושלים==, ולרשום את התושבים כאזרחי אנטיוכיה. העיר נעשית ~polis~ יוונית.",
+        "ヘレニズム化を一つの事実で示します。このページ全体で最も雄弁な事実です。==Iasōn==（イアソーン′） — 歴史がヤソンと呼ぶ人 — はアンティオコス4世から大祭司職を買い、続いて==Yəřūshālayim==（イェ˘ルーシャーラ゚イィㇺ）に~gymnasion~と~ephēbeion~を開く権利、そして住民をアンティオキアの市民として登録させる権利を買います。町はギリシアの~polis~になります。",
+        "希腊化浓缩在一个事实里，而且是这一整页最有说服力的一个。==Iasōn==（怡娅索¯恩）——历史上称他为雅松——从安条克四世手里买下大祭司职，又买下在 ==Yəřūshālayim==（耶噜¯沙¯拉易姆） 开设 ~gymnasion~ 和 ~ephēbeion~ 的权利，以及把居民登记为安提阿公民的权利。这座城成了一个希腊的 ~polis~。",
     ]),
     // site
     ("Voilà le pourquoi. Ce n'est pas une traduction de plus, et ce n'est pas un exercice d'histoire. C'est une restitution : remettre le cadre d'aplomb, et laisser le texte dire ce qu'il a toujours dit.", [
@@ -4379,6 +4388,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "义",
     ]),
     // site
+    ("kāvōd", [
+        "kāvōd",
+        "kāvōd",
+        "kāvōd",
+        "kāvōd",
+        "kāvōd（カーヴォーㇳ゙）",
+        "kāvōd（卡¯沃¯德）",
+    ]),
+    // site
     ("l'enfer", [
         "hell",
         "el infierno",
@@ -4550,6 +4568,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "只要您不开启远程通知，新发布的内容会在**不发送任何数据**的情况下通知您：应用会把刚下载的语料与它此前所知的内容进行比较，然后自己提醒您；",
     ]),
     // site
+    ("malʾākh", [
+        "malʾākh",
+        "malʾākh",
+        "malʾākh",
+        "malʾākh",
+        "malʾākh（マㇽ゚アーッㇵ）",
+        "malʾākh（玛勒阿¯赫）",
+    ]),
+    // site
     ("nom propre hébreu", [
         "Hebrew proper name",
         "nombre propio hebreo",
@@ -4557,6 +4584,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שם פרטי עברי",
         "ヘブライ語の固有名詞",
         "希伯来专有名词",
+    ]),
+    // site
+    ("nèfèsh", [
+        "nèfèsh",
+        "nèfèsh",
+        "nèfèsh",
+        "nèfèsh",
+        "nèfèsh（ネフェㇱ）",
+        "nèfèsh（聂斐什）",
     ]),
     // site
     ("or sombre sur le fond profond — **5,72:1**, niveau AA", [
@@ -4620,6 +4656,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "כל גיליון הסגנונות ביחידות יחסיות: הזום וגודל הגופן של הדפדפן באמת שולטים",
         "スタイルシートはすべて相対単位です：ブラウザのズームとフォントサイズの設定が、実際に効きます",
         "整个样式表都使用相对单位：浏览器的缩放和字号设置真正起作用",
+    ]),
+    // site
+    ("tsèdèq", [
+        "tsèdèq",
+        "tsèdèq",
+        "tsèdèq",
+        "tsèdèq",
+        "tsèdèq（ツェデʿㇰ）",
+        "tsèdèq（蔡戴刻）",
+    ]),
+    // site
+    ("tōv", [
+        "tōv",
+        "tōv",
+        "tōv",
+        "tōv",
+        "tōv（トーヴ）",
+        "tōv（托¯弗）",
+    ]),
+    // site
+    ("tōřāh", [
+        "tōřāh",
+        "tōřāh",
+        "tōřāh",
+        "tōřāh",
+        "tōřāh（トーラー）",
+        "tōřāh（托¯喇¯°）",
     ]),
     // site
     ("un **curseur de taille** pour le corpus, et pour le corpus seulement — agrandir le texte ne doit pas faire enfler les boutons autour", [
@@ -4846,6 +4909,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "永遠",
         "永远",
     ]),
+    // site
+    ("ʿōlām", [
+        "ʿōlām",
+        "ʿōlām",
+        "ʿōlām",
+        "ʿōlām",
+        "ʿōlām（ʿオーラ゚ーㇺ）",
+        "ʿōlām（俄¯拉¯姆）",
+    ]),
     // app
     ("Ḥuqqot", [
         "Ḥuqqot",
@@ -4863,5 +4935,14 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "חקות — מה שנחקק ונשאר",
         "フッコート——刻まれ、とどまるもの",
         "Ḥuqqot——刻下而长存的",
+    ]),
+    // site
+    ("ḥātāʾ", [
+        "ḥātāʾ",
+        "ḥātāʾ",
+        "ḥātāʾ",
+        "ḥātāʾ",
+        "ḥātāʾ（ʿハーターʾ）",
+        "ḥātāʾ（海¯塔¯′）",
     ]),
 ];

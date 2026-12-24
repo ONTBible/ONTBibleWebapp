@@ -127,12 +127,12 @@ pub fn Why() -> impl IntoView {
 
             {citer("Bə-řéʾshīth 1:2", "bereshit", "bereshit-1", vec![2])}
 
-            <p>{rich(t("La Terre *existait déjà*. La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est {{tohu wa-vohu|tohu-wa-vohu}} — sans ordre, sans fonction, sans habitant. Présente matériellement, inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase sans la casser : dans la substance, ce qui est là *est*, et il n'y a rien à ajouter."))}</p>
+            <p>{rich(t("La Terre *existait déjà*. La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est {{tohū wā-vohū|tohu-wa-vohu}} — sans ordre, sans fonction, sans habitant. Présente matériellement, inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase sans la casser : dans la substance, ce qui est là *est*, et il n'y a rien à ajouter."))}</p>
             <p>{t("Ce qui manque, le texte va le donner : des limites, des séparations, des rôles — et des noms.")}</p>
 
             {citer("Bə-řéʾshīth 1:10", "bereshit", "bereshit-1", vec![10])}
 
-            <p>{rich(t("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohu wa-vohu|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux."))}</p>
+            <p>{rich(t("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohū wā-vohū|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux."))}</p>
 
             <Principle punchline=true>{t("C'est pourquoi une réalité qui fonctionne autrement mérite un nom à elle. Nommer, dans ce cadre, n'est pas une commodité de vocabulaire — c'est le geste qui fait exister.")}</Principle>
         </Block>
@@ -186,14 +186,14 @@ pub fn Why() -> impl IntoView {
             <SectionTitle number="VII" title=t("L'hellénisation, ou comment le grec est entré") />
 
             <p class="drop-cap">{t("La dégradation a une histoire, et elle est datable. Elle ne commence pas au Moyen Âge ni à la Réforme. Elle commence pendant que le corpus s'écrit encore.")}</p>
-            <p>{rich(t("Son nom est l'hellénisation. Et il faut d'emblée défaire l'image qu'on s'en fait : ce n'est pas une invasion culturelle imposée à un peuple qui résiste. C'est une adoption. Après Alexandre, le grec n'est pas la langue de l'occupant — c'est celle de la réussite. On l'apprend pour commercer, pour plaider, pour être lu. Le monde entier veut y entrer, et une partie de ==Yehudah== — la Judée — la première."))}</p>
+            <p>{rich(t("Son nom est l'hellénisation. Et il faut d'emblée défaire l'image qu'on s'en fait : ce n'est pas une invasion culturelle imposée à un peuple qui résiste. C'est une adoption. Après Alexandre, le grec n'est pas la langue de l'occupant — c'est celle de la réussite. On l'apprend pour commercer, pour plaider, pour être lu. Le monde entier veut y entrer, et une partie de ==Yəhūdāh== — la Judée — la première."))}</p>
             <p>{rich(t("L'hellénisation n'apporte pas seulement une langue. Elle apporte un système complet, et il se tient : une école — la ~paideia~ —, un idéal du corps, une cité qui se gouverne, une physique, une métaphysique. Prendre la langue, c'est prendre le reste, parce que les mots de cette langue sont les mots de cette pensée. On ne peut pas dire ~psukhē~ sans dire un peu Platon."))}</p>
             <p>{t("C'est le mécanisme, et il n'a rien de violent : on garde le texte, on garde les fêtes, on garde le Temple — et l'on change la façon de penser ce qu'on garde. Voilà pourquoi la chose ne s'est vue de personne. Il n'y a pas eu de rupture à dater. Il y a eu une traduction, puis une école, puis un vocabulaire, puis un cadre.")}</p>
 
             <Timeline>
                 <Milestone date=t("586 av.")>
-                    <Title slot>{rich(t("La déportation à ==Bavel== (Babylone)"))}</Title>
-                    <p>{rich(t("==Yehudah== tombe, le Temple brûle, la population lettrée part en exil. L'araméen s'installe comme langue parlée. Pour la première fois, la langue du texte cesse d'être la langue de tous les jours : l'hébreu devient une langue qu'on apprend."))}</p>
+                    <Title slot>{rich(t("La déportation à ==Bāvèl== (Babylone)"))}</Title>
+                    <p>{rich(t("==Yəhūdāh== tombe, le Temple brûle, la population lettrée part en exil. L'araméen s'installe comme langue parlée. Pour la première fois, la langue du texte cesse d'être la langue de tous les jours : l'hébreu devient une langue qu'on apprend."))}</p>
                 </Milestone>
 
                 <Milestone date=t("332 av.")>
@@ -202,32 +202,32 @@ pub fn Why() -> impl IntoView {
                 </Milestone>
 
                 <Milestone date=t("312 av.")>
-                    <Title slot>{rich(t("La déportation en ==Mitsrayim== (l'Égypte)"))}</Title>
-                    <p>{rich(t("Ptolémée Iᵉʳ prend ==Yerushalayim== — Jérusalem — et emmène en Égypte des milliers de captifs de ==Yehudah== et de ==Shomron==, la Judée et la Samarie, qu'il installe comme colons et mercenaires. C'est l'un des actes fondateurs de la grande communauté d'Alexandrie. Une génération plus tard, elle est nombreuse, prospère — et elle ne lit plus l'hébreu."))}</p>
+                    <Title slot>{rich(t("La déportation en ==Mitsřayim== (l'Égypte)"))}</Title>
+                    <p>{rich(t("Ptolémée Iᵉʳ prend ==Yəřūshālayim== — Jérusalem — et emmène en Égypte des milliers de captifs de ==Yəhūdāh== et de ==Shoməřōn==, la Judée et la Samarie, qu'il installe comme colons et mercenaires. C'est l'un des actes fondateurs de la grande communauté d'Alexandrie. Une génération plus tard, elle est nombreuse, prospère — et elle ne lit plus l'hébreu."))}</p>
                 </Milestone>
 
                 <Milestone date=t("IIIᵉ siècle av.")>
                     <Title slot>{t("La Septante")}</Title>
-                    <p>{rich(t("Sous Ptolémée II, la ==Torah== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende."))}</p>
+                    <p>{rich(t("Sous Ptolémée II, la ==Tōřāh== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende."))}</p>
                     <p class="mt-4">{t("Mais traduire, c'est choisir. Et chaque mot grec disponible arrivait déjà chargé de la philosophie qui l'avait travaillé. On n'a pas transporté un sens dans un contenant vide — on l'a versé dans un récipient qui avait sa forme.")}</p>
                 </Milestone>
 
                 <Milestone date=t("175 av.")>
-                    <Title slot>{rich(t("Le gymnase à ==Yerushalayim=="))}</Title>
-                    <p>{rich(t("Voici l'hellénisation dans un seul fait, et c'est le plus parlant de toute cette page. ==Yason== — que l'histoire appelle Jason — achète le grand-sacerdoce à Antiochus IV, puis achète le droit d'ouvrir un ~gymnasion~ et un ~ephēbeion~ à ==Yerushalayim==, et de faire enregistrer les habitants comme citoyens d'Antioche. La ville devient une ~polis~ grecque."))}</p>
-                    <p class="mt-4">{rich(t("Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohanim}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre."))}</p>
-                    <p class="mt-4">{rich(t("Le gymnase n'est pas une salle de sport. C'est l'institution qui forme un homme grec — corps, langue, poésie, façon de raisonner. En une génération, l'élite qui transmet le texte a été formée à penser dans l'autre cadre. C'est là que {{musar}}, la correction qui redresse, devient ~paideia~, la culture qui élève."))}</p>
+                    <Title slot>{rich(t("Le gymnase à ==Yəřūshālayim=="))}</Title>
+                    <p>{rich(t("Voici l'hellénisation dans un seul fait, et c'est le plus parlant de toute cette page. ==Iasōn== — que l'histoire appelle Jason — achète le grand-sacerdoce à Antiochus IV, puis achète le droit d'ouvrir un ~gymnasion~ et un ~ephēbeion~ à ==Yəřūshālayim==, et de faire enregistrer les habitants comme citoyens d'Antioche. La ville devient une ~polis~ grecque."))}</p>
+                    <p class="mt-4">{rich(t("Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohănīm}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre."))}</p>
+                    <p class="mt-4">{rich(t("Le gymnase n'est pas une salle de sport. C'est l'institution qui forme un homme grec — corps, langue, poésie, façon de raisonner. En une génération, l'élite qui transmet le texte a été formée à penser dans l'autre cadre. C'est là que {{mūsāř}}, la correction qui redresse, devient ~paideia~, la culture qui élève."))}</p>
                     <p class="mt-4">{t("La crise de 167 et la révolte des Maccabées ont rendu le Temple. Elles n'ont pas rendu le cadre : on peut chasser une garnison, on ne désapprend pas une manière de penser.")}</p>
                 </Milestone>
 
                 <Milestone date=t("Iᵉʳ siècle")>
                     <Title slot>{t("Philon, et la lecture par Platon")}</Title>
-                    <p>{rich(t("Philon d'Alexandrie lit la ==Torah== avec les catégories de Platon et des stoïciens. Le grec n'est plus seulement dans le vocabulaire : il est dans la pensée. C'est le seuil que l'ONT tient pour disqualifiant — un texte d'auteur juif écrit en catégories hellénistiques ne dit plus le cosmos hébreu, et il n'entre pas au corpus."))}</p>
+                    <p>{rich(t("Philon d'Alexandrie lit la ==Tōřāh== avec les catégories de Platon et des stoïciens. Le grec n'est plus seulement dans le vocabulaire : il est dans la pensée. C'est le seuil que l'ONT tient pour disqualifiant — un texte d'auteur juif écrit en catégories hellénistiques ne dit plus le cosmos hébreu, et il n'entre pas au corpus."))}</p>
                 </Milestone>
 
                 <Milestone date=t("Iᵉʳ–IIᵉ siècle")>
-                    <Title slot>{rich(t("La ==Berit Hadashah== cite la Septante"))}</Title>
-                    <p>{rich(t("Les textes de la ==Berit Hadashah== — ce que la tradition latine a nommé le Nouveau Testament — sont transmis en grec et citent l'Écriture dans sa version grecque. Le vocabulaire d'Alexandrie entre ainsi dans le texte sacré lui-même : ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Ce que les auteurs veulent dire reste hébreu. Les mots dont ils disposent, non."))}</p>
+                    <Title slot>{rich(t("La ==Bəřīth Ḥădāshāh== cite la Septante"))}</Title>
+                    <p>{rich(t("Les textes de la ==Bəřīth Ḥădāshāh== — ce que la tradition latine a nommé le Nouveau Testament — sont transmis en grec et citent l'Écriture dans sa version grecque. Le vocabulaire d'Alexandrie entre ainsi dans le texte sacré lui-même : ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Ce que les auteurs veulent dire reste hébreu. Les mots dont ils disposent, non."))}</p>
                 </Milestone>
 
                 <Milestone date=t("IVᵉ–Vᵉ siècle")>
@@ -259,7 +259,7 @@ pub fn Why() -> impl IntoView {
 
             <Correspondences>
                 <Correspondence
-                    hebrew="נֶפֶשׁ" transliteration="nèfèsh"
+                    hebrew="נֶפֶשׁ" transliteration=t("nèfèsh")
                     direction=t("la gorge, le souffle — le principe vital concret et incarné")
                     greek="ψυχή" greek_transliteration="psukhē"
                     french=t("âme")
@@ -268,7 +268,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="טוֹב" transliteration="tōv"
+                    hebrew="טוֹב" transliteration=t("tōv")
                     direction=t("pleinement ajusté à sa destination dans l'ordre")
                     greek="καλόν" greek_transliteration="kalon"
                     french=t("bon")
@@ -277,7 +277,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="תּוֹרָה" transliteration="tōřāh"
+                    hebrew="תּוֹרָה" transliteration=t("tōřāh")
                     direction=t("l'instruction, la direction visée — de yāřāh, viser")
                     greek="νόμος" greek_transliteration="nomos"
                     french=t("la Loi")
@@ -286,7 +286,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="כָּבוֹד" transliteration="kāvōd"
+                    hebrew="כָּבוֹד" transliteration=t("kāvōd")
                     direction=t("le poids — de kāvéd, être lourd : la pesanteur d'une réalité dans l'ordre")
                     greek="δόξα" greek_transliteration="doxa"
                     french=t("gloire")
@@ -295,7 +295,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="שְׁאוֹל" transliteration="Shəʾōl"
+                    hebrew="שְׁאוֹל" transliteration=t("Shəʾōl")
                     direction=t("le domaine bas du silence et de l'attente, où descend tout mort")
                     greek="ᾅδης" greek_transliteration="hadēs"
                     french=t("l'enfer")
@@ -304,7 +304,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="עוֹלָם" transliteration="ʿōlām"
+                    hebrew="עוֹלָם" transliteration=t("ʿōlām")
                     direction=t("l'horizon qui se dérobe — la limite que le regard ne discerne pas")
                     greek="αἰών" greek_transliteration="aiōn"
                     french=t("éternité")
@@ -313,7 +313,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="צֶדֶק" transliteration="tsèdèq"
+                    hebrew="צֶדֶק" transliteration=t("tsèdèq")
                     direction=t("la conformité structurelle au bon fonctionnement du réel")
                     greek="δικαιοσύνη" greek_transliteration="dikaiosunē"
                     french=t("justice")
@@ -322,7 +322,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="חַטָּאת" transliteration="ḥātāʾ"
+                    hebrew="חַטָּאת" transliteration=t("ḥātāʾ")
                     direction=t("la déviation — de ḥātāʾ, rater sa cible")
                     greek="ἁμαρτία" greek_transliteration="hamartia"
                     french=t("péché")
@@ -331,7 +331,7 @@ pub fn Why() -> impl IntoView {
                 </Correspondence>
 
                 <Correspondence
-                    hebrew="מַלְאָךְ" transliteration="malʾākh"
+                    hebrew="מַלְאָךְ" transliteration=t("malʾākh")
                     direction=t("l'envoyé mandaté — défini par sa mission, non par sa nature")
                     greek="ἄγγελος" greek_transliteration="angelos"
                     french=t("ange")
@@ -408,7 +408,7 @@ pub fn Why() -> impl IntoView {
 
             {citer("Bə-řéʾshīth 1:26", "bereshit", "bereshit-1", vec![26])}
 
-            <p>{rich(t("Elle passe par le {{tselem|tselem}}. Dans tout le Proche-Orient ancien, un *tselem* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tselem|tselem}} d'{{ʾĔlohīm|ʾelohim}} sur la Terre."))}</p>
+            <p>{rich(t("Elle passe par le {{tsèlèm|tselem}}. Dans tout le Proche-Orient ancien, un *tsèlèm* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tsèlèm|tselem}} d'{{ʾĔlohīm|ʾelohim}} sur la Terre."))}</p>
 
             <Principle punchline=true>{t("Ce qui distingue l'humain n'est pas une substance immatérielle logée en lui. C'est une charge : il est le vice-roi du cosmos, et il en répond.")}</Principle>
 
@@ -444,7 +444,7 @@ pub fn Why() -> impl IntoView {
                 </li>
             </ul>
 
-            <p class="mt-12">{rich(t("S'y ajoute une décision qui surprend souvent : les noms propres restent hébreux. ==Qayin== et non Caïn, ==Noaḥ== et non Noé, ==Mitsrayim== et non Égypte. Ce n'est pas une coquetterie : un nom hébreu est sémantiquement chargé, son étymologie fait partie du récit, et le texte joue constamment dessus. Traduire le nom efface l'argument."))}</p>
+            <p class="mt-12">{rich(t("S'y ajoute une décision qui surprend souvent : les noms propres restent hébreux. ==Qayin== et non Caïn, ==Noaḥ== et non Noé, ==Mitsřayim== et non Égypte. Ce n'est pas une coquetterie : un nom hébreu est sémantiquement chargé, son étymologie fait partie du récit, et le texte joue constamment dessus. Traduire le nom efface l'argument."))}</p>
         </Block>
 
         // ── XI ────────────────────────────────────────────────────────────
@@ -463,7 +463,7 @@ pub fn Why() -> impl IntoView {
 
             <p class="drop-cap">{t("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.")}</p>
             <p>{rich(t("Le filtre n'est donc pas canonique. Il est ontologique, et il tient en une question : *ce texte pense-t-il en hébreu, ou en grec ?* Entre tout texte hébreu ou araméen antique qui éclaire le cosmos hébreu depuis l'intérieur. Sort tout texte qui a absorbé les catégories hellénistiques — fût-il d'auteur juif, comme Philon d'Alexandrie ou la *Sagesse de Salomon*. La distinction canon / apocryphe n'existe pas dans l'ONT."))}</p>
-            <p>{rich(t("Le corpus porte un nom hébreu, la ==Kenesset== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Torah== institue, les ==Nevi'im== (les Prophètes) lisent l'alliance dans l'histoire, les ==Ketouvim== (les Écrits) habitent l'expérience, et les ==Nistarot== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qāřāʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom."))}</p>
+            <p>{rich(t("Le corpus porte un nom hébreu, la ==Kənèsèth== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Tōřāh== institue, les ==Nəvīʾīm== (les Prophètes) lisent l'alliance dans l'histoire, les ==Kəthūvīm== (les Écrits) habitent l'expérience, et les ==Nistāřōth== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qāřāʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom."))}</p>
 
             <Epigraph>{t("Ramener ce qui a été perdu depuis d'anciens temps — les choses dont le monde n'a même pas conscience qu'il ne sait pas.")}</Epigraph>
 
