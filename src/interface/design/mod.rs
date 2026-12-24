@@ -34,6 +34,10 @@ mod citation;
 mod comparison;
 mod correspondences;
 mod daily_card;
+#[cfg(feature = "hydrate")]
+mod device_gl;
+mod device_model;
+mod device_scene;
 mod device_showcase;
 mod digits;
 mod door;
@@ -100,6 +104,7 @@ pub use citation::Quote;
 pub use comparison::Comparison;
 pub use correspondences::{Correspondence, Correspondences};
 pub use daily_card::DailyCard;
+pub use device_model::DeviceModel;
 pub use device_showcase::DeviceShowcase;
 pub use digits::Stats;
 pub use door::{traverse, Door};

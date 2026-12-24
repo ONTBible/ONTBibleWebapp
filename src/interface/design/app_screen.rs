@@ -50,6 +50,10 @@ use crate::interface::design::image;
 ///
 /// ## Elle périme sans que rien ne le dise
 ///
+/// Refaite le 24 décembre 2026 par la session iOS (origin/device 2991ad3e) :
+/// `scripts/device-screens.py` la pose ici avec les écrans des autres
+/// appareils de l'accueil.
+///
 /// La capture vient de `ONTBibleApp/app/Captures/brut/iphone-6.9/02.png`, et
 /// **ce chemin n'est dans aucun commit** : `brut/` est gitignoré là-bas, classé
 /// « régénérable ». Le livrable, lui, est ici et versionné — c'est la
@@ -127,10 +131,10 @@ pub fn AppScreen() -> impl IntoView {
                 <div class="relative">
                     <img
                         src=image("app-lecture.webp")
-                        alt="Be-reʾshit 3 dans l'application : le texte, ses gloses en retrait, \
-                             les intraduisibles en or, l'hébreu vocalisé, les renvois \
-                             soulignés vers les passages cités, et la barre des cinq \
-                             onglets — Qahal, Bible, Lexique, Ḥuqqot, Vous."
+                        alt="Genèse 3 dans l'application : « La proposition du serpent », le \
+                             texte et ses gloses, les intraduisibles en or, l'hébreu vocalisé, \
+                             et la barre d'onglets flottante — Bible, Récents, Lexique, Ḥuqqot \
+                             et la recherche."
                         width="880"
                         height="1912"
                         // `loading=eager` : elle est le sujet du bloc, et la charger
