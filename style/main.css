@@ -2984,6 +2984,8 @@ html.temple .hero::before {
 /* The sections let the nave through at the sides and keep a veil of night
  * under the text: the temple is the backdrop, the words are read. On a phone
  * the veil covers the whole width. */
+html.temple main section:not(.hero),
+html.temple .site-footer,
 html.temple .threshold-backdrop > section,
 html.temple .threshold ~ section {
   background: linear-gradient(
@@ -2997,11 +2999,32 @@ html.temple .threshold ~ section {
 
 /* The veil is light enough to show the stèle behind the text; a halo of night
  * around each letter keeps it read against lit stone. */
+html.temple main section:not(.hero),
+html.temple .site-footer,
 html.temple .threshold-backdrop > section,
 html.temple .threshold ~ section {
   text-shadow:
     0 0 14px rgb(12 4 7 / 0.9),
     0 1px 3px rgb(12 4 7 / 0.9);
+}
+
+/* The air of the other pages stands in for the temple only where the temple
+ * is not drawn. */
+html.temple .temple-air {
+  display: none;
+}
+
+/* Between two rooms (`temple_path.rs`): the page steps aside while the camera
+ * walks, and comes back as it arrives. The words are in the document all the
+ * while — a reader of the screen, a search engine, read them as ever. */
+html.temple :is(main#contenu, .site-footer) {
+  transition: opacity 0.5s ease-out;
+}
+
+html.temple-transit :is(main#contenu, .site-footer) {
+  opacity: 0;
+  transition: none;
+  pointer-events: none;
 }
 
 /* The fire's voice: only where the fire is (`fire_sound.rs`). */
@@ -3030,8 +3053,7 @@ html.temple .threshold ~ section .lamp-hover {
  * scene sets `--tilt-x` and `--tilt-y` on these elements only — never on the
  * root, where every descendant would be restyled each frame. */
 html.temple .hero-content,
-html.temple .threshold-backdrop > section > div,
-html.temple .threshold ~ section > div {
+html.temple main section:not(.hero) > div {
   transform: perspective(1200px) rotateY(calc(var(--tilt-x, 0) * 5deg))
     rotateX(calc(var(--tilt-y, 0) * 3.5deg));
 }

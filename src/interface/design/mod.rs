@@ -70,6 +70,8 @@ mod reading_bar;
 mod reading_page;
 mod reading_settings;
 mod resume_card;
+#[cfg(any(test, feature = "hydrate"))]
+mod sanctuary_scene;
 mod section_title;
 mod segments;
 pub mod share_image;
@@ -80,9 +82,12 @@ mod statements_list;
 mod symbol_guards;
 pub mod symbols;
 mod table_of_contents;
+mod temple;
 mod temple_air;
 #[cfg(feature = "hydrate")]
 mod temple_air_gl;
+#[cfg(any(test, feature = "hydrate"))]
+mod temple_path;
 pub mod term_sheet;
 mod timeline;
 mod torch;
@@ -140,6 +145,7 @@ pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
+pub use temple::Temple;
 pub use temple_air::TempleAir;
 pub use timeline::{Milestone, Timeline, Title};
 pub use torch::Torch;

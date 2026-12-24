@@ -334,6 +334,9 @@ pub fn App() -> impl IntoView {
             <crate::interface::design::DirectionTracker />
             // The air of the temple, over the showcase's pages — always in the
             // markup, lit by the path (`design/temple_air.rs`).
+            // The temple behind every page of the showcase, one canvas for
+            // all, the camera walking from room to room (`design/temple.rs`).
+            <crate::interface::design::Temple />
             <crate::interface::design::TempleAir />
             <crate::interface::design::Torch />
             <DocumentLanguage />

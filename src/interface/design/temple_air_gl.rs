@@ -355,6 +355,14 @@ impl Air {
         let Some(window) = web_sys::window() else {
             return false;
         };
+        // Where the temple itself is drawn, this air is its stand-in no more.
+        let temple = window
+            .document()
+            .and_then(|d| d.document_element())
+            .is_some_and(|root| root.class_list().contains("temple"));
+        if temple {
+            return false;
+        }
         let height = window
             .inner_height()
             .ok()
