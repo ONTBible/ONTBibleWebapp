@@ -1195,6 +1195,18 @@ pub fn field(aspect: f32) -> f32 {
     needed.clamp(FIELD, WIDEST)
 }
 
+/// The field for an eye standing here: `field`, opened a little more as the
+/// eye comes to the veil. Before the Devir the great keruvim stand 3.6 m high
+/// and the altar of gold keeps one from stepping back: a landscape screen,
+/// which keeps the homepage's 38 degrees, cut their heads (24 December 2026).
+/// It opens to 46 over the last metre and a half before the veil — a function
+/// of where the eye is, so it opens as one walks and never jumps.
+pub fn field_at(aspect: f32, eye: [f32; 3]) -> f32 {
+    const BEFORE_THE_ARK: f32 = 0.8;
+    let near = 1.0 - smoothstep(1.0, 2.5, eye[2] - super::sanctuary_scene::VEIL_Z);
+    field(aspect).max(FIELD + (BEFORE_THE_ARK - FIELD) * near)
+}
+
 /// The camera at a point of its travel, for a canvas of this aspect.
 ///
 /// It starts as close as the portal allows — the whole arch in the height,
@@ -1247,7 +1259,7 @@ impl Pose {
     /// The view through this pose, for a canvas of this aspect.
     pub fn view_projection(&self, aspect: f32) -> Mat4 {
         multiply(
-            &perspective(field(aspect), aspect, 0.05, 80.0),
+            &perspective(field_at(aspect, self.eye), aspect, 0.05, 80.0),
             &look_at(self.eye, self.look),
         )
     }

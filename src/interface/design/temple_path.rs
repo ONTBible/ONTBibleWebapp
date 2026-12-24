@@ -661,15 +661,74 @@ impl Walk {
     }
 }
 
-/// Where the walk to the webapp ends, and the walk back from it begins: past
-/// the veil, on the threshold of the Devir. From there the whole of it is
-/// seen — a step farther and the great keruvim are out of the frame.
-pub fn devir() -> Pose {
+/// Where the walk to the webapp ends, and the walk back from it begins: at the
+/// doorway of the Devir, for a canvas of this aspect. From there the ark and
+/// both great keruvim are seen whole, heads included.
+///
+/// The keruvim stand 3.6 m apart and 3.6 m high: a phone held upright, which
+/// sees some forty degrees across, cannot hold them from the threshold. So the
+/// eye stands back — as far as the frame needs and never nearer than the
+/// threshold — and looks through the doorway, which still frames them
+/// (24 December 2026).
+pub fn devir(aspect: f32) -> Pose {
     let [x, _, z] = super::devir_scene::CENTRE;
+    // The nearest stand that holds it all, and for it the aim — between the
+    // keruvim's crowns and the ark's foot — that leaves the same margin above
+    // and below. Where nothing holds, the farthest stand and a level aim.
+    //
+    // A landscape screen keeps the homepage's lens, whose vertical angle is
+    // a degree short of a margin here: it gets the frame's very edge.
+    let nearest = sanctuary::BACK + 0.18;
+    for margin in [0.95, 0.995] {
+        let mut z_eye = nearest;
+        while z_eye <= FARTHEST + 1e-4 {
+            for k in 0..=12 {
+                let look = [x, 1.5 + 0.05 * k as f32, z];
+                let eye = [0.0, 1.7, z_eye];
+                if holds_the_devir(eye, look, aspect, margin) {
+                    return Pose { eye, look };
+                }
+            }
+            z_eye += 0.05;
+        }
+    }
     Pose {
-        eye: [0.0, 1.7, sanctuary::BACK + 0.18],
+        eye: [0.0, 1.7, FARTHEST],
         look: [x, 1.82, z],
     }
+}
+
+/// How far back the eye may stand: short of the altar of gold, which stands on
+/// the axis before the veil, with room to pass it.
+const FARTHEST: f32 = sanctuary::BACK + 1.3;
+
+/// The points the Devir's frame must hold: the ark's front corners, and each
+/// great keruv's crown — the top of what stands on its head, some 30 cm above
+/// the crown itself —, shoulder and feet.
+fn devir_marks() -> Vec<[f32; 3]> {
+    use super::devir_scene::{ARK_HALF, CENTRE, COVER_TOP, GREAT_HIGH, GREAT_X, GREAT_Z};
+    let front = CENTRE[2] + ARK_HALF[1];
+    let mut marks = Vec::new();
+    for s in [-1.0_f32, 1.0] {
+        marks.push([s * ARK_HALF[0], 0.0, front]);
+        marks.push([s * ARK_HALF[0], COVER_TOP, front]);
+        marks.push([s * GREAT_X, GREAT_HIGH + 0.35, GREAT_Z]);
+        marks.push([s * (GREAT_X + 0.3), 0.8 * GREAT_HIGH, GREAT_Z]);
+        marks.push([s * GREAT_X, 0.0, GREAT_Z]);
+    }
+    marks
+}
+
+/// Whether every mark of the Devir falls inside the frame, with a margin.
+fn holds_the_devir(eye: [f32; 3], look: [f32; 3], aspect: f32, margin: f32) -> bool {
+    let vp = Pose { eye, look }.view_projection(aspect);
+    devir_marks().into_iter().all(|m| {
+        let v = [m[0], m[1], m[2], 1.0];
+        let c: Vec<f32> = (0..4)
+            .map(|row| (0..4).map(|k| vp[k * 4 + row] * v[k]).sum())
+            .collect();
+        c[3] > 0.0 && (c[0] / c[3]).abs() < margin && (c[1] / c[3]).abs() < margin
+    })
 }
 
 /// Seconds one stands before the ark, before the webapp opens.
@@ -682,7 +741,9 @@ pub fn threshold(z: f32) -> (f32, f32) {
     let to_veil = z - sanctuary::VEIL_Z;
     (
         1.0 - smoothstep(1.3, 5.6, to_veil),
-        1.0 - smoothstep(-0.1, 4.6, to_veil),
+        // Full from a metre before the veil: the eye may stop there, on a
+        // narrow screen (`devir`), and the Devir must be lit whole.
+        1.0 - smoothstep(1.0, 5.0, to_veil),
     )
 }
 
@@ -697,6 +758,33 @@ pub const INNER_PLANE: f32 = -house::HALL_DEPTH + house::LEAF_PLANE;
 
 #[cfg(test)]
 mod tests {
+
+    #[test]
+    fn the_ark_and_both_keruvim_fit_every_screen() {
+        for aspect in [0.46, 0.56, 0.75, 1.0, 1.33, 1.6, 2.16, 2.4] {
+            let pose = devir(aspect);
+            assert!(
+                holds_the_devir(pose.eye, pose.look, aspect, 0.995),
+                "aspect {aspect}: eye at {:?}",
+                pose.eye
+            );
+            // Seen through the doorway, not through its jambs or lintel.
+            let [half, high] = sanctuary::DEVIR_DOOR;
+            for m in devir_marks() {
+                for plane in [sanctuary::BACK, sanctuary::BACK - house::REVEAL] {
+                    let t = (pose.eye[2] - plane) / (pose.eye[2] - m[2]);
+                    let x = pose.eye[0] + (m[0] - pose.eye[0]) * t;
+                    let y = pose.eye[1] + (m[1] - pose.eye[1]) * t;
+                    assert!(
+                        x.abs() < half && y < high,
+                        "aspect {aspect}: {m:?} hits the doorway"
+                    );
+                }
+            }
+        }
+        // An iPad held upright sees it all from the threshold itself.
+        assert_eq!(devir(0.75).eye[2], sanctuary::BACK + 0.18);
+    }
 
     #[test]
     fn a_landscape_screen_keeps_the_homepage_lens() {
@@ -808,7 +896,7 @@ mod tests {
                 sway: [0.0; 2],
             },
         );
-        let devir = devir();
+        let devir = devir(1.6);
         let mut poses = vec![court, devir];
         for room in [Room::Ulam, Room::Heikhal, Room::Lishkah] {
             poses.push(rest(room, 0.0));
@@ -857,7 +945,13 @@ mod tests {
         assert_eq!(threshold(sanctuary::ALTAR[2] + 4.2), (0.0, 0.0));
         let (veil, _) = threshold(sanctuary::VEIL_Z + 1.2);
         assert_eq!(veil, 1.0, "one would walk into the cloth");
-        assert_eq!(threshold(devir().eye[2]), (1.0, 1.0));
+        for aspect in [0.46, 0.75, 1.6, 2.4] {
+            assert_eq!(
+                threshold(devir(aspect).eye[2]),
+                (1.0, 1.0),
+                "aspect {aspect}"
+            );
+        }
     }
 
     #[test]
