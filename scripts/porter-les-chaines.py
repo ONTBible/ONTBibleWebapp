@@ -36,7 +36,7 @@ SORTIE = RACINE / "src" / "interface" / "catalogue.rs"
 # L'ordre de `Lang::ALL`, français retiré : c'est l'index du tableau.
 LANGUES = ["en", "es", "de", "he", "ja", "zh-Hans"]
 
-CITATION = re.compile(r'\bt(?:_key)?\(\s*"((?:[^"\\]|\\.)*)"\s*\)')
+CITATION = re.compile(r'\bt(?:_key|_parts|_with)?\(\s*"((?:[^"\\]|\\.)*)"\s*[,)]')
 
 
 def citees() -> set[str]:
@@ -50,7 +50,7 @@ def citees() -> set[str]:
         for m in CITATION.finditer(texte):
             if m.group(1) == "…":
                 continue
-            cles.add(m.group(1).replace('\\"', '"').replace("\\\\", "\\"))
+            cles.add(m.group(1).replace("\\n", "\n").replace('\\"', '"').replace("\\\\", "\\"))
     return cles
 
 

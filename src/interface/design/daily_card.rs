@@ -48,7 +48,7 @@ pub fn DailyCard(verse: VerseOfTheDayDto) -> impl IntoView {
                     // La montagne de la marque, à la taille de l'en-tête —
                     // `ONTMountain(height: 21)` chez l'app.
                     <span aria-hidden="true" class="massif w-[21px] shrink-0"></span>
-                    "Verset du jour"
+                    {crate::interface::lang::t("Verset du jour")}
                 </p>
 
                 // **En or sur l'aubergine**, comme là-bas : `ink: ONTColors.gold`

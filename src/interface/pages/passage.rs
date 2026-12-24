@@ -568,7 +568,7 @@ pub fn Passage() -> impl IntoView {
                                         view! {
                                             <aside class="mt-20 border-t border-hairline pt-10 text-[0.92em] text-ink-soft">
                                                 <h2 class="mb-6 text-sm uppercase tracking-caps text-accent">
-                                                    "Notes de traduction"
+                                                    {crate::interface::lang::t("Notes de traduction")}
                                                 </h2>
                                                 <Blocks blocks=chapter.notes />
                                             </aside>
@@ -814,8 +814,8 @@ fn Absent() -> impl IntoView {
 
     view! {
         <Head
-            title="Passage introuvable"
-            description="Ce passage n'a pas encore été restitué."
+            title=crate::interface::lang::t("Passage introuvable")
+            description=crate::interface::lang::t("Ce passage n'a pas encore été restitué.")
             path=crate::domain::paths::bible(crate::interface::tree::current_tree())
             no_index=true
         />
@@ -823,12 +823,11 @@ fn Absent() -> impl IntoView {
         <ReadingPage
                                 corpus=true
             fil=vec![crate::interface::tree::bible_breadcrumb()]
-            kicker="Le corpus"
-            title="Ce passage n'est pas encore là"
+            kicker=crate::interface::lang::t("Le corpus")
+            title=crate::interface::lang::t("Ce passage n'est pas encore là")
         >
             <p class="text-ink-soft text-pretty">
-                "Le lien est peut-être ancien, ou l'unité n'a pas encore été traduite. \
-                 Le sommaire dit ce qui se lit aujourd'hui."
+                {crate::interface::lang::t("Le lien est peut-être ancien, ou l'unité n'a pas encore été traduite. Le sommaire dit ce qui se lit aujourd'hui.")}
             </p>
         </ReadingPage>
     }

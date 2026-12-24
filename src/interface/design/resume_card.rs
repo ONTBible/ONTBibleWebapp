@@ -102,14 +102,13 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
     view! {
         <A
             href=crate::interface::lang::href(&path)
-            attr:class="pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 \
-                 rounded-block bg-brand-ink px-4 py-4 text-on-brand-accent no-underline"
+            attr:class="pressed hover-lift hover-lift--raised mb-8 flex min-h-[4.75rem] items-center gap-4 rounded-block bg-brand-ink px-4 py-4 text-on-brand-accent no-underline"
         >
             <span class="flex-1">
                 <span
                     class="block font-heading text-base leading-snug font-semibold"
                 >
-                    "Reprendre"
+                    {crate::interface::lang::t("Reprendre")}
                 </span>
                 // Sous le hero, l'opacité plutôt qu'une encre atténuée : sur un
                 // aplat doré, `text-encre-douce` part du fond de l'**écran** et

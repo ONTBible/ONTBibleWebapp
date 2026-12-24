@@ -26,7 +26,7 @@ pub fn Occurrences(occurrences: Vec<Occurrence>) -> impl IntoView {
         <section class="mt-16">
             <h2 class="mb-2 flex items-center gap-4 text-ink-strong">
                 <span class="massif w-7 shrink-0 text-accent"></span>
-                "Dans le corpus"
+                {crate::interface::lang::t("Dans le corpus")}
             </h2>
             <p class="mb-8 text-sm text-ink-soft">
                 {if total > 1 {

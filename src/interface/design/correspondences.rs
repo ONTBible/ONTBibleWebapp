@@ -1,5 +1,8 @@
 use leptos::prelude::*;
 
+use crate::domain::lang::Lang;
+use crate::interface::lang::{current_lang, quoted, t};
+
 /// Ce qu'un mot est devenu en changeant de langue.
 ///
 /// Chaque entrée descend : l'hébreu, le grec qui l'a traduit, le français qui
@@ -77,7 +80,21 @@ pub fn Correspondence(
 
                     <span aria-hidden="true" class="my-3 block h-6 w-px bg-gold/15"></span>
 
-                    <p class="m-0 text-ink-soft">"«\u{202F}"{french}"\u{202F}»"</p>
+                    // What the word became. A Hebrew reader has no translated
+                    // word of their own: they read the same word, so the card
+                    // shows what it is heard as today (ONT Vault, 24 December
+                    // 2026).
+                    {if current_lang() == Lang::Hebrew {
+                        view! {
+                            <p class="m-0 text-ink-soft">
+                                <span class="me-2 text-sm uppercase tracking-caps">{t("Aujourd'hui")}</span>
+                                {french}
+                            </p>
+                        }
+                            .into_any()
+                    } else {
+                        view! { <p class="m-0 text-ink-soft">{quoted(&french)}</p> }.into_any()
+                    }}
                 </div>
 
                 // ── Ce que ça a coûté ────────────────────────────────────

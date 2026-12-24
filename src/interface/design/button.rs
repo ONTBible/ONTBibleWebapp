@@ -42,8 +42,7 @@ pub fn Button(
         "border border-gold/45 text-accent hover:border-gold hover:bg-gold/8"
     };
     let class = format!(
-        "lamp-hover inline-block rounded-full px-6 py-3 text-sm uppercase tracking-caps \
-         no-underline {shape}"
+        "lamp-hover inline-block rounded-full px-6 py-3 text-sm uppercase tracking-caps no-underline {shape}"
     );
     let click = move |event: leptos::ev::MouseEvent| {
         if let Some(on_click) = on_click {

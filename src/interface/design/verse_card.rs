@@ -28,7 +28,7 @@ pub fn VerseOfTheDayCard(verse: VerseOfTheDayDto) -> impl IntoView {
 
             <p class="mb-7 flex items-center gap-3 text-sm uppercase tracking-caps text-accent">
                 <span class="massif w-7 shrink-0"></span>
-                "Verset du jour"
+                {crate::interface::lang::t("Verset du jour")}
             </p>
 
             // Le verset arrive du vivier en **chaîne plate**, pas en nœuds : il

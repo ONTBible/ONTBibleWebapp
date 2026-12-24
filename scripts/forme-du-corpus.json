@@ -5,8 +5,10 @@
   "contrat",
   "fichiers",
   "genere",
+  "glossary",
   "livres",
-  "schema"
+  "schema",
+  "shemot"
  ],
  "fichier_publie": [
   "chemin",

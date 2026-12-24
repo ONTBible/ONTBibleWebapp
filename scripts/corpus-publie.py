@@ -304,6 +304,16 @@ CHAMPS_D_UN_AUTRE_TYPE = {"portee", "cible"}
 # rendre des milliers de « types » qui sont des phrases.
 PORTEURS_DE_NOEUDS = ("books", "glossary.json", "shemot.json")
 
+# Les fiches de Shem en parts, et leurs traductions : des nœuds aussi, que la
+# garde des types parcourt **récursivement**. Les parts françaises redisent
+# `shemot.json` ; les traduites, non — elles viennent de
+# `traductions/<langue>/lexique/` et ne sont nulle part ailleurs.
+#
+# La garde de **forme**, elle, ne les lit pas : une part est un objet
+# `{lemme → corps}`, et la forme se relevant par clé, chaque lemme y
+# deviendrait une étiquette. Les corps sont ceux de `shemot.json`, déjà relevé.
+PORTEURS_EN_PARTS = ("shemot", "glossary")
+
 # Le schéma de la liseuse **en vente**, que ce script ne peut pas relever seul :
 # elle vit sur `app-store`, une branche que le dépôt voisin n'a pas forcément
 # décochée. La CI la va chercher en profondeur 1 et la passe ici.
@@ -416,6 +426,9 @@ def verifier_les_types_emis() -> None:
         for fichier in fichiers:
             if fichier.exists():
                 parcourir(json.loads(fichier.read_text()))
+    for nom in PORTEURS_EN_PARTS:
+        for fichier in sorted((SOURCE / nom).rglob("*.json")):
+            parcourir(json.loads(fichier.read_text()))
 
     # Le témoin positif. Un corpus dont on ne lit **aucun** nœud passerait cette
     # garde sans rien vérifier, et son silence se lirait comme un accord — un
@@ -469,7 +482,7 @@ def verifier_les_types_emis() -> None:
 #   champ facultatif que le corpus du jour ne porte plus d'un champ retiré, et
 #   un faux refus a déjà tenu la production figée du 16 au 18 septembre.
 FORME = RACINE / "scripts" / "forme-du-corpus.json"
-CHAMPS_DU_MANIFESTE = {"schema", "genere", "fichiers", "livres", "contrat"}
+CHAMPS_DU_MANIFESTE = {"schema", "genere", "fichiers", "livres", "contrat", "shemot", "glossary"}
 CHAMPS_D_UN_FICHIER_PUBLIE = {"chemin", "empreinte", "octets"}
 
 
@@ -674,6 +687,100 @@ def verifier_l_accord_des_liseuses() -> None:
         )
 
 
+# ── Les fiches de Shem en parts, puis par langue ──────────────────────────────
+#
+# Avec les fiches de personnes, `shemot.json` passe 16 Mo. Le pipeline émet donc
+# aussi `shemot/index.json` (les entrées sans corps) et une part de corps par
+# lettre, et pour chaque langue traduite le même couple sous `shemot/<langue>/`.
+#
+# **Une carte à part dans le manifeste, et pas des clés de plus dans
+# `fichiers`.** Une app installée avant les parts ignore la clé `shemot` et
+# continue de prendre `fichiers.shemot`, qui reste publié. `schema` ne monte
+# pas : à 3, ces mêmes apps refuseraient le manifeste entier, et plus aucune
+# correction ne les atteindrait. Forme décodée par `CorpusUpdater.swift` et
+# `CorpusUpdater.kt` : `{index, parts: {part → entrée}, languages: {langue →
+# {index, parts}}}`, `languages` facultative.
+#
+# Les langues se lisent dans les **dossiers** du pipeline, jamais dans une liste
+# d'ici : une liste aurait laissé `en-GB` dehors le jour où le vault l'écrit,
+# et les lecteurs britanniques auraient gardé le français sans que rien le dise.
+LANGUE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+CLE_DE_PART = re.compile(r"^[A-Za-z0-9_-]+$")
+
+
+# Les deux couches découpées que le manifeste annonce par une carte à part.
+# `glossary/` n'a pas de racine française — le français reste
+# `fichiers.glossaire`, entier — seulement des dossiers de langue.
+DECOUPES = ("shemot", "glossary")
+
+
+def verifier_les_decoupes() -> None:
+    """Refuse un nom de langue ou de part qu'aucun client ne prendrait.
+
+    Les deux apps écartent une clé qui sortirait de son dossier (`../x`, `a/b`) :
+    la publier poserait un fichier que personne ne télécharge. Appelée avec les
+    autres gardes, **avant la première copie** — refuser au milieu laisserait
+    un dossier à moitié publié et sans manifeste.
+    """
+    for nom in DECOUPES:
+        racine = SOURCE / nom
+        if not racine.is_dir():
+            continue
+        for dossier in sorted(p for p in racine.iterdir() if p.is_dir()):
+            if not LANGUE.match(dossier.name):
+                raise Refus(f"  Dossier de langue inattendu : {nom}/{dossier.name}/")
+        for chemin in sorted(racine.rglob("*.json")):
+            if not CLE_DE_PART.match(chemin.stem):
+                raise Refus(f"  Part au nom inattendu : {chemin.relative_to(SOURCE)}")
+
+
+def publier_les_parts(source: pathlib.Path, dossier: str) -> dict | None:
+    """L'index et les parts d'un dossier, ou rien s'il n'a pas d'index."""
+    index = source / "index.json"
+    if not index.exists():
+        return None
+    parts = {
+        chemin.stem: publier(chemin.stem, chemin, dossier)
+        for chemin in sorted(source.glob("*.json"))
+        if chemin.name != "index.json"
+    }
+    return {"index": publier("index", index, dossier), "parts": parts}
+
+
+def publier_les_langues(nom: str) -> dict:
+    """`{langue → {index, parts}}` pour chaque dossier de langue de `nom/`."""
+    racine = SOURCE / nom
+    if not racine.is_dir():
+        return {}
+    langues = {}
+    for dossier in sorted(p for p in racine.iterdir() if p.is_dir()):
+        langue = publier_les_parts(dossier, f"{nom}/{dossier.name}/")
+        if langue is not None:
+            langues[dossier.name] = langue
+    return langues
+
+
+def publier_les_shemot() -> dict | None:
+    """La carte `shemot` du manifeste, ou rien si le pipeline ne découpe pas."""
+    carte = publier_les_parts(SOURCE / "shemot", "shemot/")
+    if carte is None:
+        return None
+    langues = publier_les_langues("shemot")
+    if langues:
+        carte["languages"] = langues
+    return carte
+
+
+# ── Les mots d'or traduits ────────────────────────────────────────────────────
+#
+# App #966 : le pipeline émet `glossary/<langue>/index.json` et ses parts quand
+# le vault porte des fiches traduites. La carte `glossary: {languages}` est
+# facultative, pour la raison des Shemot ; le français n'y est pas.
+def publier_le_glossaire() -> dict | None:
+    langues = publier_les_langues("glossary")
+    return {"languages": langues} if langues else None
+
+
 def main() -> None:
     if not SOURCE.exists():
         raise SystemExit(
@@ -724,6 +831,7 @@ def main() -> None:
     contrat = lire_le_contrat(manifeste_du_pipeline)
     verifier_la_forme(contrat)
     verifier_l_accord_des_liseuses()
+    verifier_les_decoupes()
 
     if SORTIE.exists():
         shutil.rmtree(SORTIE)
@@ -752,6 +860,12 @@ def main() -> None:
     }
     if contrat is not None:
         manifeste["contrat"] = contrat
+    shemot = publier_les_shemot()
+    if shemot is not None:
+        manifeste["shemot"] = shemot
+    glossaire = publier_le_glossaire()
+    if glossaire is not None:
+        manifeste["glossary"] = glossaire
     # Le manifeste se compare à la forme qu'on a déclarée — c'est ce qui rend
     # `CHAMPS_DU_MANIFESTE` vrai et non seulement écrit.
     hors_forme = set(manifeste) - CHAMPS_DU_MANIFESTE
@@ -768,6 +882,10 @@ def main() -> None:
         l["octets"] for l in livres.values()
     )
     print(f"  {len(livres)} livres, {len(fichiers)} fichiers, {total / 1024:.0f} Ko")
+    if shemot is not None:
+        langues = ", ".join(shemot.get("languages", {})) or "aucune"
+        print(f"  fiches de Shem : {len(shemot['parts'])} parts ; langues : {langues}")
+    print(f"  mots d'or traduits : {', '.join(glossaire['languages']) if glossaire else 'aucune langue'}")
     print(f"  manifeste : {len(json.dumps(manifeste)) } octets")
     print(f"  → {SORTIE}")
 

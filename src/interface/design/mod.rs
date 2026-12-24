@@ -58,6 +58,7 @@ mod grouped_list;
 mod header;
 mod hero;
 mod image;
+mod language_menu;
 mod legal_page;
 mod levels_legend;
 mod link;
@@ -72,6 +73,7 @@ mod reading_bar;
 mod reading_page;
 mod reading_settings;
 mod resume_card;
+mod rich_text;
 #[cfg(any(test, feature = "hydrate"))]
 mod sanctuary_scene;
 mod section_title;
@@ -126,6 +128,7 @@ pub use grouped_list::{
 pub use header::Header;
 pub use hero::Hero;
 pub use image::image;
+pub use language_menu::LanguageMenu;
 pub use legal_page::LegalPage;
 pub use levels_legend::LevelsLegend;
 pub use link::Link;
@@ -142,6 +145,7 @@ pub use reading_settings::{
     preferences, provide_preferences, register, ReaderSkin, ReadingSettings, SettingsControls,
 };
 pub use resume_card::ResumeCard;
+pub use rich_text::rich;
 pub use section_title::SectionTitle;
 pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;

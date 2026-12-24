@@ -78,6 +78,18 @@ pub fn href(path: &str) -> String {
     localize(path, current_lang())
 }
 
+/// A word between the quotation marks of the page's language — « âme »,
+/// “soul”, „Seele“, 「魂」.
+pub fn quoted(text: &str) -> String {
+    match current_lang() {
+        Lang::French => format!("«\u{202F}{text}\u{202F}»"),
+        Lang::Spanish => format!("«{text}»"),
+        Lang::German => format!("„{text}“"),
+        Lang::Japanese => format!("「{text}」"),
+        Lang::English | Lang::Chinese | Lang::Hebrew => format!("“{text}”"),
+    }
+}
+
 /// A sentence of the interface, in the language of the page.
 ///
 /// The key is the French sentence, as in the app's catalogue: the code keeps
@@ -89,6 +101,52 @@ pub fn t(french: &'static str) -> &'static str {
 }
 
 pub use crate::domain::lang::t_key;
+
+/// **A sentence cut around inline elements** — a link, an italic word. The key
+/// writes `{0}`, `{1}`… where they stand, and the pieces between come back in
+/// order: `Vous lisiez {0}. Reprendre ?` gives `["Vous lisiez ", ". Reprendre ?"]`.
+/// Each language may move its text around the markers, never the markers
+/// themselves — the catalogue's test holds that order.
+pub fn t_parts(french: &'static str) -> Vec<&'static str> {
+    split_at_markers(t(french))
+}
+
+/// The pieces of a sentence between its `{N}` markers.
+pub fn split_at_markers(sentence: &'static str) -> Vec<&'static str> {
+    let mut pieces = Vec::new();
+    let mut rest = sentence;
+    while let Some(start) = rest.find('{') {
+        let Some(length) = rest[start..].find('}') else {
+            break;
+        };
+        pieces.push(&rest[..start]);
+        rest = &rest[start + length + 1..];
+    }
+    pieces.push(rest);
+    pieces
+}
+
+/// A count, in the language of the page: written out in French, as the
+/// edition has always set it (« soixante-sept »), in digits everywhere else —
+/// `domain::numbers` only knows French words.
+pub fn count(n: u32, capitalized: bool) -> String {
+    match current_lang() {
+        Lang::French if capitalized => crate::domain::numbers::in_words_capitalized(n),
+        Lang::French => crate::domain::numbers::in_words(n),
+        _ => n.to_string(),
+    }
+}
+
+/// A sentence with values: each `{N}` becomes `values[N]`. By index and not by
+/// position, because a language may reorder them — Japanese counts « {1}書の
+/// うち{0}書 », the whole before the part.
+pub fn t_with(french: &'static str, values: &[String]) -> String {
+    let mut out = t(french).to_string();
+    for (index, value) in values.iter().enumerate() {
+        out = out.replace(&format!("{{{index}}}"), value);
+    }
+    out
+}
 
 /// The same lookup, for a language known without a context.
 pub fn translate(french: &'static str, lang: Lang) -> &'static str {
@@ -150,6 +208,40 @@ mod catalogue_tests {
         }
     }
 
+    /// A translation keeps its markers: a missing `{N}` loses a value, an extra
+    /// one shows its braces. `t_with` replaces them by index, so their order may
+    /// change; `t_parts` cuts by position, and its sentences keep the order.
+    #[test]
+    fn every_translation_keeps_its_markers() {
+        let markers = |sentence: &str| -> Vec<String> {
+            sentence
+                .match_indices('{')
+                .filter_map(|(at, _)| {
+                    sentence[at..]
+                        .find('}')
+                        .map(|end| sentence[at..at + end + 1].to_string())
+                })
+                .collect()
+        };
+        for (key, row) in ENTRIES {
+            let mut expected = markers(key);
+            expected.sort();
+            for translation in row {
+                let mut found = markers(translation);
+                found.sort();
+                assert_eq!(expected, found, "« {key} » → « {translation} »");
+                let mut links = crate::domain::rich_text::link_targets(key);
+                let mut kept = crate::domain::rich_text::link_targets(translation);
+                links.sort_unstable();
+                kept.sort_unstable();
+                assert_eq!(
+                    links, kept,
+                    "a translation keeps every link: « {key} » → « {translation} »"
+                );
+            }
+        }
+    }
+
     /// **Every `t("…")` of the site has its entry.** Without this, a sentence
     /// added to a page stays French under `/ja/` and nothing says so — the
     /// generator must be run again.
@@ -196,11 +288,20 @@ mod catalogue_tests {
                     walk(&path, out);
                 } else if path.extension().is_some_and(|ext| ext == "rs")
                     && !path.ends_with("catalogue.rs")
+                    // This file names the functions it looks for.
+                    && !path.ends_with("interface/lang.rs")
                 {
                     let text =
                         without_continuations(&std::fs::read_to_string(&path).unwrap_or_default());
-                    let mut rest = text.as_str();
-                    while let Some(found) = ["t(\"", "t_key(\""]
+                    // A file's tests speak about the functions, they do not
+                    // call them for the reader.
+                    let shown = ["#[cfg(test)]", "#[cfg(all(test"]
+                        .iter()
+                        .filter_map(|marker| text.find(marker))
+                        .min()
+                        .map_or(text.as_str(), |start| &text[..start]);
+                    let mut rest = shown;
+                    while let Some(found) = ["t(", "t_key(", "t_parts(", "t_with("]
                         .iter()
                         .filter_map(|needle| rest.find(needle).map(|at| (at, needle.len())))
                         .min()
@@ -211,11 +312,18 @@ mod catalogue_tests {
                         if before.is_some_and(|c| c.is_alphanumeric() || c == '_') {
                             continue;
                         }
+                        // `cargo fmt` may put the literal on the next line.
+                        let Some(opened) = rest.trim_start().strip_prefix('"') else {
+                            continue;
+                        };
                         let mut literal = String::new();
-                        let mut chars = rest.chars();
+                        let mut chars = opened.chars();
                         while let Some(c) = chars.next() {
                             match c {
-                                '\\' => literal.extend(chars.next()),
+                                '\\' => match chars.next() {
+                                    Some('n') => literal.push('\n'),
+                                    other => literal.extend(other),
+                                },
                                 '"' => break,
                                 c => literal.push(c),
                             }

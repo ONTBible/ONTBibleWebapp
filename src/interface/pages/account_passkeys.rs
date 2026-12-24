@@ -85,7 +85,7 @@ pub fn PasskeySignIn() -> impl IntoView {
                     disabled=move || busy.get()
                     class="pressed hover-lift flex items-center justify-center gap-3 rounded-full border border-accent/60 px-6 py-3 text-center text-accent disabled:opacity-60"
                 >
-                    "Se connecter avec une passkey"
+                    {crate::interface::lang::t("Se connecter avec une passkey")}
                 </button>
                 {move || {
                     message
@@ -184,7 +184,7 @@ pub fn PasskeysSection() -> impl IntoView {
         .collect();
 
     view! {
-        <SectionHeader subdued=true>"Passkeys"</SectionHeader>
+        <SectionHeader subdued=true>{crate::interface::lang::t("Passkeys")}</SectionHeader>
         <Group>
             <Transition fallback=|| ()>
                 {move || Suspend::new(async move {
@@ -216,14 +216,14 @@ pub fn PasskeysSection() -> impl IntoView {
                                                         on:click=move |_| remove(confirm_id.clone())
                                                         class="pressed shrink-0 text-[var(--ont-danger)]"
                                                     >
-                                                        "Retirer définitivement"
+                                                        {crate::interface::lang::t("Retirer définitivement")}
                                                     </button>
                                                     <button
                                                         type="button"
                                                         on:click=move |_| pending.set(None)
                                                         class="pressed shrink-0 text-ink-soft"
                                                     >
-                                                        "Annuler"
+                                                        {crate::interface::lang::t("Annuler")}
                                                     </button>
                                                 }
                                                     .into_any()
@@ -235,7 +235,7 @@ pub fn PasskeysSection() -> impl IntoView {
                                                         on:click=move |_| pending.set(Some(id.clone()))
                                                         class="pressed shrink-0 text-accent"
                                                     >
-                                                        "Retirer"
+                                                        {crate::interface::lang::t("Retirer")}
                                                     </button>
                                                 }
                                                     .into_any()
@@ -260,7 +260,7 @@ pub fn PasskeysSection() -> impl IntoView {
                                     disabled=move || busy.get()
                                     class="pressed--row flex w-full items-center py-2.5 pe-4 text-start text-accent disabled:opacity-60"
                                 >
-                                    "Ajouter une passkey"
+                                    {crate::interface::lang::t("Ajouter une passkey")}
                                 </button>
                             </li>
                         }
@@ -280,8 +280,7 @@ pub fn PasskeysSection() -> impl IntoView {
                         let providers = providers.clone();
                         view! {
                             <span role="alert" class="mb-2 block text-emphasis">
-                                "Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit "
-                                "dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau."
+                                {crate::interface::lang::t("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.")}
                             </span>
                             <span class="mb-2 flex flex-wrap gap-x-4 gap-y-1">
                                 {providers
@@ -298,9 +297,7 @@ pub fn PasskeysSection() -> impl IntoView {
                         }
                     })
             }}
-            "Une passkey vous connecte d'un regard ou d'un doigt — Face ID, Touch ID, ou le code "
-            "de l'appareil —, sur ce site comme dans l'app. Elle s'ajoute au compte ouvert par "
-            "Apple, Google ou GitHub, qui reste votre secours si vous la perdez."
+            {crate::interface::lang::t("Une passkey vous connecte d'un regard ou d'un doigt — Face ID, Touch ID, ou le code de l'appareil —, sur ce site comme dans l'app. Elle s'ajoute au compte ouvert par Apple, Google ou GitHub, qui reste votre secours si vous la perdez.")}
         </SectionFooter>
     }
 }

@@ -373,9 +373,7 @@ mod tests {
         let faults = raw_names(source);
         assert!(
             faults.is_empty(),
-            "un nom est peint sans passer par `title_of` ou `second_name`, donc \
-             sans le registre — le lecteur verra à cet endroit un autre nom que \
-             partout ailleurs :\n  {}",
+            "un nom est peint sans passer par `title_of` ou `second_name`, donc sans le registre — le lecteur verra à cet endroit un autre nom que partout ailleurs :\n  {}",
             faults.join("\n  ")
         );
     }
@@ -435,7 +433,7 @@ fn app_book_row(book: BookEntry) -> AnyView {
                 if written {
                     view! { <span class="tabular-figures">{verses} " v."</span> }.into_any()
                 } else {
-                    view! { <span class="upcoming">"à venir"</span> }.into_any()
+                    view! { <span class="upcoming">{crate::interface::lang::t("à venir")}</span> }.into_any()
                 }
             })
         />

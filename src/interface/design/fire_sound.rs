@@ -102,7 +102,7 @@ pub fn FireSound() -> impl IntoView {
             type="button"
             class="fire-sound fixed bottom-6 start-4 z-30 items-center gap-2 rounded-full border border-hairline bg-night/70 px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft backdrop-blur-sm lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:text-xs"
             aria-pressed=move || if on.get() { "true" } else { "false" }
-            aria-label="Le son du feu"
+            aria-label=crate::interface::lang::t("Le son du feu")
             on:click=toggle
         >
             <svg
@@ -123,7 +123,7 @@ pub fn FireSound() -> impl IntoView {
                     <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
                 </Show>
             </svg>
-            <span>{move || if on.get() { "Son" } else { "Son coupé" }}</span>
+            <span>{move || if on.get() { crate::interface::lang::t("Son") } else { crate::interface::lang::t("Son coupé") }}</span>
         </button>
     }
 }

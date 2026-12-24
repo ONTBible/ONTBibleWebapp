@@ -24,9 +24,8 @@ pub fn Lexicon() -> impl IntoView {
             // visible reste « Lexique », qui suffit à qui est arrivé.
             // « Lexique » seul ne répond à aucune recherche : c'est un mot
             // de sommaire, pas un mot de question.
-            title="Intraduisibles et noms propres hébreux"
-            description="Les intraduisibles et les noms propres hébreux de La Bible ONT — \
-                         les mots laissés debout, et pourquoi."
+            title=crate::interface::lang::t("Intraduisibles et noms propres hébreux")
+            description=crate::interface::lang::t("Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.")
             path=crate::domain::paths::lexicon(crate::interface::tree::current_tree())
         />
 
@@ -53,7 +52,7 @@ pub fn Lexicon() -> impl IntoView {
             // une fonctionnalité à décider.
             action=Some(Box::new(|| view! { <SearchButton /> }.into_any()) as leptos::children::Children)
             list=true
-            title="Lexique"
+            title=crate::interface::lang::t("Lexique")
         >
             // **Avant la première fiche, et c'est tout son propos.** La
             // translittération donne les lettres, pas les sons — et rien dans
@@ -268,9 +267,7 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
                                                             {(occurrences > 0)
                                                                 .then(|| {
                                                                     view! {
-                                                                        <span class="tabular-figures min-w-7 \
-                                                                                     text-end text-[0.78em] \
-                                                                                     text-ink-soft/70">
+                                                                        <span class="tabular-figures min-w-7 text-end text-[0.78em] text-ink-soft/70">
                                                                             {occurrences}
                                                                         </span>
                                                                     }
