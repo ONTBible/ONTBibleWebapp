@@ -146,6 +146,57 @@ impl Mesh {
         self.vertex(c, n, m);
     }
 
+    /// A quad whose corners each carry their own normal, so a round thing
+    /// shades round instead of showing its facets.
+    pub(super) fn smooth_quad(&mut self, p: [[f32; 3]; 4], n: [[f32; 3]; 4], m: Material) {
+        for i in [0, 1, 2, 0, 2, 3] {
+            self.vertex(p[i], n[i], m);
+        }
+    }
+
+    /// A body turned on a lathe about the upright through `[x, z]`: the
+    /// profile is a list of `(height, radius)` from the foot up, and each
+    /// ring's normal follows the slope of the profile there. A jar, a basin.
+    pub fn lathe(&mut self, [x, z]: [f32; 2], profile: &[(f32, f32)], m: Material) {
+        let around = |i: usize| {
+            let a = std::f32::consts::TAU * i as f32 / ROUND as f32;
+            (a.cos(), a.sin())
+        };
+        // The slope at each ring: along the profile, from its neighbours.
+        let slope = |k: usize| {
+            let (a, b) = (
+                profile[k.saturating_sub(1)],
+                profile[(k + 1).min(profile.len() - 1)],
+            );
+            let (dy, dr) = (b.0 - a.0, b.1 - a.1);
+            let length = (dy * dy + dr * dr).sqrt().max(1e-6);
+            // Outward and up: perpendicular to the profile's direction.
+            (dy / length, -dr / length)
+        };
+        for k in 0..profile.len() - 1 {
+            let ((y0, r0), (y1, r1)) = (profile[k], profile[k + 1]);
+            let ((h0, v0), (h1, v1)) = (slope(k), slope(k + 1));
+            for i in 0..ROUND {
+                let ((c0, s0), (c1, s1)) = (around(i), around(i + 1));
+                self.smooth_quad(
+                    [
+                        [x + r0 * c1, y0, z + r0 * s1],
+                        [x + r0 * c0, y0, z + r0 * s0],
+                        [x + r1 * c0, y1, z + r1 * s0],
+                        [x + r1 * c1, y1, z + r1 * s1],
+                    ],
+                    [
+                        [h0 * c1, v0, h0 * s1],
+                        [h0 * c0, v0, h0 * s0],
+                        [h1 * c0, v1, h1 * s0],
+                        [h1 * c1, v1, h1 * s1],
+                    ],
+                    m,
+                );
+            }
+        }
+    }
+
     /// A flat quad, corners in order around its edge.
     pub(super) fn quad(
         &mut self,
@@ -170,13 +221,14 @@ impl Mesh {
         };
         for i in 0..ROUND {
             let ((c0, s0), (c1, s1)) = (at(i), at(i + 1));
-            let mid = std::f32::consts::TAU * (i as f32 + 0.5) / ROUND as f32;
-            self.quad(
-                [x + radius * c1, y0, z + radius * s1],
-                [x + radius * c0, y0, z + radius * s0],
-                [x + radius * c0, y1, z + radius * s0],
-                [x + radius * c1, y1, z + radius * s1],
-                [mid.cos(), 0.0, mid.sin()],
+            self.smooth_quad(
+                [
+                    [x + radius * c1, y0, z + radius * s1],
+                    [x + radius * c0, y0, z + radius * s0],
+                    [x + radius * c0, y1, z + radius * s0],
+                    [x + radius * c1, y1, z + radius * s1],
+                ],
+                [[c1, 0.0, s1], [c0, 0.0, s0], [c0, 0.0, s0], [c1, 0.0, s1]],
                 m,
             );
             self.triangle(
@@ -244,8 +296,7 @@ impl Mesh {
             let (pa1, n1) = ring(a, ra, k + 1);
             let (pb0, _) = ring(b, rb, k);
             let (pb1, _) = ring(b, rb, k + 1);
-            let n = normalize([n0[0] + n1[0], n0[1] + n1[1], n0[2] + n1[2]]);
-            self.quad(pa0, pa1, pb1, pb0, n, m);
+            self.smooth_quad([pa0, pa1, pb1, pb0], [n0, n1, n1, n0], m);
             self.triangle(a, pa1, pa0, [-axis[0], -axis[1], -axis[2]], m);
             self.triangle(b, pb0, pb1, axis, m);
         }
@@ -647,9 +698,24 @@ fn add_court(mesh: &mut Mesh) {
             add_ox(mesh, at, [dx, dz]);
         }
     }
-    mesh.cylinder([sx, sz], 0.95, 0.74, 0.95, Material::Bronze);
-    mesh.cylinder([sx, sz], 1.3, 0.95, 1.72, Material::Bronze);
-    mesh.cylinder([sx, sz], 1.42, 1.66, 1.76, Material::Bronze);
+    // Turned, not stacked: a foot, a round belly, and a brim that flares
+    // « like the brim of a cup, like a lily blossom » (1 Kings 7:26).
+    mesh.lathe(
+        [sx, sz],
+        &[
+            (0.74, 0.9),
+            (0.86, 1.08),
+            (1.02, 1.24),
+            (1.22, 1.32),
+            (1.44, 1.34),
+            (1.6, 1.36),
+            (1.7, 1.44),
+            (1.76, 1.52),
+        ],
+        Material::Bronze,
+    );
+    // The water, dark under the brim.
+    mesh.cylinder([sx, sz], 1.38, 1.6, 1.62, Material::Bronze);
 
     // The ten stands, five on each side of the house (1 Kings 7:27–39): a
     // square base on wheels, a laver on it.

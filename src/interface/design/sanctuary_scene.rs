@@ -546,8 +546,55 @@ pub fn lishkah() -> Mesh {
             [bx + 0.09, h, z1],
             Material::Cedar,
         );
+        // The beam's ends come through the side walls, as a builder lays
+        // them: a row of dark heads under the eaves, outside.
+        mesh.cuboid(
+            [bx - 0.09, h - 0.2, z0 - t - 0.16],
+            [bx + 0.09, h, z0 - t],
+            Material::Cedar,
+        );
+        mesh.cuboid(
+            [bx - 0.09, h - 0.2, z1 + t],
+            [bx + 0.09, h, z1 + t + 0.16],
+            Material::Cedar,
+        );
         bx += 0.8;
     }
+
+    // Outside, the plaster stops above a course of dressed stone, as on
+    // every wall that rain splashes; a worn sill before the door.
+    let course = 0.55;
+    let proud = 0.05;
+    mesh.cuboid(
+        [x0 - t - proud, 0.0, z0 - t - proud],
+        [x0 - t, course, door[0]],
+        Material::Dressed,
+    );
+    mesh.cuboid(
+        [x0 - t - proud, 0.0, door[1]],
+        [x0 - t, course, z1 + t + proud],
+        Material::Dressed,
+    );
+    mesh.cuboid(
+        [x1 + t, 0.0, z0 - t - proud],
+        [x1 + t + proud, course, z1 + t + proud],
+        Material::Dressed,
+    );
+    mesh.cuboid(
+        [x0 - t - proud, 0.0, z0 - t - proud],
+        [x1 + t + proud, course, z0 - t],
+        Material::Dressed,
+    );
+    mesh.cuboid(
+        [x0 - t - proud, 0.0, z1 + t],
+        [x1 + t + proud, course, z1 + t + proud],
+        Material::Dressed,
+    );
+    mesh.cuboid(
+        [x0 - t - 0.45, 0.0, door[0] - 0.1],
+        [x0, 0.06, door[1] + 0.1],
+        Material::Dressed,
+    );
 
     // The table, the open scroll on it, the lamp, the inkwell.
     let (tx0, tx1, tz0, tz1, th) = (11.25_f32, 12.5_f32, 1.55_f32, 2.95_f32, 0.72_f32);
@@ -611,9 +658,25 @@ pub fn lishkah() -> Mesh {
 
     // Jars along the right wall, and a shelf of scrolls above them.
     for (jx, jz) in [(12.85_f32, 3.95_f32), (12.4, 4.0), (11.95, 3.95)] {
-        mesh.tube([jx, 0.0, jz], [jx, 0.28, jz], 0.1, 0.15, Material::Clay);
-        mesh.tube([jx, 0.28, jz], [jx, 0.52, jz], 0.15, 0.08, Material::Clay);
-        mesh.cylinder([jx, jz], 0.09, 0.52, 0.56, Material::Clay);
+        // A storage jar, turned: a narrow foot, a full shoulder, a neck
+        // and a rolled lip — the earthen vessel of Jeremiah 32:14.
+        mesh.lathe(
+            [jx, jz],
+            &[
+                (0.0, 0.0),
+                (0.0, 0.07),
+                (0.06, 0.11),
+                (0.18, 0.15),
+                (0.32, 0.155),
+                (0.42, 0.12),
+                (0.49, 0.075),
+                (0.53, 0.065),
+                (0.555, 0.08),
+                (0.57, 0.075),
+                (0.57, 0.0),
+            ],
+            Material::Clay,
+        );
     }
     mesh.cuboid([10.2, 1.55, z1 - 0.32], [12.9, 1.6, z1], Material::Cedar);
     for k in 0..5 {

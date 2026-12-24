@@ -524,14 +524,29 @@ void main() {
     albedo = lin(vec3(0.80, 0.71, 0.55)) * (0.85 + 0.2 * valueNoise(vLocal * 30.0));
     rough = 0.8;
   } else if (vMat == 13) {
+    // Fired clay: the wheel's rings round the body, a slip a little
+    // lighter near the lip, the fire's blush here and there.
     n = nLocal;
-    albedo = lin(vec3(0.56, 0.33, 0.21)) * (0.8 + 0.3 * valueNoise(vLocal * 18.0));
-    rough = 0.9;
+    float rings = 0.5 + 0.5 * sin(vLocal.y * 260.0 + valueNoise(vLocal * 6.0) * 3.0);
+    float blush = smoothstep(0.55, 0.85, valueNoise(vLocal * 2.2));
+    albedo = mix(lin(vec3(0.58, 0.36, 0.22)), lin(vec3(0.36, 0.24, 0.18)), blush * 0.6);
+    albedo *= (0.86 + 0.08 * rings) * (0.9 + 0.15 * valueNoise(vLocal * 18.0));
+    rough = 0.82 - 0.1 * rings;
   } else if (vMat == 14) {
-    n = triplanar(uWallColor, uWallRelief, vLocal, nLocal, 0.9, false, albedo, rough);
-    float l = dot(albedo, vec3(0.2126, 0.7152, 0.0722));
-    albedo = lin(vec3(0.72, 0.64, 0.56)) * (0.7 + 0.6 * l);
-    rough = 0.95;
+    // Lime plaster, trowelled: no joints — the stone's texture showed its
+    // courses through it — only the hand's unevenness: broad clouds, a fine
+    // grain, the damp that climbs from the floor.
+    vec3 q = vLocal;
+    float broad = 0.6 * valueNoise(q * 1.3) + 0.4 * valueNoise(q * 3.7);
+    float grain = valueNoise(q * 41.0);
+    float h0 = valueNoise(q * 2.3);
+    vec3 grad = vec3(valueNoise(q * 2.3 + vec3(0.03, 0.0, 0.0)) - h0,
+                     valueNoise(q * 2.3 + vec3(0.0, 0.03, 0.0)) - h0,
+                     valueNoise(q * 2.3 + vec3(0.0, 0.0, 0.03)) - h0) / 0.03;
+    n = normalize(nLocal - (grad - nLocal * dot(grad, nLocal)) * 0.025);
+    float damp = 1.0 - smoothstep(0.0, 0.7, q.y);
+    albedo = lin(vec3(0.62, 0.55, 0.47)) * (0.8 + 0.18 * broad + 0.06 * grain) * (1.0 - 0.28 * damp);
+    rough = 0.93;
   } else {
     n = triplanar(uFloorColor, uFloorRelief, vLocal, nLocal, 0.42, false, albedo, rough);
     albedo = tint(albedo, lin(vec3(0.48, 0.27, 0.34)));
@@ -705,6 +720,8 @@ flat in int vMat;
 #define vTag vMat
 uniform float uTime;
 uniform vec3 uCam;
+// 1 while the camera walks between rooms, 0 otherwise.
+uniform float uWalk;
 out vec4 outColor;
 // A lamp's flame: small, upright, a blue foot, a white-gold heart, and a
 // slow lean on the air.
@@ -764,7 +781,10 @@ void main() {
   float soft = smoothstep(0.0, 0.3, density) * smoothstep(0.08, 0.5, facing);
   // The foot of the flame sinks into the glow of the coals.
   soft *= smoothstep(-0.02, 0.1 + 0.08 * n1, t);
-  outColor = vec4(fire * 4.2 * flicker * soft, 0.0);
+  // Walking past an altar, its fire is seen from a step away, not through
+  // the homepage's flight: close to, it would bloom the whole screen white.
+  float near = mix(1.0, mix(0.35, 1.0, smoothstep(1.5, 7.0, distance(uCam, p))), uWalk);
+  outColor = vec4(fire * 4.2 * flicker * soft * near, 0.0);
 }
 "#;
 
@@ -1237,7 +1257,15 @@ impl Light {
                 haze: 0.25,
                 ..base
             },
-            Room::Ulam | Room::Court => base,
+            // The porch reads through its door, not through a fog: the text
+            // of the page stands over it, and a pale haze took its contrast
+            // (filmed on 24 December 2026).
+            Room::Ulam => Light {
+                sun: 0.4,
+                haze: 0.14,
+                ..base
+            },
+            Room::Court => base,
         }
     }
 
@@ -2126,8 +2154,15 @@ impl Renderer {
                     pose = m.walk.at(now, target);
                     let settled = light;
                     light = m.from.mix(&settled, scene::smoothstep(0.15, 0.85, u));
-                    light.fade = light.fade.max((u * std::f32::consts::PI).sin());
-                    if u > 0.78 && !m.shown {
+                    light.fade =
+                        light.fade.max((u * std::f32::consts::PI).sin()) * m.walk.shown(now);
+                    // Walking, the air stays clear: a haze lit by the sun
+                    // washed the whole screen pale as one went in.
+                    light.haze = light.haze.min(0.35);
+                    // And the oculus does not glare: at the porch's back,
+                    // straight ahead of whoever goes in, it burned white.
+                    light.lamp = light.lamp.min(0.35);
+                    if u > m.walk.reveal() && !m.shown {
                         m.shown = true;
                         set_root_class("temple-transit", false);
                     }
@@ -2305,6 +2340,7 @@ impl Renderer {
         p.fire.m4(gl, "uViewProj", &view_projection);
         p.fire.v3(gl, "uCam", eye);
         p.fire.f1(gl, "uTime", time);
+        p.fire.f1(gl, "uWalk", if walking { 1.0 } else { 0.0 });
         self.draw_part(&self.fires);
         self.draw_part(&self.lamp_flames);
         // The stars, behind everything, hidden by the temple and the hills.
