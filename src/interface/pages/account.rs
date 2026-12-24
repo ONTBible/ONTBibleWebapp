@@ -1885,6 +1885,16 @@ fn AppCredits() -> impl IntoView {
                 title=Box::new(|| view! { "Traduction" }.into_any())
                 value=Box::new(|| view! { "Gloire Bikouta" }.into_any())
             />
+            // The person cards (one per person of the Bible, 23 December 2026)
+            // are built from TIPNR, published by STEPBible under CC BY 4.0:
+            // the licence asks for the attribution, and the reader should know
+            // where a card gets what it says.
+            <Row
+                title=Box::new(|| view! { "Personnes" }.into_any())
+                value=Box::new(|| {
+                    view! { "TIPNR, STEPBible.org, Tyndale House Cambridge — CC BY 4.0" }.into_any()
+                })
+            />
             <Row
                 title=Box::new(|| view! { "Hébreu" }.into_any())
                 value=Box::new(|| {
