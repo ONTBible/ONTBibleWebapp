@@ -13842,6 +13842,28 @@ maintenant ces trois formes, sauf les mots cités : seule la lecture les trouve.
 | `ONTBibleWebapp` | rien à coder pour lire. La comparaison d'un titre et de son pont (`register.rs`, `fold`) ne retire pas les marques : *Řūth* et « Ruth » paraîtraient tous les deux |
 | Pinkha | les identifiants et `?v=` ne changent pas ; les textes insérés changent de graphie |
 
+## 23 décembre 2026 — les fiches disent d'où elles le savent
+
+**Ce qui traverse** : l'auteur demande de nommer les sources au lecteur. Chaque
+fiche de `lexique/` finit par une rubrique ==« D'où nous le savons »==, une puce
+par source lue, avec son lien quand il répond. Le texte hébreu et la Septante y
+sont des sources comme les autres. Ce qui n'a pas été trouvé a été retiré, ou se
+dit inconnu.
+
+==Vérifier les sources a montré des erreurs, et le document de référence les
+portait aussi== : le §2.5 et le §3 de `CLAUDE.md` sont corrigés (*berit* se coupe,
+*teshuvah* n'a son sens plein que chez les rabbins, *Ézéchiel* n'écrit jamais
+*merkavah*, *mevasser* n'a pas la racine de *basar*…), puis les gloses qui les
+répétaient.
+
+Le gras des fiches est rendu aux seuls intraduisibles déclarés.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | toutes les fiches, `CLAUDE.md`, les gloses |
+| `ONTBibleApp` | #825 : le pipeline émet les listes, et ne montre plus `## Formes` ni `## Source`. ==Elle doit atteindre `webapp` avant la fusion du vault==, sinon le site affiche les tirets des listes |
+| `ONTBibleWebapp` | rien à coder. `/fr/shemot/naḥor` se scinde en deux clés : une redirection à poser |
+
 ## 23 décembre 2026 — un intraduisible garde sa Literata, dans un titre comme dans une glose
 
 **Ce qui traverse** : dans un intertitre de lecture ou un titre de fiche, un
@@ -14032,3 +14054,33 @@ langue courante. Une langue de plus de 2 Mo gzippés n'embarque que son index.
 | `ONTBibleWebapp` | `corpus-publie.py` publie `shemot/` et `shemot/<langue>/` avec empreintes, écrit les cartes `shemot` et `shemot.languages`, garde `fichiers.shemot`, et laisse `SCHEMA_DU_MANIFESTE` à 2. Le site compile toujours `shemot.json` entier |
 | `ONTBibleTranslation` | les fiches traduites gardent la clé française, et `## Source` et `## Formes` en français ; les renvois restent dans la langue de la fiche |
 | Pinkha | lit le manifeste de `/corpus/` : deux cartes facultatives de plus, rien de retiré |
+
+## 24 décembre 2026 — l'ordre des ḥuqqot est celui que déclare l'introduction
+
+Gloire lit maintenant les ḥuqqot sur son téléphone. Il y a vu deux défauts :
+
+- la feuille d'introduction montrait au lecteur une table de noms de fichiers ;
+- l'app rangeait les ḥuqqot par ordre alphabétique, et non dans l'ordre déclaré.
+
+**Le texte.** La table d'ordre de l'introduction devient une liste numérotée.
+Chaque item commence par le titre exact d'une ḥuqqah, tel que l'écrit sa
+ligne `# `, puis dit ce qu'elle ajoute.
+
+**Le pipeline (ONTBibleApp #917, issue #916).** Le rang d'une ḥuqqah est la
+position de l'item qui commence par son titre, dans la première liste
+numérotée de l'introduction.
+
+- La comparaison se fait sur le texte brut, balisage compris, par préfixe et à
+  une frontière de mot ; le plus long titre l'emporte.
+- L'introduction garde le rang 0.
+- Une ḥuqqah que la liste ne nomme pas passe à la fin, par ordre alphabétique.
+- Le rapport signale ces ḥuqqot et les items orphelins, dans la section
+  « Chuqqot et liste d'ordre en désaccord ».
+
+> ==Le titre d'une ḥuqqah et sa ligne dans la liste d'ordre changent ensemble.==
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | fait (#917). L'ordre atteint les lecteurs au prochain paquet construit avec le pipeline de `device` |
+| `ONTBibleWebapp` | rien : le site reçoit `chuqqot.json` déjà trié |
+| `ONTBibleTranslation` | qui retouche le titre d'une ḥuqqah retouche la même ligne de la liste d'ordre ; sinon la ḥuqqah passe en fin de liste, et le rapport le dit |
