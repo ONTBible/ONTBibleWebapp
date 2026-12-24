@@ -56,6 +56,7 @@ mod grouped_list;
 mod header;
 mod hero;
 mod image;
+mod language_menu;
 mod legal_page;
 mod levels_legend;
 mod link;
@@ -120,6 +121,7 @@ pub use grouped_list::{
 pub use header::Header;
 pub use hero::Hero;
 pub use image::image;
+pub use language_menu::LanguageMenu;
 pub use legal_page::LegalPage;
 pub use levels_legend::LevelsLegend;
 pub use link::Link;

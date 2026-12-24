@@ -904,9 +904,9 @@ fn ReadingSection() -> impl IntoView {
             // seconde copie des mêmes bascules.
             <Row
                 path=Some(crate::domain::paths::settings(crate::interface::tree::current_tree()))
-                title=Box::new(|| view! { "Réglages de lecture" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Réglages de lecture")} }.into_any())
                 subtitle=Box::new(|| {
-                    view! { "Thème, fonte, taille, niveaux du texte" }.into_any()
+                    view! { {crate::interface::lang::t("Thème, fonte, taille, niveaux du texte")} }.into_any()
                 })
             />
             <Row
@@ -914,8 +914,8 @@ fn ReadingSection() -> impl IntoView {
                     "{}#versets",
                     crate::domain::paths::account(crate::interface::tree::current_tree())
                 ))
-                title=Box::new(|| view! { "Surlignages" }.into_any())
-                subtitle=Box::new(|| view! { "Ce que vous avez marqué" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Surlignages")} }.into_any())
+                subtitle=Box::new(|| view! { {crate::interface::lang::t("Ce que vous avez marqué")} }.into_any())
             />
         </Group>
         // **« Options de partage » n'y est pas**, et ce n'est pas un oubli :
@@ -985,8 +985,8 @@ fn RegistrySection() -> impl IntoView {
             <Row
                 path=Some(showcase_home())
                 external=true
-                title=Box::new(|| view! { "La Bible ONT" }.into_any())
-                subtitle=Box::new(|| view! { "Le propos, l'auteur, et ce que l'ONT n'est pas" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::current_lang().app_name()} }.into_any())
+                subtitle=Box::new(|| view! { {crate::interface::lang::t("Le propos, l'auteur, et ce que l'ONT n'est pas")} }.into_any())
             />
         </Group>
 
@@ -1150,7 +1150,7 @@ fn CorpusSection() -> impl IntoView {
     view! {
         <Group>
             <Row
-                title=Box::new(|| view! { "Livres rédigés" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Livres rédigés")} }.into_any())
                 value=Box::new(|| {
                     view! {
                         <span class="tabular-figures whitespace-nowrap">
@@ -1161,21 +1161,21 @@ fn CorpusSection() -> impl IntoView {
                 })
             />
             <Row
-                title=Box::new(|| view! { "Unités" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Unités")} }.into_any())
                 value=Box::new(|| {
                     view! { <span class="tabular-figures">{env!("CORPUS_UNITES")}</span> }
                         .into_any()
                 })
             />
             <Row
-                title=Box::new(|| view! { "Versets" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Versets")} }.into_any())
                 value=Box::new(|| {
                     view! { <span class="tabular-figures">{env!("CORPUS_VERSETS")}</span> }
                         .into_any()
                 })
             />
             <Row
-                title=Box::new(|| view! { "Entrées de lexique" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Entrées de lexique")} }.into_any())
                 value=Box::new(|| {
                     view! { <span class="tabular-figures">{env!("CORPUS_LEXIQUE")}</span> }
                         .into_any()
@@ -1213,19 +1213,19 @@ fn Credits() -> impl IntoView {
         <SectionHeader subdued=true>{crate::interface::lang::t("Crédits")}</SectionHeader>
         <Group>
             <Row
-                title=Box::new(|| view! { "Traduction" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Traduction")} }.into_any())
                 value=Box::new(|| view! { "Gloire Bikouta" }.into_any())
             />
             <Row
-                title=Box::new(|| view! { "Corps du texte" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Corps du texte")} }.into_any())
                 value=Box::new(|| view! { "Literata — OFL" }.into_any())
             />
             <Row
-                title=Box::new(|| view! { "Titres" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Titres")} }.into_any())
                 value=Box::new(|| view! { "Jost — OFL" }.into_any())
             />
             <Row
-                title=Box::new(|| view! { "Hébreu" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Hébreu")} }.into_any())
                 value=Box::new(|| view! { "Ezra SIL — OFL" }.into_any())
             />
         </Group>
@@ -1284,15 +1284,16 @@ pub fn AccountBody() -> impl IntoView {
             <Group>
                 <Row
                     path=Some(crate::domain::paths::settings(crate::interface::tree::current_tree()))
-                    title=Box::new(|| view! { "Réglages de lecture" }.into_any())
+                    title=Box::new(|| view! { {crate::interface::lang::t("Réglages de lecture")} }.into_any())
                 />
                 <Row
                     path=Some(crate::domain::paths::highlights(crate::interface::tree::current_tree()))
-                    title=Box::new(|| view! { "Surlignages" }.into_any())
+                    title=Box::new(|| view! { {crate::interface::lang::t("Surlignages")} }.into_any())
                 />
             </Group>
 
             <RegistrySection />
+            <crate::interface::design::LanguageMenu />
             <AppCorpus />
             <AppCredits />
         </div>
@@ -1808,9 +1809,9 @@ fn AdministrationSection() -> impl IntoView {
                             <Group>
                                 <Row
                                     path=Some(crate::domain::paths::administration())
-                                    title=Box::new(|| view! { "Registre des droits" }.into_any())
+                                    title=Box::new(|| view! { {crate::interface::lang::t("Registre des droits")} }.into_any())
                                     subtitle=Box::new(|| {
-                                        view! { "Qui porte quel droit" }.into_any()
+                                        view! { {crate::interface::lang::t("Qui porte quel droit")} }.into_any()
                                     })
                                 />
                             </Group>
@@ -1827,7 +1828,7 @@ fn AppCorpus() -> impl IntoView {
     view! {
         <Group>
             <Row
-                title=Box::new(|| view! { "Slots rédigés" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Slots rédigés")} }.into_any())
                 value=Box::new(|| {
                     view! {
                         <span class="tabular-figures whitespace-nowrap">
@@ -1838,14 +1839,14 @@ fn AppCorpus() -> impl IntoView {
                 })
             />
             <Row
-                title=Box::new(|| view! { "Versets" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Versets")} }.into_any())
                 value=Box::new(|| {
                     view! { <span class="tabular-figures">{env!("CORPUS_VERSETS")}</span> }
                         .into_any()
                 })
             />
             <Row
-                title=Box::new(|| view! { "Entrées de lexique" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Entrées de lexique")} }.into_any())
                 value=Box::new(|| {
                     view! { <span class="tabular-figures">{env!("CORPUS_LEXIQUE")}</span> }
                         .into_any()
@@ -1870,7 +1871,7 @@ fn AppCredits() -> impl IntoView {
         <SectionHeader subdued=true>{crate::interface::lang::t("Crédits")}</SectionHeader>
         <Group>
             <Row
-                title=Box::new(|| view! { "Traduction" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Traduction")} }.into_any())
                 value=Box::new(|| view! { "Gloire Bikouta" }.into_any())
             />
             // The person cards (one per person of the Bible, 23 December 2026)
@@ -1878,13 +1879,13 @@ fn AppCredits() -> impl IntoView {
             // the licence asks for the attribution, and the reader should know
             // where a card gets what it says.
             <Row
-                title=Box::new(|| view! { "Personnes" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Personnes")} }.into_any())
                 value=Box::new(|| {
                     view! { "TIPNR, STEPBible.org, Tyndale House Cambridge — CC BY 4.0" }.into_any()
                 })
             />
             <Row
-                title=Box::new(|| view! { "Hébreu" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Hébreu")} }.into_any())
                 value=Box::new(|| {
                     view! {
                         "Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — SIL Open Font License"
@@ -1893,11 +1894,11 @@ fn AppCredits() -> impl IntoView {
                 })
             />
             <Row
-                title=Box::new(|| view! { "Titres" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Titres")} }.into_any())
                 value=Box::new(|| view! { "Jost — OFL" }.into_any())
             />
             <Row
-                title=Box::new(|| view! { "Corps du texte" }.into_any())
+                title=Box::new(|| view! { {crate::interface::lang::t("Corps du texte")} }.into_any())
                 value=Box::new(|| view! { "Literata — OFL" }.into_any())
             />
         </Group>
