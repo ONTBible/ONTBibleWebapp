@@ -32,6 +32,51 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "。翻译仍在进行中。",
     ]),
     // site
+    ("175 av.", [
+        "175 BCE",
+        "175 a. C.",
+        "175 v. Chr.",
+        "175 לפנה״ס",
+        "前175年",
+        "公元前175年",
+    ]),
+    // site
+    ("312 av.", [
+        "312 BCE",
+        "312 a. C.",
+        "312 v. Chr.",
+        "312 לפנה״ס",
+        "前312年",
+        "公元前312年",
+    ]),
+    // site
+    ("332 av.", [
+        "332 BCE",
+        "332 a. C.",
+        "332 v. Chr.",
+        "332 לפנה״ס",
+        "前332年",
+        "公元前332年",
+    ]),
+    // site
+    ("586 av.", [
+        "586 BCE",
+        "586 a. C.",
+        "586 v. Chr.",
+        "586 לפנה״ס",
+        "前586年",
+        "公元前586年",
+    ]),
+    // site
+    ("==Yehudah== tombe, le Temple brûle, la population lettrée part en exil. L'araméen s'installe comme langue parlée. Pour la première fois, la langue du texte cesse d'être la langue de tous les jours : l'hébreu devient une langue qu'on apprend.", [
+        "==Yehudah== falls, the Temple burns, the literate population goes into exile. Aramaic settles in as the spoken language. For the first time, the language of the text stops being the everyday language: Hebrew becomes a language one learns.",
+        "==Yehudah== cae, el Templo arde, la población letrada parte al exilio. El arameo se instala como lengua hablada. Por primera vez, la lengua del texto deja de ser la lengua de todos los días: el hebreo se convierte en una lengua que se aprende.",
+        "==Yehudah== fällt, der Tempel brennt, die gebildete Bevölkerung geht ins Exil. Das Aramäische setzt sich als gesprochene Sprache durch. Zum ersten Mal hört die Sprache des Textes auf, die Alltagssprache zu sein: Das Hebräische wird eine Sprache, die man lernt.",
+        "ממלכת ==Yehudah== נופלת, המקדש עולה באש, האוכלוסייה המשכילה יוצאת לגלות. הארמית מתבססת כשפה המדוברת. לראשונה, שפת הכתוב חדלה להיות שפת היומיום: העברית נעשית שפה שלומדים.",
+        "==Yehudah==は倒れ、神殿は燃え、読み書きのできる人々は捕囚として去ります。アラム語が話し言葉として根づきます。初めて、本文の言語が日常の言語ではなくなります。ヘブライ語は学ぶ言語になります。",
+        "==Yehudah== 陷落，圣殿被焚，有学识的人被流放。阿拉米语作为口语扎下根来。文本的语言第一次不再是日常的语言：希伯来语成了一门要学的语言。",
+    ]),
+    // site
     ("Accessibilité", [
         "Accessibility",
         "Accesibilidad",
@@ -66,6 +111,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הוספת שם",
         "名前を追加",
         "添加您的名字",
+    ]),
+    // site
+    ("Alexandre, et le grec comme langue du monde", [
+        "Alexander, and Greek as the language of the world",
+        "Alejandro, y el griego como lengua del mundo",
+        "Alexander, und das Griechische als Sprache der Welt",
+        "אלכסנדר, והיוונית כשפת העולם",
+        "アレクサンドロス、そして世界の言語としてのギリシア語",
+        "亚历山大，以及作为世界语言的希腊语",
     ]),
     // site
     ("Aller à une lettre", [
@@ -104,6 +158,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "帮助",
     ]),
     // site
+    ("Au commencement, Dieu créa les cieux et la terre.", [
+        "In the beginning God created the heaven and the earth.",
+        "En el principio crió Dios los cielos y la tierra.",
+        "Am Anfang schuf Gott Himmel und Erde.",
+        "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃",
+        "はじめに神は天と地とを創造された。",
+        "起初，神创造天地。",
+    ]),
+    // site
+    ("Au {{Sheʾol|sheʾol}}, les morts sont morts. Dans l'Hadès grec, les âmes des morts sont vivantes. D'un trait de plume, des morts sont devenus des vivants — et le lieu du silence est devenu, par le latin *infernus*, un lieu de tourment. On descend au {{Sheʾol|sheʾol}} ; on ne s'en envole pas.", [
+        "In {{Sheʾol|sheʾol}}, the dead are dead. In the Greek Hades, the souls of the dead are alive. With a stroke of the pen, the dead became the living — and the place of silence became, through the Latin *infernus*, a place of torment. One goes down to {{Sheʾol|sheʾol}}; one does not fly away from it.",
+        "En el {{Sheʾol|sheʾol}}, los muertos están muertos. En el Hades griego, las almas de los muertos están vivas. De un plumazo, unos muertos se convirtieron en vivos — y el lugar del silencio se convirtió, por el latín *infernus*, en un lugar de tormento. Se desciende al {{Sheʾol|sheʾol}}; no se sale volando de él.",
+        "Im {{Sheʾol|sheʾol}} sind die Toten tot. Im griechischen Hades sind die Seelen der Toten lebendig. Mit einem Federstrich wurden Tote zu Lebenden — und der Ort der Stille wurde, über das lateinische *infernus*, zu einem Ort der Qual. In den {{Sheʾol|sheʾol}} steigt man hinab; man fliegt nicht aus ihm davon.",
+        "ב־{{Sheʾol|sheʾol}}, המתים מתים. בהאדס היווני, נפשות המתים חיות. במחי עט, מתים נעשו חיים – ומקום הדממה נעשה, דרך ה־*infernus* הלטיני, מקום של ייסורים. יורדים אל ה־{{Sheʾol|sheʾol}}; משם לא ממריאים.",
+        "{{Sheʾol|sheʾol}}では、死者は死んでいます。ギリシアのハデスでは、死者の魂は生きています。ペンの一振りで、死者は生きた者になりました — そして沈黙の場所は、ラテン語の*infernus*を通って、責め苦の場所になりました。人は{{Sheʾol|sheʾol}}に下ります。そこから飛び立つのではありません。",
+        "在 {{Sheʾol|sheʾol}} 里，死人是死的。在希腊的哈得斯里，死人的灵魂是活的。一笔之间，死人成了活人——而沉默之地经由拉丁语的 *infernus*，成了受苦之地。人下到 {{Sheʾol|sheʾol}}；人不从那里飞走。",
+    ]),
+    // site
     ("Aucun cookie. Aucun traceur. Aucune mesure d'audience. Aucun service tiers n'est appelé depuis vos pages : les fontes et les images sont servies par ce domaine, pas par un réseau de diffusion.", [
         "No cookies. No trackers. No audience measurement. No third-party service is called from your pages: fonts and images are served by this domain, not by a content delivery network.",
         "Ninguna cookie. Ningún rastreador. Ninguna medición de audiencia. Sus páginas no llaman a ningún servicio de terceros: las fuentes y las imágenes las sirve este dominio, no una red de distribución de contenidos.",
@@ -122,6 +194,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "不承诺回复时限。这个项目由一个人承担，宣称随时有人值守，就是许下一个忙碌的月份便会打破的承诺。收到的每一封都会读。",
     ]),
     // site
+    ("Aucune catégorie théologique protestante ou catholique, aucune catégorie philosophique grecque, aucune catégorie morale moderne n'entre dans une glose. Chacune se fonde exclusivement sur la sémantique hébraïque, le contexte proche-oriental et la logique fonctionnelle du cosmos. Et la règle a un corollaire opératoire : si une explication exige une catégorie extérieure, c'est le signal qu'elle est fausse.", [
+        "No Protestant or Catholic theological category, no Greek philosophical category, no modern moral category enters a gloss. Each one rests exclusively on Hebrew semantics, the Near Eastern context and the functional logic of the cosmos. And the rule has an operational corollary: if an explanation requires an outside category, that is the signal it is wrong.",
+        "Ninguna categoría teológica protestante o católica, ninguna categoría filosófica griega, ninguna categoría moral moderna entra en una glosa. Cada una se funda exclusivamente en la semántica hebrea, el contexto del Próximo Oriente y la lógica funcional del cosmos. Y la regla tiene un corolario operativo: si una explicación exige una categoría exterior, es la señal de que es falsa.",
+        "Keine protestantische oder katholische theologische Kategorie, keine griechische philosophische Kategorie, keine moderne moralische Kategorie kommt in eine Glosse. Jede stützt sich ausschließlich auf die hebräische Semantik, den altorientalischen Kontext und die funktionale Logik des Kosmos. Und die Regel hat eine praktische Folgerung: Verlangt eine Erklärung eine äußere Kategorie, ist das das Zeichen, dass sie falsch ist.",
+        "שום קטגוריה תאולוגית פרוטסטנטית או קתולית, שום קטגוריה פילוסופית יוונית, שום קטגוריה מוסרית מודרנית אינה נכנסת לביאור. כל ביאור נשען אך ורק על הסמנטיקה העברית, על ההקשר של המזרח הקדום ועל ההיגיון של התפקידים בקוסמוס. ולכלל יש נגזרת מעשית: אם הסבר דורש קטגוריה חיצונית, זה הסימן שהוא שגוי.",
+        "プロテスタントやカトリックの神学の範疇、ギリシア哲学の範疇、現代の道徳の範疇は、どれも注解に入りません。どの注解も、ヘブライ語の意味論、古代オリエントの文脈、宇宙の機能的な論理だけに基づいています。そしてこの規則には実用的な系があります。ある説明が外の範疇を必要とするなら、それはその説明が誤っているしるしです。",
+        "任何新教或天主教的神学范畴、任何希腊哲学范畴、任何现代道德范畴，都不进入注解。每条注解都只以希伯来语义、近东语境和宇宙的功能逻辑为根据。这条规则有一个实用的推论：一个解释若需要一个外来范畴，那就说明它错了。",
+    ]),
+    // site
     ("Aucune couleur n'est écrite en blanc ou noir en dur, et rien dans la configuration ne force le thème clair : l'application suit le système. La liseuse propose en plus quatre peaux — parchemin, clair, sombre, mystique.", [
         "No color is hard-coded as white or black, and nothing in the configuration forces the light theme: the app follows the system. The reading view also offers four themes — Parchment, Light, Dark, Mystique.",
         "Ningún color está fijado en blanco o negro en el código, y nada en la configuración fuerza el tema claro: la aplicación sigue al sistema. La vista de lectura ofrece además cuatro temas — Pergamino, Claro, Oscuro, Mystique.",
@@ -129,6 +210,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אף צבע לא מוגדר בקוד כלבן או כשחור, ושום דבר בתצורה לא כופה את ערכת הנושא הבהירה: האפליקציה עוקבת אחרי המערכת. בנוסף, תצוגת הקריאה מציעה ארבע ערכות מראה — קלף, בהיר, כהה, Mystique.",
         "白や黒をハードコードした色はひとつもなく、設定で明るいテーマを強制する箇所もありません。アプリはシステムの設定に従います。さらにリーダーでは、羊皮紙、ライト、ダーク、Mystiqueの4つのスキンを選べます。",
         "没有任何颜色被硬编码为白色或黑色，配置中也没有任何地方强制使用浅色主题：应用跟随系统设置。阅读器另外提供四种外观——羊皮纸、浅色、深色、Mystique。",
+    ]),
+    // site
+    ("Aucune influence extérieure", [
+        "No outside influence",
+        "Ninguna influencia exterior",
+        "Kein äußerer Einfluss",
+        "שום השפעה מבחוץ",
+        "外からの影響はいっさいない",
+        "不受任何外来影响",
+    ]),
+    // site
+    ("Aujourd'hui", [
+        "Today",
+        "Hoy",
+        "Heute",
+        "היום",
+        "今日",
+        "今天",
     ]),
     // app
     ("Bible", [
@@ -176,6 +275,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "这是最有帮助的。翻译仍在进行中，多一双眼睛胜过多一次校对。",
     ]),
     // site
+    ("C'est le mécanisme, et il n'a rien de violent : on garde le texte, on garde les fêtes, on garde le Temple — et l'on change la façon de penser ce qu'on garde. Voilà pourquoi la chose ne s'est vue de personne. Il n'y a pas eu de rupture à dater. Il y a eu une traduction, puis une école, puis un vocabulaire, puis un cadre.", [
+        "That is the mechanism, and there is nothing violent about it: you keep the text, you keep the feasts, you keep the Temple — and you change the way you think about what you keep. That is why no one saw it happen. There was no rupture to date. There was a translation, then a school, then a vocabulary, then a frame.",
+        "Ese es el mecanismo, y no tiene nada de violento: se conserva el texto, se conservan las fiestas, se conserva el Templo — y se cambia la manera de pensar lo que se conserva. Por eso nadie lo vio. No hubo ruptura que fechar. Hubo una traducción, luego una escuela, luego un vocabulario, luego un marco.",
+        "Das ist der Mechanismus, und er hat nichts Gewaltsames: Man behält den Text, man behält die Feste, man behält den Tempel — und man ändert die Art, wie man das Behaltene denkt. Deshalb hat es niemand gesehen. Es gab keinen Bruch zu datieren. Es gab eine Übersetzung, dann eine Schule, dann einen Wortschatz, dann einen Rahmen.",
+        "זה המנגנון, ואין בו שום אלימות: שומרים את הכתוב, שומרים את החגים, שומרים את המקדש – ומשנים את הדרך לחשוב על מה ששומרים. לכן איש לא ראה את הדבר. לא היה שבר שאפשר לתארך. היה תרגום, אחר כך בית ספר, אחר כך אוצר מילים, אחר כך מסגרת.",
+        "これが仕組みであり、そこに暴力的なところは何もありません。本文は残し、祭りは残し、神殿は残す — そして残したものを考える仕方を変えるのです。だから誰にも見えなかったのです。年代を定められる断絶はありませんでした。一つの翻訳があり、次に学校が、次に語彙が、次に枠組みがありました。",
+        "机制就是这样，毫无暴力可言：保留文本，保留节期，保留圣殿——却改变了思考所保留之物的方式。所以没有人看见这件事。没有可以断代的决裂。先有一个译本，然后是一种教育，然后是一套词汇，然后是一个框架。",
+    ]),
+    // site
+    ("C'est le reproche le plus fréquent, et il est légitime : laisser des mots en hébreu ressemble à de l'obscurantisme, ou à une façon de se rendre intéressant. La réponse tient en une observation.", [
+        "It is the most frequent objection, and it is legitimate: leaving words in Hebrew looks like obscurantism, or like a way of making oneself interesting. The answer fits in one observation.",
+        "Es el reproche más frecuente, y es legítimo: dejar palabras en hebreo parece oscurantismo, o una manera de hacerse el interesante. La respuesta cabe en una observación.",
+        "Es ist der häufigste Vorwurf, und er ist berechtigt: Wörter auf Hebräisch stehen zu lassen sieht nach Obskurantismus aus oder nach einem Mittel, sich interessant zu machen. Die Antwort passt in eine Beobachtung.",
+        "זו הביקורת הנפוצה ביותר, והיא לגיטימית: להשאיר בתרגום מילים בעברית נראה כמו ערפול מכוון, או כמו דרך לעשות רושם. התשובה נשענת על הבחנה אחת.",
+        "これは最もよく聞かれる非難で、もっともなものです。語をヘブライ語のまま残すのは、蒙昧主義か、気を引くためのやり方に見えます。答えは一つの観察に尽きます。",
+        "这是最常听到的批评，也是正当的：把词留在希伯来语里，看上去像蒙昧主义，或是故弄玄虚。回答只需一个观察。",
+    ]),
+    // site
     ("C'est pourquoi la fiche Mac porte **une case de moins** : le serveur d'Apple rend huit attributs pour le Mac et neuf pour l'iPhone et l'iPad. La case du texte agrandi n'y existe pas. **Ce n'est pas un manque de l'application**, et ce n'est pas nous qui le disons : c'est ce que répond son interface de publication.", [
         "That is why the Mac listing has **one box fewer**: Apple's server returns eight attributes for the Mac and nine for iPhone and iPad. The Larger Text box does not exist there. **This is not a shortcoming of the app**, and we are not the ones saying so: it is what its publishing interface returns.",
         "Por eso la ficha de Mac tiene **una casilla menos**: el servidor de Apple devuelve ocho atributos para Mac y nueve para iPhone y iPad. La casilla de Texto más grande no existe allí. **No es una carencia de la aplicación**, y no somos nosotros quienes lo decimos: es lo que responde su interfaz de publicación.",
@@ -183,6 +300,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "לכן בדף של Mac יש **תיבה אחת פחות**: השרת של Apple מחזיר שמונה מאפיינים ל־Mac ותשעה ל־iPhone ול־iPad. התיבה של טקסט גדול יותר לא קיימת שם. **זה לא חיסרון של האפליקציה**, ולא אנחנו אומרים את זה: זו התשובה של ממשק הפרסום עצמו.",
         "そのため、Mac版のページには**項目が1つ少なく**なっています。Appleのサーバーは、Mac向けに8つ、iPhoneとiPad向けに9つの属性を返します。Macには「さらに大きな文字」の項目がありません。**アプリに欠けているわけではありません**。そう言っているのは私たちではなく、公開用インターフェイスそのものの回答です。",
         "因此，Mac 版页面**少一项**：Apple 的服务器为 Mac 返回八个属性，为 iPhone 和 iPad 返回九个。那里根本没有“更大字体”这一项。**这不是应用的缺失**，也不是我们这么说：这是其发布接口给出的答复。",
+    ]),
+    // site
+    ("C'est pourquoi une réalité qui fonctionne autrement mérite un nom à elle. Nommer, dans ce cadre, n'est pas une commodité de vocabulaire — c'est le geste qui fait exister.", [
+        "That is why a reality that works differently deserves a name of its own. Naming, in this frame, is not a convenience of vocabulary — it is the gesture that brings into existence.",
+        "Por eso una realidad que funciona de otro modo merece un nombre propio. Nombrar, en este marco, no es una comodidad de vocabulario — es el gesto que hace existir.",
+        "Deshalb verdient eine Wirklichkeit, die anders funktioniert, einen eigenen Namen. Benennen ist in diesem Rahmen keine Bequemlichkeit des Wortschatzes — es ist die Geste, die existieren lässt.",
+        "לכן מציאות שפועלת אחרת ראויה לשם משלה. לקרוא בשם, במסגרת הזאת, אינו נוחות של אוצר מילים – זו התנועה שמביאה לקיום.",
+        "だから、別の仕方で働く現実には、それ自身の名がふさわしいのです。この枠組みで名づけることは、語彙の便宜ではありません — 存在させる行為です。",
+        "所以，一个以别样方式运作的实在，配得上一个属于它自己的名字。在这个框架里，命名不是词汇上的方便——是使之存在的动作。",
+    ]),
+    // site
+    ("C'est très exactement ce que le français ne sait pas faire. {{Ruaḥ|ruaḥ}} est souffle, vent et esprit — non pas tour à tour selon le passage, mais les trois *ensemble*, indissociablement. Quand le texte dit que le {{Ruaḥ|ruaḥ}} d'{{ʾElohim|ʾelohim}} couvait la face des eaux, il dit un vent qui souffle et une présence qui agit, dans le même mot et sans les distinguer. Le traducteur doit choisir. Choisir, ici, c'est amputer.", [
+        "This is exactly what English cannot do. {{Ruaḥ|ruaḥ}} is breath, wind and spirit — not by turns depending on the passage, but all three *together*, inseparably. When the text says that the {{Ruaḥ|ruaḥ}} of {{ʾElohim|ʾelohim}} was brooding over the face of the waters, it says a wind that blows and a presence that acts, in the same word and without distinguishing them. The translator has to choose. To choose, here, is to amputate.",
+        "Es exactamente lo que el español no sabe hacer. {{Ruaḥ|ruaḥ}} es aliento, viento y espíritu — no por turnos según el pasaje, sino los tres *juntos*, indisociablemente. Cuando el texto dice que el {{Ruaḥ|ruaḥ}} de {{ʾElohim|ʾelohim}} incubaba sobre la faz de las aguas, dice un viento que sopla y una presencia que actúa, en la misma palabra y sin distinguirlos. El traductor tiene que elegir. Elegir, aquí, es amputar.",
+        "Genau das kann das Deutsche nicht. {{Ruaḥ|ruaḥ}} ist Atem, Wind und Geist — nicht abwechselnd je nach Stelle, sondern alle drei *zugleich*, untrennbar. Wenn der Text sagt, dass der {{Ruaḥ|ruaḥ}} von {{ʾElohim|ʾelohim}} über der Fläche der Wasser brütete, sagt er einen Wind, der weht, und eine Gegenwart, die wirkt, im selben Wort und ohne sie zu unterscheiden. Der Übersetzer muss wählen. Wählen heißt hier amputieren.",
+        "זה בדיוק מה שהצרפתית אינה יודעת לעשות. {{Ruaḥ|ruaḥ}} היא נשימה, משב רוח ונוכחות רוחנית – לא לסירוגין לפי הקטע, אלא שלושתן *יחד*, בלי הפרדה. כשהכתוב אומר שה־{{Ruaḥ|ruaḥ}} של {{ʾElohim|ʾelohim}} מרחפת על פני המים, הוא אומר רוח שנושבת ונוכחות שפועלת, באותה מילה ובלי להבחין ביניהן. המתרגם חייב לבחור. לבחור, כאן, פירושו לקטוע.",
+        "これこそ日本語にできないことです。{{Ruaḥ|ruaḥ}}は息であり、風であり、霊です — 箇所によって交互にではなく、三つが*同時に*、切り離せずに。本文が{{ʾElohim|ʾelohim}}の{{Ruaḥ|ruaḥ}}が水の面を覆っていたと言うとき、それは吹く風と働く臨在とを、一つの語で、区別せずに言っています。訳す人は選ばなければなりません。ここで選ぶとは、切り落とすことです。",
+        "这恰恰是中文做不到的。{{Ruaḥ|ruaḥ}} 是气息、风和灵——不是依经文轮流是其中一个，而是三者*同时*，不可分离。文本说 {{ʾElohim|ʾelohim}} 的 {{Ruaḥ|ruaḥ}} 孵育在水面上时，它说的是一阵吹着的风和一个行动着的临在，在同一个词里，不加区分。译者必须选。在这里，选择就是截肢。",
+    ]),
+    // site
+    ("C'est une question grecque. Elle a un âge, un lieu, des auteurs. Et elle a laissé ses mots dans notre langue, si profondément qu'on les prend pour des outils neutres. *Substance* — ce qui se tient dessous, le socle qui reste quand tout le reste change. *Essence* — ce que la chose est en elle-même. *Matière* et *forme*. *Âme* et *corps*, deux substances de nature différente logées l'une dans l'autre.", [
+        "It is a Greek question. It has an age, a place, authors. And it has left its words in our language, so deeply that we take them for neutral tools. *Substance* — what stands underneath, the base that remains when everything else changes. *Essence* — what the thing is in itself. *Matter* and *form*. *Soul* and *body*, two substances of different natures lodged one inside the other.",
+        "Es una pregunta griega. Tiene una edad, un lugar, unos autores. Y ha dejado sus palabras en nuestra lengua, tan hondo que las tomamos por herramientas neutras. *Sustancia* — lo que está debajo, el zócalo que permanece cuando todo lo demás cambia. *Esencia* — lo que la cosa es en sí misma. *Materia* y *forma*. *Alma* y *cuerpo*, dos sustancias de naturaleza distinta alojadas la una en la otra.",
+        "Es ist eine griechische Frage. Sie hat ein Alter, einen Ort, Urheber. Und sie hat ihre Wörter in unserer Sprache hinterlassen, so tief, dass wir sie für neutrale Werkzeuge halten. *Substanz* — das, was darunter steht, der Sockel, der bleibt, wenn sich alles andere ändert. *Essenz* — das, was das Ding an sich selbst ist. *Materie* und *Form*. *Seele* und *Leib*, zwei Substanzen verschiedener Natur, die eine in der anderen untergebracht.",
+        "זו שאלה יוונית. יש לה גיל, מקום, מחברים. והיא נסעה עם השפה: מילותיה הגיעו גם אל העברית, דרך תרגומי הפילוסופיה בימי הביניים, ונטמעו בה עמוק כל כך שמתייחסים אליהן ככלים ניטרליים. *סובסטנציה* – בעברית של הפילוסופים \"עצם\", בלטינית \"מה שעומד מתחת\", הבסיס שנשאר כשכל השאר משתנה. *מהות* – מה שהדבר הוא כשלעצמו. *חומר* ו*צורה*. *גוף* ו*נפש*, שתי סובסטנציות שונות בטבען, האחת שוכנת בתוך השנייה.",
+        "これはギリシアの問いです。年代があり、場所があり、書き手がいます。そしてこの問いは私たちの言葉に語を残しました。あまりに深く入り込んだので、中立な道具だと思われているほどです。*実体* — 下に立つもの、ほかのすべてが変わっても残る土台。*本質* — そのもの自体が何であるか。*質料*と*形相*。*魂*と*体*、本性の異なる二つの実体が、一方が他方の中に宿っている。",
+        "这是一个希腊的问题。它有年代，有地点，有作者。它把它的词语留在了我们的语言里，留得那么深，以致我们把它们当成中立的工具。*实体*——立于下面的东西，其余一切都变了还留下的底座。*本质*——事物本身是什么。*质料*和*形式*。*灵魂*和*身体*，两种本性不同的实体，一个住在另一个里面。",
+    ]),
+    // site
+    ("Car une ontologie n'est pas une opinion sur le monde. C'est ce qui décide quelles opinions sont seulement *formulables*. Elle se tient en amont du vrai et du faux : elle fixe ce qui compte comme une chose, comme un événement, comme une cause — et ce qui, dit dans ses termes, n'a tout simplement aucun sens.", [
+        "For an ontology is not an opinion about the world. It is what decides which opinions are even *formulable*. It stands upstream of true and false: it fixes what counts as a thing, as an event, as a cause — and what, said in its terms, simply makes no sense at all.",
+        "Porque una ontología no es una opinión sobre el mundo. Es lo que decide qué opiniones son siquiera *formulables*. Se sitúa antes de lo verdadero y lo falso: fija lo que cuenta como una cosa, como un acontecimiento, como una causa — y lo que, dicho en sus términos, sencillamente no tiene ningún sentido.",
+        "Denn eine Ontologie ist keine Meinung über die Welt. Sie entscheidet, welche Meinungen überhaupt *formulierbar* sind. Sie steht vor Wahr und Falsch: Sie legt fest, was als Ding, als Ereignis, als Ursache gilt — und was, in ihren Begriffen gesagt, schlicht keinen Sinn ergibt.",
+        "כי אונטולוגיה אינה דעה על העולם. היא מה שקובע אילו דעות בכלל *אפשר לנסח*. היא עומדת לפני האמת והשקר: היא קובעת מה נחשב לדבר, לאירוע, לסיבה – ומה, כשאומרים אותו במונחיה, פשוט אין לו שום מובן.",
+        "存在論は、世界についての意見ではないからです。どの意見が*言葉にできる*かを決めるものです。真と偽より手前にあって、何が一つのもの、一つの出来事、一つの原因として数えられるかを定めます — そして、その言葉で言うと、まったく意味をなさないものも。",
+        "因为本体论不是对世界的一种看法。它决定哪些看法*说得出来*。它站在真与假的上游：它规定什么算一个事物、一个事件、一个原因——以及什么用它的话说出来，根本毫无意义。",
     ]),
     // site
     ("Ce document dit ce qui est collecté, pourquoi, où c'est conservé et comment le faire effacer. Il vaut pour le site `ontbible.com` et pour l'application La Bible ONT.", [
@@ -212,6 +365,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "此书尚未上线",
     ]),
     // site
+    ("Ce n'est pas de la nostalgie, et ce n'est pas une croyance qu'on demande d'adopter. C'est ce qui rend le travail possible. La mécanique est encore là, intacte et vérifiable : la parole qui accomplit, le {{Shem|shem}} qui charge celui qui le porte, la racine de trois lettres qui tient un champ entier de sens. On ne ressuscite pas une langue perdue — on lit ce qui reste, et ce qui reste suffit.", [
+        "This is not nostalgia, and it is not a belief we ask you to adopt. It is what makes the work possible. The mechanics are still there, intact and verifiable: the speech that accomplishes, the {{Shem|shem}} that charges the one who bears it, the three-letter root that holds a whole field of meaning. One does not resurrect a lost language — one reads what remains, and what remains is enough.",
+        "No es nostalgia, y no es una creencia que se le pida adoptar. Es lo que hace posible el trabajo. La mecánica sigue ahí, intacta y verificable: la palabra que cumple, el {{Shem|shem}} que carga a quien lo lleva, la raíz de tres letras que sostiene todo un campo de sentido. No se resucita una lengua perdida — se lee lo que queda, y lo que queda basta.",
+        "Das ist keine Nostalgie, und es ist kein Glaube, den Sie annehmen sollen. Es ist das, was die Arbeit möglich macht. Die Mechanik ist noch da, unversehrt und überprüfbar: das Wort, das vollbringt, der {{Shem|shem}}, der den, der ihn trägt, in die Pflicht nimmt, die Wurzel aus drei Buchstaben, die ein ganzes Bedeutungsfeld hält. Man erweckt keine verlorene Sprache wieder — man liest, was bleibt, und was bleibt, genügt.",
+        "אין זו נוסטלגיה, ואין זו אמונה שמבקשים לאמץ. זה מה שמאפשר את העבודה. המכניקה עדיין שם, שלמה וניתנת לבדיקה: הדיבור שעושה את מה שהוא אומר, ה־{{Shem|shem}} שמטיל משימה על מי שנושא אותו, השורש בן שלוש האותיות שמחזיק שדה משמעות שלם. את השפה שאבדה לא מחיים – קוראים את מה שנשאר, ומה שנשאר מספיק.",
+        "これは郷愁ではありません。受け入れるよう求められる信仰でもありません。この仕事を可能にしているものです。仕組みはまだそこにあり、損なわれず、確かめることができます。成し遂げる言葉、それを担う者に務めを負わせる{{Shem|shem}}、意味の場を丸ごと保つ三文字の語根。失われた言語をよみがえらせるのではありません — 残っているものを読むのです。そして残っているもので足ります。",
+        "这不是怀旧，也不是要人接受的一种信仰。这是让这项工作成为可能的东西。机制还在那里，完好，可以查证：成就所说之事的话语，把担子放在承载者身上的 {{Shem|shem}}，撑起一整个意义场的三字母词根。我们不是复活一种失传的语言——我们读留下来的，而留下来的就够了。",
+    ]),
+    // site
     ("Ce n'est pas une imposition de théologie moderne sur le texte ancien.", [
         "It is not an imposition of modern theology on the ancient text.",
         "No es una imposición de teología moderna sobre el texto antiguo.",
@@ -219,6 +381,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אין זו כפייה של תאולוגיה מודרנית על הטקסט העתיק.",
         "古代の本文に現代の神学を押しつけるものではない。",
         "它不是把现代神学强加于古代文本。",
+    ]),
+    // site
+    ("Ce n'est pas une intuition isolée. C'est le paradigme du Temple cosmique, documenté dans tout le Proche-Orient ancien, et travaillé notamment par John H. Walton dans *The Lost World of Genesis One*. Les récits d'inauguration de temples de la région suivent la même structure : sept jours, l'installation des fonctions, puis la venue de la divinité qui y prend son repos. Le septième jour n'est pas une récupération après l'effort — c'est l'entrée en résidence.", [
+        "This is not an isolated intuition. It is the paradigm of the cosmic Temple, documented throughout the ancient Near East, and developed notably by John H. Walton in *The Lost World of Genesis One*. The temple inauguration accounts of the region follow the same structure: seven days, the installation of functions, then the coming of the deity who takes up rest there. The seventh day is not recovery after effort — it is the entry into residence.",
+        "No es una intuición aislada. Es el paradigma del Templo cósmico, documentado en todo el Próximo Oriente antiguo, y trabajado en particular por John H. Walton en *The Lost World of Genesis One*. Los relatos de inauguración de templos de la región siguen la misma estructura: siete días, la instalación de las funciones, luego la llegada de la divinidad que toma allí su reposo. El séptimo día no es una recuperación tras el esfuerzo — es la entrada en residencia.",
+        "Das ist keine vereinzelte Intuition. Es ist das Paradigma des kosmischen Tempels, im ganzen Alten Orient belegt und namentlich von John H. Walton in *The Lost World of Genesis One* erarbeitet. Die Berichte von Tempeleinweihungen der Region folgen derselben Struktur: sieben Tage, die Einsetzung der Funktionen, dann das Kommen der Gottheit, die dort ihre Ruhe nimmt. Der siebte Tag ist keine Erholung nach der Anstrengung — er ist der Einzug in die Residenz.",
+        "אין זו אינטואיציה בודדת. זו הפרדיגמה של המקדש הקוסמי, המתועדת בכל המזרח הקדום, ושנחקרה בין היתר בידי ג'ון ה. וולטון ב־*The Lost World of Genesis One*. סיפורי חנוכת המקדשים באזור הולכים לפי אותו מבנה: שבעה ימים, הצבת התפקידים, ואחר כך בואה של האלוהות, שמוצאת בו מנוחה. היום השביעי אינו התאוששות אחרי מאמץ – זו הכניסה לשכון בו.",
+        "これは孤立した直観ではありません。宇宙の神殿という範型で、古代オリエント全域で記録されており、とりわけJohn H. Waltonが*The Lost World of Genesis One*で論じています。この地域の神殿奉献の物語は同じ構造に従います。七日間、機能の設置、そして神がそこに来て休むこと。七日目は労働の後の回復ではありません — 住まいに入ることです。",
+        "这不是一个孤立的直觉。这是宇宙圣殿的范式，在整个古代近东都有记录，John H. Walton 在 *The Lost World of Genesis One* 中尤其作了阐述。这一地区的圣殿落成记述都遵循同样的结构：七天，功能的设立，然后神明降临，在其中安息。第七天不是劳累之后的恢复——而是入住。",
     ]),
     // site
     ("Ce n'est pas une panne. {0} livres sur {1} sont traduits, et une unité qui n'a pas été relue le dit — c'est délibéré. Le sommaire du [corpus]({2}) montre ce qui se lit aujourd'hui.", [
@@ -264,6 +435,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אין זה תרגום מילולי מילה במילה.",
         "一語一語の逐語訳ではない。",
         "它不是逐字逐句的字面直译。",
+    ]),
+    // site
+    ("Ce ne sont pas des nuances de traduction. Dans chaque cas, le mot d'arrivée porte une ontologie que le mot de départ n'a pas — et c'est le mot d'arrivée que nous avons hérité.", [
+        "These are not nuances of translation. In each case, the word of arrival carries an ontology that the word of departure does not have — and it is the word of arrival that we have inherited.",
+        "No son matices de traducción. En cada caso, la palabra de llegada lleva una ontología que la palabra de partida no tiene — y es la palabra de llegada la que hemos heredado.",
+        "Das sind keine Übersetzungsnuancen. In jedem Fall trägt das Zielwort eine Ontologie, die das Ausgangswort nicht hat — und geerbt haben wir das Zielwort.",
+        "אין אלה דקויות של תרגום. בכל אחד מן המקרים, מילת היעד נושאת אונטולוגיה שאין במילת המקור – ומילת היעד היא שעברה בירושה.",
+        "これは訳のニュアンスの問題ではありません。どの場合も、行き着いた語は、出発の語が持たない存在論を担っています — そして私たちが受け継いだのは、行き着いた語のほうです。",
+        "这些不是翻译上的细微差别。每一个例子里，到达的词都带着一种出发的词所没有的本体论——而我们继承下来的，正是到达的词。",
     ]),
     // site
     ("Ce passage n'a pas encore été restitué.", [
@@ -320,6 +500,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "应用和网站已经做到的、正在进行的，以及测得的两处差距——附上数据。",
     ]),
     // site
+    ("Ce que l'arbre propose n'est donc pas un supplément de connaissances. C'est une autre manière de connaître : se placer *au-dessus* de l'ordre pour le juger de façon autonome, au lieu d'y participer. Séparer, catégoriser, statuer depuis une position surplombante.", [
+        "What the tree offers is therefore not an addition of knowledge. It is another way of knowing: placing oneself *above* the order to judge it autonomously, instead of taking part in it. Separating, categorizing, ruling from an overhanging position.",
+        "Lo que el árbol propone no es, pues, un suplemento de conocimientos. Es otra manera de conocer: situarse *por encima* del orden para juzgarlo de forma autónoma, en lugar de participar en él. Separar, categorizar, dictaminar desde una posición dominante.",
+        "Was der Baum anbietet, ist also kein Mehr an Kenntnissen. Es ist eine andere Art zu erkennen: sich *über* die Ordnung zu stellen, um sie eigenmächtig zu beurteilen, statt an ihr teilzuhaben. Trennen, kategorisieren, von einer überragenden Position aus entscheiden.",
+        "מה שהעץ מציע אינו אפוא תוספת ידע. זו דרך אחרת לדעת: לעמוד *מעל* הסדר כדי לשפוט אותו באופן עצמאי, במקום להשתתף בו. להפריד, לסווג, לפסוק מעמדה של מי שמשקיף מלמעלה.",
+        "だから木が差し出すのは、知識の上乗せではありません。もう一つの知り方です。秩序に参与する代わりに、自分だけで裁くために、秩序の*上*に身を置くこと。上に立つ位置から、切り分け、範疇に分け、判定すること。",
+        "所以那棵树提供的不是多一些知识。而是另一种认识方式：把自己放在秩序*之上*，自主地评判它，而不是参与其中。从居高临下的位置去分隔、归类、裁定。",
+    ]),
+    // site
     ("Ce que l'hébreu dit directement. Rien d'ajouté.", [
         "What the Hebrew says directly. Nothing added.",
         "Lo que el hebreo dice directamente. Nada añadido.",
@@ -336,6 +525,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מה שהשדה הסמנטי העברי נשא לקוראו, והצרפתית מאבדת. הביאור מפרש את המשתמע; הוא אינו ממציא.",
         "ヘブライ語の意味の広がりが読み手に運んでいたもので、フランス語では失われるもの。暗黙のものを明らかにするだけで、何も作り出しません。",
         "希伯来语义场为其读者所承载、而法语丢失的内容。注解把隐含的说明白，不作任何杜撰。",
+    ]),
+    // site
+    ("Ce que le mot « ontologie » attrape", [
+        "What the word “ontology” catches",
+        "Lo que atrapa la palabra «ontología»",
+        "Was das Wort „Ontologie“ erfasst",
+        "מה המילה \"אונטולוגיה\" תופסת",
+        "「存在論」という言葉がとらえるもの",
+        "“本体论”这个词抓住的是什么",
     ]),
     // site
     ("Ce que le site et l'app collectent, et ce qu'ils ne collectent pas. Aucun traceur sur le site ; sur l'app, le strict nécessaire à la synchronisation.", [
@@ -365,6 +563,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "您在圣经中划的重点，可能透露您的宗教信仰。GDPR（《通用数据保护条例》）第9条将此类信息列为敏感数据，本应用正是据此设计的：",
     ]),
     // site
+    ("Ce qui avait changé, c'était le cadre. Et le cadre n'est pas ce qu'on lit — c'est ce avec quoi on lit.", [
+        "What had changed was the frame. And the frame is not what you read — it is what you read with.",
+        "Lo que había cambiado era el marco. Y el marco no es lo que se lee — es aquello con lo que se lee.",
+        "Was sich geändert hatte, war der Rahmen. Und der Rahmen ist nicht, was man liest — er ist das, womit man liest.",
+        "מה שהשתנה היה המסגרת. והמסגרת אינה מה שקוראים – היא מה שקוראים בעזרתו.",
+        "変わったのは枠組みでした。そして枠組みとは、読むものではありません — それを通して読むものです。",
+        "变了的是框架。而框架不是我们读的东西——是我们用来读的东西。",
+    ]),
+    // site
+    ("Ce qui distingue l'humain n'est pas une substance immatérielle logée en lui. C'est une charge : il est le vice-roi du cosmos, et il en répond.", [
+        "What sets the human apart is not an immaterial substance lodged within. It is a charge: he is the viceroy of the cosmos, and he answers for it.",
+        "Lo que distingue al humano no es una sustancia inmaterial alojada en él. Es un cargo: es el virrey del cosmos, y responde de él.",
+        "Was den Menschen unterscheidet, ist keine in ihm untergebrachte immaterielle Substanz. Es ist ein Auftrag: Er ist der Vizekönig des Kosmos, und er steht für ihn ein.",
+        "מה שמייחד את האדם אינו סובסטנציה לא־חומרית ששוכנת בו. זו משימה: הוא משנה למלך של הקוסמוס, והוא נושא באחריות עליו.",
+        "人を分かつものは、その内に宿る非物質の実体ではありません。務めです。人は宇宙の副王であり、その責めを負うのです。",
+        "人的独特之处不是住在他里面的一种非物质实体。而是一份职责：他是宇宙的副王，要为它负责。",
+    ]),
+    // site
+    ("Ce qui distingue l'être humain", [
+        "What sets the human being apart",
+        "Lo que distingue al ser humano",
+        "Was den Menschen unterscheidet",
+        "מה מייחד את האדם",
+        "人を他から分かつもの",
+        "人与众不同之处",
+    ]),
+    // site
+    ("Ce qui entre dans le corpus", [
+        "What enters the corpus",
+        "Lo que entra en el corpus",
+        "Was ins Korpus kommt",
+        "מה נכנס לכתבים",
+        "書物に入るもの",
+        "什么能进入经书",
+    ]),
+    // site
     ("Ce qui est synchronisé", [
         "What is synced",
         "Lo que se sincroniza",
@@ -372,6 +606,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מה מסונכרן",
         "同期されるもの",
         "同步的内容",
+    ]),
+    // site
+    ("Ce qui manque, le texte va le donner : des limites, des séparations, des rôles — et des noms.", [
+        "What is missing, the text will give: limits, separations, roles — and names.",
+        "Lo que falta, el texto lo va a dar: límites, separaciones, papeles — y nombres.",
+        "Was fehlt, wird der Text geben: Grenzen, Scheidungen, Rollen — und Namen.",
+        "את מה שחסר הכתוב עומד לתת: גבולות, הבדלות, תפקידים – ושמות.",
+        "欠けているものを、本文はこれから与えます。境界、区別、役割 — そして名を。",
+        "缺少的，文本接下来会给：界限、分隔、角色——还有名字。",
     ]),
     // site
     ("Ce réglage est **fermé par défaut**. Tant qu'il l'est, rien ne quitte votre appareil : vous êtes prévenu d'un livre, d'un chapitre ou d'un terme qui paraît à la prochaine ouverture de l'app, ou lorsque iOS la réveille.", [
@@ -410,6 +653,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "此词在词典中没有词条。",
     ]),
     // site
+    ("Ce texte ne se lit pas d'où vous êtes", [
+        "This text cannot be read from where you stand",
+        "Este texto no se lee desde donde usted está",
+        "Dieser Text lässt sich nicht von dort lesen, wo Sie stehen",
+        "את הכתוב הזה אי אפשר לקרוא מן המקום שבו אתם עומדים",
+        "この本文は、あなたの立つ場所からは読めない",
+        "这篇文本，不能从你所站的地方去读",
+    ]),
+    // site
+    ("Ce vocabulaire décide d'avance ce qu'une chose peut être. Il pose qu'il y a un dessous stable, et que la fonction n'en est qu'un accident. Il pose que l'être précède le rôle.", [
+        "This vocabulary decides in advance what a thing can be. It posits that there is a stable underneath, and that function is merely an accident of it. It posits that being precedes role.",
+        "Este vocabulario decide de antemano lo que una cosa puede ser. Plantea que hay un debajo estable, y que la función no es más que un accidente suyo. Plantea que el ser precede al papel.",
+        "Dieser Wortschatz entscheidet im Voraus, was ein Ding sein kann. Er legt fest, dass es ein stabiles Darunter gibt und dass die Funktion nur ein Akzidens davon ist. Er legt fest, dass das Sein der Rolle vorausgeht.",
+        "אוצר המילים הזה מכריע מראש מה דבר יכול להיות. הוא מניח שיש מתחת משהו יציב, ושהתפקיד אינו אלא מקרה שלו. הוא מניח שההוויה קודמת לתפקיד.",
+        "この語彙は、ものが何でありうるかを前もって決めてしまいます。安定した下層があり、機能はその偶有的なものにすぎない、と置きます。存在が役割に先立つ、と置くのです。",
+        "这套词汇事先就决定了一个事物能是什么。它设定有一个稳定的底层，而功能只是它的一个偶性。它设定存在先于角色。",
+    ]),
+    // site
     ("Ces catégories ne sont **pas** déclarées, et c'est volontaire : la barre d'Apple est que *toutes* les tâches principales passent avec la fonctionnalité. Les nôtres sont lire un verset, chercher, ouvrir la fiche d'un mot, surligner.", [
         "These categories are **not** declared, and that is deliberate: Apple's bar is that *all* main tasks work with the feature. Ours are reading a verse, searching, opening a word's entry, highlighting.",
         "Estas categorías **no** están declaradas, y es deliberado: el listón de Apple es que *todas* las tareas principales funcionen con la característica. Las nuestras son leer un versículo, buscar, abrir la ficha de una palabra, resaltar.",
@@ -444,6 +705,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הדף הזה יסביר איך הוגים את מה שכתוב. הוא עוד לא פורסם.",
         "このシートは、書かれたものの発音を説明します。まだ公開されていません。",
         "这一页将说明所写文字如何发音。尚未发布。",
+    ]),
+    // site
+    ("Cette langue porte un nom : la ==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> — la langue consacrée, mise à part, celle du sanctuaire. Et il faut être exact sur ce que nous tenons : l'hébreu du corpus n'est pas elle. Il en est le meilleur *vestige* — ce qui nous en est parvenu, et le témoin le plus complet dont on dispose.", [
+        "This language has a name: the ==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> — the consecrated language, set apart, the language of the sanctuary. And we must be exact about what we hold: the Hebrew of the corpus is not it. It is its best *vestige* — what has come down to us of it, and the most complete witness we have.",
+        "Esta lengua tiene un nombre: la ==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> — la lengua consagrada, apartada, la del santuario. Y hay que ser exactos sobre lo que tenemos: el hebreo del corpus no es ella. Es su mejor *vestigio* — lo que nos ha llegado de ella, y el testigo más completo del que disponemos.",
+        "Diese Sprache hat einen Namen: die ==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> — die geweihte, ausgesonderte Sprache, die des Heiligtums. Und wir müssen genau sein in dem, was wir in Händen halten: Das Hebräische des Korpus ist nicht sie. Es ist ihr bestes *Überbleibsel* — das, was uns von ihr erreicht hat, und der vollständigste Zeuge, über den wir verfügen.",
+        "לשפה הזאת יש שם: ==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> – השפה המקודשת, המובדלת, שפת המקדש. ויש לדייק במה שבידינו: העברית של הכתבים אינה היא. היא *השריד* הטוב ביותר שלה – מה שהגיע אלינו ממנה, והעד השלם ביותר שיש.",
+        "この言語には名があります：==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>> — 聖別された言語、取り分けられた言語、聖所の言語です。そして私たちが手にしているものについて、正確でなければなりません。書物のヘブライ語は、それそのものではありません。その最良の*名残*です — 私たちに届いたもの、手元にある最も完全な証人です。",
+        "这种语言有一个名字：==Lashon ha-Qodesh== <<לְשׁוֹן הַקֹּדֶשׁ>>——被分别为圣的语言，被分别出来的语言，圣所的语言。而对于我们手里有的东西，必须说得准确：经书里的希伯来语并不是它。它是它最好的*遗存*——传到我们手里的，是我们拥有的最完整的见证。",
     ]),
     // site
     ("Cette page dit ce qui est **mesuré**, ce qui est en cours, et ce qui ne tient pas encore. Elle ne promet rien qu'on n'ait vérifié — une page d'accessibilité qui exagère trompe exactement les gens qui en dépendent.", [
@@ -491,6 +761,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "这一部分不存在",
     ]),
     // site
+    ("Cette phrase paraît absurde en français. Le texte, lui, l'écrit noir sur blanc, dès le deuxième verset de ==Be-reʾshit== — le livre que le français appelle la Genèse :", [
+        "This sentence seems absurd in English. The text, for its part, writes it in black and white, from the second verse of ==Be-reʾshit== — the book English calls Genesis:",
+        "Esta frase parece absurda en español. El texto, en cambio, la escribe negro sobre blanco, desde el segundo versículo de ==Be-reʾshit== — el libro que el español llama Génesis:",
+        "Dieser Satz wirkt im Deutschen absurd. Der Text dagegen schreibt ihn schwarz auf weiß, schon im zweiten Vers von ==Be-reʾshit== — dem Buch, das im Deutschen Genesis oder das erste Buch Mose heißt:",
+        "בצרפתית המשפט הזה נשמע אבסורדי. הכתוב, לעומת זאת, כותב אותו שחור על גבי לבן, כבר בפסוק השני של ==Be-reʾshit== – ספר בראשית, שבצרפתית נקרא בשם יווני, Genèse:",
+        "この文は日本語では不条理に聞こえます。本文のほうは、==Be-reʾshit== — 日本語の聖書が「創世記」と呼ぶ書 — の第2節で、もうそれをはっきり書いています：",
+        "这句话在中文里听起来很荒谬。文本却白纸黑字写着，就在 ==Be-reʾshit==——中文圣经称为“创世记”的那卷书——的第二节：",
+    ]),
+    // site
     ("Cette traduction est donnée pour vous aider à lire. Seule la version française fait foi.", [
         "This translation is provided to help you read. Only the French version is legally binding.",
         "Esta traducción se ofrece para ayudarle a leer. Solo la versión francesa tiene validez jurídica.",
@@ -510,10 +789,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Chercher un mot dans La Bible ONT — dans le texte, dans les gloses, ou en hébreu. Les résultats mènent au verset.", [
-        "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
-        "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
+        "Search for a word in ONT Bible — in the text, in the glosses, or in Hebrew. Results lead to the verse.",
+        "Buscar una palabra en La Biblia ONT — en el texto, en las glosas o en hebreo. Los resultados llevan al versículo.",
         "Ein Wort in der ONT-Bibel suchen — im Text, in den Glossen oder auf Hebräisch. Die Treffer führen zum Vers.",
-        "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
+        "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
         "ONT聖書の中で語を検索 — 本文、注解、またはヘブライ語で。結果は該当の節へ導きます。",
         "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。",
     ]),
@@ -543,6 +822,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "כמו הממשק",
         "インターフェイスと同じ",
         "与界面相同",
+    ]),
+    // site
+    ("Comment on restitue", [
+        "How we restore",
+        "Cómo se restituye",
+        "Wie wir wiederherstellen",
+        "איך משחזרים",
+        "どう復元するか",
+        "怎样复原",
     ]),
     // app
     ("Comment se prononce ce qui est écrit", [
@@ -725,6 +1013,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "更多登录方式即将推出。",
     ]),
     // site
+    ("D'où cette page, et d'où son ordre. On ne peut pas juger une restitution depuis le cadre qu'elle défait. Le cadre vient donc en premier.", [
+        "Hence this page, and hence its order. A restoration cannot be judged from the frame it undoes. So the frame comes first.",
+        "De ahí esta página, y de ahí su orden. No se puede juzgar una restitución desde el marco que ella deshace. Por eso el marco va primero.",
+        "Daher diese Seite, und daher ihre Reihenfolge. Man kann eine Wiederherstellung nicht aus dem Rahmen heraus beurteilen, den sie auflöst. Deshalb kommt der Rahmen zuerst.",
+        "מכאן הדף הזה, ומכאן הסדר שלו. אי אפשר לשפוט שחזור מתוך המסגרת שהוא מפרק. לכן המסגרת באה ראשונה.",
+        "だからこのページがあり、だからこの順序なのです。復元を、それが解体する枠組みから裁くことはできません。だから枠組みが最初に来ます。",
+        "所以有这一页，所以它是这个顺序。一个复原，不能从它所拆解的框架去评判。所以框架放在最前面。",
+    ]),
+    // site
+    ("D'où la conséquence, et elle est la raison d'être de tout ce projet. Ce qui sépare l'ONT des traductions n'est pas un désaccord d'interprétation. Deux lecteurs peuvent s'accorder sur chaque mot d'une phrase, sur sa grammaire et sur son contexte, et n'avoir pas lu la même chose — parce qu'ils ne mettent pas la même réalité sous le verbe être. Le désaccord est un étage en dessous de l'interprétation, et c'est pour cela que la discussion ordinaire ne l'atteint jamais.", [
+        "Hence the consequence, and it is the reason this whole project exists. What separates the ONT from the translations is not a disagreement of interpretation. Two readers can agree on every word of a sentence, on its grammar and on its context, and not have read the same thing — because they do not put the same reality under the verb to be. The disagreement lies one floor below interpretation, and that is why ordinary discussion never reaches it.",
+        "De ahí la consecuencia, y es la razón de ser de todo este proyecto. Lo que separa la ONT de las traducciones no es un desacuerdo de interpretación. Dos lectores pueden coincidir en cada palabra de una frase, en su gramática y en su contexto, y no haber leído lo mismo — porque no ponen la misma realidad bajo el verbo ser. El desacuerdo está un piso por debajo de la interpretación, y por eso la discusión ordinaria nunca lo alcanza.",
+        "Daraus folgt etwas, und es ist der Daseinsgrund dieses ganzen Projekts. Was die ONT von den Übersetzungen trennt, ist kein Streit über die Auslegung. Zwei Leser können sich über jedes Wort eines Satzes einig sein, über seine Grammatik und seinen Kontext, und doch nicht dasselbe gelesen haben — weil sie nicht dieselbe Wirklichkeit unter das Verb sein legen. Der Streit liegt ein Stockwerk unter der Auslegung, und deshalb erreicht ihn die gewöhnliche Diskussion nie.",
+        "ומכאן התוצאה, והיא סיבת הקיום של כל הפרויקט הזה. מה שמפריד בין ה־ONT לבין התרגומים אינו מחלוקת של פרשנות. שני קוראים יכולים להסכים על כל מילה במשפט, על הדקדוק שלו ועל ההקשר שלו, ולא לקרוא את אותו הדבר – כי הם אינם שמים את אותה מציאות מתחת לפועל \"להיות\". המחלוקת נמצאת קומה אחת מתחת לפרשנות, ולכן הדיון הרגיל אינו מגיע אליה לעולם.",
+        "そこから帰結が出てきます。そしてそれが、このプロジェクト全体の存在理由です。ONTを他の翻訳から分けているのは、解釈の違いではありません。二人の読む人が、一つの文のすべての語、その文法、その文脈について一致していながら、同じものを読んでいないことがありえます — 「ある」という言葉の下に、同じ現実を置いていないからです。食い違いは解釈より一階下にあります。だから普通の議論は決してそこに届かないのです。",
+        "由此得出一个结论，它就是这整个项目存在的理由。ONT 和其他译本的分别，不是解释上的分歧。两位读者可以在一句话的每个词、它的语法和语境上都意见一致，却没有读到同一样东西——因为他们在“存在”这个词底下放的不是同一个实在。分歧在解释的下一层，所以平常的讨论永远碰不到它。",
+    ]),
+    // site
     ("Dans le corpus", [
         "In the corpus",
         "En el corpus",
@@ -732,6 +1038,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בקורפוס",
         "コーパスの中で",
         "在语料中",
+    ]),
+    // site
+    ("Demandez à n'importe qui ce qui sépare l'homme de l'animal, et vous entendrez : l'âme. C'est une réponse grecque, et le texte dit exactement le contraire.", [
+        "Ask anyone what separates man from the animal, and you will hear: the soul. That is a Greek answer, and the text says exactly the opposite.",
+        "Pregunte a cualquiera qué separa al hombre del animal, y oirá: el alma. Es una respuesta griega, y el texto dice exactamente lo contrario.",
+        "Fragen Sie irgendjemanden, was den Menschen vom Tier trennt, und Sie werden hören: die Seele. Das ist eine griechische Antwort, und der Text sagt genau das Gegenteil.",
+        "שאלו כל אחד מה מבדיל בין האדם לבהמה, ותשמעו: הנשמה. זו תשובה יוונית, והכתוב אומר בדיוק את ההפך.",
+        "人と動物を分けるものは何かと誰かに尋ねれば、こう返ってくるでしょう：魂です。これはギリシアの答えであり、本文はまさにその逆を言っています。",
+        "随便问一个人，人和动物的分别在哪里，你会听到：灵魂。这是一个希腊的答案，而文本说的恰恰相反。",
     ]),
     // site
     ("Dernière mise à jour :", [
@@ -777,6 +1092,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "לפחות שתי אותיות. אות אחת הייתה מחזירה חצי מהקורפוס.",
         "2文字以上で。1文字ではコーパスの半分が出てきます。",
         "至少两个字母。只输一个会带回半个语料。",
+    ]),
+    // site
+    ("Disons-le sans détour, parce que tout le reste en dépend. L'ontologie hébraïque antique n'est pas une curiosité culturelle qu'on restituerait par respect pour les anciens. Ce n'est pas une grille parmi d'autres, à ranger près des cosmologies exotiques. C'est la façon dont le réel fonctionne. Le reste est distorsion.", [
+        "Let us say it plainly, because everything else depends on it. Ancient Hebrew ontology is not a cultural curiosity to be restored out of respect for the ancients. It is not one grid among others, to be shelved next to exotic cosmologies. It is the way reality works. The rest is distortion.",
+        "Digámoslo sin rodeos, porque todo lo demás depende de ello. La ontología hebrea antigua no es una curiosidad cultural que se restituiría por respeto a los antiguos. No es una cuadrícula entre otras, para guardar junto a las cosmologías exóticas. Es la manera en que funciona lo real. Lo demás es distorsión.",
+        "Sagen wir es ohne Umschweife, denn alles andere hängt davon ab. Die althebräische Ontologie ist keine kulturelle Kuriosität, die man aus Respekt vor den Alten wiederherstellen würde. Sie ist kein Raster unter anderen, das man neben exotischen Kosmologien einordnet. Sie ist die Art, wie das Wirkliche funktioniert. Der Rest ist Verzerrung.",
+        "נאמר זאת בלי עקיפין, כי כל השאר תלוי בזה. האונטולוגיה העברית הקדומה אינה קוריוז תרבותי שמשחזרים מתוך כבוד לקדמונים. היא אינה עוד רשת אחת מני רבות, להניח ליד הקוסמולוגיות האקזוטיות. זו הדרך שבה המציאות פועלת. השאר עיוות.",
+        "遠回しにせず言いましょう。ほかのすべてがそこにかかっているからです。古代ヘブライの存在論は、昔の人々への敬意から復元するような文化的な珍品ではありません。異国の宇宙論の隣に並べておく、数ある格子の一つでもありません。それは現実の動き方そのものです。それ以外は歪みです。",
+        "我们直说吧，因为其余的一切都取决于此。古代希伯来本体论不是一件出于对古人的尊敬而复原的文化珍玩。它不是众多网格之一，可以和异域的宇宙观摆在一起。它就是实在运作的方式。其余的都是扭曲。",
     ]),
     // app
     ("Disposition", [
@@ -832,6 +1156,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "フランス法に準拠します。",
         "法国法律。",
     ]),
+    // site
+    ("Définir, en grec, se dit ~horismos~ — de ~horos~, la borne, la pierre plantée en limite d'un champ. Définir, c'est tracer une frontière autour d'une chose pour la séparer de ce qu'elle n'est pas. Et pour tracer une frontière, il faut se tenir *dehors*. Une langue de définition suppose donc deux choses : un réel déjà là, complet, et un locuteur en surplomb qui le découpe.", [
+        "To define, in Greek, is ~horismos~ — from ~horos~, the boundary stone, the stone planted at the edge of a field. To define is to draw a border around a thing to separate it from what it is not. And to draw a border, you must stand *outside*. A language of definition therefore assumes two things: a reality already there, complete, and a speaker standing above it who cuts it up.",
+        "Definir, en griego, se dice ~horismos~ — de ~horos~, el mojón, la piedra plantada en el límite de un campo. Definir es trazar una frontera alrededor de una cosa para separarla de lo que no es. Y para trazar una frontera hay que situarse *fuera*. Una lengua de definición supone, pues, dos cosas: una realidad ya presente, completa, y un hablante situado por encima que la recorta.",
+        "Definieren heißt auf Griechisch ~horismos~ — von ~horos~, der Grenzstein, der am Rand eines Feldes gesetzte Stein. Definieren heißt, eine Grenze um ein Ding zu ziehen, um es von dem zu trennen, was es nicht ist. Und um eine Grenze zu ziehen, muss man *draußen* stehen. Eine Sprache der Definition setzt also zweierlei voraus: ein schon vorhandenes, vollständiges Wirkliches und einen Sprecher, der darüber steht und es zerschneidet.",
+        "להגדיר, ביוונית, הוא ~horismos~ – מן ~horos~, הגבול, האבן הנעוצה בקצה השדה. להגדיר פירושו לסמן גבול סביב דבר כדי להפריד אותו ממה שאינו. וכדי לסמן גבול צריך לעמוד *בחוץ*. שפה של הגדרה מניחה אפוא שני דברים: מציאות שכבר נמצאת, שלמה, ודובר שמשקיף עליה מלמעלה ומחלק אותה.",
+        "定義することを、ギリシア語では~horismos~と言います — ~horos~、境界石、畑の境に打ち込まれた石から来ています。定義するとは、ものの周りに境界線を引き、それでないものから切り離すことです。そして境界線を引くには、*外*に立たなければなりません。だから定義の言語は二つのことを前提にしています。すでにそこにある完結した現実と、それを上から切り分ける話し手です。",
+        "“定义”在希腊语里叫 ~horismos~——来自 ~horos~，界石，立在田地边界上的石头。定义，就是在一个事物周围划一道边界，把它和它所不是的东西分开。而要划边界，人必须站在*外面*。所以一种定义的语言预设了两件事：一个已经在那里、完整的实在，和一个居高临下切分它的说话者。",
+    ]),
     // app
     ("Effacer", [
         "Clear",
@@ -842,6 +1175,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "清除",
     ]),
     // site
+    ("Elle ne lui est pas imposée. Elle est *achetée*, par le grand prêtre, avec l'argent du Temple. Et les {{kohanim}} — les prêtres du Temple — y courent : le récit de *Maccabées* les montre délaissant le service pour la palestre.", [
+        "It is not imposed on the city. It is *bought*, by the high priest, with the Temple's money. And the {{kohanim}} — the priests of the Temple — rush there: the account in *Maccabees* shows them abandoning the service for the wrestling ground.",
+        "No se le impone. Es *comprada*, por el sumo sacerdote, con el dinero del Templo. Y los {{kohanim}} — los sacerdotes del Templo — acuden corriendo: el relato de *Macabeos* los muestra abandonando el servicio por la palestra.",
+        "Sie wird ihr nicht aufgezwungen. Sie wird *gekauft*, vom Hohenpriester, mit dem Geld des Tempels. Und die {{kohanim}} — die Priester des Tempels — eilen dorthin: Der Bericht der *Makkabäer* zeigt, wie sie den Dienst für die Palästra verlassen.",
+        "היא אינה נכפית עליה. היא *נקנית*, בידי הכוהן הגדול, בכסף המקדש. וה־{{kohanim}} – כוהני המקדש – רצים לשם: הסיפור ב*ספר מקבים* מראה אותם מזניחים את עבודת המקדש למען הפלסטרה.",
+        "町はそれを押しつけられたのではありません。大祭司が神殿の金で*買った*のです。そして{{kohanim}} — 神殿の祭司たち — はそこへ駆けつけます。*マカバイ記*の物語は、彼らが務めをおろそかにして競技場へ向かう姿を描いています。",
+        "这不是强加给它的。它是被大祭司用圣殿的钱*买来*的。而 {{kohanim}}——圣殿的祭司们——蜂拥而去：*马加比书*的记述描写他们撇下圣职，奔向角力场。",
+    ]),
+    // site
     ("Elle ne touche que le texte, jamais la navigation ni ce panneau — une chrome qui grandit avec le corps mange la place où ce texte s'affiche. Le zoom du navigateur, lui, agrandit tout, et les deux se multiplient.", [
         "It touches only the text, never the navigation or this panel: chrome that grows with the body eats the room where the text is shown. The browser's zoom enlarges everything, and the two multiply.",
         "Solo toca el texto, nunca la navegación ni este panel: una interfaz que crece con el cuerpo se come el espacio donde se muestra el texto. El zoom del navegador, en cambio, lo agranda todo, y los dos se multiplican.",
@@ -849,6 +1191,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הוא נוגע רק בטקסט, לעולם לא בניווט או בחלונית הזו: ממשק שגדל עם גוף הטקסט אוכל את המקום שבו הטקסט מוצג. הזום של הדפדפן מגדיל הכול, והשניים מוכפלים זה בזה.",
         "変わるのは本文だけで、ナビゲーションやこのパネルは変わりません。本文とともに大きくなる操作部は、本文を表示する場所を奪ってしまうからです。ブラウザのズームはすべてを拡大し、二つは掛け合わされます。",
         "它只改变正文，从不改变导航和这个面板：随正文一起变大的界面，会挤占正文显示的位置。浏览器的缩放则放大一切，两者相乘。",
+    ]),
+    // site
+    ("Elle passe par le {{tselem|tselem}}. Dans tout le Proche-Orient ancien, un *tselem* est la statue d'un roi, dressée dans une province qu'il ne peut pas gouverner en personne : elle y tient sa présence et son autorité. L'être humain est le {{tselem|tselem}} d'{{ʾElohim|ʾelohim}} sur la Terre.", [
+        "It runs through the {{tselem|tselem}}. Throughout the ancient Near East, a *tselem* is the statue of a king, erected in a province he cannot govern in person: there it holds his presence and his authority. The human being is the {{tselem|tselem}} of {{ʾElohim|ʾelohim}} on the Earth.",
+        "Pasa por el {{tselem|tselem}}. En todo el Próximo Oriente antiguo, un *tselem* es la estatua de un rey, erigida en una provincia que no puede gobernar en persona: allí sostiene su presencia y su autoridad. El ser humano es el {{tselem|tselem}} de {{ʾElohim|ʾelohim}} en la Tierra.",
+        "Sie verläuft durch den {{tselem|tselem}}. Im ganzen Alten Orient ist ein *tselem* die Statue eines Königs, aufgestellt in einer Provinz, die er nicht persönlich regieren kann: Dort hält sie seine Gegenwart und seine Autorität. Der Mensch ist der {{tselem|tselem}} von {{ʾElohim|ʾelohim}} auf der Erde.",
+        "הקו עובר דרך ה־{{tselem|tselem}}. בכל המזרח הקדום, *צֶלֶם* הוא פסל של מלך, המוצב במחוז שאינו יכול למשול בו בעצמו: הפסל מחזיק שם את נוכחותו ואת סמכותו. האדם הוא ה־{{tselem|tselem}} של {{ʾElohim|ʾelohim}} על הארץ.",
+        "線は{{tselem|tselem}}を通ります。古代オリエント全域で、*tselem*とは王の像で、王が自ら治めることのできない地方に立てられ、そこで王の臨在と権威を担います。人は地における{{ʾElohim|ʾelohim}}の{{tselem|tselem}}です。",
+        "界线在 {{tselem|tselem}} 上。在整个古代近东，*tselem* 是一位君王的像，立在他无法亲自治理的省份，在那里代表他的临在和权柄。人是 {{ʾElohim|ʾelohim}} 在地上的 {{tselem|tselem}}。",
+    ]),
+    // site
+    ("En ==Be-reʾshit== 1:4, la Septante rend {{tov|tov}} par ~kalon~ — « beau ». D'un verdict d'inspection, on passe à un jugement esthétique, puis, par le latin, à un jugement moral. {{Tov|tov}} ne dit ni la beauté ni la vertu : il dit que la chose accomplit sa fonction.", [
+        "In ==Be-reʾshit== 1:4, the Septuagint renders {{tov|tov}} as ~kalon~ — “beautiful.” From a verdict of inspection, one moves to an aesthetic judgment, then, through Latin, to a moral judgment. {{Tov|tov}} says neither beauty nor virtue: it says that the thing accomplishes its function.",
+        "En ==Be-reʾshit== 1:4, la Septuaginta traduce {{tov|tov}} por ~kalon~ — «bello». De un veredicto de inspección se pasa a un juicio estético, y luego, por el latín, a un juicio moral. {{Tov|tov}} no dice ni la belleza ni la virtud: dice que la cosa cumple su función.",
+        "In ==Be-reʾshit== 1:4 gibt die Septuaginta {{tov|tov}} mit ~kalon~ wieder — „schön“. Von einem Prüfurteil geht man zu einem ästhetischen Urteil über, dann, über das Lateinische, zu einem moralischen. {{Tov|tov}} sagt weder Schönheit noch Tugend: Es sagt, dass das Ding seine Funktion erfüllt.",
+        "ב־==Be-reʾshit== 1:4, תרגום השבעים מתרגם את {{tov|tov}} ב־~kalon~ – \"יפה\". מפסק דין של בדיקה עוברים לשיפוט אסתטי, ואחר כך, דרך הלטינית, לשיפוט מוסרי. {{Tov|tov}} אינו אומר לא יופי ולא מידה טובה: הוא אומר שהדבר ממלא את תפקידו.",
+        "==Be-reʾshit== 1:4で、七十人訳は{{tov|tov}}を~kalon~ — 「美しい」 — と訳します。点検の判定から美的な判断へ、そしてラテン語を経て道徳的な判断へと移ります。{{Tov|tov}}は美も徳も言っていません。そのものが機能を果たしている、と言っているのです。",
+        "在 ==Be-reʾshit== 1:4，七十士译本把 {{tov|tov}} 译成 ~kalon~——“美”。从一个验收的判定，变成一个审美的判断，再经由拉丁语变成一个道德的判断。{{Tov|tov}} 说的既不是美，也不是德：它说的是这东西完成了它的功能。",
     ]),
     // site
     ("En utilisant le site `ontbible.com` ou l'application La Bible ONT, vous acceptez ce qui suit.", [
@@ -868,6 +1228,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "保存",
         "存储",
     ]),
+    // site
+    ("Entrer dans le corpus", [
+        "Enter the corpus",
+        "Entrar en el corpus",
+        "Ins Korpus eintreten",
+        "להיכנס לכתבים",
+        "書物に入る",
+        "进入经书",
+    ]),
     // app
     ("Entrées de lexique", [
         "Lexicon entries",
@@ -876,6 +1245,51 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ערכי מילון",
         "辞典の項目",
         "词典条目",
+    ]),
+    // site
+    ("Et c'est le bon cadre", [
+        "And it is the right frame",
+        "Y es el marco correcto",
+        "Und es ist der richtige Rahmen",
+        "וזו המסגרת הנכונה",
+        "そして、それが正しい枠組みである",
+        "而它就是对的框架",
+    ]),
+    // site
+    ("Et cela tient à une différence plus profonde encore, qui touche la façon dont chaque langue *porte* le sens. Le grec — et le français après lui — *analyse*. Le mot vient d'~analusis~, délier, défaire en éléments séparés. Une pensée qui analyse multiplie les mots pour multiplier les distinctions, et chaque mot occupe alors une case close : le grec a ~erōs~, ~philia~ et ~agapē~ là où nous disons l'amour, ~chronos~ et ~kairos~ là où nous disons le temps. L'ensemble forme une grille, et la précision vient de la finesse du découpage.", [
+        "And this rests on a deeper difference still, which touches the way each language *carries* meaning. Greek — and English after it — *analyzes*. The word comes from ~analusis~, to untie, to undo into separate elements. A thought that analyzes multiplies words to multiply distinctions, and each word then occupies a closed box: Greek has ~erōs~, ~philia~ and ~agapē~ where we say love, ~chronos~ and ~kairos~ where we say time. The whole forms a grid, and precision comes from the fineness of the cutting.",
+        "Y esto se debe a una diferencia más profunda aún, que toca el modo en que cada lengua *lleva* el sentido. El griego — y el español después de él — *analiza*. La palabra viene de ~analusis~, desatar, deshacer en elementos separados. Un pensamiento que analiza multiplica las palabras para multiplicar las distinciones, y cada palabra ocupa entonces una casilla cerrada: el griego tiene ~erōs~, ~philia~ y ~agapē~ donde nosotros decimos amor, ~chronos~ y ~kairos~ donde decimos tiempo. El conjunto forma una cuadrícula, y la precisión viene de la finura del recorte.",
+        "Und das hängt an einem noch tieferen Unterschied, der berührt, wie jede Sprache Bedeutung *trägt*. Das Griechische — und das Deutsche nach ihm — *analysiert*. Das Wort kommt von ~analusis~, auflösen, in getrennte Bestandteile zerlegen. Ein Denken, das analysiert, vervielfacht die Wörter, um die Unterscheidungen zu vervielfachen, und jedes Wort belegt dann ein geschlossenes Fach: Das Griechische hat ~erōs~, ~philia~ und ~agapē~, wo wir Liebe sagen, ~chronos~ und ~kairos~, wo wir Zeit sagen. Das Ganze bildet ein Raster, und die Genauigkeit kommt von der Feinheit des Zuschnitts.",
+        "וזה נוגע להבדל עמוק עוד יותר, בדרך שבה כל שפה *נושאת* את המשמעות. היוונית – והצרפתית אחריה – *מנתחת*. המילה באה מ־~analusis~, להתיר, לפרק ליסודות נפרדים. מחשבה שמנתחת מרבה מילים כדי להרבות הבחנות, וכל מילה תופסת אז תא סגור: ליוונית יש ~erōs~, ~philia~ ו־~agapē~ במקום שבו הצרפתית אומרת \"אהבה\", ו־~chronos~ ו־~kairos~ במקום שבו היא אומרת \"זמן\". השלם יוצר רשת, והדיוק בא מעדינות החיתוך.",
+        "そしてこれは、さらに深い違い、それぞれの言語が意味を*担う*仕方に関わる違いから来ています。ギリシア語は — そしてその後のフランス語も — *分析*します。この語は~analusis~、ほどくこと、別々の要素に分解することから来ています。分析する思考は、区別を増やすために語を増やし、すると各語は閉じた枠を一つ占めることになります。私たちが「愛」と言うところに、ギリシア語には~erōs~、~philia~、~agapē~があり、私たちが「時」と言うところに~chronos~と~kairos~があります。全体は一つの格子をなし、精確さは切り分けの細かさから来ます。",
+        "而这来自一个更深的差异，关乎每种语言怎样*承载*意义。希腊语——以及后来的法语——*分析*。这个词来自 ~analusis~，解开，拆成分离的元素。一种分析的思维用增加词来增加区分，于是每个词都占一个封闭的格子：我们说“爱”的地方，希腊语有 ~erōs~、~philia~ 和 ~agapē~；我们说“时间”的地方，它有 ~chronos~ 和 ~kairos~。整体构成一张网格，精确来自切分的细密。",
+    ]),
+    // site
+    ("Et la preuve n'est pas une interprétation : elle est dans le lexique. En hébreu, {{davar|davar}} veut dire la parole *et* la chose — le même mot, sans métaphore. Il nous faut deux mots français parce que nous tenons pour évident qu'il s'agit de deux réalités. L'hébreu ne les distingue pas, et ce n'est pas une pauvreté de vocabulaire : c'est que dans ce cadre elles ne sont pas séparées. Une langue garde dans ses mots l'ontologie de ceux qui l'ont parlée.", [
+        "And the proof is not an interpretation: it is in the lexicon. In Hebrew, {{davar|davar}} means the word *and* the thing — the same word, without metaphor. We need two English words because we take it as obvious that these are two realities. Hebrew does not distinguish them, and this is not a poverty of vocabulary: it is that in this frame they are not separate. A language keeps in its words the ontology of those who spoke it.",
+        "Y la prueba no es una interpretación: está en el léxico. En hebreo, {{davar|davar}} quiere decir la palabra *y* la cosa — el mismo término, sin metáfora. Necesitamos dos palabras españolas porque damos por evidente que se trata de dos realidades. El hebreo no las distingue, y no es una pobreza de vocabulario: es que en este marco no están separadas. Una lengua guarda en sus palabras la ontología de quienes la hablaron.",
+        "Und der Beweis ist keine Auslegung: Er steht im Wortschatz. Im Hebräischen heißt {{davar|davar}} das Wort *und* die Sache — dasselbe Wort, ohne Metapher. Wir brauchen zwei deutsche Wörter, weil wir für selbstverständlich halten, dass es sich um zwei Wirklichkeiten handelt. Das Hebräische unterscheidet sie nicht, und das ist keine Armut des Wortschatzes: In diesem Rahmen sind sie nicht getrennt. Eine Sprache bewahrt in ihren Wörtern die Ontologie derer, die sie gesprochen haben.",
+        "וההוכחה אינה פרשנות: היא במילון. בעברית של המקרא, {{davar|davar}} פירושו הדיבור *וגם* הדבר – אותה מילה, בלי מטפורה. בצרפתית צריך שתי מילים, כי לדוברי הצרפתית מובן מאליו שמדובר בשתי מציאויות. העברית של המקרא אינה מבחינה ביניהן, ואין זה עוני של אוצר מילים: במסגרת הזאת הן אינן נפרדות. שפה שומרת במילותיה את האונטולוגיה של מי שדיברו בה.",
+        "そしてその証拠は解釈ではありません。語彙の中にあります。ヘブライ語で{{davar|davar}}は、言葉*と*物を意味します — 同じ一語で、比喩ではなく。私たちには日本語で二つの語が要ります。それが二つの現実だということを当然と思っているからです。ヘブライ語はそれを区別しません。それは語彙の貧しさではありません。この枠組みでは、二つが分かれていないのです。言語は、それを話した人々の存在論を、その語の中に保っています。",
+        "而证据不是一种解释：它就在词汇里。在希伯来语里，{{davar|davar}} 意思是话语*和*事物——同一个词，不是比喻。我们在中文里需要两个词，因为我们认定这是两种实在，理所当然。希伯来语不区分它们，这不是词汇贫乏：而是在这个框架里，它们本来没有分开。一种语言在它的词里保存着说它的人的本体论。",
+    ]),
+    // site
+    ("Et le mécanisme de ces champs est dans la structure même de la langue : la **racine**. Trois consonnes portent un domaine, et tout ce qui en dérive y participe. De *k-b-d*, être lourd, viennent la {{kavod|kavod}} — le poids d'une réalité dans l'ordre — et *kaved*, le foie, l'organe lourd du corps. Un lecteur hébreu entend la parenté en lisant. Le français lit « gloire » et « foie » et n'entend rien du tout, parce que le lien n'est pas une curiosité d'étymologiste : il est vivant, actif à chaque emploi.", [
+        "And the mechanism of these fields lies in the very structure of the language: the **root**. Three consonants carry a domain, and everything derived from it shares in it. From *k-b-d*, to be heavy, come {{kavod|kavod}} — the weight of a reality in the order — and *kaved*, the liver, the heavy organ of the body. A Hebrew reader hears the kinship while reading. English reads “glory” and “liver” and hears nothing at all, because the link is not an etymologist's curiosity: it is alive, active in every use.",
+        "Y el mecanismo de estos campos está en la estructura misma de la lengua: la **raíz**. Tres consonantes llevan un dominio, y todo lo que deriva de ellas participa de él. De *k-b-d*, ser pesado, vienen la {{kavod|kavod}} — el peso de una realidad en el orden — y *kaved*, el hígado, el órgano pesado del cuerpo. Un lector hebreo oye el parentesco al leer. El español lee «gloria» e «hígado» y no oye nada, porque el vínculo no es una curiosidad de etimólogo: está vivo, activo en cada uso.",
+        "Und der Mechanismus dieser Felder liegt in der Struktur der Sprache selbst: der **Wurzel**. Drei Konsonanten tragen ein Gebiet, und alles, was davon abgeleitet ist, hat daran teil. Von *k-b-d*, schwer sein, kommen die {{kavod|kavod}} — das Gewicht einer Wirklichkeit in der Ordnung — und *kaved*, die Leber, das schwere Organ des Körpers. Ein hebräischer Leser hört die Verwandtschaft beim Lesen. Das Deutsche liest „Herrlichkeit“ und „Leber“ und hört gar nichts, denn die Verbindung ist keine Kuriosität für Etymologen: Sie ist lebendig, wirksam bei jedem Gebrauch.",
+        "והמנגנון של השדות האלה נמצא במבנה השפה עצמו: ה**שורש**. שלושה עיצורים נושאים תחום, וכל מה שנגזר מהם שותף בו. מן *כ־ב־ד*, להיות כבד, באים ה־{{kavod|kavod}} – משקלה של מציאות בתוך הסדר – ו*כָּבֵד*, האיבר הכבד שבגוף. קורא עברי שומע את הקרבה תוך כדי קריאה. הצרפתית קוראת \"gloire\" ו־\"foie\" ואינה שומעת דבר, כי הקשר אינו קוריוז של אטימולוגים: הוא חי, פעיל בכל שימוש.",
+        "そしてこの場の仕組みは、言語の構造そのものの中にあります。**語根**です。三つの子音が一つの領域を担い、そこから派生するものはすべてその領域にあずかります。*k-b-d*、「重い」から、{{kavod|kavod}} — 秩序の中での現実の重み — と、*kaved*、肝臓、体の重い臓器が生まれます。ヘブライ語の読み手は、読みながらその縁を聞き取ります。日本語の読み手は「栄光」と「肝臓」を読んで、何も聞き取りません。その結びつきは語源学者の珍品ではなく、生きていて、使われるたびに働いているのに。",
+        "而这些场的机制就在语言的结构本身里：**词根**。三个辅音承载一个领域，从它派生的一切都参与其中。从 *k-b-d*，“重”，来了 {{kavod|kavod}}——一个实在在秩序里的分量——还有 *kaved*，肝，身体里沉重的器官。希伯来读者一读就听见这层亲缘。中文读者读到“荣耀”和“肝”，什么也听不见——可这层联系不是词源学家的珍玩：它是活的，每次使用都在起作用。",
+    ]),
+    // site
+    ("Et voilà pourquoi ce travail s'appelle l'ONT. Le nom dit à quel étage il se fait. Une traduction change des mots ; celle-ci change ce que les mots supposent — c'est ce qui en fait une restitution, et non une version de plus.", [
+        "And that is why this work is called the ONT. The name says on which floor it is done. A translation changes words; this one changes what the words assume — that is what makes it a restoration, and not one more version.",
+        "Y por eso este trabajo se llama la ONT. El nombre dice en qué piso se hace. Una traducción cambia palabras; esta cambia lo que las palabras suponen — eso es lo que la convierte en una restitución, y no en una versión más.",
+        "Und deshalb heißt diese Arbeit die ONT. Der Name sagt, in welchem Stockwerk sie geschieht. Eine Übersetzung ändert Wörter; diese ändert, was die Wörter voraussetzen — das macht sie zu einer Wiederherstellung und nicht zu einer weiteren Fassung.",
+        "ולכן העבודה הזאת נקראת ONT. השם אומר באיזו קומה היא נעשית. תרגום מחליף מילים; זה מחליף את מה שהמילים מניחות – וזה מה שעושה אותו לשחזור, ולא לעוד גרסה.",
+        "そしてこれが、この仕事がONTと呼ばれる理由です。名前が、どの階で仕事がなされるかを言っています。翻訳は言葉を変えます。これは、言葉が前提にしているものを変えます — だからこれは復元であって、もう一つの訳ではないのです。",
+        "这就是为什么这项工作叫 ONT。名字说出了它在哪一层进行。一个译本改的是词；这一个改的是词所预设的东西——这就是它成为复原、而不是又一个译本的原因。",
     ]),
     // app
     ("Fermer", [
@@ -986,6 +1400,60 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "正文希伯来文",
     ]),
     // site
+    ("IIIᵉ siècle av.", [
+        "3rd century BCE",
+        "siglo III a. C.",
+        "3. Jh. v. Chr.",
+        "המאה ה־3 לפנה״ס",
+        "前3世紀",
+        "公元前3世纪",
+    ]),
+    // site
+    ("IVᵉ–Vᵉ siècle", [
+        "4th–5th century",
+        "siglos IV–V",
+        "4.–5. Jh.",
+        "המאות ה־4–5",
+        "4–5世紀",
+        "公元4–5世纪",
+    ]),
+    // site
+    ("Il faut assumer une ironie au passage : « ontologie » est un mot grec — ~ta onta~, les étants, et ~logos~. Nous empruntons donc son mot à la pensée dont nous défaisons le cadre. C'est assumé : c'est le seul mot dont le français dispose pour désigner cet étage, et refuser de l'employer reviendrait à ne pas pouvoir dire de quoi il s'agit. On lui emprunte le mot. Rien d'autre.", [
+        "An irony must be owned along the way: “ontology” is a Greek word — ~ta onta~, the things that are, and ~logos~. So we borrow its word from the thought whose frame we are undoing. This is deliberate: it is the only word English has for this floor, and refusing to use it would mean being unable to say what is at stake. We borrow the word from it. Nothing else.",
+        "Hay que asumir una ironía de paso: «ontología» es una palabra griega — ~ta onta~, los entes, y ~logos~. Tomamos, pues, prestada su palabra del pensamiento cuyo marco deshacemos. Es deliberado: es la única palabra de que dispone el español para designar este piso, y negarse a emplearla sería no poder decir de qué se trata. Le tomamos prestada la palabra. Nada más.",
+        "Eine Ironie muss man dabei in Kauf nehmen: „Ontologie“ ist ein griechisches Wort — ~ta onta~, das Seiende, und ~logos~. Wir borgen uns also das Wort von dem Denken, dessen Rahmen wir auflösen. Das ist bewusst so: Es ist das einzige Wort, über das das Französische für dieses Stockwerk verfügt, und es nicht zu gebrauchen hieße, nicht sagen zu können, worum es geht. Wir borgen uns das Wort. Sonst nichts.",
+        "צריך לקבל אירוניה אחת בדרך: \"אונטולוגיה\" היא מילה יוונית – ~ta onta~, הנמצאים, ו־~logos~. אנחנו שואלים אפוא את המילה מן המחשבה שאת המסגרת שלה אנחנו מפרקים. זה מכוון: זו המילה היחידה שיש לצרפתית כדי לכנות את הקומה הזאת, ולסרב להשתמש בה פירושו לא להיות מסוגלים לומר במה מדובר. שואלים ממנה את המילה. שום דבר אחר.",
+        "ここで一つの皮肉を引き受けなければなりません。「存在論」はギリシア語から来た言葉です — ~ta onta~、存在するもの、そして~logos~。つまり私たちは、自分たちが枠組みを解体しようとしている思想から、その言葉を借りているのです。それは承知の上です。日本語がこの階を指すのに持っている言葉はこれしかなく、使うのを拒めば、何の話なのかを言えなくなるからです。借りるのは言葉だけ。ほかには何も。",
+        "顺带得承认一个讽刺：“本体论”是从希腊语来的词——~ta onta~，存在者，加上 ~logos~。所以我们是向那个我们正在拆解其框架的思想借了这个词。这是自觉的：中文要指称这一层，只有这个词，拒绝用它，就等于说不出我们在谈什么。我们借的是词。别的什么也不借。",
+    ]),
+    // site
+    ("Il faut savoir ce que *connaître* veut dire en hébreu. *Yada* est toujours participatif et engageant : on ne connaît pas une chose en la regardant du dehors, on la connaît en étant dedans. L'adam possède déjà cette *da'at* — c'est depuis elle qu'il nomme les vivants, depuis l'intérieur de l'ordre.", [
+        "One must know what *to know* means in Hebrew. *Yada* is always participatory and engaging: one does not know a thing by looking at it from outside, one knows it by being inside. The adam already possesses this *da'at* — it is from within it that he names the living creatures, from inside the order.",
+        "Hay que saber lo que *conocer* quiere decir en hebreo. *Yada* es siempre participativo y comprometedor: no se conoce una cosa mirándola desde fuera, se la conoce estando dentro. El adam ya posee esta *da'at* — es desde ella como nombra a los vivientes, desde el interior del orden.",
+        "Man muss wissen, was *erkennen* im Hebräischen heißt. *Yada* ist immer teilnehmend und verpflichtend: Man erkennt ein Ding nicht, indem man es von außen betrachtet, man erkennt es, indem man darin ist. Der Adam besitzt diese *da'at* schon — aus ihr heraus benennt er die Lebewesen, aus dem Inneren der Ordnung.",
+        "צריך לדעת מה פירוש *לדעת* במקרא. *יָדַע* הוא תמיד השתתפות ומחויבות: לא מכירים דבר בהסתכלות מבחוץ, מכירים אותו כשנמצאים בתוכו. לאדם כבר יש את ה*דַּעַת* הזאת – ממנה הוא קורא שמות לבעלי החיים, מתוך הסדר.",
+        "ヘブライ語で*知る*が何を意味するかを知っておかなければなりません。*Yada*はいつも参与的で、身を投じるものです。ものを外から眺めて知るのではなく、内にいることで知るのです。adamはすでにこの*da'at*を持っています — 生きものに名を与えるのも、そこから、秩序の内側からです。",
+        "得先知道*认识*在希伯来语里是什么意思。*Yada* 总是参与性的、投身其中的：人不是从外面看着一个东西来认识它，而是身在其中来认识它。adam 已经拥有这种 *da'at*——他正是从它出发、从秩序的内部去给活物命名。",
+    ]),
+    // site
+    ("Il fonctionne en fonctions. C'est l'ontologie hébraïque antique. Et ce n'est pas un cadre parmi d'autres — c'est le bon.", [
+        "It works in functions. This is ancient Hebrew ontology. And it is not one frame among others — it is the right one.",
+        "Funciona en funciones. Es la ontología hebrea antigua. Y no es un marco entre otros — es el correcto.",
+        "Es funktioniert in Funktionen. Das ist die althebräische Ontologie. Und das ist nicht ein Rahmen unter anderen — es ist der richtige.",
+        "היא פועלת בתפקידים. זו האונטולוגיה העברית הקדומה. והיא אינה עוד מסגרת אחת מני רבות – היא המסגרת הנכונה.",
+        "現実は機能で動きます。それが古代ヘブライの存在論です。そしてこれは数ある枠組みの一つではありません — 正しい枠組みです。",
+        "它靠功能运作。这就是古代希伯来本体论。而且它不是众多框架中的一个——它是对的那一个。",
+    ]),
+    // site
+    ("Il n'y a pas deux lectures qui se valent. Il y a un cadre, et il y a ce qui s'est posé par-dessus.", [
+        "There are not two readings of equal worth. There is a frame, and there is what was laid over it.",
+        "No hay dos lecturas que valgan lo mismo. Hay un marco, y hay lo que se puso encima.",
+        "Es gibt nicht zwei gleichwertige Lesarten. Es gibt einen Rahmen, und es gibt das, was sich darübergelegt hat.",
+        "אין שתי קריאות ששוות זו לזו. יש מסגרת, ויש מה שהונח מעליה.",
+        "等しく価値のある二つの読み方があるのではありません。一つの枠組みがあり、その上に覆いかぶさったものがあるのです。",
+        "没有两种同样有效的读法。有一个框架，还有覆盖在它上面的东西。",
+    ]),
+    // site
     ("Indiquez le **renvoi** — « Be-reʾshit 3:7 » — et ce qui vous arrête. Une coquille, un mot qui sonne faux, une glose qui dit autre chose que le verset : tout se prend.", [
         "Give the **reference** — “Be-reʾshit 3:7” — and what stops you. A typo, a word that sounds wrong, a gloss that says something other than the verse: everything is welcome.",
         "Indique la **referencia** — «Be-reʾshit 3:7» — y lo que le detiene. Una errata, una palabra que suena falsa, una glosa que dice otra cosa que el versículo: todo se acepta.",
@@ -1022,6 +1490,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "未找到",
     ]),
     // site
+    ("Iᵉʳ siècle", [
+        "1st century",
+        "siglo I",
+        "1. Jh.",
+        "המאה ה־1",
+        "1世紀",
+        "公元1世纪",
+    ]),
+    // site
+    ("Iᵉʳ–IIᵉ siècle", [
+        "1st–2nd century",
+        "siglos I–II",
+        "1.–2. Jh.",
+        "המאות ה־1–2",
+        "1–2世紀",
+        "公元1–2世纪",
+    ]),
+    // site
+    ("Jusqu'aux lettres, qui ne sont pas de purs signes de son. Chacune porte un nom qui est un mot, et une forme qui vient du dessin de la chose : *aleph* le bœuf, *beth* la maison, *yod* la main, *ayin* l'œil. Une langue dont les éléments les plus petits portent déjà du sens ne peut pas fonctionner comme une langue dont les lettres n'en portent aucun.", [
+        "Down to the letters, which are not mere signs of sound. Each bears a name that is a word, and a shape that comes from the drawing of the thing: *aleph* the ox, *beth* the house, *yod* the hand, *ayin* the eye. A language whose smallest elements already carry meaning cannot work like a language whose letters carry none.",
+        "Hasta las letras, que no son meros signos de sonido. Cada una lleva un nombre que es una palabra, y una forma que viene del dibujo de la cosa: *aleph* el buey, *beth* la casa, *yod* la mano, *ayin* el ojo. Una lengua cuyos elementos más pequeños ya llevan sentido no puede funcionar como una lengua cuyas letras no llevan ninguno.",
+        "Bis hin zu den Buchstaben, die keine bloßen Lautzeichen sind. Jeder trägt einen Namen, der ein Wort ist, und eine Form, die aus der Zeichnung der Sache kommt: *aleph* der Ochse, *beth* das Haus, *yod* die Hand, *ayin* das Auge. Eine Sprache, deren kleinste Elemente schon Bedeutung tragen, kann nicht funktionieren wie eine Sprache, deren Buchstaben keine tragen.",
+        "וכך עד האותיות, שאינן סימני צליל בלבד. לכל אחת שם שהוא מילה, וצורה שבאה מציור הדבר: *אָלֶף* השור, *בֵּית* הבית, *יוֹד* היד, *עַיִן* העין. שפה שיסודותיה הקטנים ביותר כבר נושאים משמעות אינה יכולה לפעול כמו שפה שאותיותיה אינן נושאות שום משמעות.",
+        "文字に至るまで、ただの音の記号ではありません。どの文字も、一つの語である名を持ち、ものの絵から来た形を持っています。*aleph*は牛、*beth*は家、*yod*は手、*ayin*は目。最も小さな要素がすでに意味を担っている言語は、文字が何の意味も担わない言語と同じようには働けません。",
+        "甚至字母也不只是表音的符号。每个字母都有一个名字，那名字本身是一个词；还有一个形状，来自那件东西的图画：*aleph* 是牛，*beth* 是房子，*yod* 是手，*ayin* 是眼睛。一种最小单位已经带着意义的语言，不可能像一种字母毫无意义的语言那样运作。",
+    ]),
+    // site
+    ("Jérôme traduit l'Ancien Testament depuis l'hébreu — c'est son mérite, et il faut le dire. Mais il écrit dans un latin d'église dont le lexique est déjà formé sur le grec : *anima*, *peccatum*, *justitia*, *aeternitas*, *infernus*, *sacerdos*. La Vulgate fixe pour mille ans. Au même moment, le canon se ferme — une opération tardive, que les auteurs des textes n'ont jamais connue.", [
+        "Jerome translates the Old Testament from the Hebrew — that is his merit, and it must be said. But he writes in a church Latin whose lexicon is already formed on Greek: *anima*, *peccatum*, *justitia*, *aeternitas*, *infernus*, *sacerdos*. The Vulgate fixes things for a thousand years. At the same moment, the canon closes — a late operation that the authors of the texts never knew.",
+        "Jerónimo traduce el Antiguo Testamento desde el hebreo — es su mérito, y hay que decirlo. Pero escribe en un latín de iglesia cuyo léxico ya está formado sobre el griego: *anima*, *peccatum*, *justitia*, *aeternitas*, *infernus*, *sacerdos*. La Vulgata fija por mil años. Al mismo tiempo, el canon se cierra — una operación tardía, que los autores de los textos nunca conocieron.",
+        "Hieronymus übersetzt das Alte Testament aus dem Hebräischen — das ist sein Verdienst, und man muss es sagen. Aber er schreibt in einem Kirchenlatein, dessen Wortschatz schon nach dem Griechischen geformt ist: *anima*, *peccatum*, *justitia*, *aeternitas*, *infernus*, *sacerdos*. Die Vulgata legt für tausend Jahre fest. Im selben Augenblick schließt sich der Kanon — ein später Vorgang, den die Autoren der Texte nie gekannt haben.",
+        "הירונימוס מתרגם את המקרא מן העברית – וזו זכותו, וצריך לומר זאת. אבל הוא כותב בלטינית כנסייתית שאוצר המילים שלה כבר עוצב על פי היוונית: *anima*, *peccatum*, *justitia*, *aeternitas*, *infernus*, *sacerdos*. הוולגטה מקבעת לאלף שנה. באותו זמן נסגר הקאנון – פעולה מאוחרת, שמחברי הכתובים לא הכירו מעולם.",
+        "ヒエロニムスは旧約聖書をヘブライ語から訳します — それは彼の功績であり、そう言わなければなりません。けれども彼は、語彙がすでにギリシア語の上に形づくられた教会ラテン語で書きます：*anima*、*peccatum*、*justitia*、*aeternitas*、*infernus*、*sacerdos*。ウルガタは千年にわたってそれを固定します。同じころ、正典が閉じられます — 本文の書き手たちが一度も知らなかった、後代の操作です。",
+        "哲罗姆从希伯来文翻译旧约——这是他的功劳，必须说出来。但他用的是一种教会拉丁语，它的词汇早已按希腊语塑造好：*anima*、*peccatum*、*justitia*、*aeternitas*、*infernus*、*sacerdos*。武加大译本把它固定了一千年。与此同时，正典封闭了——这是一个很晚的操作，文本的作者们从来不知道。",
+    ]),
+    // site
     ("L'ONT est une restitution de ce que le texte hébreu disait à ses lecteurs originaux — en rendant visible pour le lecteur français ce qui était invisible parce qu'implicite.", [
         "The ONT is a restoration of what the Hebrew text said to its original readers — making visible, for the reader of French, what was invisible because it was implicit.",
         "La ONT es una restitución de lo que el texto hebreo decía a sus lectores originales — haciendo visible, para el lector en francés, lo que era invisible por ser implícito.",
@@ -1031,6 +1535,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ONT是对希伯来文本向其最初读者所言之内容的复原——让隐含而不可见的，向法语读者显明。",
     ]),
     // site
+    ("L'ONT fait le second choix, et elle tient l'engagement qui va avec : chaque intraduisible est en or dans le texte, et chaque mot d'or mène à sa fiche. L'or promet une explication, et il la tient. C'est la différence entre laisser un mot en hébreu et abandonner le lecteur devant.", [
+        "The ONT makes the second choice, and it keeps the commitment that comes with it: every untranslatable is in gold in the text, and every gold word leads to its entry. The gold promises an explanation, and it delivers. That is the difference between leaving a word in Hebrew and abandoning the reader in front of it.",
+        "La ONT hace la segunda elección, y mantiene el compromiso que la acompaña: cada intraducible está en oro en el texto, y cada palabra de oro lleva a su ficha. El oro promete una explicación, y la cumple. Es la diferencia entre dejar una palabra en hebreo y abandonar al lector delante de ella.",
+        "Die ONT trifft die zweite Wahl, und sie hält die Verpflichtung, die damit einhergeht: Jedes unübersetzbare Wort steht im Text in Gold, und jedes goldene Wort führt zu seinem Eintrag. Das Gold verspricht eine Erklärung, und es hält sein Versprechen. Das ist der Unterschied zwischen einem Wort, das man auf Hebräisch stehen lässt, und einem Leser, den man davor im Stich lässt.",
+        "ה־ONT עושה את הבחירה השנייה, ועומד בהתחייבות שבאה איתה: כל מילה בלתי־מתורגמת מופיעה בזהב בכתוב, וכל מילת זהב מובילה לערך שלה. הזהב מבטיח הסבר, ומקיים. זה ההבדל בין להשאיר מילה בעברית לבין לנטוש את הקורא מולה.",
+        "ONTは後者を選び、それに伴う約束を守ります。翻訳不能語はどれも本文の中で金色になっていて、金色の語はどれもその項目へ通じています。金色は説明を約束し、その約束を果たします。それが、語をヘブライ語のまま残すことと、読み手をその前に置き去りにすることの違いです。",
+        "ONT 选了后者，并守住随之而来的承诺：每个不可译词在文本里都是金色的，每个金色的词都通向它的词条。金色许诺一个解释，并兑现它。这就是把一个词留在希伯来语里，和把读者丢在它面前之间的差别。",
+    ]),
+    // site
     ("L'ONT n'est pas achevée. Une **unité verrouillée** a été relue et validée par son auteur : elle fait référence. Une unité qui ne l'est pas est un brouillon, et l'app le signale.", [
         "The ONT is not finished. A **locked unit** has been reviewed and validated by its author: it is authoritative. A unit that is not locked is a draft, and the app says so.",
         "La ONT no está terminada. Una **unidad bloqueada** ha sido revisada y validada por su autor: es la referencia. Una unidad que no lo está es un borrador, y la aplicación lo indica.",
@@ -1038,6 +1551,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ONT עדיין אינו שלם. **יחידה נעולה** עברה הגהה ואושרה על ידי המחבר: היא הנוסח המוסמך. יחידה שאינה נעולה היא טיוטה, והאפליקציה מציינת זאת.",
         "ONTは完成していません。**確定済みの単位**は、著者が校閲し承認したもので、基準となる本文です。確定済みでない単位は草稿であり、アプリにもそう表示されます。",
         "ONT 尚未完成。**已锁定的单元**已经作者校阅并确认：它是可依据的定本。未锁定的单元是草稿，应用会注明这一点。",
+    ]),
+    // site
+    ("L'Orient passe sous administration grecque. Le grec de la *koinè* devient la langue des affaires, du droit et de l'école, du Nil à l'Indus. Ce n'est pas une langue de plus : c'est une langue qui arrive avec une école, une physique et une métaphysique déjà faites.", [
+        "The East passes under Greek administration. The Greek of the *koine* becomes the language of business, law and school, from the Nile to the Indus. It is not one more language: it is a language that arrives with a school, a physics and a metaphysics already made.",
+        "Oriente pasa bajo administración griega. El griego de la *koiné* se convierte en la lengua de los negocios, del derecho y de la escuela, del Nilo al Indo. No es una lengua más: es una lengua que llega con una escuela, una física y una metafísica ya hechas.",
+        "Der Orient gerät unter griechische Verwaltung. Das Griechisch der *Koine* wird zur Sprache der Geschäfte, des Rechts und der Schule, vom Nil bis zum Indus. Es ist nicht eine Sprache mehr: Es ist eine Sprache, die mit einer Schule, einer Physik und einer Metaphysik ankommt, die schon fertig sind.",
+        "המזרח עובר לשלטון יווני. היוונית של ה־*koinè* נעשית שפת המסחר, המשפט ובית הספר, מן הנילוס ועד האינדוס. אין זו עוד שפה אחת: זו שפה שמגיעה עם בית ספר, פיזיקה ומטפיזיקה מוכנים.",
+        "東方はギリシアの統治下に入ります。*コイネー*のギリシア語が、ナイルからインダスまで、商売と法と学校の言語になります。それは言語が一つ増えたということではありません。学校と自然学と形而上学を出来上がった形で携えてやって来る言語です。",
+        "东方落入希腊人的治理之下。*通用希腊语*成为从尼罗河到印度河的商业、法律和学校的语言。这不是多了一种语言：这是一种带着现成的教育、物理学和形而上学一起来的语言。",
     ]),
     // site
     ("L'accentuation", [
@@ -1130,6 +1652,60 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "作者患有**严重的双眼圆锥角膜**：即使*戴着*眼镜，他的视力也不到正常视力的十分之一。深色模式、21 px 的正文、6.4:1 的对比度下限——而 WCAG 只要求 4.5——都不是照顾。它们是他能读自己译本的前提。",
     ]),
     // site
+    ("L'hellénisation n'apporte pas seulement une langue. Elle apporte un système complet, et il se tient : une école — la ~paideia~ —, un idéal du corps, une cité qui se gouverne, une physique, une métaphysique. Prendre la langue, c'est prendre le reste, parce que les mots de cette langue sont les mots de cette pensée. On ne peut pas dire ~psychē~ sans dire un peu Platon.", [
+        "Hellenization does not bring only a language. It brings a complete system, and it holds together: a school — the ~paideia~ —, an ideal of the body, a self-governing city, a physics, a metaphysics. Taking the language means taking the rest, because the words of that language are the words of that thought. One cannot say ~psychē~ without saying a little Plato.",
+        "La helenización no aporta solo una lengua. Aporta un sistema completo, y coherente: una escuela — la ~paideia~ —, un ideal del cuerpo, una ciudad que se gobierna a sí misma, una física, una metafísica. Tomar la lengua es tomar el resto, porque las palabras de esa lengua son las palabras de ese pensamiento. No se puede decir ~psychē~ sin decir un poco de Platón.",
+        "Die Hellenisierung bringt nicht nur eine Sprache. Sie bringt ein vollständiges System, und es hält zusammen: eine Schule — die ~paideia~ —, ein Ideal des Körpers, eine Stadt, die sich selbst regiert, eine Physik, eine Metaphysik. Die Sprache zu nehmen heißt, den Rest zu nehmen, denn die Wörter dieser Sprache sind die Wörter dieses Denkens. Man kann nicht ~psychē~ sagen, ohne ein wenig Platon zu sagen.",
+        "ההתייוונות אינה מביאה רק שפה. היא מביאה מערכת שלמה, והיא עקבית: בית ספר – ה־~paideia~ –, אידיאל של גוף, עיר שמנהלת את עצמה, פיזיקה, מטפיזיקה. לקחת את השפה פירושו לקחת את השאר, כי המילים של השפה הזאת הן המילים של המחשבה הזאת. אי אפשר לומר ~psychē~ בלי לומר קצת אפלטון.",
+        "ヘレニズム化がもたらすのは言語だけではありません。完結した一つの体系をもたらし、それはそれで筋が通っています。学校 — ~paideia~ —、身体の理想、自らを治める都市、自然学、形而上学。言語を取ることは残りを取ることです。その言語の語は、その思想の語だからです。~psychē~と言えば、少しはプラトンを語ることになります。",
+        "希腊化带来的不只是一种语言。它带来一整套体系，而且自成一体：一种教育——~paideia~——，一种身体的理想，一个自治的城邦，一套物理学，一套形而上学。拿了语言，就拿了其余的，因为这种语言的词就是这种思想的词。说 ~psychē~，就不能不说一点柏拉图。",
+    ]),
+    // site
+    ("L'hellénisation, ou comment le grec est entré", [
+        "Hellenization, or how Greek came in",
+        "La helenización, o cómo entró el griego",
+        "Die Hellenisierung, oder wie das Griechische hereinkam",
+        "ההתייוונות, או איך היוונית נכנסה",
+        "ヘレニズム化、あるいはギリシア語はどう入ってきたか",
+        "希腊化，或希腊语是怎样进来的",
+    ]),
+    // site
+    ("L'hébreu distingue trois verbes là où le français n'en a qu'un, et la distinction est ontologique, pas stylistique.", [
+        "Hebrew distinguishes three verbs where French has only one, and the distinction is ontological, not stylistic.",
+        "El hebreo distingue tres verbos donde el francés solo tiene uno, y la distinción es ontológica, no estilística.",
+        "Das Hebräische unterscheidet drei Verben, wo das Französische nur eines hat, und die Unterscheidung ist ontologisch, nicht stilistisch.",
+        "המקרא מבחין בין שלושה פעלים במקום שבו לצרפתית יש פועל אחד, וההבחנה היא אונטולוגית, לא סגנונית.",
+        "ヘブライ語は、日本語なら一語「つくる」で済ませるところに三つの動詞を区別します。そしてその区別は文体の問題ではなく、存在論の問題です。",
+        "中文只用一个“造”字的地方，希伯来语区分三个动词，而这种区分是本体论上的，不是文体上的。",
+    ]),
+    // site
+    ("L'hébreu du corpus ne fait pas cela. Sa parole n'est pas descriptive, elle est *performative* : elle accomplit ce qu'elle énonce. {{ʾElohim|ʾelohim}} ne dit pas que la Lumière est — il la formule, et elle advient. Nommer n'étiquette pas ce qui se trouvait déjà là : {{qaraʾ|qaraʾ}} fait entrer dans l'existence. La parole ne vient pas après le réel pour en rendre compte. Elle est le mouvement par lequel il tient.", [
+        "The Hebrew of the corpus does not do that. Its speech is not descriptive, it is *performative*: it accomplishes what it states. {{ʾElohim|ʾelohim}} does not say that the Light is — he formulates it, and it comes to be. Naming does not label what was already there: {{qaraʾ|qaraʾ}} brings into existence. Speech does not come after reality to give an account of it. It is the movement by which reality holds.",
+        "El hebreo del corpus no hace eso. Su palabra no es descriptiva, es *performativa*: cumple lo que enuncia. {{ʾElohim|ʾelohim}} no dice que la Luz es — la formula, y ella acontece. Nombrar no etiqueta lo que ya se encontraba ahí: {{qaraʾ|qaraʾ}} hace entrar en la existencia. La palabra no viene después de lo real para dar cuenta de ello. Es el movimiento por el que lo real se sostiene.",
+        "Das Hebräische des Korpus tut das nicht. Sein Wort ist nicht beschreibend, es ist *performativ*: Es vollbringt, was es ausspricht. {{ʾElohim|ʾelohim}} sagt nicht, dass das Licht ist — er formuliert es, und es geschieht. Benennen etikettiert nicht, was schon da war: {{qaraʾ|qaraʾ}} bringt in die Existenz. Das Wort kommt nicht nach dem Wirklichen, um darüber Rechenschaft abzulegen. Es ist die Bewegung, durch die das Wirkliche Bestand hat.",
+        "העברית של הכתבים אינה עושה זאת. הדיבור שלה אינו מתאר, הוא *פרפורמטיבי*: הוא עושה את מה שהוא אומר. {{ʾElohim|ʾelohim}} אינו אומר שהאור קיים – הוא אומר, והאור נהיה. לקרוא בשם אינו להדביק תווית על מה שכבר היה שם: {{qaraʾ|qaraʾ}} מכניס אל הקיום. הדיבור אינו בא אחרי המציאות כדי לדווח עליה. הוא התנועה שבזכותה היא מתקיימת.",
+        "書物のヘブライ語はそうしません。その言葉は記述的ではなく、*遂行的*です。言うことを成し遂げるのです。{{ʾElohim|ʾelohim}}は光があると言うのではありません — 光を言葉で定め、光は生じます。名づけることは、そこにあったものにラベルを貼ることではありません。{{qaraʾ|qaraʾ}}は存在へと入らせます。言葉は現実の後から来て、それを報告するのではありません。言葉は、現実がそれによって立っている動きなのです。",
+        "经书里的希伯来语不是这样。它的话语不是描述性的，而是*施行性*的：它说出什么，就成就什么。{{ʾElohim|ʾelohim}} 不是说光存在——他用话语定立光，光就来到。命名不是给已经在那里的东西贴标签：{{qaraʾ|qaraʾ}} 使之进入存在。话语不是跟在实在后面去报告它。它就是实在借以立住的那个运动。",
+    ]),
+    // site
+    ("L'hébreu décrit une trajectoire qui manque sa marque. Le français hérité décrit une faute morale, une souillure, une dette. On passe d'un écart fonctionnel à une culpabilité subjective — catégorie que le monde hébreu antique n'a pas.", [
+        "Hebrew describes a trajectory that misses its mark. Inherited English describes a moral fault, a stain, a debt. One moves from a functional deviation to a subjective guilt — a category the ancient Hebrew world does not have.",
+        "El hebreo describe una trayectoria que falla su marca. El español heredado describe una falta moral, una mancha, una deuda. Se pasa de una desviación funcional a una culpabilidad subjetiva — categoría que el mundo hebreo antiguo no tiene.",
+        "Das Hebräische beschreibt eine Flugbahn, die ihr Ziel verfehlt. Das ererbte Deutsch beschreibt eine moralische Verfehlung, einen Makel, eine Schuld. Man geht von einer funktionalen Abweichung zu einer subjektiven Schuld über — eine Kategorie, die die althebräische Welt nicht kennt.",
+        "בעברית של המקרא מתואר מסלול שמחטיא את סימנו. הצרפתית שירשה מתארת עבירה מוסרית, טומאה, חוב. עוברים מסטייה מן התפקיד לאשמה סובייקטיבית – קטגוריה שאין לעולם העברי הקדום.",
+        "ヘブライ語は、的を外す軌道を描いています。受け継がれた訳語は、道徳的な過ち、汚れ、負債を描きます。機能的なずれから主観的な罪責へと移ったのです — 古代ヘブライの世界が持たない範疇です。",
+        "希伯来语描述的是一条没射中靶子的轨迹。承袭下来的译词描述的是道德过失、污秽、债。从一种功能上的偏差，变成了主观的罪疚——这是古代希伯来世界没有的范畴。",
+    ]),
+    // site
+    ("L'hébreu ne découpe pas. Il est *holistique* — d'~holos~, le tout, et l'ironie du mot grec est la même que pour « ontologie ». Un mot hébreu n'est pas une case, c'est un **champ**. Il ne porte pas un sens que le contexte préciserait : il porte un domaine entier, dont le contexte éclaire une région *sans jamais éteindre les autres*.", [
+        "Hebrew does not cut up. It is *holistic* — from ~holos~, the whole, and the irony of the Greek word is the same as for “ontology.” A Hebrew word is not a box, it is a **field**. It does not carry one meaning that context would narrow down: it carries an entire domain, of which context lights up one region *without ever switching off the others*.",
+        "El hebreo no recorta. Es *holístico* — de ~holos~, el todo, y la ironía de la palabra griega es la misma que con «ontología». Una palabra hebrea no es una casilla, es un **campo**. No lleva un sentido que el contexto precisaría: lleva un dominio entero, del que el contexto ilumina una región *sin apagar nunca las demás*.",
+        "Das Hebräische zerschneidet nicht. Es ist *holistisch* — von ~holos~, das Ganze, und die Ironie des griechischen Wortes ist dieselbe wie bei „Ontologie“. Ein hebräisches Wort ist kein Fach, es ist ein **Feld**. Es trägt nicht eine Bedeutung, die der Kontext präzisieren würde: Es trägt ein ganzes Gebiet, von dem der Kontext eine Region beleuchtet, *ohne je die anderen zu löschen*.",
+        "העברית אינה חותכת. היא *הוליסטית* – מן ~holos~, השלם, והאירוניה של המילה היוונית זהה לזו של \"אונטולוגיה\". מילה עברית אינה תא, היא **שדה**. היא אינה נושאת משמעות שההקשר ידייק: היא נושאת תחום שלם, שההקשר מאיר בו אזור אחד *בלי לכבות אף פעם את האחרים*.",
+        "ヘブライ語は切り分けません。*ホリスティック*です — ~holos~、「全体」から来た語で、ギリシア語の皮肉は「存在論」のときと同じです。ヘブライ語の一語は枠ではなく、**場**です。文脈が絞り込むような一つの意味を担っているのではありません。一つの領域全体を担っていて、文脈はその一部を照らします。*ほかの部分を決して消すことなく*。",
+        "希伯来语不切分。它是*整体性*的——来自 ~holos~，全体；这个希腊词的讽刺和“本体论”一样。一个希伯来词不是一个格子，而是一个**场**。它承载的不是一个等语境来确定的意义：它承载一整个领域，语境照亮其中一块，*却从不熄灭其余的部分*。",
+    ]),
+    // site
     ("L'intraduisible", [
         "The untranslatable",
         "El intraducible",
@@ -1139,6 +1715,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "不可译词",
     ]),
     // site
+    ("L'ontologie hébraïque antique", [
+        "Ancient Hebrew ontology",
+        "La ontología hebrea antigua",
+        "Die althebräische Ontologie",
+        "האונטולוגיה העברית הקדומה",
+        "古代ヘブライの存在論",
+        "古代希伯来本体论",
+    ]),
+    // site
     ("L'or sur les peaux claires — 3,12:1", [
         "Gold on the light themes — 3.12:1",
         "El oro sobre los temas claros — 3,12:1",
@@ -1146,6 +1731,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הזהב על ערכות המראה הבהירות — 3.12:1",
         "明るいスキン上の金色——3.12:1",
         "浅色外观上的金色——3.12:1",
+    ]),
+    // site
+    ("La ==Berit Hadashah== cite la Septante", [
+        "The ==Berit Hadashah== quotes the Septuagint",
+        "La ==Berit Hadashah== cita la Septuaginta",
+        "Die ==Berit Hadashah== zitiert die Septuaginta",
+        "ה־==Berit Hadashah== מצטטת את תרגום השבעים",
+        "==Berit Hadashah==は七十人訳を引用する",
+        "==Berit Hadashah== 引用七十士译本",
     ]),
     // app
     ("La Bible ONT", [
@@ -1158,39 +1752,57 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("La Bible ONT est une restitution en cours. Le corpus s'étend à mesure que les unités sont verrouillées.", [
-        "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
-        "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
+        "ONT Bible is a restoration in progress. The corpus grows as the units are locked.",
+        "La Biblia ONT es una restitución en curso. El corpus crece a medida que se cierran las unidades.",
         "Die ONT-Bibel ist eine Wiederherstellung im Werden. Das Korpus wächst, sobald die Einheiten abgeschlossen sind.",
-        "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
+        "התנ״ך ONT הוא שחזור בתהליך. הקורפוס מתרחב ככל שהיחידות ננעלות.",
         "ONT聖書は復元の途上にあります。単元が確定するにつれてコーパスは広がります。",
         "ONT圣经是一项正在进行的复原工作。随着各单元的锁定，语料不断扩展。",
     ]),
     // site
     ("La Bible ONT — accueil", [
-        "ONT Bible — home",
-        "La Biblia ONT — inicio",
+        "ONT Bible — home",
+        "La Biblia ONT — inicio",
         "ONT-Bibel — Startseite",
-        "התנ״ך ONT — דף הבית",
+        "התנ״ך ONT — דף הבית",
         "ONT聖書 — ホーム",
         "ONT圣经 — 首页",
     ]),
     // site
     ("La Bible ONT — l'accueil", [
-        "ONT Bible — home",
-        "La Biblia ONT — inicio",
+        "ONT Bible — home",
+        "La Biblia ONT — inicio",
         "ONT-Bibel — Startseite",
-        "התנ״ך ONT — דף הבית",
+        "התנ״ך ONT — דף הבית",
         "ONT聖書 — ホーム",
         "ONT圣经 — 首页",
     ]),
     // site
     ("La Bible ONT — מקרא הקדם", [
-        "ONT Bible — מקרא הקדם",
-        "La Biblia ONT — מקרא הקדם",
+        "ONT Bible — מקרא הקדם",
+        "La Biblia ONT — מקרא הקדם",
         "ONT-Bibel — מקרא הקדם",
-        "התנ״ך ONT — מקרא הקדם",
+        "התנ״ך ONT — מקרא הקדם",
         "ONT聖書 — מקרא הקדם",
         "ONT圣经 — מקרא הקדם",
+    ]),
+    // site
+    ("La Septante", [
+        "The Septuagint",
+        "La Septuaginta",
+        "Die Septuaginta",
+        "תרגום השבעים",
+        "七十人訳",
+        "七十士译本",
+    ]),
+    // site
+    ("La Terre *existait déjà*. La matière est là. Les eaux sont là. Et le texte dit pourtant qu'elle est {{tohu wa-vohu|tohu-wa-vohu}} — sans ordre, sans fonction, sans habitant. Présente matériellement, inexistante fonctionnellement. Aucun cadre grec ne peut porter cette phrase sans la casser : dans la substance, ce qui est là *est*, et il n'y a rien à ajouter.", [
+        "The Earth *already existed*. The matter is there. The waters are there. And yet the text says it is {{tohu wa-vohu|tohu-wa-vohu}} — without order, without function, without inhabitant. Materially present, functionally nonexistent. No Greek frame can carry this sentence without breaking it: in substance, what is there *is*, and there is nothing to add.",
+        "La Tierra *ya existía*. La materia está ahí. Las aguas están ahí. Y sin embargo el texto dice que es {{tohu wa-vohu|tohu-wa-vohu}} — sin orden, sin función, sin habitante. Presente materialmente, inexistente funcionalmente. Ningún marco griego puede sostener esta frase sin romperla: en la sustancia, lo que está ahí *es*, y no hay nada que añadir.",
+        "Die Erde *existierte bereits*. Die Materie ist da. Die Wasser sind da. Und doch sagt der Text, sie sei {{tohu wa-vohu|tohu-wa-vohu}} — ohne Ordnung, ohne Funktion, ohne Bewohner. Materiell vorhanden, funktional nicht existent. Kein griechischer Rahmen kann diesen Satz tragen, ohne ihn zu zerbrechen: In der Substanz *ist*, was da ist, und es gibt nichts hinzuzufügen.",
+        "הארץ *כבר הייתה קיימת*. החומר נמצא. המים נמצאים. ובכל זאת הכתוב אומר שהיא {{tohu wa-vohu|tohu-wa-vohu}} – בלי סדר, בלי תפקיד, בלי יושבים. נוכחת כחומר, אינה קיימת כתפקיד. שום מסגרת יוונית אינה יכולה לשאת את המשפט הזה בלי לשבור אותו: בעולם הסובסטנציה, מה שנמצא שם *קיים*, ואין מה להוסיף.",
+        "地は*すでに存在していました*。物質はそこにあります。水もそこにあります。それなのに本文は、地が{{tohu wa-vohu|tohu-wa-vohu}}だと言います — 秩序もなく、機能もなく、住む者もない。物質としてはそこにあり、機能としては存在しない。ギリシアの枠組みは、どれもこの文を壊さずに担うことができません。実体においては、そこにあるものは*ある*のであって、付け加えることは何もないからです。",
+        "地*已经存在*。物质在那里。水在那里。可是文本却说它是 {{tohu wa-vohu|tohu-wa-vohu}}——没有秩序，没有功能，没有居民。物质上在场，功能上不存在。没有任何希腊框架能承载这句话而不把它弄碎：在实体里，在那里的就*是*，没什么可补充的。",
     ]),
     // site
     ("La base légale est **votre consentement**, donné en activant le réglage et retiré en le coupant. La livraison passe par Apple (APNs) ; le jeton, lui, est conservé sur nos serveurs en Europe.", [
@@ -1211,6 +1823,51 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "登录通过 Apple、Google 或 GitHub 进行。您可以随时在相应服务商的设置中撤销授权。ONT圣经与其中任何一家均无关联。",
     ]),
     // site
+    ("La crise de 167 et la révolte des Maccabées ont rendu le Temple. Elles n'ont pas rendu le cadre : on peut chasser une garnison, on ne désapprend pas une manière de penser.", [
+        "The crisis of 167 and the Maccabean revolt gave back the Temple. They did not give back the frame: one can drive out a garrison, one does not unlearn a way of thinking.",
+        "La crisis de 167 y la revuelta de los Macabeos devolvieron el Templo. No devolvieron el marco: se puede expulsar una guarnición, no se desaprende una manera de pensar.",
+        "Die Krise von 167 und der Makkabäeraufstand haben den Tempel zurückgegeben. Den Rahmen haben sie nicht zurückgegeben: Eine Garnison kann man vertreiben, eine Denkweise verlernt man nicht.",
+        "המשבר של 167 ומרד המקבים החזירו את המקדש. הם לא החזירו את המסגרת: אפשר לגרש חיל מצב, אי אפשר להתנער מדרך חשיבה שנלמדה.",
+        "167年の危機とマカバイの反乱は、神殿を取り戻しました。枠組みは取り戻しませんでした。守備隊は追い払えても、考え方を忘れることはできないのです。",
+        "167 年的危机和马加比起义夺回了圣殿。它们没有夺回框架：驻军可以赶走，思维方式却忘不掉。",
+    ]),
+    // site
+    ("La doctrine se formule désormais dans le vocabulaire technique de la métaphysique grecque : ~οὐσία~ (la substance), ~ὑπόστασις~, ~φύσις~ (la nature). On ne discute plus de fonctions et de rôles dans un ordre. On discute de natures et de substances. Le basculement est achevé, et il est officiel.", [
+        "Doctrine is now formulated in the technical vocabulary of Greek metaphysics: ~οὐσία~ (substance), ~ὑπόστασις~, ~φύσις~ (nature). People no longer debate functions and roles in an order. They debate natures and substances. The shift is complete, and it is official.",
+        "La doctrina se formula en adelante en el vocabulario técnico de la metafísica griega: ~οὐσία~ (la sustancia), ~ὑπόστασις~, ~φύσις~ (la naturaleza). Ya no se discute de funciones y de papeles en un orden. Se discute de naturalezas y de sustancias. El vuelco está consumado, y es oficial.",
+        "Die Lehre wird fortan im Fachwortschatz der griechischen Metaphysik formuliert: ~οὐσία~ (die Substanz), ~ὑπόστασις~, ~φύσις~ (die Natur). Man streitet nicht mehr über Funktionen und Rollen in einer Ordnung. Man streitet über Naturen und Substanzen. Der Umschwung ist vollzogen, und er ist amtlich.",
+        "מעתה הדוקטרינה מנוסחת באוצר המילים הטכני של המטפיזיקה היוונית: ~οὐσία~ (הסובסטנציה), ~ὑπόστασις~, ~φύσις~ (הטבע). כבר לא דנים בתפקידים ובמקומות בתוך סדר. דנים בטבעים ובסובסטנציות. המהפך הושלם, והוא רשמי.",
+        "教理はこれ以後、ギリシア形而上学の専門用語で言い表されます：~οὐσία~（実体）、~ὑπόστασις~、~φύσις~（本性）。秩序の中の機能と役割について論じることは、もうありません。本性と実体について論じるのです。転換は完了し、しかも公式のものになります。",
+        "教义从此用希腊形而上学的专门词汇来表述：~οὐσία~（实体）、~ὑπόστασις~、~φύσις~（本性）。人们不再讨论秩序中的功能和角色，而是讨论本性和实体。转向完成了，而且是官方的。",
+    ]),
+    // site
+    ("La dégradation a une histoire, et elle est datable. Elle ne commence pas au Moyen Âge ni à la Réforme. Elle commence pendant que le corpus s'écrit encore.", [
+        "The degradation has a history, and it can be dated. It does not begin in the Middle Ages or at the Reformation. It begins while the corpus is still being written.",
+        "La degradación tiene una historia, y se puede fechar. No empieza en la Edad Media ni en la Reforma. Empieza mientras el corpus todavía se está escribiendo.",
+        "Der Verfall hat eine Geschichte, und sie lässt sich datieren. Sie beginnt nicht im Mittelalter und nicht in der Reformation. Sie beginnt, während das Korpus noch geschrieben wird.",
+        "להידרדרות יש היסטוריה, ואפשר לתארך אותה. היא אינה מתחילה בימי הביניים ולא ברפורמציה. היא מתחילה בזמן שהכתבים עוד נכתבים.",
+        "この劣化には歴史があり、年代を定めることができます。中世に始まるのでも、宗教改革に始まるのでもありません。書物がまだ書かれているあいだに始まります。",
+        "这场退化有一段历史，而且可以断代。它不是始于中世纪，也不是始于宗教改革。它始于经书还在写成的时候。",
+    ]),
+    // site
+    ("La déportation en ==Mitsrayim== (l'Égypte)", [
+        "The deportation to ==Mitsrayim== (Egypt)",
+        "La deportación a ==Mitsrayim== (Egipto)",
+        "Die Deportation nach ==Mitsrayim== (Ägypten)",
+        "הגלות ל־==Mitsrayim== (מצרים)",
+        "==Mitsrayim==（エジプト）への捕囚",
+        "被掳到 ==Mitsrayim==（埃及）",
+    ]),
+    // site
+    ("La déportation à ==Bavel== (Babylone)", [
+        "The deportation to ==Bavel== (Babylon)",
+        "La deportación a ==Bavel== (Babilonia)",
+        "Die Deportation nach ==Bavel== (Babylon)",
+        "הגלות ל־==Bavel== (בבל)",
+        "==Bavel==（バビロン）への捕囚",
+        "被掳到 ==Bavel==（巴比伦）",
+    ]),
+    // site
     ("La fiche entière", [
         "The full entry",
         "La ficha completa",
@@ -1227,6 +1884,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גופן המערכת, יציב ומוכר",
         "システムフォント、堅牢で親しみやすい",
         "系统字体，稳健而熟悉",
+    ]),
+    // site
+    ("La glose ne dit que ce que le champ sémantique hébreu portait pour son lecteur d'origine. Elle rend explicite un implicite ; elle n'ajoute rien. C'est la tradition des Targoums, pas celle du commentaire.", [
+        "The gloss says only what the Hebrew semantic field carried for its original reader. It makes an implicit explicit; it adds nothing. This is the tradition of the Targums, not that of commentary.",
+        "La glosa solo dice lo que el campo semántico hebreo llevaba para su lector original. Hace explícito un implícito; no añade nada. Es la tradición de los targumes, no la del comentario.",
+        "Die Glosse sagt nur, was das hebräische Bedeutungsfeld für seinen ursprünglichen Leser trug. Sie macht ein Implizites explizit; sie fügt nichts hinzu. Das ist die Tradition der Targume, nicht die des Kommentars.",
+        "הביאור אומר רק את מה שהשדה הסמנטי העברי נשא עבור קוראו המקורי. הוא הופך סמוי לגלוי; הוא אינו מוסיף דבר. זו מסורת התרגומים הארמיים, לא מסורת הפירוש.",
+        "注解が言うのは、ヘブライ語の意味の場が元の読み手にとって担っていたことだけです。暗黙のものを明らかにし、何も付け加えません。注釈の伝統ではなく、タルグムの伝統です。",
+        "注解只说希伯来语义场对它原本的读者所承载的东西。它把隐含的说明白；它不添加任何东西。这是塔古姆的传统，不是注释的传统。",
     ]),
     // site
     ("La glose — 4,62:1", [
@@ -1272,6 +1938,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הקורא",
         "リーダー",
         "阅读器",
+    ]),
+    // site
+    ("La preuve du cadre se trouve à l'intérieur du cadre, et c'est la langue elle-même. Le grec et l'hébreu ne font pas le même travail. Le grec *définit* le réel. L'hébreu le *constitue*.", [
+        "The proof of the frame lies inside the frame, and it is the language itself. Greek and Hebrew do not do the same work. Greek *defines* reality. Hebrew *constitutes* it.",
+        "La prueba del marco se encuentra dentro del marco, y es la lengua misma. El griego y el hebreo no hacen el mismo trabajo. El griego *define* lo real. El hebreo lo *constituye*.",
+        "Der Beweis des Rahmens liegt im Rahmen selbst, und es ist die Sprache. Griechisch und Hebräisch leisten nicht dieselbe Arbeit. Das Griechische *definiert* das Wirkliche. Das Hebräische *konstituiert* es.",
+        "ההוכחה למסגרת נמצאת בתוך המסגרת, והיא השפה עצמה. היוונית והעברית אינן עושות אותה עבודה. היוונית *מגדירה* את המציאות. העברית *מכוננת* אותה.",
+        "枠組みの証拠は枠組みの内側にあり、それは言語そのものです。ギリシア語とヘブライ語は同じ仕事をしません。ギリシア語は現実を*定義*します。ヘブライ語は現実を*構成*します。",
+        "框架的证据就在框架里面，那就是语言本身。希腊语和希伯来语做的不是同一件事。希腊语*定义*实在。希伯来语*构成*实在。",
+    ]),
+    // site
+    ("La question hébraïque n'est pas celle-là", [
+        "The Hebrew question is not that one",
+        "La pregunta hebrea no es esa",
+        "Die hebräische Frage ist nicht diese",
+        "השאלה העברית אינה זו",
+        "ヘブライの問いはそれではない",
+        "希伯来的问题不是这一个",
+    ]),
+    // site
+    ("La substance, elle, ne se rencontre jamais. Elle se postule. C'est une couche que la pensée grecque a posée sous le réel pour l'expliquer, et que vingt-cinq siècles ont fini par prendre pour le fond.", [
+        "Substance, for its part, is never met. It is postulated. It is a layer that Greek thought laid beneath reality to explain it, and that twenty-five centuries ended up taking for the ground.",
+        "La sustancia, en cambio, nunca se encuentra. Se postula. Es una capa que el pensamiento griego puso bajo lo real para explicarlo, y que veinticinco siglos acabaron tomando por el fondo.",
+        "Der Substanz hingegen begegnet man nie. Man postuliert sie. Sie ist eine Schicht, die das griechische Denken unter das Wirkliche gelegt hat, um es zu erklären, und die fünfundzwanzig Jahrhunderte schließlich für den Grund gehalten haben.",
+        "הסובסטנציה, לעומת זאת, אינה נפגשת לעולם. מניחים אותה. זו שכבה שהמחשבה היוונית הניחה מתחת למציאות כדי להסביר אותה, ושעשרים וחמש מאות שנה התייחסו אליה בסוף כאל הקרקע עצמה.",
+        "実体のほうは、決して出会われません。それは仮定されるのです。ギリシアの思想が現実を説明するために、その下に敷いた一枚の層であり、二十五世紀がついにそれを底だと思い込んだのです。",
+        "实体却从来遇不见。它是被假定的。它是希腊思想为了解释实在而铺在实在底下的一层，而二十五个世纪终于把它当成了底。",
     ]),
     // app
     ("La suppression efface la copie sur le serveur. Vos annotations restent sur cet appareil.", [
@@ -1337,6 +2030,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "语料",
     ]),
     // site
+    ("Le cadre", [
+        "The frame",
+        "El marco",
+        "Der Rahmen",
+        "המסגרת",
+        "枠組み",
+        "框架",
+    ]),
+    // site
     ("Le code du site, de l'application et du pipeline est public sur [GitHub](https://github.com/ONTBible), avec sa licence.", [
         "The code of the site, the app and the pipeline is public on [GitHub](https://github.com/ONTBible), with its license.",
         "El código del sitio, de la aplicación y del pipeline es público en [GitHub](https://github.com/ONTBible), con su licencia.",
@@ -1400,6 +2102,78 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "语料与代码均已",
     ]),
     // site
+    ("Le corpus ne présente pas cela comme un progrès de la pensée. Il le présente comme la fracture d'un cosmos intégré, où tout était {{tov|tov}} parce que tout tenait sa place. Restituer l'ontologie hébraïque, ce n'est donc pas préférer une école à une autre. C'est revenir en deçà de la fracture.", [
+        "The corpus does not present this as progress of thought. It presents it as the fracture of an integrated cosmos, where everything was {{tov|tov}} because everything held its place. Restoring Hebrew ontology is therefore not preferring one school over another. It is going back to before the fracture.",
+        "El corpus no presenta esto como un progreso del pensamiento. Lo presenta como la fractura de un cosmos integrado, donde todo era {{tov|tov}} porque todo ocupaba su lugar. Restituir la ontología hebrea no es, pues, preferir una escuela a otra. Es volver a antes de la fractura.",
+        "Das Korpus stellt das nicht als Fortschritt des Denkens dar. Es stellt es als Bruch eines in sich gefügten Kosmos dar, in dem alles {{tov|tov}} war, weil alles seinen Platz innehatte. Die hebräische Ontologie wiederherzustellen heißt also nicht, eine Schule einer anderen vorzuziehen. Es heißt, hinter den Bruch zurückzugehen.",
+        "הכתבים אינם מציגים זאת כהתקדמות של המחשבה. הם מציגים זאת כשבר של קוסמוס שלם, שבו הכול היה {{tov|tov}} כי הכול עמד במקומו. שחזור האונטולוגיה העברית אינו אפוא העדפה של אסכולה אחת על פני אחרת. זו חזרה אל מה שלפני השבר.",
+        "書物は、これを思考の進歩としては示していません。統合された宇宙の亀裂として示しています。そこでは、すべてがその場所を保っていたから、すべてが{{tov|tov}}でした。だからヘブライの存在論を復元することは、一つの学派を別の学派より好むことではありません。亀裂の手前へ戻ることです。",
+        "经书并不把这呈现为思想的进步。它把这呈现为一个整合的宇宙的裂痕，在那个宇宙里，一切都是 {{tov|tov}}，因为一切都守着自己的位置。所以复原希伯来本体论，不是在两个学派间偏好一个。而是回到裂痕之前。",
+    ]),
+    // site
+    ("Le corpus porte un nom hébreu, la ==Kenesset== — le rassemblement — et il est ordonné en quatre modes qui ne sont pas des divisions canoniques mais des manières distinctes d'engager le réel : la ==Torah== institue, les ==Nevi'im== (les Prophètes) lisent l'alliance dans l'histoire, les ==Ketouvim== (les Écrits) habitent l'expérience, et les ==Nistarot== — les réalités voilées, que ce découpage est seul à nommer — traversent les structures invisibles. Là encore, c'est le principe de {{qaraʾ|qaraʾ}} appliqué : si une distinction fonctionnelle est réelle, elle mérite un nom.", [
+        "The corpus bears a Hebrew name, the ==Kenesset== — the gathering — and it is ordered in four modes that are not canonical divisions but distinct ways of engaging reality: the ==Torah== institutes, the ==Nevi'im== (the Prophets) read the covenant in history, the ==Ketouvim== (the Writings) inhabit experience, and the ==Nistarot== — the veiled realities, which this arrangement alone names — run through the invisible structures. Here again, it is the principle of {{qaraʾ|qaraʾ}} applied: if a functional distinction is real, it deserves a name.",
+        "El corpus lleva un nombre hebreo, la ==Kenesset== — la reunión — y está ordenado en cuatro modos que no son divisiones canónicas sino maneras distintas de abordar lo real: la ==Torah== instituye, los ==Nevi'im== (los Profetas) leen la alianza en la historia, los ==Ketouvim== (los Escritos) habitan la experiencia, y los ==Nistarot== — las realidades veladas, que solo esta división nombra — atraviesan las estructuras invisibles. Aquí también, es el principio de {{qaraʾ|qaraʾ}} aplicado: si una distinción funcional es real, merece un nombre.",
+        "Das Korpus trägt einen hebräischen Namen, die ==Kenesset== — die Versammlung —, und es ist in vier Modi geordnet, die keine kanonischen Einteilungen sind, sondern unterschiedliche Weisen, sich auf das Wirkliche einzulassen: Die ==Torah== setzt ein, die ==Nevi'im== (die Propheten) lesen den Bund in der Geschichte, die ==Ketouvim== (die Schriften) bewohnen die Erfahrung, und die ==Nistarot== — die verhüllten Wirklichkeiten, die allein diese Einteilung benennt — durchdringen die unsichtbaren Strukturen. Auch hier ist es das Prinzip von {{qaraʾ|qaraʾ}}, angewandt: Ist eine funktionale Unterscheidung wirklich, verdient sie einen Namen.",
+        "לכתבים יש שם עברי, ה־==Kenesset== – הכינוס – והם מסודרים בארבעה אופנים שאינם חלוקות קאנוניות אלא דרכים נבדלות לעסוק במציאות: ה־==Torah== מייסדת, ה־==Nevi'im== (הנביאים) קוראים את הברית בתוך ההיסטוריה, ה־==Ketouvim== (הכתובים) שוכנים בתוך החוויה, וה־==Nistarot== – המציאויות הנסתרות, שהחלוקה הזאת לבדה נותנת להן שם – חוצים את המבנים הבלתי נראים. גם כאן זה עקרון ה־{{qaraʾ|qaraʾ}} בפעולה: אם הבחנה בין תפקידים היא אמיתית, היא ראויה לשם.",
+        "書物にはヘブライの名があります。==Kenesset== — 集まり — です。そしてそれは四つの様式に整えられています。正典の区分ではなく、現実に関わる別々の仕方です。==Torah==は制定し、==Nevi'im==（預言者）は歴史の中に契約を読み、==Ketouvim==（諸書）は経験に住まい、==Nistarot== — 覆われた現実、この区分だけが名指すもの — は見えない構造を貫きます。ここでもまた、{{qaraʾ|qaraʾ}}の原理が適用されています。機能の区別が現実のものなら、それは名にふさわしいのです。",
+        "经书有一个希伯来名字，==Kenesset==——聚集——它按四种方式编排，这些不是正典的分类，而是接触实在的不同方式：==Torah== 设立，==Nevi'im==（先知书）在历史中读出盟约，==Ketouvim==（圣卷）栖居于经验，==Nistarot==——被遮蔽的实在，只有这种划分才给它命名——穿透看不见的结构。这里同样是 {{qaraʾ|qaraʾ}} 原则的应用：一个功能上的区分若是真实的，它就配得一个名字。",
+    ]),
+    // site
+    ("Le déplacement est considérable. Dans le cadre grec, la dignité humaine tient à ce que l'homme *est* — une nature supérieure. Dans le cadre hébreu, elle tient à ce qu'il a *reçu* — un mandat. La première se possède. La seconde s'exerce, et peut se trahir.", [
+        "The shift is considerable. In the Greek frame, human dignity rests on what man *is* — a superior nature. In the Hebrew frame, it rests on what he has *received* — a mandate. The first is possessed. The second is exercised, and can be betrayed.",
+        "El desplazamiento es considerable. En el marco griego, la dignidad humana depende de lo que el hombre *es* — una naturaleza superior. En el marco hebreo, depende de lo que ha *recibido* — un mandato. La primera se posee. La segunda se ejerce, y puede traicionarse.",
+        "Die Verschiebung ist beträchtlich. Im griechischen Rahmen beruht die Menschenwürde auf dem, was der Mensch *ist* — eine höhere Natur. Im hebräischen Rahmen beruht sie auf dem, was er *empfangen* hat — ein Mandat. Die erste besitzt man. Die zweite übt man aus, und man kann sie verraten.",
+        "התזוזה גדולה. במסגרת היוונית, כבוד האדם תלוי במה שהאדם *הוא* – טבע עליון. במסגרת העברית, הוא תלוי במה שהוא *קיבל* – מינוי. את הראשון מחזיקים. את השני מממשים, ואפשר גם לבגוד בו.",
+        "この移動は大きなものです。ギリシアの枠組みでは、人間の尊厳は人が何*である*か — より高い本性 — にかかっています。ヘブライの枠組みでは、人が何を*受けた*か — 一つの委任 — にかかっています。前者は所有されます。後者は行使され、裏切られることもあります。",
+        "这个转移非同小可。在希腊框架里，人的尊严在于人*是*什么——一种更高的本性。在希伯来框架里，它在于人*领受*了什么——一项委任。前者是拥有的。后者是要去行使的，也可能被背叛。",
+    ]),
+    // site
+    ("Le filtre n'est donc pas canonique. Il est ontologique, et il tient en une question : *ce texte pense-t-il en hébreu, ou en grec ?* Entre tout texte hébreu ou araméen antique qui éclaire le cosmos hébreu depuis l'intérieur. Sort tout texte qui a absorbé les catégories hellénistiques — fût-il d'auteur juif, comme Philon d'Alexandrie ou la *Sagesse de Salomon*. La distinction canon / apocryphe n'existe pas dans l'ONT.", [
+        "The filter is therefore not canonical. It is ontological, and it fits in one question: *does this text think in Hebrew, or in Greek?* Every ancient Hebrew or Aramaic text that illuminates the Hebrew cosmos from the inside comes in. Every text that has absorbed Hellenistic categories goes out — even by a Jewish author, like Philo of Alexandria or the *Wisdom of Solomon*. The canon / apocrypha distinction does not exist in the ONT.",
+        "El filtro no es, pues, canónico. Es ontológico, y cabe en una pregunta: *¿este texto piensa en hebreo, o en griego?* Entra todo texto hebreo o arameo antiguo que ilumine el cosmos hebreo desde dentro. Sale todo texto que haya absorbido las categorías helenísticas — aunque sea de autor judío, como Filón de Alejandría o la *Sabiduría de Salomón*. La distinción canon / apócrifo no existe en la ONT.",
+        "Der Filter ist also nicht kanonisch. Er ist ontologisch, und er passt in eine Frage: *Denkt dieser Text hebräisch oder griechisch?* Hinein kommt jeder alte hebräische oder aramäische Text, der den hebräischen Kosmos von innen erhellt. Hinaus muss jeder Text, der die hellenistischen Kategorien aufgenommen hat — auch wenn er von einem jüdischen Autor stammt, wie Philo von Alexandria oder die *Weisheit Salomos*. Die Unterscheidung Kanon / Apokryphen gibt es in der ONT nicht.",
+        "המסנן אינו אפוא קאנוני. הוא אונטולוגי, והוא נשען על שאלה אחת: *האם הכתוב הזה חושב בעברית, או ביוונית?* נכנס כל כתוב עברי או ארמי קדום שמאיר את הקוסמוס העברי מבפנים. יוצא כל כתוב שספג את הקטגוריות ההלניסטיות – גם אם מחברו יהודי, כמו פילון האלכסנדרוני או *חכמת שלמה*. ההבחנה בין קאנון לספרים החיצוניים אינה קיימת ב־ONT.",
+        "だから篩は正典ではありません。存在論であり、一つの問いに尽きます：*この本文はヘブライ語で考えているか、それともギリシア語で考えているか？*内側からヘブライの宇宙を照らす古代のヘブライ語・アラム語の本文は、すべて入ります。ヘレニズムの範疇を吸収した本文は、すべて出ます — たとえユダヤ人の著者であっても。アレクサンドリアのフィロンや*ソロモンの知恵*のように。正典／外典の区別は、ONTには存在しません。",
+        "所以筛选不是看正典。它是看本体论，归结为一个问题：*这个文本是用希伯来语思考，还是用希腊语思考？*凡是从内部照亮希伯来宇宙的古代希伯来语或阿拉米语文本，都进来。凡是吸收了希腊化范畴的文本，都出去——哪怕作者是犹太人，比如亚历山大的斐洛或*所罗门智训*。正典／次经的区分在 ONT 里不存在。",
+    ]),
+    // site
+    ("Le français hérite", [
+        "English inherits",
+        "El español hereda",
+        "Das Deutsche erbt",
+        "הצרפתית יורשת",
+        "日本語の聖書が受け継ぐ",
+        "中文圣经承袭下来",
+    ]),
+    // site
+    ("Le grec parle sur le monde. L'hébreu parle le monde.", [
+        "Greek speaks about the world. Hebrew speaks the world.",
+        "El griego habla sobre el mundo. El hebreo habla el mundo.",
+        "Das Griechische spricht über die Welt. Das Hebräische spricht die Welt.",
+        "היוונית מדברת על העולם. העברית מדברת את העולם.",
+        "ギリシア語は世界について語る。ヘブライ語は世界を語る。",
+        "希腊语谈论世界。希伯来语说出世界。",
+    ]),
+    // site
+    ("Le gymnase n'est pas une salle de sport. C'est l'institution qui forme un homme grec — corps, langue, poésie, façon de raisonner. En une génération, l'élite qui transmet le texte a été formée à penser dans l'autre cadre. C'est là que {{musar}}, la correction qui redresse, devient ~paideia~, la culture qui élève.", [
+        "The gymnasium is not a sports hall. It is the institution that forms a Greek man — body, language, poetry, way of reasoning. In one generation, the elite that transmits the text has been trained to think in the other frame. That is where {{musar}}, the correction that straightens, becomes ~paideia~, the culture that elevates.",
+        "El gimnasio no es una sala de deporte. Es la institución que forma a un hombre griego — cuerpo, lengua, poesía, manera de razonar. En una generación, la élite que transmite el texto ha sido formada para pensar en el otro marco. Ahí es donde {{musar}}, la corrección que endereza, se convierte en ~paideia~, la cultura que eleva.",
+        "Das Gymnasion ist keine Sporthalle. Es ist die Institution, die einen griechischen Menschen formt — Körper, Sprache, Dichtung, Denkweise. In einer Generation ist die Elite, die den Text weitergibt, dazu ausgebildet worden, im anderen Rahmen zu denken. Dort wird {{musar}}, die Zurechtweisung, die gerade richtet, zur ~paideia~, der Bildung, die erhebt.",
+        "הגימנסיון אינו אולם ספורט. זה המוסד שמעצב אדם יווני – גוף, שפה, שירה, דרך חשיבה. בתוך דור אחד, האליטה שמעבירה את הכתוב חונכה לחשוב במסגרת האחרת. שם {{musar}}, התוכחה שמיישרת, נעשה ~paideia~, התרבות שמרוממת.",
+        "体育場はスポーツ施設ではありません。ギリシア人を形づくる制度です — 体、言語、詩、理屈の立て方。一世代のうちに、本文を伝えるエリートは、もう一方の枠組みで考えるよう形づくられていました。ここで{{musar}}、立て直す矯正は、~paideia~、高める教養になります。",
+        "体育场不是运动场馆。它是塑造一个希腊人的制度——身体、语言、诗歌、推理的方式。一代人之间，传承文本的精英已被培养成在另一个框架里思考。就是在这里，{{musar}}，那扶正人的管教，变成了 ~paideia~，那提升人的教养。",
+    ]),
+    // site
+    ("Le gymnase à ==Yerushalayim==", [
+        "The gymnasium in ==Yerushalayim==",
+        "El gimnasio en ==Yerushalayim==",
+        "Das Gymnasion in ==Yerushalayim==",
+        "הגימנסיון ב־==Yerushalayim==",
+        "==Yerushalayim==の体育場",
+        "==Yerushalayim== 的体育场",
+    ]),
+    // site
     ("Le jeton est rangé sous son empreinte, jamais sous un identifiant de personne, et il **s'efface tout seul** après un an sans signe de vie.", [
         "The token is stored under its hash, never under a personal identifier, and it **erases itself** after one year with no sign of life.",
         "El token se guarda bajo su huella, nunca bajo un identificador de persona, y **se borra solo** tras un año sin señales de vida.",
@@ -1416,6 +2190,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "האסימון **אינו מקושר לשום חשבון**. אין אצלנו שום דרך לקשר מכשיר לאדם.",
         "トークンは**どのアカウントにもひも付けられていません**。私たちの側には、端末と個人を結びつける手段がありません。",
         "令牌**不与任何账户关联**。在我们这里，没有任何办法把一台设备与某个人联系起来。",
+    ]),
+    // site
+    ("Le jugement a changé. Pas une ligne du site n'avait bougé.", [
+        "The verdict changed. Not one line of the site had moved.",
+        "El juicio cambió. No se había movido ni una línea del sitio.",
+        "Das Urteil änderte sich. Keine Zeile der Website hatte sich bewegt.",
+        "השיפוט השתנה. אף שורה באתר לא זזה.",
+        "評価は変わりました。サイトは一行も変わっていなかったのに。",
+        "评判变了。网站上一行字也没有动过。",
+    ]),
+    // site
+    ("Le latin fige, et le canon se ferme", [
+        "Latin freezes, and the canon closes",
+        "El latín fija, y el canon se cierra",
+        "Das Latein legt fest, und der Kanon schließt sich",
+        "הלטינית מקבעת, והקאנון נסגר",
+        "ラテン語が固め、正典が閉じる",
+        "拉丁语定型，正典封闭",
     ]),
     // site
     ("Le lexique porte les termes que la restitution a choisi de laisser debout. Celui-ci n'en fait pas partie — ou pas encore.", [
@@ -1454,6 +2246,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "链接也许已经过时，或者这段经文尚未译出。",
     ]),
     // site
+    ("Le monde hébreu antique ne demande pas de quoi une chose est faite. Il demande quel rôle elle tient, quel nom elle porte, quelle place elle occupe dans un ordre. Une chose existe quand elle a une fonction assignée. Tant qu'elle n'en a pas, elle est là — et elle n'existe pas.", [
+        "The ancient Hebrew world does not ask what a thing is made of. It asks what role it holds, what name it bears, what place it occupies in an order. A thing exists when it has an assigned function. As long as it has none, it is there — and it does not exist.",
+        "El mundo hebreo antiguo no pregunta de qué está hecha una cosa. Pregunta qué papel desempeña, qué nombre lleva, qué lugar ocupa en un orden. Una cosa existe cuando tiene una función asignada. Mientras no la tiene, está ahí — y no existe.",
+        "Die althebräische Welt fragt nicht, woraus ein Ding gemacht ist. Sie fragt, welche Rolle es innehat, welchen Namen es trägt, welchen Platz es in einer Ordnung einnimmt. Ein Ding existiert, wenn es eine zugewiesene Funktion hat. Solange es keine hat, ist es da — und es existiert nicht.",
+        "העולם העברי הקדום אינו שואל ממה דבר עשוי. הוא שואל איזה תפקיד הוא ממלא, איזה שם הוא נושא, איזה מקום הוא תופס בתוך סדר. דבר קיים כשיש לו תפקיד שהוקצה לו. כל עוד אין לו, הוא נמצא שם – והוא אינו קיים.",
+        "古代ヘブライの世界は、ものが何でできているかを問いません。それがどんな役割を担い、どんな名を持ち、秩序の中でどんな場所を占めるかを問います。ものは、機能を割り当てられたときに存在します。割り当てられていないあいだ、それはそこにあります — そして存在していません。",
+        "古代希伯来的世界不问一个事物是由什么做成的。它问它担当什么角色，带着什么名字，在一个秩序里占什么位置。一个事物被指派了功能，才存在。还没有被指派的时候，它在那里——却不存在。",
+    ]),
+    // site
+    ("Le mot a l'air d'un terme de séminaire. Il ne l'est pas. Il nomme la question la plus élémentaire qu'on puisse poser, et la seule à laquelle tout le monde a déjà répondu sans y avoir jamais pensé : *qu'est-ce que ça veut dire, pour une chose, d'exister ?*", [
+        "The word sounds like a seminar term. It is not. It names the most elementary question one can ask, and the only one everyone has already answered without ever having thought about it: *what does it mean, for a thing, to exist?*",
+        "La palabra suena a término de seminario. No lo es. Nombra la pregunta más elemental que se pueda plantear, y la única que todo el mundo ya ha respondido sin haber pensado jamás en ella: *¿qué quiere decir, para una cosa, existir?*",
+        "Das Wort klingt nach Seminar. Das ist es nicht. Es benennt die elementarste Frage, die man stellen kann, und die einzige, die jeder schon beantwortet hat, ohne je darüber nachgedacht zu haben: *Was heißt es für ein Ding, zu existieren?*",
+        "המילה נשמעת כמו מונח של סמינר. היא אינה כזו. היא נותנת שם לשאלה היסודית ביותר שאפשר לשאול, והיחידה שכל אחד כבר ענה עליה בלי שחשב עליה אי פעם: *מה זה אומר, שדבר כלשהו קיים?*",
+        "この言葉は、ゼミの専門用語のように見えます。そうではありません。人が問える最も基本的な問いを名指しています。しかも、誰もが考えたこともないまま、すでに答えてしまっている唯一の問いです：*ものにとって、存在するとはどういうことか？*",
+        "这个词看上去像研讨课上的术语。其实不是。它指的是人能提出的最基本的问题，也是唯一一个人人都已经回答过、却从没想过的问题：*对一个事物来说，存在是什么意思？*",
+    ]),
+    // site
+    ("Le mot grec voulait dire « messager », ce qui était juste. Puis il s'est figé en nom d'espèce : une créature avec une nature, un rang, des ailes. Retour exact au geste grec — la fonction devient un être.", [
+        "The Greek word meant “messenger,” which was right. Then it hardened into the name of a species: a creature with a nature, a rank, wings. An exact return to the Greek gesture — function becomes a being.",
+        "La palabra griega quería decir «mensajero», lo cual era justo. Luego se fijó como nombre de especie: una criatura con una naturaleza, un rango, alas. Retorno exacto al gesto griego — la función se convierte en un ser.",
+        "Das griechische Wort bedeutete „Bote“, und das war richtig. Dann erstarrte es zum Namen einer Gattung: ein Geschöpf mit einer Natur, einem Rang, Flügeln. Genaue Rückkehr zur griechischen Geste — die Funktion wird zu einem Wesen.",
+        "המילה היוונית פירושה היה \"שליח\", וזה היה נכון. אחר כך היא קפאה לשם של מין: יצור עם טבע, דרגה, כנפיים. חזרה מדויקת למהלך היווני – התפקיד נעשה ישות.",
+        "このギリシア語は「使者」を意味していて、それは正しかったのです。それから種の名に固まりました。本性と位階と翼を持つ被造物に。ギリシアの身ぶりへの正確な回帰です — 機能が存在者になるのです。",
+        "这个希腊词原意是“信使”，这是对的。后来它凝固成一个物种的名字：一种有本性、有等级、有翅膀的受造物。这正好回到希腊的那个动作——功能变成了一个存在者。",
+    ]),
+    // site
     ("Le mot à chercher", [
         "The word to search for",
         "La palabra que buscar",
@@ -1470,6 +2289,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המנגנון קיים והוא **חובה**: כל אנימציה חייבת להצהיר אם היא מתבטלת כשהמערכת מבקשת פחות תנועה, אחרת הקוד לא עובר הידור. כלל שצריך לזכור בכל קריאה אינו כלל, אלא הימור חוזר.",
         "仕組みはすでにあり、**必須**です。各アニメーションは、システムが動きを減らすよう求めたときに消えるかどうかを宣言しなければならず、宣言がなければコードはコンパイルされません。呼び出すたびに思い出す必要がある規則は、規則ではなく、繰り返される賭けです。",
         "这一机制已经存在，而且是**强制的**：每个动画都必须声明，当系统要求减少动态效果时它是否消失，否则代码无法编译。每次调用都得记着的规则不是规则，而是一次次重复的赌博。",
+    ]),
+    // site
+    ("Le même critère décide de tout, y compris de ce qu'on traduit. L'ONT ne se limite pas à la Bible canonique, parce que le canon est une construction tardive — quatrième siècle et après — que les auteurs des textes n'ont jamais connue. Le projet travaille sur la bibliothèque d'un Juif lettré du Second Temple.", [
+        "The same criterion decides everything, including what gets translated. The ONT does not limit itself to the canonical Bible, because the canon is a late construction — fourth century and after — that the authors of the texts never knew. The project works on the library of a learned Jew of the Second Temple period.",
+        "El mismo criterio lo decide todo, incluido lo que se traduce. La ONT no se limita a la Biblia canónica, porque el canon es una construcción tardía — siglo IV y después — que los autores de los textos nunca conocieron. El proyecto trabaja sobre la biblioteca de un judío letrado del Segundo Templo.",
+        "Dasselbe Kriterium entscheidet über alles, auch darüber, was übersetzt wird. Die ONT beschränkt sich nicht auf die kanonische Bibel, denn der Kanon ist eine späte Konstruktion — viertes Jahrhundert und danach —, die die Autoren der Texte nie gekannt haben. Das Projekt arbeitet an der Bibliothek eines gebildeten Juden der Zeit des Zweiten Tempels.",
+        "אותו קריטריון מכריע בכול, כולל במה שמתרגמים. ה־ONT אינו מוגבל למקרא הקאנוני, כי הקאנון הוא מבנה מאוחר – המאה הרביעית ואילך – שמחברי הכתובים לא הכירו מעולם. הפרויקט עובד על הספרייה של יהודי משכיל בימי בית שני.",
+        "同じ基準が、何を訳すかも含めてすべてを決めます。ONTは正典の聖書にとどまりません。正典は後代の構築物 — 4世紀以降 — で、本文の書き手たちが一度も知らなかったものだからです。このプロジェクトは、第二神殿時代の学識あるユダヤ人の書庫を扱っています。",
+        "同一个标准决定一切，包括翻译什么。ONT 不局限于正典圣经，因为正典是一个很晚的建构——四世纪及以后——文本的作者们从来不知道。这个项目处理的是第二圣殿时期一位有学识的犹太人的书库。",
     ]),
     // app
     ("Le nom reçu", [
@@ -1506,6 +2334,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המטרה, המחבר, ומה ONT איננו",
         "趣旨、著者、そしてONTではないもの",
         "宗旨、作者，以及ONT不是什么",
+    ]),
+    // site
+    ("Le regard qui se met au-dessus du réel pour le découper en catégories — c'est l'arbre, et c'est le père de l'ontologie grecque.", [
+        "The gaze that sets itself above reality to cut it into categories — that is the tree, and it is the father of Greek ontology.",
+        "La mirada que se pone por encima de lo real para recortarlo en categorías — eso es el árbol, y es el padre de la ontología griega.",
+        "Der Blick, der sich über das Wirkliche stellt, um es in Kategorien zu zerschneiden — das ist der Baum, und er ist der Vater der griechischen Ontologie.",
+        "המבט שמציב את עצמו מעל המציאות כדי לחתוך אותה לקטגוריות – זה העץ, וזה אבי האונטולוגיה היוונית.",
+        "現実の上に立ち、それを範疇に切り分けるまなざし — それが木であり、それがギリシアの存在論の父です。",
+        "那站到实在之上、把它切成范畴的目光——那就是那棵树，也是希腊本体论之父。",
+    ]),
+    // site
+    ("Le renversement le plus net. En grec classique, ~doxa~ est l'apparence, l'opinion — chez Platon, précisément ce qui s'oppose au savoir vrai. Le grec a donc pris le mot de *ce qui paraît* pour traduire le mot de *ce qui pèse*. La {{kavod|kavod}} se mesure, elle ne se contemple pas.", [
+        "The sharpest reversal. In classical Greek, ~doxa~ is appearance, opinion — in Plato, precisely what is opposed to true knowledge. So Greek took the word for *what appears* to translate the word for *what weighs*. The {{kavod|kavod}} is measured; it is not contemplated.",
+        "El vuelco más neto. En griego clásico, ~doxa~ es la apariencia, la opinión — en Platón, precisamente lo que se opone al saber verdadero. El griego tomó, pues, la palabra de *lo que aparece* para traducir la palabra de *lo que pesa*. La {{kavod|kavod}} se mide, no se contempla.",
+        "Die deutlichste Umkehrung. Im klassischen Griechisch ist ~doxa~ der Schein, die Meinung — bei Platon genau das, was dem wahren Wissen entgegensteht. Das Griechische hat also das Wort für *das, was scheint* genommen, um das Wort für *das, was wiegt* zu übersetzen. Die {{kavod|kavod}} misst man, man betrachtet sie nicht.",
+        "המהפך החד ביותר. ביוונית הקלאסית ~doxa~ היא המראה החיצוני, הדעה – ואצל אפלטון, בדיוק מה שעומד מול הידיעה האמיתית. היוונית לקחה אפוא את המילה של *מה שנראה* כדי לתרגם את המילה של *מה שכבד*. את ה־{{kavod|kavod}} מודדים, לא מתבוננים בו.",
+        "最もはっきりした逆転です。古典ギリシア語で~doxa~は見かけ、意見です — プラトンにおいては、まさに真の知に対立するものです。つまりギリシア語は、*見えるもの*を表す語を取って、*重みのあるもの*を表す語を訳したのです。{{kavod|kavod}}は量るもので、眺めるものではありません。",
+        "最鲜明的颠倒。在古典希腊语里，~doxa~ 是表象、意见——在柏拉图那里，恰恰是和真知相对的东西。于是希腊语拿*显现之物*的词，去译*有分量之物*的词。{{kavod|kavod}} 是可以称量的，不是用来凝视的。",
+    ]),
+    // site
+    ("Le récit ne raconte pas la fabrication de la matière. Il raconte la mise en ordre d'un sanctuaire.", [
+        "The account does not tell of the manufacture of matter. It tells of the ordering of a sanctuary.",
+        "El relato no cuenta la fabricación de la materia. Cuenta la puesta en orden de un santuario.",
+        "Der Bericht erzählt nicht die Herstellung der Materie. Er erzählt die Ordnung eines Heiligtums.",
+        "הסיפור אינו מספר על ייצור החומר. הוא מספר על סידורו של מקדש.",
+        "物語は物質の製造を語っていません。聖所が秩序づけられていくことを語っています。",
+        "这个故事讲的不是物质的制造。它讲的是一座圣所被安排妥当。",
+    ]),
+    // site
+    ("Le réel ne fonctionne pas en substances", [
+        "Reality does not work in substances",
+        "Lo real no funciona en sustancias",
+        "Das Wirkliche funktioniert nicht in Substanzen",
+        "המציאות אינה פועלת בסובסטנציות",
+        "現実は実体では動かない",
+        "实在不是靠实体运作的",
     ]),
     // site
     ("Le second niveau du texte, celui qui explique un mot, passe AA à 4,62 et rate le plancher du site. C'est le texte qu'on lit **quand on ne comprend pas**, donc celui qui mérite le plus de marge. Il reste dû.", [
@@ -1598,13 +2462,49 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "译文正文仍为法语：它还没有其他语言的版本。",
     ]),
     // site
+    ("Le texte hébreu réduit systématiquement les divinités voisines à des instruments fonctionnels. Le soleil et la lune ne sont pas nommés — ce sont deux luminaires. Les dragons des eaux, divinités du chaos partout ailleurs, sont ici des vivants parmi d'autres, sans combat. Un lecteur moderne ne peut pas voir ces refus : ils sont signalés.", [
+        "The Hebrew text systematically reduces the neighboring deities to functional instruments. The sun and the moon are not named — they are two lights. The sea dragons, deities of chaos everywhere else, are here living creatures among others, without combat. A modern reader cannot see these refusals: they are flagged.",
+        "El texto hebreo reduce sistemáticamente las divinidades vecinas a instrumentos funcionales. El sol y la luna no son nombrados — son dos lumbreras. Los dragones de las aguas, divinidades del caos en todas partes, son aquí vivientes entre otros, sin combate. Un lector moderno no puede ver estos rechazos: se señalan.",
+        "Der hebräische Text stuft die benachbarten Gottheiten systematisch zu funktionalen Werkzeugen herab. Sonne und Mond werden nicht genannt — es sind zwei Lichter. Die Drachen der Wasser, anderswo überall Gottheiten des Chaos, sind hier Lebewesen unter anderen, ohne Kampf. Ein moderner Leser kann diese Verweigerungen nicht sehen: Sie werden gekennzeichnet.",
+        "הכתוב העברי מצמצם בשיטתיות את האלים של העמים השכנים לכלים שממלאים תפקיד. השמש והירח אינם נקראים בשמם – הם שני מאורות. התנינים של המים, אלי הכאוס בכל מקום אחר, הם כאן חיים בין חיים אחרים, בלי קרב. קורא מודרני אינו יכול לראות את הסירובים האלה: לכן הם מסומנים.",
+        "ヘブライ語本文は、近隣の神々を一貫して機能的な道具にまで引き下げます。太陽と月は名指されません — 二つの光る物です。ほかのどこでも混沌の神である水の竜は、ここでは戦いもなく、生きものの一つにすぎません。現代の読み手にはこの拒否が見えません。だから示されるのです。",
+        "希伯来文本有系统地把邻族的神祇降为功能性的工具。太阳和月亮没有被点名——它们是两个光体。在别处都是混沌之神的水中巨龙，在这里只是众活物之一，没有争战。现代读者看不出这些拒绝：所以要标出来。",
+    ]),
+    // site
+    ("Le texte nomme lui-même le geste", [
+        "The text itself names the gesture",
+        "El texto mismo nombra el gesto",
+        "Der Text selbst benennt die Geste",
+        "הכתוב עצמו מתאר את המהלך",
+        "本文は自らその身ぶりを名指している",
+        "文本自己点出了这个动作",
+    ]),
+    // site
     ("Le verset du jour de La Bible ONT, et ce que l'assemblée des lecteurs portera.", [
-        "ONT Bible's verse of the day, and what the assembly of readers will carry.",
-        "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
+        "ONT Bible's verse of the day, and what the assembly of readers will carry.",
+        "El versículo del día de La Biblia ONT, y lo que llevará la asamblea de lectores.",
         "Der Vers des Tages der ONT-Bibel, und was die Versammlung der Lesenden tragen wird.",
-        "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
+        "פסוק היום של התנ״ך ONT, ומה שקהל הקוראים יישא.",
         "ONT聖書の今日の一節と、読者の集いがこれから担うもの。",
         "ONT圣经的每日经文，以及读者聚会将承载的内容。",
+    ]),
+    // site
+    ("Le {{nefesh|nefesh}} est ce qui respire, désire et a faim. Il n'est pas dans le corps : il *est* le vivant. Or ~psychē~ avait déjà été travaillé par Platon, chez qui elle se sépare du corps et lui survit. Les animaux ont un {{nefesh|nefesh}} dans le texte hébreu — ce qui devient inintelligible dès qu'on lit « âme ».", [
+        "The {{nefesh|nefesh}} is what breathes, desires and hungers. It is not in the body: it *is* the living being. Now ~psychē~ had already been worked over by Plato, for whom it separates from the body and survives it. Animals have a {{nefesh|nefesh}} in the Hebrew text — which becomes unintelligible as soon as one reads “soul.”",
+        "El {{nefesh|nefesh}} es lo que respira, desea y tiene hambre. No está en el cuerpo: *es* el viviente. Ahora bien, ~psychē~ ya había sido trabajada por Platón, en quien se separa del cuerpo y le sobrevive. Los animales tienen un {{nefesh|nefesh}} en el texto hebreo — lo que se vuelve ininteligible en cuanto se lee «alma».",
+        "Der {{nefesh|nefesh}} ist das, was atmet, begehrt und Hunger hat. Er ist nicht im Körper: Er *ist* das Lebendige. Nun war ~psychē~ schon von Platon bearbeitet worden, bei dem sie sich vom Körper trennt und ihn überlebt. Die Tiere haben im hebräischen Text einen {{nefesh|nefesh}} — was unverständlich wird, sobald man „Seele“ liest.",
+        "ה־{{nefesh|nefesh}} היא מה שנושם, משתוקק ורעב. היא אינה בתוך הגוף: היא *עצמה* היצור החי. והנה ~psychē~ כבר עובדה בידי אפלטון, שאצלו היא נפרדת מן הגוף ושורדת אחריו. בכתוב העברי יש {{nefesh|nefesh}} גם לבעלי החיים – וזה נעשה בלתי מובן ברגע ששומעים בה את הנפש של היום, החלק הרוחני שמנוגד לגוף.",
+        "{{nefesh|nefesh}}は、息をし、望み、飢えるものです。体の中にあるのではありません。それが生きものそのもの*である*のです。ところが~psychē~はすでにプラトンに鍛えられていて、彼のもとでは体から離れ、体より生き延びるものでした。ヘブライ語本文では動物も{{nefesh|nefesh}}を持っています — 「魂」と読んだとたんに、理解できなくなることです。",
+        "{{nefesh|nefesh}} 是那会呼吸、会渴望、会饿的。它不在身体里面：它*就是*活物。可是 ~psychē~ 早已被柏拉图加工过，在他那里它和身体分离，并比身体活得久。在希伯来文本里，动物也有 {{nefesh|nefesh}}——一读成“灵魂”，这就变得无法理解。",
+    ]),
+    // site
+    ("Le {{nefesh|nefesh}} est commun. Les poissons, les oiseaux, les bêtes sont des {{nefesh|nefesh}} vivants, dans les mêmes termes que l'humain. Ce n'est donc pas là que passe la ligne.", [
+        "The {{nefesh|nefesh}} is shared. Fish, birds, beasts are living {{nefesh|nefesh}}, in the same terms as the human. So that is not where the line runs.",
+        "El {{nefesh|nefesh}} es común. Los peces, las aves, las bestias son {{nefesh|nefesh}} vivientes, en los mismos términos que el humano. No es, pues, ahí por donde pasa la línea.",
+        "Der {{nefesh|nefesh}} ist gemeinsam. Die Fische, die Vögel, die Tiere sind lebendige {{nefesh|nefesh}}, in denselben Worten wie der Mensch. Dort verläuft die Linie also nicht.",
+        "ה־{{nefesh|nefesh}} משותפת לכול. הדגים, העופות, הבהמות הם {{nefesh|nefesh}} חיה, באותן מילים כמו האדם. לא שם עובר הקו.",
+        "{{nefesh|nefesh}}は共通です。魚も鳥も獣も、人と同じ言葉で、生きている{{nefesh|nefesh}}です。だから線が引かれるのはそこではありません。",
+        "{{nefesh|nefesh}} 是共有的。鱼、鸟、走兽都是活的 {{nefesh|nefesh}}，用词和人一样。所以界线不在这里。",
     ]),
     // app
     ("Lecture", [
@@ -1632,6 +2532,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הגופנים שבשימוש — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, ולעברית Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — מופצים תחת [SIL Open Font License](https://openfontlicense.org). נוסח הרישיון שלהם מצורף לקבצים, כפי שהרישיון דורש.",
         "使用している書体（EB Garamond、Jost、Literata、Spectral、Source Serif、Newsreader、ヘブライ語用のEzra SIL、Cardo、Frank Ruhl Libre、David Libre、Libertinus Serif、Bellefair、Noto Sans Hebrew、Arimo、Alef）は、[SIL Open Font License](https://openfontlicense.org)のもとで配布されています。このライセンスの定めに従い、ライセンス文をフォントファイルに添付しています。",
         "所用字体——EB Garamond、Jost、Literata、Spectral、Source Serif、Newsreader，以及希伯来文字体 Ezra SIL、Cardo、Frank Ruhl Libre、David Libre、Libertinus Serif、Bellefair、Noto Sans Hebrew、Arimo、Alef——均依 [SIL Open Font License](https://openfontlicense.org) 发布。按该许可证的要求，许可证文本随字体文件一同提供。",
+    ]),
+    // site
+    ("Les cent cinq intraduisibles, avec leur champ complet", [
+        "The hundred and five untranslatables, each with its full field",
+        "Los ciento cinco intraducibles, con su campo completo",
+        "Die hundertfünf unübersetzbaren Wörter, mit ihrem ganzen Feld",
+        "מאה וחמש המילים הבלתי־מתורגמות, עם השדה המלא שלהן",
+        "105の翻訳不能語、その場のすべてとともに",
+        "一百零五个不可译词，连同它们完整的语义场",
     ]),
     // site
     ("Les changements", [
@@ -1668,6 +2577,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "חמשת הצלילים שאין בצרפתית, ואיך לקרוא ḥokhmah, malʾakh או Chanokh בלי לטעות.",
         "フランス語にない五つの音と、ḥokhmah、malʾakh、Chanokh を正しく読む方法。",
         "法语没有的五个音，以及如何准确读出 ḥokhmah、malʾakh 或 Chanokh。",
+    ]),
+    // site
+    ("Les conciles parlent en substance", [
+        "The councils speak in substance",
+        "Los concilios hablan en sustancia",
+        "Die Konzilien sprechen in Substanz",
+        "ועידות הכנסייה מדברות בשפת הסובסטנציה",
+        "公会議は実体で語る",
+        "大公会议用实体说话",
     ]),
     // site
     ("Les deux écarts du site, et leurs chiffres", [
@@ -1707,10 +2625,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.", [
-        "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
-        "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
+        "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
+        "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
         "Das Unübersetzbare und die hebräischen Eigennamen der ONT-Bibel — die stehen gelassenen Wörter, und warum.",
-        "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
+        "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
         "ONT聖書の翻訳不能語とヘブライ語の固有名詞——訳さずに残した語と、その理由。",
         "ONT圣经中的不可译词与希伯来专有名词——原样保留的词语，以及缘由。",
     ]),
@@ -1760,11 +2678,29 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。",
     ]),
     // site
+    ("Les textes de la ==Berit Hadashah== — ce que la tradition latine a nommé le Nouveau Testament — sont transmis en grec et citent l'Écriture dans sa version grecque. Le vocabulaire d'Alexandrie entre ainsi dans le texte sacré lui-même : ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Ce que les auteurs veulent dire reste hébreu. Les mots dont ils disposent, non.", [
+        "The texts of the ==Berit Hadashah== — what the Latin tradition named the New Testament — are transmitted in Greek and quote Scripture in its Greek version. The vocabulary of Alexandria thus enters the sacred text itself: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. What the authors mean remains Hebrew. The words at their disposal do not.",
+        "Los textos de la ==Berit Hadashah== — lo que la tradición latina llamó el Nuevo Testamento — se transmiten en griego y citan la Escritura en su versión griega. El vocabulario de Alejandría entra así en el propio texto sagrado: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Lo que los autores quieren decir sigue siendo hebreo. Las palabras de que disponen, no.",
+        "Die Texte der ==Berit Hadashah== — dessen, was die lateinische Tradition das Neue Testament genannt hat — werden auf Griechisch überliefert und zitieren die Schrift in ihrer griechischen Fassung. Der Wortschatz Alexandrias dringt so in den heiligen Text selbst ein: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Was die Autoren sagen wollen, bleibt hebräisch. Die Wörter, über die sie verfügen, nicht.",
+        "כתבי ה־==Berit Hadashah== – מה שהמסורת הלטינית קראה לו Novum Testamentum – נמסרים ביוונית ומצטטים את הכתובים בנוסחם היווני. אוצר המילים של אלכסנדריה נכנס כך אל הכתוב המקודש עצמו: ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. מה שהמחברים רוצים לומר נשאר עברי. המילים שעומדות לרשותם – לא.",
+        "==Berit Hadashah==の本文 — ラテンの伝統が新約聖書と名づけたもの — はギリシア語で伝えられ、聖書をそのギリシア語版で引用します。こうしてアレクサンドリアの語彙が、聖なる本文そのものに入ります：~ψυχή~、~νόμος~、~δικαιοσύνη~。書き手たちが言おうとしていることはヘブライのままです。彼らが手にしている語は、そうではありません。",
+        "==Berit Hadashah== 的各卷——拉丁传统称为新约的——以希腊语流传，并按希腊语版本引用圣经。亚历山大的词汇就这样进入了神圣文本本身：~ψυχή~、~νόμος~、~δικαιοσύνη~。作者们想说的仍是希伯来的。他们手头的词，却不是了。",
+    ]),
+    // site
+    ("Les traducteurs modernes reviennent à l'hébreu, sérieusement et honnêtement. Mais ils écrivent dans une langue dont les mots religieux ont été forgés par mille ans de latin d'église. « Âme », « péché », « justice », « éternité », « enfer », « ange », « prêtre », « bénir » : chacun arrive déjà décidé. Le traducteur choisit le mot juste dans une langue dont les mots ne sont plus justes.", [
+        "Modern translators return to the Hebrew, seriously and honestly. But they write in a language whose religious words were forged by a thousand years of church Latin. “Soul,” “sin,” “righteousness,” “everlasting,” “hell,” “angel,” “priest,” “bless”: each arrives already decided. The translator chooses the right word in a language whose words are no longer right.",
+        "Los traductores modernos vuelven al hebreo, con seriedad y honradez. Pero escriben en una lengua cuyas palabras religiosas fueron forjadas por mil años de latín de iglesia. «Alma», «pecado», «justicia», «eterno», «infierno», «ángel», «sacerdote», «bendecir»: cada una llega ya decidida. El traductor elige la palabra justa en una lengua cuyas palabras ya no son justas.",
+        "Die modernen Übersetzer kehren zum Hebräischen zurück, ernsthaft und redlich. Aber sie schreiben in einer Sprache, deren religiöse Wörter von tausend Jahren Kirchenlatein geschmiedet wurden. „Seele“, „Sünde“, „Gerechtigkeit“, „Ewigkeit“, „Hölle“, „Engel“, „Priester“, „segnen“: Jedes kommt schon entschieden an. Der Übersetzer wählt das richtige Wort in einer Sprache, deren Wörter nicht mehr richtig sind.",
+        "המתרגמים המודרניים לצרפתית חוזרים אל העברית, ברצינות וביושר. אבל הם כותבים בשפה שמילותיה הדתיות נוצקו באלף שנים של לטינית כנסייתית. המילים שהצרפתית אומרת לנפש, לחטא, לצדק, לנצח, לגיהינום, למלאך, לכוהן ולברכה – כל אחת מהן מגיעה כבר מוכרעת. המתרגם בוחר את המילה הנכונה בשפה שמילותיה כבר אינן נכונות.",
+        "現代の翻訳者たちはヘブライ語に立ち返ります。真剣に、誠実に。けれども彼らが書く言語では、宗教の語は西洋の宣教を通って届いたもので、千年にわたる教会ラテン語が決めた意味を運んでいます。「魂」「罪」「義」「永遠」「陰府」「天使」「祭司」「祝福」：どの語も、すでに決まった形で届きます。訳す人は正しい語を選びます。その語がもう正しくない言語の中で。",
+        "现代译者回到希伯来文，认真而诚实。但他们写作所用的语言里，宗教词语是经由西方传教来到的，带着一千年教会拉丁语所定下的意思。“灵魂”“罪”“义”“永远”“阴间”“天使”“祭司”“祝福”：每一个到来时都已经定了型。译者在一种词语已不再准确的语言里，挑选准确的词。",
+    ]),
+    // site
     ("Les ḥuqqot de La Bible ONT — les régularités de l'ontologie hébraïque, énoncées comme des nécessités.", [
-        "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
-        "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
+        "The ḥuqqot of ONT Bible — the regularities of Hebrew ontology, stated as necessities.",
+        "Los ḥuqqot de La Biblia ONT — las regularidades de la ontología hebrea, enunciadas como necesidades.",
         "Die ḥuqqot der ONT-Bibel — die Gesetzmäßigkeiten der hebräischen Ontologie, als Notwendigkeiten ausgesprochen.",
-        "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
+        "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
         "ONT聖書のフッコート——ヘブライ的存在論の規則性を、必然として言い表したもの。",
         "ONT圣经的 ḥuqqot——希伯来本体论的规律，以必然的形式陈述。",
     ]),
@@ -1823,6 +2759,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "已撰写的书卷",
     ]),
     // site
+    ("Louis Segond, 1910 — domaine public", [
+        "King James Version, 1611 — public domain",
+        "Reina-Valera, 1909 — dominio público",
+        "Lutherbibel, 1912 — gemeinfrei",
+        "נוסח המסורה",
+        "口語訳、1955年",
+        "和合本，1919年",
+    ]),
+    // site
     ("L’installer", [
         "Install it",
         "Instálela",
@@ -1839,6 +2784,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אבל הגוון שמונח על הפסוק עצמו הוא עדיין צבע בלבד: חמש הדגשות באותו פרק עוד לא נבדלות זו מזו בזמן הקריאה. לכן הקטגוריה לא מוצהרת.",
         "ただし、聖句そのものに重ねる色は、まだ色だけです。同じ章にある5つのハイライトは、読んでいるときにまだ見分けられません。そのため、このカテゴリは申告していません。",
         "但覆盖在语料本身上的底色仍然只有颜色：同一章里的五处高亮，阅读时还分辨不出来。因此该类别没有申报。",
+    ]),
+    // site
+    ("Mais traduire, c'est choisir. Et chaque mot grec disponible arrivait déjà chargé de la philosophie qui l'avait travaillé. On n'a pas transporté un sens dans un contenant vide — on l'a versé dans un récipient qui avait sa forme.", [
+        "But to translate is to choose. And every available Greek word already arrived loaded with the philosophy that had worked it. A meaning was not carried into an empty container — it was poured into a vessel that had its own shape.",
+        "Pero traducir es elegir. Y cada palabra griega disponible llegaba ya cargada de la filosofía que la había trabajado. No se transportó un sentido en un recipiente vacío — se vertió en un recipiente que tenía su forma.",
+        "Aber übersetzen heißt wählen. Und jedes verfügbare griechische Wort kam schon beladen mit der Philosophie an, die es bearbeitet hatte. Man hat nicht eine Bedeutung in einen leeren Behälter getragen — man hat sie in ein Gefäß gegossen, das seine eigene Form hatte.",
+        "אבל לתרגם פירושו לבחור. וכל מילה יוונית שעמדה לרשות המתרגמים הגיעה כבר טעונה בפילוסופיה שעיבדה אותה. לא העבירו משמעות אל מיכל ריק – יצקו אותה אל כלי שהייתה לו צורה משלו.",
+        "けれども、訳すことは選ぶことです。そして手に入るギリシア語の一語一語が、それを鍛えてきた哲学をすでに背負って届いたのです。意味を空の容器に運んだのではありません — それ自身の形を持つ器に注いだのです。",
+        "但翻译就是选择。而每一个可用的希腊词，到来时都已经装满了打磨过它的哲学。人们不是把一个意义搬进一个空容器——而是倒进了一个本身有形状的器皿。",
     ]),
     // site
     ("Mentions et code source", [
@@ -1894,6 +2848,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "メインナビゲーション",
         "主导航",
     ]),
+    // site
+    ("Neuf mots, et ce ne sont pas les seuls. {{Ruaḥ|ruaḥ}}, {{berit|berit}}, {{kohen|kohen}}, {{ḥesed|ḥesed}}, {{mishpat|mishpat}} ont suivi le même chemin. Voilà pourquoi l'ONT en laisse un certain nombre debout, en hébreu, plutôt que de choisir entre deux mots faux.", [
+        "Nine words, and they are not the only ones. {{Ruaḥ|ruaḥ}}, {{berit|berit}}, {{kohen|kohen}}, {{ḥesed|ḥesed}}, {{mishpat|mishpat}} have followed the same path. That is why the ONT leaves a number of them standing, in Hebrew, rather than choose between two false words.",
+        "Nueve palabras, y no son las únicas. {{Ruaḥ|ruaḥ}}, {{berit|berit}}, {{kohen|kohen}}, {{ḥesed|ḥesed}}, {{mishpat|mishpat}} han seguido el mismo camino. Por eso la ONT deja cierto número de ellas en pie, en hebreo, en lugar de elegir entre dos palabras falsas.",
+        "Neun Wörter, und es sind nicht die einzigen. {{Ruaḥ|ruaḥ}}, {{berit|berit}}, {{kohen|kohen}}, {{ḥesed|ḥesed}}, {{mishpat|mishpat}} sind denselben Weg gegangen. Deshalb lässt die ONT eine Reihe von ihnen stehen, auf Hebräisch, statt zwischen zwei falschen Wörtern zu wählen.",
+        "תשע מילים, ואין אלה היחידות. {{Ruaḥ|ruaḥ}}, {{berit|berit}}, {{kohen|kohen}}, {{ḥesed|ḥesed}}, {{mishpat|mishpat}} עברו באותה דרך. לכן ה־ONT משאיר לא מעט מהן כפי שהן, בעברית, במקום לבחור בין שתי מילים שגויות.",
+        "九つの言葉。そしてこれだけではありません。{{Ruaḥ|ruaḥ}}、{{berit|berit}}、{{kohen|kohen}}、{{ḥesed|ḥesed}}、{{mishpat|mishpat}}も同じ道をたどりました。だからONTは、二つの誤った語のどちらかを選ぶ代わりに、そのいくつかをヘブライ語のまま立たせておくのです。",
+        "九个词，而且不止这些。{{Ruaḥ|ruaḥ}}、{{berit|berit}}、{{kohen|kohen}}、{{ḥesed|ḥesed}}、{{mishpat|mishpat}} 走的是同一条路。所以 ONT 让其中不少词以希伯来语原样站着，而不在两个错误的词之间二选一。",
+    ]),
+    // site
+    ("Neuf mots, et ce qu'ils sont devenus", [
+        "Nine words, and what they became",
+        "Nueve palabras, y lo que llegaron a ser",
+        "Neun Wörter, und was aus ihnen wurde",
+        "תשע מילים, ומה שנעשה מהן",
+        "九つの言葉、その行き着いた先",
+        "九个词，以及它们变成了什么",
+    ]),
     // app
     ("Neutre, elle s'efface derrière le texte", [
         "Neutral, it steps back behind the text",
@@ -1948,6 +2920,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ユーザー名",
         "用户名",
     ]),
+    // site
+    ("Nommer n'est pas étiqueter une chose déjà là. C'est {{qaraʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohu wa-vohu|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux.", [
+        "Naming is not labeling a thing already there. It is {{qaraʾ|qaraʾ}}, the sovereign act par excellence: bringing into functional existence. What was {{tohu wa-vohu|tohu-wa-vohu}} in verse 2 enters its accomplished existence in verse 10, and nothing was manufactured in between.",
+        "Nombrar no es etiquetar una cosa que ya está ahí. Es {{qaraʾ|qaraʾ}}, el acto soberano por excelencia: hacer entrar en la existencia funcional. Lo que era {{tohu wa-vohu|tohu-wa-vohu}} en el versículo 2 entra en su existencia cumplida en el versículo 10, y nada ha sido fabricado entre ambos.",
+        "Benennen heißt nicht, ein schon vorhandenes Ding zu etikettieren. Es ist {{qaraʾ|qaraʾ}}, der souveräne Akt schlechthin: in die funktionale Existenz bringen. Was in Vers 2 {{tohu wa-vohu|tohu-wa-vohu}} war, tritt in Vers 10 in seine vollendete Existenz, und dazwischen wurde nichts hergestellt.",
+        "לקרוא בשם אינו להדביק תווית על דבר שכבר נמצא. זה {{qaraʾ|qaraʾ}}, המעשה הריבוני במיטבו: להכניס אל הקיום, כלומר לתת תפקיד ומקום. מה שהיה {{tohu wa-vohu|tohu-wa-vohu}} בפסוק 2 נכנס אל קיומו השלם בפסוק 10, ושום דבר לא יוצר בין שני הפסוקים.",
+        "名づけるとは、すでにそこにあるものにラベルを貼ることではありません。それは{{qaraʾ|qaraʾ}}、主権の行為そのもの、機能としての存在へと入らせることです。第2節で{{tohu wa-vohu|tohu-wa-vohu}}だったものが、第10節で完成した存在に入ります。そしてそのあいだに、何ひとつ製造されてはいません。",
+        "命名不是给一个已经在那里的东西贴标签。它是 {{qaraʾ|qaraʾ}}，最典型的主权行为：使之进入功能上的存在。第 2 节里还是 {{tohu wa-vohu|tohu-wa-vohu}} 的，到第 10 节进入了它完成的存在，而在这两节之间，什么也没有被制造出来。",
+    ]),
     // app
     ("Noms complets", [
         "Full names",
@@ -1985,6 +2966,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "翻译笔记",
     ]),
     // site
+    ("Notre pensée pose une question avant toutes les autres, et elle la pose si vite qu'on ne l'entend plus : *qu'est-ce que c'est ?* De quoi est-ce fait. Quelle est sa nature. Ce qu'une chose *est*, indépendamment de ce qu'elle fait et de qui l'entoure.", [
+        "Our thought asks one question before all the others, and asks it so fast that we no longer hear it: *what is it?* What is it made of. What is its nature. What a thing *is*, independently of what it does and of who surrounds it.",
+        "Nuestro pensamiento plantea una pregunta antes que todas las demás, y la plantea tan rápido que ya no la oímos: *¿qué es?* De qué está hecho. Cuál es su naturaleza. Lo que una cosa *es*, con independencia de lo que hace y de quién la rodea.",
+        "Unser Denken stellt eine Frage vor allen anderen, und es stellt sie so schnell, dass man sie nicht mehr hört: *Was ist das?* Woraus ist es gemacht. Was ist seine Natur. Was ein Ding *ist*, unabhängig davon, was es tut und wer es umgibt.",
+        "המחשבה שדרכה קוראים היום את הכתוב שואלת שאלה אחת לפני כל האחרות, ושואלת אותה מהר כל כך שכבר לא שומעים אותה: *מה זה?* ממה זה עשוי. מה טבעו. מה הדבר *הוא*, בלי קשר למה שהוא עושה ולמי שסביבו.",
+        "私たちの考え方は、ほかのどの問いよりも先に一つの問いを立てます。あまりに速く立てるので、もう聞こえないほどです：*これは何か？*何でできているのか。その本性は何か。ものがしていることや、周りにあるものとは関係なく、そのものが*何であるか*。",
+        "我们的思维在一切问题之前先问一个问题，问得那么快，快到我们已经听不见了：*这是什么？*它是由什么构成的。它的本性是什么。一个事物*是*什么，和它做什么、周围有谁都无关。",
+    ]),
+    // site
+    ("Nous croyons poser des questions sans présupposé. Nous posons des questions grecques.", [
+        "We think we ask questions without presuppositions. We ask Greek questions.",
+        "Creemos plantear preguntas sin presupuestos. Planteamos preguntas griegas.",
+        "Wir glauben, voraussetzungslos zu fragen. Wir stellen griechische Fragen.",
+        "נדמה שאפשר לשאול שאלות בלי הנחות מוקדמות. שואלים שאלות יווניות.",
+        "私たちは前提なしに問いを立てているつもりです。立てているのはギリシアの問いです。",
+        "我们以为自己提问时没有预设。我们问的是希腊的问题。",
+    ]),
+    // site
+    ("Nous descendons des Grecs", [
+        "We descend from the Greeks",
+        "Descendemos de los griegos",
+        "Wir stammen von den Griechen ab",
+        "המסגרת שהגיעה דרך יוון",
+        "聖書の言葉はギリシアを通ってきた",
+        "圣经的词语是经过希腊走来的",
+    ]),
+    // site
+    ("Nous ne lisons donc pas un texte hébreu avec un léger accent. Nous lisons une ontologie grecque qui a gardé les noms propres hébreux.", [
+        "So we are not reading a Hebrew text with a slight accent. We are reading a Greek ontology that has kept the Hebrew proper names.",
+        "No leemos, pues, un texto hebreo con un ligero acento. Leemos una ontología griega que ha conservado los nombres propios hebreos.",
+        "Wir lesen also nicht einen hebräischen Text mit leichtem Akzent. Wir lesen eine griechische Ontologie, die die hebräischen Eigennamen behalten hat.",
+        "הקריאה המקובלת אינה אפוא כתוב עברי במבטא קל. היא אונטולוגיה יוונית ששמרה על השמות הפרטיים העבריים.",
+        "だから私たちは、少しなまりのあるヘブライ語の本文を読んでいるのではありません。ヘブライの固有名詞を残したギリシアの存在論を読んでいるのです。",
+        "所以我们读的不是一个带点口音的希伯来文本。我们读的是一个保留了希伯来专有名词的希腊本体论。",
+    ]),
+    // site
     ("Nous savons ce que cette donnée dit de vous. Un jeton conservé chez nous signifie qu'un appareil lit une Bible, ce qui relève de l'article 9 du RGPD. C'est irréductible : sans ce jeton, aucune notification n'est possible. Ce qui restait décidable, nous l'avons décidé.", [
         "We know what this data says about you. A token kept by us means that a device reads a Bible, which falls under Article 9 of the GDPR. This cannot be reduced: without this token, no notification is possible. What remained ours to decide, we have decided.",
         "Sabemos lo que este dato dice de usted. Un token conservado por nosotros significa que un dispositivo lee una Biblia, lo que entra en el ámbito del artículo 9 del RGPD. Es irreductible: sin este token, ninguna notificación es posible. Lo que aún se podía decidir, lo hemos decidido.",
@@ -2010,6 +3027,69 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אישור",
         "OK",
         "好",
+    ]),
+    // site
+    ("On comprend alors pourquoi l'ONT ne peut pas tenir sur une seule ligne. Traduire un champ par une case est ce que fait toute traduction, et c'est exactement là qu'elle perd. Les trois niveaux ne sont pas un ornement d'édition : ils sont la réponse technique à ce problème-là. Le corps donne la région que le passage éclaire, la glose rend le champ, et le niveau 3 pose le mot lui-même pour qu'on puisse aller vérifier.", [
+        "One then understands why the ONT cannot hold on a single line. Translating a field by a box is what every translation does, and that is exactly where it loses. The three levels are not an editorial ornament: they are the technical answer to that very problem. The body text gives the region the passage lights up, the gloss renders the field, and level 3 sets down the word itself so that one can go and check.",
+        "Se entiende entonces por qué la ONT no puede sostenerse en una sola línea. Traducir un campo por una casilla es lo que hace toda traducción, y es exactamente ahí donde pierde. Los tres niveles no son un adorno editorial: son la respuesta técnica a ese problema. El cuerpo del texto da la región que el pasaje ilumina, la glosa da cuenta del campo, y el nivel 3 pone la palabra misma para que se pueda ir a verificar.",
+        "Man versteht dann, warum die ONT nicht auf einer einzigen Zeile Platz finden kann. Ein Feld durch ein Fach zu übersetzen, tut jede Übersetzung, und genau dort verliert sie. Die drei Ebenen sind kein editorischer Schmuck: Sie sind die technische Antwort auf genau dieses Problem. Der Haupttext gibt die Region, die die Stelle beleuchtet, die Glosse gibt das Feld wieder, und Ebene 3 setzt das Wort selbst hin, damit man nachprüfen kann.",
+        "מכאן מובן מדוע ה־ONT אינו יכול לעמוד על שורה אחת. לתרגם שדה בתא – זה מה שעושה כל תרגום, ובדיוק שם הוא מפסיד. שלוש הרמות אינן קישוט של מהדורה: הן התשובה הטכנית לבעיה הזאת. גוף הטקסט נותן את האזור שהקטע מאיר, הביאור מחזיר את השדה, והרמה השלישית מציבה את המילה עצמה כדי שאפשר יהיה ללכת ולבדוק.",
+        "だから、ONTが一行には収まらない理由が分かります。場を枠で訳すのは、あらゆる翻訳がしていることで、まさにそこで翻訳は失うのです。三つの層は版の飾りではありません。この問題への技術的な答えです。本文はその箇所が照らす部分を示し、注解は場を伝え、第3層は語そのものを置いて、確かめに行けるようにします。",
+        "于是就明白为什么 ONT 不能只排成一行。用一个格子去译一个场，是所有译本都在做的事，而它恰恰就在这里失落。三个层次不是版面上的装饰：它们是对这个问题的技术回答。正文给出这段经文照亮的那一块，注解还原整个场，第三层把词本身摆出来，让人可以去查证。",
+    ]),
+    // site
+    ("On explicite, on n'invente jamais", [
+        "We make explicit; we never invent",
+        "Se explicita, nunca se inventa",
+        "Man macht explizit, man erfindet nie",
+        "מבארים, לעולם לא ממציאים",
+        "明らかにする。決して作り出さない",
+        "只阐明，绝不杜撰",
+    ]),
+    // site
+    ("On le vérifie aux problèmes que chaque cadre engendre. Le cadre grec a produit des difficultés qui n'existent que dans lui : comment une âme immatérielle agit-elle sur un corps matériel, où logent les universaux, qu'est-ce qui demeure d'une chose quand ses propriétés changent. Des bibliothèques entières. Dans le cadre hébreu, ces questions ne reçoivent pas une meilleure réponse — elles ne se posent pas. Un cadre qui dissout les énigmes d'un autre au lieu de les résoudre n'est pas son égal.", [
+        "You can verify it by the problems each frame generates. The Greek frame has produced difficulties that exist only within it: how does an immaterial soul act on a material body, where do universals reside, what remains of a thing when its properties change. Entire libraries. In the Hebrew frame, these questions do not receive a better answer — they do not arise. A frame that dissolves the riddles of another instead of solving them is not its equal.",
+        "Se comprueba en los problemas que cada marco engendra. El marco griego ha producido dificultades que solo existen dentro de él: cómo actúa un alma inmaterial sobre un cuerpo material, dónde residen los universales, qué permanece de una cosa cuando sus propiedades cambian. Bibliotecas enteras. En el marco hebreo, estas preguntas no reciben una respuesta mejor — no se plantean. Un marco que disuelve los enigmas de otro en lugar de resolverlos no es su igual.",
+        "Man überprüft es an den Problemen, die jeder Rahmen hervorbringt. Der griechische Rahmen hat Schwierigkeiten erzeugt, die es nur in ihm gibt: Wie wirkt eine immaterielle Seele auf einen materiellen Körper, wo wohnen die Universalien, was bleibt von einem Ding, wenn sich seine Eigenschaften ändern. Ganze Bibliotheken. Im hebräischen Rahmen erhalten diese Fragen keine bessere Antwort — sie stellen sich nicht. Ein Rahmen, der die Rätsel eines anderen auflöst, statt sie zu lösen, ist ihm nicht ebenbürtig.",
+        "בודקים זאת לפי הבעיות שכל מסגרת יוצרת. המסגרת היוונית יצרה קשיים שקיימים רק בתוכה: איך נפש לא־חומרית פועלת על גוף חומרי, היכן שוכנים המושגים הכלליים, מה נשאר מדבר כשתכונותיו משתנות. ספריות שלמות. במסגרת העברית, השאלות האלה אינן מקבלות תשובה טובה יותר – הן אינן עולות. מסגרת שממוססת את החידות של מסגרת אחרת במקום לפתור אותן אינה שווה לה.",
+        "それは、それぞれの枠組みが生み出す問題で確かめられます。ギリシアの枠組みは、その中にしか存在しない難問を生み出しました。非物質の魂がどうやって物質の体に働きかけるのか、普遍はどこに宿るのか、性質が変わるとき、ものの何が残るのか。図書館がいくつも埋まりました。ヘブライの枠組みでは、これらの問いはよりよい答えを得るのではありません — そもそも立てられないのです。別の枠組みの謎を解くのではなく、解消してしまう枠組みは、それと対等ではありません。",
+        "这可以从每个框架产生的问题来验证。希腊框架制造出只在它里面才存在的难题：一个非物质的灵魂怎么作用于一个物质的身体，共相住在哪里，一个事物的属性变了，还剩下什么。一整座整座的图书馆。在希伯来框架里，这些问题得不到更好的答案——它们根本不会被提出。一个框架不是解开、而是消解另一个框架的谜，就不和它平起平坐。",
+    ]),
+    // site
+    ("On mesure alors ce que la traduction en grec a réellement fait. Elle n'a pas transporté un sens d'une langue vers une autre. Elle a fait passer une parole *constituante* dans une langue *descriptive*. Ce qui était un acte est devenu un énoncé au sujet de. Le texte dit encore la même chose, et il ne fait plus rien.", [
+        "One then measures what the translation into Greek really did. It did not carry a meaning from one language to another. It moved a *constituting* speech into a *descriptive* language. What was an act became a statement about. The text still says the same thing, and it no longer does anything.",
+        "Se mide entonces lo que la traducción al griego hizo realmente. No transportó un sentido de una lengua a otra. Hizo pasar una palabra *constituyente* a una lengua *descriptiva*. Lo que era un acto se convirtió en un enunciado acerca de. El texto sigue diciendo lo mismo, y ya no hace nada.",
+        "Man ermisst dann, was die Übersetzung ins Griechische wirklich getan hat. Sie hat nicht eine Bedeutung von einer Sprache in eine andere getragen. Sie hat ein *konstituierendes* Wort in eine *beschreibende* Sprache überführt. Was ein Akt war, wurde zu einer Aussage über. Der Text sagt noch dasselbe, und er tut nichts mehr.",
+        "מכאן אפשר למדוד מה עשה באמת התרגום ליוונית. הוא לא העביר משמעות משפה אחת לאחרת. הוא העביר דיבור *מכונן* אל שפה *מתארת*. מה שהיה מעשה נעשה אמירה \"על אודות\". הכתוב עדיין אומר אותו דבר, והוא כבר אינו עושה דבר.",
+        "そこで、ギリシア語への翻訳が実際に何をしたのかが測れます。それは一つの意味をある言語から別の言語へ運んだのではありません。*構成する*言葉を、*記述する*言語へと移したのです。行為だったものが、何かについての発言になりました。本文はまだ同じことを言っています。そして、もう何もしていません。",
+        "由此可以衡量译成希腊语这件事实际做了什么。它不是把一个意义从一种语言搬到另一种语言。它把一种*构成性*的话语，放进了一种*描述性*的语言里。原本是一个行动的，变成了关于某事的陈述。文本说的还是同样的话，却什么也不再做了。",
+    ]),
+    // site
+    ("On ne discute pas d'une ontologie. On discute à l'intérieur de la sienne, sans savoir qu'on y est.", [
+        "An ontology is not debated. One debates inside one's own, without knowing one is there.",
+        "Una ontología no se discute. Se discute dentro de la propia, sin saber que se está en ella.",
+        "Über eine Ontologie streitet man nicht. Man streitet innerhalb der eigenen, ohne zu wissen, dass man darin ist.",
+        "על אונטולוגיה לא מתווכחים. מתווכחים בתוך אונטולוגיה, בלי לדעת שנמצאים בתוכה.",
+        "存在論について議論することはありません。自分の存在論の内側で議論するのです。その中にいると知らないまま。",
+        "人不会去争论一种本体论。人在自己的本体论里面争论，却不知道自己在里面。",
+    ]),
+    // site
+    ("On ne résout pas ce que le texte ne résout pas", [
+        "We do not resolve what the text does not resolve",
+        "No se resuelve lo que el texto no resuelve",
+        "Man löst nicht, was der Text nicht löst",
+        "לא פותרים את מה שהכתוב אינו פותר",
+        "本文が決めないことは決めない",
+        "文本不下定论的，我们也不下定论",
+    ]),
+    // site
+    ("On signale la démythologisation", [
+        "We flag the demythologizing",
+        "Se señala la desmitologización",
+        "Man kennzeichnet die Entmythologisierung",
+        "מסמנים את הדה־מיתולוגיזציה",
+        "非神話化を示す",
+        "标出去神话化",
     ]),
     // app
     ("Ouverte et franche, tient les petites tailles", [
@@ -2040,10 +3120,10 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
     ]),
     // site
     ("Ouvrir dans l’application La Bible ONT ?", [
-        "Open in the ONT Bible app?",
-        "¿Abrir en la aplicación La Biblia ONT?",
+        "Open in the ONT Bible app?",
+        "¿Abrir en la aplicación La Biblia ONT?",
         "In der App ONT-Bibel öffnen?",
-        "לפתוח באפליקציה התנ״ך ONT?",
+        "לפתוח באפליקציה התנ״ך ONT?",
         "ONT聖書アプリで開きますか？",
         "在 ONT圣经 应用中打开？",
     ]),
@@ -2102,6 +3182,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "人物",
     ]),
     // site
+    ("Philon d'Alexandrie lit la ==Torah== avec les catégories de Platon et des stoïciens. Le grec n'est plus seulement dans le vocabulaire : il est dans la pensée. C'est le seuil que l'ONT tient pour disqualifiant — un texte d'auteur juif écrit en catégories hellénistiques ne dit plus le cosmos hébreu, et il n'entre pas au corpus.", [
+        "Philo of Alexandria reads the ==Torah== with the categories of Plato and the Stoics. Greek is no longer only in the vocabulary: it is in the thought. This is the threshold the ONT holds to be disqualifying — a text by a Jewish author written in Hellenistic categories no longer speaks the Hebrew cosmos, and it does not enter the corpus.",
+        "Filón de Alejandría lee la ==Torah== con las categorías de Platón y de los estoicos. El griego ya no está solo en el vocabulario: está en el pensamiento. Es el umbral que la ONT considera descalificante — un texto de autor judío escrito en categorías helenísticas ya no dice el cosmos hebreo, y no entra en el corpus.",
+        "Philo von Alexandria liest die ==Torah== mit den Kategorien Platons und der Stoiker. Das Griechische steckt nicht mehr nur im Wortschatz: Es steckt im Denken. Das ist die Schwelle, die die ONT für disqualifizierend hält — ein Text eines jüdischen Autors, in hellenistischen Kategorien geschrieben, sagt den hebräischen Kosmos nicht mehr, und er kommt nicht ins Korpus.",
+        "פילון האלכסנדרוני קורא את ה־==Torah== בקטגוריות של אפלטון ושל הסטואיקנים. היוונית כבר אינה רק באוצר המילים: היא במחשבה. זה הסף שה־ONT רואה בו פסילה – כתוב של מחבר יהודי שנכתב בקטגוריות הלניסטיות כבר אינו אומר את הקוסמוס העברי, והוא אינו נכנס לכתבים.",
+        "アレクサンドリアのフィロンは、プラトンとストア派の範疇で==Torah==を読みます。ギリシアはもう語彙の中だけにあるのではありません。思考の中にあります。これが、ONTが失格とする境目です — ヘレニズムの範疇で書かれたユダヤ人著者の本文は、もうヘブライの宇宙を語っておらず、書物には入りません。",
+        "亚历山大的斐洛用柏拉图和斯多葛派的范畴来读 ==Torah==。希腊已经不只在词汇里：它在思想里。这就是 ONT 视为取消资格的门槛——一个犹太作者用希腊化范畴写成的文本，已经不再说希伯来的宇宙，它不进入经书。",
+    ]),
+    // site
+    ("Philon, et la lecture par Platon", [
+        "Philo, and the reading through Plato",
+        "Filón, y la lectura a través de Platón",
+        "Philo, und die Lektüre durch Platon",
+        "פילון, והקריאה דרך אפלטון",
+        "フィロン、そしてプラトンによる読み",
+        "斐洛，以及透过柏拉图的阅读",
+    ]),
+    // site
+    ("Plus troublant encore que l'histoire de la Septante : le geste qui fonde l'ontologie grecque est décrit dans le corpus lui-même, au deuxième chapitre, et il y est décrit comme une rupture.", [
+        "More troubling still than the history of the Septuagint: the gesture that founds Greek ontology is described in the corpus itself, in the second chapter, and it is described there as a rupture.",
+        "Más inquietante aún que la historia de la Septuaginta: el gesto que funda la ontología griega está descrito en el propio corpus, en el segundo capítulo, y está descrito allí como una ruptura.",
+        "Noch verstörender als die Geschichte der Septuaginta: Die Geste, die die griechische Ontologie begründet, wird im Korpus selbst beschrieben, im zweiten Kapitel, und sie wird dort als Bruch beschrieben.",
+        "מטריד עוד יותר מסיפורו של תרגום השבעים: המהלך שמייסד את האונטולוגיה היוונית מתואר בכתבים עצמם, בפרק השני, והוא מתואר שם כשבר.",
+        "七十人訳の歴史よりもさらに心を乱すことがあります。ギリシアの存在論を基礎づける身ぶりが、書物そのものの中、第2章に描かれていて、しかも断絶として描かれているのです。",
+        "比七十士译本的历史更令人不安的是：奠定希腊本体论的那个动作，就描写在经书本身里，在第二章，而且被描写成一次断裂。",
+    ]),
+    // site
     ("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.", [
         "To add a passkey, sign in again first — the sign-in must be less than ten minutes old. Then tap “Add” again.",
         "Para añadir una llave de acceso, vuelva a iniciar sesión primero — el inicio de sesión debe tener menos de diez minutos. Luego toque «Añadir» de nuevo.",
@@ -2147,6 +3254,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "个人资料",
     ]),
     // site
+    ("Pourquoi certains mots restent debout", [
+        "Why some words stay standing",
+        "Por qué ciertas palabras quedan en pie",
+        "Warum manche Wörter stehen bleiben",
+        "מדוע מילים מסוימות נשארות עומדות",
+        "なぜいくつかの語は立ったままなのか",
+        "为什么有些词原样站着",
+    ]),
+    // site
+    ("Prenez la phrase la plus connue de la littérature mondiale. « Au commencement, Dieu créa les cieux et la terre » suppose un atelier, de la matière première, un avant et un après. Rien de tout cela n'est dans le verbe hébreu.", [
+        "Take the most famous sentence in world literature. “In the beginning God created the heaven and the earth” assumes a workshop, raw material, a before and an after. None of that is in the Hebrew verb.",
+        "Tome la frase más conocida de la literatura universal. «En el principio crió Dios los cielos y la tierra» supone un taller, materia prima, un antes y un después. Nada de eso está en el verbo hebreo.",
+        "Nehmen Sie den bekanntesten Satz der Weltliteratur. „Am Anfang schuf Gott Himmel und Erde“ setzt eine Werkstatt voraus, Rohstoff, ein Vorher und ein Nachher. Nichts davon steht im hebräischen Verb.",
+        "קחו את המשפט המפורסם ביותר בספרות העולם: \"בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ\". היום שומעים בפועל \"ברא\" את \"יצר, עשה\" – ואז המשפט מניח בית מלאכה, חומר גלם, לפני ואחרי. בפועל עצמו, כפי שהוא במקרא, אין שום דבר מכל זה.",
+        "世界文学で最も有名な一文を取り上げてください。「はじめに神は天と地とを創造された」という文は、工房と原材料、前と後を前提にしています。そのどれも、ヘブライ語の動詞の中にはありません。",
+        "看看世界文学里最有名的那句话。“起初，神创造天地”预设了一个作坊、原材料、一个之前和之后。这些都不在希伯来动词里。",
+    ]),
+    // site
+    ("Prenez la phrase que vous lirez deux sections plus bas : la Terre existait, et elle n'existait pas. Dans une ontologie de la substance, c'est une contradiction — la phrase est fautive, il n'y a rien à comprendre. Dans une ontologie fonctionnelle, c'est une description exacte, et même précise. Le désaccord ne porte pas sur la Terre. Il porte sur ce que veut dire « exister ».", [
+        "Take the sentence you will read two sections below: the Earth existed, and it did not exist. In an ontology of substance, that is a contradiction — the sentence is faulty, there is nothing to understand. In a functional ontology, it is an exact description, and even a precise one. The disagreement is not about the Earth. It is about what “to exist” means.",
+        "Tome la frase que leerá dos secciones más abajo: la Tierra existía, y no existía. En una ontología de la sustancia, es una contradicción — la frase es errónea, no hay nada que entender. En una ontología funcional, es una descripción exacta, e incluso precisa. El desacuerdo no versa sobre la Tierra. Versa sobre lo que quiere decir «existir».",
+        "Nehmen Sie den Satz, den Sie zwei Abschnitte weiter unten lesen werden: Die Erde existierte, und sie existierte nicht. In einer Ontologie der Substanz ist das ein Widerspruch — der Satz ist fehlerhaft, es gibt nichts zu verstehen. In einer funktionalen Ontologie ist es eine genaue Beschreibung, sogar eine präzise. Der Streit betrifft nicht die Erde. Er betrifft, was „existieren“ heißt.",
+        "קחו את המשפט שתקראו שני פרקים בהמשך: הארץ הייתה קיימת, והיא לא הייתה קיימת. באונטולוגיה של סובסטנציה זו סתירה – המשפט שגוי, אין מה להבין. בעולם שבו דבר קיים כשיש לו תפקיד ומקום, זה תיאור נכון, ואף מדויק. המחלוקת אינה על הארץ. היא על מה פירוש \"להתקיים\".",
+        "二つ先の節で読むことになる文を見てください：地は存在していた、そして存在していなかった。実体の存在論では、これは矛盾です — 文が誤っていて、理解すべきものは何もありません。機能と場所で考える存在論では、これは正確な、しかも精密な描写です。食い違いは地についてではありません。「存在する」が何を意味するかについてです。",
+        "请看你在下面两节会读到的那句话：地已经存在，而它又不存在。在实体本体论里，这是一个矛盾——句子错了，没有什么可理解的。在以功能和位置来看的本体论里，这是一个准确、甚至精确的描述。分歧不在地上。分歧在于“存在”是什么意思。",
+    ]),
+    // site
+    ("Presque toutes ses occurrences passent par ~nomos~, le mot de la loi civique grecque. Une instruction qui oriente devient un code qui contraint. Des siècles de discussion sur « la Loi » reposent sur ce seul choix de vocabulaire.", [
+        "Almost all its occurrences pass through ~nomos~, the word for Greek civic law. An instruction that orients becomes a code that constrains. Centuries of discussion about “the Law” rest on this single choice of vocabulary.",
+        "Casi todas sus apariciones pasan por ~nomos~, la palabra de la ley cívica griega. Una instrucción que orienta se convierte en un código que constriñe. Siglos de discusión sobre «la Ley» descansan en esta sola elección de vocabulario.",
+        "Fast alle ihre Vorkommen laufen über ~nomos~, das Wort für das bürgerliche Gesetz der Griechen. Eine Weisung, die ausrichtet, wird zu einem Kodex, der zwingt. Jahrhunderte der Diskussion über „das Gesetz“ beruhen auf dieser einen Wortwahl.",
+        "כמעט כל ההופעות שלה עוברות דרך ~nomos~, המילה היוונית לחוק האזרחי. הוראה שמכוונת נעשית קוד שכופה. מאות שנים של ויכוח על \"החוק\" נשענות על בחירה אחת של מילה.",
+        "そのほとんどすべての出現が~nomos~、ギリシアの市民法の語を通ります。方向を示す教えが、縛る法典になります。「律法」をめぐる何世紀もの議論は、この一つの語の選択の上に立っているのです。",
+        "它几乎每一次出现都经过 ~nomos~，希腊城邦法律的那个词。一个指引方向的教导，变成了一部约束人的法典。几个世纪围绕“律法”的讨论，都建立在这一个用词选择上。",
+    ]),
+    // site
     ("Prononcer l'hébreu translittéré", [
         "Pronouncing transliterated Hebrew",
         "Pronunciar el hebreo transliterado",
@@ -2163,6 +3306,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שם פרטי",
         "名",
         "名",
+    ]),
+    // site
+    ("Ptolémée Iᵉʳ prend ==Yerushalayim== — Jérusalem — et emmène en Égypte des milliers de captifs de ==Yehudah== et de ==Shomron==, la Judée et la Samarie, qu'il installe comme colons et mercenaires. C'est l'un des actes fondateurs de la grande communauté d'Alexandrie. Une génération plus tard, elle est nombreuse, prospère — et elle ne lit plus l'hébreu.", [
+        "Ptolemy I takes ==Yerushalayim== — Jerusalem — and carries off to Egypt thousands of captives from ==Yehudah== and ==Shomron==, Judea and Samaria, whom he settles as colonists and mercenaries. It is one of the founding acts of the great community of Alexandria. A generation later, it is numerous, prosperous — and it no longer reads Hebrew.",
+        "Ptolomeo I toma ==Yerushalayim== — Jerusalén — y se lleva a Egipto a miles de cautivos de ==Yehudah== y de ==Shomron==, Judea y Samaria, a quienes instala como colonos y mercenarios. Es uno de los actos fundadores de la gran comunidad de Alejandría. Una generación más tarde, es numerosa, próspera — y ya no lee el hebreo.",
+        "Ptolemaios I. nimmt ==Yerushalayim== — Jerusalem — ein und führt Tausende Gefangene aus ==Yehudah== und ==Shomron==, Judäa und Samaria, nach Ägypten, wo er sie als Kolonisten und Söldner ansiedelt. Das ist einer der Gründungsakte der großen Gemeinde von Alexandria. Eine Generation später ist sie zahlreich, wohlhabend — und sie liest kein Hebräisch mehr.",
+        "תלמי הראשון כובש את ==Yerushalayim== – ירושלים – ומגלה למצרים אלפי שבויים מ־==Yehudah== ומ־==Shomron==, ומושיב אותם שם כמתיישבים וכשכירי חרב. זה אחד המעשים שייסדו את הקהילה הגדולה של אלכסנדריה. דור אחד אחר כך היא רבה, משגשגת – וכבר אינה קוראת עברית.",
+        "プトレマイオス1世が==Yerushalayim== — エルサレム — を取り、==Yehudah==と==Shomron==、ユダヤとサマリアから数千人の捕虜をエジプトへ連れて行き、入植者や傭兵として住まわせます。それが、アレクサンドリアの大きな共同体を生んだ出来事の一つです。一世代後、その共同体は大きく、豊かになっています — そして、もうヘブライ語を読みません。",
+        "托勒密一世攻取 ==Yerushalayim==——耶路撒冷——，把成千上万来自 ==Yehudah== 和 ==Shomron==（犹太和撒马利亚）的俘虏带到埃及，安置为殖民者和雇佣兵。这是亚历山大城那个大社群的奠基事件之一。一代人之后，这个社群人数众多、生活富足——却已经不读希伯来语了。",
     ]),
     // app
     ("Qahal", [
@@ -2192,6 +3344,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "应用出现故障时，会向 Sentry 发送一份技术报告，其服务器位于德国。报告包含调用栈、设备型号和系统版本，不包含您当时阅读的文本，也不包含您的笔记。",
     ]),
     // site
+    ("Quand une construction hébraïque est structurellement ambiguë, l'ambiguïté est une information. Les traductions tranchent, souvent sans le dire. L'ONT restitue les lectures disponibles et laisse ouvert ce que l'hébreu laisse ouvert.", [
+        "When a Hebrew construction is structurally ambiguous, the ambiguity is information. Translations decide, often without saying so. The ONT restores the available readings and leaves open what the Hebrew leaves open.",
+        "Cuando una construcción hebrea es estructuralmente ambigua, la ambigüedad es una información. Las traducciones zanjan, a menudo sin decirlo. La ONT restituye las lecturas disponibles y deja abierto lo que el hebreo deja abierto.",
+        "Wenn eine hebräische Konstruktion strukturell mehrdeutig ist, ist die Mehrdeutigkeit eine Information. Die Übersetzungen entscheiden, oft ohne es zu sagen. Die ONT stellt die verfügbaren Lesarten wieder her und lässt offen, was das Hebräische offenlässt.",
+        "כשמבנה עברי עמום מעצם מבנהו, העמימות היא מידע. התרגומים מכריעים, לעיתים קרובות בלי לומר זאת. ה־ONT משחזר את הקריאות האפשריות ומשאיר פתוח את מה שהכתוב העברי משאיר פתוח.",
+        "ヘブライ語の構文が構造的にあいまいなとき、そのあいまいさは一つの情報です。翻訳はしばしば、そうと言わずに決めてしまいます。ONTは可能な読みを復元し、ヘブライ語が開いたままにしているものを開いたままにします。",
+        "当一个希伯来语结构在结构上就有歧义时，这歧义本身就是信息。译本往往不声不响就下了定论。ONT 复原可能的读法，希伯来语留着不定的，它也留着不定。",
+    ]),
+    // site
     ("Quarante-et-une étiquettes d'accessibilité sont posées, sur neuf fichiers. C'est insuffisant pour affirmer que les quatre tâches se font sans voir l'écran. Ce qui reste : étendre les étiquettes, puis tester l'application VoiceOver allumé, et publier le résultat ici.", [
         "Forty-one accessibility labels are in place, across nine files. That is not enough to claim that the four tasks can be done without seeing the screen. What remains: extend the labels, then test the app with VoiceOver on, and publish the result here.",
         "Hay cuarenta y una etiquetas de accesibilidad colocadas, en nueve archivos. Es insuficiente para afirmar que las cuatro tareas se hacen sin ver la pantalla. Lo que queda: ampliar las etiquetas, luego probar la aplicación con VoiceOver activado y publicar el resultado aquí.",
@@ -2199,6 +3360,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ארבעים ואחת תוויות נגישות הוצבו, בתשעה קבצים. זה לא מספיק כדי לטעון שאפשר לבצע את ארבע המשימות בלי לראות את המסך. מה שנותר: להרחיב את התוויות, לבדוק את האפליקציה כש־VoiceOver פועל, ולפרסם כאן את התוצאה.",
         "アクセシビリティラベルは、9つのファイルに41個設定しています。これでは、画面を見ずに4つのタスクを行えるとは言えません。残る作業は、ラベルを増やし、VoiceOverをオンにしてアプリをテストし、その結果をここで公開することです。",
         "目前在九个文件中设置了四十一个无障碍标签。这还不足以断言四项任务可以在不看屏幕的情况下完成。接下来要做的是：扩充标签，然后在开启 VoiceOver 的状态下测试应用，并在此公布结果。",
+    ]),
+    // site
+    ("Quatre règles gouvernent ce que ces niveaux ont le droit de porter, et ce sont elles qui empêchent la restitution de devenir un commentaire.", [
+        "Four rules govern what these levels are allowed to carry, and it is they that keep the restoration from becoming a commentary.",
+        "Cuatro reglas gobiernan lo que estos niveles tienen derecho a llevar, y son ellas las que impiden que la restitución se convierta en un comentario.",
+        "Vier Regeln bestimmen, was diese Ebenen tragen dürfen, und sie verhindern, dass die Wiederherstellung zum Kommentar wird.",
+        "ארבעה כללים קובעים מה מותר לרמות האלה לשאת, והם שמונעים מן השחזור להפוך לפירוש.",
+        "これらの層が何を担ってよいかは、四つの規則が定めています。そして復元が注釈になってしまうのを防いでいるのは、この規則です。",
+        "四条规则规定这些层次有权承载什么，正是它们防止复原变成注释。",
     ]),
     // site
     ("Quelque chose s'est mal passé de notre côté. Réessayez.", [
@@ -2217,6 +3387,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מי מחזיק באיזו הרשאה",
         "誰がどの権限を持つか",
         "谁拥有哪项权限",
+    ]),
+    // site
+    ("Ramener ce qui a été perdu depuis d'anciens temps — les choses dont le monde n'a même pas conscience qu'il ne sait pas.", [
+        "To bring back what has been lost since ancient times — the things the world is not even aware it does not know.",
+        "Traer de vuelta lo que se perdió desde tiempos antiguos — las cosas que el mundo ni siquiera es consciente de no saber.",
+        "Zurückbringen, was seit alten Zeiten verloren ist — die Dinge, von denen die Welt nicht einmal weiß, dass sie sie nicht weiß.",
+        "להשיב את מה שאבד מימי קדם – את הדברים שהעולם אינו מודע אפילו לכך שאינו יודע אותם.",
+        "古の時代から失われたものを取り戻すこと — 世界が、自分の知らないことにさえ気づいていないものを。",
+        "把自古以来失落的带回来——那些世界甚至没有意识到自己不知道的东西。",
     ]),
     // site
     ("Rapports calculés sur la palette réelle, et **recalculés pour cette page** avant d'y être écrits :", [
@@ -2254,6 +3433,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ヘブライ語コーパスを検索",
         "在希伯来语料中搜索",
     ]),
+    // site
+    ("Regardez ce que vous pouvez constater. Personne n'a jamais rencontré une essence. On rencontre des choses qui tiennent un rôle, ou qui ont cessé de le tenir. Un cœur est un cœur parce qu'il bat. Une eau est potable par ce qu'elle fait. Une monnaie vaut par ce qu'elle permet, une loi par ce qu'elle ordonne, un outil par ce qu'il accomplit. Retirez la fonction et il ne reste pas une substance nue : il reste un débris, et l'on change son nom.", [
+        "Look at what you can observe. No one has ever met an essence. One meets things that hold a role, or that have stopped holding it. A heart is a heart because it beats. Water is drinkable by what it does. A currency is worth what it allows, a law what it orders, a tool what it accomplishes. Remove the function and what remains is not a bare substance: what remains is debris, and its name changes.",
+        "Mire lo que puede constatar. Nadie se ha encontrado jamás con una esencia. Uno se encuentra con cosas que desempeñan un papel, o que han dejado de desempeñarlo. Un corazón es un corazón porque late. Un agua es potable por lo que hace. Una moneda vale por lo que permite, una ley por lo que ordena, una herramienta por lo que cumple. Retire la función y no queda una sustancia desnuda: queda un desecho, y se le cambia el nombre.",
+        "Sehen Sie sich an, was Sie feststellen können. Niemand ist je einer Essenz begegnet. Man begegnet Dingen, die eine Rolle innehaben oder aufgehört haben, sie innezuhaben. Ein Herz ist ein Herz, weil es schlägt. Wasser ist trinkbar durch das, was es tut. Eine Münze gilt durch das, was sie ermöglicht, ein Gesetz durch das, was es anordnet, ein Werkzeug durch das, was es vollbringt. Nehmen Sie die Funktion weg, und es bleibt keine nackte Substanz: Es bleibt ein Trümmerstück, und man gibt ihm einen anderen Namen.",
+        "הביטו במה שאפשר לבדוק בעצמכם. אף אחד לא פגש מעולם מהות. פוגשים דברים שממלאים תפקיד, או שחדלו למלא אותו. לב הוא לב כי הוא פועם. מים ראויים לשתייה בזכות מה שהם עושים. מטבע שווה בזכות מה שהוא מאפשר, חוק בזכות מה שהוא מצווה, כלי בזכות מה שהוא מבצע. הסירו את התפקיד, ולא נשארת סובסטנציה עירומה: נשאר שבר, ומחליפים לו את השם.",
+        "自分で確かめられることを見てください。本質に出会った人は誰もいません。出会うのは、役割を担っているもの、あるいは担うのをやめたものです。心臓は打つから心臓です。水は、それがすることによって飲めます。貨幣はそれが可能にすることで、法はそれが命じることで、道具はそれが成し遂げることで価値を持ちます。機能を取り去ると、裸の実体が残るのではありません。残骸が残り、人はその名を変えます。",
+        "看看你自己能确认的。从没有人遇见过一个本质。人遇见的是担当着某个角色、或已不再担当的东西。心脏是心脏，因为它跳动。水能喝，是因为它所起的作用。钱币的价值在于它使什么成为可能，法律在于它规定什么，工具在于它完成什么。拿掉功能，剩下的不是一个赤裸的实体：剩下的是残骸，人们就给它换个名字。",
+    ]),
     // app
     ("Registre des droits", [
         "Rights registry",
@@ -2271,6 +3459,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המשך קריאה",
         "続きを読む",
         "继续阅读",
+    ]),
+    // site
+    ("Restituer n'est donc pas un travail d'archive. C'est un redressement. Et quand le cadre est remis d'aplomb, le texte cesse d'être obscur — il devient cohérent de bout en bout, ce qu'aucune lecture en substance ne parvient à le rendre.", [
+        "Restoring is therefore not archival work. It is a straightening. And when the frame is set upright again, the text stops being obscure — it becomes coherent from end to end, which no reading in terms of substance manages to make it.",
+        "Restituir no es, pues, un trabajo de archivo. Es un enderezamiento. Y cuando el marco vuelve a estar a plomo, el texto deja de ser oscuro — se vuelve coherente de principio a fin, cosa que ninguna lectura en términos de sustancia logra.",
+        "Wiederherstellen ist also keine Archivarbeit. Es ist ein Geraderichten. Und wenn der Rahmen wieder im Lot ist, hört der Text auf, dunkel zu sein — er wird durchgehend stimmig, was keine Lektüre in Substanzbegriffen aus ihm zu machen vermag.",
+        "השחזור אינו אפוא עבודת ארכיון. זה יישור. וכשהמסגרת מוחזרת למקומה, הכתוב חדל להיות סתום – הוא נעשה קוהרנטי מתחילתו ועד סופו, דבר שאף קריאה של סובסטנציה אינה מצליחה לעשות.",
+        "だから復元は、古文書の仕事ではありません。立て直しです。そして枠組みがまっすぐに戻されると、本文は分かりにくいものであることをやめ、始めから終わりまで一貫したものになります — 実体で読むどんな読み方も、そうすることはできません。",
+        "所以复原不是档案工作。它是扶正。框架一被扶正，文本就不再晦涩——它从头到尾都连贯一致，这是任何从实体出发的读法都做不到的。",
+    ]),
+    // site
+    ("Restituer un cadre demande plus qu'un bon vocabulaire. Le lecteur français ne possède pas les réalités hébraïques en tête, et une traduction sur une seule ligne doit choisir entre dire le texte et l'expliquer. L'ONT refuse ce choix : elle sépare les niveaux au lieu de les fondre.", [
+        "Restoring a frame takes more than good vocabulary. The English-speaking reader does not carry Hebrew realities in mind, and a translation on a single line must choose between saying the text and explaining it. The ONT refuses that choice: it separates the levels instead of merging them.",
+        "Restituir un marco exige más que un buen vocabulario. El lector hispanohablante no tiene en la cabeza las realidades hebreas, y una traducción en una sola línea debe elegir entre decir el texto y explicarlo. La ONT rechaza esa elección: separa los niveles en lugar de fundirlos.",
+        "Einen Rahmen wiederherzustellen verlangt mehr als einen guten Wortschatz. Der deutschsprachige Leser hat die hebräischen Wirklichkeiten nicht im Kopf, und eine Übersetzung auf einer einzigen Zeile muss wählen, ob sie den Text sagt oder erklärt. Die ONT verweigert diese Wahl: Sie trennt die Ebenen, statt sie zu verschmelzen.",
+        "שחזור של מסגרת דורש יותר מאוצר מילים טוב. הקורא הצרפתי אינו נושא בראשו את המציאויות העבריות, ותרגום על שורה אחת חייב לבחור בין לומר את הכתוב לבין להסביר אותו. ה־ONT מסרב לבחירה הזאת: הוא מפריד בין הרמות במקום להתיך אותן.",
+        "枠組みを復元するには、よい語彙だけでは足りません。日本の読者はヘブライの現実を頭の中に持っておらず、一行だけの翻訳は、本文を言うか、それを説明するかを選ばなければなりません。ONTはこの選択を拒みます。層を溶かし合わせる代わりに、分けるのです。",
+        "复原一个框架，光有好词汇是不够的。中文读者脑中没有希伯来的那些实在，而只排一行的译本，必须在说出文本和解释文本之间二选一。ONT 拒绝这个选择：它把层次分开，而不是把它们熔在一起。",
     ]),
     // app
     ("Retirer", [
@@ -2327,6 +3533,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "您阅读的任何内容都不会被传送——无论是段落、时间还是频率。通知**对所有人都相同**：没有定向推送，也不可能有。",
     ]),
     // site
+    ("Rien n'est d'ailleurs perdu : le mot reste, sa translittération et son hébreu sont donnés, et la glose dit ce qu'il porte. Le lecteur reçoit davantage que dans une traduction ordinaire — il reçoit aussi de quoi vérifier.", [
+        "Nothing is lost, moreover: the word remains, its transliteration and its Hebrew are given, and the gloss says what it carries. The reader receives more than in an ordinary translation — he also receives the means to verify.",
+        "Por lo demás, nada se pierde: la palabra queda, se dan su transliteración y su hebreo, y la glosa dice lo que lleva. El lector recibe más que en una traducción ordinaria — recibe también con qué verificar.",
+        "Verloren geht übrigens nichts: Das Wort bleibt, seine Transliteration und sein Hebräisch werden gegeben, und die Glosse sagt, was es trägt. Der Leser erhält mehr als in einer gewöhnlichen Übersetzung — er erhält auch die Mittel, nachzuprüfen.",
+        "שום דבר אינו הולך לאיבוד: המילה נשארת, התעתיק שלה והאותיות העבריות שלה ניתנים, והביאור אומר מה היא נושאת. הקורא מקבל יותר מאשר בתרגום רגיל – הוא מקבל גם את מה שצריך כדי לבדוק.",
+        "そもそも何も失われていません。語は残り、その翻字とヘブライ文字が示され、注解がその担うものを言います。読み手は普通の翻訳より多くを受け取ります — 確かめるための手立てまで受け取るのです。",
+        "况且什么也没有丢失：词留着，它的音译和希伯来原文都给出了，注解说出它承载什么。读者得到的比一般译本更多——他还得到了查证的依据。",
+    ]),
+    // site
     ("Rien pour « {0} ». Le corpus compte {1} livres sur {2} : ce mot est peut-être dans un livre qui n'est pas encore traduit.", [
         "Nothing for “{0}”. The corpus holds {1} books out of {2}: this word may be in a book not yet translated.",
         "Nada para «{0}». El corpus cuenta con {1} libros de {2}: esta palabra quizá esté en un libro aún no traducido.",
@@ -2352,6 +3567,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הגדרות קריאה",
         "読書設定",
         "阅读设置",
+    ]),
+    // site
+    ("S'y ajoute une décision qui surprend souvent : les noms propres restent hébreux. ==Qayin== et non Caïn, ==Noaḥ== et non Noé, ==Mitsrayim== et non Égypte. Ce n'est pas une coquetterie : un nom hébreu est sémantiquement chargé, son étymologie fait partie du récit, et le texte joue constamment dessus. Traduire le nom efface l'argument.", [
+        "Added to this is a decision that often surprises: proper names stay Hebrew. ==Qayin== and not Cain, ==Noaḥ== and not Noah, ==Mitsrayim== and not Egypt. This is not affectation: a Hebrew name is semantically loaded, its etymology is part of the story, and the text constantly plays on it. Translating the name erases the argument.",
+        "A ello se suma una decisión que a menudo sorprende: los nombres propios siguen siendo hebreos. ==Qayin== y no Caín, ==Noaḥ== y no Noé, ==Mitsrayim== y no Egipto. No es una coquetería: un nombre hebreo está cargado semánticamente, su etimología forma parte del relato, y el texto juega constantemente con ella. Traducir el nombre borra el argumento.",
+        "Dazu kommt eine Entscheidung, die oft überrascht: Die Eigennamen bleiben hebräisch. ==Qayin== und nicht Kain, ==Noaḥ== und nicht Noah, ==Mitsrayim== und nicht Ägypten. Das ist keine Koketterie: Ein hebräischer Name ist semantisch geladen, seine Etymologie gehört zur Erzählung, und der Text spielt ständig damit. Den Namen zu übersetzen löscht das Argument.",
+        "בתרגום לצרפתית נוספת החלטה שמפתיעה לעיתים קרובות: השמות הפרטיים נשארים עבריים. ==Qayin== ולא Caïn, ו־==Noaḥ== ולא Noé, ו־==Mitsrayim== ולא Égypte. אין זו גנדרנות: שם עברי טעון משמעות, האטימולוגיה שלו היא חלק מן הסיפור, והכתוב משחק בה בלי הרף. לתרגם את השם פירושו למחוק את הטיעון.",
+        "そこに、しばしば驚かれる決定が加わります。固有名詞はヘブライ語のままです。カインではなく==Qayin==、ノアではなく==Noaḥ==、エジプトではなく==Mitsrayim==。これは気取りではありません。ヘブライの名は意味を帯びていて、その語源は物語の一部であり、本文は絶えずそれで言葉遊びをしています。名を訳せば、論証が消えます。",
+        "此外还有一个常常令人意外的决定：专有名词保留希伯来语。是 ==Qayin== 而不是该隐，是 ==Noaḥ== 而不是挪亚，是 ==Mitsrayim== 而不是埃及。这不是故作姿态：一个希伯来名字带着意义，它的词源是故事的一部分，文本不断在上面做文章。把名字译掉，论证就消失了。",
     ]),
     // site
     ("Sans compte, **rien ne quitte votre appareil**. La lecture, les surlignages, les notes et le rappel quotidien fonctionnent hors ligne. Le verset du jour est calculé à partir de la date, pas demandé à un serveur.", [
@@ -2505,6 +3729,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "צליל כבוי",
         "消音",
         "已静音",
+    ]),
+    // site
+    ("Son nom est l'hellénisation. Et il faut d'emblée défaire l'image qu'on s'en fait : ce n'est pas une invasion culturelle imposée à un peuple qui résiste. C'est une adoption. Après Alexandre, le grec n'est pas la langue de l'occupant — c'est celle de la réussite. On l'apprend pour commercer, pour plaider, pour être lu. Le monde entier veut y entrer, et une partie de ==Yehudah== — la Judée — la première.", [
+        "Its name is Hellenization. And the image people have of it must be undone at once: it is not a cultural invasion imposed on a resisting people. It is an adoption. After Alexander, Greek is not the language of the occupier — it is the language of success. People learn it to trade, to plead, to be read. The whole world wants in, and part of ==Yehudah== — Judea — first of all.",
+        "Su nombre es la helenización. Y hay que deshacer de entrada la imagen que se tiene de ella: no es una invasión cultural impuesta a un pueblo que resiste. Es una adopción. Después de Alejandro, el griego no es la lengua del ocupante — es la del éxito. Se aprende para comerciar, para pleitear, para ser leído. El mundo entero quiere entrar en ella, y una parte de ==Yehudah== — Judea — la primera.",
+        "Ihr Name ist Hellenisierung. Und man muss gleich das Bild zerstören, das man sich von ihr macht: Sie ist keine kulturelle Invasion, die einem widerstrebenden Volk aufgezwungen wird. Sie ist eine Übernahme. Nach Alexander ist das Griechische nicht die Sprache des Besatzers — es ist die des Erfolgs. Man lernt es, um Handel zu treiben, um vor Gericht zu sprechen, um gelesen zu werden. Die ganze Welt will hinein, und ein Teil von ==Yehudah== — Judäa — als Erster.",
+        "שמה ההתייוונות. וצריך לפרק מיד את התמונה המקובלת עליה: אין זו פלישה תרבותית שנכפתה על עם שמתנגד. זה אימוץ. אחרי אלכסנדר, היוונית אינה שפת הכובש – היא שפת ההצלחה. לומדים אותה כדי לסחור, כדי לטעון בבית המשפט, כדי שיקראו אותך. העולם כולו רוצה להיכנס אליה, וחלק מ־==Yehudah== – יהודה – ראשון לכולם.",
+        "その名はヘレニズム化です。そしてまず、それについての思い込みを解いておかなければなりません。これは、抵抗する民に押しつけられた文化の侵略ではありません。採用です。アレクサンドロスの後、ギリシア語は占領者の言語ではありません — 成功者の言語です。商売のため、弁論のため、読まれるために、人はそれを学びます。世界中がそこに入りたがり、==Yehudah== — ユダヤ — の一部は、真っ先にそうしました。",
+        "它的名字是希腊化。首先得拆掉人们对它的想象：这不是强加在一个抗拒的民族身上的文化入侵。这是一种采纳。亚历山大之后，希腊语不是占领者的语言——而是成功者的语言。人们学它，为了做生意，为了打官司，为了被人读。全世界都想进去，而 ==Yehudah==——犹太——的一部分人抢在最前头。",
+    ]),
+    // site
+    ("Sous Ptolémée II, la ==Torah== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende.", [
+        "Under Ptolemy II, the ==Torah== is translated into Greek in Alexandria. The rest will follow in the next century. It is neither a betrayal nor a negligence: it is a necessity. An entire people no longer understands the text that constitutes it, and it had to hear it.",
+        "Bajo Ptolomeo II, la ==Torah== se traduce al griego en Alejandría. El resto seguirá en el siglo siguiente. No es ni una traición ni una negligencia: es una necesidad. Un pueblo entero ya no comprende el texto que lo constituye, y era necesario que lo oyera.",
+        "Unter Ptolemaios II. wird die ==Torah== in Alexandria ins Griechische übersetzt. Der Rest folgt im nächsten Jahrhundert. Das ist weder Verrat noch Nachlässigkeit: Es ist eine Notwendigkeit. Ein ganzes Volk versteht den Text nicht mehr, der es konstituiert, und es musste ihn hören.",
+        "בימי תלמי השני מתורגמת ה־==Torah== ליוונית באלכסנדריה. השאר יבוא במאה שאחריה. אין זו בגידה ואין זו רשלנות: זה הכרח. ציבור שלם כבר אינו מבין את הכתוב שמכונן אותו, והיה עליו לשמוע אותו.",
+        "プトレマイオス2世のもと、アレクサンドリアで==Torah==がギリシア語に訳されます。残りは次の世紀に続きます。それは裏切りでも怠慢でもありません。必要だったのです。一つの民全体が、自分を形づくる本文をもう理解できなくなっていて、それを聞き取れるようにしなければならなかったのです。",
+        "在托勒密二世治下，==Torah== 在亚历山大城被译成希腊语。其余部分在下一个世纪陆续译出。这既不是背叛，也不是疏忽：这是必需。一整个民族已经读不懂构成它的那部文本，必须让它听得懂。",
     ]),
     // app
     ("Supprimer mon compte", [
@@ -2678,6 +3920,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "草稿可能会改动，甚至某个词语的译法也会改。请不要把它当作定本引用。",
     ]),
     // site
+    ("Un cadre ne se voit pas. On ne le regarde pas : on regarde avec. C'est ce qui le rend si difficile à déposer — il ne se présente jamais comme un point de vue, il se présente comme le réel.", [
+        "A frame cannot be seen. You do not look at it: you look with it. That is what makes it so hard to set down — it never presents itself as a point of view, it presents itself as reality.",
+        "Un marco no se ve. No se lo mira: se mira con él. Es lo que lo hace tan difícil de dejar a un lado — nunca se presenta como un punto de vista, se presenta como lo real.",
+        "Einen Rahmen sieht man nicht. Man schaut ihn nicht an: Man schaut mit ihm. Das macht es so schwer, ihn abzulegen — er gibt sich nie als Standpunkt aus, er gibt sich als das Wirkliche aus.",
+        "מסגרת אינה נראית. לא מסתכלים עליה: מסתכלים דרכה. זה מה שעושה אותה קשה כל כך להנחה בצד – היא אף פעם אינה מציגה את עצמה כנקודת מבט, היא מציגה את עצמה כמציאות.",
+        "枠組みは目に見えません。人はそれを見るのではなく、それを通して見ます。だからこそ、手放すのがこれほど難しいのです — 枠組みは決して一つの視点として現れず、現実そのものとして現れます。",
+        "框架是看不见的。我们不是看它，而是透过它看。正因如此，它才那么难以放下——它从不以一种观点的面目出现，它以实在本身的面目出现。",
+    ]),
+    // site
     ("Un compte peut être fermé sans préavis en cas d'usage manifestement abusif — sollicitation automatisée du serveur, tentative d'atteinte au service.", [
         "An account can be closed without notice in case of manifestly abusive use — automated requests to the server, attempts to harm the service.",
         "Una cuenta puede cerrarse sin previo aviso en caso de uso manifiestamente abusivo — solicitudes automatizadas al servidor, intentos de atentar contra el servicio.",
@@ -2685,6 +3936,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "חשבון עשוי להיסגר ללא הודעה מוקדמת במקרה של שימוש לרעה מובהק — פנייה אוטומטית לשרת, ניסיון לפגוע בשירות.",
         "明らかな不正利用（サーバーへの自動的なアクセス、サービスを妨害しようとする行為）があった場合、アカウントを予告なく閉鎖することがあります。",
         "如有明显滥用行为——自动化地频繁请求服务器、企图破坏服务——账户可能在不经通知的情况下被关闭。",
+    ]),
+    // site
+    ("Un intraduisible n'est pas un mot difficile. C'est un mot dont chaque équivalent français disponible est *faux* — pas approximatif : faux, parce qu'il importe une ontologie étrangère. La section VIII le montre neuf fois. Devant deux mots faux, on peut en choisir un et taire le problème, ou laisser le mot debout et donner au lecteur son champ complet.", [
+        "An untranslatable is not a difficult word. It is a word for which every available English equivalent is *false* — not approximate: false, because it imports a foreign ontology. Section VIII shows it nine times. Faced with two false words, one can choose one and keep quiet about the problem, or leave the word standing and give the reader its full field.",
+        "Un intraducible no es una palabra difícil. Es una palabra para la que cada equivalente español disponible es *falso* — no aproximado: falso, porque importa una ontología extranjera. La sección VIII lo muestra nueve veces. Ante dos palabras falsas, se puede elegir una y callar el problema, o dejar la palabra en pie y dar al lector su campo completo.",
+        "Ein unübersetzbares Wort ist kein schwieriges Wort. Es ist ein Wort, bei dem jede verfügbare deutsche Entsprechung *falsch* ist — nicht ungefähr: falsch, weil sie eine fremde Ontologie einführt. Abschnitt VIII zeigt es neunmal. Vor zwei falschen Wörtern kann man eines wählen und das Problem verschweigen, oder das Wort stehen lassen und dem Leser sein ganzes Feld geben.",
+        "מילה בלתי־מתורגמת אינה מילה קשה. זו מילה שכל מקבילה צרפתית זמינה לה היא *שגויה* – לא מקורבת: שגויה, כי היא מביאה איתה אונטולוגיה זרה. פרק VIII מראה זאת תשע פעמים. מול שתי מילים שגויות, אפשר לבחור באחת ולהשתיק את הבעיה, או להשאיר את המילה עומדת ולתת לקורא את השדה המלא שלה.",
+        "翻訳不能語とは、難しい語のことではありません。手に入る日本語の訳語がどれも*誤っている*語のことです — おおよそではなく、誤り。よその存在論を持ち込むからです。第VIII節はそれを九回示しています。二つの誤った語を前にしたとき、一つを選んで問題に口をつぐむことも、語を立たせたまま読み手にその場のすべてを渡すこともできます。",
+        "不可译词不是难词。它是一个每个可用的中文对等词都*错*了的词——不是近似，是错，因为它带进了一种外来的本体论。第 VIII 节把这一点展示了九次。面对两个错的词，可以挑一个然后对问题闭口不提，也可以让这个词原样站着，把它完整的语义场交给读者。",
     ]),
     // site
     ("Un mot qu'aucun mot français ne rend sans perte. Il reste en hébreu, en or — et il mène à sa fiche. L'or promet une explication, et il la tient.", [
@@ -2723,6 +3983,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "永久的陈述不会以“待定”状态发布：那样会自相矛盾。",
     ]),
     // site
+    ("Une chose n'existe pas parce qu'elle a une substance, mais parce qu'elle tient une fonction dans un ordre. Ce que l'hellénisation a recouvert.", [
+        "A thing does not exist because it has a substance, but because it holds a function in an order. What Hellenization covered over.",
+        "Una cosa no existe porque tenga una sustancia, sino porque cumple una función en un orden. Lo que la helenización recubrió.",
+        "Ein Ding existiert nicht, weil es eine Substanz hat, sondern weil es eine Funktion in einer Ordnung innehat. Was die Hellenisierung überdeckt hat.",
+        "דבר אינו קיים משום שיש לו סובסטנציה, אלא משום שהוא ממלא תפקיד בתוך סדר. וזה מה שההתייוונות כיסתה.",
+        "ものは実体を持つから存在するのではありません。ある秩序の中で機能を担うから存在するのです。ヘレニズム化が覆い隠したもの。",
+        "一个事物存在，不是因为它有实体，而是因为它在一个秩序里担当一个功能。这正是希腊化所掩盖的。",
+    ]),
+    // site
     ("Une correction acceptée atteint l'application **en quelques minutes**. Le texte n'est pas figé dans la version installée : l'app va le chercher toute seule.", [
         "An accepted correction reaches the app **within minutes**. The text is not frozen in the installed version: the app fetches it on its own.",
         "Una corrección aceptada llega a la aplicación **en pocos minutos**. El texto no está fijado en la versión instalada: la aplicación lo busca por sí sola.",
@@ -2730,6 +3999,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "תיקון שהתקבל מגיע לאפליקציה **תוך דקות ספורות**. הנוסח אינו קפוא בגרסה המותקנת: האפליקציה מורידה אותו בעצמה.",
         "採用された訂正は、**数分で**アプリに反映されます。本文はインストールされたバージョンに固定されておらず、アプリが自分で取りに行きます。",
         "被采纳的更正**几分钟内**就会出现在应用中。文本并不固定在已安装的版本里：应用会自行获取。",
+    ]),
+    // site
+    ("Une langue qui constitue, non qui définit", [
+        "A language that constitutes, not one that defines",
+        "Una lengua que constituye, no que define",
+        "Eine Sprache, die konstituiert, nicht definiert",
+        "שפה שמכוננת, לא שפה שמגדירה",
+        "定義する言語ではなく、構成する言語",
+        "一种构成而非定义的语言",
     ]),
     // app
     ("Une lettre de livre, fine", [
@@ -2748,6 +4026,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אות של ספר, מאופקת",
         "本のための書体、簡素",
         "书籍字体，朴素",
+    ]),
+    // site
+    ("Une machine entraînée sur presque tout ce que l'humanité a écrit retombe donc par défaut dans le cadre grec. Elle ne le choisit pas ; elle ne sait même pas qu'elle en a un. Si elle n'en sort pas seule, un lecteur n'en sortira pas non plus.", [
+        "A machine trained on almost everything humanity has written therefore falls back by default into the Greek frame. It does not choose it; it does not even know it has one. If it does not get out on its own, a reader will not get out either.",
+        "Una máquina entrenada con casi todo lo que la humanidad ha escrito recae, pues, por defecto en el marco griego. No lo elige; ni siquiera sabe que tiene uno. Si no sale de él por sí sola, un lector tampoco saldrá.",
+        "Eine Maschine, die mit fast allem trainiert wurde, was die Menschheit geschrieben hat, fällt also standardmäßig in den griechischen Rahmen zurück. Sie wählt ihn nicht; sie weiß nicht einmal, dass sie einen hat. Wenn sie nicht von allein herausfindet, findet auch ein Leser nicht heraus.",
+        "מכונה שאומנה על כמעט כל מה שהאנושות כתבה חוזרת אפוא, כברירת מחדל, אל המסגרת היוונית. היא אינה בוחרת בה; היא אפילו אינה יודעת שיש לה מסגרת. אם היא אינה יוצאת ממנה לבדה, גם קורא לא ייצא ממנה.",
+        "人類が書いたほとんどすべてのもので訓練された機械は、だから何もしなければギリシアの枠組みに戻ってしまいます。それを選んでいるのではありません。自分が枠組みを持っていることさえ知らないのです。機械がひとりでそこから出られないなら、読む人もまた出られないでしょう。",
+        "所以，一台用人类写下的几乎一切训练出来的机器，默认就会落回希腊的框架里。它没有选择这个框架；它甚至不知道自己有一个框架。它若不能自己走出来，读者也走不出来。",
     ]),
     // site
     ("Une passkey vous connecte d'un regard ou d'un doigt — Face ID, Touch ID, ou le code de l'appareil —, sur ce site comme dans l'app. Elle s'ajoute au compte ouvert par Apple, Google ou GitHub, qui reste votre secours si vous la perdez.", [
@@ -2858,6 +4145,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "VoiceOver",
     ]),
     // site
+    ("Voici comment nous l'avons mesuré. Nous avons demandé à une intelligence artificielle de juger ce site. Le retour a été sévère : les choix paraissaient arbitraires, la terminologie inutilement opaque, la démarche discutable. Nous lui avons ensuite demandé de relire la même chose depuis l'ontologie hébraïque antique fonctionnelle.", [
+        "Here is how we measured it. We asked an artificial intelligence to judge this site. The verdict was harsh: the choices seemed arbitrary, the terminology needlessly opaque, the approach questionable. We then asked it to reread the same thing from the ancient Hebrew functional ontology.",
+        "Así es como lo medimos. Le pedimos a una inteligencia artificial que juzgara este sitio. La respuesta fue severa: las decisiones parecían arbitrarias, la terminología innecesariamente opaca, el planteamiento discutible. Después le pedimos que releyera lo mismo desde la ontología funcional hebrea antigua.",
+        "So haben wir es gemessen. Wir haben eine künstliche Intelligenz gebeten, diese Website zu beurteilen. Das Urteil fiel streng aus: Die Entscheidungen wirkten willkürlich, die Terminologie unnötig undurchsichtig, das Vorgehen fragwürdig. Dann haben wir sie gebeten, dasselbe noch einmal aus der althebräischen funktionalen Ontologie heraus zu lesen.",
+        "כך מדדנו זאת. ביקשנו מבינה מלאכותית לשפוט את האתר הזה. התגובה הייתה קשה: הבחירות נראו שרירותיות, המינוח אטום שלא לצורך, הדרך מפוקפקת. אחר כך ביקשנו ממנה לקרוא שוב את אותו הדבר מתוך האונטולוגיה העברית הקדומה – אונטולוגיה תפקודית, כזו ששואלת לשם מה הדבר קיים.",
+        "私たちはそれをこう確かめました。人工知能に、このサイトを評価させたのです。返ってきた評価は厳しいものでした。選択は恣意的に見え、用語は不必要に分かりにくく、やり方には疑問がある、と。そこで私たちは、同じものを古代ヘブライの機能的存在論 — ものが何のためにあり、秩序の中でどの場所を占めるかで存在をとらえる考え方 — から読み直すよう頼みました。",
+        "我们是这样测出来的。我们请一个人工智能来评判这个网站。回馈很严厉：选择显得武断，术语无谓地晦涩，做法值得商榷。然后我们请它从古代希伯来的功能本体论——看一个事物为什么而存在、在秩序中占什么位置的看法——把同样的内容重新读一遍。",
+    ]),
+    // site
+    ("Voici l'hellénisation dans un seul fait, et c'est le plus parlant de toute cette page. ==Yason== — que l'histoire appelle Jason — achète le grand-sacerdoce à Antiochus IV, puis achète le droit d'ouvrir un ~gymnasion~ et un ~ephēbeion~ à ==Yerushalayim==, et de faire enregistrer les habitants comme citoyens d'Antioche. La ville devient une ~polis~ grecque.", [
+        "Here is Hellenization in a single fact, and it is the most telling one on this whole page. ==Yason== — whom history calls Jason — buys the high priesthood from Antiochus IV, then buys the right to open a ~gymnasion~ and an ~ephēbeion~ in ==Yerushalayim==, and to register the inhabitants as citizens of Antioch. The city becomes a Greek ~polis~.",
+        "He aquí la helenización en un solo hecho, y es el más elocuente de toda esta página. ==Yason== — a quien la historia llama Jasón — compra el sumo sacerdocio a Antíoco IV, luego compra el derecho de abrir un ~gymnasion~ y un ~ephēbeion~ en ==Yerushalayim==, y de inscribir a los habitantes como ciudadanos de Antioquía. La ciudad se convierte en una ~polis~ griega.",
+        "Hier ist die Hellenisierung in einer einzigen Tatsache, und sie ist die sprechendste dieser ganzen Seite. ==Yason== — den die Geschichte Jason nennt — kauft das Hohepriesteramt von Antiochos IV., dann kauft er das Recht, in ==Yerushalayim== ein ~gymnasion~ und ein ~ephēbeion~ zu eröffnen und die Einwohner als Bürger Antiochias eintragen zu lassen. Die Stadt wird eine griechische ~polis~.",
+        "הנה ההתייוונות בעובדה אחת, והיא המדברת ביותר בכל הדף הזה. ==Yason== – שההיסטוריה קוראת לו יאסון – קונה את הכהונה הגדולה מאנטיוכוס הרביעי, אחר כך קונה את הזכות לפתוח ~gymnasion~ ו־~ephēbeion~ ב־==Yerushalayim==, ולרשום את התושבים כאזרחי אנטיוכיה. העיר נעשית ~polis~ יוונית.",
+        "ヘレニズム化を一つの事実で示します。このページ全体で最も雄弁な事実です。==Yason== — 歴史がヤソンと呼ぶ人 — はアンティオコス4世から大祭司職を買い、続いて==Yerushalayim==に~gymnasion~と~ephēbeion~を開く権利、そして住民をアンティオキアの市民として登録させる権利を買います。町はギリシアの~polis~になります。",
+        "希腊化浓缩在一个事实里，而且是这一整页最有说服力的一个。==Yason==——历史上称他为雅松——从安条克四世手里买下大祭司职，又买下在 ==Yerushalayim== 开设 ~gymnasion~ 和 ~ephēbeion~ 的权利，以及把居民登记为安提阿公民的权利。这座城成了一个希腊的 ~polis~。",
+    ]),
+    // site
+    ("Voilà le pourquoi. Ce n'est pas une traduction de plus, et ce n'est pas un exercice d'histoire. C'est une restitution : remettre le cadre d'aplomb, et laisser le texte dire ce qu'il a toujours dit.", [
+        "That is the why. It is not one more translation, and it is not an exercise in history. It is a restoration: setting the frame upright again, and letting the text say what it has always said.",
+        "Ese es el porqué. No es una traducción más, y no es un ejercicio de historia. Es una restitución: volver a poner el marco a plomo, y dejar que el texto diga lo que siempre ha dicho.",
+        "Das ist das Warum. Es ist keine weitere Übersetzung, und es ist keine Geschichtsübung. Es ist eine Wiederherstellung: den Rahmen wieder ins Lot bringen und den Text sagen lassen, was er immer gesagt hat.",
+        "זו התשובה ל\"למה\". אין זה עוד תרגום, ואין זה תרגיל בהיסטוריה. זה שחזור: להחזיר את המסגרת למקומה, ולתת לכתוב לומר את מה שהוא אמר תמיד.",
+        "これが「なぜ」です。もう一つの翻訳ではなく、歴史の練習でもありません。復元です。枠組みをまっすぐに戻し、本文がいつも言ってきたことを言わせることです。",
+        "这就是“为什么”。它不是又一个译本，也不是一次历史练习。它是一个复原：把框架扶正，让文本说出它一直在说的话。",
+    ]),
+    // site
     ("Vos données", [
         "Your data",
         "Sus datos",
@@ -2910,6 +4224,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "את/ה",
         "あなた",
         "您",
+    ]),
+    // site
+    ("Vous avez une réponse. Elle est en vous depuis avant que vous sachiez lire, vous ne l'avez pas choisie, et vous ne vous souvenez pas de l'avoir apprise. C'est précisément ce qui la rend puissante.", [
+        "You have an answer. It has been in you since before you could read, you did not choose it, and you do not remember learning it. That is precisely what makes it powerful.",
+        "Usted tiene una respuesta. Está en usted desde antes de que supiera leer, no la eligió y no recuerda haberla aprendido. Es precisamente lo que la hace poderosa.",
+        "Sie haben eine Antwort. Sie ist in Ihnen, schon bevor Sie lesen konnten, Sie haben sie nicht gewählt, und Sie erinnern sich nicht, sie gelernt zu haben. Genau das macht sie mächtig.",
+        "יש לכם תשובה. היא בתוככם עוד מלפני שידעתם לקרוא, לא בחרתם בה, ואינכם זוכרים שלמדתם אותה. זה בדיוק מה שנותן לה את כוחה.",
+        "あなたには答えがあります。字が読めるようになる前からあなたの中にあり、あなたが選んだものではなく、学んだ覚えもありません。まさにそれが、その答えを強くしているのです。",
+        "你有一个答案。在你识字之前它就在你里面了，不是你选的，你也不记得自己学过。正是这一点让它如此有力。",
     ]),
     // site
     ("Vous lisiez {0}. Reprendre là où vous en étiez ?", [
@@ -2966,6 +4289,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "WCAG 要求正文文字达到 4.5:1。三项都达标。",
     ]),
     // site
+    ("XVIᵉ siècle → nos jours", [
+        "16th century → today",
+        "siglo XVI → hoy",
+        "16. Jh. → heute",
+        "המאה ה־16 ← ימינו",
+        "16世紀 → 現在",
+        "16世纪 → 今天",
+    ]),
+    // site
     ("[La glose]", [
         "[The gloss]",
         "[La glosa]",
@@ -2984,6 +4316,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "[contact@ontbible.com](mailto:contact@ontbible.com)",
     ]),
     // site
+    ("ange", [
+        "angel",
+        "ángel",
+        "Engel",
+        "יצור שמימי עם כנפיים; אדם טוב מאוד",
+        "天使",
+        "天使",
+    ]),
+    // site
     ("aucun blanc pur : sur une dalle OLED, un texte blanc sur du noir déborde et les lettres se dédoublent", [
         "no pure white: on an OLED panel, white text on black bleeds and the letters double",
         "ningún blanco puro: en una pantalla OLED, un texto blanco sobre negro se desborda y las letras se desdoblan",
@@ -2991,6 +4332,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אין לבן טהור: על מסך OLED, טקסט לבן על רקע שחור זולג והאותיות נראות כפולות",
         "純白は使いません：OLEDパネルでは、黒地の白い文字がにじみ、文字が二重に見えます",
         "不用纯白：在 OLED 屏幕上，黑底白字会溢出，字母会出现重影",
+    ]),
+    // site
+    ("bon", [
+        "good",
+        "bueno",
+        "gut",
+        "טוב, בסדר, אוקיי",
+        "良し",
+        "好",
     ]),
     // site
     ("brouillon", [
@@ -3011,6 +4361,60 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "在注解中",
     ]),
     // site
+    ("gloire", [
+        "glory",
+        "gloria",
+        "Herrlichkeit",
+        "הערכה, יוקרה; \"כל הכבוד\"",
+        "栄光",
+        "荣耀",
+    ]),
+    // site
+    ("justice", [
+        "righteousness",
+        "justicia",
+        "Gerechtigkeit",
+        "הצדק כאידיאל",
+        "義",
+        "义",
+    ]),
+    // site
+    ("l'enfer", [
+        "hell",
+        "el infierno",
+        "die Hölle",
+        "העולם התחתון",
+        "陰府",
+        "阴间",
+    ]),
+    // site
+    ("l'envoyé mandaté — défini par sa mission, non par sa nature", [
+        "the mandated envoy — defined by his mission, not by his nature",
+        "el enviado mandatado — definido por su misión, no por su naturaleza",
+        "der beauftragte Gesandte — bestimmt durch seinen Auftrag, nicht durch seine Natur",
+        "השליח שהוטלה עליו משימה – מוגדר לפי שליחותו, לא לפי טבעו",
+        "務めを託された遣わされた者 — 本性ではなく使命によって定まる",
+        "受托差遣的使者——由使命而非本性来界定",
+    ]),
+    // site
+    ("l'horizon qui se dérobe — la limite que le regard ne discerne pas", [
+        "the horizon that slips away — the limit the eye cannot make out",
+        "el horizonte que se escabulle — el límite que la mirada no discierne",
+        "der Horizont, der sich entzieht — die Grenze, die der Blick nicht erkennt",
+        "האופק שמתחמק – הגבול שהעין אינה מבחינה בו",
+        "遠ざかる地平 — 目が見分けられない境",
+        "退去的地平线——目光分辨不出的界限",
+    ]),
+    // site
+    ("l'instruction, la direction visée — de yarah, viser", [
+        "instruction, the direction aimed at — from yarah, to aim",
+        "la instrucción, la dirección apuntada — de yarah, apuntar",
+        "die Weisung, die angezielte Richtung — von yarah, zielen",
+        "ההוראה, הכיוון שאליו מכוונים – מן השורש ירה, לכוון אל מטרה",
+        "教え、目指す方向 — yarah、狙うことから",
+        "教导，所瞄准的方向——来自 yarah，瞄准",
+    ]),
+    // site
     ("l'intraduisible hébreu", [
         "the Hebrew untranslatable",
         "el intraducible hebreo",
@@ -3018,6 +4422,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הבלתי־מתורגם העברי",
         "ヘブライ語の翻訳不能語",
         "希伯来不可译词",
+    ]),
+    // site
+    ("la Loi", [
+        "the Law",
+        "la Ley",
+        "das Gesetz",
+        "חמשת החומשים; החוק",
+        "律法",
+        "律法",
+    ]),
+    // site
+    ("la conformité structurelle au bon fonctionnement du réel", [
+        "structural conformity to the right functioning of reality",
+        "la conformidad estructural con el buen funcionamiento de lo real",
+        "die strukturelle Übereinstimmung mit dem rechten Funktionieren des Wirklichen",
+        "ההתאמה המבנית לפעולה התקינה של המציאות",
+        "現実の正しい働きへの構造的な合致",
+        "在结构上合乎实在的正常运作",
+    ]),
+    // site
+    ("la déviation — de chata, rater sa cible", [
+        "deviation — from chata, to miss one's target",
+        "la desviación — de chata, errar el blanco",
+        "die Abweichung — von chata, sein Ziel verfehlen",
+        "הסטייה – מן השורש חטא, להחטיא את המטרה",
+        "逸れること — chata、的を外すことから",
+        "偏离——来自 chata，射偏目标",
+    ]),
+    // site
+    ("la gorge, le souffle — le principe vital concret et incarné", [
+        "the throat, the breath — the concrete, embodied vital principle",
+        "la garganta, el aliento — el principio vital concreto y encarnado",
+        "die Kehle, der Atem — das konkrete, verkörperte Lebensprinzip",
+        "הגרון, הנשימה – עקרון החיים המוחשי, שבגוף",
+        "喉、息 — 具体的で身体を持った生命の原理",
+        "喉咙、气息——具体而有血肉的生命原理",
     ]),
     // site
     ("la source", [
@@ -3038,6 +4478,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "**正文 21 px**，而不是 16，因为这款字体字宽较窄，而深色背景上的浅色文字看起来比实际更小",
     ]),
     // site
+    ("le domaine bas du silence et de l'attente, où descend tout mort", [
+        "the low realm of silence and waiting, where every dead person goes down",
+        "el dominio bajo del silencio y de la espera, adonde desciende todo muerto",
+        "das untere Reich der Stille und des Wartens, in das jeder Tote hinabsteigt",
+        "התחום התחתון של הדממה וההמתנה, שאליו יורד כל מת",
+        "沈黙と待機の低い領域、すべての死者が下るところ",
+        "沉默与等待的低处，一切死者都下到那里",
+    ]),
+    // site
     ("le nom propre hébreu", [
         "the Hebrew proper name",
         "el nombre propio hebreo",
@@ -3045,6 +4494,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "השם הפרטי העברי",
         "ヘブライ語の固有名詞",
         "希伯来专有名词",
+    ]),
+    // site
+    ("le poids — de kaved, être lourd : la pesanteur d'une réalité dans l'ordre", [
+        "weight — from kaved, to be heavy: the heaviness of a reality within the order",
+        "el peso — de kaved, ser pesado: la gravedad de una realidad en el orden",
+        "das Gewicht — von kaved, schwer sein: die Schwere einer Wirklichkeit in der Ordnung",
+        "המשקל – מן השורש כבד, להיות כבד: כובדה של מציאות בתוך הסדר",
+        "重み — kaved、「重い」から。秩序の中での現実の重さ",
+        "分量——来自 kaved，重：一个实在在秩序里的重量",
     ]),
     // site
     ("le rappel quotidien est une **notification locale**. Il est préparé sur l'appareil à partir de la date : rien n'est demandé à un serveur, et il n'existe nulle part de liste de qui lit une Bible et à quelle heure ;", [
@@ -3110,6 +4568,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "深色底上的暗金色——**5.72:1**，AA 级",
     ]),
     // site
+    ("pleinement ajusté à sa destination dans l'ordre", [
+        "fully fitted to its purpose within the order",
+        "plenamente ajustado a su destino en el orden",
+        "voll auf seine Bestimmung in der Ordnung abgestimmt",
+        "מותאם לגמרי לייעודו בתוך הסדר",
+        "秩序の中で、その行き先に完全に合っている",
+        "在秩序中完全合乎它的去向",
+    ]),
+    // site
     ("publics", [
         "public",
         "públicos",
@@ -3117,6 +4584,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "פתוחים לציבור",
         "公開",
         "公开",
+    ]),
+    // site
+    ("péché", [
+        "sin",
+        "pecado",
+        "Sünde",
+        "עבירה על הדת או על המוסר",
+        "罪",
+        "罪",
     ]),
     // site
     ("texte or sur le bordeaux de la marque — **7,97:1**, niveau AAA", [
@@ -3218,6 +4694,69 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "{1} 卷书中有 {0} 卷等待复原。目录列出了现在可读的书卷。",
     ]),
     // site
+    ("{{Baraʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple. Et un Temple commence à exister le jour où l'on y entre pour y résider.", [
+        "{{Baraʾ|baraʾ}} is not a craftsman's act. It is a king's act: inaugurating a space, assigning roles, putting into function. The cosmos does not come out of a factory — it is inaugurated as a Temple is inaugurated. And a Temple begins to exist on the day one enters it to dwell there.",
+        "{{Baraʾ|baraʾ}} no es un acto de artesano. Es un acto de rey: inaugurar un espacio, atribuir papeles, poner en función. El cosmos no sale de una fábrica — es inaugurado como se inaugura un Templo. Y un Templo empieza a existir el día en que se entra en él para residir allí.",
+        "{{Baraʾ|baraʾ}} ist kein Akt eines Handwerkers. Es ist ein Akt eines Königs: einen Raum einweihen, Rollen zuweisen, in Funktion setzen. Der Kosmos kommt nicht aus einer Fabrik — er wird eingeweiht, wie man einen Tempel einweiht. Und ein Tempel beginnt an dem Tag zu existieren, an dem man ihn betritt, um darin zu wohnen.",
+        "הפועל {{Baraʾ|baraʾ}} אינו מעשה של בעל מלאכה. זה מעשה של מלך: לחנוך מרחב, להקצות תפקידים, להכניס לפעולה. הקוסמוס אינו יוצא ממפעל – הוא נחנך כמו שחונכים מקדש. ומקדש מתחיל להתקיים ביום שנכנסים אליו כדי לשכון בו.",
+        "{{Baraʾ|baraʾ}}は職人の行為ではありません。王の行為です。空間を開き、役割を割り当て、機能させること。宇宙は工場から出てくるのではありません — 神殿が開かれるように、開かれるのです。そして神殿は、そこに住むために入るその日に、存在し始めます。",
+        "{{Baraʾ|baraʾ}} 不是工匠的动作。它是君王的动作：开启一个空间，分派角色，使之运作。宇宙不是从工厂里出来的——它像圣殿落成那样被开启。而一座圣殿，是在有人进去住下的那天才开始存在的。",
+    ]),
+    // site
+    ("{{Baraʾ|baraʾ}} — orchestrer. Inaugurer dans l'existence fonctionnelle, attribuer des rôles. Son sujet est toujours {{ʾElohim|ʾelohim}}, et jamais aucune matière première n'est mentionnée.", [
+        "{{Baraʾ|baraʾ}} — to orchestrate. To inaugurate into functional existence, to assign roles. Its subject is always {{ʾElohim|ʾelohim}}, and no raw material is ever mentioned.",
+        "{{Baraʾ|baraʾ}} — orquestar. Inaugurar en la existencia funcional, atribuir papeles. Su sujeto es siempre {{ʾElohim|ʾelohim}}, y nunca se menciona materia prima alguna.",
+        "{{Baraʾ|baraʾ}} — orchestrieren. In die funktionale Existenz einführen, Rollen zuweisen. Sein Subjekt ist immer {{ʾElohim|ʾelohim}}, und nie wird ein Rohstoff erwähnt.",
+        "הפועל {{Baraʾ|baraʾ}} – לערוך, לתת לכול תפקיד. לחנוך אל הקיום, להקצות תפקידים. הנושא שלו הוא תמיד {{ʾElohim|ʾelohim}}, ואף פעם אין אזכור של חומר גלם.",
+        "{{Baraʾ|baraʾ}} — 指揮して整える。機能としての存在へと始動させ、役割を割り当てること。その主語はいつも{{ʾElohim|ʾelohim}}で、原材料が述べられることは一度もありません。",
+        "{{Baraʾ|baraʾ}}——统筹安排。开启进入功能上的存在，分派角色。它的主语总是 {{ʾElohim|ʾelohim}}，而且从不提到任何原材料。",
+    ]),
+    // site
+    ("{{Yatsar|yatsar}} — façonner. Le verbe du potier, matériel et artisanal, toujours suivi d'une matière première.", [
+        "{{Yatsar|yatsar}} — to shape. The potter's verb, material and artisanal, always followed by a raw material.",
+        "{{Yatsar|yatsar}} — modelar. El verbo del alfarero, material y artesanal, siempre seguido de una materia prima.",
+        "{{Yatsar|yatsar}} — formen. Das Verb des Töpfers, stofflich und handwerklich, immer gefolgt von einem Rohstoff.",
+        "הפועל {{Yatsar|yatsar}} – לעצב. פועלו של הקדר, חומרי ומלאכתי, ותמיד בא אחריו חומר גלם.",
+        "{{Yatsar|yatsar}} — 形づくる。陶工の動詞、物質的で職人的で、いつも原材料を伴います。",
+        "{{Yatsar|yatsar}}——塑造。陶匠的动词，物质性的、手工的，后面总跟着原材料。",
+    ]),
+    // site
+    ("{{ʿAsah|ʿasah}} — mettre en place. La dimension structurelle de la parole : sa réalisation concrète.", [
+        "{{ʿAsah|ʿasah}} — to set in place. The structural dimension of speech: its concrete realization.",
+        "{{ʿAsah|ʿasah}} — poner en su lugar. La dimensión estructural de la palabra: su realización concreta.",
+        "{{ʿAsah|ʿasah}} — einrichten. Die strukturelle Dimension des Wortes: seine konkrete Verwirklichung.",
+        "הפועל {{ʿAsah|ʿasah}} – להעמיד במקום. הממד המבני של הדיבור: מימושו המוחשי.",
+        "{{ʿAsah|ʿasah}} — 据える。言葉の構造的な面、その具体的な実現。",
+        "{{ʿAsah|ʿasah}}——安置到位。话语在结构上的一面：它具体的实现。",
+    ]),
+    // site
+    ("{{ʿOlam|ʿolam}} vient d'une racine de dissimulation : ce qui est au-delà du visible. Le latin *aeternitas* en fait une durée infinie, puis un hors-du-temps. Une promesse « jusqu'à l'horizon » et une promesse « pour l'éternité » ne disent pas la même chose.", [
+        "{{ʿOlam|ʿolam}} comes from a root of concealment: what lies beyond the visible. The Latin *aeternitas* turns it into an infinite duration, then into something outside time. A promise “unto the horizon” and an “everlasting” promise do not say the same thing.",
+        "{{ʿOlam|ʿolam}} viene de una raíz de ocultación: lo que está más allá de lo visible. El latín *aeternitas* hace de él una duración infinita, y luego un fuera-del-tiempo. Una promesa «hasta el horizonte» y una promesa «eterna» no dicen lo mismo.",
+        "{{ʿOlam|ʿolam}} kommt von einer Wurzel des Verbergens: das, was jenseits des Sichtbaren liegt. Das lateinische *aeternitas* macht daraus eine unendliche Dauer, dann ein Außerhalb der Zeit. Ein Versprechen „bis zum Horizont“ und ein Versprechen „in Ewigkeit“ sagen nicht dasselbe.",
+        "המילה {{ʿOlam|ʿolam}} באה משורש של הסתרה: מה שמעבר לנראה. ה־*aeternitas* הלטינית הופכת אותה למשך אינסופי, ואחר כך למה שמחוץ לזמן. הבטחה \"עד האופק\" והבטחה \"לנצח\" אינן אומרות אותו דבר.",
+        "{{ʿOlam|ʿolam}}は隠すことを表す語根から来ています。見えるものの向こうにあるもの。ラテン語の*aeternitas*はそれを無限の持続にし、次に時間の外にしました。「地平まで」という約束と「永遠に」という約束は、同じことを言っていません。",
+        "{{ʿOlam|ʿolam}} 来自一个表示隐藏的词根：在可见之物以外的。拉丁语的 *aeternitas* 把它变成无限的延续，再变成时间之外。“直到地平线”的许诺和“直到永远”的许诺，说的不是一回事。",
+    ]),
+    // site
+    ("~Dikaiosynē~ est une vertu de la cité, une qualité morale du sujet. {{Tsedeq|tsedeq}} est un état du monde : l'ordre juste, ce qui est ajusté. Tout le droit divin hébraïque se lit de travers dès qu'on remplace un état de l'ordre par une qualité de la personne.", [
+        "~Dikaiosynē~ is a virtue of the city, a moral quality of the subject. {{Tsedeq|tsedeq}} is a state of the world: the right order, what is adjusted. All of Hebrew divine law is misread as soon as a state of the order is replaced by a quality of the person.",
+        "~Dikaiosynē~ es una virtud de la ciudad, una cualidad moral del sujeto. {{Tsedeq|tsedeq}} es un estado del mundo: el orden justo, lo que está ajustado. Todo el derecho divino hebreo se lee al revés en cuanto se sustituye un estado del orden por una cualidad de la persona.",
+        "~Dikaiosynē~ ist eine Tugend der Stadt, eine moralische Eigenschaft des Subjekts. {{Tsedeq|tsedeq}} ist ein Zustand der Welt: die rechte Ordnung, das Zurechtgefügte. Das ganze hebräische göttliche Recht wird schief gelesen, sobald man einen Zustand der Ordnung durch eine Eigenschaft der Person ersetzt.",
+        "המילה ~Dikaiosynē~ היא מידה טובה של העיר, תכונה מוסרית של האדם. {{Tsedeq|tsedeq}} הוא מצב של העולם: הסדר הנכון, מה שמכוונן. כל המשפט האלוהי שבמקרא נקרא עקום ברגע שמחליפים מצב של הסדר בתכונה של האדם.",
+        "~Dikaiosynē~は都市の徳、主体の道徳的な性質です。{{Tsedeq|tsedeq}}は世界の状態です。正しい秩序、整えられたもの。秩序の状態を人の性質に置きかえたとたん、ヘブライの神の法のすべてが歪んで読まれます。",
+        "~Dikaiosynē~ 是城邦的美德，是主体的道德品质。{{Tsedeq|tsedeq}} 是世界的一种状态：公正的秩序，调准了的东西。一旦把秩序的状态换成人的品质，希伯来的整套神圣律法就全读歪了。",
+    ]),
+    // site
+    ("« Créer » ne veut pas dire fabriquer", [
+        "“Create” does not mean manufacture",
+        "«Crear» no quiere decir fabricar",
+        "„Schaffen“ heißt nicht herstellen",
+        "\"ברא\" אינו \"ייצר\"",
+        "「創造する」は製造することではない",
+        "“创造”不等于制造",
+    ]),
+    // site
     ("À la suite, les versets coulent en prose et leurs numéros passent en exposant — c'est la lecture suivie. En blocs, chaque verset se tient seul : c'est le mode d'étude.", [
         "Continuous, the verses flow as prose and their numbers move to superscript: this is continuous reading. In blocks, each verse stands alone: this is study mode.",
         "Seguidos, los versículos fluyen como prosa y sus números pasan a superíndice: es la lectura continua. En bloques, cada versículo está solo: es el modo de estudio.",
@@ -3288,6 +4827,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בקרוב",
         "近日公開",
         "即将推出",
+    ]),
+    // site
+    ("âme", [
+        "soul",
+        "alma",
+        "Seele",
+        "החלק הרוחני, בניגוד לגוף",
+        "魂",
+        "灵魂",
+    ]),
+    // site
+    ("éternité", [
+        "everlasting",
+        "eterno",
+        "Ewigkeit",
+        "העולם, היקום; ורק אחר כך – זמן",
+        "永遠",
+        "永远",
     ]),
     // app
     ("Ḥuqqot", [

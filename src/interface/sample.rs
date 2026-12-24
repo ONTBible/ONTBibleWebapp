@@ -12,6 +12,7 @@
 //! où l'adaptateur de corpus existera : les composants, eux, prennent déjà des
 //! `Node` du domaine et n'auront rien à changer.
 
+use crate::domain::lang::t_key;
 use crate::domain::text::{Node, Verse};
 
 /// Bereshit 1:1, tel que le pipeline le produit.
@@ -66,5 +67,5 @@ pub fn bereshit_1_1() -> Verse {
 /// Citer une traduction moderne serait une contrefaçon, et une démonstration
 /// n'en a pas besoin : c'est justement une traduction ancienne et respectée
 /// qui rend l'écart parlant.
-pub const SEGOND_1910: &str = "Au commencement, Dieu créa les cieux et la terre.";
-pub const SEGOND_SOURCE: &str = "Louis Segond, 1910 — domaine public";
+pub const SEGOND_1910: &str = t_key("Au commencement, Dieu créa les cieux et la terre.");
+pub const SEGOND_SOURCE: &str = t_key("Louis Segond, 1910 — domaine public");

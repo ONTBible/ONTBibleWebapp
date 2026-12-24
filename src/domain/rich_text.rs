@@ -11,6 +11,8 @@
 //! {{word|lemma}}   an untranslatable, in gold, linked to its entry
 //! {{word}}         an untranslatable with no entry
 //! ==name==         a Hebrew proper name — the vault's own mark for it
+//! ~word~           a Greek word, in italics and tagged `grc`
+//! <<מילה>>         Hebrew script, right to left
 //! ```
 //!
 //! Nothing else is a mark: an asterisk or a bracket that does not close is
@@ -32,6 +34,8 @@ pub enum Piece<'a> {
         lemma: Option<&'a str>,
     },
     Name(&'a str),
+    Greek(&'a str),
+    Hebrew(&'a str),
 }
 
 /// Cuts a marked sentence into its pieces.
@@ -73,6 +77,15 @@ pub fn parse(sentence: &str) -> Vec<Piece<'_>> {
             inner
                 .find("==")
                 .map(|end| (Piece::Name(&inner[..end]), 2 + end + 2))
+        } else if let Some(inner) = rest.strip_prefix('~') {
+            inner
+                .find('~')
+                .filter(|end| *end > 0)
+                .map(|end| (Piece::Greek(&inner[..end]), 1 + end + 1))
+        } else if let Some(inner) = rest.strip_prefix("<<") {
+            inner
+                .find(">>")
+                .map(|end| (Piece::Hebrew(&inner[..end]), 2 + end + 2))
         } else if let Some(inner) = rest.strip_prefix('[') {
             inner.find("](").and_then(|middle| {
                 let after = &inner[middle + 2..];
@@ -176,6 +189,18 @@ mod tests {
                 Piece::Emphasis("avec"),
                 Piece::Text(" et "),
                 Piece::Strong("pas")
+            ]
+        );
+    }
+
+    #[test]
+    fn greek_and_hebrew_scripts_are_marked() {
+        assert_eq!(
+            parse("~psychē~ et <<לְשׁוֹן>>"),
+            vec![
+                Piece::Greek("psychē"),
+                Piece::Text(" et "),
+                Piece::Hebrew("לְשׁוֹן")
             ]
         );
     }
