@@ -371,9 +371,9 @@ const SPRING: [f32; 2] = [140.0, 11.0];
 /// Sparks thrown by a click.
 const BURST: u32 = 16;
 /// How much larger the torch is at the altar, then inside the temple, than
-/// on arrival — Gloire, 24 December 2026: already grown before the fire,
-/// and a little more past the door.
-const GROW: [f32; 2] = [0.5, 0.8];
+/// on arrival — Gloire, 24 December 2026: grown on the way to the fire,
+/// and twice its size once through the door.
+const GROW: [f32; 2] = [0.5, 1.0];
 
 /// The torch's size over its rest at `way`: grown while the camera walks up
 /// to the altar — already at its full size when it stands before it — and
@@ -383,8 +383,13 @@ fn grow_at(way: Way) -> f32 {
         let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
         t * t * (3.0 - 2.0 * t)
     };
-    1.0 + GROW[0] * step(way.approach, 0.05, 0.9)
-        + (GROW[1] - GROW[0]) * step(way.through, 0.65, 1.0)
+    // The door is crossed where the eye passes the leaves' plane; without the
+    // temple drawing, the end of the threshold stands in for it.
+    let through = match way.eye {
+        Some(z) => step(-z, -0.6, 0.6),
+        None => step(way.through, 0.65, 1.0),
+    };
+    1.0 + GROW[0] * step(way.approach, 0.05, 0.9) + (GROW[1] - GROW[0]) * through
 }
 
 /// Where the page stands on the way in, read from the threshold's place in
@@ -396,6 +401,8 @@ fn grow_at(way: Way) -> f32 {
 struct Way {
     approach: f32,
     through: f32,
+    /// The eye's depth along the axis, when the temple is drawn.
+    eye: Option<f32>,
 }
 
 fn way_in(window: &web_sys::Window) -> Way {
@@ -406,6 +413,7 @@ fn way_in(window: &web_sys::Window) -> Way {
         return Way {
             approach: 0.0,
             through: 0.0,
+            eye: None,
         };
     };
     let rect = threshold.get_bounding_client_rect();
@@ -418,6 +426,7 @@ fn way_in(window: &web_sys::Window) -> Way {
     Way {
         approach: (1.0 - rect.top() / view).clamp(0.0, 1.0) as f32,
         through: (-rect.top() / run).clamp(0.0, 1.0) as f32,
+        eye: super::door_gl::eye_depth(),
     }
 }
 

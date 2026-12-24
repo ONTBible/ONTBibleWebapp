@@ -848,6 +848,18 @@ const SHADOW: i32 = 1024;
 /// Bloom levels at most, each half the last.
 const BLOOM_LEVELS: usize = 6;
 
+thread_local! {
+    /// How far along the axis the eye stood at the last frame drawn — read
+    /// by the torch (`torch_gl.rs`), which grows as it passes the door.
+    static EYE: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+}
+
+/// Where the eye stands along the axis (the door at 0, the nave below it),
+/// if the temple is drawing.
+pub fn eye_depth() -> Option<f32> {
+    EYE.with(std::cell::Cell::get)
+}
+
 struct Part {
     vao: WebGlVertexArrayObject,
     count: i32,
@@ -1733,6 +1745,7 @@ impl Renderer {
         );
         p.composite.f1(gl, "uDazzle", moment.dazzle);
         p.composite.f1(gl, "uBurn", scene::burn_at(eye));
+        EYE.with(|e| e.set(Some(eye[2])));
         p.composite.f1(gl, "uTime", time);
         self.fullscreen();
         gl.bind_vertex_array(None);
