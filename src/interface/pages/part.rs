@@ -205,7 +205,7 @@ fn NotFound() -> impl IntoView {
             title=crate::interface::lang::t("Cette partie n'existe pas")
         >
             <p class="text-ink-soft text-pretty">
-                {crate::interface::lang::t("Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.")}
+                {crate::interface::lang::t("Le plan du corpus se remanie : une adresse d'hier peut nommer une partie qui a changé de nom. Le sommaire dit celles d'aujourd'hui.")}
             </p>
         </ReadingPage>
     }

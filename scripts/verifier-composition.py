@@ -25,11 +25,15 @@ part au lecteur. C'est ce que fait ce script.
 
     ./scripts/verifier-composition.py
 
+Ce que le rendu ne montre pas — une session, un profil de compilation, un état
+du navigateur — se relit dans les sources : voir `verify_sources`.
+
 Le serveur de développement doit tourner. Sortie non nulle s'il trouve quelque
 chose, pour qu'il puisse servir de garde.
 """
 
 import html
+import pathlib
 import re
 import sys
 import urllib.request
@@ -247,7 +251,6 @@ def tout_le_corpus() -> list[str]:
     ajoutée au vault entre dans la garde sans que personne n'y pense.
     """
     import json
-    import pathlib
     import urllib.parse
 
     dist = pathlib.Path(__file__).resolve().parent.parent / ".." / "ONTBibleApp" / "dist"
@@ -265,8 +268,117 @@ def tout_le_corpus() -> list[str]:
     return [f"/fr/lexicon/{urllib.parse.quote(l)}" for l in lemmes] + unites
 
 
+# ── What the rendering cannot show ──────────────────────────────────────────
+#
+# The rendered page stays the main instrument: it alone sees the prose, the
+# split literals and the corpus strings together. But a whole family of text
+# never reaches it, and its green says nothing about them (#244):
+#
+# * what `cfg!(debug_assertions)` keeps — CI serves a release build;
+# * what only a session shows — the administration, « Vous » signed in;
+# * what only the browser draws — the « Ouvrir dans l'application » strip.
+#
+# So the string literals of the interface are read too, in the sources. Texts
+# nobody reads on a page are left out: tests, logs, assertions, shaders, and the
+# `<Head>` metadata, which no line break can touch.
+SOURCES = pathlib.Path(__file__).resolve().parent.parent / "src" / "interface"
+
+# A whole file can be a test: `#[cfg(test)] mod symbol_guards;`.
+TEST_FILE = re.compile(r"#\[cfg\([^\]]*\btest\b[^\]]*\)\]\n(?:#\[[^\n]*\]\n)*(?:pub(?:\([a-z]+\))? )?mod (\w+);")
+TEST_MODULE = re.compile(
+    r"\n#\[cfg\([^\]]*\btest\b[^\]]*\)\]\n(?:#\[[^\n]*\]\n)*(?:pub(?:\([a-z]+\))? )?mod \w+ \{.*?\n\}(?=\n|$)",
+    re.S,
+)
+METADATA = re.compile(r"<Head\b.*?/>|\blet description\b.*?;\n", re.S)
+TOKEN = re.compile(
+    r"""(?P<comment>//[^\n]*|/\*.*?\*/)
+      | (?P<raw>\bb?r(?P<hashes>\#*)".*?"(?P=hashes))
+      | (?P<literal>"(?:\\.|[^"\\])*")
+      | (?P<char>'(?:\\u\{[0-9a-fA-F]+\}|\\.|[^'\\\n])')
+      | (?P<open>(?:\b(?P<caller>\w+!?)\s*)?[(\[{])
+      | (?P<close>[)\]}])""",
+    re.S | re.X,
+)
+# Calls whose text goes to a log or to a developer, never to a page.
+DIAGNOSTICS = {
+    "eprintln!", "println!", "log!", "warn!", "error!", "panic!", "unreachable!",
+    "assert!", "assert_eq!", "assert_ne!", "debug_assert!", "expect", "expect_err",
+    "record", "allow", "write!",
+}
+
+
+def blank(match: re.Match) -> str:
+    """Erases a range and keeps its line breaks, so line numbers stay true."""
+    return re.sub(r"[^\n]", " ", match.group(0))
+
+
+def prose_literals(source: str):
+    """`(line, text)` for each literal of `source` that a reader may see."""
+    source = METADATA.sub(blank, TEST_MODULE.sub(blank, source))
+    callers: list[str] = []
+    for token in TOKEN.finditer(source):
+        if token["open"]:
+            callers.append(token["caller"] or "")
+        elif token["close"]:
+            if callers:
+                callers.pop()
+        elif token["literal"] and not DIAGNOSTICS.intersection(callers):
+            text = re.sub(r"\\\n\s*", "", token["literal"][1:-1])
+            yield source.count("\n", 0, token.start()) + 1, text
+
+
+def breakable(source: str) -> list[tuple[int, str]]:
+    """The literals of `source` where a line can break before a punctuation."""
+    return [
+        (line, found.group(0))
+        for line, text in prose_literals(source)
+        for found in COUPURE.finditer(text)
+    ]
+
+
+# Cases whose answer is known in advance. A scanner that finds nothing looks
+# exactly like clean sources: these say which of the two it is.
+WITNESSES = [
+    ('view! { <p>"Il dit : va"</p> }', 1),
+    ('view! { <p>{t("Vraiment ?")}</p> }', 1),
+    ('view! { <p>"touchez \\\n    « Ajouter »"</p> }', 2),
+    ('if cfg!(debug_assertions) { view! { <b>"Ici : non"</b> } }', 1),
+    ('format!("Retirer « {} »", name)', 2),
+    ('view! { <p>"Il dit\u00a0: va"</p> }', 0),
+    ('eprintln!("compte : {error}");', 0),
+    ('// Il dit : va', 0),
+    ('view! { <Head title="Il dit : va" /> }', 0),
+    ('let c = \'"\'; let d = "a"; // : ', 0),
+    ('fn a() {}\n#[cfg(test)]\nmod tests {\n    const A: &str = "a : b";\n}\n', 0),
+]
+
+
+def verify_sources() -> int:
+    """Prints the breakable punctuation of the sources, returns their number."""
+    for source, expected in WITNESSES:
+        found = len(breakable(source))
+        if found != expected:
+            raise SystemExit(f"témoin faux : {source!r} donne {found}, attendu {expected}")
+    # The catalogue only repeats what `t("…")` cites elsewhere.
+    skipped = {"catalogue"}
+    files = sorted(SOURCES.rglob("*.rs"))
+    for file in files:
+        skipped.update(TEST_FILE.findall(file.read_text()))
+    faults = literals = 0
+    for file in files:
+        if file.stem in skipped:
+            continue
+        source = file.read_text()
+        literals += sum(1 for _ in prose_literals(source))
+        for line, extract in breakable(source):
+            faults += 1
+            print(f"{file.relative_to(SOURCES.parent.parent)}:{line} — …{extract}")
+    print(f"{literals} littéraux d'interface relus, {faults} ponctuation(s) détachable(s).")
+    return faults
+
+
 def main() -> None:
-    fautes = 0
+    fautes = verify_sources()
     # `--tout` : la liste fixe, plus toutes les fiches et toutes les unités.
     # Sous l'édition seulement — le rendu du texte est le même sous les deux
     # arbres, et la liste fixe vérifie déjà ce que la webapp ajoute autour.

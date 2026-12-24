@@ -280,7 +280,7 @@ pub fn PasskeysSection() -> impl IntoView {
                         let providers = providers.clone();
                         view! {
                             <span role="alert" class="mb-2 block text-emphasis">
-                                {crate::interface::lang::t("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.")}
+                                {crate::interface::lang::t("Pour ajouter une passkey, reconnectez-vous d'abord — la connexion doit dater de moins de dix minutes. Puis touchez « Ajouter » à nouveau.")}
                             </span>
                             <span class="mb-2 flex flex-wrap gap-x-4 gap-y-1">
                                 {providers
