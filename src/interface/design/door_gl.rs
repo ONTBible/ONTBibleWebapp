@@ -1512,6 +1512,7 @@ pub fn install(canvas: HtmlCanvasElement) -> Option<Rc<Renderer>> {
         return None;
     }
     let renderer = Rc::new(Renderer::new(canvas)?);
+    STANDING.set(Rc::downgrade(&renderer));
     {
         // The numerals are set in Jost; once the page's fonts are in, cut
         // them again, so a first visit does not keep a fallback face.
@@ -1623,6 +1624,21 @@ pub fn install(canvas: HtmlCanvasElement) -> Option<Rc<Renderer>> {
         on_show.forget();
     }
     Some(renderer)
+}
+
+thread_local! {
+    /// The temple on this page, for whoever holds a click that leaves it.
+    static STANDING: std::cell::RefCell<std::rc::Weak<Renderer>> = const {
+        std::cell::RefCell::new(std::rc::Weak::new())
+    };
+}
+
+/// Walks out through the veil to `href`. `false` when no temple stands here —
+/// less motion asked for, no WebGL — and the address is the caller's to open.
+pub(crate) fn walk_out(href: String) -> bool {
+    STANDING
+        .with_borrow(std::rc::Weak::upgrade)
+        .is_some_and(|renderer| renderer.leave_for(href))
 }
 
 /// Whether a link leads into the webapp: its own host, or a reader's path
