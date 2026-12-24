@@ -118,6 +118,7 @@ pub fn scaling(x: f32, y: f32, z: f32) -> Mat4 {
 
 /// A leaf of the doors between the Ulam and the Heikhal: the door of the
 /// house's own leaves, set in the hall's far wall, swinging into the Heikhal.
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
 pub fn inner_leaf_model(side: f32, angle_degrees: f32) -> Mat4 {
     multiply(
         &translation(0.0, 0.0, -HALL_DEPTH),
@@ -698,7 +699,7 @@ mod tests {
     use crate::interface::design::door_scene::{HALF_WIDTH, STRIDE};
 
     fn finite(mesh: &Mesh) -> bool {
-        mesh.data.len() % (STRIDE * 3) == 0 && mesh.data.iter().all(|v| v.is_finite())
+        mesh.data.len().is_multiple_of(STRIDE * 3) && mesh.data.iter().all(|v| v.is_finite())
     }
 
     #[test]
@@ -747,8 +748,8 @@ mod tests {
 
     #[test]
     fn the_veil_hangs_before_the_devir_and_draws_aside() {
-        assert!(VEIL_Z > BACK && VEIL_Z < ALTAR[2] - ALTAR_HALF);
-        assert!(VEIL_HALF > DEVIR_DOOR[0], "the veil must cover its doorway");
+        const { assert!(VEIL_Z > BACK && VEIL_Z < ALTAR[2] - ALTAR_HALF) };
+        const { assert!(VEIL_HALF > DEVIR_DOOR[0], "the veil must cover its doorway") };
         // Closed, each half reaches the middle; open, it is gathered at the side.
         for side in [-1.0_f32, 1.0] {
             let reach = |open: f32| {

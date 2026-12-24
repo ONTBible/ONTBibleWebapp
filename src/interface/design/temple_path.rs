@@ -98,6 +98,7 @@ pub fn rest(room: Room, progress: f32) -> Pose {
 
 /// The eye leaned with the pointer, the way the homepage leans it: sideways
 /// across the gaze and a little up, never forward.
+#[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
 pub fn lean(pose: Pose, sway: [f32; 2]) -> Pose {
     let ahead = normalize(sub(pose.look, pose.eye));
     let right = normalize([-ahead[2], 0.0, ahead[0]]);
@@ -638,6 +639,7 @@ impl Walk {
     /// When the page may come back over the scene: near the end of the
     /// walk, or — when it ends on the homepage's view — once the view is
     /// there, so the text never stands over the walker's court.
+    #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
     pub fn reveal(&self) -> f32 {
         if self.aerial_end {
             1.0 - self.dissolve_out * 0.4
@@ -646,6 +648,7 @@ impl Walk {
         }
     }
 
+    #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
     pub fn done(&self, now: f64) -> bool {
         now - self.began >= self.duration
     }
