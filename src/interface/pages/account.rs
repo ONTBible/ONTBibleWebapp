@@ -106,7 +106,7 @@ fn Open() -> impl IntoView {
         // si l'ancre porte `download` ou un `rel` contenant `external`.
         <a
             rel="external"
-            href="/fr/compte/partir"
+            href=format!("/fr/compte/partir?lang={}", crate::interface::lang::current_lang().prefix())
             class="inline-block rounded-full border border-gold/50 px-6 py-3 text-sm uppercase tracking-caps text-accent no-underline transition-colors hover:border-gold hover:bg-aubergine/40"
         >
             {crate::interface::lang::t("Se déconnecter")}
@@ -216,7 +216,7 @@ fn Closed() -> impl IntoView {
                             // Même raison qu'à la déconnexion : ces routes sont
                             // servies avant le routeur, qui rendrait son 404.
                             rel="external"
-                            href=format!("/fr/compte/aller/{}", f.key())
+                            href=format!("/fr/compte/aller/{}?lang={}", f.key(), crate::interface::lang::current_lang().prefix())
                             class="pressed hover-lift hover-lift--raised flex items-center justify-center gap-3 rounded-full bg-brand-ink px-6 py-3.5 text-center font-heading text-on-brand-accent no-underline"
                         >
                             // **La marque, en monochrome.** L'app portait trois
@@ -1558,7 +1558,7 @@ fn AccountClosedInApp() -> impl IntoView {
                         view! {
                             <a
                                 rel="external"
-                                href=format!("/fr/compte/aller/{}", f.key())
+                                href=format!("/fr/compte/aller/{}?lang={}", f.key(), crate::interface::lang::current_lang().prefix())
                                 class="pressed hover-lift hover-lift--raised flex items-center justify-center gap-3 rounded-full bg-brand-ink px-6 py-3 text-center text-on-brand-accent no-underline"
                             >
                                 <svg
@@ -1760,7 +1760,7 @@ fn AccountOpenInApp() -> impl IntoView {
             <li class="hover-lift ps-4">
                 <a
                     rel="external"
-                    href="/fr/compte/partir"
+                    href=format!("/fr/compte/partir?lang={}", crate::interface::lang::current_lang().prefix())
                     class="pressed--row hairline flex items-center border-b border-hairline/50 py-2.5 pe-4 text-ink no-underline"
                 >
                     {crate::interface::lang::t("Se déconnecter")}

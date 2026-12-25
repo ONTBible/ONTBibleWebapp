@@ -287,7 +287,7 @@ pub fn PasskeysSection() -> impl IntoView {
                                     .into_iter()
                                     .map(|f| {
                                         view! {
-                                            <a rel="external" href=format!("/fr/compte/aller/{}", f.key())>
+                                            <a rel="external" href=format!("/fr/compte/aller/{}?lang={}", f.key(), crate::interface::lang::current_lang().prefix())>
                                                 "Avec " {f.name()}
                                             </a>
                                         }
