@@ -308,7 +308,7 @@ pub fn Head(
         <Meta property="og:image:height" content="630" />
         <Meta
             property="og:image:alt"
-            content="La Bible ONT — מקרא הקדם, au-dessus du Temple de nuit, le feu de l'autel allumé"
+            content="Le Temple de nuit, le feu de l'autel allumé devant sa porte"
         />
 
         <Meta name="twitter:card" content="summary_large_image" />

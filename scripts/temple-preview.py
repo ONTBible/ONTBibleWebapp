@@ -10,7 +10,8 @@ Taking the frame (by hand, in a browser — the scene is WebGL):
   1. ontbible.com/fr in a window of 1200 × 630 at a pixel ratio of 2;
   2. six seconds for the scene to rise;
   3. hidden: the hero's content, the navigation, the header's two corners,
-     the temple's controls and the scroll bar — the wordmark stays;
+     the temple's controls and the scroll bar — the wordmark too, the
+     temple speaks for itself;
   4. a capture at native resolution, 2400 × 1260.
 
 Then this script: down to 1200 × 630, the mid-tones lifted a little — the
