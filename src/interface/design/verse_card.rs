@@ -36,7 +36,10 @@ pub fn VerseOfTheDayCard(verse: VerseOfTheDayDto) -> impl IntoView {
             // composition française ne lui était pas appliquée. Ses guillemets
             // se détachaient — le fermant tombait seul à la ligne suivante sur
             // la mesure d'un téléphone.
+            // The verse is French in every language (24 December 2026).
             <blockquote
+                lang="fr"
+                dir="ltr"
                 cite=verse.path.clone()
                 class="m-0 text-lg leading-[1.6] text-pretty text-ink-strong"
             >

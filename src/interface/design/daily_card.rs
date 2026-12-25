@@ -54,7 +54,8 @@ pub fn DailyCard(verse: VerseOfTheDayDto) -> impl IntoView {
                 // **En or sur l'aubergine**, comme là-bas : `ink: ONTColors.gold`
                 // passé à `composeBare`. La carte entière est une seule encre,
                 // ce qui est exactement ce que dit un aplat de marque.
-                <p class="m-0 mb-[18px] font-body text-[1.05em] leading-normal text-gold">
+                // The verse is French in every language (24 December 2026).
+                <p lang="fr" dir="ltr" class="m-0 mb-[18px] font-body text-[1.05em] leading-normal text-gold">
                     {text.clone()}
                 </p>
 

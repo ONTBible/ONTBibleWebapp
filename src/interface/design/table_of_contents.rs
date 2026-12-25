@@ -238,7 +238,9 @@ fn header(c: Container) -> impl IntoView {
             // L'or est la couleur de direction artistique du projet, celle des
             // filets et des cadres. C'est ce que le lecteur y attend.
             <div class="mt-10 mb-8 flex flex-col gap-3 border-t-2 border-gold/70 pt-6">
-                <p class="m-0 max-w-prose text-[0.92em] italic text-ink-soft">{text}</p>
+                // Written by the vault, like the glosses, which are never
+                // translated: French in every language (24 December 2026).
+                <p lang="fr" class="m-0 max-w-prose text-[0.92em] italic text-ink-soft">{text}</p>
             </div>
         }
     });
