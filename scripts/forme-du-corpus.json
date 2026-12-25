@@ -6,6 +6,7 @@
   "fichiers",
   "genere",
   "glossary",
+  "lexiques",
   "livres",
   "schema",
   "shemot"
@@ -62,9 +63,11 @@
    "firstUse",
    "forms",
    "glossCount",
+   "greek",
    "hebreuDeLaFiche",
    "hebrew",
    "lemma",
+   "nature",
    "rendering",
    "sourceSection",
    "strong",
@@ -84,6 +87,10 @@
   "glossaire": [
    "entries",
    "schema"
+  ],
+  "greek": [
+   "form",
+   "strong"
   ],
   "heading": [
    "level",
@@ -108,6 +115,18 @@
    "title",
    "titleNodes",
    "verseCount"
+  ],
+  "lexiques:entries": [
+   "forms",
+   "greek",
+   "greekForms",
+   "key",
+   "language",
+   "nature",
+   "part",
+   "strong",
+   "theme",
+   "title"
   ],
   "link": [
    "children",
