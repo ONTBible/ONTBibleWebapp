@@ -14453,6 +14453,36 @@ Et une suite à l'entrée du 24 décembre sur les transcriptions : le pendant d'
 
 | dépôt | ce que ça engage |
 |---|---|
-| `ONTBibleTranslation` | ==`grec-de-toledot` n'entre dans `lambda-corpus` qu'au signal d'iOS==, quand le pipeline de #1008 sera sur `webapp` et sur `app-store` |
+| `ONTBibleTranslation` | ==`grec-de-toledot` (vault #351) n'entre dans `lambda-corpus` que quand #1008 et #1005 sont à la fois sur `webapp` et dans la version des testeurs (`beta-test`)==. Le détail et la raison sont dans l'entrée suivante, sur le grec lui-même |
 | `ONTBibleApp` | fait — #1008 et #1005, dans `device` |
 | `ONTBibleWebapp` | rien ne casse, `bloc` étant facultatif. Le site n'affiche pas les témoins ; le jour où il le fera, il lira `transmission` au manifeste et `bloc` dans les fichiers d'unité |
+
+## 25 décembre 2026 — le grec de l'Apocalypse de Moïse pour Tōlədōth, et la table de vis-à-vis
+
+Décision de l'auteur, au sélecteur du Vault : « Oui, avec l'avertissement ». Le
+livre 36 montre le grec, et la phrase qui dit pourquoi le témoin est tardif reste
+affichée au-dessus.
+
+- **Le texte.** Le grec de l'*Apocalypse de Moïse* d'après Tischendorf
+  (Leipzig, 1866, domaine public), dans la saisie de l'Online Critical
+  Pseudepigrapha (`AdamEve.xml`). Licence CC BY 4.0, et permission écrite de Ken
+  Penner du 2 septembre 2026. Clé `grc-tischendorf`, 44 chapitres, 4460 mots.
+- **Un témoin sans versets.** Le grec n'est découpé qu'en chapitres, et l'ONT
+  restitue le livre en unités qui ne suivent aucun découpage reçu. Le JSONL porte
+  donc une ligne par chapitre (`v: 0`, le prologue en `c: 0`), et le lien passe
+  par une forme nouvelle.
+- **La table de vis-à-vis.** `sources/vis-a-vis/<témoin>/<slug>.json` :
+  `{ "<unite-id>": ["12", null, …] }`, une entrée par verset ONT, dans l'ordre
+  du texte. La valeur nomme un chapitre du témoin, et `null` dit que le verset
+  n'a pas de vis-à-vis. Aucun drapeau au manifeste : c'est l'existence de la
+  table qui suffit. Celle de Tōlədōth a 48 vis-à-vis sur 106 versets ; le Vault
+  l'a relue, et `context/toledot-adam-ve-chavah/vis-a-vis-du-grec.md` en donne
+  les raisons verset par verset.
+- **L'épreuve.** `eprouver-les-sources.py` refuse une table dont le témoin, le
+  livre ou une unité est inconnu, ou dont une valeur ne nomme aucun chapitre.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleApp` | fait — #1008 (issue #1007) et #1005, dans `device` ; le contrat est dans l'entrée précédente. Côté pipeline : une clé de table inconnue du livre, ou un chapitre absent du témoin, arrête le build. Les apps annoncent « Chapitre 12 · Apocalypse de Moïse » |
+| `ONTBibleWebapp` | rien aujourd'hui. Mais `bloc` est un champ neuf du contrat de `dist/sources/` : à lire le jour où le site affichera les témoins |
+| `ONTBibleTranslation` | vault #351, branche `grec-de-toledot`. ==Elle n'entre dans `lambda-corpus` que quand #1008 et #1005 sont à la fois sur `webapp` et dans la version des testeurs (`beta-test`)== — décision du Vault du 25 décembre. Les apps des testeurs téléchargent les sources du site (#963, #975) : sans #1008, elles montreraient le grec à l'envers et sans la phrase de transmission, alors que Gloire a voulu l'avertissement. `app-store` n'est pas attendue : l'app publiée ne télécharge pas les sources, et l'ancien pipeline ignore la table (mesuré : code 0, le livre 36 garde sa phrase seule). Ceux qui n'auront pas mis à jour l'app des testeurs restent un cas accepté. Voir l'entrée précédente pour le contrat des apps |
