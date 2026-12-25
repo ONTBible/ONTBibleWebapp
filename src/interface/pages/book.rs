@@ -86,7 +86,7 @@ pub fn Book() -> impl IntoView {
                             // In the interface's language (25 December 2026).
                             <Head
                                 title={
-                                    let bridge = crate::interface::design::reading_settings::bridge_name(&book.french);
+                                    let bridge = crate::interface::design::bridge_name(&book.french);
                                     if bridge.is_empty() || book.title.contains(&bridge) {
                                         book.title.clone()
                                     } else {

@@ -165,7 +165,7 @@ pub fn Passage() -> impl IntoView {
                         // `/en/` a search engine is asked « Genesis 1 », not
                         // « Genèse 1 » (25 December 2026).
                         let indexed_bridge =
-                            crate::interface::design::reading_settings::bridge_name(&p.french_book);
+                            crate::interface::design::bridge_name(&p.french_book);
                         let description = preview(
                             &chapter,
                             &spotlight,
