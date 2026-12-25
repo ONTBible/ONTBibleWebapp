@@ -21,7 +21,7 @@ pub(super) const PILL: &str = "flex items-center gap-2 rounded-full border borde
 #[component]
 pub fn TempleControls() -> impl IntoView {
     view! {
-        <div class="temple-controls fixed bottom-6 start-4 z-30 flex-wrap items-center gap-2 sm:start-6">
+        <div class="temple-controls fixed bottom-6 z-30 flex-wrap items-center gap-2">
             <super::FireSound />
             <WalkToggle />
         </div>

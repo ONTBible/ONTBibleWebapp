@@ -84,6 +84,7 @@ mod segments;
 pub mod share_image;
 pub mod sheet;
 pub mod sheet_page;
+mod side_bar;
 mod statements_list;
 #[cfg(test)]
 mod symbol_guards;
@@ -152,6 +153,7 @@ pub use rich_text::{rich, transcribed};
 pub use section_title::SectionTitle;
 pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
+pub use side_bar::SideBar;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
 pub use temple::Temple;

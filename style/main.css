@@ -3085,6 +3085,416 @@ html.temple .temple-controls {
   display: flex;
 }
 
+/* On the side the navigation does not take (`side_bar.rs`). Physical sides:
+ * the reader chooses left or right, not start or end. */
+.temple-controls {
+  left: 1rem;
+}
+html[data-nav-side="left"] .temple-controls {
+  right: 1rem;
+  left: auto;
+}
+@media (min-width: 640px) {
+  .temple-controls {
+    left: 1.5rem;
+  }
+  html[data-nav-side="left"] .temple-controls {
+    right: 1.5rem;
+  }
+}
+
+/* ── The navigation: one line, then upright at the side ──────────────────
+ *
+ * The header's row holds on one line at every width. Too narrow, it scrolls,
+ * and fades over the page's own margin. The outer margins centre it when it
+ * fits, and vanish when it does not — `justify-content: center` would hide
+ * the first entry instead. */
+.header-row {
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 1.5rem,
+    #000 calc(100% - 1.5rem),
+    transparent
+  );
+  transition: opacity 0.3s ease;
+}
+.header-row::-webkit-scrollbar {
+  display: none;
+}
+.header-row > * {
+  flex: none;
+}
+.header-row > :first-child {
+  margin-inline-start: auto;
+}
+.header-row > :last-child {
+  margin-inline-end: auto;
+}
+html.nav-aside .header-row {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.side-bar {
+  visibility: hidden;
+  transition: opacity 0.4s ease;
+}
+html:is(.nav-aside, .nav-returning) .side-bar {
+  visibility: visible;
+}
+/* While the camera walks, the page is away and so is its bar. */
+html.temple-transit .side-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.side-bar-entry {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  line-height: 1.3;
+  text-align: start;
+  color: var(--color-ink);
+}
+.side-bar-entry:hover,
+.side-bar-entry[aria-current="page"] {
+  color: var(--color-accent);
+}
+
+@keyframes side-bar-fly {
+  from {
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0));
+  }
+}
+@keyframes side-bar-fly-back {
+  to {
+    transform: translate(var(--fly-x, 0), var(--fly-y, 0));
+    opacity: 0;
+  }
+}
+@keyframes side-bar-appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes side-bar-cross-left {
+  from {
+    transform: translateX(var(--cross, 0));
+  }
+}
+@keyframes side-bar-cross-right {
+  from {
+    transform: translateX(var(--cross, 0));
+  }
+}
+
+/* No margin beside the text: two strokes in the corner, and the list over the
+ * whole page. */
+@media (width < 1180px) {
+  .side-bar-open {
+    position: fixed;
+    z-index: 62;
+    top: calc(1rem + env(safe-area-inset-top));
+    right: calc(1rem + env(safe-area-inset-right));
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: 999px;
+    background: rgb(24 9 13 / 0.78);
+    color: var(--color-ink-strong);
+  }
+  html[data-nav-side="left"] .side-bar-open {
+    right: auto;
+    left: calc(1rem + env(safe-area-inset-left));
+  }
+  html.menu-open .side-bar-open {
+    border-color: transparent;
+    background: transparent;
+  }
+
+  .side-bar-strokes {
+    position: relative;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .side-bar-strokes::before,
+  .side-bar-strokes::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: calc(50% - 1px);
+    height: 2px;
+    border-radius: 1px;
+    background: currentColor;
+    translate: 0 -0.24rem;
+    rotate: 0deg;
+    /* Closing: they uncross, then part. */
+    transition:
+      rotate 0.2s cubic-bezier(0.4, 0, 0.6, 1),
+      translate 0.18s cubic-bezier(0.4, 0, 0.6, 1) 0.2s;
+  }
+  .side-bar-strokes::after {
+    translate: 0 0.24rem;
+  }
+  /* Opening: they meet half way, then cross. */
+  html.menu-open .side-bar-strokes::before,
+  html.menu-open .side-bar-strokes::after {
+    translate: 0 0;
+    transition:
+      translate 0.18s cubic-bezier(0.4, 0, 0.6, 1),
+      rotate 0.24s cubic-bezier(0.3, 0, 0.2, 1) 0.18s;
+  }
+  html.menu-open .side-bar-strokes::before {
+    rotate: 45deg;
+  }
+  html.menu-open .side-bar-strokes::after {
+    rotate: -45deg;
+  }
+
+  .side-bar-list {
+    position: fixed;
+    z-index: 61;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: calc(5.25rem + env(safe-area-inset-top)) calc(1.5rem + env(safe-area-inset-right))
+      calc(1.5rem + env(safe-area-inset-bottom)) calc(1.9rem + env(safe-area-inset-left));
+    background: #18090d;
+    visibility: hidden;
+    opacity: 0;
+    transition:
+      opacity 0.28s ease,
+      visibility 0s 0.28s;
+  }
+  html.menu-open {
+    overflow: hidden;
+  }
+  html.menu-open .side-bar,
+  html.menu-open .side-bar-list {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+  }
+
+  .side-bar-list > .side-bar-entry {
+    flex: none;
+    min-height: 3.1rem;
+    font-family: var(--font-heading);
+    font-size: 1.7rem;
+    font-weight: 500;
+    /* Each line a breath after the one above, from just over its place. */
+    opacity: 0;
+    transform: translateY(-0.6rem);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease;
+  }
+  html.menu-open .side-bar-list > .side-bar-entry {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.38s ease calc(0.05s + var(--rank, 0) * 0.035s),
+      transform 0.38s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.05s + var(--rank, 0) * 0.035s);
+  }
+  .side-bar-list > :nth-child(2) {
+    --rank: 1;
+  }
+  .side-bar-list > :nth-child(3) {
+    --rank: 2;
+  }
+  .side-bar-list > :nth-child(4) {
+    --rank: 3;
+  }
+  .side-bar-list > :nth-child(5) {
+    --rank: 4;
+  }
+  .side-bar-list > :nth-child(6) {
+    --rank: 5;
+  }
+  .side-bar-list > :nth-child(7) {
+    --rank: 6;
+  }
+  .side-bar-list > :nth-child(8) {
+    --rank: 7;
+  }
+  .side-bar-list > :nth-child(9) {
+    --rank: 8;
+  }
+
+  /* Search, account, the side: another kind of thing than a page. */
+  .side-bar-list > .side-bar-tool {
+    min-height: 2.9rem;
+    font-size: 1.15rem;
+    font-weight: 400;
+    color: var(--color-ink-soft);
+  }
+  .side-bar-entry:not(.side-bar-tool) + .side-bar-tool {
+    margin-top: 1.25rem;
+  }
+}
+
+/* A tablet keeps the header's row; the strokes come as it goes. */
+@media (640px <= width < 1180px) {
+  html.nav-aside .side-bar-open {
+    animation: side-bar-fly 0.55s cubic-bezier(0.2, 0.75, 0.2, 1);
+  }
+  html.nav-returning .side-bar-open {
+    animation: side-bar-fly-back 0.32s ease-in both;
+  }
+}
+
+/* A phone has them from the start, in place of the row and of the account,
+ * which the list holds. The search moves away from the side they take. Only
+ * under this site's header: the reader has its own navigation. And without a
+ * script nothing would open the list: the row stays. */
+@media (width < 640px) and (scripting: enabled) {
+  html:has(.site-header) .side-bar {
+    visibility: visible;
+  }
+  .header-row,
+  .site-header .header-account {
+    display: none;
+  }
+  .site-header .header-search {
+    display: grid;
+    place-items: center;
+    top: 1rem;
+    right: auto;
+    left: 1rem;
+    width: 2.9rem;
+    height: 2.9rem;
+    padding: 0;
+    background: rgb(24 9 13 / 0.6);
+  }
+  html[data-nav-side="left"] .site-header .header-search {
+    right: 1rem;
+    left: auto;
+  }
+}
+
+/* A margin wide enough: the bar itself, half way up. */
+@media (width >= 1180px) {
+  .side-bar {
+    position: fixed;
+    z-index: 40;
+    inset-block: 0;
+    right: calc(1rem + env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+  }
+  html[data-nav-side="left"] .side-bar {
+    right: auto;
+    left: calc(1rem + env(safe-area-inset-left));
+  }
+  .side-bar-open,
+  .side-bar-tool.side-bar-more {
+    display: none;
+  }
+  .side-bar-list {
+    display: flex;
+    flex-direction: column;
+    width: 10rem;
+    border: 1px solid transparent;
+    border-radius: 1.1rem;
+    padding: 0.4rem;
+  }
+  html.nav-aside .side-bar-list {
+    pointer-events: auto;
+    border-color: var(--color-hairline);
+    background: rgb(24 9 13 / 0.72);
+    transition:
+      background-color 0.4s ease 0.25s,
+      border-color 0.4s ease 0.25s;
+  }
+  html.temple-transit .side-bar-list {
+    pointer-events: none;
+  }
+  .side-bar-entry {
+    min-height: 2.75rem;
+    border-radius: 0.8rem;
+    padding: 0.55rem 0.7rem;
+    font-size: var(--text-sm);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .side-bar-entry[aria-current="page"] {
+    background: rgb(205 190 131 / 0.14);
+  }
+  .side-bar-cross {
+    margin-top: 0.3rem;
+    border-top: 1px solid var(--color-hairline);
+    border-radius: 0 0 0.8rem 0.8rem;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    color: var(--color-ink-soft);
+  }
+
+  html.nav-aside .side-bar-list > a {
+    animation: side-bar-fly 0.6s cubic-bezier(0.2, 0.75, 0.2, 1) backwards;
+  }
+  html.nav-aside .side-bar-list > a:nth-child(3) {
+    animation-delay: 0.04s;
+  }
+  html.nav-aside .side-bar-list > a:nth-child(4) {
+    animation-delay: 0.08s;
+  }
+  html.nav-aside .side-bar-list > a:nth-child(5) {
+    animation-delay: 0.12s;
+  }
+  html.nav-aside .side-bar-list > a:nth-child(6) {
+    animation-delay: 0.16s;
+  }
+  html.nav-returning .side-bar-list > a {
+    animation: side-bar-fly-back 0.32s ease-in both;
+  }
+  html.nav-aside .side-bar-list > :is(.side-bar-more, .side-bar-cross) {
+    animation: side-bar-appear 0.4s ease 0.45s backwards;
+  }
+  html.nav-returning .side-bar-list > :is(.side-bar-more, .side-bar-cross) {
+    visibility: hidden;
+  }
+
+  /* From one side to the other. Two names for one movement: an animation only
+   * starts again when its name changes. */
+  html[data-nav-side="left"] .side-bar {
+    animation: side-bar-cross-left 0.45s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+  html[data-nav-side="right"] .side-bar {
+    animation: side-bar-cross-right 0.45s cubic-bezier(0.3, 0, 0.2, 1);
+  }
+}
+
+@media (width >= 1280px) {
+  .side-bar-list {
+    width: 11.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html .side-bar,
+  html .side-bar *,
+  html .side-bar *::before,
+  html .side-bar *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .side-bar {
+    display: none;
+  }
+}
+
 /* ── Phones and tablets ──────────────────────────────────────────────────
  *
  * The page asks for `viewport-fit=cover`, so it runs under the notch, the
@@ -3166,6 +3576,14 @@ html.temple .hero-content,
 html.temple main section:not(.hero) > div {
   transform: perspective(1200px) rotateY(calc(var(--tilt-x, 0) * 5deg))
     rotateX(calc(var(--tilt-y, 0) * 3.5deg));
+}
+
+/* Leaning, a block is wider than the page by a few points: on a phone the
+ * whole page then widened to hold it, and what is fixed to the right edge
+ * left the screen. `clip` and not `hidden`, which would make a scroller of
+ * `main` and stop the door's scene. */
+html.temple main#contenu {
+  overflow-x: clip;
 }
 
 html.temple .hero-content {
