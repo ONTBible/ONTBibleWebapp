@@ -29,6 +29,29 @@ use super::header::NavLinks;
 #[cfg(feature = "hydrate")]
 const KEY: &str = "ont.barre";
 
+/// Where the reader stands, for « Accueil » and « Entrer »: the homepage is
+/// two places, before the temple and in it (Gloire, 25 December 2026).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(super) enum Place {
+    /// Before the door, where the hero's own button says « Entrer ».
+    Outside,
+    /// Past the door: « Entrer » is where one is.
+    Inside,
+    /// Another page.
+    Elsewhere,
+}
+
+impl Place {
+    pub(super) fn of(path: &str, past_the_door: bool) -> Place {
+        let homepage = crate::domain::lang::as_french(path).trim_end_matches('/') == "/fr";
+        match (homepage, past_the_door) {
+            (false, _) => Place::Elsewhere,
+            (true, false) => Place::Outside,
+            (true, true) => Place::Inside,
+        }
+    }
+}
+
 const ENTRY: &str = "side-bar-entry lamp-text";
 
 #[component]
@@ -36,9 +59,14 @@ pub fn SideBar() -> impl IntoView {
     let left = RwSignal::new(false);
     let open = RwSignal::new(false);
     let bar = NodeRef::<leptos::html::Nav>::new();
+    // Past the homepage's door. The server cannot know, and starts outside.
+    let past_the_door = RwSignal::new(false);
 
     #[cfg(feature = "hydrate")]
-    browser::follow(bar, left, open);
+    browser::follow(bar, left, open, past_the_door);
+
+    let path = leptos_router::hooks::use_location().pathname;
+    let place = Signal::derive(move || Place::of(&path.get(), past_the_door.get()));
 
     let tree = crate::interface::tree::current_tree();
     let cross = move |_| {
@@ -54,14 +82,16 @@ pub fn SideBar() -> impl IntoView {
         >
             <div id="side-bar-list" class="side-bar-list">
                 // The header has its mark for this.
-                <A
+                // A plain anchor: the router's `A` would still call it the
+                // current page once one is inside.
+                <a
                     href=crate::interface::lang::href("/fr")
-                    exact=true
-                    attr:class="side-bar-entry side-bar-more lamp-text"
+                    aria-current=move || (place.get() == Place::Outside).then_some("page")
+                    class="side-bar-entry side-bar-more lamp-text"
                 >
                     {crate::interface::lang::t("Accueil")}
-                </A>
-                <NavLinks class=ENTRY enter=true />
+                </a>
+                <NavLinks class=ENTRY place=place />
                 // What the header holds in its two corners, out of reach once
                 // the list covers it or the page is scrolled.
                 <A
@@ -191,9 +221,16 @@ mod browser {
     }
 
     fn measure(bar: &Element, row: &Element) {
+        // By address, not by rank: « Entrer » is not in every row.
         let places = all(row, "a");
-        for (entry, place) in all(bar, "a:not(.side-bar-more)").iter().zip(&places) {
-            fly_from(entry, place);
+        for entry in all(bar, "a:not(.side-bar-more)") {
+            let address = entry.get_attribute("href");
+            if let Some(place) = places
+                .iter()
+                .find(|place| place.get_attribute("href") == address)
+            {
+                fly_from(&entry, place);
+            }
         }
         for button in all(bar, ".side-bar-open") {
             fly_from(&button, row);
@@ -246,7 +283,30 @@ mod browser {
         }
     }
 
-    pub fn follow(bar: Bar, left: RwSignal<bool>, open: RwSignal<bool>) {
+    /// Whether the door is behind, or as good as open: the last third of a
+    /// screen of the threshold's travel, where the first section shows.
+    fn past_the_door() -> bool {
+        let Some(window) = web_sys::window() else {
+            return false;
+        };
+        let height = window
+            .inner_height()
+            .ok()
+            .and_then(|h| h.as_f64())
+            .unwrap_or(0.0);
+        window
+            .document()
+            .and_then(|d| d.get_element_by_id(crate::interface::design::INSIDE))
+            .is_some_and(|door| door.get_bounding_client_rect().bottom() <= height * 1.35)
+    }
+
+    pub fn follow(bar: Bar, left: RwSignal<bool>, open: RwSignal<bool>, inside: RwSignal<bool>) {
+        let look = move || {
+            let now = past_the_door();
+            if inside.get_untracked() != now {
+                inside.set(now);
+            }
+        };
         // `App` mounts the bar once: the signal outlives every caller.
         OPEN.set(Some(open));
         Effect::new(move |_| {
@@ -258,13 +318,17 @@ mod browser {
             }
             write_side(left.get_untracked());
             settle(bar);
+            look();
         });
 
         let path = leptos_router::hooks::use_location().pathname;
         Effect::new(move |_| {
             path.track();
             open.set(false);
-            request_animation_frame(move || settle(bar));
+            request_animation_frame(move || {
+                settle(bar);
+                look();
+            });
         });
 
         // Under the open list the page neither scrolls nor takes the keyboard.
@@ -282,7 +346,10 @@ mod browser {
         });
 
         // `App` mounts the bar once: these live as long as the page.
-        let _ = window_event_listener(leptos::ev::scroll, move |_| settle(bar));
+        let _ = window_event_listener(leptos::ev::scroll, move |_| {
+            settle(bar);
+            look();
+        });
         // A tablet turned may gain the margin, where nothing opens or closes.
         let _ = window_event_listener(leptos::ev::resize, move |_| {
             let wide = web_sys::window()
@@ -325,5 +392,22 @@ mod browser {
         }
         let way = before - bar.get_bounding_client_rect().left();
         let _ = HtmlElement::style(&bar).set_property("--cross", &format!("{way:.0}px"));
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::Place;
+
+    #[test]
+    fn the_homepage_is_two_places_in_every_language() {
+        for home in ["/fr", "/fr/", "/en", "/he"] {
+            assert_eq!(Place::of(home, false), Place::Outside, "{home}");
+            assert_eq!(Place::of(home, true), Place::Inside, "{home}");
+        }
+        for other in ["/fr/why", "/en/app", "/fr/bible"] {
+            assert_eq!(Place::of(other, false), Place::Elsewhere, "{other}");
+            assert_eq!(Place::of(other, true), Place::Elsewhere, "{other}");
+        }
     }
 }

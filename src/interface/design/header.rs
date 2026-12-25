@@ -1,6 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
+use super::side_bar::Place;
 use crate::interface::design::{image, traverse, INSIDE};
 
 /// L'en-tête — la marque, puis la navigation.
@@ -58,7 +59,12 @@ pub fn Header(
         .pathname
         .get_untracked();
     // Not in the reader, which has no temple behind it.
-    let enter = !crate::domain::reading::is_reader(&path);
+    // This row is only ever seen from the top of a page: never past the door.
+    let place = if crate::domain::reading::is_reader(&path) {
+        Place::Outside
+    } else {
+        Place::of(&path, false)
+    };
 
     // One line, whatever the screen (Gloire, 25 December 2026): narrower than
     // its entries, the row scrolls under the finger, and an entry cut at the
@@ -185,7 +191,7 @@ pub fn Header(
                 aria-label=crate::interface::lang::t("Navigation principale")
                 class="header-row -mx-6 flex gap-x-4 self-stretch overflow-x-auto whitespace-nowrap px-6 text-[0.8rem] uppercase tracking-[0.09em] sm:gap-x-6 sm:text-sm sm:tracking-caps"
             >
-                <NavLinks class=LINK enter=enter />
+                <NavLinks class=LINK place=Signal::stored(place) />
             </nav>
         </header>
     }
@@ -199,22 +205,23 @@ pub(super) fn NavLinks(
     class: &'static str,
     /// « Entrer », between « Lire » and « Le pourquoi »: into the temple from
     /// any page of the showcase (Gloire, 25 December 2026). On the homepage it
-    /// is the hero's own button; elsewhere the address leads there and the
-    /// temple walks in (`door_gl.rs`, `hold_inside`). A plain anchor: the
+    /// is the hero's own button, so it stays out of the menu before the door,
+    /// and is the current entry past it. Elsewhere the address leads there and
+    /// the temple walks in (`door_gl.rs`, `hold_inside`). A plain anchor: the
     /// router's `A` would call it the current page all over the homepage.
-    enter: bool,
+    place: Signal<Place>,
 ) -> impl IntoView {
-    let enter = enter.then(|| {
-        view! {
-            <a
-                href=format!("{}#{INSIDE}", crate::interface::lang::href("/fr"))
-                on:click=traverse(INSIDE)
-                class=class
-            >
-                {crate::interface::lang::t("Entrer")}
-            </a>
-        }
-    });
+    let enter = view! {
+        <a
+            href=format!("{}#{INSIDE}", crate::interface::lang::href("/fr"))
+            on:click=traverse(INSIDE)
+            class=class
+            data-away=move || (place.get() == Place::Outside).then_some("")
+            aria-current=move || (place.get() == Place::Inside).then_some("page")
+        >
+            {crate::interface::lang::t("Entrer")}
+        </a>
+    };
     view! {
         // « Lire » en tête : c'est le corpus, le reste est le discours
         // sur le corpus. The lexicon left this menu on 23 December 2026
