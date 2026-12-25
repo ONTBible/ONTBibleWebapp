@@ -56,6 +56,7 @@ mod footer;
 mod grouped_list;
 mod header;
 mod hero;
+mod hold_to_scroll;
 mod image;
 mod language_menu;
 mod legal_page;
@@ -84,7 +85,6 @@ mod segments;
 pub mod share_image;
 pub mod sheet;
 pub mod sheet_page;
-mod hold_to_scroll;
 mod side_bar;
 mod statements_list;
 #[cfg(test)]
@@ -132,6 +132,7 @@ pub use grouped_list::{
 };
 pub use header::Header;
 pub use hero::Hero;
+pub use hold_to_scroll::HoldToScroll;
 pub use image::image;
 pub use language_menu::LanguageMenu;
 pub use legal_page::LegalPage;
@@ -157,7 +158,6 @@ pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
 #[cfg(feature = "hydrate")]
 pub use side_bar::close_menu;
-pub use hold_to_scroll::HoldToScroll;
 pub use side_bar::SideBar;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
