@@ -364,6 +364,8 @@ pub fn App() -> impl IntoView {
             <crate::interface::design::Temple />
             // Its fire's voice, kept across pages (`design/fire_sound.rs`).
             <crate::interface::design::TempleControls />
+            // The navigation, upright once the page is scrolled (`design/side_bar.rs`).
+            <crate::interface::design::SideBar />
             <crate::interface::design::TempleAir />
             <crate::interface::design::Torch />
             <DocumentLanguage />

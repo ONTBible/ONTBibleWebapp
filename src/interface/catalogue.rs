@@ -94,6 +94,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "アクセシビリティ",
         "无障碍",
     ]),
+    // site
+    ("Accueil", [
+        "Home",
+        "Inicio",
+        "Startseite",
+        "דף הבית",
+        "ホーム",
+        "首页",
+    ]),
     // app
     ("Administration", [
         "Administration",
@@ -3145,6 +3154,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "表記とソースコード",
         "声明与源代码",
     ]),
+    // site
+    ("Menu", [
+        "Menu",
+        "Menú",
+        "Menü",
+        "תפריט",
+        "メニュー",
+        "菜单",
+    ]),
+    // site
+    ("Menu à droite", [
+        "Menu on the right",
+        "Menú a la derecha",
+        "Menü rechts",
+        "תפריט בצד ימין",
+        "メニューを右へ",
+        "菜单移到右侧",
+    ]),
+    // site
+    ("Menu à gauche", [
+        "Menu on the left",
+        "Menú a la izquierda",
+        "Menü links",
+        "תפריט בצד שמאל",
+        "メニューを左へ",
+        "菜单移到左侧",
+    ]),
     // app
     ("Modifie votre profil", [
         "Edits your profile",
@@ -3180,6 +3216,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ניווט הקורא",
         "リーダーのナビゲーション",
         "阅读器导航",
+    ]),
+    // site
+    ("Navigation latérale", [
+        "Side navigation",
+        "Navegación lateral",
+        "Seitliche Navigation",
+        "ניווט צדדי",
+        "サイドナビゲーション",
+        "侧边导航",
     ]),
     // site
     ("Navigation principale", [

@@ -54,26 +54,32 @@ pub fn Header(
     #[prop(optional, into)]
     class: Option<&'static str>,
 ) -> impl IntoView {
-    // « Entrer », between « Lire » and « Le pourquoi »: into the temple from
-    // any page of the showcase (Gloire, 25 December 2026). On the homepage it
-    // is the hero's own button; elsewhere the address leads there and the
-    // temple walks in (`door_gl.rs`, `hold_inside`). A plain anchor: the
-    // router's `A` would call it the current page all over the homepage. Not
-    // in the reader, which has no temple behind it.
     let path = leptos_router::hooks::use_location()
         .pathname
         .get_untracked();
-    let enter = (!crate::domain::reading::is_reader(&path)).then(|| {
-        view! {
-            <a
-                href=format!("{}#{INSIDE}", crate::interface::lang::href("/fr"))
-                on:click=traverse(INSIDE)
-                class=LINK
-            >
-                {crate::interface::lang::t("Entrer")}
-            </a>
-        }
+    // Not in the reader, which has no temple behind it.
+    let enter = !crate::domain::reading::is_reader(&path);
+
+    // One line, whatever the screen (Gloire, 25 December 2026): narrower than
+    // its entries, the row scrolls under the finger, and an entry cut at the
+    // edge says so. The page one is on must not be the hidden one. A phone has
+    // no row at all: its menu opens over the page (`side_bar.rs`).
+    let row = NodeRef::<leptos::html::Nav>::new();
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        let Some(row) = row.get() else { return };
+        request_animation_frame(move || {
+            if let Ok(Some(current)) = row.query_selector("[aria-current=page]") {
+                let (row_box, at) = (
+                    row.get_bounding_client_rect(),
+                    current.get_bounding_client_rect(),
+                );
+                let off = at.left() + at.width() / 2.0 - row_box.left() - row_box.width() / 2.0;
+                row.set_scroll_left(row.scroll_left() + off as i32);
+            }
+        });
     });
+
     view! {
         <header class=move || {
             format!(
@@ -123,7 +129,7 @@ pub fn Header(
             // de gauche et celui de droite encadrent le titre.
             <A
                 href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree()))
-                attr:class="absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
+                attr:class="header-search absolute start-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:top-8 sm:text-xs"
                 attr:aria-label=crate::interface::lang::t("Rechercher dans le corpus")
             >
                 <svg
@@ -141,7 +147,7 @@ pub fn Header(
             </A>
             <A
                 href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree()))
-                attr:class="absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
+                attr:class="header-account absolute end-4 top-6 flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft no-underline lamp-hover hover:border-gold/50 hover:text-accent sm:end-6 sm:top-8 sm:text-xs"
                 attr:aria-label=crate::interface::lang::t("Votre compte")
             >
                 // Une silhouette, pas un mot seul : à cette taille, l'icône se
@@ -175,21 +181,51 @@ pub fn Header(
             </A>
 
             <nav
+                node_ref=row
                 aria-label=crate::interface::lang::t("Navigation principale")
-                class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[0.8rem] uppercase tracking-[0.09em] sm:gap-x-6 sm:gap-y-2 sm:text-sm sm:tracking-caps"
+                class="header-row -mx-6 flex gap-x-4 self-stretch overflow-x-auto whitespace-nowrap px-6 text-[0.8rem] uppercase tracking-[0.09em] sm:gap-x-6 sm:text-sm sm:tracking-caps"
             >
-                // « Lire » en tête : c'est le corpus, le reste est le discours
-                // sur le corpus. The lexicon left this menu on 23 December 2026
-                // (Gloire): it is reached from inside the reader, where the
-                // webapp's own tab bar carries it.
-                <A href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) attr:class=LINK>{crate::interface::lang::t("Lire")}</A>
-                {enter}
-                <A href=crate::interface::lang::href("/fr/why") attr:class=LINK>{crate::interface::lang::t("Le pourquoi")}</A>
-                <A href=crate::interface::lang::href("/fr/what-ont-is-not") attr:class=LINK>{crate::interface::lang::t("Ce que l'ONT n'est pas")}</A>
-                <A href=crate::interface::lang::href("/fr/app") attr:class=LINK>{crate::interface::lang::t("L'app")}</A>
-                // « L'auteur » revient quand sa page aura été relue — voir `app.rs`.
+                <NavLinks class=LINK enter=enter />
             </nav>
         </header>
+    }
+}
+
+/// The entries of the navigation, in their order: the header's row and the bar
+/// at the side (`side_bar.rs`) are the same links, and each flies from its
+/// place in one to its place in the other.
+#[component]
+pub(super) fn NavLinks(
+    class: &'static str,
+    /// « Entrer », between « Lire » and « Le pourquoi »: into the temple from
+    /// any page of the showcase (Gloire, 25 December 2026). On the homepage it
+    /// is the hero's own button; elsewhere the address leads there and the
+    /// temple walks in (`door_gl.rs`, `hold_inside`). A plain anchor: the
+    /// router's `A` would call it the current page all over the homepage.
+    enter: bool,
+) -> impl IntoView {
+    let enter = enter.then(|| {
+        view! {
+            <a
+                href=format!("{}#{INSIDE}", crate::interface::lang::href("/fr"))
+                on:click=traverse(INSIDE)
+                class=class
+            >
+                {crate::interface::lang::t("Entrer")}
+            </a>
+        }
+    });
+    view! {
+        // « Lire » en tête : c'est le corpus, le reste est le discours
+        // sur le corpus. The lexicon left this menu on 23 December 2026
+        // (Gloire): it is reached from inside the reader, where the
+        // webapp's own tab bar carries it.
+        <A href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) attr:class=class>{crate::interface::lang::t("Lire")}</A>
+        {enter}
+        <A href=crate::interface::lang::href("/fr/why") attr:class=class>{crate::interface::lang::t("Le pourquoi")}</A>
+        <A href=crate::interface::lang::href("/fr/what-ont-is-not") attr:class=class>{crate::interface::lang::t("Ce que l'ONT n'est pas")}</A>
+        <A href=crate::interface::lang::href("/fr/app") attr:class=class>{crate::interface::lang::t("L'app")}</A>
+        // « L'auteur » revient quand sa page aura été relue — voir `app.rs`.
     }
 }
 

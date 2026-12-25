@@ -79,6 +79,14 @@
     "ja": "アクセシビリティ",
     "zh-Hans": "无障碍"
   },
+  "Accueil": {
+    "en": "Home",
+    "es": "Inicio",
+    "de": "Startseite",
+    "he": "דף הבית",
+    "ja": "ホーム",
+    "zh-Hans": "首页"
+  },
   "Ajouter une passkey": {
     "en": "Add a passkey",
     "es": "Añadir una llave de acceso",
@@ -2431,6 +2439,30 @@
     "ja": "表記とソースコード",
     "zh-Hans": "声明与源代码"
   },
+  "Menu": {
+    "en": "Menu",
+    "es": "Menú",
+    "de": "Menü",
+    "he": "תפריט",
+    "ja": "メニュー",
+    "zh-Hans": "菜单"
+  },
+  "Menu à droite": {
+    "en": "Menu on the right",
+    "es": "Menú a la derecha",
+    "de": "Menü rechts",
+    "he": "תפריט בצד ימין",
+    "ja": "メニューを右へ",
+    "zh-Hans": "菜单移到右侧"
+  },
+  "Menu à gauche": {
+    "en": "Menu on the left",
+    "es": "Menú a la izquierda",
+    "de": "Menü links",
+    "he": "תפריט בצד שמאל",
+    "ja": "メニューを左へ",
+    "zh-Hans": "菜单移到左侧"
+  },
   "Mouvement réduit": {
     "en": "Reduced Motion",
     "es": "Movimiento reducido",
@@ -2446,6 +2478,14 @@
     "he": "ניווט הקורא",
     "ja": "リーダーのナビゲーション",
     "zh-Hans": "阅读器导航"
+  },
+  "Navigation latérale": {
+    "en": "Side navigation",
+    "es": "Navegación lateral",
+    "de": "Seitliche Navigation",
+    "he": "ניווט צדדי",
+    "ja": "サイドナビゲーション",
+    "zh-Hans": "侧边导航"
   },
   "Navigation principale": {
     "en": "Main navigation",
