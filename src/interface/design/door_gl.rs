@@ -1483,6 +1483,11 @@ pub struct Renderer {
     numerals: RefCell<Vec<String>>,
     engraving: WebGlTexture,
     clock: Cell<f64>,
+    /// How large the scene is drawn, from how fast it comes out.
+    pace: RefCell<super::pace::Pace>,
+    /// What the shadow map holds: the leaves' angle under the sun, `None`
+    /// within when there was no sun.
+    shadowed: Cell<Option<Option<f32>>>,
 }
 
 /// Installs the temple on its canvas, if the browser can run it — WebGL2,
@@ -1849,6 +1854,8 @@ impl Renderer {
             engraving,
             numerals: RefCell::new(Vec::new()),
             clock: Cell::new(0.0),
+            pace: RefCell::new(super::pace::Pace::default()),
+            shadowed: Cell::new(None),
         })
     }
 
@@ -2236,7 +2243,9 @@ impl Renderer {
             .performance()
             .map(|clock| clock.now() / 1000.0)
             .unwrap_or(0.0);
-        let dt = (now - self.clock.replace(now)).clamp(0.0, 0.1) as f32;
+        let since = now - self.clock.replace(now);
+        self.pace.borrow_mut().frame(since);
+        let dt = since.clamp(0.0, 0.1) as f32;
         let sway = self.lean(dt);
         let time = now as f32;
         self.find_page();
@@ -2352,7 +2361,14 @@ impl Renderer {
             gl.clear(Gl::COLOR_BUFFER_BIT);
             return true;
         }
-        if !self.ensure_targets(w, h) {
+        // The scene is drawn as large as this device keeps up with; only the
+        // last pass is always at the canvas's own size.
+        let scale = scale_in_address().unwrap_or_else(|| self.pace.borrow().scale());
+        let (scene_w, scene_h) = (
+            (w as f64 * scale).round().max(1.0) as i32,
+            (h as f64 * scale).round().max(1.0) as i32,
+        );
+        if !self.ensure_targets(scene_w, scene_h) {
             return true;
         }
         let targets = self.targets.borrow();
@@ -2387,29 +2403,34 @@ impl Renderer {
         let veil_right = sanctuary::veil_model(1.0, light.veil);
         let p = &self.programs;
 
-        // 1. The sun's shadow map: what stands in the beams.
-        gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&self.shadow.framebuffer));
-        gl.viewport(0, 0, SHADOW, SHADOW);
+        // 1. The sun's shadow map: what stands in the beams. Only the leaves
+        // move, so it is drawn again when they have, and kept otherwise.
+        // The state is set either way: the scene below draws under it too.
         gl.enable(Gl::DEPTH_TEST);
         gl.depth_mask(true);
         gl.disable(Gl::BLEND);
-        gl.clear(Gl::DEPTH_BUFFER_BIT);
-        if light.sun > 0.0 {
-            gl.use_program(Some(&p.shadow.handle));
-            p.shadow.m4(gl, "uSunVP", &sun);
-            for (part, model) in [
-                (&self.columns, scene::IDENTITY),
-                (&self.left, left),
-                (&self.right, right),
-            ] {
-                p.shadow.m4(gl, "uModel", &model);
-                self.draw_part(part);
+        let standing = (light.sun > 0.0).then_some(light.angle);
+        if self.shadowed.replace(Some(standing)) != Some(standing) {
+            gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&self.shadow.framebuffer));
+            gl.viewport(0, 0, SHADOW, SHADOW);
+            gl.clear(Gl::DEPTH_BUFFER_BIT);
+            if light.sun > 0.0 {
+                gl.use_program(Some(&p.shadow.handle));
+                p.shadow.m4(gl, "uSunVP", &sun);
+                for (part, model) in [
+                    (&self.columns, scene::IDENTITY),
+                    (&self.left, left),
+                    (&self.right, right),
+                ] {
+                    p.shadow.m4(gl, "uModel", &model);
+                    self.draw_part(part);
+                }
             }
         }
 
         // 2. The scene, in linear HDR.
         gl.bind_framebuffer(Gl::FRAMEBUFFER, Some(&t.scene.framebuffer));
-        gl.viewport(0, 0, w, h);
+        gl.viewport(0, 0, scene_w, scene_h);
         gl.clear_color(0.0, 0.0, 0.0, 0.0);
         gl.clear(Gl::COLOR_BUFFER_BIT | Gl::DEPTH_BUFFER_BIT);
         gl.use_program(Some(&p.scene.handle));
@@ -2449,8 +2470,8 @@ impl Renderer {
             gl,
             "uPointer",
             [
-                (lamp[0] + 1.0) / 2.0 * w as f32,
-                (lamp[1] + 1.0) / 2.0 * h as f32,
+                (lamp[0] + 1.0) / 2.0 * scene_w as f32,
+                (lamp[1] + 1.0) / 2.0 * scene_h as f32,
                 lamp[2] * (1.0 + 1.2 * raised),
             ],
         );
@@ -2459,7 +2480,7 @@ impl Renderer {
         p.scene.f1(
             gl,
             "uPointerRadius",
-            (0.16 * h.min(w) as f32 + 0.04 * h as f32) * (1.0 + 0.3 * raised),
+            (0.16 * scene_h.min(scene_w) as f32 + 0.04 * scene_h as f32) * (1.0 + 0.3 * raised),
         );
         p.scene.f1(gl, "uSteleLight", stele_light);
         p.scene.f1(gl, "uTime", time);
@@ -2504,7 +2525,7 @@ impl Renderer {
         p.star.m4(gl, "uViewProj", &view_projection);
         p.star.v3(gl, "uCam", eye);
         p.star.f1(gl, "uTime", time);
-        p.star.f1(gl, "uPixels", h as f32);
+        p.star.f1(gl, "uPixels", scene_h as f32);
         gl.bind_vertex_array(Some(&self.stars));
         gl.draw_arrays(Gl::POINTS, 0, STARS as i32);
         gl.use_program(Some(&p.dust.handle));
@@ -2516,7 +2537,7 @@ impl Renderer {
         p.dust.f1(gl, "uAperture", aperture);
         p.dust.f1(gl, "uLamp", light.lamp);
         p.dust.f1(gl, "uSun", light.sun);
-        p.dust.f1(gl, "uPixels", h as f32);
+        p.dust.f1(gl, "uPixels", scene_h as f32);
         gl.bind_vertex_array(Some(&self.motes));
         gl.draw_arrays(Gl::POINTS, 0, DUST as i32);
         gl.disable(Gl::BLEND);
@@ -2554,7 +2575,8 @@ impl Renderer {
         gl.bind_texture(Gl::TEXTURE_2D, t.volume.color.as_ref());
         p.prefilter.i1(gl, "uScene", 0);
         p.prefilter.i1(gl, "uVolume", 1);
-        p.prefilter.v2(gl, "uTexel", 1.0 / w as f32, 1.0 / h as f32);
+        p.prefilter
+            .v2(gl, "uTexel", 1.0 / scene_w as f32, 1.0 / scene_h as f32);
         self.fullscreen();
 
         gl.use_program(Some(&p.down.handle));
@@ -2632,6 +2654,26 @@ impl Renderer {
         self.gl.bind_vertex_array(Some(&self.empty));
         self.gl.draw_arrays(Gl::TRIANGLES, 0, 3);
     }
+}
+
+/// `?pace=0.45`, in a development build only: a fast machine never leaves the
+/// full size, and this is the only way to look at what a slow phone is shown.
+#[cfg(debug_assertions)]
+fn scale_in_address() -> Option<f64> {
+    let query = web_sys::window()?.location().search().ok()?;
+    let value = query
+        .trim_start_matches('?')
+        .split('&')
+        .find_map(|p| p.strip_prefix("pace="))?;
+    value
+        .parse()
+        .ok()
+        .filter(|scale| (0.1..=1.0).contains(scale))
+}
+
+#[cfg(not(debug_assertions))]
+fn scale_in_address() -> Option<f64> {
+    None
 }
 
 /// A texture of `public/images/`, grey and flat until the image arrives —
