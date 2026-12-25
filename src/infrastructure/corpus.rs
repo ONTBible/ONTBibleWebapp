@@ -81,6 +81,8 @@ struct GlossaryNames {
     hebrew: Option<String>,
     rendering: Option<String>,
     count: u32,
+    #[serde(rename = "sourceSection")]
+    source_section: Option<String>,
     piece: String,
 }
 
@@ -400,6 +402,7 @@ fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
         rendering: source.rendering.unwrap_or_default(),
         forms: source.forms,
         marked: source.tagged,
+        fixed: !source.tagged && source.source_section.is_some(),
         is_name: false,
     };
     (summary, source.piece)
@@ -414,6 +417,7 @@ fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
         rendering: String::new(),
         forms: Vec::new(),
         marked: false,
+        fixed: false,
         is_name: true,
     };
     (summary, source.piece)
@@ -1223,6 +1227,25 @@ mod tests {
 
     /// Le lexique est trié par lemme — c'est l'ordre de la page d'index. Each
     /// letter therefore appears once: a rail that repeats one is no index.
+    /// The rule the three clients share (ONTBibleApp#967): the vault's
+    /// translation table fixes a rendering, not the mere absence of a mark.
+    #[test]
+    fn only_a_word_of_the_translation_table_is_fixed_vocabulary() {
+        let fixed = |tagged: bool, section: serde_json::Value| {
+            let names = serde_json::json!({
+                "lemma": "bayit", "title": "Bayit", "tagged": tagged, "forms": [],
+                "hebrew": null, "rendering": null, "count": 0,
+                "sourceSection": section, "piece": "x",
+            });
+            to_summary(serde_json::from_value(names).expect("une fiche"))
+                .0
+                .fixed
+        };
+        assert!(fixed(false, "3.1".into()));
+        assert!(!fixed(false, serde_json::Value::Null));
+        assert!(!fixed(true, "3.2".into()));
+    }
+
     #[test]
     fn lexicon_is_alphabetical() {
         let lexicon = whole::lexicon();

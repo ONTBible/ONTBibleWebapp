@@ -283,10 +283,13 @@ pub struct SummaryDto {
     /// Vrai quand le corpus **marque** ce mot — `**mot**`, rendu en or.
     ///
     /// Elle voyage jusqu'à l'index parce que le lexique y offre les segments de
-    /// l'app : « Intraduisibles » sont les marqués, « Vocabulaire fixé » les
-    /// autres. Sans ce champ, les deux segments montreraient la même liste.
+    /// l'app : « Intraduisibles » sont les marqués.
     #[serde(rename = "marque")]
     pub marked: bool,
+    /// Vrai pour le segment « Vocabulaire fixé ». Un mot ni marqué ni fixé ne
+    /// paraît que dans « Tout ».
+    #[serde(rename = "fixe", default)]
+    pub fixed: bool,
     /// L'espèce de l'entrée — un nom propre, ou un intraduisible.
     ///
     /// Elle voyage jusqu'à l'index parce que **la teinte en dépend**, et que la
@@ -311,6 +314,7 @@ pub async fn lexicon() -> Result<Vec<SummaryDto>, ServerFnError> {
             hebrew: e.hebrew.clone(),
             rendering: e.rendering.clone(),
             marked: e.marked,
+            fixed: e.fixed,
             is_name: e.is_name,
         })
         .collect())
