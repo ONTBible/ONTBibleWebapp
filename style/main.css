@@ -3221,6 +3221,15 @@ html.temple-transit .side-bar {
 .side-bar-entry[aria-current="page"] {
   color: var(--color-accent);
 }
+/* « Entrer » before the door: the hero's button says it already. */
+.header-row > [data-away] {
+  display: none;
+}
+@media (width < 1180px) {
+  .side-bar-entry[data-away] {
+    display: none;
+  }
+}
 
 @keyframes side-bar-fly {
   from {
@@ -3485,6 +3494,26 @@ html.temple-transit .side-bar {
   }
   .side-bar-entry[aria-current="page"] {
     background: rgb(205 190 131 / 0.14);
+  }
+  /* Past the door it takes its place, and the others make room for it. */
+  .side-bar-entry:nth-child(3) {
+    max-height: 4rem;
+    overflow: hidden;
+    transition:
+      min-height 0.35s ease,
+      max-height 0.35s ease,
+      padding 0.35s ease,
+      opacity 0.35s ease,
+      visibility 0s,
+      background-color 0.35s ease;
+  }
+  .side-bar-entry[data-away] {
+    visibility: hidden;
+    min-height: 0;
+    max-height: 0;
+    padding-block: 0;
+    opacity: 0;
+    transition-delay: 0s, 0s, 0s, 0s, 0.35s, 0s;
   }
   .side-bar-cross {
     margin-top: 0.3rem;
