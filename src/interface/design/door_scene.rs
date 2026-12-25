@@ -77,6 +77,8 @@ const LINGER: [f32; 3] = [0.41, 0.2, 0.7];
 /// The sea of cast bronze on its twelve oxen, at the right side of the house,
 /// to the south-east (1 Kings 7:23–25, 39) — on the viewer's left.
 pub const SEA: [f32; 2] = [-5.0, 3.6];
+/// Where the hill before the house stands, and the plain ends.
+const OLIVES: f32 = 58.0;
 
 /// Floats per vertex: position (3), normal (3), material (1).
 pub const STRIDE: usize = 7;
@@ -599,12 +601,13 @@ fn add_court(mesh: &mut Mesh) {
             Material::Dressed,
         );
     }
-    // The plain, out to where the night takes it.
+    // The plain, out to where the night takes it; the great court is paved
+    // over it (`parvis_scene.rs`).
     mesh.quad(
-        [-60.0, GROUND, -40.0],
-        [60.0, GROUND, -40.0],
-        [60.0, GROUND, 40.0],
-        [-60.0, GROUND, 40.0],
+        [-90.0, GROUND - 0.06, -40.0],
+        [90.0, GROUND - 0.06, -40.0],
+        [90.0, GROUND - 0.06, OLIVES],
+        [-90.0, GROUND - 0.06, OLIVES],
         up,
         Material::Earth,
     );
@@ -721,7 +724,13 @@ fn add_court(mesh: &mut Mesh) {
     // square base on wheels, a laver on it.
     for side in [-1.0_f32, 1.0] {
         for k in 0..5 {
-            let (x, z) = (side * 7.1, 5.2 - 1.1 * k as f32);
+            // On the right they stand clear of the way to the chamber's gate.
+            let row = if side > 0.0 && k >= 3 {
+                [1.15, 0.2][k - 3]
+            } else {
+                5.2 - [1.1, 0.95][usize::from(side > 0.0)] * k as f32
+            };
+            let (x, z) = (side * 7.1, row);
             mesh.cuboid(
                 [x - 0.38, 0.12, z - 0.38],
                 [x + 0.38, 0.72, z + 0.38],
@@ -740,9 +749,12 @@ fn add_court(mesh: &mut Mesh) {
     }
 
     // Two ranges, the nearer lower: the eye reads the depth from the order.
+    // And before the house, across the valley, the long hill of the olive
+    // trees: what one sees turning one's back to the door.
     for (z, base, swell, phase, span) in [
         (-58.0_f32, 10.0, 5.0, 1.3, 140.0),
         (-42.0, 5.0, 3.0, 4.1, 110.0),
+        (OLIVES, 5.6, 2.2, 0.4, 120.0),
     ] {
         let ridge = |x: f32| {
             base + swell * (x * 0.045 + phase).sin()
@@ -759,7 +771,7 @@ fn add_court(mesh: &mut Mesh) {
                 [x2, GROUND, z],
                 [x2, ridge(x2), z],
                 [x1, ridge(x1), z],
-                [0.0, 0.0, 1.0],
+                [0.0, 0.0, -z.signum()],
                 Material::Far,
             );
             x = x2;

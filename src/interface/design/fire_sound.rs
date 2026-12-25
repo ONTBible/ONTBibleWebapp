@@ -28,6 +28,12 @@ fn storage() -> Option<web_sys::Storage> {
     web_sys::window()?.local_storage().ok().flatten()
 }
 
+/// The temple's own test (`temple.rs`): where it draws, it burns.
+#[cfg(feature = "hydrate")]
+fn showcase(path: &str) -> bool {
+    !crate::domain::reading::is_reader(path) && !path.starts_with("/admin")
+}
+
 #[component]
 pub fn FireSound() -> impl IntoView {
     let on = RwSignal::new(false);
@@ -40,10 +46,8 @@ pub fn FireSound() -> impl IntoView {
         let location = leptos_router::hooks::use_location();
         Effect::new(move |_| {
             let path = location.pathname.get();
-            // The temple's own test (`temple.rs`): where it draws, it burns.
-            let showcase = !crate::domain::reading::is_reader(&path) && !path.starts_with("/admin");
             if unlocked.get_untracked() {
-                super::fire_sound_audio::set(showcase && on.get_untracked());
+                super::fire_sound_audio::set(showcase(&path) && on.get_untracked());
             }
         });
     }
@@ -53,8 +57,6 @@ pub fn FireSound() -> impl IntoView {
     // being told, and the button would say « Son coupé » over a burning fire.
     #[cfg(feature = "hydrate")]
     Effect::new(move |_| {
-        use wasm_bindgen::JsCast;
-
         let kept_off = storage()
             .and_then(|s| s.get_item(KEY).ok().flatten())
             .is_some_and(|v| v == "0");
@@ -64,23 +66,42 @@ pub fn FireSound() -> impl IntoView {
         // On, by default or by choice: sound at the first gesture anywhere in
         // the page — the gesture the browser waits for.
         on.set(true);
-        let first = wasm_bindgen::closure::Closure::once_into_js(move || {
+        // Chosen, not merely left on: heard even with the phone on silent.
+        if storage()
+            .and_then(|s| s.get_item(KEY).ok().flatten())
+            .is_some_and(|v| v == "1")
+        {
+            super::fire_sound_audio::insist();
+        }
+    });
+
+    // **The end of a touch, not its start.** Safari on iPhone and iPad takes a
+    // finger laid down for the start of a scroll and refuses the sound; it
+    // takes it as a gesture when the finger lifts. Asked at `pointerdown`,
+    // once, the fire was never heard there (Gloire, 25 December 2026). And
+    // asked again at every gesture until it plays: a call, a locked screen or
+    // another app cuts it at any time.
+    #[cfg(feature = "hydrate")]
+    Effect::new(move |_| {
+        use wasm_bindgen::JsCast;
+
+        let gesture = wasm_bindgen::closure::Closure::<dyn Fn()>::new(move || {
             unlocked.set(true);
-            if on.get_untracked() {
+            let path = web_sys::window()
+                .and_then(|w| w.location().pathname().ok())
+                .unwrap_or_default();
+            if on.get_untracked() && showcase(&path) {
                 super::fire_sound_audio::set(true);
             }
         });
         if let Some(document) = web_sys::window().and_then(|w| w.document()) {
-            let options = web_sys::AddEventListenerOptions::new();
-            options.set_once(true);
-            for kind in ["pointerdown", "keydown"] {
-                let _ = document.add_event_listener_with_callback_and_add_event_listener_options(
-                    kind,
-                    first.unchecked_ref(),
-                    &options,
-                );
+            for kind in ["pointerup", "touchend", "click", "keydown"] {
+                let _ = document
+                    .add_event_listener_with_callback(kind, gesture.as_ref().unchecked_ref());
             }
         }
+        // Mounted once by `App`: lives as long as the page.
+        gesture.forget();
     });
 
     // Only a click changes the choice, and only a click writes it down.
@@ -93,6 +114,9 @@ pub fn FireSound() -> impl IntoView {
                 let _ = storage.set_item(KEY, if now { "1" } else { "0" });
             }
             unlocked.set(true);
+            if now {
+                super::fire_sound_audio::insist();
+            }
             super::fire_sound_audio::set(now);
         }
     };
@@ -100,7 +124,7 @@ pub fn FireSound() -> impl IntoView {
     view! {
         <button
             type="button"
-            class="fire-sound fixed bottom-6 start-4 z-30 items-center gap-2 rounded-full border border-hairline bg-night/70 px-3 py-1.5 text-[0.7rem] uppercase tracking-[0.09em] text-ink-soft backdrop-blur-sm lamp-hover hover:border-gold/50 hover:text-accent sm:start-6 sm:text-xs"
+            class=super::temple_controls::PILL
             aria-pressed=move || if on.get() { "true" } else { "false" }
             aria-label=crate::interface::lang::t("Le son du feu")
             on:click=toggle

@@ -7,67 +7,66 @@
 //! | the homepage             | the court, then the Ulam as one scrolls |
 //! | « Ce que l'ONT n'est pas » | the Ulam, looking out at the court     |
 //! | « Le pourquoi »          | the Heikhal                             |
-//! | the app, the legal pages | the scribe's chamber of the court      |
+//! | the app                  | the scribe's chamber of the court      |
+//! | the privacy page         | before the veil, which stays shut      |
+//! | the terms                | under a pillar of the porch            |
+//! | the support page         | at the brim of the sea                 |
+//! | the accessibility page   | at the foot of the steps               |
 //! | the webapp               | the Devir — the way out of the showcase |
 //!
-//! The walk follows a **spine**: the points one passes through to go from the
-//! chamber, across the court, through the door, down the Ulam, through its
-//! doors and up the Heikhal to the veil. A move takes the stretch of spine
-//! between the two rooms, so the camera never goes through a wall.
+//! Every page has its own place, so every page is a real walk away from every
+//! other (Gloire, 25 December 2026: « construis une transition pour vraiment
+//! chaque page vers chaque page »). No walk is written down: it is the
+//! shortest way through the waypoints that crosses neither wall nor altar.
+//! The homepage's view, high before the house, is reached and left in the
+//! same movement — down the way « Entrer » goes, through the altar's flames.
 //!
 //! Pure: no browser, no clock read here. The renderer passes the time.
 
 use super::door_scene::{self as house, dot, normalize, smoothstep, sub, Pose};
 use super::sanctuary_scene as sanctuary;
 
-/// A room of the house, as a page of the showcase stands in it.
+/// Which room of the temple a page stands in.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Room {
     Court,
     Ulam,
     Heikhal,
     Lishkah,
+    Veil,
+    Pillar,
+    Sea,
+    Steps,
 }
 
 impl Room {
-    /// The room a page stands in, from its path. Any path of the showcase
-    /// has one; the court is where a page with no room of its own stands.
+    /// The room of a showcase path. Every page of the showcase has its own:
+    /// two pages sharing one would leave no way to walk between them.
     pub fn of(path: &str) -> Room {
         let rest = path.trim_matches('/');
         let rest = rest.split_once('/').map_or("", |(_, r)| r);
         match rest {
             "why" => Room::Heikhal,
             "what-ont-is-not" => Room::Ulam,
-            "app" | "privacy" | "terms" | "support" | "accessibility" => Room::Lishkah,
+            "app" => Room::Lishkah,
+            "privacy" => Room::Veil,
+            "terms" => Room::Pillar,
+            "support" => Room::Sea,
+            "accessibility" => Room::Steps,
             _ => Room::Court,
         }
     }
 }
 
-/// The spine of the house, from the chamber to the veil.
-pub const SPINE: [[f32; 3]; 10] = [
-    [10.6, 1.6, 2.2],
-    [9.1, 1.6, 2.2],
-    [7.6, 1.7, 2.7],
-    // Past the pillar of the porch, not through it.
-    [4.4, 1.7, 2.6],
-    [0.0, 1.7, 1.3],
-    [0.0, 1.65, -1.6],
-    [0.0, 1.65, -11.6],
-    [0.0, 1.7, -15.0],
-    [0.0, 1.7, -24.6],
-    [0.0, 1.75, sanctuary::VEIL_Z + 0.9],
-];
-
-/// Where the camera rests in a room, `progress` from the top of the page (0)
-/// to its foot (1). The court's poses are the homepage's own
-/// (`door_scene::pose_at`); this covers the others.
+/// Where the camera rests in a room, `progress` down its page (0 → 1).
+/// The court is the homepage's, whose camera is `door_scene::pose_at`: here
+/// it only answers for a page that has no place of its own.
 pub fn rest(room: Room, progress: f32) -> Pose {
     let p = progress.clamp(0.0, 1.0);
     let lerp = |a: f32, b: f32| a + (b - a) * p;
     match room {
-        // Up the Heikhal as one reads, between the lampstands, towards the
-        // veil; the gaze drifts to one side and the other.
+        // Up the aisle, from the doors to a few steps before the veil, the
+        // gaze drifting from one wall to the other as one reads.
         Room::Heikhal => {
             let z = lerp(-15.2, -24.4);
             let glance = (p * std::f32::consts::PI * 3.0).sin() * 0.9;
@@ -76,8 +75,8 @@ pub fn rest(room: Room, progress: f32) -> Pose {
                 look: [glance, 1.95, z - 6.0],
             }
         }
-        // Inside the Ulam, turned back towards the door: the court and its
-        // fire beyond, what stays outside. One walks towards it as one reads.
+        // Inside the porch, turned round: the court through the open door —
+        // the house seen from within.
         Room::Ulam => {
             let z = lerp(-11.2, -4.0);
             Pose {
@@ -85,7 +84,7 @@ pub fn rest(room: Room, progress: f32) -> Pose {
                 look: [0.0, 2.05, z + 8.0],
             }
         }
-        // In the chamber, by the door, looking at the table and the window.
+        // At the scribe's table, leaning in as one reads.
         Room::Lishkah | Room::Court => {
             let x = lerp(9.85, 10.45);
             Pose {
@@ -93,11 +92,44 @@ pub fn rest(room: Room, progress: f32) -> Pose {
                 look: [12.3, 0.95, 2.35],
             }
         }
+        // Before the veil, which stays shut: what is behind it is not shown.
+        Room::Veil => Pose {
+            eye: [0.8, 1.7, lerp(-21.6, -22.4)],
+            look: [0.0, lerp(1.9, 2.5), sanctuary::VEIL_Z],
+        },
+        // Under the pillar, the gaze climbing it from the shaft to the
+        // capital: what is established.
+        Room::Pillar => Pose {
+            eye: [lerp(2.3, 2.5), 1.7, lerp(5.9, 5.3)],
+            look: [house::PILLAR_X, lerp(2.3, 4.7), house::PILLAR_Z],
+        },
+        // Along the brim of the sea, where one washes.
+        Room::Sea => {
+            let [x, z] = house::SEA;
+            Pose {
+                eye: [lerp(-2.4, -4.2), 1.75, 5.9],
+                look: [x, 1.3, z],
+            }
+        }
+        // At the foot of the steps, then up them: the way in.
+        Room::Steps => {
+            let z = lerp(11.0, 8.4);
+            Pose {
+                eye: [0.0, eye_level(z), z],
+                look: [0.0, lerp(2.4, 2.1), 0.0],
+            }
+        }
     }
 }
 
-/// The eye leaned with the pointer, the way the homepage leans it: sideways
-/// across the gaze and a little up, never forward.
+/// The height of a standing eye before the house: on the court's floor, down
+/// its three steps, or on the plain.
+fn eye_level(z: f32) -> f32 {
+    1.7 + house::GROUND * smoothstep(house::COURT_FRONT, house::COURT_FRONT + 1.7, z)
+}
+
+/// The pose, leaning a little with the pointer — less than on the homepage,
+/// these rooms are smaller.
 #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
 pub fn lean(pose: Pose, sway: [f32; 2]) -> Pose {
     let ahead = normalize(sub(pose.look, pose.eye));
@@ -114,99 +146,295 @@ pub fn lean(pose: Pose, sway: [f32; 2]) -> Pose {
     }
 }
 
-/// Which way a walk goes, by the holiness of where it starts and ends.
-///
-/// Going in and coming out are two different walks, not one played
-/// backwards (Gloire, 24 December 2026: « je veux vraiment un autre
-/// déplacement »). Two rules of the house give the difference:
-///
-/// - **one goes in by the right and out by the left** (Mishnah Middot 2:2):
-///   inside the house the walk keeps to the right of its own way, so going
-///   in and coming out take the two sides of the aisle;
-/// - **one always walks facing one's way**: coming out, the eye first turns
-///   round where it stands — a beat of its own — then walks out; going in,
-///   it looks up at each lintel it passes under. Never backwards (Gloire,
-///   the same day: « personne ne marche à reculons »).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Way {
-    In,
-    Out,
-    Across,
+/// The places one goes through, on foot. Which of them a walk takes is not
+/// written down: it is the shortest way that is `clear`.
+const WAYPOINTS: [[f32; 3]; 24] = [
+    // The scribe's chamber, its gate, and the court towards the house.
+    [9.75, 1.6, 2.2],
+    [8.5, 1.65, 2.2],
+    [6.4, 1.7, 2.3],
+    [3.9, 1.7, 2.8],
+    // Before the door, and round the altar.
+    [0.0, 1.7, 1.2],
+    [1.9, 1.7, 1.75],
+    [2.45, 1.7, 4.0],
+    [2.2, 1.7, 6.2],
+    [-1.9, 1.7, 1.75],
+    [-2.4, 1.7, 4.0],
+    [-2.2, 1.7, 6.2],
+    // The head and the foot of the steps.
+    [0.0, 1.62, 6.6],
+    [0.0, 1.16, 8.8],
+    // Through the door, down the Ulam, through its doors, up the Heikhal.
+    [0.0, 1.65, -1.6],
+    [0.0, 1.65, -6.5],
+    [0.0, 1.65, -11.6],
+    [0.0, 1.7, -15.0],
+    [0.0, 1.7, -19.8],
+    [0.0, 1.7, -24.4],
+    // Round the altar of gold, on either side.
+    [1.2, 1.7, -26.1],
+    [-1.2, 1.7, -26.1],
+    [1.1, 1.7, -27.0],
+    [-1.1, 1.7, -27.0],
+    [0.0, 1.7, -27.0],
+];
+
+/// Whether someone could stand at `p` — clear of the walls, the altars, the
+/// pillars and the sea, with room for the shoulders.
+fn standable([x, y, z]: [f32; 3]) -> bool {
+    let round = |cx: f32, cz: f32, r: f32| (x - cx).hypot(z - cz) > r;
+    let within = |low: f32, high: f32| z > low && z < high;
+    // Over the altar is allowed at the height the homepage passes it.
+    let altar = y < OVER_THE_ALTAR
+        && x.abs() < house::ALTAR_HALF + 0.55
+        && (z - house::ALTAR_Z).abs() < house::ALTAR_HALF + 0.55;
+    let golden = x.abs() < sanctuary::ALTAR_HALF + 0.27
+        && (z - sanctuary::ALTAR[2]).abs() < sanctuary::ALTAR_HALF + 0.27;
+    let door = house::HALF_WIDTH - 0.2;
+    let facade = within(-house::REVEAL - 0.1, 0.1) && x.abs() > door;
+    let inner = within(sanctuary::FRONT - 0.1, -house::HALL_DEPTH + 0.1) && x.abs() > door;
+    let hall = z < 0.0 && x.abs() > house::HALL_HALF - 0.4;
+    let lampstands = z < sanctuary::FRONT && x.abs() > 2.1;
+    let [g0, g1] = sanctuary::LISHKAH_GATE;
+    let chamber = x > sanctuary::LISHKAH[0] - 0.5
+        && x < sanctuary::LISHKAH[0] + 0.1
+        && (z < g0 + 0.2 || z > g1 - 0.2);
+    !(altar || golden || facade || inner || hall || lampstands || chamber)
+        && round(house::PILLAR_X, house::PILLAR_Z, 0.78)
+        && round(-house::PILLAR_X, house::PILLAR_Z, 0.78)
+        && round(house::SEA[0], house::SEA[1], 2.1)
 }
 
-/// How holy the place of a point is: the court and its chamber, the Ulam,
-/// the Heikhal and what lies past it.
-fn holiness(p: [f32; 3]) -> u8 {
-    if p[2] < INNER_PLANE - 0.2 {
-        3
-    } else if p[2] < house::LEAF_PLANE - 0.2 {
-        2
-    } else {
-        1
+/// The height from which the altar is passed over, through its flames, and
+/// not walked round.
+const OVER_THE_ALTAR: f32 = house::ALTAR_TOP + 0.45;
+
+/// Whether one can go straight from `a` to `b`. What stands against either
+/// end is forgiven: a page may rest close to what it shows.
+fn clear(a: [f32; 3], b: [f32; 3]) -> bool {
+    let steps = (distance(a, b) / 0.05).ceil().max(1.0) as usize;
+    let blocked: Vec<bool> = (0..=steps)
+        .map(|i| !standable(mix(a, b, i as f32 / steps as f32)))
+        .collect();
+    let first = blocked.iter().position(|b| !b).unwrap_or(steps);
+    let last = blocked.iter().rposition(|b| !b).unwrap_or(0);
+    let forgiven = 0.6 / 0.05;
+    first as f32 <= forgiven
+        && (steps - last) as f32 <= forgiven
+        && !blocked[first..=last.max(first)].iter().any(|b| *b)
+}
+
+/// The shortest clear way on foot from `a` to `b`, both ends included.
+fn on_foot(a: [f32; 3], b: [f32; 3]) -> Vec<[f32; 3]> {
+    let mut places = vec![a];
+    places.extend_from_slice(&WAYPOINTS);
+    places.push(b);
+    let n = places.len();
+    // One keeps to the right of what stands on the axis; short hops are
+    // cheaper than one long one, so the aisles' waypoints are not skipped.
+    let inward = b[2] < a[2];
+    let cost = |i: usize, j: usize| {
+        let d = distance(places[i], places[j]);
+        let [x, _, z] = places[j];
+        let wrong_side = z < sanctuary::FRONT && x != 0.0 && (x > 0.0) != inward;
+        d + 0.01 * d * d + if wrong_side { 0.3 } else { 0.0 }
+    };
+    let mut best = vec![f32::INFINITY; n];
+    let mut before = vec![0usize; n];
+    let mut done = vec![false; n];
+    best[0] = 0.0;
+    while let Some(i) = (0..n)
+        .filter(|&i| !done[i] && best[i].is_finite())
+        .min_by(|&i, &j| best[i].total_cmp(&best[j]))
+    {
+        done[i] = true;
+        if i == n - 1 {
+            break;
+        }
+        for j in 1..n {
+            if done[j] || best[i] + cost(i, j) >= best[j] || !clear(places[i], places[j]) {
+                continue;
+            }
+            best[j] = best[i] + cost(i, j);
+            before[j] = i;
+        }
+    }
+    let mut way = vec![b];
+    let mut at = n - 1;
+    // Out of reach — a pose no page gives: straight there, as a last resort.
+    while at != 0 && best[n - 1].is_finite() {
+        at = before[at];
+        way.push(places[at]);
+    }
+    if way.len() == 1 {
+        way.push(a);
+    }
+    way.reverse();
+    way
+}
+
+/// How far off the axis one walks indoors: to the right of the way, so going
+/// in and coming out are two different walks.
+const KEEP_RIGHT: f32 = 0.5;
+
+fn keep_right(way: &mut [[f32; 3]]) {
+    let n = way.len();
+    for k in 1..n.saturating_sub(1) {
+        let [x, _, z] = way[k];
+        // The aisles' waypoints; and not the one between the altar of gold and
+        // the veil, where there is no room to choose a side.
+        if x == 0.0 && z < 1.0 && z > sanctuary::ALTAR[2] {
+            let inward = way[k + 1][2] < way[k - 1][2];
+            // Less of it where that would brush a door-post.
+            for part in [1.0, 0.6, 0.3, 0.0] {
+                way[k][0] = part * if inward { KEEP_RIGHT } else { -KEEP_RIGHT };
+                if clear(way[k - 1], way[k]) && clear(way[k], way[k + 1]) {
+                    break;
+                }
+            }
+        }
     }
 }
 
-/// How far to the right of its way a walk keeps inside the house.
-const KEEP_RIGHT: f32 = 0.5;
-
-/// A walk from one pose to another, along the spine.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Walk {
-    start: Pose,
-    via: Vec<[f32; 3]>,
-    pub way: Way,
-    /// The share of the walk spent turning round on the spot first — when
-    /// the way lies behind the eye — and the turn's direction (+1 right).
-    turn: f32,
-    turn_side: f32,
-    /// The share spent turning on the spot at the end, when the room is to
-    /// be faced the other way from the way one came.
-    end_turn: f32,
-    /// The homepage's view stands 5.6 m up, far out on the plain: no one
-    /// walks there. A walk from it begins in the court, on foot, the view
-    /// dissolving through the night into it; a walk to it ends there, and
-    /// the night gives way to the view. `aerial_start` holds the view left.
-    aerial_start: Option<Pose>,
-    aerial_end: bool,
-    /// The shares of the whole spent in each dissolve.
-    dissolve_in: f32,
-    dissolve_out: f32,
-    /// Seconds.
-    pub began: f64,
-    pub duration: f64,
+/// Whether a pose stands above the court — the homepage's view, or on its way
+/// down from it.
+fn aloft(p: [f32; 3]) -> bool {
+    p[2] > 0.9 && p[1] > eye_level(p[2]) + 0.12
 }
 
-/// Where one stands in the court, on foot: at its front, to the right of
-/// the altar and clear of its fire, facing the house.
-pub const COURT_STAND: Pose = Pose {
-    eye: [3.0, 1.7, 5.4],
-    look: [0.4, 2.3, -2.0],
-};
-
-/// Seconds a dissolve through the night takes.
-const DISSOLVE: f64 = 1.6;
-
-/// Whether a pose is one no walker can hold.
-fn aerial(pose: &Pose) -> bool {
-    pose.eye[1] > 2.6
+/// From the homepage's view down to the court, the way « Entrer » goes: over
+/// the steps, through the altar's flames, to the threshold — or, for a place
+/// on this side of the altar, only down to the steps.
+fn coming_down(from: [f32; 3], to: [f32; 3]) -> Vec<[f32; 3]> {
+    let this_side = to[2] > house::ALTAR_Z + 0.5 || to[0] < -2.0;
+    let course: &[[f32; 3]] = if this_side && from[2] > 9.5 {
+        &[[0.0, 3.6, 14.0], [0.0, 2.3, 10.5], [0.0, 1.62, 7.4]]
+    } else {
+        &[
+            [0.0, 3.6, 14.0],
+            [0.0, 2.35, 8.6],
+            [0.0, 2.06, 5.0],
+            [0.0, 2.0, 3.2],
+            [0.0, 1.75, 1.6],
+        ]
+    };
+    let mut way = vec![from];
+    // Not past a place that lies on the way down.
+    let short_of = if this_side { to[2] + 1.0 } else { f32::MIN };
+    way.extend(
+        course
+            .iter()
+            .filter(|p| p[2] < from[2] - 0.8 && (p[2] > short_of || to[2] < 7.0)),
+    );
+    way
 }
 
-/// The pace of a walk, in metres a second — a person walking, not a camera
-/// flying (Gloire, 24 December 2026: « une vitesse de marche normale ») —
-/// and its bounds in seconds. The scene is drawn in metres: the eye at 1.7,
-/// the Heikhal's door three high.
+/// From the foot of the steps up to the homepage's view: out over the plain,
+/// climbing, and round until the house stands ahead again. One flight, always
+/// forwards — nobody walks backwards here.
+fn going_up(view: [f32; 3]) -> Vec<[f32; 3]> {
+    let [x, y, z] = view;
+    let foot = 8.8;
+    let reach = (z - foot) / 13.2;
+    [
+        [0.9, 0.05, 2.4],
+        [3.4, 0.18, 5.6],
+        [6.9, 0.4, 9.6],
+        [9.4, 0.62, 13.6],
+        [10.1, 0.82, 17.4],
+        [8.9, 0.94, 21.0],
+        [6.2, 1.0, 23.2],
+        [3.2, 1.02, 22.8],
+        [1.1, 1.0, 20.2],
+        [0.2, 1.0, 17.0],
+    ]
+    .iter()
+    .map(|[dx, rise, dz]| {
+        let low = eye_level(foot);
+        [x + dx, low + (y - low) * rise, foot + dz * reach]
+    })
+    .chain([view])
+    .collect()
+}
+
+/// Metres a second, on foot: someone walking, not a camera on rails (Gloire,
+/// 24 December 2026: « marche beaucoup moins vite, une vitesse normale »).
 const PACE: f32 = 1.4;
-const SHORTEST: f64 = 1.6;
+/// And aloft, between the homepage's view and the court: the pace of
+/// « Entrer », which covers the same ground.
+const FLIGHT: f32 = 6.2;
+const SHORTEST: f64 = 1.8;
 const LONGEST: f64 = 45.0;
-/// Seconds to set off or to come to a stop: the walk is at its pace between.
+/// Seconds to reach the walking pace, and to come to a stop.
 const STRIDE: f64 = 1.1;
-/// Seconds to turn round on the spot.
+/// Seconds to turn round on the spot, before setting off or once arrived.
 const TURNING: f64 = 1.2;
+/// Metres between two points of a path.
+const GRAIN: f32 = 0.1;
+/// Metres over which a corner is rounded.
+const ROUNDING: f32 = 1.1;
 
-/// How far along its way a walk of `total` seconds is at `t` seconds: at
-/// its pace throughout, with a gathering at the start and a slowing at the
-/// end — not an ease spread over the whole walk, which would hurry through
-/// the middle at twice the pace.
+fn pace_at(p: [f32; 3]) -> f32 {
+    let up = p[1] - eye_level(p[2]);
+    let outside = smoothstep(0.0, 1.5, p[2]);
+    PACE + (FLIGHT - PACE) * smoothstep(0.0, 1.5, up) * outside
+}
+
+fn mix(a: [f32; 3], b: [f32; 3], t: f32) -> [f32; 3] {
+    [
+        a[0] + (b[0] - a[0]) * t,
+        a[1] + (b[1] - a[1]) * t,
+        a[2] + (b[2] - a[2]) * t,
+    ]
+}
+
+fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
+    let d = sub(a, b);
+    dot(d, d).sqrt()
+}
+
+/// A line of steps `GRAIN` apart through `points`, its corners rounded. An
+/// average of the points around never leaves the corner's inside, where a
+/// spline would swing wide — into the altar.
+fn rounded(points: &[[f32; 3]]) -> Vec<[f32; 3]> {
+    let mut line = vec![points[0]];
+    for pair in points.windows(2) {
+        let steps = (distance(pair[0], pair[1]) / GRAIN).ceil().max(1.0) as usize;
+        line.extend((1..=steps).map(|i| mix(pair[0], pair[1], i as f32 / steps as f32)));
+    }
+    let n = line.len();
+    // Wider aloft, where the turns are taken faster.
+    let radius: Vec<usize> = line
+        .iter()
+        .enumerate()
+        .map(|(i, p)| {
+            // Tighter round the altar of gold, which leaves little room.
+            let tight = 1.0 - 0.5 * smoothstep(24.6, 25.6, -p[2]);
+            let r = ROUNDING * tight * pace_at(*p) / PACE;
+            ((r / GRAIN) as usize).min(i).min(n - 1 - i)
+        })
+        .collect();
+    for _ in 0..3 {
+        let mut sums = vec![[0.0f64; 3]; n + 1];
+        for i in 0..n {
+            for k in 0..3 {
+                sums[i + 1][k] = sums[i][k] + line[i][k] as f64;
+            }
+        }
+        line = (0..n)
+            .map(|i| {
+                let (a, b) = (i - radius[i], i + radius[i] + 1);
+                std::array::from_fn(|k| ((sums[b][k] - sums[a][k]) / (b - a) as f64) as f32)
+            })
+            .collect();
+    }
+    line
+}
+
+/// The share of the walk done at `t` of `total` seconds: a first step, then
+/// a steady pace, then the last steps — not a glide that never settles into
+/// a pace.
 fn stride(t: f64, total: f64) -> f32 {
     let ramp = STRIDE.min(total / 3.0);
     let t = t.clamp(0.0, total);
@@ -222,7 +450,7 @@ fn stride(t: f64, total: f64) -> f32 {
     covered.clamp(0.0, 1.0) as f32
 }
 
-/// A direction laid flat and of unit length.
+/// The horizontal part of a direction, normalised; ahead when there is none.
 fn flat(d: [f32; 3]) -> [f32; 3] {
     let f = [d[0], 0.0, d[2]];
     if dot(f, f) < 1e-8 {
@@ -232,15 +460,13 @@ fn flat(d: [f32; 3]) -> [f32; 3] {
     }
 }
 
-/// The heading of a flat direction, 0 facing −z, growing to the right.
+/// The heading of a direction, in radians round the vertical.
 fn heading(d: [f32; 3]) -> f32 {
     d[0].atan2(-d[2])
 }
 
-/// A gaze turned part of the way from `a` to `b`: the heading sweeps the
-/// shorter way round — to `side` (+1 right) when the two are opposite — and
-/// the pitch follows. A turn of the head, not a blend of two vectors, which
-/// would sag through the middle.
+/// From one direction to another, turning round the vertical and never through
+/// the ground or the sky — the way a head turns. `side` settles a half turn.
 fn turned(a: [f32; 3], b: [f32; 3], t: f32, side: f32) -> [f32; 3] {
     use std::f32::consts::{PI, TAU};
     let (ha, hb) = (heading(flat(a)), heading(flat(b)));
@@ -260,268 +486,119 @@ fn turned(a: [f32; 3], b: [f32; 3], t: f32, side: f32) -> [f32; 3] {
     [h.sin() * p.cos(), p.sin(), -h.cos() * p.cos()]
 }
 
-/// The altars stand on the axis — the bronze one in the court, the golden
-/// one before the veil — and nobody walks through an altar, nor through its
-/// fire. A way that would is taken round it, on the right of whoever goes
-/// in (Middot 2:2), which is also the left of whoever comes out.
-fn around_the_altars(points: Vec<[f32; 3]>) -> Vec<[f32; 3]> {
-    // Each altar, its reach, and how far beside it the way passes: the
-    // bronze one burns high, the golden one only smokes.
-    let altars = [
-        (house::ALTAR_Z, house::ALTAR_HALF + 0.6, 1.05),
-        (sanctuary::ALTAR[2], sanctuary::ALTAR_HALF + 0.45, 0.5),
-    ];
-    let mut points = points;
-    for (z, half, beside) in altars {
-        let inside = |p: [f32; 3]| p[0].abs() < half && (p[2] - z).abs() < half;
-        let crosses = |a: [f32; 3], b: [f32; 3]| {
-            (0..=48).any(|i| {
-                let t = i as f32 / 48.0;
-                inside([a[0] + (b[0] - a[0]) * t, 0.0, a[2] + (b[2] - a[2]) * t])
-            })
-        };
-        // A point of the way that stands too near the altar is dropped
-        // first — the way is taken round, not through its edge.
-        let last = points.len() - 1;
-        points = points
-            .iter()
-            .enumerate()
-            .filter(|(i, p)| *i == 0 || *i == last || !inside(**p))
-            .map(|(_, p)| *p)
-            .collect();
-        // Wide enough to pass the fire, narrow enough to keep off the
-        // pillars of the porch.
-        let side = half + beside;
-        let mut k = 0;
-        while k + 1 < points.len() {
-            let (a, b) = (points[k], points[k + 1]);
-            if !crosses(a, b) {
-                k += 1;
-                continue;
-            }
-            let y = (a[1] + b[1]) / 2.0;
-            let mid = [side, y, z];
-            let front = [side, y, z + half + 0.25];
-            let back = [side, y, z - half - 0.25];
-            let tries: [&[[f32; 3]]; 7] = [
-                &[mid],
-                &[back, mid],
-                &[front, mid],
-                &[mid, front],
-                &[mid, back],
-                &[back, mid, front],
-                &[front, mid, back],
-            ];
-            let best = tries
-                .iter()
-                .filter(|detour| {
-                    let mut way = vec![a];
-                    way.extend_from_slice(detour);
-                    way.push(b);
-                    way.windows(2).all(|w| !crosses(w[0], w[1]))
-                })
-                .min_by(|x, y| {
-                    let length = |d: &&&[[f32; 3]]| {
-                        let mut way = vec![a];
-                        way.extend_from_slice(d);
-                        way.push(b);
-                        path_length(&way)
-                    };
-                    length(x).total_cmp(&length(y))
-                });
-            match best {
-                Some(detour) => {
-                    for (j, p) in detour.iter().enumerate() {
-                        points.insert(k + 1 + j, *p);
-                    }
-                    k += detour.len() + 1;
-                }
-                None => k += 1,
-            }
-        }
-    }
-    points
-}
-
-fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
-    let d = sub(a, b);
-    dot(d, d).sqrt()
-}
-
-fn nearest(p: [f32; 3]) -> usize {
-    (0..SPINE.len())
-        .min_by(|&i, &j| distance(p, SPINE[i]).total_cmp(&distance(p, SPINE[j])))
-        .unwrap_or(0)
-}
-
-/// The spine's points between `from` and `to`, in walking order — without an
-/// end point that would make the walk go back on itself.
-fn stretch(from: [f32; 3], to: [f32; 3]) -> Vec<[f32; 3]> {
-    let (a, b) = (nearest(from), nearest(to));
-    let mut points: Vec<[f32; 3]> = if a <= b {
-        SPINE[a..=b].to_vec()
-    } else {
-        SPINE[b..=a].iter().rev().copied().collect()
-    };
-    // Already past the first point, towards the second — or reaching it
-    // would be a long way round: skip it. The same at the other end.
-    let roundabout = |p: [f32; 3], near: [f32; 3], next: [f32; 3]| {
-        distance(p, next) < distance(near, next)
-            || distance(p, near) + distance(near, next) > 1.35 * distance(p, next)
-    };
-    if points.len() >= 2 && roundabout(from, points[0], points[1]) {
-        points.remove(0);
-    }
-    let n = points.len();
-    if n >= 2 && roundabout(to, points[n - 1], points[n - 2]) {
-        points.pop();
-    }
-    if points.len() == 1 && (distance(from, points[0]) < 1.0 || distance(to, points[0]) < 1.0) {
-        points.clear();
-    }
-    points
-}
-
-fn catmull(p0: [f32; 3], p1: [f32; 3], p2: [f32; 3], p3: [f32; 3], t: f32) -> [f32; 3] {
-    let (t2, t3) = (t * t, t * t * t);
-    let mut out = [0.0; 3];
-    for k in 0..3 {
-        out[k] = 0.5
-            * (2.0 * p1[k]
-                + (-p0[k] + p2[k]) * t
-                + (2.0 * p0[k] - 5.0 * p1[k] + 4.0 * p2[k] - p3[k]) * t2
-                + (-p0[k] + 3.0 * p1[k] - 3.0 * p2[k] + p3[k]) * t3);
-    }
-    out
-}
-
-/// A point at `s` (0 → 1 by length) along the smooth curve through `points`.
-fn along(points: &[[f32; 3]], s: f32) -> [f32; 3] {
-    const SAMPLES: usize = 24;
-    let n = points.len();
-    if n == 1 {
-        return points[0];
-    }
-    let point = |seg: usize, t: f32| {
-        let at = |i: isize| points[i.clamp(0, n as isize - 1) as usize];
-        let i = seg as isize;
-        catmull(at(i - 1), at(i), at(i + 1), at(i + 2), t)
-    };
-    // Lengths of the samples, to walk at an even pace.
-    let mut table = Vec::with_capacity((n - 1) * SAMPLES + 1);
-    let mut total = 0.0;
-    let mut last = points[0];
-    table.push((0, 0.0_f32, 0.0_f32));
-    for seg in 0..n - 1 {
-        for k in 1..=SAMPLES {
-            let t = k as f32 / SAMPLES as f32;
-            let p = point(seg, t);
-            total += distance(last, p);
-            last = p;
-            table.push((seg, t, total));
-        }
-    }
-    let goal = s.clamp(0.0, 1.0) * total;
-    for pair in table.windows(2) {
-        let ((_, _, l0), (seg, t1, l1)) = (pair[0], pair[1]);
-        if goal <= l1 {
-            let t0 = if pair[0].0 == seg { pair[0].1 } else { 0.0 };
-            let f = if l1 > l0 {
-                (goal - l0) / (l1 - l0)
-            } else {
-                0.0
-            };
-            return point(seg, t0 + (t1 - t0) * f);
-        }
-    }
-    points[n - 1]
-}
-
-fn path_length(points: &[[f32; 3]]) -> f32 {
-    points.windows(2).map(|w| distance(w[0], w[1])).sum()
+/// A walk from one pose to another, one room to the next — or down from the
+/// homepage's view, or up to it: one movement, with no cut anywhere.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Walk {
+    start: Pose,
+    end: Pose,
+    path: Vec<[f32; 3]>,
+    /// The seconds it takes to reach each point of the path at its pace.
+    clock: Vec<f32>,
+    /// Whether one goes towards the holy: under a lintel, the eye goes up.
+    inward: bool,
+    /// The share of the walk spent turning on the spot before setting off, and
+    /// which way round.
+    turn: f32,
+    turn_side: f32,
+    /// The share spent, once there, turning round to face the room.
+    end_turn: f32,
+    /// Ends on the homepage's view.
+    up: bool,
+    /// When it began and how long it takes, in seconds.
+    pub began: f64,
+    pub duration: f64,
 }
 
 impl Walk {
-    /// A walk starting now from `start`, towards wherever `end` will be.
+    /// The walk from `start` to `end`, begun at `now`.
     pub fn new(start: Pose, end: Pose, now: f64) -> Walk {
-        let aerial_start = aerial(&start).then_some(start);
-        let aerial_end = aerial(&end);
-        let start = if aerial_start.is_some() {
-            COURT_STAND
-        } else {
-            start
-        };
-        let end = if aerial_end { COURT_STAND } else { end };
-        let mut via = stretch(start.eye, end.eye);
-        // Keep to the right of the way, inside the house.
-        let points: Vec<[f32; 3]> = std::iter::once(start.eye)
-            .chain(via.iter().copied())
-            .chain(std::iter::once(end.eye))
-            .collect();
-        for (k, point) in via.iter_mut().enumerate() {
-            if point[2] > 1.0 {
-                continue;
+        let up = aloft(end.eye) && end.eye[1] > 2.6;
+        let mut points = vec![start.eye];
+        if up {
+            // Already out before the house, on foot or on the way up: straight on.
+            if start.eye[2] < 8.6 {
+                points = on_foot(start.eye, [0.0, eye_level(8.8), 8.8]);
+                keep_right(&mut points);
             }
-            // Laid flat first: two points one above the other have no
-            // ahead, and normalising nothing gives NaN.
-            let ahead = flat(sub(points[k + 2], points[k]));
-            let right = [-ahead[2], 0.0, ahead[0]];
-            point[0] += right[0] * KEEP_RIGHT;
-            point[2] += right[2] * KEEP_RIGHT;
+            let flight = going_up(end.eye);
+            let nearest = (0..flight.len())
+                .min_by(|&i, &j| {
+                    distance(start.eye, flight[i]).total_cmp(&distance(start.eye, flight[j]))
+                })
+                .unwrap_or(0);
+            let skip = if points.len() == 1 { nearest + 1 } else { 0 };
+            points.extend(flight.into_iter().skip(skip));
+            if points.len() == 1 {
+                points.push(end.eye);
+            }
+        } else if aloft(start.eye) {
+            points = coming_down(start.eye, end.eye);
+            let landed = points.pop().unwrap_or(start.eye);
+            let mut rest = on_foot(landed, end.eye);
+            keep_right(&mut rest);
+            points.extend(rest);
+        } else {
+            points = on_foot(start.eye, end.eye);
+            keep_right(&mut points);
         }
-        let way = match holiness(end.eye).cmp(&holiness(start.eye)) {
-            std::cmp::Ordering::Greater => Way::In,
-            std::cmp::Ordering::Less => Way::Out,
-            std::cmp::Ordering::Equal => Way::Across,
+        points.dedup_by(|a, b| distance(*a, *b) < 1e-3);
+        if points.len() == 1 {
+            points.push(end.eye);
+        }
+        let path = rounded(&points);
+        let mut clock = Vec::with_capacity(path.len());
+        let mut elapsed = 0.0;
+        clock.push(0.0);
+        for pair in path.windows(2) {
+            elapsed += distance(pair[0], pair[1]) / ((pace_at(pair[0]) + pace_at(pair[1])) / 2.0);
+            clock.push(elapsed);
+        }
+        // Setting off and stopping take their time; between them, the pace
+        // is the pace.
+        let walking = (elapsed as f64 + STRIDE).clamp(SHORTEST, LONGEST);
+
+        let mut walk = Walk {
+            start,
+            end,
+            path,
+            clock,
+            inward: end.eye[2] < start.eye[2],
+            turn: 0.0,
+            turn_side: 1.0,
+            end_turn: 0.0,
+            up,
+            began: now,
+            duration: walking,
         };
-        let mut all = vec![start.eye];
-        all.extend_from_slice(&via);
-        all.push(end.eye);
-        let all = around_the_altars(all);
-        let via: Vec<[f32; 3]> = all[1..all.len() - 1].to_vec();
-        let length = path_length(&all);
-        let walking = ((length / PACE) as f64).clamp(SHORTEST, LONGEST);
-        // Is the room to be faced the other way from the way one arrives?
-        // Then the eye stops, and turns round where it stands.
-        let arriving = flat(sub(all[all.len() - 1], along(&all, 0.94)));
+        let length = walk.path.len() as f32 * GRAIN;
+        // Behind one's back: turn round on the spot first, then walk.
+        let from = flat(sub(start.look, start.eye));
+        let first = flat(walk.ahead(0.0));
+        let turning = if length > 0.5 && dot(from, first) < 0.2 {
+            TURNING
+        } else {
+            0.0
+        };
+        walk.turn_side = if from[0] * first[2] - from[2] * first[0] > 0.0 {
+            -1.0
+        } else {
+            1.0
+        };
+        // Arriving with one's back to what the room shows: turn round there,
+        // at the end, and never walk the last steps backwards.
+        let arriving = flat(walk.ahead((walk.path.len() - 1) as f32));
         let facing = flat(sub(end.look, end.eye));
         let end_turning = if length > 0.5 && dot(arriving, facing) < 0.2 {
             TURNING
         } else {
             0.0
         };
-        // Is the way behind? Then the eye turns round where it stands first.
-        let from = flat(sub(start.look, start.eye));
-        let first = flat(sub(along(&all, 0.05), start.eye));
-        let behind = dot(from, first) < 0.2;
-        let turning = if behind { TURNING } else { 0.0 };
-        let turn_side = if from[0] * first[2] - from[2] * first[0] > 0.0 {
-            -1.0
-        } else {
-            1.0
-        };
-        let on_foot = turning + walking + end_turning;
-        let into = if aerial_start.is_some() {
-            DISSOLVE
-        } else {
-            0.0
-        };
-        let out = if aerial_end { DISSOLVE } else { 0.0 };
-        let whole = into + on_foot + out;
-        Walk {
-            start,
-            via,
-            way,
-            turn: (turning / on_foot) as f32,
-            turn_side,
-            end_turn: (end_turning / on_foot) as f32,
-            aerial_start,
-            aerial_end,
-            dissolve_in: (into / whole) as f32,
-            dissolve_out: (out / whole) as f32,
-            began: now,
-            duration: whole,
-        }
+        let whole = turning + walking + end_turning;
+        walk.turn = (turning / whole) as f32;
+        walk.end_turn = (end_turning / whole) as f32;
+        walk.duration = whole;
+        walk
     }
 
     /// How far through the walk, 0 → 1, at `now`.
@@ -530,81 +607,87 @@ impl Walk {
         (((now - self.began) / self.duration) as f32).clamp(0.0, 1.0)
     }
 
+    /// The point `at` steps along the path; beyond its end, straight on.
+    fn point(&self, at: f32) -> [f32; 3] {
+        let last = self.path.len() - 1;
+        if at >= last as f32 {
+            let back = last.saturating_sub(5);
+            let on = normalize_or(sub(self.path[last], self.path[back]), [0.0; 3]);
+            let beyond = (at - last as f32) * GRAIN;
+            return std::array::from_fn(|k| self.path[last][k] + on[k] * beyond);
+        }
+        let i = at.max(0.0) as usize;
+        mix(self.path[i], self.path[i + 1], at.max(0.0) - i as f32)
+    }
+
+    /// Where one looks while walking: some way ahead, the farther the faster,
+    /// the head kept nearly level.
+    fn ahead(&self, at: f32) -> [f32; 3] {
+        let here = self.point(at);
+        let reach = 1.7 * pace_at(here).min(3.5) / PACE;
+        let mut way = sub(self.point(at + reach / GRAIN), here);
+        way[1] *= 0.35;
+        normalize_or(way, flat(sub(self.end.look, self.end.eye)))
+    }
+
+    /// The step reached after `share` of the walking time.
+    fn step(&self, share: f32) -> f32 {
+        let last = self.clock.len() - 1;
+        let goal = share * self.clock[last];
+        let i = self.clock.partition_point(|t| *t <= goal);
+        if i == 0 {
+            return 0.0;
+        }
+        if i > last {
+            return last as f32;
+        }
+        let (a, b) = (self.clock[i - 1], self.clock[i]);
+        (i - 1) as f32 + (goal - a) / (b - a).max(1e-6)
+    }
+
     /// The pose at `now`, the end being where it is now — the page under
     /// the room may still be settling as one walks.
     pub fn at(&self, now: f64, end: Pose) -> Pose {
-        let all = self.progress(now);
-        // The dissolves: the view on one side of the night, the walker on
-        // the other — a cut hidden in the dark, never a flight.
-        if let Some(view) = self.aerial_start {
-            if all < self.dissolve_in {
-                return if all < self.dissolve_in / 2.0 {
-                    view
-                } else {
-                    self.start
-                };
-            }
-        }
-        if self.aerial_end && all > 1.0 - self.dissolve_out {
-            return if all < 1.0 - self.dissolve_out / 2.0 {
-                COURT_STAND
-            } else {
-                end
-            };
-        }
-        let end = if self.aerial_end { COURT_STAND } else { end };
-        let whole = ((all - self.dissolve_in) / (1.0 - self.dissolve_in - self.dissolve_out))
-            .clamp(0.0, 1.0);
+        let whole = self.progress(now);
         // The turn on the spot, the walk, and the turn at the end.
-        let walk_share = 1.0 - self.turn - self.end_turn;
-        let u = ((whole - self.turn) / walk_share).clamp(0.0, 1.0);
-        let walking = self.duration * walk_share as f64;
-        let eased = stride(u as f64 * walking, walking);
-        let mut points = vec![self.start.eye];
-        points.extend_from_slice(&self.via);
-        points.push(end.eye);
-        let eye = along(&points, eased);
-        // Look where one goes, but keep the head level.
-        let way_at = |at: f32| {
-            let here = along(&points, at);
-            let ahead = along(&points, (at + 0.04).min(1.0));
-            let mut tangent = sub(ahead, here);
-            if at >= 0.96 {
-                tangent = sub(along(&points, 1.0), along(&points, 0.96));
-            }
-            tangent[1] *= 0.35;
-            if dot(tangent, tangent) > 1e-6 {
-                normalize(tangent)
-            } else {
-                normalize(sub(end.look, end.eye))
-            }
-        };
-        let way = way_at(eased);
+        let share = 1.0 - self.turn - self.end_turn;
+        let u = ((whole - self.turn) / share).clamp(0.0, 1.0);
+        let walking = self.duration * share as f64;
+        let step = self.step(stride(u as f64 * walking, walking));
+        let settling = smoothstep(0.55, 1.0, u);
+        let drift = sub(end.eye, self.end.eye);
+        let here = self.point(step);
+        let eye: [f32; 3] = std::array::from_fn(|k| here[k] + drift[k] * settling);
         let from = normalize(sub(self.start.look, self.start.eye));
         let to = normalize(sub(end.look, end.eye));
         let mut gaze = if self.turn > 0.0 && whole < self.turn {
             // Turning round where one stands, towards the way.
-            turned(
-                from,
-                way_at(0.0),
-                smoothstep(0.0, 1.0, whole / self.turn),
-                self.turn_side,
-            )
+            let t = smoothstep(0.0, 1.0, whole / self.turn);
+            turned(from, self.ahead(0.0), t, self.turn_side)
         } else if self.end_turn > 0.0 && whole > 1.0 - self.end_turn {
             // Arrived; turning round to face the room.
             let t = (whole - (1.0 - self.end_turn)) / self.end_turn;
-            turned(way_at(1.0), to, smoothstep(0.0, 1.0, t), -self.turn_side)
+            turned(
+                self.ahead(step),
+                to,
+                smoothstep(0.0, 1.0, t),
+                -self.turn_side,
+            )
         } else {
-            let mut gaze = way;
+            let seconds = u * walking as f32;
+            let left = walking as f32 - seconds;
+            let mut gaze = self.ahead(step);
             if self.turn == 0.0 {
-                gaze = turned(from, gaze, smoothstep(0.0, 0.2, u), 1.0);
+                let settle = 1.8_f32.min(walking as f32 * 0.4);
+                gaze = turned(from, gaze, smoothstep(0.0, settle, seconds), 1.0);
             }
             if self.end_turn == 0.0 {
-                gaze = turned(gaze, to, smoothstep(0.75, 1.0, u), 1.0);
+                let settle = 2.6_f32.min(walking as f32 * 0.6);
+                gaze = turned(gaze, to, 1.0 - smoothstep(0.0, settle, left), 1.0);
             }
             gaze
         };
-        if self.way == Way::In && u > 0.0 && u < 1.0 {
+        if self.inward && u > 0.0 && u < 1.0 {
             // Under each lintel, the eye goes up a little — not to the sky.
             let lintel =
                 opening_near(eye[2], house::LEAF_PLANE).max(opening_near(eye[2], INNER_PLANE));
@@ -629,35 +712,84 @@ impl Walk {
         }
     }
 
-    /// How much of the scene shows: dipping to the night and back through
-    /// a dissolve, whole otherwise.
-    pub fn shown(&self, now: f64) -> f32 {
-        let all = self.progress(now);
-        let dip = |t: f32| (2.0 * t - 1.0).abs().powf(0.8);
-        if self.aerial_start.is_some() && all < self.dissolve_in {
-            return dip(all / self.dissolve_in);
-        }
-        if self.aerial_end && all > 1.0 - self.dissolve_out {
-            return dip((all - (1.0 - self.dissolve_out)) / self.dissolve_out);
-        }
-        1.0
+    /// Whether the page now leads somewhere this walk does not: scrolled far
+    /// down meanwhile, or restored where it was left. Another walk is needed.
+    #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+    pub fn strays(&self, end: Pose) -> bool {
+        distance(end.eye, self.end.eye) > 2.5
     }
 
-    /// When the page may come back over the scene: near the end of the
-    /// walk, or — when it ends on the homepage's view — once the view is
-    /// there, so the text never stands over the walker's court.
+    /// How much the walk itself lights the way, 0 at both ends: what it
+    /// changes comes and goes within a step or two, never on one frame.
+    #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
+    pub fn under_way(&self, now: f64) -> f32 {
+        let t = (now - self.began) as f32;
+        let left = (self.began + self.duration - now) as f32;
+        smoothstep(0.0, 1.4, t) * smoothstep(0.0, 1.4, left)
+    }
+
+    /// When the page may come back over the scene: some seconds before the
+    /// end, or — when it ends on the homepage's view — once the house is
+    /// ahead again, so the text never stands over the flight.
     #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
     pub fn reveal(&self) -> f32 {
-        if self.aerial_end {
-            1.0 - self.dissolve_out * 0.4
-        } else {
-            0.78
-        }
+        let before = if self.up { 1.4 } else { 2.4 };
+        (1.0 - (before / self.duration) as f32).max(0.5)
     }
 
     #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
     pub fn done(&self, now: f64) -> bool {
         now - self.began >= self.duration
+    }
+}
+
+fn normalize_or(d: [f32; 3], otherwise: [f32; 3]) -> [f32; 3] {
+    if dot(d, d) < 1e-8 {
+        otherwise
+    } else {
+        normalize(d)
+    }
+}
+
+/// How the fire sounds from where one stands: how loud, on which side, and how
+/// much a wall takes off it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Hearing {
+    /// 0 → 1.
+    pub loud: f32,
+    /// −1 on the left, 1 on the right.
+    pub side: f32,
+    /// 0 in the open, 1 behind the house's walls.
+    pub muffled: f32,
+}
+
+/// The altar's fire, and the small flames near by. It carries over the whole
+/// court, dies away behind the house's walls, and the lampstands take over
+/// from it in the Heikhal, the scribe's lamp in the chamber — a page is never
+/// quite silent (Gloire, 25 December 2026: « le son du feu doit être
+/// contextuel, son niveau aussi »).
+pub fn hearing(pose: Pose) -> Hearing {
+    let eye = pose.eye;
+    let altar = [0.0, house::ALTAR_TOP + 0.5, house::ALTAR_Z];
+    let indoors = smoothstep(0.0, 9.0, -eye[2]);
+    let chamber = smoothstep(8.8, 10.0, eye[0]);
+    let muffled = indoors.max(0.75 * chamber);
+    let fire = (1.0 - 0.42 * smoothstep(2.5, 20.0, distance(eye, altar)))
+        * (1.0 - 0.88 * indoors)
+        * (1.0 - 0.6 * chamber);
+    let nearest = sanctuary::lamps()
+        .iter()
+        .map(|[x, y, z, _]| distance(eye, [*x, *y, *z]))
+        .fold(f32::INFINITY, f32::min);
+    let lamps = 0.32 * (1.0 - smoothstep(0.8, 8.0, nearest));
+    let ahead = flat(sub(pose.look, eye));
+    let towards = flat(sub(altar, eye));
+    // Full to one side only at a distance: over the coals, it is all round.
+    let aside = smoothstep(0.8, 3.0, distance(eye, altar)) * (1.0 - 0.7 * muffled);
+    Hearing {
+        loud: (1.0 - (1.0 - fire) * (1.0 - lamps)).max(0.14),
+        side: (towards[2] * -ahead[0] + towards[0] * ahead[2]) * -aside,
+        muffled,
     }
 }
 
@@ -827,102 +959,204 @@ mod tests {
         false
     }
 
-    #[test]
-    fn each_page_stands_in_its_room() {
-        assert_eq!(Room::of("/fr"), Room::Court);
-        assert_eq!(Room::of("/en/"), Room::Court);
-        assert_eq!(Room::of("/fr/why"), Room::Heikhal);
-        assert_eq!(Room::of("/he/what-ont-is-not"), Room::Ulam);
-        for page in ["app", "privacy", "terms", "support", "accessibility"] {
-            assert_eq!(Room::of(&format!("/fr/{page}")), Room::Lishkah);
+    const PAGES: [(&str, Room); 8] = [
+        ("", Room::Court),
+        ("why", Room::Heikhal),
+        ("what-ont-is-not", Room::Ulam),
+        ("app", Room::Lishkah),
+        ("privacy", Room::Veil),
+        ("terms", Room::Pillar),
+        ("support", Room::Sea),
+        ("accessibility", Room::Steps),
+    ];
+
+    fn homepage(aspect: f32, approach: f32, travel: f32, stop: f32) -> Pose {
+        house::pose_at(
+            aspect,
+            house::Shot {
+                approach,
+                travel,
+                stop,
+                sway: [0.0; 2],
+            },
+        )
+    }
+
+    /// Everywhere a walk may start from or lead to: each page at its top and
+    /// at its foot, the homepage from its view to its last stop, the inside
+    /// « Entrer » leads to, and the Devir.
+    fn places() -> Vec<(String, Pose)> {
+        let mut all = Vec::new();
+        for (page, room) in PAGES.into_iter().skip(1) {
+            for p in [0.0, 0.5, 1.0] {
+                all.push((format!("{page} at {p}"), rest(room, p)));
+            }
         }
+        for aspect in [0.46, 0.75, 1.6, 2.2] {
+            all.push((format!("home {aspect}"), homepage(aspect, 0.0, 0.0, -1.0)));
+        }
+        all.push(("inside".into(), homepage(1.6, 1.0, 1.0, -1.0)));
+        for stop in [0.0, 3.0, 6.0] {
+            all.push((format!("stop {stop}"), homepage(1.6, 1.0, 1.0, stop)));
+        }
+        all.push(("devir".into(), devir(1.6)));
+        all.push(("devir, phone".into(), devir(0.46)));
+        all
     }
 
     #[test]
-    fn every_walk_goes_through_doorways_and_never_through_a_wall() {
-        let rooms = [Room::Ulam, Room::Heikhal, Room::Lishkah];
-        let mut poses: Vec<Pose> = rooms
-            .iter()
-            .flat_map(|&r| [rest(r, 0.0), rest(r, 1.0)])
-            .collect();
-        poses.push(house::pose_at(
-            1.6,
-            house::Shot {
-                approach: 0.0,
-                travel: 0.0,
-                stop: -1.0,
-                sway: [0.0; 2],
-            },
-        ));
-        for stop in [-0.9_f32, 0.0, 3.0, 6.0] {
-            poses.push(house::pose_at(
-                1.6,
-                house::Shot {
-                    approach: 1.0,
-                    travel: 1.0,
-                    stop,
-                    sway: [0.0; 2],
-                },
-            ));
-        }
-        for a in &poses {
-            for b in &poses {
-                let walk = Walk::new(*a, *b, 0.0);
-                let mut last = walk.at(0.0, *b).eye;
-                for i in 1..=200 {
-                    let now = walk.duration * i as f64 / 200.0;
-                    let eye = walk.at(now, *b).eye;
-                    assert!(eye.iter().all(|v| v.is_finite()));
-                    assert!(
-                        !walls_between(last, eye),
-                        "{a:?} → {b:?} crosses a wall at {eye:?}"
-                    );
-                    last = eye;
-                }
-                let end = walk.at(walk.duration, *b);
-                assert!(distance(end.eye, b.eye) < 1e-3);
+    fn every_page_has_its_own_place() {
+        for (i, (page, room)) in PAGES.into_iter().enumerate() {
+            assert_eq!(Room::of(&format!("/fr/{page}")), room);
+            assert_eq!(Room::of(&format!("/he/{page}/")), room);
+            for (_, other) in PAGES.into_iter().skip(i + 1) {
+                assert_ne!(room, other);
             }
         }
     }
 
     #[test]
-    fn a_walk_keeps_clear_of_the_altar_and_the_pillars() {
-        let court = house::pose_at(
-            1.6,
-            house::Shot {
-                approach: 0.0,
-                travel: 0.0,
-                stop: -1.0,
-                sway: [0.0; 2],
-            },
-        );
-        let devir = devir(1.6);
-        let mut poses = vec![court, devir];
-        for room in [Room::Ulam, Room::Heikhal, Room::Lishkah] {
-            poses.push(rest(room, 0.0));
-            poses.push(rest(room, 1.0));
+    fn every_page_is_a_walk_away_from_every_other() {
+        for (from, a) in PAGES {
+            for (to, b) in PAGES {
+                if a == b {
+                    continue;
+                }
+                let pose = |room| match room {
+                    Room::Court => homepage(1.6, 0.0, 0.0, -1.0),
+                    room => rest(room, 0.0),
+                };
+                let walk = Walk::new(pose(a), pose(b), 0.0);
+                let length = walk.path.len() as f32 * GRAIN;
+                assert!(length > 2.5, "/{from} → /{to}: {length} m");
+                assert!(
+                    walk.duration <= LONGEST + 2.0 * TURNING,
+                    "/{from} → /{to}: {} s",
+                    walk.duration
+                );
+            }
         }
-        for from in &poses {
-            for to in &poses {
-                let (from, to) = (*from, *to);
-                let walk = Walk::new(from, to, 0.0);
-                for i in 0..=300 {
-                    let eye = walk.at(walk.duration * i as f64 / 300.0, to).eye;
-                    let altar = eye[0].abs() < house::ALTAR_HALF + 0.3
+    }
+
+    #[test]
+    fn no_walk_crosses_a_wall_an_altar_a_pillar_or_the_sea() {
+        for (from, a) in places() {
+            for (to, b) in places() {
+                let walk = Walk::new(a, b, 0.0);
+                let mut last = walk.at(0.0, b).eye;
+                for i in 1..=400 {
+                    let eye = walk.at(walk.duration * i as f64 / 400.0, b).eye;
+                    let here = format!("{from} → {to} at {eye:?}");
+                    assert!(eye.iter().all(|v| v.is_finite()), "{here}");
+                    assert!(!walls_between(last, eye), "a wall: {here}");
+                    let near = |x: f32, z: f32| (eye[0] - x).hypot(eye[2] - z);
+                    let altar = eye[1] < house::ALTAR_TOP + 0.35
+                        && eye[0].abs() < house::ALTAR_HALF + 0.3
                         && (eye[2] - house::ALTAR_Z).abs() < house::ALTAR_HALF + 0.3;
-                    assert!(!altar, "through the altar at {eye:?}");
-                    let golden = eye[0].abs() < sanctuary::ALTAR_HALF + 0.25
-                        && (eye[2] - sanctuary::ALTAR[2]).abs() < sanctuary::ALTAR_HALF + 0.25;
-                    assert!(!golden, "through the golden altar at {eye:?}");
+                    assert!(!altar, "the altar: {here}");
+                    let golden = eye[0].abs() < sanctuary::ALTAR_HALF + 0.2
+                        && (eye[2] - sanctuary::ALTAR[2]).abs() < sanctuary::ALTAR_HALF + 0.2;
+                    assert!(!golden, "the altar of gold: {here}");
                     for side in [-1.0_f32, 1.0] {
-                        let d = ((eye[0] - side * house::PILLAR_X).powi(2)
-                            + (eye[2] - house::PILLAR_Z).powi(2))
-                        .sqrt();
+                        let pillar = near(side * house::PILLAR_X, house::PILLAR_Z);
+                        assert!(pillar > house::PILLAR_RADIUS + 0.3, "a pillar: {here}");
+                    }
+                    let sea = near(house::SEA[0], house::SEA[1]);
+                    assert!(sea > 1.9, "the sea: {here}");
+                    // Into the scribe's chamber by its gate only.
+                    let [g0, g1] = sanctuary::LISHKAH_GATE;
+                    let wall = sanctuary::LISHKAH[0];
+                    if (last[0] - wall) * (eye[0] - wall) < 0.0 && eye[2] < 6.0 {
+                        assert!(eye[2] > g0 + 0.15 && eye[2] < g1 - 0.15, "the gate: {here}");
+                    }
+                    last = eye;
+                }
+                let end = walk.at(walk.duration, b);
+                assert!(distance(end.eye, b.eye) < 1e-3, "{from} → {to}");
+                let facing = dot(
+                    normalize(sub(end.look, end.eye)),
+                    normalize(sub(b.look, b.eye)),
+                );
+                assert!(facing > 0.98, "{from} → {to} ends looking elsewhere");
+            }
+        }
+    }
+
+    #[test]
+    fn no_walk_cuts_nor_goes_backwards_nor_spins() {
+        for (from, a) in places() {
+            for (to, b) in places() {
+                // Within one page the camera follows the scroll, not a walk.
+                if from.split(' ').next() == to.split(' ').next() {
+                    continue;
+                }
+                let walk = Walk::new(a, b, 0.0);
+                let dt = 1.0 / 30.0;
+                let frames = (walk.duration / dt) as usize;
+                let mut last = walk.at(0.0, b);
+                assert!(distance(last.eye, a.eye) < 1e-2, "{from} → {to} jumps");
+                for i in 1..=frames {
+                    let pose = walk.at(i as f64 * dt, b);
+                    let here = format!("{from} → {to} at {:.1} s, {:?}", i as f64 * dt, pose.eye);
+                    let moved = sub(pose.eye, last.eye);
+                    let speed = dot(moved, moved).sqrt() / dt as f32;
+                    assert!(speed < FLIGHT * 1.15, "a cut ({speed} m/s): {here}");
+                    let gaze = flat(sub(pose.look, pose.eye));
+                    if speed > 0.3 {
+                        let forwards = dot(flat(moved), gaze);
+                        assert!(forwards > -0.35, "backwards ({forwards}): {here}");
+                    }
+                    let before = flat(sub(last.look, last.eye));
+                    let turn = dot(before, gaze).clamp(-1.0, 1.0).acos().to_degrees() / dt as f32;
+                    assert!(turn < 260.0, "it spins ({turn}°/s): {here}");
+                    last = pose;
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn leaving_the_homepage_goes_the_way_of_entrer() {
+        let view = homepage(1.6, 0.0, 0.0, -1.0);
+        for room in [Room::Heikhal, Room::Ulam, Room::Lishkah, Room::Veil] {
+            let end = rest(room, 0.0);
+            let walk = Walk::new(view, end, 0.0);
+            let through_the_fire = (0..=600)
+                .map(|i| walk.at(walk.duration * i as f64 / 600.0, end).eye)
+                .any(|eye| house::burn_at(eye) > 0.3);
+            assert!(through_the_fire, "{room:?} is reached round the altar");
+        }
+    }
+
+    #[test]
+    fn coming_back_to_the_homepage_ends_on_its_view() {
+        for (page, room) in PAGES.into_iter().skip(1) {
+            for aspect in [0.46, 1.6] {
+                let view = homepage(aspect, 0.0, 0.0, -1.0);
+                let walk = Walk::new(rest(room, 1.0), view, 0.0);
+                assert!(walk.up, "{page}");
+                // The house is ahead before the text comes back over it.
+                let shown = walk.at(walk.duration * walk.reveal() as f64, view);
+                assert!(shown.look[2] < shown.eye[2], "{page}: text over the flight");
+            }
+        }
+    }
+
+    #[test]
+    fn a_walk_interrupted_anywhere_goes_on_from_there() {
+        let places = places();
+        for (from, a) in &places {
+            for (to, b) in &places {
+                let first = Walk::new(*a, *b, 0.0);
+                for part in [0.3, 0.7] {
+                    let here = first.at(first.duration * part, *b);
+                    for (third, c) in places.iter().step_by(6) {
+                        let next = Walk::new(here, *c, 0.0);
+                        let set_off = next.at(0.0, *c).eye;
+                        let arrived = next.at(next.duration, *c).eye;
                         assert!(
-                            d > house::PILLAR_RADIUS + 0.3,
-                            "through a pillar at {eye:?}, {:?} → {:?}",
-                            from.eye,
-                            to.eye
+                            distance(set_off, here.eye) < 1e-2 && distance(arrived, c.eye) < 1e-2,
+                            "{from} → {to}, turned to {third} at {part}"
                         );
                     }
                 }
@@ -931,13 +1165,48 @@ mod tests {
     }
 
     #[test]
-    fn a_walk_takes_its_time_but_not_too_long() {
-        let short = Walk::new(rest(Room::Heikhal, 0.0), rest(Room::Heikhal, 0.2), 0.0);
-        assert!((short.duration - SHORTEST).abs() < 1e-9);
-        let long = Walk::new(rest(Room::Lishkah, 0.0), rest(Room::Heikhal, 1.0), 0.0);
-        assert!(long.duration <= LONGEST + TURNING && long.duration > SHORTEST);
+    fn a_page_that_settles_elsewhere_is_told() {
+        let walk = Walk::new(rest(Room::Ulam, 0.0), rest(Room::Heikhal, 0.0), 0.0);
+        assert!(!walk.strays(rest(Room::Heikhal, 0.1)));
+        assert!(walk.strays(rest(Room::Heikhal, 1.0)));
+    }
+
+    #[test]
+    fn the_fire_is_heard_from_everywhere_and_loudest_over_the_altar() {
+        let over = hearing(Pose {
+            eye: [0.0, 2.05, 4.0],
+            look: [0.0, 2.0, -4.0],
+        });
+        assert!(over.loud > 0.97 && over.muffled == 0.0);
+        for (place, pose) in places() {
+            let h = hearing(pose);
+            assert!(h.loud >= 0.14 && h.loud < over.loud, "{place}: {h:?}");
+            assert!(h.side.abs() <= 1.0, "{place}: {h:?}");
+        }
+        // The court hears the altar; the chamber less; the Ulam less still.
+        let loud = |room| hearing(rest(room, 0.0)).loud;
+        assert!(loud(Room::Pillar) > loud(Room::Lishkah));
+        assert!(loud(Room::Lishkah) > loud(Room::Ulam));
+        // The Heikhal has its own lamps.
+        assert!(loud(Room::Heikhal) > loud(Room::Ulam));
+        // The altar stands to the right of whoever faces the sea from it, and
+        // the walls take the edge off.
+        let sea = hearing(Pose {
+            eye: [-2.4, 1.75, 4.0],
+            look: [-2.4, 1.7, -4.0],
+        });
+        assert!(sea.side > 0.3, "{sea:?}");
+        assert!(hearing(rest(Room::Heikhal, 0.0)).muffled > 0.9);
+    }
+
+    #[test]
+    fn a_walk_keeps_a_walker_s_pace() {
         // At a walking pace: some fifteen seconds across the court, not three.
-        assert!(long.duration > 12.0, "{}", long.duration);
+        let long = Walk::new(rest(Room::Lishkah, 0.0), rest(Room::Heikhal, 1.0), 0.0);
+        assert!(long.duration > 15.0, "{}", long.duration);
+        let indoors = Walk::new(rest(Room::Heikhal, 0.0), rest(Room::Veil, 0.0), 0.0);
+        let pace = indoors.path.len() as f32 * GRAIN / indoors.duration as f32;
+        assert!(pace < PACE * 1.05, "{pace}");
     }
 
     #[test]
@@ -951,37 +1220,6 @@ mod tests {
                 (1.0, 1.0),
                 "aspect {aspect}"
             );
-        }
-    }
-
-    #[test]
-    fn no_walk_flies_to_the_homepage_view() {
-        let view = house::pose_at(
-            1.6,
-            house::Shot {
-                approach: 0.0,
-                travel: 0.0,
-                stop: -1.0,
-                sway: [0.0; 2],
-            },
-        );
-        assert!(aerial(&view));
-        for room in [Room::Ulam, Room::Heikhal, Room::Lishkah] {
-            for (from, to) in [(view, rest(room, 0.0)), (rest(room, 0.0), view)] {
-                let walk = Walk::new(from, to, 0.0);
-                for i in 0..=400 {
-                    let now = walk.duration * i as f64 / 400.0;
-                    let eye = walk.at(now, to).eye;
-                    // Either the view itself, or a walker's height: never between.
-                    let at_view = distance(eye, view.eye) < 1e-3;
-                    assert!(at_view || eye[1] < 2.0, "flying at {eye:?}");
-                    if at_view && i > 0 && i < 400 {
-                        // The cut happens in the dark.
-                        let mid = walk.shown(now);
-                        assert!(mid < 1.0, "a visible cut at {now}");
-                    }
-                }
-            }
         }
     }
 
@@ -1009,8 +1247,7 @@ mod tests {
         let heikhal = rest(Room::Heikhal, 0.0);
         let inward = Walk::new(court, heikhal, 0.0);
         let outward = Walk::new(heikhal, court, 0.0);
-        assert_eq!(inward.way, Way::In);
-        assert_eq!(outward.way, Way::Out);
+        assert!(inward.inward && !outward.inward);
         // Down the Ulam, the two take the two sides of the aisle.
         let side = |w: &Walk, end: Pose| {
             (0..=400)
@@ -1025,6 +1262,7 @@ mod tests {
             "same side: {a} and {b}"
         );
         // It turns round on the spot before it moves.
+        assert!(outward.turn > 0.0);
         let turning = outward.at(outward.duration * outward.turn as f64 * 0.5, court);
         assert!(
             distance(turning.eye, heikhal.eye) < 1e-3,

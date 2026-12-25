@@ -45,6 +45,10 @@ pub(super) const TEXTURES: [&str; 6] = [
     "temple-floor-relief.webp",
 ];
 
+/// The anchor of what stands behind the door: the homepage's, and « Entrer »'s
+/// from every other page.
+pub const INSIDE: &str = "aujourd-hui";
+
 #[component]
 pub fn Door(
     /// L'ancre du bloc enveloppé — c'est vers elle que pointe « Entrer ».
@@ -178,7 +182,21 @@ mod crossing {
 
         event.prevent_default();
 
+        // Transitions cut (`temple_controls.rs`): inside at once.
+        if !crate::interface::design::door_gl::walks() {
+            if let Some(y) = arrival(&window, &element) {
+                apply(&window, y);
+            }
+            return;
+        }
+
         let origin = window.scroll_y().unwrap_or(0.0);
+        // From farther in, the page would roll back and the eye with it:
+        // walk there instead, facing the way.
+        let past = arrival(&window, &element).is_some_and(|y| origin > y + 40.0);
+        if past && crate::interface::design::door_gl::walk_back_inside() {
+            return;
+        }
         let Some(clock) = window.performance() else {
             return;
         };

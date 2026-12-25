@@ -2351,6 +2351,14 @@
     "ja": "現代の翻訳者たちはヘブライ語に立ち返ります。真剣に、誠実に。けれども彼らが書く言語では、宗教の語は西洋の宣教を通って届いたもので、千年にわたる教会ラテン語が決めた意味を運んでいます。「魂」「罪」「義」「永遠」「陰府」「天使」「祭司」「祝福」：どの語も、すでに決まった形で届きます。訳す人は正しい語を選びます。その語がもう正しくない言語の中で。",
     "zh-Hans": "现代译者回到希伯来文，认真而诚实。但他们写作所用的语言里，宗教词语是经由西方传教来到的，带着一千年教会拉丁语所定下的意思。“灵魂”“罪”“义”“永远”“阴间”“天使”“祭司”“祝福”：每一个到来时都已经定了型。译者在一种词语已不再准确的语言里，挑选准确的词。"
   },
+  "Les transitions entre les pages": {
+    "en": "The transitions between pages",
+    "es": "Las transiciones entre páginas",
+    "de": "Die Übergänge zwischen den Seiten",
+    "he": "המעברים בין הדפים",
+    "ja": "ページ間の移動",
+    "zh-Hans": "页面之间的过渡"
+  },
   "Les {0} intraduisibles, avec leur champ complet": {
     "en": "The {0} untranslatables, each with its full field",
     "es": "Los {0} intraducibles, con su campo completo",
@@ -3190,6 +3198,22 @@
     "he": "תרגום בעבודה",
     "ja": "翻訳中",
     "zh-Hans": "翻译中"
+  },
+  "Transitions": {
+    "en": "Transitions",
+    "es": "Transiciones",
+    "de": "Übergänge",
+    "he": "מעברים",
+    "ja": "画面移動",
+    "zh-Hans": "过渡"
+  },
+  "Transitions coupées": {
+    "en": "Transitions off",
+    "es": "Transiciones apagadas",
+    "de": "Übergänge aus",
+    "he": "מעברים כבויים",
+    "ja": "画面移動なし",
+    "zh-Hans": "过渡已关闭"
   },
   "Trois des neuf catégories de l'étiquette d'Apple sont déclarées, et chacune repose sur un relevé dans le code, pas sur une impression.": {
     "en": "Three of the nine categories on Apple's label are declared, and each rests on a check in the code, not on an impression.",
