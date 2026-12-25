@@ -2,15 +2,17 @@
 //! the temple goes by at the pace the scroll gives it (Gloire, 25 December
 //! 2026: « dès que tu appuies sur le bouton, le scroll doit être maintenu »).
 //!
-//! **The pace is « Entrer »'s.** The camera is driven by the scroll, so the
-//! scroll's speed is the walk's: « Entrer » covers two screens in 4.2 s
-//! (`door.rs`), a pace Gloire chose for the same ground. Held, the button goes
-//! at it, steadily — any change of speed would be a change in the walk.
+//! **Half « Entrer »'s pace.** The camera is driven by the scroll, so the
+//! scroll's speed is the walk's. « Entrer » covers two screens in 4.2 s
+//! (`door.rs`) — a click that takes one somewhere; holding the button is a
+//! walk, and at « Entrer »'s pace it was too fast (Gloire, 25 December 2026:
+//! « trop rapide le scroll »). One screen in 4.2 s, then, and steadily — any
+//! change of speed would be a change in the walk.
 //! It sets off over a third of a second, and stops over as long: a jolt of the
 //! scroll is a jolt of the camera.
 //!
 //! Under the menu's two strokes on a phone or a tablet; on a wide screen,
-//! where the navigation stands in the margin, at the foot of that margin.
+//! under the navigation that stands in the margin.
 //! Only where the temple is (`html.temple`), and not while it walks between
 //! two pages: there, nothing is the reader's to scroll.
 
@@ -66,9 +68,9 @@ pub fn HoldToScroll() -> impl IntoView {
     }
 }
 
-/// Screens a second: « Entrer »'s two screens in 4.2 s.
+/// Screens a second: one screen in « Entrer »'s 4.2 s.
 #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
-const SCREENS_PER_SECOND: f64 = 2.0 / 4.2;
+const SCREENS_PER_SECOND: f64 = 1.0 / 4.2;
 /// Seconds to reach that pace, and to come to a stop.
 #[cfg_attr(not(feature = "hydrate"), allow(dead_code))]
 const RAMP: f64 = 0.35;
@@ -189,7 +191,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn it_sets_off_and_stops_over_the_ramp_and_holds_entrer_s_pace_between() {
+    fn it_sets_off_and_stops_over_the_ramp_and_holds_half_entrer_s_pace_between() {
         let frame = 1.0 / 120.0;
         let mut speed = 0.0;
         let mut seconds = 0.0;
@@ -216,7 +218,7 @@ mod tests {
             (seconds - RAMP).abs() < 2.0 * frame,
             "stopped in {seconds} s"
         );
-        // « Entrer »: two screens in 4.2 s.
-        assert!((SCREENS_PER_SECOND * 4.2 - 2.0).abs() < 1e-9);
+        // Half « Entrer »'s two screens in 4.2 s.
+        assert!((SCREENS_PER_SECOND * 4.2 - 1.0).abs() < 1e-9);
     }
 }
