@@ -118,6 +118,9 @@ pub fn SideBar() -> impl IntoView {
 }
 
 #[cfg(feature = "hydrate")]
+pub use browser::close as close_menu;
+
+#[cfg(feature = "hydrate")]
 mod browser {
     use std::time::Duration;
 
@@ -232,7 +235,20 @@ mod browser {
         }
     }
 
+    thread_local! {
+        static OPEN: std::cell::Cell<Option<RwSignal<bool>>> = const { std::cell::Cell::new(None) };
+    }
+
+    /// Closes the list, for whoever takes a click before the bar hears it.
+    pub fn close() {
+        if let Some(open) = OPEN.get() {
+            open.set(false);
+        }
+    }
+
     pub fn follow(bar: Bar, left: RwSignal<bool>, open: RwSignal<bool>) {
+        // `App` mounts the bar once: the signal outlives every caller.
+        OPEN.set(Some(open));
         Effect::new(move |_| {
             if storage()
                 .and_then(|s| s.get_item(KEY).ok().flatten())

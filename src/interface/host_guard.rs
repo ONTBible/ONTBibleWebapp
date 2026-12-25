@@ -64,6 +64,10 @@ pub fn install() {
             }
             event.prevent_default();
             event.stop_immediate_propagation();
+            // Nor does the menu see it: it stayed open over the whole walk to
+            // the ark, and an iPhone showed a list frozen for half a minute
+            // (Gloire, 25 December 2026).
+            crate::interface::design::close_menu();
             let address = format!("{}{href}", wanted.origin());
             // The temple's own listener comes after this one and never sees
             // the click: from the showcase, « Lire » opened the webapp at once,
