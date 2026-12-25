@@ -91,7 +91,13 @@ pub fn Entry() -> impl IntoView {
                         };
                         let description = if distinct_rendering {
                             format!(
-                                "{}{quoted_hebrew}{cited_rendering}. Un intraduisible hébreu de La Bible ONT : ce qu'il porte{cited_occurrences}.",
+                                "{}{quoted_hebrew}{cited_rendering}. Un {} de La Bible ONT : ce qu'il porte{cited_occurrences}.",
+                                e.title,
+                                if e.marked { "intraduisible hébreu" } else { "mot hébreu" },
+                            )
+                        } else if !e.marked && !e.is_name {
+                            format!(
+                                "{}{quoted_hebrew} — un mot hébreu que La Bible ONT traduit dans le corps du texte : ce qu'il porte{cited_occurrences}.",
                                 e.title,
                             )
                         } else {
@@ -109,6 +115,7 @@ pub fn Entry() -> impl IntoView {
                         let rendering = e.rendering.clone();
                         let forms = e.forms.clone();
                         let title = e.title.clone();
+                        let fixed = e.fixed;
 
                         view! {
                             // Le titre porte le rendu **et** le mot « hébreu ».
@@ -134,6 +141,8 @@ pub fn Entry() -> impl IntoView {
                                         e.title,
                                         if e.is_name {
                                             {crate::interface::lang::t("nom propre hébreu")}
+                                        } else if !e.marked {
+                                            {crate::interface::lang::t("mot hébreu")}
                                         } else {
                                             {crate::interface::lang::t("l'intraduisible hébreu")}
                                         }
@@ -162,7 +171,16 @@ pub fn Entry() -> impl IntoView {
                                 // chapeau, vingt lignes plus haut. Il manquait
                                 // ici — c'est le troisième endroit où l'espèce
                                 // se lit, et le seul qui ne la lisait pas.
-                                kicker=if e.is_name { "Nom propre" } else { "Intraduisible" }
+                                //
+                                // Et un mot **traduit** n'est pas un
+                                // intraduisible : il n'a pas de rappel. S'il est
+                                // du vocabulaire fixé, le chapeau le dit, dans
+                                // les mots de l'app (`TermSheet`).
+                                kicker=match (e.is_name, e.marked) {
+                                    (true, _) => crate::interface::lang::t("Nom propre"),
+                                    (false, true) => crate::interface::lang::t("Intraduisible"),
+                                    (false, false) => "",
+                                }
                                 title=title
                                 hebrew_title=true
                                 lede=Some(Box::new(move || {
@@ -192,6 +210,14 @@ pub fn Entry() -> impl IntoView {
                                                 view! {
                                                     <p class="text-lg italic text-accent text-pretty">
                                                         {composer(&rendering)}
+                                                    </p>
+                                                }
+                                            })}
+                                        {fixed
+                                            .then(|| {
+                                                view! {
+                                                    <p class="mt-2 text-sm text-ink-soft">
+                                                        {crate::interface::lang::t("Vocabulaire fixé — traduit dans le corps du texte")}
                                                     </p>
                                                 }
                                             })}

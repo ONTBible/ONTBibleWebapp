@@ -1634,6 +1634,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "行距",
     ]),
     // site
+    ("Intraduisible", [
+        "Untranslatable",
+        "Intraducible",
+        "Unübersetzbar",
+        "בלתי־מתורגם",
+        "翻訳不能語",
+        "不可译词",
+    ]),
+    // site
     ("Intraduisibles et noms propres hébreux", [
         "Untranslatables and Hebrew proper names",
         "Intraducibles y nombres propios hebreos",
@@ -3325,6 +3334,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ユーザー名",
         "用户名",
     ]),
+    // app
+    ("Nom propre", [
+        "Proper Name",
+        "Nombre propio",
+        "Eigenname",
+        "שם פרטי",
+        "固有名詞",
+        "专有名词",
+    ]),
     // site
     ("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohū wā-vohū|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux.", [
         "Naming is not labeling a thing already there. It is {{qāřāʾ|qaraʾ}}, the sovereign act par excellence: bringing into functional existence. What was {{tohū wā-vohū|tohu-wa-vohu}} in verse 2 enters its accomplished existence in verse 10, and nothing was manufactured in between.",
@@ -4756,6 +4774,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "カメラを向けてください",
         "用相机扫描",
     ]),
+    // app
+    ("Vocabulaire fixé — traduit dans le corps du texte", [
+        "Fixed vocabulary — translated in the body of the text",
+        "Vocabulario fijo: traducido en el cuerpo del texto",
+        "Festes Vokabular — im Grundtext übersetzt",
+        "אוצר מילים קבוע — מתורגם בגוף הטקסט",
+        "固定訳語 — 本文で翻訳されています",
+        "固定词汇——在正文中译出",
+    ]),
     // site
     ("VoiceOver", [
         "VoiceOver",
@@ -5232,6 +5259,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "malʾākh",
         "malʾākh（マㇽ゚アーッㇵ）",
         "malʾākh（玛勒阿¯赫）",
+    ]),
+    // site
+    ("mot hébreu", [
+        "Hebrew word",
+        "palabra hebrea",
+        "hebräisches Wort",
+        "מילה עברית",
+        "ヘブライ語の単語",
+        "希伯来词",
     ]),
     // site
     ("nom propre hébreu", [

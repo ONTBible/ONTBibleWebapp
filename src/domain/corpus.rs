@@ -450,6 +450,10 @@ pub struct LexiconEntry {
     /// pas.
     #[serde(rename = "marque")]
     pub marked: bool,
+    /// Vrai quand la table de traduction du vault (§3) **fixe** son rendu — voir
+    /// [`LexiconSummary::fixed`].
+    #[serde(rename = "fixe", default)]
+    pub fixed: bool,
     /// Vrai quand la fiche nomme un **Shem** — un porteur — et non un
     /// intraduisible.
     ///
@@ -498,6 +502,7 @@ impl LexiconSummary {
             rendering: self.rendering,
             forms: self.forms,
             marked: self.marked,
+            fixed: self.fixed,
             is_name: self.is_name,
             definition,
         }
