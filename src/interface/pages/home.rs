@@ -140,8 +140,8 @@ pub fn Home() -> impl IntoView {
 
             <Comparison
                 cross_reference="Be-reʾshit 1:1"
-                classic=SEGOND_1910
-                source=SEGOND_SOURCE
+                classic=crate::interface::lang::t(SEGOND_1910)
+                source=crate::interface::lang::t(SEGOND_SOURCE)
                 ont=bereshit_1_1()
             />
 
