@@ -251,6 +251,7 @@ fn shelve_the_text() {
             "hebrew",
             "rendering",
             "count",
+            "sourceSection",
         ],
     );
     let shemot = entries("shemot.json", &["lemma", "title"]);

@@ -480,6 +480,11 @@ pub struct LexiconSummary {
     pub rendering: String,
     pub forms: Vec<String>,
     pub marked: bool,
+    /// Vrai quand la table de traduction du vault (§3) **fixe** son rendu.
+    ///
+    /// Pas « tout ce qui n'est pas marqué » : les mots courants — *bayit*, *yom*
+    /// — ont une fiche sans que rien ne fixe leur rendu (ONTBibleApp#967).
+    pub fixed: bool,
     pub is_name: bool,
 }
 

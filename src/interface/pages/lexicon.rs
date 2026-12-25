@@ -92,7 +92,7 @@ impl Segment {
     fn guard(self, entry: &crate::api::SummaryDto) -> bool {
         match self {
             Segment::Marks => entry.marked,
-            Segment::Fixed => !entry.marked && !entry.is_name,
+            Segment::Fixed => entry.fixed,
             Segment::All => !entry.is_name,
             Segment::Shemot => entry.is_name,
         }
