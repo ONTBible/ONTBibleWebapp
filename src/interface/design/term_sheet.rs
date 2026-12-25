@@ -153,6 +153,14 @@ pub fn TermSheet() -> impl IntoView {
                         <p class="mt-2 text-ink">
                             {crate::interface::design::verse::composer(&e.rendering)}
                         </p>
+                        {e.fixed
+                            .then(|| {
+                                view! {
+                                    <p class="mt-1 text-sm text-ink-soft">
+                                        {crate::interface::lang::t("Vocabulaire fixé — traduit dans le corps du texte")}
+                                    </p>
+                                }
+                            })}
                         <div class="hebrew-interface mt-4 text-sm text-ink-soft">
                             <crate::interface::design::Blocks blocks=e.definition.clone() all_levels=true />
                         </div>

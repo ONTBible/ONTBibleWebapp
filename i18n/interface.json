@@ -1199,6 +1199,14 @@
     "ja": "**参照箇所**（「Be-reʾshit 3:7」など）と、どこで引っかかったかを書いてください。誤字、しっくりこない語、節と違うことを言っている注解。何でも受け付けます。",
     "zh-Hans": "请注明**经文出处**——“Be-reʾshit 3:7”——以及让您卡住的地方。错字、听起来不对的词、与该节经文说法不一的注解：都欢迎指出。"
   },
+  "Intraduisible": {
+    "en": "Untranslatable",
+    "es": "Intraducible",
+    "de": "Unübersetzbar",
+    "he": "בלתי־מתורגם",
+    "ja": "翻訳不能語",
+    "zh-Hans": "不可译词"
+  },
   "Intraduisibles et noms propres hébreux": {
     "en": "Untranslatables and Hebrew proper names",
     "es": "Intraducibles y nombres propios hebreos",
@@ -3894,6 +3902,14 @@
     "he": "malʾākh",
     "ja": "malʾākh（マㇽ゚アーッㇵ）",
     "zh-Hans": "malʾākh（玛勒阿¯赫）"
+  },
+  "mot hébreu": {
+    "en": "Hebrew word",
+    "es": "palabra hebrea",
+    "de": "hebräisches Wort",
+    "he": "מילה עברית",
+    "ja": "ヘブライ語の単語",
+    "zh-Hans": "希伯来词"
   },
   "nom propre hébreu": {
     "en": "Hebrew proper name",
