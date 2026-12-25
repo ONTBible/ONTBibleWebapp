@@ -308,7 +308,7 @@ pub fn Head(
         <Meta property="og:image:height" content="630" />
         <Meta
             property="og:image:alt"
-            content="Le Temple de nuit, le feu de l'autel allumé devant sa porte : « Le cosmos hébreu n'est pas une usine. C'est un Temple. »"
+            content="Le Temple de nuit, le feu de l'autel allumé devant sa porte. Le cosmos hébreu n'est pas une usine. C'est un Temple."
         />
 
         <Meta name="twitter:card" content="summary_large_image" />
