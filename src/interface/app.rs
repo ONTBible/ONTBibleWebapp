@@ -249,6 +249,12 @@ fn skin_script() -> String {
     // C'est la seconde échelle de l'app qui se multiplie au curseur du corps
     // (`--reading`), comme le Dynamic Type s'y multiplie là-bas.
     //
+    // **The text grows, not the room around it.** `data-ios-text` tells the
+    // sheet (« iOS text size, the way iOS applies it », `main.css`) to hold
+    // spacing, buttons and the tab bar, and to grow titles by points as iOS
+    // does. Without it every `rem` grew alike, and Gloire saw the webapp
+    // oversized on his iPhone (25 December 2026).
+    //
     // **The webapp only** (`app.` host). On the vitrine Gloire saw everything
     // too big at his iOS text size (25 December 2026): menu on three lines,
     // the first screen overflowing, the verse of the day at 32 px where the
@@ -262,7 +268,8 @@ fn skin_script() -> String {
          document.documentElement.appendChild(s);\
          var t=parseFloat(getComputedStyle(s).fontSize);s.remove();\
          if(t>0){{var k=Math.min(Math.max(t/17,0.75),3.2);\
-         if(k!==1)document.documentElement.style.fontSize=(k*100)+'%';}}}}\
+         if(k!==1){{document.documentElement.style.fontSize=(k*100)+'%';\
+         document.documentElement.setAttribute('data-ios-text','');}}}}}}\
          }}catch(e){{}}\
          try{{var o=JSON.parse(localStorage.getItem('ont.lecture')||'{{}}'),\
          r=document.documentElement,n=+o.corps;\
@@ -757,6 +764,10 @@ mod skin_tests {
             .find("/^app\\./.test(location.hostname)")
             .expect("the iOS text size must stay bounded to the webapp host");
         assert!(host < measure, "the host guard must precede the measure");
+        assert!(
+            script.contains("data-ios-text"),
+            "the sheet can no longer tell the reader's text size apart: margins and bars would grow with the text"
+        );
         assert!(
             script.contains("/17"),
             "le rapport se prend à 17 px, la valeur d'iOS au réglage par défaut : \

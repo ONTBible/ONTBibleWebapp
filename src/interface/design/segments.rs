@@ -14,6 +14,11 @@ use leptos::prelude::*;
 /// livres non traduits : **l'ampleur est le propos**, et elle ne se lit que si
 /// on la voit.
 ///
+/// ## What does not fit scrolls, whole
+///
+/// `ONTSegments` never breaks a label: the row fits, or it scrolls. At Gloire's
+/// text size the site cut « Intradui / sibles » in two (25 December 2026).
+///
 /// ## Le curseur glisse, il ne clignote pas
 ///
 /// Le fond du segment choisi se déplace avec le ressort de l'app — c'est ce
@@ -35,7 +40,7 @@ where
         <div
             role="radiogroup"
             aria-label=name
-            class="mb-6 flex rounded-full border border-hairline/60 bg-surface/60 p-1"
+            class="horizontal-rail mb-6 flex overflow-x-auto rounded-full border border-hairline/60 bg-surface/60 p-1"
         >
             {parts
                 .into_iter()
@@ -54,7 +59,7 @@ where
                             // cent. Le dépassement ne se remarque pas ; c'est
                             // son absence qui se remarque.
                             class=move || {
-                                let base = "segment flex-1 rounded-full px-3 py-1.5 font-heading text-[0.78rem] leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+                                let base = "segment min-w-max flex-1 whitespace-nowrap rounded-full px-3 py-1.5 font-heading text-[0.78rem] leading-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
                                 // **L'aplat de marque, pas un voile.** Relevé
                                 // le 10 décembre 2026 en mettant quatre pages
                                 // côte à côte avec l'app sur iPad : elle peint

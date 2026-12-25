@@ -1307,7 +1307,7 @@ fn TabBar() -> impl IntoView {
                                         // celles du ressort.
                                         let base = "tab flex flex-col items-center gap-1 \
                                                     rounded-full px-1 py-1.5 font-heading \
-                                                    text-[0.72rem] leading-none no-underline";
+                                                    text-[11.5px] leading-none no-underline";
                                         if active() {
                                             format!("{base} bg-ink/10 text-brand-ink")
                                         } else {
