@@ -1,7 +1,7 @@
 use leptos::prelude::*;
 use leptos_router::components::A;
 
-use crate::interface::design::image;
+use crate::interface::design::{image, traverse, INSIDE};
 
 /// L'en-tête — la marque, puis la navigation.
 ///
@@ -54,6 +54,26 @@ pub fn Header(
     #[prop(optional, into)]
     class: Option<&'static str>,
 ) -> impl IntoView {
+    // « Entrer », between « Lire » and « Le pourquoi »: into the temple from
+    // any page of the showcase (Gloire, 25 December 2026). On the homepage it
+    // is the hero's own button; elsewhere the address leads there and the
+    // temple walks in (`door_gl.rs`, `hold_inside`). A plain anchor: the
+    // router's `A` would call it the current page all over the homepage. Not
+    // in the reader, which has no temple behind it.
+    let path = leptos_router::hooks::use_location()
+        .pathname
+        .get_untracked();
+    let enter = (!crate::domain::reading::is_reader(&path)).then(|| {
+        view! {
+            <a
+                href=format!("{}#{INSIDE}", crate::interface::lang::href("/fr"))
+                on:click=traverse(INSIDE)
+                class=LINK
+            >
+                {crate::interface::lang::t("Entrer")}
+            </a>
+        }
+    });
     view! {
         <header class=move || {
             format!(
@@ -163,6 +183,7 @@ pub fn Header(
                 // (Gloire): it is reached from inside the reader, where the
                 // webapp's own tab bar carries it.
                 <A href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) attr:class=LINK>{crate::interface::lang::t("Lire")}</A>
+                {enter}
                 <A href=crate::interface::lang::href("/fr/why") attr:class=LINK>{crate::interface::lang::t("Le pourquoi")}</A>
                 <A href=crate::interface::lang::href("/fr/what-ont-is-not") attr:class=LINK>{crate::interface::lang::t("Ce que l'ONT n'est pas")}</A>
                 <A href=crate::interface::lang::href("/fr/app") attr:class=LINK>{crate::interface::lang::t("L'app")}</A>

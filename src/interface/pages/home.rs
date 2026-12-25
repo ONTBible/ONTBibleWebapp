@@ -4,7 +4,7 @@ use crate::api::verse_of_the_day;
 use crate::interface::design::rich;
 use crate::interface::design::{
     image, traverse, Block, Button, Comparison, DeviceShowcase, Door, FeatureCard, FeatureCards,
-    Hero, LevelsLegend, Portrait, SectionTitle, Stats, VerseOfTheDayCard,
+    Hero, LevelsLegend, Portrait, SectionTitle, Stats, VerseOfTheDayCard, INSIDE,
 };
 use crate::interface::head::Head;
 use crate::interface::lang::{count, t, t_key, t_with};
@@ -57,9 +57,9 @@ pub fn Home() -> impl IntoView {
             // YouVersion open on their product.
             <div class="flex flex-wrap justify-center gap-4">
                 <Button
-                    href="#aujourd-hui"
+                    href=format!("#{INSIDE}")
                     principal=true
-                    on_click=Callback::new(traverse("aujourd-hui"))
+                    on_click=Callback::new(traverse(INSIDE))
                 >
                     {t("Entrer")}
                 </Button>
@@ -81,7 +81,7 @@ pub fn Home() -> impl IntoView {
         // Elle ne le cache pas pour autant — il est ici, dans le HTML du
         // serveur, à sa place dans le document. Sans la porte, il est
         // simplement là.
-        <Door id="aujourd-hui">
+        <Door id=INSIDE>
         <Block light=true>
             <SectionTitle number="I" title=t("Aujourd'hui") />
 

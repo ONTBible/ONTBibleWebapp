@@ -745,6 +745,23 @@ void main() {
       float flicker = 0.82 + 0.1 * sin(uTime * 11.0) + 0.08 * sin(uTime * 23.0 + 4.1);
       c += brdf(n, v, normalize(l), albedo, rough, metal) * WARM * 46.0 * flicker / (1.0 + d2);
     }
+    // The braziers of the great court: the nearest along the colonnade, its
+    // light gone before the next one's begins — two unequal reflections
+    // meeting drew an edge across the paving —, and the pair by the gate.
+    if (p.z > 1.0) {
+      float s = p.x < 0.0 ? -1.0 : 1.0;
+      float at = 10.0 + 12.0 * clamp(floor((p.z - 4.0) / 12.0), 0.0, 2.0);
+      float reach = (1.0 - smoothstep(2.5, 6.0, abs(p.z - at))) * smoothstep(0.0, 6.0, abs(p.x));
+      for (int i = 0; i < 3; i++) {
+        vec3 b = i == 0 ? vec3(s * 12.6, 1.25, at) : vec3(i == 1 ? -4.6 : 4.6, 1.25, 36.6);
+        vec3 l = b - p;
+        float d2 = dot(l, l);
+        if (d2 > 400.0) continue;
+        float beat = 0.84 + 0.1 * sin(uTime * 10.0 + b.z) + 0.06 * sin(uTime * 21.0 + b.x);
+        float fall = (i == 0 ? reach : 1.0) * (1.0 - smoothstep(200.0, 400.0, d2)) / (1.0 + d2);
+        c += brdf(n, v, l * inversesqrt(d2), albedo, rough, metal) * WARM * 62.0 * beat * fall;
+      }
+    }
   }
   c += albedo * (reg == 1 ? vec3(0.006, 0.004, 0.006) : reg == 0 ? vec3(0.05, 0.03, 0.045) : vec3(0.0));
 
@@ -768,7 +785,7 @@ void main() {
   // The far mountains: a silhouette, lit at the ridge by the night sky, the
   // farther range paler — the way distance reads.
   if (vMat == 7) {
-    float far = smoothstep(40.0, 60.0, -p.z);
+    float far = smoothstep(40.0, 60.0, abs(p.z));
     float up = smoothstep(GROUND, 16.0, p.y);
     c = mix(lin(vec3(0.07, 0.03, 0.045)), lin(vec3(0.22, 0.11, 0.16)), up * up * (0.5 + 0.5 * far));
     // Grain of rock and scree, so a range is not a cut-out.
@@ -801,7 +818,11 @@ void main() {
     // Wide enough for the whole façade and its parapet, seen from the
     // forecourt on arrival; beyond, the night of the page.
     float r = length(vec3(p.x * 0.9, (p.y - 3.0) * 0.8, p.z * 0.7));
-    c = mix(night, c, exp(-pow(r / 10.5, 2.0)));
+    float seen = exp(-pow(r / 10.5, 2.0));
+    // The great court is lit by its own fires, and fades with the distance.
+    float court = max(smoothstep(6.0, 9.0, p.z), smoothstep(9.2, 11.5, abs(p.x)))
+                * exp(-distance(p, uCam) * 0.026);
+    c = mix(night, c, max(seen, court));
   }
 
   // The air of the Devir, lit: the light gathered along the line of sight,
@@ -854,6 +875,20 @@ vec4 lampFlame(vec3 p, vec3 nLocal) {
   vec3 view = normalize(uCam - p);
   float facing = smoothstep(0.08, 0.5, abs(dot(nLocal, view)));
   float flicker = 0.9 + 0.1 * sin(uTime * 13.0 + seed);
+  if (half_ > 0.1) {
+    // A brazier of the great court: a fire and not a lamp — torn by its own
+    // rise, orange where it thins, in the altar's colours.
+    float rise = uTime * 2.4;
+    float torn = valueNoise(vec3(x * 1.7 + seed, t * 3.0 - rise, seed)) * 0.65
+               + valueNoise(vec3(x * 4.0, t * 7.0 - rise * 1.8, seed + 4.0)) * 0.35;
+    float edge = across / half_ + (torn - 0.5) * 1.3 * clamp(t, 0.0, 1.0);
+    float shape = 0.95 * pow(clamp(1.0 - t, 0.0, 1.0), 0.7) * smoothstep(-0.2, 0.15, t);
+    float d = (1.0 - abs(edge) / max(shape, 0.001)) * (0.5 + 0.9 * torn) - max(t, 0.0) * 0.4;
+    float hot = clamp(d * 1.8, 0.0, 1.0);
+    vec3 col = mix(vec3(0.75, 0.16, 0.04), vec3(1.0, 0.42, 0.08), smoothstep(0.04, 0.45, hot));
+    col = mix(col, vec3(1.0, 0.74, 0.36), smoothstep(0.5, 0.95, hot));
+    return vec4(col * 2.6 * flicker * smoothstep(0.0, 0.3, d) * facing * smoothstep(-0.05, 0.1, t), 0.0);
+  }
   return vec4(fire * 7.0 * flicker * body * facing * smoothstep(-0.12, 0.02, t), 0.0);
 }
 
@@ -897,7 +932,10 @@ void main() {
   soft *= smoothstep(-0.02, 0.1 + 0.08 * n1, t);
   // Walking past an altar, its fire is seen from a step away, not through
   // the homepage's flight: close to, it would bloom the whole screen white.
-  float near = mix(1.0, mix(0.35, 1.0, smoothstep(1.5, 7.0, distance(uCam, p))), uWalk);
+  // And right against the eye a tongue thins out: what is left is the heat
+  // on the picture (`uBurn`), not a white screen.
+  float off = distance(uCam, p);
+  float near = mix(1.0, mix(0.35, 1.0, smoothstep(1.5, 7.0, off)) * smoothstep(0.3, 1.7, off), uWalk);
   outColor = vec4(fire * 4.2 * flicker * soft * near, 0.0);
 }
 "#;
@@ -1225,15 +1263,48 @@ const SHADOW: i32 = 1024;
 const BLOOM_LEVELS: usize = 6;
 
 thread_local! {
-    /// How far along the axis the eye stood at the last frame drawn — read
-    /// by the torch (`torch_gl.rs`), which grows as it passes the door.
-    static EYE: std::cell::Cell<Option<f32>> = const { std::cell::Cell::new(None) };
+    /// Where the eye stood at the last frame drawn — read by the torch
+    /// (`torch_gl.rs`), which grows as it passes the door, and by the fire's
+    /// sound (`fire_sound_audio.rs`), which comes from where the altar is.
+    static EYE: std::cell::Cell<Option<Pose>> = const { std::cell::Cell::new(None) };
+    /// Whether a change of page is a walk; the reader may do without
+    /// (`temple_controls.rs`).
+    static WALKS: std::cell::Cell<bool> = const { std::cell::Cell::new(true) };
+}
+
+/// Whether the reader takes the walks from room to room.
+pub fn walks() -> bool {
+    WALKS.with(std::cell::Cell::get)
+}
+
+/// The reader's choice. Turned off in the middle of a walk, the walk is over.
+pub fn set_walks(on: bool) {
+    WALKS.with(|w| w.set(on));
+    if on {
+        return;
+    }
+    if let Some(renderer) = STANDING.with_borrow(std::rc::Weak::upgrade) {
+        renderer.arrive();
+    }
+}
+
+/// « Entrer », pressed from farther in the house: back to its door on foot.
+/// Whether the walk is taken.
+pub fn walk_back_inside() -> bool {
+    STANDING
+        .with_borrow(std::rc::Weak::upgrade)
+        .is_some_and(|renderer| renderer.walk_home(true))
+}
+
+/// Where the eye stands and looks, if the temple is drawing.
+pub fn standing() -> Option<Pose> {
+    EYE.with(std::cell::Cell::get)
 }
 
 /// Where the eye stands along the axis (the door at 0, the nave below it),
 /// if the temple is drawing.
 pub fn eye_depth() -> Option<f32> {
-    EYE.with(std::cell::Cell::get)
+    standing().map(|pose| pose.eye[2])
 }
 
 struct Part {
@@ -1363,7 +1434,7 @@ impl Light {
             glory: 0.0,
         };
         match room {
-            Room::Heikhal => Light {
+            Room::Heikhal | Room::Veil => Light {
                 inner: open,
                 haze: 0.7,
                 ..base
@@ -1381,6 +1452,13 @@ impl Light {
             Room::Ulam => Light {
                 sun: 0.4,
                 haze: 0.14,
+                ..base
+            },
+            // In the open: the haze stays low, the words stand over it.
+            Room::Pillar | Room::Sea | Room::Steps => Light {
+                sun: 0.4,
+                haze: 0.2,
+                lamp: 0.9,
                 ..base
             },
             Room::Court => base,
@@ -1416,10 +1494,12 @@ struct Page {
     /// What leans with the pointer: the hero's content, then each section's.
     leaning: Vec<web_sys::HtmlElement>,
     found: bool,
+    /// Asked for from the inside of the house: « Entrer », from another page.
+    inside: bool,
 }
 
 impl Page {
-    fn new(path: &str) -> Page {
+    fn new(path: &str, inside: bool) -> Page {
         Page {
             path: path.to_owned(),
             room: Room::of(path),
@@ -1427,6 +1507,7 @@ impl Page {
             sections: Vec::new(),
             leaning: Vec::new(),
             found: false,
+            inside,
         }
     }
 }
@@ -1455,6 +1536,7 @@ pub struct Renderer {
     devir: Part,
     lishkah: Part,
     lamp_flames: Part,
+    parvis: Part,
     veil: Part,
     building: Part,
     fires: Part,
@@ -1485,6 +1567,8 @@ pub struct Renderer {
     clock: Cell<f64>,
     /// How large the scene is drawn, from how fast it comes out.
     pace: RefCell<super::pace::Pace>,
+    /// When the scene last rose from the night, without a walk.
+    risen: Cell<f64>,
     /// What the shadow map holds: the leaves' angle under the sun, `None`
     /// within when there was no sun.
     shadowed: Cell<Option<Option<f32>>>,
@@ -1588,7 +1672,17 @@ pub fn install(canvas: HtmlCanvasElement) -> Option<Rc<Renderer>> {
                     return;
                 };
                 let target = anchor.target();
-                if !(target.is_empty() || target == "_self") || !leads_to_the_webapp(&anchor) {
+                if !(target.is_empty() || target == "_self") {
+                    return;
+                }
+                // The homepage's own address, from inside the house: out and
+                // up to its view, on foot — the page rolled back to its top
+                // drew the eye backwards through the door.
+                if leads_back_to_the_top(&anchor) && renderer.walk_home(false) {
+                    e.prevent_default();
+                    return;
+                }
+                if !leads_to_the_webapp(&anchor) {
                     return;
                 }
                 if renderer.leave_for(anchor.href()) {
@@ -1704,6 +1798,16 @@ fn placement(
     (approach as f32, progress as f32, stop as f32)
 }
 
+/// Whether a link is to the page one is on, and to nothing in particular in it.
+fn leads_back_to_the_top(anchor: &web_sys::HtmlAnchorElement) -> bool {
+    let Some(here) = web_sys::window().map(|w| w.location()) else {
+        return false;
+    };
+    anchor.hash().is_empty()
+        && here.host().is_ok_and(|host| host == anchor.host())
+        && here.pathname().is_ok_and(|path| path == anchor.pathname())
+}
+
 /// Whether this page was reached from the webapp.
 fn came_from_the_webapp() -> bool {
     let referrer = document().referrer();
@@ -1718,6 +1822,8 @@ fn came_from_the_webapp() -> bool {
         .is_some_and(crate::domain::reading::is_reader)
 }
 
+/// Seconds the scene takes to rise from the night where no walk led there.
+const RISING: f32 = 0.7;
 /// Seconds the night takes to fall before the webapp — `into-the-veil`'s.
 const NIGHTFALL: f64 = 0.9;
 
@@ -1825,8 +1931,9 @@ impl Renderer {
             devir: upload(&gl, &devir::holy_of_holies())?,
             lishkah: upload(&gl, &sanctuary::lishkah())?,
             lamp_flames: upload(&gl, &sanctuary::lamp_flames())?,
+            parvis: upload(&gl, &super::parvis_scene::parvis())?,
             veil: upload(&gl, &sanctuary::veil_half())?,
-            page: RefCell::new(Page::new("")),
+            page: RefCell::new(Page::new("", false)),
             active: Cell::new(false),
             moving: RefCell::new(None),
             last: Cell::new(None),
@@ -1855,13 +1962,15 @@ impl Renderer {
             numerals: RefCell::new(Vec::new()),
             clock: Cell::new(0.0),
             pace: RefCell::new(super::pace::Pace::default()),
+            risen: Cell::new(-10.0),
             shadowed: Cell::new(None),
         })
     }
 
     /// The page has changed: walk to its room, or stand down if it has none
-    /// (the webapp's pages, the administration).
-    pub fn navigate(self: &Rc<Self>, path: &str) {
+    /// (the webapp's pages, the administration). `inside` is « Entrer »: the
+    /// homepage, but past its door.
+    pub fn navigate(self: &Rc<Self>, path: &str, inside: bool) {
         let showcase = !crate::domain::reading::is_reader(path) && !path.starts_with("/admin");
         if !showcase {
             self.active.set(false);
@@ -1870,8 +1979,13 @@ impl Renderer {
         let first = self.page.borrow().path.is_empty();
         let changed = !first && self.page.borrow().path != path;
         let room = Room::of(path);
-        *self.page.borrow_mut() = Page::new(path);
-        let start = if first && came_from_the_webapp() {
+        *self.page.borrow_mut() = Page::new(path, inside && changed);
+        let start = if !walks() {
+            if changed {
+                self.risen.set(seconds());
+            }
+            None
+        } else if first && came_from_the_webapp() {
             // Back from the webapp: out of the Devir, through the veil.
             Some((
                 walk::devir(self.aspect()),
@@ -1888,7 +2002,7 @@ impl Renderer {
             None
         };
         if let Some((pose, light)) = start {
-            let end = self.rough_end(room);
+            let end = self.rough_end(room, inside);
             *self.moving.borrow_mut() = Some(Moving {
                 walk: Walk::new(pose, end, seconds()),
                 from: light,
@@ -1904,7 +2018,7 @@ impl Renderer {
     /// Goes through the veil to `href`. Whether the walk was taken — if not,
     /// the link should simply be followed.
     fn leave_for(self: &Rc<Self>, href: String) -> bool {
-        if !self.active.get() {
+        if !self.active.get() || !walks() {
             return false;
         }
         if self
@@ -1928,14 +2042,54 @@ impl Renderer {
         true
     }
 
+    /// On the homepage, back to its view — or, `inside`, to where « Entrer »
+    /// leads — walking there instead of rolling the page back. Whether it is
+    /// taken: only from past the door, and only if the reader takes the walks.
+    fn walk_home(&self, inside: bool) -> bool {
+        if !self.active.get() || !walks() || self.moving.borrow().is_some() {
+            return false;
+        }
+        if self.page.borrow().threshold.is_none() {
+            return false;
+        }
+        let Some((pose, light)) = self.last.get().filter(|(pose, _)| pose.eye[2] < 0.0) else {
+            return false;
+        };
+        *self.moving.borrow_mut() = Some(Moving {
+            walk: Walk::new(pose, self.rough_end(Room::Court, inside), seconds()),
+            from: light,
+            exit: None,
+            shown: false,
+        });
+        self.page.borrow_mut().inside = inside;
+        set_root_class("temple-transit", true);
+        if !inside {
+            if let Some(window) = web_sys::window() {
+                let options = web_sys::ScrollToOptions::new();
+                options.set_top(0.0);
+                options.set_behavior(web_sys::ScrollBehavior::Instant);
+                window.scroll_to_with_scroll_to_options(&options);
+            }
+        }
+        true
+    }
+
+    /// The walk under way is over: one is there, out of a short night.
+    fn arrive(&self) {
+        if let Some(m) = self.moving.borrow_mut().as_mut() {
+            m.walk.began = seconds() - m.walk.duration - walk::BEFORE_THE_ARK;
+            self.risen.set(seconds());
+        }
+    }
+
     /// Where a room's walk will end, roughly — enough to choose the way.
-    fn rough_end(&self, room: Room) -> Pose {
+    fn rough_end(&self, room: Room, inside: bool) -> Pose {
         match room {
             Room::Court => scene::pose_at(
                 self.aspect(),
                 scene::Shot {
-                    approach: 0.0,
-                    travel: 0.0,
+                    approach: if inside { 1.0 } else { 0.0 },
+                    travel: if inside { 1.0 } else { 0.0 },
                     stop: -1.0,
                     sway: [0.0, 0.0],
                 },
@@ -2009,6 +2163,29 @@ impl Renderer {
             *self.numerals.borrow_mut() = numerals;
             self.engrave();
         }
+    }
+
+    /// « Entrer » from another page: while one walks, the page under the scene
+    /// is brought to where its door stands wide open — unseen, the text is
+    /// out of the way until the walk ends. The scroll it is held at.
+    fn hold_inside(&self, window: &web_sys::Window, viewport: f64) -> Option<f64> {
+        let page = self.page.borrow();
+        let threshold = page.threshold.as_ref().filter(|_| page.inside)?.clone();
+        let scroll = window.scroll_y().unwrap_or(0.0);
+        let arrival = scroll + threshold.get_bounding_client_rect().bottom() - viewport;
+        if (arrival - scroll).abs() > 1.0 {
+            let options = web_sys::ScrollToOptions::new();
+            options.set_top(arrival);
+            options.set_behavior(web_sys::ScrollBehavior::Instant);
+            window.scroll_to_with_scroll_to_options(&options);
+        }
+        drop(page);
+        // Without a walk nothing tells when it is over: once the page has
+        // settled, the scroll is the reader's again.
+        if self.moving.borrow().is_none() && seconds() - self.risen.get() > RISING as f64 {
+            self.page.borrow_mut().inside = false;
+        }
+        window.scroll_y().ok()
     }
 
     /// The dust moves on its own, so the scene is drawn every frame while a
@@ -2269,6 +2446,7 @@ impl Renderer {
         }
         let gl = &self.gl;
         let aspect = w as f32 / h as f32;
+        let scroll = self.hold_inside(&window, viewport).unwrap_or(scroll);
         let (target, mut light, stop) = self.target(aspect, viewport, scroll, sway);
         let mut pose = target;
         let mut walking = false;
@@ -2294,7 +2472,6 @@ impl Renderer {
                     light.veil = veil;
                     light.glory = glory;
                     let after = now - m.walk.began - m.walk.duration;
-                    light.fade *= m.walk.shown(now);
                     // The night is the page's own (`main.css`), the very one
                     // the webapp rises from: the scene fading by itself went
                     // to the page's aubergine, and the colour stepped between
@@ -2306,17 +2483,32 @@ impl Renderer {
                         leave = Some(href.clone());
                     }
                 } else {
+                    // The page has settled somewhere else than foreseen —
+                    // scrolled, or restored where it was left: walk there
+                    // from here, not through a wall to it.
+                    if self.page.borrow().found
+                        && now - m.walk.began > 0.8
+                        && !m.walk.done(now)
+                        && m.walk.strays(target)
+                    {
+                        if let Some((here, lit)) = self.last.get() {
+                            m.walk = Walk::new(here, target, now);
+                            m.from = lit;
+                        }
+                    }
+                    let u = m.walk.progress(now);
                     pose = m.walk.at(now, target);
                     let settled = light;
                     light = m.from.mix(&settled, scene::smoothstep(0.15, 0.85, u));
-                    light.fade =
-                        light.fade.max((u * std::f32::consts::PI).sin()) * m.walk.shown(now);
+                    let under_way = m.walk.under_way(now);
+                    let ease = |from: f32, to: f32| from + (to - from) * under_way;
+                    light.fade = ease(light.fade, 1.0);
                     // Walking, the air stays clear: a haze lit by the sun
                     // washed the whole screen pale as one went in.
-                    light.haze = light.haze.min(0.35);
+                    light.haze = ease(light.haze, light.haze.min(0.35));
                     // And the oculus does not glare: at the porch's back,
                     // straight ahead of whoever goes in, it burned white.
-                    light.lamp = light.lamp.min(0.35);
+                    light.lamp = ease(light.lamp, light.lamp.min(0.35));
                     // Coming out of the Devir, the veil falls back and the
                     // light goes down behind the one who leaves.
                     if m.from.veil > 0.0 {
@@ -2324,6 +2516,7 @@ impl Renderer {
                     }
                     if u > m.walk.reveal() && !m.shown {
                         m.shown = true;
+                        self.page.borrow_mut().inside = false;
                         set_root_class("temple-transit", false);
                     }
                     if m.walk.done(now) {
@@ -2353,7 +2546,8 @@ impl Renderer {
         }
         self.last.set(Some((pose, light)));
         let eye = pose.eye;
-        EYE.with(|e| e.set(Some(eye[2])));
+        EYE.with(|e| e.set(Some(pose)));
+        light.fade *= scene::smoothstep(0.0, RISING, (now - self.risen.get()) as f32);
         if light.fade <= 0.0 {
             gl.bind_framebuffer(Gl::FRAMEBUFFER, None);
             gl.viewport(0, 0, w, h);
@@ -2488,6 +2682,7 @@ impl Renderer {
         p.scene.f1(gl, "uGlory", light.glory);
         for (part, model) in [
             (&self.building, scene::IDENTITY),
+            (&self.parvis, scene::IDENTITY),
             (&self.hall, scene::IDENTITY),
             (&self.columns, scene::IDENTITY),
             (&self.left, left),

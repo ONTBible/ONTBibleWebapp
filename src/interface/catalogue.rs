@@ -3020,6 +3020,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "现代译者回到希伯来文，认真而诚实。但他们写作所用的语言里，宗教词语是经由西方传教来到的，带着一千年教会拉丁语所定下的意思。“灵魂”“罪”“义”“永远”“阴间”“天使”“祭司”“祝福”：每一个到来时都已经定了型。译者在一种词语已不再准确的语言里，挑选准确的词。",
     ]),
     // site
+    ("Les transitions entre les pages", [
+        "The transitions between pages",
+        "Las transiciones entre páginas",
+        "Die Übergänge zwischen den Seiten",
+        "המעברים בין הדפים",
+        "ページ間の移動",
+        "页面之间的过渡",
+    ]),
+    // site
     ("Les {0} intraduisibles, avec leur champ complet", [
         "The {0} untranslatables, each with its full field",
         "Los {0} intraducibles, con su campo completo",
@@ -4341,6 +4350,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "תרגום בעבודה",
         "翻訳中",
         "翻译中",
+    ]),
+    // site
+    ("Transitions", [
+        "Transitions",
+        "Transiciones",
+        "Übergänge",
+        "מעברים",
+        "画面移動",
+        "过渡",
+    ]),
+    // site
+    ("Transitions coupées", [
+        "Transitions off",
+        "Transiciones apagadas",
+        "Übergänge aus",
+        "מעברים כבויים",
+        "画面移動なし",
+        "过渡已关闭",
     ]),
     // app
     ("Translittération et hébreu", [

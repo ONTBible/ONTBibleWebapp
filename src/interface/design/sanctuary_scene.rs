@@ -73,8 +73,9 @@ pub const ARMS: [f32; 3] = [0.17, 0.31, 0.45];
 const LAMP_FLAME: f32 = 0.024;
 
 /// Every small flame of the house: `[x, y, z, half]` — the seventy lamps of
-/// the ten lampstands, then the scribe's lamp.
-pub const LAMPS: usize = 71;
+/// the ten lampstands, then the scribe's lamp, then the braziers of the great
+/// court, two tongues each.
+pub const LAMPS: usize = 71 + 2 * super::parvis_scene::BRAZIERS.len();
 /// Where a lamp's pane carries `LAMP_TAG + n` in place of a material.
 pub const LAMP_TAG: usize = 32;
 
@@ -89,6 +90,17 @@ pub fn lamps() -> [[f32; 4]; LAMPS] {
     }
     let [x, y, z] = LISHKAH_LAMP;
     out[i] = [x, y, z, LAMP_FLAME * 1.15];
+    for [x, z] in super::parvis_scene::BRAZIERS {
+        for (aside, half) in [(-0.08, 0.27), (0.12, 0.2)] {
+            i += 1;
+            out[i] = [
+                x + aside,
+                super::parvis_scene::BRAZIER_TOP,
+                z + 0.6 * aside,
+                half,
+            ];
+        }
+    }
     out
 }
 
@@ -740,7 +752,6 @@ mod tests {
     #[test]
     fn seventy_lamps_and_the_scribes_burn_where_they_stand() {
         let all = lamps();
-        assert_eq!(all.len(), 71);
         for [x, y, z, _] in &all[..70] {
             assert!(MENOROT
                 .iter()
@@ -750,6 +761,14 @@ mod tests {
         let [x, _, z, _] = all[70];
         let [x0, x1, z0, z1] = LISHKAH;
         assert!(x > x0 && x < x1 && z > z0 && z < z1);
+        // And each brazier of the great court its two tongues, over its coals.
+        let braziers = super::super::parvis_scene::BRAZIERS;
+        assert_eq!(all.len(), 71 + 2 * braziers.len());
+        for (k, [x, y, z, _]) in all[71..].iter().enumerate() {
+            let [bx, bz] = braziers[k / 2];
+            assert!((x - bx).hypot(z - bz) < 0.3);
+            assert_eq!(*y, super::super::parvis_scene::BRAZIER_TOP);
+        }
     }
 
     #[test]

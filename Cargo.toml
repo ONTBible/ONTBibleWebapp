@@ -111,6 +111,7 @@ web-sys = { version = "0.3", features = [
     "AudioDestinationNode",
     "BiquadFilterNode",
     "BiquadFilterType",
+    "StereoPannerNode",
     "GainNode",
     "AddEventListenerOptions",
     # Défiler **sans** repasser par le `scroll-behavior` de la feuille. Sans

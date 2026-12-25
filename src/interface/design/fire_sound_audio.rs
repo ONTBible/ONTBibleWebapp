@@ -6,17 +6,25 @@
 //! at random, each one its own short burst through its own filter. Nothing to
 //! download, nothing to license.
 //!
-//! The level follows the scene: present on arrival, where the altar stands in
-//! front of the door; loudest as the eye passes over the fire; far off once
-//! inside the nave.
+//! The sound follows the eye through the temple, on every page and along
+//! every walk (`temple_path::hearing`): loudest over the altar, on the side
+//! the altar is on, far off and dulled behind the house's walls, where the
+//! lamps near by take over.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
-use web_sys::{AudioBuffer, AudioContext, AudioContextState, BiquadFilterType, GainNode};
+use web_sys::{
+    AudioBuffer, AudioContext, AudioContextState, BiquadFilterNode, BiquadFilterType, GainNode,
+    StereoPannerNode,
+};
 
+/// What passes in the open, and what is left behind the house's walls, in
+/// hertz.
+const OPEN_AIR: f32 = 18_000.0;
+const BEHIND_WALLS: f32 = 1_100.0;
 /// The master level at its loudest. A fire heard, not a fire that covers the
 /// page: the visitor came to read.
 const LOUDEST: f32 = 0.5;
@@ -31,6 +39,9 @@ type Tick = Closure<dyn FnMut(f64)>;
 struct Fire {
     context: AudioContext,
     master: GainNode,
+    /// The wall between the fire and the ear, and the side it burns on.
+    wall: BiquadFilterNode,
+    side: StereoPannerNode,
     roar: GainNode,
     crackles: Vec<AudioBuffer>,
     on: Cell<bool>,
@@ -62,7 +73,9 @@ pub fn set(on: bool) {
     };
     fire.on.set(on);
     if on {
-        let _ = fire.context.resume();
+        if fire.context.state() != AudioContextState::Running {
+            let _ = fire.context.resume();
+        }
         fire.wake();
     } else {
         let now = fire.context.current_time();
@@ -79,15 +92,36 @@ pub fn set(on: bool) {
     }
 }
 
+/// Asks the phone to play the fire as one plays music: by default the silent
+/// switch mutes a page's sound, which is right for a sound nobody asked for —
+/// and wrong for one the reader has just turned on. Safari alone has this
+/// (`navigator.audioSession`); elsewhere nothing happens.
+pub fn insist() {
+    let Some(window) = web_sys::window() else {
+        return;
+    };
+    let session = js_sys::Reflect::get(&window.navigator(), &"audioSession".into());
+    if let Ok(session) = session {
+        if session.is_object() {
+            let _ = js_sys::Reflect::set(&session, &"type".into(), &"playback".into());
+        }
+    }
+}
+
 impl Fire {
     fn build() -> Option<Self> {
         let context = AudioContext::new().ok()?;
         let rate = context.sample_rate();
         let master = context.create_gain().ok()?;
         master.gain().set_value(0.0);
-        master
-            .connect_with_audio_node(&context.destination())
-            .ok()?;
+        let wall = context.create_biquad_filter().ok()?;
+        wall.set_type(BiquadFilterType::Lowpass);
+        wall.frequency().set_value(OPEN_AIR);
+        wall.q().set_value(0.5);
+        let side = context.create_stereo_panner().ok()?;
+        master.connect_with_audio_node(&wall).ok()?;
+        wall.connect_with_audio_node(&side).ok()?;
+        side.connect_with_audio_node(&context.destination()).ok()?;
 
         let mut seed = 0x0F1E_5EEDu32;
         let mut random = move || {
@@ -151,6 +185,8 @@ impl Fire {
         Some(Self {
             context,
             master,
+            wall,
+            side,
             roar,
             crackles,
             on: Cell::new(false),
@@ -228,7 +264,15 @@ impl Fire {
 
     fn frame(&self) {
         let now = self.context.current_time();
-        let presence = presence();
+        // No temple drawn, no fire to hear.
+        let heard = super::door_gl::standing().map(super::temple_path::hearing);
+        let presence = heard.map_or(0.0, |h| h.loud);
+        if let Some(h) = heard {
+            let _ = self.side.pan().set_target_at_time(0.7 * h.side, now, 0.2);
+            // By ear, evenly: halfway through the wall is halfway in octaves.
+            let cut = OPEN_AIR * (BEHIND_WALLS / OPEN_AIR).powf(h.muffled);
+            let _ = self.wall.frequency().set_target_at_time(cut, now, 0.25);
+        }
         let _ = self
             .master
             .gain()
@@ -289,36 +333,4 @@ impl Fire {
         }
         let _ = source.start_with_when(at);
     }
-}
-
-/// How near the fire the eye is, from 0 to 1, read from where the threshold
-/// stands in the page: the same scroll that moves the camera.
-fn presence() -> f32 {
-    let Some(window) = web_sys::window() else {
-        return 0.0;
-    };
-    let Some(threshold) = window
-        .document()
-        .and_then(|d| d.query_selector(".threshold").ok().flatten())
-    else {
-        return 0.0;
-    };
-    let rect = threshold.get_bounding_client_rect();
-    let view = window
-        .inner_height()
-        .ok()
-        .and_then(|h| h.as_f64())
-        .unwrap_or(800.0);
-    let run = (rect.height() - view).max(1.0);
-    let progress = (-rect.top() / run).clamp(0.0, 1.0) as f32;
-    // Arrival: the altar ahead. Over the fire near a quarter of the way.
-    // Then the door, the nave, and the fire behind.
-    let approach = 0.6 + 0.4 * smoothstep(0.0, 0.25, progress);
-    let behind = 1.0 - 0.85 * smoothstep(0.3, 0.75, progress);
-    approach * behind
-}
-
-fn smoothstep(a: f32, b: f32, x: f32) -> f32 {
-    let t = ((x - a) / (b - a)).clamp(0.0, 1.0);
-    t * t * (3.0 - 2.0 * t)
 }

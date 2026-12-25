@@ -34,7 +34,10 @@ pub fn Temple() -> impl IntoView {
                 *renderer.borrow_mut() = super::door_gl::install(element);
             }
             if let Some(r) = renderer.borrow().as_ref() {
-                r.navigate(&path);
+                // « Entrer » leads past the homepage's door, from any page.
+                let inside =
+                    location.hash.get_untracked().trim_start_matches('#') == super::door::INSIDE;
+                r.navigate(&path, inside);
             }
         });
     }

@@ -66,6 +66,8 @@ mod occurrences;
 pub mod open_in_app;
 #[cfg(any(test, feature = "hydrate"))]
 mod pace;
+#[cfg(any(test, feature = "hydrate"))]
+mod parvis_scene;
 mod portrait;
 mod principle;
 mod pronunciation_card;
@@ -91,6 +93,7 @@ mod temple;
 mod temple_air;
 #[cfg(feature = "hydrate")]
 mod temple_air_gl;
+mod temple_controls;
 #[cfg(any(test, feature = "hydrate"))]
 mod temple_path;
 pub mod term_sheet;
@@ -116,7 +119,7 @@ pub use daily_card::DailyCard;
 pub use device_model::DeviceModel;
 pub use device_showcase::DeviceShowcase;
 pub use digits::Stats;
-pub use door::{traverse, Door};
+pub use door::{traverse, Door, INSIDE};
 pub use draft_notice::DraftNotice;
 pub use exergue::Epigraph;
 pub use feature_cards::{FeatureCard, FeatureCards};
@@ -153,6 +156,7 @@ pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
 pub use temple::Temple;
 pub use temple_air::TempleAir;
+pub use temple_controls::TempleControls;
 pub use timeline::{Milestone, Timeline, Title};
 pub use torch::Torch;
 pub use unit_list::{unit_name, UnitList};
