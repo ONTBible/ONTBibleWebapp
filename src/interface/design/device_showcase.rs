@@ -15,7 +15,7 @@ pub fn DeviceShowcase(children: Children) -> impl IntoView {
     let device = RwSignal::new(first_guess());
     view! {
         <div class=move || {
-            if device.get().is_laptop() {
+            if device.get().is_wide() {
                 "flex flex-col items-center gap-10"
             } else {
                 "flex flex-col items-center gap-10 md:flex-row md:items-center md:gap-14"

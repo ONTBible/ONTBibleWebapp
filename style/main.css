@@ -5332,6 +5332,7 @@ html.temple .hero-content {
 .device-model--phone { width: min(19rem, 76vw); aspect-ratio: 3 / 5; }
 .device-model--tablet { width: min(24rem, 84vw); aspect-ratio: 5 / 6; }
 .device-model--laptop { width: min(44rem, 100%); aspect-ratio: 16 / 11; }
+.device-model--browser { width: min(44rem, 100%); aspect-ratio: 16 / 11; }
 .device-model-flat {
   grid-area: 1 / 1;
   max-width: 62%;
@@ -5340,7 +5341,8 @@ html.temple .hero-content {
   box-shadow: 0 0 0 1px rgb(205 190 131 / 0.15);
   transition: opacity 0.5s ease;
 }
-.device-model--laptop .device-model-flat { max-width: 84%; border-radius: 0.5rem; }
+.device-model--laptop .device-model-flat,
+.device-model--browser .device-model-flat { max-width: 84%; border-radius: 0.5rem; }
 .device-model-canvas {
   position: absolute;
   inset: 0;

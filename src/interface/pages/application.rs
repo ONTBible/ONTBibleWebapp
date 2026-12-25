@@ -94,14 +94,14 @@ pub fn Application() -> impl IntoView {
             // ferait tomber un lecteur d'écran sur une image avant d'avoir la
             // moindre phrase pour la situer.
             <div class=move || {
-                if device.get().is_laptop() {
+                if device.get().is_wide() {
                     "flex flex-col-reverse items-center gap-14"
                 } else {
                     "flex flex-col items-center gap-14 lg:flex-row lg:items-center lg:gap-16"
                 }
             }>
                 <div class=move || {
-                    if device.get().is_laptop() {
+                    if device.get().is_wide() {
                         "flex w-full flex-col items-center gap-10 text-center lg:flex-row lg:justify-between lg:gap-16 lg:text-left"
                     } else {
                         "flex flex-1 flex-col items-center gap-7 text-center lg:items-start lg:text-left"
