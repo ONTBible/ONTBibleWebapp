@@ -4190,5 +4190,13 @@
     "he": "ḥātāʾ",
     "ja": "ḥātāʾ（ʿハーターʾ）",
     "zh-Hans": "ḥātāʾ（海¯塔¯′）"
+  },
+  "Maintenir pour défiler": {
+    "en": "Hold to scroll",
+    "es": "Mantén pulsado para desplazar",
+    "de": "Gedrückt halten zum Scrollen",
+    "he": "החזיקו לגלילה",
+    "ja": "長押しでスクロール",
+    "zh-Hans": "按住以滚动"
   }
 }

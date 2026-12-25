@@ -84,6 +84,7 @@ mod segments;
 pub mod share_image;
 pub mod sheet;
 pub mod sheet_page;
+mod hold_to_scroll;
 mod side_bar;
 mod statements_list;
 #[cfg(test)]
@@ -156,6 +157,7 @@ pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
 #[cfg(feature = "hydrate")]
 pub use side_bar::close_menu;
+pub use hold_to_scroll::HoldToScroll;
 pub use side_bar::SideBar;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
