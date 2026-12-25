@@ -153,6 +153,8 @@ pub use rich_text::{rich, transcribed};
 pub use section_title::SectionTitle;
 pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
+#[cfg(feature = "hydrate")]
+pub use side_bar::close_menu;
 pub use side_bar::SideBar;
 pub use statements_list::AffirmationList;
 pub use table_of_contents::{PartTableOfContents, TableOfContents};
