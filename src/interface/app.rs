@@ -248,8 +248,15 @@ fn skin_script() -> String {
     //
     // C'est la seconde échelle de l'app qui se multiplie au curseur du corps
     // (`--reading`), comme le Dynamic Type s'y multiplie là-bas.
+    //
+    // **The webapp only** (`app.` host). On the vitrine Gloire saw everything
+    // too big at his iOS text size (25 December 2026): menu on three lines,
+    // the first screen overflowing, the verse of the day at 32 px where the
+    // app shows it at ~21 pt. Its type is already set large (the verse is
+    // 24 px at the default size), and most sites ignore this setting: Safari's
+    // own « aA » still zooms the vitrine for whoever wants it.
     format!(
-        "try{{if(matchMedia('(pointer: coarse)').matches&&\
+        "try{{if(/^app\\./.test(location.hostname)&&matchMedia('(pointer: coarse)').matches&&\
          CSS.supports('font','-apple-system-body')){{\
          var s=document.createElement('div');s.style.font='-apple-system-body';\
          document.documentElement.appendChild(s);\
@@ -744,6 +751,10 @@ mod skin_tests {
             .find("(pointer: coarse)")
             .expect("la mesure n'est plus gardée par le toucher");
         assert!(guard < measure, "la garde tactile doit précéder la mesure");
+        let host = script
+            .find("/^app\\./.test(location.hostname)")
+            .expect("the iOS text size must stay bounded to the webapp host");
+        assert!(host < measure, "the host guard must precede the measure");
         assert!(
             script.contains("/17"),
             "le rapport se prend à 17 px, la valeur d'iOS au réglage par défaut : \
