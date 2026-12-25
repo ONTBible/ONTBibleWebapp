@@ -127,6 +127,12 @@ pub fn register() -> Signal<crate::domain::register::Register> {
     })
 }
 
+/// A received name (« Genèse ») in the reader's bridge language — the
+/// interface's by default. For what is written once, like a page title.
+pub fn bridge_name(french: &str) -> String {
+    register().get_untracked().bridge(french)
+}
+
 #[cfg(feature = "hydrate")]
 fn storage() -> Option<web_sys::Storage> {
     // `local_storage()` échoue quand le stockage est refusé — navigation

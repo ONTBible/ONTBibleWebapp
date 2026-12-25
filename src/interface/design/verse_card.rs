@@ -51,7 +51,7 @@ pub fn VerseOfTheDayCard(verse: VerseOfTheDayDto) -> impl IntoView {
             // recours.
             <a
                 href=crate::interface::lang::href(&verse.path)
-                class="mt-8 inline-block text-sm uppercase tracking-caps text-accent"
+                class="reference mt-8 inline-block text-accent"
             >
                 {verse.cross_reference}
             </a>

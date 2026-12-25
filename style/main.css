@@ -1419,6 +1419,15 @@ select,
   font-display: swap;
   src: url("/fontes/Jost-SemiBold.woff2") format("woff2");
 }
+/* The Jost, completed with the signs of the ONT names — ə, ʾ ʿ, ḥ, ṣ — built
+ * from its own shapes by ONTBibleApp's `complete-jost.py`. */
+@font-face {
+  font-family: "Jost ONT";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fontes/JostONT-SemiBold.woff2") format("woff2");
+}
 
 @font-face {
   font-family: "Literata";
@@ -3119,6 +3128,19 @@ html.into-the-veil::after {
 }
 html.temple .temple-controls {
   display: flex;
+}
+
+/* A reference under a verse of the showcase — « Bə-řéʾshīth 18:26 ». In the
+ * app's Jost ONT, as it is written (Gloire, 25 December 2026): spaced capitals
+ * tore the name apart, « BƏ-ŘÉ ʾ SHĪTH », and the letter's own Literata has no
+ * capital for ʾ. A shade smaller than the verse, as on the app's card: 15
+ * points for 17. */
+.reference {
+  font-family: "Jost ONT", "Jost", "Helvetica Neue", sans-serif;
+  font-size: calc(var(--text-lg) * 0.88);
+  font-weight: 600;
+  font-variant-numeric: lining-nums;
+  line-height: 1.35;
 }
 
 /* On the side the navigation does not take (`side_bar.rs`). Physical sides:
