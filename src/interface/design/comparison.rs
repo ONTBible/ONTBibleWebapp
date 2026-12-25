@@ -48,7 +48,11 @@ pub fn Comparison(
                 </figure>
 
                 <figure class="halo m-0 rounded-card border border-gold/25 bg-surface-raised px-7 py-8">
-                    <Verse verse=ont />
+                    // The corpus is French in every language, and reads left to
+                    // right under `/he/` (24 December 2026).
+                    <div lang="fr" dir="ltr">
+                        <Verse verse=ont />
+                    </div>
                     <figcaption class="mt-5 text-sm uppercase tracking-caps text-accent">
                         "La Bible ONT"
                     </figcaption>

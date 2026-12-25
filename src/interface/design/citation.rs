@@ -53,7 +53,7 @@ pub fn Quote(
     verses: Vec<DomainVerse>,
 ) -> impl IntoView {
     view! {
-        <figure class="halo m-0 my-12 rounded-card border border-gold/25 bg-surface-raised px-7 py-8 lg:-mx-16">
+        <figure lang="fr" dir="ltr" class="halo m-0 my-12 rounded-card border border-gold/25 bg-surface-raised px-7 py-8 lg:-mx-16">
             {verses
                 .into_iter()
                 .map(|v| view! { <Verse verse=v /> })

@@ -114,7 +114,15 @@ pub fn register() -> Signal<crate::domain::register::Register> {
     Signal::derive(move || crate::domain::register::Register {
         received_french: prefs.get().french,
         ont_title_kept,
-        bridge_language: prefs.get().bridge_language,
+        // `None` is « Comme l'interface », and `Register` reads `None` as
+        // French: the two agreed while the site spoke only French. Under
+        // `/en/` the side bar still said « Genèse » and « Livre des Géants »
+        // (24 December 2026). The choice is resolved here, where the
+        // interface language is known.
+        bridge_language: Some(bridge_language(
+            prefs.get().bridge_language,
+            crate::interface::lang::current_lang(),
+        )),
         naming: prefs.get().book_naming(),
     })
 }
@@ -1270,5 +1278,46 @@ pub fn SettingsControls(preferences: RwSignal<Preferences>) -> impl IntoView {
     <p class=NOTE>
         {crate::interface::lang::t("Le corps de la traduction reste toujours visible. Les gloses explicitent l'implicite hébreu ; le niveau 3 donne le mot original.")}
     </p>
+    }
+}
+
+/// The reader's bridge language, or the interface's when the reader chose
+/// « Comme l'interface » (`None`). French where the app has no bridge table
+/// for the interface language.
+fn bridge_language(
+    choice: Option<crate::domain::register::BridgeLanguage>,
+    interface: crate::domain::lang::Lang,
+) -> crate::domain::register::BridgeLanguage {
+    use crate::domain::register::BridgeLanguage;
+    choice.unwrap_or_else(|| {
+        BridgeLanguage::from_code(interface.tag()).unwrap_or(BridgeLanguage::French)
+    })
+}
+
+#[cfg(test)]
+mod bridge_language_tests {
+    use super::bridge_language;
+    use crate::domain::lang::Lang;
+    use crate::domain::register::BridgeLanguage;
+
+    #[test]
+    fn like_the_interface_follows_the_interface() {
+        assert_eq!(
+            bridge_language(None, Lang::English),
+            BridgeLanguage::English
+        );
+        assert_eq!(
+            bridge_language(None, Lang::Chinese),
+            BridgeLanguage::SimplifiedChinese
+        );
+        assert_eq!(bridge_language(None, Lang::French), BridgeLanguage::French);
+    }
+
+    #[test]
+    fn a_chosen_bridge_language_stays_chosen() {
+        assert_eq!(
+            bridge_language(Some(BridgeLanguage::French), Lang::English),
+            BridgeLanguage::French
+        );
     }
 }
