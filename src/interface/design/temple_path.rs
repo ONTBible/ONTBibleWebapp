@@ -370,6 +370,8 @@ const LONGEST: f64 = 45.0;
 const STRIDE: f64 = 1.1;
 /// Seconds to turn round on the spot, before setting off or once arrived.
 const TURNING: f64 = 1.2;
+/// Seconds over which the eye's lift under a lintel comes and goes.
+const LIFTING: f32 = 1.0;
 /// Metres between two points of a path.
 const GRAIN: f32 = 0.1;
 /// Metres over which a corner is rounded.
@@ -687,11 +689,17 @@ impl Walk {
             }
             gaze
         };
-        if self.inward && u > 0.0 && u < 1.0 {
+        if self.inward {
             // Under each lintel, the eye goes up a little — not to the sky.
+            // It rises with the first steps and settles with the last: a page
+            // may stand close to a door, and switched on or off at once the
+            // lift was a jump of eight degrees (Gloire, 25 December 2026).
+            let seconds = u * walking as f32;
+            let underway = smoothstep(0.0, LIFTING, seconds)
+                * smoothstep(0.0, LIFTING, walking as f32 - seconds);
             let lintel =
                 opening_near(eye[2], house::LEAF_PLANE).max(opening_near(eye[2], INNER_PLANE));
-            gaze[1] += 0.14 * lintel;
+            gaze[1] += 0.14 * lintel * underway;
         }
         if end.eye[2] < sanctuary::VEIL_Z {
             // Coming to the veil, one looks at what is behind it — round the
@@ -1278,5 +1286,66 @@ mod tests {
     fn doors_open_only_as_the_eye_comes_to_them() {
         assert!(opening_near(INNER_PLANE, INNER_PLANE) > 0.99);
         assert!(opening_near(INNER_PLANE + 8.0, INNER_PLANE) < 0.01);
+    }
+
+    /// Every walk, from every page to every other, drawn at 120 frames a
+    /// second: no frame turns the gaze much more than the frames around it.
+    /// The lift under a lintel, switched on and off at once, was a jump of
+    /// eight degrees out of the scribe's chamber and into « Entrer »
+    /// (Gloire, 25 December 2026: « il y a un saut »).
+    #[test]
+    fn no_walk_jumps_from_one_frame_to_the_next() {
+        let court = |aspect: f32, inside: bool| {
+            let through = if inside { 1.0 } else { 0.0 };
+            house::pose_at(
+                aspect,
+                house::Shot {
+                    approach: through,
+                    travel: through,
+                    stop: -1.0,
+                    sway: [0.0, 0.0],
+                },
+            )
+        };
+        let gaze = |p: Pose| normalize(sub(p.look, p.eye));
+        let degrees = |a: [f32; 3], b: [f32; 3]| dot(a, b).clamp(-1.0, 1.0).acos().to_degrees();
+        let rooms = [
+            Room::Lishkah,
+            Room::Heikhal,
+            Room::Ulam,
+            Room::Veil,
+            Room::Pillar,
+            Room::Sea,
+            Room::Steps,
+        ];
+        let frame = 1.0 / 120.0;
+        for aspect in [0.46, 1.6] {
+            let mut places = vec![court(aspect, false), court(aspect, true), devir(aspect)];
+            places.extend(rooms.iter().map(|room| rest(*room, 0.0)));
+            for (i, a) in places.iter().enumerate() {
+                for (j, b) in places.iter().enumerate() {
+                    if i == j {
+                        continue;
+                    }
+                    let walk = Walk::new(*a, *b, 0.0);
+                    let frames = (walk.duration / frame).ceil() as usize + 2;
+                    let mut poses = vec![*a];
+                    poses.extend((0..=frames).map(|k| walk.at(k as f64 * frame, *b)));
+                    poses.extend([*b, *b]);
+                    let turns: Vec<f32> = poses
+                        .windows(2)
+                        .map(|p| degrees(gaze(p[0]), gaze(p[1])))
+                        .collect();
+                    for k in 1..turns.len() - 1 {
+                        let kink = turns[k] - 0.5 * (turns[k - 1] + turns[k + 1]);
+                        assert!(
+                            kink.abs() < 0.25,
+                            "aspect {aspect}, place {i} → {j}: {kink:.2}° at frame {k} of {}",
+                            turns.len()
+                        );
+                    }
+                }
+            }
+        }
     }
 }
