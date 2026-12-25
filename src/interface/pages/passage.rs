@@ -161,11 +161,16 @@ pub fn Passage() -> impl IntoView {
                         // désignés quand le lien en désigne : c'est ce que la
                         // personne a partagé, et c'est donc ce qu'une messagerie
                         // doit montrer. À défaut, le renvoi et le livre.
+                        // The received name in the interface's language: under
+                        // `/en/` a search engine is asked « Genesis 1 », not
+                        // « Genèse 1 » (25 December 2026).
+                        let indexed_bridge =
+                            crate::interface::design::bridge_name(&p.french_book);
                         let description = preview(
                             &chapter,
                             &spotlight,
                             &p.book_title,
-                            &p.french_book,
+                            &indexed_bridge,
                         );
 
                         // Ce que la barre de sélection a besoin de savoir.
@@ -419,7 +424,7 @@ pub fn Passage() -> impl IntoView {
 
                         view! {
                             <Head
-                                title=indexable_title(&chapter, &p.french_book, &spotlight)
+                                title=indexable_title(&chapter, &indexed_bridge, &spotlight)
                                 description=description
                                 // La forme que le routeur de l'app sait lire —
                                 // le canonique y serait refusé.

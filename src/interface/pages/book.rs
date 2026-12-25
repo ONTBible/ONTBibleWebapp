@@ -83,13 +83,15 @@ pub fn Book() -> impl IntoView {
                             // qu'on atteint en cherchant « Genèse », et
                             // « Bereshit » seul ne répond à personne qui ne
                             // connaît pas déjà le projet.
+                            // In the interface's language (25 December 2026).
                             <Head
-                                title=if book.french.is_empty()
-                                    || book.title.contains(&book.french)
-                                {
-                                    book.title.clone()
-                                } else {
-                                    format!("{} ({})", book.title, book.french)
+                                title={
+                                    let bridge = crate::interface::design::bridge_name(&book.french);
+                                    if bridge.is_empty() || book.title.contains(&bridge) {
+                                        book.title.clone()
+                                    } else {
+                                        format!("{} ({bridge})", book.title)
+                                    }
                                 }
                                 description=description
                                 path=crate::domain::paths::book(crate::interface::tree::current_tree(), &book.id)
