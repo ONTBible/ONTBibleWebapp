@@ -536,8 +536,7 @@ fn citer(
 /// l'exécution, un test doit le rattraper à la compilation.
 #[cfg(all(test, feature = "ssr"))]
 mod tests {
-    use crate::application::ports::Corpus;
-    use crate::infrastructure::corpus::EmbeddedCorpus;
+    use crate::infrastructure::corpus::whole;
 
     /// Les renvois cités par la page, et les versets qu'ils promettent.
     const CITED_VERSES: &[(&str, &str, &[u32])] = &[
@@ -547,15 +546,10 @@ mod tests {
 
     #[test]
     fn cited_verses_exist() {
-        let corpus = EmbeddedCorpus::load().expect("le corpus s'ouvre");
+        let corpus = whole::corpus();
 
         for (book, unit, numbers) in CITED_VERSES {
-            let found_book = corpus
-                .book(book)
-                .unwrap_or_else(|| panic!("« {book} » a disparu du corpus"));
-            let chapter = found_book
-                .chapter(unit)
-                .unwrap_or_else(|| panic!("« {unit} » a disparu de « {book} »"));
+            let chapter = whole::chapter(&corpus, book, unit);
 
             for n in *numbers {
                 assert!(

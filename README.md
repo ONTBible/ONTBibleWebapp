@@ -44,17 +44,20 @@ sous `~/ONTBible/`.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/build-dark.svg">
-  <img src="docs/diagrams/build-light.svg" alt="Le vault, ONTBibleTranslation sur la branche lambda-corpus, est lu à chaque déploiement par le pipeline Rust d'ONTBibleApp, sur la branche webapp. Le pipeline écrit dist/ : les livres, le lexique, le verset du jour et renames.json. À la compilation, build.rs embarque un include_str! par livre et la table des renommages : il en sort un seul binaire, qui porte le corpus. En parallèle, corpus-publie.py --forme compare la forme du corpus au contrat, et ne le publie sur ontbible.com/corpus/ que s'il est conforme ; les liseuses et Pinkha le lisent là.">
+  <img src="docs/diagrams/build-light.svg" alt="Le vault, ONTBibleTranslation sur la branche lambda-corpus, est lu à chaque déploiement par le pipeline Rust d'ONTBibleApp, sur la branche webapp. Le pipeline écrit dist/ : les livres, le lexique, le verset du jour et renames.json. À la compilation, build.rs sépare les noms et le texte : les noms des livres, des unités et des fiches entrent dans le programme, le texte part sur S3 en morceaux nommés par leur empreinte, que le programme lit à la demande. En parallèle, corpus-publie.py --forme compare la forme du corpus au contrat, et ne le publie sur ontbible.com/corpus/ que s'il est conforme ; les liseuses et Pinkha le lisent là.">
 </picture>
 
 | | |
 |---|---|
 | **le vault** | lu sur `lambda-corpus` |
 | **le pipeline** | lu sur `webapp`, un palier de l'app réservé au site : `device → webapp → dev` |
-| **le corpus** | embarqué, **jamais copié** : un binaire sans dossier de données ne peut pas tomber parce qu'un déploiement l'aurait oublié |
+| **le corpus** | **jamais copié** dans ce dépôt. Les noms sont dans le programme ; le texte est découpé en morceaux, un par unité et par fiche, et lu sur S3 à la demande |
 
-Chaque livre a son `OnceLock` : il est **analysé à la première visite**, pas
-au démarrage à froid de la Lambda.
+Un morceau porte l'empreinte de son contenu pour nom, et le programme porte ces
+noms : il lit toujours le texte avec lequel il a été compilé, même pendant un
+déploiement ou après un retour en arrière. Ce qui a été lu une fois reste en
+mémoire. Un texte qui ne vient pas répond **503**, jamais « introuvable ».
+En local et en CI, les morceaux se lisent dans `target/shelves/`.
 
 Les DTO tolèrent un type de nœud inconnu. Ce qui rend cette tolérance sûre est
 une épreuve qui parcourt tout le corpus et échoue si un type y échappe : la
@@ -66,7 +69,7 @@ bascule se voit à `cargo test`, jamais en production.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/layers-dark.svg">
-  <img src="docs/diagrams/layers-light.svg" alt="main.rs, la racine de composition, dépend de l'interface et de l'infrastructure. L'interface, faite de design/ pour la forme et de pages/ pour le propos, dépend de l'application et du domaine. L'infrastructure — le corpus embarqué, le backend, l'horloge, côté serveur seulement — réalise les ports de l'application et dépend du domaine. L'application déclare les ports, des traits, et dépend du domaine. Le domaine est pur, compile aussi en wasm, et ne connaît ni horloge ni réseau. Aucune flèche ne remonte.">
+  <img src="docs/diagrams/layers-light.svg" alt="main.rs, la racine de composition, dépend de l'interface et de l'infrastructure. L'interface, faite de design/ pour la forme et de pages/ pour le propos, dépend de l'application et du domaine. L'infrastructure — le corpus, le backend, l'horloge, côté serveur seulement — réalise les ports de l'application et dépend du domaine. L'application déclare les ports, des traits, et dépend du domaine. Le domaine est pur, compile aussi en wasm, et ne connaît ni horloge ni réseau. Aucune flèche ne remonte.">
 </picture>
 
 **Une flèche ne remonte jamais.** Le domaine ne prend même pas de
@@ -144,7 +147,7 @@ l'appareil, et le compte ne fait que la **transporter**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/diagrams/deploy-dark.svg">
-  <img src="docs/diagrams/deploy-light.svg" alt="Le lecteur arrive sur CloudFront, ontbible.com. Les fichiers viennent d'un seau S3 : /pkg/* et /corpus/*, dont le nom porte l'empreinte, en cache un an et immutables ; /corpus/manifeste.json, au nom fixe, cinq minutes ; /images/* et /fontes/*, un jour, avec ?v= calculé sur le contenu ; /sources/*, les langues sources, cinq minutes. Tout le reste passe par API Gateway vers une Lambda arm64 à eu-west-3, qui rend le HTML, jamais mis en cache. La Lambda appelle le backend de l'app — comptes, passkeys, synchronisation — avec un cookie HttpOnly : le jeton ne touche jamais la page.">
+  <img src="docs/diagrams/deploy-light.svg" alt="Le lecteur arrive sur CloudFront, ontbible.com. Les fichiers viennent d'un seau S3 : /pkg/* et /corpus/*, dont le nom porte l'empreinte, en cache un an et immutables ; /corpus/manifeste.json, au nom fixe, cinq minutes ; /images/* et /fontes/*, un jour, avec ?v= calculé sur le contenu ; /sources/*, les langues sources, cinq minutes ; et /shelves/*, le texte du site, privé, que la Lambda lit un chapitre à la fois. Tout le reste passe par API Gateway vers une Lambda arm64 à eu-west-3, qui rend le HTML, jamais mis en cache. La Lambda appelle le backend de l'app — comptes, passkeys, synchronisation — avec un cookie HttpOnly : le jeton ne touche jamais la page.">
 </picture>
 
 **Le HTML n'est jamais en cache** : l'accueil porte le verset du jour, qui

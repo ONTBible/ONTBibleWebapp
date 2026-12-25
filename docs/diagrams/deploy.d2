@@ -7,6 +7,7 @@ s3: "S3 — les fichiers" {
   pkg: "/pkg/* · /corpus/*\nle nom porte l'empreinte\nun an, immutable" {class: data}
   manifeste: "/corpus/manifeste.json\nnom fixe · cinq minutes" {class: data}
   images: "/images/* · /fontes/*\nun jour · ?v= par contenu" {class: data}
+  shelves: "/shelves/*\nle texte du site · lu par la Lambda seule" {class: data}
   sources: "/sources/*\nles langues sources · cinq minutes" {class: data}
 }
 lambda: "API Gateway → Lambda arm64\nle HTML · eu-west-3\njamais en cache" {class: tool}
@@ -14,4 +15,5 @@ backend: "Le backend de l'app\ncomptes · passkeys · synchronisation" {class: d
 lecteur -> cf {class: arrow}
 cf -> s3: "fichiers" {class: arrow}
 cf -> lambda: "tout le reste" {class: arrow-gold}
+lambda -> s3.shelves {class: arrow}
 lambda -> backend: "cookie HttpOnly\nle jeton ne touche jamais la page" {class: arrow}

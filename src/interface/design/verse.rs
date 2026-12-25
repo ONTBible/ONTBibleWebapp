@@ -705,28 +705,16 @@ mod tests {
 /// vaut mieux l'apprendre ici qu'en voyant 131 liens morts en ligne.
 #[cfg(all(test, feature = "ssr"))]
 mod liens {
-    use crate::application::ports::Corpus;
     use crate::domain::text::Node;
-    use crate::infrastructure::corpus::EmbeddedCorpus;
+    use crate::infrastructure::corpus::whole;
 
     /// Tout `href` du corpus est absolu.
     #[test]
     fn no_corpus_link_is_relative() {
-        let corpus = EmbeddedCorpus::load().expect("le corpus s'ouvre");
-
         let mut relative_links: Vec<String> = Vec::new();
-        for collection in corpus.table_of_contents() {
-            for section in &collection.sections {
-                for entry in &section.books {
-                    let Some(book) = corpus.book(&entry.id) else {
-                        continue;
-                    };
-                    for unit in book.intro.iter().chain(book.chapters.iter()) {
-                        for verse in unit.verses() {
-                            collect_relative(&verse.nodes, &mut relative_links);
-                        }
-                    }
-                }
+        for unit in whole::chapters() {
+            for verse in unit.verses() {
+                collect_relative(&verse.nodes, &mut relative_links);
             }
         }
 
@@ -792,9 +780,7 @@ mod liens {
     /// failli.
     #[test]
     fn every_level_three_target_has_its_entry() {
-        use crate::application::ports::Lexicon;
         use crate::domain::text::LevelThreeTarget;
-        use crate::infrastructure::corpus::EmbeddedLexicon;
 
         fn collect_lemmas(nodes: &[Node], output: &mut std::collections::BTreeSet<String>) {
             for node in nodes {
@@ -816,22 +802,12 @@ mod liens {
             }
         }
 
-        let corpus = EmbeddedCorpus::load().expect("le corpus doit se charger");
-        let lexicon = EmbeddedLexicon::load().expect("le lexique doit se charger");
+        let lexicon = whole::lexicon();
 
         let mut lemmas = std::collections::BTreeSet::new();
-        for collection in corpus.table_of_contents() {
-            for section in &collection.sections {
-                for entry in &section.books {
-                    let Some(book) = corpus.book(&entry.id) else {
-                        continue;
-                    };
-                    for unit in book.intro.iter().chain(book.chapters.iter()) {
-                        for verse in unit.verses() {
-                            collect_lemmas(&verse.nodes, &mut lemmas);
-                        }
-                    }
-                }
+        for unit in whole::chapters() {
+            for verse in unit.verses() {
+                collect_lemmas(&verse.nodes, &mut lemmas);
             }
         }
 
@@ -845,7 +821,7 @@ mod liens {
 
         let orphaned_lemmas: Vec<&String> = lemmas
             .iter()
-            .filter(|l| lexicon.entry(l).is_none())
+            .filter(|l| lexicon.summary(l).is_none())
             .collect();
         assert!(
             orphaned_lemmas.is_empty(),
@@ -858,25 +834,12 @@ mod liens {
 
     #[test]
     fn every_corpus_shem_has_its_entry() {
-        use crate::application::ports::Lexicon;
-        use crate::infrastructure::corpus::EmbeddedLexicon;
-
-        let corpus = EmbeddedCorpus::load().expect("le corpus doit se charger");
-        let lexicon = EmbeddedLexicon::load().expect("le lexique doit se charger");
+        let lexicon = whole::lexicon();
 
         let mut lemmas = std::collections::BTreeSet::new();
-        for collection in corpus.table_of_contents() {
-            for section in &collection.sections {
-                for entry in &section.books {
-                    let Some(book) = corpus.book(&entry.id) else {
-                        continue;
-                    };
-                    for unit in book.intro.iter().chain(book.chapters.iter()) {
-                        for verse in unit.verses() {
-                            collect_shemot(&verse.nodes, &mut lemmas);
-                        }
-                    }
-                }
+        for unit in whole::chapters() {
+            for verse in unit.verses() {
+                collect_shemot(&verse.nodes, &mut lemmas);
             }
         }
 
@@ -891,7 +854,7 @@ mod liens {
 
         let orphans: Vec<&String> = lemmas
             .iter()
-            .filter(|l| lexicon.entry(l).is_none())
+            .filter(|l| lexicon.summary(l).is_none())
             .collect();
         assert!(
             orphans.is_empty(),

@@ -27,7 +27,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 fn main() {
     println!("cargo:rustc-env=ANNEE_DE_COMPILATION={}", year());
     corpus_status();
-    corpus_books();
+    shelve_the_text();
     image_fingerprints();
     bridge_table();
     spelling_renames();
@@ -145,60 +145,179 @@ fn digest(bytes: &[u8]) -> String {
     String::from_utf8(output).expect("base 36 est de l'ASCII")
 }
 
-/// La liste des livres écrits, en code.
+/// The text leaves the program: one file per piece, read on demand.
 ///
-/// Le site embarque le corpus à la compilation — c'est ce qui lui évite de
-/// déployer un dossier de données à côté du binaire, et de tomber le jour où
-/// ce dossier manque. Mais `include_str!` veut un chemin **littéral** : on ne
-/// peut pas écrire une boucle qui en embarque une liste variable.
+/// ## What stays, what goes
 ///
-/// D'où ce générateur. Il lit `dist/books/`, et écrit un fichier de code qui
-/// contient un `include_str!` par livre. Le jour où le vault en compte cinq, le
-/// tableau en compte cinq — sans que personne n'ait à y penser.
+/// What every page needs stays in the program: the plan, the names of the books
+/// and of their units, the names of the lexicon. The text itself — a unit, a
+/// lexicon entry, the search index — is read by a few visits each time, and it
+/// is what grows. It goes on *shelves*: a folder here, S3 in production
+/// (`infrastructure::shelves`).
 ///
-/// Le `rerun-if-changed` porte sur le **dossier** : c'est ce qui fait
-/// recompiler quand un livre apparaît ou disparaît. Le contenu de chaque
-/// fichier, lui, est déjà suivi par `rustc` du fait de l'`include_str!`.
-fn corpus_books() {
-    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../ONTBibleApp/dist/books")
-        .canonicalize()
-        .expect("dist/books introuvable — le dépôt ONTBibleApp doit être à côté");
+/// ## A piece is named by its content
+///
+/// The name is a digest, so a piece never changes: a corrected chapter is a
+/// **new** piece beside the old one. The program carries the names it was built
+/// with, therefore the text and the code can never disagree — a program still
+/// running during a deployment, or put back after one, reads its own text.
+///
+/// ## Two outputs, and why the second is dated in the past
+///
+/// `OUT_DIR/index.json` is embedded. `target/shelves/` is read by the tests and
+/// by the local server, and pushed to S3 by the deployment. A cache may bring
+/// back `OUT_DIR` without that folder; the index is copied there, and watched,
+/// so that its absence runs this script again. Cargo compares dates: a watched
+/// file written *during* the script would run it at every build, hence the date.
+fn shelve_the_text() {
+    use serde_json::{json, Value};
 
-    println!("cargo:rerun-if-changed={}", directory.display());
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let dist = root.join("../ONTBibleApp/dist");
+    let shelves = root.join("target/shelves");
+    fs::create_dir_all(&shelves).expect("target/shelves");
 
-    let mut books: Vec<(String, PathBuf)> = fs::read_dir(&directory)
-        .expect("dist/books illisible")
+    let read = |path: PathBuf| -> Value {
+        println!("cargo:rerun-if-changed={}", path.display());
+        let source = fs::read_to_string(&path)
+            .unwrap_or_else(|error| panic!("{} illisible : {error}", path.display()));
+        serde_json::from_str(&source).unwrap_or_else(|error| panic!("{} : {error}", path.display()))
+    };
+
+    // ── The books: names in the index, units on the shelves ──
+    let folder = dist.join("books");
+    // The folder, to see a book appear; each file is watched by `read`.
+    println!("cargo:rerun-if-changed={}", folder.display());
+    let mut paths: Vec<PathBuf> = fs::read_dir(&folder)
+        .expect("dist/books introuvable — le dépôt ONTBibleApp doit être à côté")
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|e| e == "json"))
+        .collect();
+    // The order of a file system is not the same on two machines.
+    paths.sort();
+
+    let books: Vec<Value> = paths
+        .into_iter()
         .map(|path| {
-            let id = path
-                .file_stem()
-                .expect("un fichier .json a un nom")
-                .to_string_lossy()
-                .into_owned();
-            (id, path)
+            let book = read(path);
+            let mut outline = only(&book, &["id", "title", "short", "french", "hebrew"]);
+            let intro = book.get("intro").filter(|intro| !intro.is_null());
+            outline.insert(
+                "intro".into(),
+                intro.map_or(Value::Null, |intro| shelve_unit(&shelves, intro)),
+            );
+            let chapters = array(&book, "chapters")
+                .iter()
+                .map(|chapter| shelve_unit(&shelves, chapter))
+                .collect();
+            outline.insert("chapters".into(), Value::Array(chapters));
+            Value::Object(outline)
         })
         .collect();
 
-    // L'ordre du système de fichiers n'est pas garanti d'une machine à
-    // l'autre. Sans ce tri, deux compilations du même code produiraient deux
-    // binaires différents — et un diff de build illisible.
-    books.sort();
-
-    let entries: String = books
-        .iter()
-        .map(|(id, path)| format!("    (\"{id}\", include_str!(r\"{}\")),\n", path.display()))
-        .collect();
-
-    let code = format!(
-        "/// Les livres écrits, embarqués à la compilation. Généré par `build.rs`.\n\
-         pub static BOOKS: &[(&str, &str)] = &[\n{entries}];\n"
+    // ── The lexicon: the names in the index, the definitions on the shelves ──
+    //
+    // The glossary goes first, and a lemma present in both files keeps the
+    // glossary's entry: the pipeline's own rule (`niveau_trois.rs`), so that the
+    // same word opens the same entry in the app and here.
+    let occurrences = read(dist.join("occurrences.json"));
+    let mut lemmas = std::collections::BTreeSet::new();
+    let mut entries = |file: &str, names: &[&str]| -> Vec<Value> {
+        array(&read(dist.join(file)), "entries")
+            .iter()
+            .filter(|entry| lemmas.insert(entry["lemma"].to_string()))
+            .map(|entry| {
+                let lemma = entry["lemma"].as_str().expect("un lemme");
+                let text = json!({
+                    "definition": entry.get("definition").filter(|d| !d.is_null())
+                        .cloned().unwrap_or_else(|| json!([])),
+                    "occurrences": occurrences["byLemma"].get(lemma)
+                        .cloned().unwrap_or_else(|| json!([])),
+                });
+                let mut summary = only(entry, names);
+                summary.insert("piece".into(), shelve(&shelves, &text).into());
+                Value::Object(summary)
+            })
+            .collect()
+    };
+    let glossary = entries(
+        "glossary.json",
+        &[
+            "lemma",
+            "title",
+            "tagged",
+            "forms",
+            "hebrew",
+            "rendering",
+            "count",
+        ],
     );
+    let shemot = entries("shemot.json", &["lemma", "title"]);
 
-    let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("livres.rs");
-    fs::write(&output, code).expect("écriture de livres.rs");
+    let index = json!({
+        "books": books,
+        "glossary": glossary,
+        "shemot": shemot,
+        "search": shelve(&shelves, &read(dist.join("search.json"))),
+    })
+    .to_string();
+
+    let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
+    fs::write(output.join("index.json"), &index).expect("écriture de l'index");
+    let copy = shelves.join("index.json");
+    fs::write(&copy, &index).expect("écriture de l'index");
+    fs::File::options()
+        .write(true)
+        .open(&copy)
+        .and_then(|file| file.set_modified(UNIX_EPOCH + std::time::Duration::from_secs(1)))
+        .expect("date de l'index");
+    println!("cargo:rerun-if-changed={}", copy.display());
+}
+
+/// Puts a unit on the shelf, and gives what the index keeps of it.
+fn shelve_unit(shelves: &std::path::Path, unit: &serde_json::Value) -> serde_json::Value {
+    let mut names = only(
+        unit,
+        &["id", "n", "title", "subtitle", "status", "verseCount"],
+    );
+    names.insert("piece".into(), shelve(shelves, unit).into());
+    names.into()
+}
+
+/// The named fields of an object, and nothing else. An absent one stays absent.
+fn only(source: &serde_json::Value, names: &[&str]) -> serde_json::Map<String, serde_json::Value> {
+    names
+        .iter()
+        .filter_map(|name| Some((name.to_string(), source.get(name)?.clone())))
+        .collect()
+}
+
+fn array<'a>(source: &'a serde_json::Value, name: &str) -> &'a Vec<serde_json::Value> {
+    source[name]
+        .as_array()
+        .unwrap_or_else(|| panic!("« {name} » n'est pas une liste"))
+}
+
+/// Writes a piece under the digest of its content, and gives that name.
+fn shelve(shelves: &std::path::Path, piece: &serde_json::Value) -> String {
+    use sha2::{Digest, Sha256};
+    let bytes = piece.to_string();
+    // Sixteen bytes: a wrong text served for another is not an accident one
+    // can leave to a short digest.
+    let name: String = Sha256::digest(&bytes)[..16]
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let path = shelves.join(format!("{name}.json"));
+    if !path.exists() {
+        // Written aside, then renamed: the front and the server are built at
+        // the same time, and a reader must never find half a piece.
+        let draft = shelves.join(format!(".{name}.{}", std::process::id()));
+        fs::write(&draft, bytes).expect("écriture d'un morceau");
+        fs::rename(&draft, &path).expect("dépôt d'un morceau");
+    }
+    name
 }
 
 fn corpus_status() {

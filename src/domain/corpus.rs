@@ -228,38 +228,52 @@ impl Chapter {
     }
 }
 
-/// Un livre, avec ses chapitres.
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+/// A book: its names and its units, **without their text**.
+///
+/// The text of a unit is read on demand (`Corpus::chapter`). Everything a page
+/// says *about* a book — its list, the neighbours of a unit, the site map — is
+/// answered from here, without reading any.
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Book {
     pub id: String,
     /// Le titre translittéré — « Bereshit ».
-    #[serde(rename = "titre")]
     pub title: String,
-    /// Le nom reçu en français — « Genèse ».
     /// The vault's short name — « Titos » for « El Titos » —, absent when
     /// the book declares none (ONTBibleApp#608, #674).
-    #[serde(rename = "court", default)]
     pub short: Option<String>,
-    #[serde(rename = "francais")]
+    /// Le nom reçu en français — « Genèse ».
     pub french: String,
-    #[serde(rename = "hebreu")]
     pub hebrew: String,
-    /// L'introduction, quand le livre en a une. Deux en portent aujourd'hui.
-    pub intro: Option<Chapter>,
-    #[serde(rename = "chapitres")]
-    pub chapters: Vec<Chapter>,
+    /// L'introduction, quand le livre en a une.
+    pub intro: Option<Unit>,
+    pub chapters: Vec<Unit>,
+}
+
+/// A unit as the lists name it: everything a [`Chapter`] has, but the text.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unit {
+    pub id: String,
+    /// Its rank in the book — 0 for an introduction.
+    pub number: u32,
+    pub title: String,
+    pub subtitle: Option<Subtitle>,
+    pub status: Status,
+    pub verse_count: u32,
 }
 
 impl Book {
-    /// Un chapitre par son identifiant — l'introduction comprise.
+    /// The units in reading order. The introduction comes first: it is read
+    /// before the first chapter, whatever place the pipeline gives it.
+    pub fn units(&self) -> impl Iterator<Item = &Unit> {
+        self.intro.iter().chain(self.chapters.iter())
+    }
+
+    /// Une unité par son identifiant — l'introduction comprise.
     ///
     /// L'introduction est rangée à part dans le pipeline mais elle est servie
     /// par la même adresse : pour un lecteur, c'est une unité comme une autre.
-    pub fn chapter(&self, id: &str) -> Option<&Chapter> {
-        self.chapters
-            .iter()
-            .chain(self.intro.iter())
-            .find(|c| c.id == id)
+    pub fn unit(&self, id: &str) -> Option<&Unit> {
+        self.units().find(|unit| unit.id == id)
     }
 
     /// Le nombre de versets du livre.
@@ -397,9 +411,9 @@ pub struct LexiconEntry {
     /// Combien de fois le corpus emploie ce terme.
     ///
     /// **Il vient du glossaire, pas des occurrences.** Le pipeline le compte
-    /// et l'écrit dans `glossary.json`, analysé au démarrage ; le fichier des
-    /// occurrences fait 472 Ko et n'est lu qu'à la première fiche. Afficher ce
-    /// nombre dans l'index ne coûte donc rien.
+    /// et l'écrit dans `glossary.json`, dont les noms restent dans le programme ;
+    /// les occurrences, elles, se lisent avec la fiche. Afficher ce nombre dans
+    /// l'index ne coûte donc rien.
     ///
     /// ==Un compte qu'on a déjà ne se recalcule pas à partir de ce qu'il
     /// résume.==
@@ -451,6 +465,38 @@ pub struct LexiconEntry {
     #[serde(rename = "est_un_nom")]
     pub is_name: bool,
     pub definition: Vec<Block>,
+}
+
+/// A lexicon entry as the index names it: everything but its definition.
+///
+/// [`LexiconEntry`] says what each field means; this one only leaves out the
+/// text, which is read when the entry is opened (`Lexicon::entry`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LexiconSummary {
+    pub occurrences: u32,
+    pub lemma: String,
+    pub title: String,
+    pub hebrew: String,
+    pub rendering: String,
+    pub forms: Vec<String>,
+    pub marked: bool,
+    pub is_name: bool,
+}
+
+impl LexiconSummary {
+    pub fn with_definition(self, definition: Vec<Block>) -> LexiconEntry {
+        LexiconEntry {
+            occurrences: self.occurrences,
+            lemma: self.lemma,
+            title: self.title,
+            hebrew: self.hebrew,
+            rendering: self.rendering,
+            forms: self.forms,
+            marked: self.marked,
+            is_name: self.is_name,
+            definition,
+        }
+    }
 }
 
 /// Un endroit du corpus où le terme paraît.
@@ -585,21 +631,29 @@ mod tests {
     }
 
     #[test]
-    fn introduction_is_a_chapter_like_any_other() {
-        let mut intro = chapter();
-        intro.id = "bereshit-intro".into();
+    fn introduction_is_a_unit_like_any_other() {
+        let unit = |id: &str, number| Unit {
+            id: id.into(),
+            number,
+            title: "Bereshit".into(),
+            subtitle: None,
+            status: Status::Draft,
+            verse_count: 3,
+        };
         let book = Book {
             id: "bereshit".into(),
             title: "Bereshit".into(),
             short: None,
             french: "Genèse".into(),
             hebrew: "בְּרֵאשִׁית".into(),
-            intro: Some(intro),
-            chapters: vec![chapter()],
+            intro: Some(unit("bereshit-intro", 0)),
+            chapters: vec![unit("bereshit-1", 1)],
         };
-        // Rangée à part par le pipeline, elle se trouve par la même adresse.
-        assert!(book.chapter("bereshit-intro").is_some());
-        assert!(book.chapter("bereshit-1").is_some());
+        // Rangée à part par le pipeline, elle se trouve par la même adresse —
+        // et elle se lit la première.
+        assert!(book.unit("bereshit-intro").is_some());
+        assert!(book.unit("bereshit-1").is_some());
+        assert_eq!(book.units().next().map(|u| u.number), Some(0));
     }
 }
 

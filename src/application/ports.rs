@@ -4,10 +4,15 @@
 //! SOLID : un port large obligerait ses implémentations à porter des méthodes
 //! dont personne ne se sert, et un faux de test à les inventer.
 
+#[cfg(feature = "ssr")]
 use std::sync::Arc;
 
-use crate::domain::corpus::{Book, Collection, LexiconEntry, Occurrence, Pronunciation};
+#[cfg(feature = "ssr")]
+use crate::domain::corpus::{Book, Chapter, Collection, LexiconSummary, Pronunciation};
+use crate::domain::corpus::{LexiconEntry, Occurrence};
 use crate::domain::pool::DailyVerse;
+#[cfg(feature = "ssr")]
+use crate::domain::search::{Scope, SearchHit};
 
 /// Savoir quel jour on est.
 ///
@@ -23,12 +28,30 @@ pub trait Pool: Send + Sync {
     fn verses(&self) -> &[DailyVerse];
 }
 
+/// The text exists, and could not be read this time.
+///
+/// Never to be confused with « absent »: the reader is told to try again, not
+/// that nothing was ever written — and the page answers 503, not 404.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TextUnavailable(pub String);
+
+impl std::fmt::Display for TextUnavailable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "texte illisible — {}", self.0)
+    }
+}
+
+impl std::error::Error for TextUnavailable {}
+
 /// Accéder au corpus — la liseuse.
 ///
-/// Les livres sortent en `Arc` et non par référence : une réalisation qui les
-/// analyse **à la demande** doit pouvoir écrire dans son cache, ce qu'une
-/// méthode rendant `&Book` lui interdirait sans verrou. Et le prix d'un `Arc`
-/// est un incrément de compteur, contre plusieurs milliers de nœuds recopiés.
+/// ## What is at hand, and what is fetched
+///
+/// The plan and the names answer at once. The text of a unit is fetched, so it
+/// takes time and may fail — which is what `async` and `Result` say, on that
+/// method and on no other. A page that only names things never waits.
+#[cfg(feature = "ssr")]
+#[async_trait::async_trait]
 pub trait Corpus: Send + Sync {
     /// Le plan du corpus entier — les 70 livres, écrits ou non.
     ///
@@ -36,8 +59,15 @@ pub trait Corpus: Send + Sync {
     /// site dit. Il ne porte pas le texte, seulement de quoi dresser la liste.
     fn table_of_contents(&self) -> &[Collection];
 
-    /// Un livre avec tout son texte. `None` s'il n'est pas écrit.
-    fn book(&self, id: &str) -> Option<Arc<Book>>;
+    /// Un livre et ses unités, sans leur texte. `None` s'il n'est pas écrit.
+    fn book(&self, id: &str) -> Option<&Book>;
+
+    /// Une unité avec son texte. `None` si le livre ne la porte pas.
+    async fn chapter(
+        &self,
+        book: &str,
+        unit: &str,
+    ) -> Result<Option<Arc<Chapter>>, TextUnavailable>;
 }
 
 /// Accéder au lexique.
@@ -45,18 +75,14 @@ pub trait Corpus: Send + Sync {
 /// Un port distinct de [`Corpus`], et pas par purisme : une page de fiche n'a
 /// aucun besoin du corpus, et une page de lecture aucun besoin du lexique.
 /// Les fondre obligerait chaque faux de test à porter les deux.
+#[cfg(feature = "ssr")]
+#[async_trait::async_trait]
 pub trait Lexicon: Send + Sync {
-    /// Toutes les fiches, dans l'ordre alphabétique du lemme.
-    fn entries(&self) -> &[LexiconEntry];
+    /// Toutes les fiches, dans l'ordre alphabétique du lemme, sans leur texte.
+    fn entries(&self) -> &[LexiconSummary];
 
-    /// Une fiche par son lemme.
-    fn entry(&self, lemma: &str) -> Option<&LexiconEntry>;
-
-    /// Où le terme paraît dans le corpus.
-    ///
-    /// Analysé à la demande : c'est le plus gros fichier du pipeline, et la
-    /// plupart des visites ne consultent aucune fiche.
-    fn occurrences(&self, lemma: &str) -> Vec<Occurrence>;
+    /// Une fiche par son lemme, et où le terme paraît dans le corpus.
+    async fn entry(&self, lemma: &str) -> Result<Option<FullEntry>, TextUnavailable>;
 
     /// La feuille de prononciation, qui ouvre le lexique.
     ///
@@ -65,6 +91,21 @@ pub trait Lexicon: Send + Sync {
     /// elle parle de la façon de lire les mots que le lexique tient debout ;
     /// une page de lecture n'en a aucun besoin.
     fn pronunciation(&self) -> Option<&Pronunciation>;
+}
+
+/// A lexicon entry with everything its page shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FullEntry {
+    pub entry: LexiconEntry,
+    pub occurrences: Vec<Occurrence>,
+}
+
+/// Chercher dans le corpus.
+#[cfg(feature = "ssr")]
+#[async_trait::async_trait]
+pub trait Search: Send + Sync {
+    /// Les meilleures trouvailles d'abord.
+    async fn search(&self, query: &str, scope: Scope) -> Result<Vec<SearchHit>, TextUnavailable>;
 }
 
 /// Ce que le site sait demander au backend de l'app, à propos d'un compte.

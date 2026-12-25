@@ -2159,6 +2159,14 @@
     "ja": "ヘブライ語本文は、近隣の神々を一貫して機能的な道具にまで引き下げます。太陽と月は名指されません — 二つの光る物です。ほかのどこでも混沌の神である水の竜は、ここでは戦いもなく、生きものの一つにすぎません。現代の読み手にはこの拒否が見えません。だから示されるのです。",
     "zh-Hans": "希伯来文本有系统地把邻族的神祇降为功能性的工具。太阳和月亮没有被点名——它们是两个光体。在别处都是混沌之神的水中巨龙，在这里只是众活物之一，没有争战。现代读者看不出这些拒绝：所以要标出来。"
   },
+  "Le texte ne répond pas": {
+    "en": "The text is not responding",
+    "es": "El texto no responde",
+    "de": "Der Text antwortet nicht",
+    "he": "הטקסט אינו מגיב",
+    "ja": "本文が応答していません",
+    "zh-Hans": "文本没有响应"
+  },
   "Le texte nomme lui-même le geste": {
     "en": "The text itself names the gesture",
     "es": "El texto mismo nombra el gesto",

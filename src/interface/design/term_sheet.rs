@@ -113,8 +113,8 @@ pub fn TermSheet() -> impl IntoView {
         move || open.get(),
         |lemma| async move {
             match lemma {
-                Some(l) => crate::api::entry(l).await.ok().flatten(),
-                None => None,
+                Some(l) => crate::api::entry(l).await,
+                None => Ok(None),
             }
         },
     );
@@ -125,8 +125,12 @@ pub fn TermSheet() -> impl IntoView {
                 view! { <crate::interface::design::waiting::Loading rows=3 /> }
             }>
                 {move || Suspend::new(async move {
-                    let Some(f) = entry.await else {
-                        return ().into_any();
+                    let f = match entry.await {
+                        Ok(Some(f)) => f,
+                        Ok(None) => return ().into_any(),
+                        Err(_) => {
+                            return view! { <crate::interface::design::Unreadable /> }.into_any();
+                        }
                     };
                     let e = f.entry;
                     let lemma = e.lemma.clone();

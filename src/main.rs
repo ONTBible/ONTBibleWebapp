@@ -29,9 +29,9 @@ async fn main() {
     use leptos::logging::log;
     use leptos::prelude::*;
     use leptos_axum::{generate_route_list, LeptosRoutes};
-    use ontbible::application::ports::{Clock, Corpus, Lexicon, Pool};
+    use ontbible::application::ports::{Clock, Corpus, Lexicon, Pool, Search};
     use ontbible::infrastructure::clock::SystemClock;
-    use ontbible::infrastructure::corpus::{EmbeddedCorpus, EmbeddedLexicon};
+    use ontbible::infrastructure::corpus::{ShelvedCorpus, ShelvedLexicon};
     use ontbible::infrastructure::pool::EmbeddedPool;
     use ontbible::interface::app::{shell, App};
 
@@ -46,17 +46,19 @@ async fn main() {
     );
     let clock: Arc<dyn Clock> = Arc::new(SystemClock);
 
-    // Le corpus et le lexique, mêmes règles : analysés une fois, et l'échec est
-    // fatal. Les livres, eux, ne sont analysés qu'à la première visite — c'est
-    // ce qui garde le démarrage à froid court quand le vault passera de trois
-    // livres à soixante-dix.
-    let corpus: Arc<dyn Corpus> = Arc::new(
-        EmbeddedCorpus::load()
-            .expect("corpus.json illisible — le plan est embarqué à la compilation"),
-    );
+    // Le corpus et le lexique, mêmes règles : leurs **noms** sont embarqués, et
+    // l'échec est fatal. Leur **texte** se lit à la demande sur l'étagère — S3 en
+    // production, un dossier ailleurs — et rien n'en est lu au démarrage.
+    let shelves = ontbible::infrastructure::shelves::open()
+        .unwrap_or_else(|reason| panic!("l'étagère du texte ne s'ouvre pas : {reason}"));
+    let corpus: Arc<dyn Corpus> =
+        Arc::new(ShelvedCorpus::load(shelves.clone()).expect("les noms du corpus sont embarqués"));
     let lexicon: Arc<dyn Lexicon> = Arc::new(
-        EmbeddedLexicon::load()
-            .expect("glossary.json illisible — le lexique est embarqué à la compilation"),
+        ShelvedLexicon::load(shelves.clone()).expect("les noms du lexique sont embarqués"),
+    );
+    let search: Arc<dyn Search> = Arc::new(
+        ontbible::infrastructure::search::ShelvedSearch::load(shelves)
+            .expect("le nom de l'index est embarqué"),
     );
 
     // Les redirections du lexique — **déduites du glossaire**, jamais écrites.
@@ -146,11 +148,13 @@ async fn main() {
         let clock = clock.clone();
         let corpus = corpus.clone();
         let lexicon = lexicon.clone();
+        let search = search.clone();
         move || {
             provide_context(pool.clone());
             provide_context(clock.clone());
             provide_context(corpus.clone());
             provide_context(lexicon.clone());
+            provide_context(search.clone());
             provide_context(accounts_for_pages.clone());
             provide_context(sync_for_pages.clone());
             provide_context(admin_for_pages.clone());
@@ -187,7 +191,7 @@ async fn main() {
             for entry in collection.written_books() {
                 paths.push(paths::book(Tree::CANONICAL, &entry.id));
                 if let Some(found_book) = corpus.book(&entry.id) {
-                    for unit in found_book.intro.iter().chain(found_book.chapters.iter()) {
+                    for unit in found_book.units() {
                         paths.push(paths::unit(Tree::CANONICAL, &entry.id, &unit.id));
                     }
                 }

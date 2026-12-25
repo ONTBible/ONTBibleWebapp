@@ -109,6 +109,13 @@ if [ -n "$SEAU" ]; then
       --cache-control "public, max-age=31536000, immutable" --no-progress
   done
 
+  # Le texte que le site ira lire, découpé par `build.rs`. Avant le code, sans
+  # `--delete` et par la taille seule : les raisons sont dans `deployer.yml`.
+  etape "Le texte du site"
+  aws --profile "$PROFIL" s3 sync target/shelves "s3://$SEAU/shelves" --size-only \
+    --exclude "*" --include "*.json" --exclude "index.json" \
+    --no-progress --only-show-errors
+
   # ── Le corpus pour l'app ────────────────────────────────────────────────────
   #
   # Publié à côté du site, sur le même seau et derrière le même CloudFront.

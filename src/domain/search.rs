@@ -18,6 +18,17 @@
 
 use serde::{Deserialize, Serialize};
 
+/// Une trouvaille, telle que la page l'affiche.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SearchHit {
+    pub book_id: String,
+    pub unit_id: String,
+    pub verse: u32,
+    pub excerpt: String,
+    pub level: Level,
+    pub points: i32,
+}
+
 /// Où l'on cherche.
 ///
 /// Les libellés sont ceux de l'app — `SearchScope` — parce qu'ils s'affichent.

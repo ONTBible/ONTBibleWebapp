@@ -71,12 +71,39 @@ resource "aws_iam_role" "lambda" {
   })
 }
 
-// Le strict nécessaire : écrire dans CloudWatch. Le site ne lit aucune base, ne
-// touche à aucun seau — le corpus est **dans le binaire**. Un rôle plus large
-// serait un droit que personne n'utilise et que personne ne surveille.
+// Le strict nécessaire, en deux droits : écrire dans CloudWatch, et lire le
+// texte du corpus (plus bas). Un rôle plus large serait un droit que personne
+// n'utilise et que personne ne surveille.
 resource "aws_iam_role_policy_attachment" "journaux" {
   role       = aws_iam_role.lambda.name
   policy_arn = "arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+}
+
+// ## Le texte du corpus, lu à la demande
+//
+// Le programme ne porte que les noms ; une unité, une fiche ou l'index de
+// recherche se lit ici quand une page en a besoin (`src/infrastructure/shelves.rs`).
+//
+// **Lire, et seulement là.** Pas `ListBucket` : le programme connaît le nom de
+// chaque morceau, il n'a rien à parcourir. S3 répond alors 403 et non 404 pour
+// un morceau absent — le programme traite les deux de la même façon.
+//
+// CloudFront n'a aucune route vers `/shelves/` : le dossier n'est pas public. Le
+// texte l'est, par `/corpus/`, qui a une forme promise ; celle-ci n'est promise
+// à personne et peut changer à chaque version.
+resource "aws_iam_role_policy" "etagere" {
+  name = "lire-le-texte"
+  role = aws_iam_role.lambda.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Sid      = "LeTexte"
+      Effect   = "Allow"
+      Action   = "s3:GetObject"
+      Resource = "${aws_s3_bucket.site.arn}/shelves/*"
+    }]
+  })
 }
 
 resource "aws_cloudwatch_log_group" "lambda" {
@@ -148,6 +175,9 @@ resource "aws_lambda_function" "site" {
       LEPTOS_HASH_FILES = "true"
       LEPTOS_HASH_FILE  = "hash.txt"
       RUST_BACKTRACE    = "1"
+      // Où lire le texte. Absente, le programme cherche un dossier local qui
+      // n'existe pas en production ; `deployer.yml` le vérifie avant de livrer.
+      ONT_SHELVES = "https://${aws_s3_bucket.site.bucket_regional_domain_name}/shelves"
     }
   }
 

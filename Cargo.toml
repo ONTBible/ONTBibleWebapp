@@ -24,7 +24,7 @@ leptos_axum = { version = "0.8", optional = true }
 # `lambda_http` prend la main quand `AWS_LAMBDA_FUNCTION_NAME` est là, sinon on
 # ouvre un port. Même version que le backend de l'app, qui tourne déjà ainsi.
 lambda_http = { version = "0.13", optional = true }
-tokio = { version = "1", features = ["rt-multi-thread"], optional = true }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "fs", "time", "macros"], optional = true }
 wasm-bindgen = { version = "0.2.106", optional = true }
 # `navigator.share` n'est pas déclaré par `web-sys` sur toutes les cibles : on
 # le cherche sur l'objet plutôt que de le supposer présent, et ça demande la
@@ -168,6 +168,8 @@ reqwest = { version = "0.12", features = ["json", "rustls-tls"], default-feature
 # sans remplissage. Les trois vont ensemble — c'est la spécification qui le dit,
 # et un remplissage `=` laissé en place fait refuser l'échange.
 sha2 = { version = "0.10", optional = true }
+# Signs the reads on S3 (`infrastructure::shelves`) — the same family as `sha2`.
+hmac = { version = "0.12", optional = true }
 base64 = { version = "0.22", optional = true }
 rand = { version = "0.8", optional = true }
 chrono = { version = "0.4", default-features = false, features = [
@@ -209,6 +211,8 @@ ont = { package = "ont-pipeline", path = "../ONTBibleApp/pipeline", default-feat
 # Pour lire, à la compilation, la table des ponts traduits de l'app
 # (`app/Resources/Ponts.xcstrings`) — un catalogue JSON qu'on ne recopie pas.
 serde_json = "1"
+# Names each piece of the text by its content (`shelve_the_text`).
+sha2 = "0.10"
 # To derive, at build time, the table that folds accented Latin letters the way
 # `ont::search::fold` does (NFD, marks dropped) — without shipping the Unicode
 # tables in the wasm. Same version as the pipeline's, already in the lockfile.
@@ -238,6 +242,7 @@ ssr = [
     "dep:async-trait",
     "dep:reqwest",
     "dep:sha2",
+    "dep:hmac",
     "dep:base64",
     "dep:rand",
     "leptos/ssr",
@@ -247,7 +252,9 @@ ssr = [
 
 # Le paquet WASM part sur le réseau à chaque visite : on l'optimise pour la
 # taille, pas pour la vitesse d'exécution. Un site vitrine ne calcule rien.
-# Le corpus embarqué dépasse ce qu'un objet Mach-O sait porter.
+# Le corpus embarqué dépassait ce qu'un objet Mach-O sait porter. **Il ne l'est
+# plus depuis le 25 décembre 2026** (`shelve_the_text`, `build.rs`) : ces réglages
+# sont sans doute devenus inutiles, et n'ont pas été réessayés sans.
 #
 # Le site embarque tout `dist/` par `include_str!` (§8 bis) — près de deux
 # mégaoctets de données statiques dans un seul crate. Au-delà d'un seuil, la

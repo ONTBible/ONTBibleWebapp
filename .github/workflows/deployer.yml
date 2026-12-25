@@ -19,7 +19,8 @@
 #
 # ## Pourquoi les trois dépôts sont clonés
 #
-# Le site embarque `dist/` **à la compilation**, par un chemin relatif :
+# Le site lit `dist/` **à la compilation** — les noms entrent dans le
+# programme, le texte part en morceaux sur S3 —, par un chemin relatif :
 # `../ONTBibleApp/dist/`. Or `dist/` n'est **pas** dans le dépôt — il est
 # gitignoré, parce que c'est un produit et non une source.
 #
@@ -462,6 +463,29 @@ jobs:
               --cache-control "public, max-age=31536000, immutable" --no-progress
           done
 
+      # Le texte que **le site** ira lire, une unité ou une fiche à la fois
+      # (`src/infrastructure/shelves.rs`). `build.rs` l'a découpé pendant la
+      # construction, et le programme porte le nom de chaque morceau.
+      #
+      # **Avant** le code, comme les autres fichiers : le programme neuf ne
+      # réclame que des morceaux déjà là.
+      #
+      # **Sans `--delete`, et c'est voulu.** Un morceau corrigé est un nom de
+      # plus, jamais un fichier changé : l'ancien reste, donc une Lambda encore
+      # chaude pendant la bascule, ou un retour en arrière dans un mois, lit
+      # toujours son propre texte. Le prix est de quelques mégaoctets par mois,
+      # soit moins d'un centime.
+      #
+      # `--size-only` : à nom égal, contenu égal. Sans lui, la date d'une
+      # construction neuve ferait tout renvoyer à chaque fois.
+      - name: Le texte du site
+        working-directory: ONTBibleWebapp
+        run: |
+          aws s3 sync target/shelves "s3://$SEAU/shelves" --size-only \
+            --exclude "*" --include "*.json" --exclude "index.json" \
+            --no-progress --only-show-errors
+          echo "$(ls target/shelves | wc -l) morceaux, $(du -sh target/shelves | cut -f1)"
+
       # Le corpus que l'app ira chercher. Les fichiers d'abord, le manifeste
       # ensuite : il nomme des adresses qui doivent déjà répondre, sinon les
       # apps qui le lisent dans l'intervalle chercheront du vide.
@@ -477,8 +501,8 @@ jobs:
           # entier alors qu'elle ne devait bloquer que la publication.
           #
           # Or les deux n'ont rien à voir. `/corpus/` est ce que **l'app** va
-          # chercher ; les pages du site portent leur corpus dans le binaire,
-          # embarqué à la compilation. Le texte peut donc être lisible sur
+          # chercher ; les pages du site lisent `/shelves/`, découpé à la
+          # compilation. Le texte peut donc être lisible sur
           # ontbible.com alors même qu'on refuse de le publier pour l'app.
           #
           # Refuser la publication laisse l'app sur le manifeste précédent,
@@ -631,6 +655,15 @@ jobs:
       - name: Le code
         working-directory: ONTBibleWebapp
         run: |
+          # Le programme lit son texte à l'adresse que porte cette variable, et
+          # c'est Terraform qui la pose — ce job n'en a pas le droit. Livrer sans
+          # elle donnerait un accueil parfait et 503 sur chaque chapitre.
+          etagere=$(aws lambda get-function-configuration --function-name "$FONCTION" \
+            --query 'Environment.Variables.ONT_SHELVES' --output text)
+          [ "$etagere" = "https://$SEAU.s3.$REGION.amazonaws.com/shelves" ] || {
+            echo "::error::ONT_SHELVES vaut « $etagere » : appliquer infra/ avant de livrer."
+            exit 1
+          }
           aws lambda update-function-code --function-name "$FONCTION" \
             --zip-file "fileb://target/lambda/ontbible/paquet.zip" \
             --query 'LastModified' --output text
@@ -664,11 +697,17 @@ jobs:
       - name: Vérifier
         run: |
           sleep 10
+          # A chapter, a lexicon entry and a search: the three that read their
+          # text on S3. They answer 503 when they cannot.
+          #
           # Each page on its host since 23 December 2026: the showcase on
           # `ontbible.com`, the webapp on `app.ontbible.com`, and the
           # association file on both — iOS reads it on the host it links.
           for adresse in https://ontbible.com/fr https://ontbible.com/fr/why \
                          https://app.ontbible.com/fr/bible \
+                         https://app.ontbible.com/fr/bible/bereshit/bereshit-1 \
+                         https://app.ontbible.com/fr/lexicon/nefesh \
+                         "https://app.ontbible.com/fr/search?q=terre" \
                          https://ontbible.com/.well-known/apple-app-site-association \
                          https://app.ontbible.com/.well-known/apple-app-site-association; do
             code=$(curl -sS -o /dev/null -w '%{http_code}' "$adresse")

@@ -1,15 +1,10 @@
 //! L'index de recherche, et la requête qu'on lui pose.
 //!
-//! ## L'index est embarqué, comme le corpus
+//! ## L'index est sur l'étagère, comme le texte
 //!
-//! `include_str!` pointe `dist/search.json` — 698 Ko, 1255 enregistrements
-//! aujourd'hui. Rien n'est dupliqué : le fichier reste chez le pipeline, et un
-//! binaire sans dossier de données à côté ne peut pas tomber parce qu'un
-//! déploiement l'aurait oublié. C'est la règle du §8 bis.
-//!
-//! Il est analysé **à la première recherche** et non au démarrage, par un
-//! `OnceLock` : la plupart des visites ne cherchent rien, et le démarrage à
-//! froid de la Lambda se paie sur elles.
+//! C'est un seul morceau, lu **à la première recherche** et gardé ensuite : la
+//! plupart des visites ne cherchent rien, et l'index grandit avec le corpus —
+//! 1,2 Mo aujourd'hui. Voir `infrastructure::shelves`.
 //!
 //! ## Le pliage vient du pipeline, jamais d'ici
 //!
@@ -29,68 +24,74 @@
 //! it loads.
 
 use std::collections::HashMap;
-use std::sync::OnceLock;
+use std::sync::Arc;
 
-use crate::domain::search::{judge, Level, Scope, MINIMUM, RESULT_CAP};
+use crate::application::ports::{Search, TextUnavailable};
+use crate::domain::search::{judge, Scope, SearchHit, MINIMUM, RESULT_CAP};
+use crate::infrastructure::shelves::{Reader, Shelves};
 
-const INDEX: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../ONTBibleApp/dist/search.json"
-));
-
-#[derive(serde::Deserialize)]
-struct File {
+/// The index once read, in the form the queries take.
+struct Index {
     records: Vec<ont::schema::SearchRecord>,
+    /// Les lemmes que l'index connaît, pour savoir si une requête en est un.
+    ///
+    /// L'app passe ceux du **lexique** ; on prend ici l'union des `l` de
+    /// l'index. Le résultat est le même : un lemme du lexique qu'aucun
+    /// enregistrement ne porte ne pourrait de toute façon rien apparier, la
+    /// règle du barème étant « ce lemme est-il dans *ce* record ».
+    ///
+    /// Keyed by the contracted form, since that is what the query becomes; the
+    /// value is the raw identifier, since that is what each record's `l` carries.
+    lemmas: HashMap<String, String>,
 }
 
-fn records() -> &'static [ont::schema::SearchRecord] {
-    static LOADED: OnceLock<Vec<ont::schema::SearchRecord>> = OnceLock::new();
-    LOADED.get_or_init(|| {
-        serde_json::from_str::<File>(INDEX)
-            .map(|f| {
-                f.records
-                    .into_iter()
-                    .map(|mut record| {
-                        record.t = ont::search::contracter(&record.t);
-                        record.g = ont::search::contracter(&record.g);
-                        record
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
-    })
-}
+impl Index {
+    fn parse(bytes: &[u8]) -> Result<Self, serde_json::Error> {
+        #[derive(serde::Deserialize)]
+        struct File {
+            records: Vec<ont::schema::SearchRecord>,
+        }
 
-/// Les lemmes que l'index connaît, pour savoir si une requête en est un.
-///
-/// L'app passe ceux du **lexique** ; on prend ici l'union des `l` de l'index.
-/// Le résultat est le même : un lemme du lexique qu'aucun enregistrement ne
-/// porte ne pourrait de toute façon rien apparier, la règle du barème étant
-/// « ce lemme est-il dans *ce* record ». La différence est qu'on n'a pas
-/// besoin du lexique — donc pas d'un second chargement, ni d'un contexte que
-/// cette fonction n'a aucune raison de connaître.
-///
-/// Keyed by the contracted form, since that is what the query becomes; the
-/// value is the raw identifier, since that is what each record's `l` carries.
-fn lemmas() -> &'static HashMap<String, String> {
-    static LOADED: OnceLock<HashMap<String, String>> = OnceLock::new();
-    LOADED.get_or_init(|| {
-        records()
+        let mut records = serde_json::from_slice::<File>(bytes)?.records;
+        for record in &mut records {
+            record.t = ont::search::contracter(&record.t);
+            record.g = ont::search::contracter(&record.g);
+        }
+        let lemmas = records
             .iter()
             .flat_map(|r| r.l.iter())
             .map(|lemma| (ont::search::contracter(lemma), lemma.clone()))
-            .collect()
-    })
+            .collect();
+        Ok(Self { records, lemmas })
+    }
 }
 
-/// Une trouvaille, telle que la page l'affiche.
-pub struct SearchHit {
-    pub book_id: String,
-    pub unit_id: String,
-    pub verse: u32,
-    pub excerpt: String,
-    pub level: Level,
-    pub points: i32,
+/// La recherche, sur un index qui se charge à la première requête.
+pub struct ShelvedSearch {
+    piece: String,
+    index: Reader<Index>,
+}
+
+impl ShelvedSearch {
+    pub fn load(shelves: Arc<dyn Shelves>) -> Result<Self, serde_json::Error> {
+        Ok(Self {
+            piece: super::corpus::search_piece()?,
+            index: Reader::new(shelves),
+        })
+    }
+}
+
+#[async_trait::async_trait]
+impl Search for ShelvedSearch {
+    async fn search(&self, query: &str, scope: Scope) -> Result<Vec<SearchHit>, TextUnavailable> {
+        let raw = query.trim();
+        // Too short to search: nothing is read for it either.
+        if raw.chars().count() < MINIMUM {
+            return Ok(Vec::new());
+        }
+        let index = self.index.read(&self.piece, Index::parse).await?;
+        Ok(rank(&index, raw, scope))
+    }
 }
 
 /// Cherche, et rend les meilleurs d'abord.
@@ -101,18 +102,13 @@ pub struct SearchHit {
 /// Sans lui, l'ordre serait celui du parcours de l'index — stable, mais
 /// arbitraire, et différent du sien. Deux listes plausibles dont on ne saurait
 /// pas laquelle est la bonne.
-pub fn search(query: &str, scope: Scope) -> Vec<SearchHit> {
-    let raw = query.trim();
-    if raw.chars().count() < MINIMUM {
-        return Vec::new();
-    }
-
+fn rank(index: &Index, raw: &str, scope: Scope) -> Vec<SearchHit> {
     let hebrew_needle = is_hebrew(raw).then(|| ont::search::strip_hebrew(raw));
     let needle = ont::search::fold_recherche(raw);
-    let lemma_needle = lemmas().get(&needle).cloned();
+    let lemma_needle = index.lemmas.get(&needle).cloned();
 
     let mut findings: Vec<SearchHit> = Vec::new();
-    for r in records() {
+    for r in &index.records {
         for (level, points) in judge(
             &r.t,
             &r.g,
@@ -157,15 +153,12 @@ fn is_hebrew(string: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::domain::search::Level;
 
-    #[test]
-    fn index_parses_and_is_not_empty() {
-        let all = records();
-        assert!(
-            all.len() > 500,
-            "l'index n'en porte que {} — il ne s'est pas analysé",
-            all.len()
-        );
+    fn search(query: &str, scope: Scope) -> Vec<SearchHit> {
+        use crate::infrastructure::shelves::{open, wait};
+        let search = ShelvedSearch::load(open().expect("l'étagère")).expect("l'index embarqué");
+        wait(search.search(query, scope)).expect("l'index se lit")
     }
 
     /// Une requête trop courte ne rend rien, et ne coûte pas le parcours.

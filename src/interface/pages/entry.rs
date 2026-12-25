@@ -222,7 +222,20 @@ pub fn Entry() -> impl IntoView {
                         }
                             .into_any()
                     }
-                    _ => view! { <Absent /> }.into_any(),
+                    Ok(None) => view! { <Absent /> }.into_any(),
+                    Err(_) => {
+                        view! {
+                            <crate::interface::design::UnreadablePage fil=vec![
+                                (
+                                    crate::domain::paths::lexicon(
+                                        crate::interface::tree::current_tree(),
+                                    ),
+                                    crate::interface::lang::t("Lexique").to_string(),
+                                ),
+                            ] />
+                        }
+                            .into_any()
+                    }
                 }
             })}
         </Suspense>
