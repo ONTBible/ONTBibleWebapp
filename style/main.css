@@ -3286,7 +3286,7 @@ html.temple .hold-to-scroll {
   border: 1px solid var(--color-hairline);
   border-radius: 999px;
   background: rgb(24 9 13 / 0.78);
-  color: var(--color-ink-strong);
+  color: var(--color-accent);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -3312,7 +3312,10 @@ html.temple:is(.temple-walking, .menu-open) .hold-to-scroll {
   transition: opacity 0.25s ease;
 }
 @media (width >= 1180px) {
-  /* Centred under the bar, whose list is 10rem wide. */
+  /* Under the bar, centred: the bar stands in the middle of the margin, and
+   * its height is its entries', so the button is tied to it (`anchor-name`
+   * on `.side-bar-list`). Without anchor positioning, the foot of the
+   * margin. */
   html.temple .hold-to-scroll {
     top: auto;
     bottom: calc(1.5rem + env(safe-area-inset-bottom));
@@ -3321,6 +3324,19 @@ html.temple:is(.temple-walking, .menu-open) .hold-to-scroll {
   html.temple[data-nav-side="left"] .hold-to-scroll {
     right: auto;
     left: calc(1rem + 5rem - 1.45rem + env(safe-area-inset-left));
+  }
+  @supports (anchor-name: --a) {
+    .side-bar-list {
+      anchor-name: --side-bar;
+    }
+    html.temple .hold-to-scroll,
+    html.temple[data-nav-side="left"] .hold-to-scroll {
+      position-anchor: --side-bar;
+      top: calc(anchor(bottom) + 0.75rem);
+      bottom: auto;
+      left: calc(anchor(center) - 1.45rem);
+      right: auto;
+    }
   }
 }
 
