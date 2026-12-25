@@ -258,8 +258,9 @@ mod browser {
         if gone {
             set_class("nav-returning", false);
         } else {
-            // To another page there is nowhere to fly back to.
-            if row.is_some() {
+            // To another page there is nowhere to fly back to; and kept away by
+            // the approach, there is nothing to fly.
+            if row.is_some() && !(has_class("temple") && has_class("nav-away")) {
                 set_class("nav-returning", true);
                 set_timeout(|| set_class("nav-returning", false), BACK);
             }
@@ -283,26 +284,46 @@ mod browser {
         }
     }
 
-    /// Whether the door is behind, or as good as open: the last third of a
-    /// screen of the threshold's travel, where the first section shows.
-    fn past_the_door() -> bool {
+    /// What is left of the way in, in screens: nothing once the first section
+    /// has taken the view.
+    fn way_left() -> f64 {
         let Some(window) = web_sys::window() else {
-            return false;
+            return f64::INFINITY;
         };
         let height = window
             .inner_height()
             .ok()
             .and_then(|h| h.as_f64())
-            .unwrap_or(0.0);
+            .unwrap_or(1.0);
         window
             .document()
             .and_then(|d| d.get_element_by_id(crate::interface::design::INSIDE))
-            .is_some_and(|door| door.get_bounding_client_rect().bottom() <= height * 1.35)
+            .map_or(f64::INFINITY, |door| {
+                door.get_bounding_client_rect().bottom() / height - 1.0
+            })
+    }
+
+    /// On the homepage, off its first view: on the way to the door, or back
+    /// from it. That stretch is a walk too, though it is the scroll that takes
+    /// it, and the bar came in over it (Gloire, 25 December 2026).
+    fn approaching() -> bool {
+        let Some(window) = web_sys::window() else {
+            return false;
+        };
+        window.scroll_y().unwrap_or(0.0) > 4.0
+            && window
+                .location()
+                .pathname()
+                .is_ok_and(|path| super::Place::of(&path, false) == super::Place::Outside)
     }
 
     pub fn follow(bar: Bar, left: RwSignal<bool>, open: RwSignal<bool>, inside: RwSignal<bool>) {
         let look = move || {
-            let now = past_the_door();
+            let left = way_left();
+            // The door is as good as open a third of a screen before the end;
+            // the walk itself is over only at the end.
+            let now = left <= 0.35;
+            set_class("nav-away", left > 0.04 && approaching());
             if inside.get_untracked() != now {
                 inside.set(now);
             }

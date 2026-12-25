@@ -3198,14 +3198,23 @@ html.nav-aside .header-row {
 
 .side-bar {
   visibility: hidden;
-  transition: opacity 0.4s ease;
 }
 html:is(.nav-aside, .nav-returning) .side-bar {
   visibility: visible;
 }
-/* While the camera walks, the page is away and so is its bar. */
-html.temple-transit .side-bar {
+/* While the camera walks, nothing of the page is on the way: neither between
+ * two pages (`temple-walking`), nor on the homepage from its first view to the
+ * door (`nav-away`), where the scroll does the walking. Arrived, it comes back
+ * unhurried. Without the temple there is no walk, and it stays. */
+.side-bar {
+  transition: opacity 0.9s ease 0.25s;
+}
+html:is(.temple-walking, .temple.nav-away) .side-bar {
   opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+html:is(.temple-walking, .temple.nav-away) .side-bar * {
   pointer-events: none;
 }
 
@@ -3480,9 +3489,6 @@ html.temple-transit .side-bar {
     transition:
       background-color 0.4s ease 0.25s,
       border-color 0.4s ease 0.25s;
-  }
-  html.temple-transit .side-bar-list {
-    pointer-events: none;
   }
   .side-bar-entry {
     min-height: 2.75rem;

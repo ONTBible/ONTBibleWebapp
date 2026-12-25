@@ -1707,7 +1707,7 @@ pub fn install(canvas: HtmlCanvasElement) -> Option<Rc<Renderer>> {
                 .unwrap_or(false);
             if let (true, Some(renderer)) = (persisted, weak.upgrade()) {
                 renderer.moving.borrow_mut().take();
-                set_root_class("temple-transit", false);
+                set_out(false);
                 set_root_class("into-the-veil", false);
                 // Leaving stopped the scene, so that it stays dark while the
                 // browser goes. Handed back as it was, it must start again:
@@ -1831,6 +1831,14 @@ fn set_root_class(name: &str, on: bool) {
     if let Some(root) = document().document_element() {
         let _ = root.class_list().toggle_with_force(name, on);
     }
+}
+
+/// On a walk or arrived. `temple-transit` takes the page away and gives it back
+/// a little before the end; `temple-walking` lasts to the last step, and keeps
+/// the navigation away all along (`main.css`).
+fn set_out(walking: bool) {
+    set_root_class("temple-transit", walking);
+    set_root_class("temple-walking", walking);
 }
 
 fn seconds() -> f64 {
@@ -2009,7 +2017,7 @@ impl Renderer {
                 exit: None,
                 shown: false,
             });
-            set_root_class("temple-transit", true);
+            set_out(true);
         }
         self.active.set(true);
         self.run();
@@ -2038,7 +2046,7 @@ impl Renderer {
             exit: Some(href),
             shown: false,
         });
-        set_root_class("temple-transit", true);
+        set_out(true);
         true
     }
 
@@ -2062,7 +2070,7 @@ impl Renderer {
             shown: false,
         });
         self.page.borrow_mut().inside = inside;
-        set_root_class("temple-transit", true);
+        set_out(true);
         if !inside {
             if let Some(window) = web_sys::window() {
                 let options = web_sys::ScrollToOptions::new();
@@ -2201,7 +2209,7 @@ impl Renderer {
     fn tick(self: &Rc<Self>) {
         if !self.active.get() || !self.canvas.is_connected() {
             set_root_class("temple", false);
-            set_root_class("temple-transit", false);
+            set_out(false);
             EYE.with(|e| e.set(None));
             self.running.set(false);
             return;
@@ -2520,6 +2528,7 @@ impl Renderer {
                         set_root_class("temple-transit", false);
                     }
                     if m.walk.done(now) {
+                        set_out(false);
                         *moving = None;
                         self.page.borrow_mut().found = false;
                     }
