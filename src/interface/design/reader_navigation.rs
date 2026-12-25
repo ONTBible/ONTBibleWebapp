@@ -1214,6 +1214,11 @@ fn TabBar() -> impl IntoView {
     // > pas la même durée de vie. La barre survit aux pages ; son chemin doit
     // > venir de ce qui survit aussi.
     let path = leptos_router::hooks::use_location().pathname;
+    // **Under `lg` the account is a view, not a dialog** (`sheet.rs`), so its
+    // tab is the one chosen while it is open. The router cannot say so: the
+    // sheet writes its address over the page it was opened from, and the bar
+    // kept « Bible » lit on « Compte » (Gloire, 25 December 2026).
+    let account = use_context::<crate::interface::pages::AccountOpen>().map(|open| open.0);
     // Chaque navigation dépose la place courante sous son onglet.
     #[cfg(feature = "hydrate")]
     Effect::new(move |_| remember_place(&path.get()));
@@ -1245,7 +1250,7 @@ fn TabBar() -> impl IntoView {
                         // plus haut : rien de réactif ne se crée dans une
                         // boucle de rendu, sans quoi la navigation le détruit
                         // et les attributs le relisent.
-                        let active = move || is_on_page(&path.get(), &here());
+                        let beneath = move || is_on_page(&path.get(), &here());
                         // **L'onglet du compte ouvre la feuille**, comme la ligne de
                         // la barre latérale — demandé par Gloire le 10 décembre
                         // 2026 : il n'y a plus de page du compte à servir. Les
@@ -1253,12 +1258,16 @@ fn TabBar() -> impl IntoView {
                         // un appui long, un nouvel onglet, ou l'absence de
                         // JavaScript — l'adresse ouvre alors la feuille d'elle-même.
                         let is_account = destination.segment == ACCOUNT.segment;
+                        let active = move || match account {
+                            Some(open) if is_account => open.get(),
+                            Some(open) => !open.get() && beneath(),
+                            None => beneath(),
+                        };
                         view! {
                             <li class="flex-1">
                                 <A
                                     on:click=move |event: leptos::ev::MouseEvent| {
-                                        if !is_account
-                                            || event.button() != 0
+                                        if event.button() != 0
                                             || event.meta_key()
                                             || event.ctrl_key()
                                             || event.shift_key()
@@ -1266,8 +1275,21 @@ fn TabBar() -> impl IntoView {
                                         {
                                             return;
                                         }
-                                        if crate::interface::pages::open_account() {
-                                            event.prevent_default();
+                                        if is_account {
+                                            if crate::interface::pages::open_account() {
+                                                event.prevent_default();
+                                            }
+                                            return;
+                                        }
+                                        // The tab the account was opened from: its
+                                        // page is still there, underneath. Closing
+                                        // gives it back where it was; the router
+                                        // would see no change of address.
+                                        if let Some(open) = account {
+                                            if open.get_untracked() && untrack(beneath) {
+                                                event.prevent_default();
+                                                open.set(false);
+                                            }
                                         }
                                     }
                                     // **La place retenue, pas la racine.**
