@@ -9,10 +9,12 @@ betray the day the temple changes.
 Taking the frame (by hand, in a browser — the scene is WebGL):
   1. ontbible.com/fr in a window of 1200 × 630 at a pixel ratio of 2;
   2. six seconds for the scene to rise;
-  3. hidden: the hero's content, the navigation, the header's two corners,
-     the temple's controls and the scroll bar — the wordmark too, the
-     temple speaks for itself;
-  4. a capture at native resolution, 2400 × 1260.
+  3. scrolled to 36 % of the way to the door — the camera comes closer, and
+     the house fills half the frame (Gloire: « moins large le champ »);
+  4. the hero's words held where they stood, 95 px higher so « C'est un
+     Temple. » clears the altar's flames; hidden: its two buttons, the
+     header, the navigation, the temple's controls and the scroll bar;
+  5. a capture at native resolution, 2400 × 1260.
 
 Then this script: down to 1200 × 630, the mid-tones lifted a little — the
 night that reads on a screen goes muddy in a messaging app's small frame —
