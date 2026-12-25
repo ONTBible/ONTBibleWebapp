@@ -25,15 +25,10 @@
 
     ./scripts/images-sociales.py
 
-## L'image d'aperçu — `apercu.png`, 1200 × 630
+## L'image d'aperçu
 
-C'est ce qu'affiche une messagerie quand on y colle un lien. Le site servait
-jusqu'ici la montagne seule, en 512 × 512 : un carré dans un cadre paysage, que
-la plupart des messageries rognent ou entourent de blanc.
-
-Elle est composée ici plutôt que dessinée à la main pour une raison : le fond,
-l'or et la montagne viennent des mêmes jetons que le site. Une image d'aperçu
-qui dérive de la marque est une image qui trahit le jour où la marque bouge.
+Elle n'est plus composée ici depuis le 25 décembre 2026 : c'est une vue du
+temple lui-même, `scripts/temple-preview.py`.
 
 ## L'icône d'écran d'accueil — `touch-icon.png`, 180 × 180
 
@@ -103,53 +98,6 @@ def rasterise(svg: pathlib.Path, largeur: int, couleur: tuple[int, int, int]) ->
         im = im.crop(boite)
     hauteur = round(im.height * largeur / im.width)
     return im.resize((largeur, hauteur), Image.LANCZOS)
-
-
-def voute(taille: tuple[int, int]) -> Image.Image:
-    """Le fond du site : la nuit, une lueur haute, l'aubergine qui remonte.
-
-    Dessiné en dégradés radiaux comme en CSS, pour que l'image d'aperçu et la
-    page se ressemblent au premier coup d'œil.
-    """
-    largeur, hauteur = taille
-    fond = Image.new("RGB", taille, NUIT)
-
-    # La lueur haute — un disque flou en or très dilué.
-    lueur = Image.new("L", taille, 0)
-    ImageDraw.Draw(lueur).ellipse(
-        [-largeur * 0.2, -hauteur * 0.85, largeur * 1.2, hauteur * 0.55], fill=90
-    )
-    lueur = lueur.filter(ImageFilter.GaussianBlur(largeur // 8))
-    fond = Image.composite(Image.new("RGB", taille, SURFACE_HAUTE), fond, lueur)
-
-    halo = Image.new("L", taille, 0)
-    ImageDraw.Draw(halo).ellipse(
-        [largeur * 0.2, -hauteur * 0.5, largeur * 0.8, hauteur * 0.45], fill=60
-    )
-    halo = halo.filter(ImageFilter.GaussianBlur(largeur // 6))
-    return Image.composite(Image.new("RGB", taille, AUBERGINE), fond, halo)
-
-
-def apercu() -> None:
-    largeur, hauteur = 1200, 630
-    image = voute((largeur, hauteur))
-
-    # Le massif en horizon, très pâle : le même geste que l'ouverture du site.
-    massif = rasterise(IMAGES / "logomark.svg", int(largeur * 1.5), AUBERGINE)
-    couche = Image.new("RGBA", (largeur, hauteur), (0, 0, 0, 0))
-    couche.paste(massif, ((largeur - massif.width) // 2, hauteur - int(massif.height * 0.8)))
-    image = Image.alpha_composite(image.convert("RGBA"), couche).convert("RGB")
-
-    wordmark = rasterise(IMAGES / "wordmark.svg", 560, OR)
-    image.paste(
-        wordmark,
-        ((largeur - wordmark.width) // 2, (hauteur - wordmark.height) // 2 - 20),
-        wordmark,
-    )
-
-    fichier = IMAGES / "apercu.png"
-    image.save(fichier, optimize=True)
-    print(f"  {fichier.name:18} {image.width}×{image.height}  {fichier.stat().st_size // 1024} Ko")
 
 
 # ── La composition de l'icône de l'app, relevée chez elle ────────────────────
@@ -224,5 +172,4 @@ def icones() -> None:
 
 
 if __name__ == "__main__":
-    apercu()
     icones()

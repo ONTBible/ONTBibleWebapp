@@ -296,22 +296,23 @@ pub fn Head(
         <Meta property="og:url" content=canonical />
         <Meta property="og:title" content=full.clone() />
         <Meta property="og:description" content=description.clone() />
-        // Un PNG de 1200 × 630, composé par `scripts/images-sociales.py` :
-        // c'est le format qu'attendent les messageries. Le site servait la
-        // montagne seule en 512 × 512 — un carré dans un cadre paysage, que la
-        // plupart rognent ou entourent de blanc. Et jamais le SVG : aucune
-        // messagerie ne rend un vecteur.
-        <Meta property="og:image" content=format!("{ORIGIN}{}", image("apercu.png")) />
-        <Meta property="og:image:type" content="image/png" />
+        // 1200 × 630, le format qu'attendent les messageries, et jamais un
+        // SVG : aucune ne rend un vecteur. Le temple vu de loin, tel que
+        // l'accueil s'ouvre, sans ses boutons (Gloire, 25 décembre 2026) —
+        // une image du site lui-même, `scripts/temple-preview.py`. En JPEG :
+        // 70 Ko là où le même cadre pèse 870 Ko en PNG, et certaines
+        // messageries laissent tomber un aperçu trop lourd.
+        <Meta property="og:image" content=format!("{ORIGIN}{}", image("temple-preview.jpg")) />
+        <Meta property="og:image:type" content="image/jpeg" />
         <Meta property="og:image:width" content="1200" />
         <Meta property="og:image:height" content="630" />
         <Meta
             property="og:image:alt"
-            content="La Bible ONT — מקרא הקדם, sur une montagne d'aubergine"
+            content="La Bible ONT — מקרא הקדם, au-dessus du Temple de nuit, le feu de l'autel allumé"
         />
 
         <Meta name="twitter:card" content="summary_large_image" />
-        <Meta name="twitter:image" content=format!("{ORIGIN}{}", image("apercu.png")) />
+        <Meta name="twitter:image" content=format!("{ORIGIN}{}", image("temple-preview.jpg")) />
         <Meta name="twitter:title" content=full />
         <Meta name="twitter:description" content=description />
     }
