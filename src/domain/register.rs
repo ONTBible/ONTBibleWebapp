@@ -439,6 +439,26 @@ pub(crate) fn fold(text: &str) -> String {
         .join(" ")
 }
 
+/// **The letter a word is filed under in an index**, read on its fold: `ʿĀdāh`
+/// under A, `ḥesed` under H (ONTBibleApp#1022).
+///
+/// The first *unaccented* letter is not that letter. It skipped every accented
+/// initial: « ḥesed » was filed under E, « ḥokhmah » under O, and « ḥuqqah »
+/// stood alone under U.
+pub fn index_letter(word: &str) -> char {
+    fold(word)
+        .chars()
+        .find(char::is_ascii_alphabetic)
+        .map_or('—', |letter| letter.to_ascii_uppercase())
+}
+
+/// The order of an index: the fold first, so that signs a reader does not type
+/// never move a word, then the word itself so that two equal folds keep one
+/// order. It agrees with [`index_letter`]: a letter's words follow each other.
+pub fn index_order(a: &str, b: &str) -> std::cmp::Ordering {
+    fold(a).cmp(&fold(b)).then_with(|| a.cmp(b))
+}
+
 fn lookup(
     table: Option<&'static [(&'static str, &'static str)]>,
     language: BridgeLanguage,
@@ -465,6 +485,29 @@ fn with_capital_initial(text: &str) -> String {
 /// site ajoute : l'édition, et le titre d'une unité retenue.
 #[cfg(test)]
 mod tests {
+    /// The cases the app settled (ONTBibleApp#1022), and the ones production
+    /// showed misfiled on 25 December 2026.
+    #[test]
+    fn an_index_reads_the_folded_word() {
+        for (word, letter) in [
+            ("ʿĀdāh", 'A'),
+            ("ʾel", 'E'),
+            ("ḥesed", 'H'),
+            ("ḥokhmah", 'H'),
+            ("ḥuqqah", 'H'),
+            ("Řūaḥ", 'R'),
+            ("Məthūshāʾél", 'M'),
+            ("16", '—'),
+        ] {
+            assert_eq!(super::index_letter(word), letter, "{word}");
+        }
+        let mut words = ["zeraʿ", "ḥesed", "ʿanah", "halakh", "ʾadam", "Məthūshāʾél"];
+        words.sort_by(|a, b| super::index_order(a, b));
+        assert_eq!(
+            words,
+            ["ʾadam", "ʿanah", "halakh", "ḥesed", "Məthūshāʾél", "zeraʿ"]
+        );
+    }
 
     /// Un nom qui ne diffère de son pont que par un demi-anneau le redit :
     /// « ʿAmos » sous « Amos » serait un doublon (vault #243).

@@ -638,7 +638,10 @@ impl EmbeddedLexicon {
         // L'ordre du pipeline suit le vault. Une page de lexique se lit par
         // ordre alphabétique du lemme — et c'est le lemme, pas le titre, qui
         // fait foi : c'est lui qui est dans l'adresse.
-        entries.sort_by(|a, b| a.lemma.cmp(&b.lemma));
+        //
+        // **Read as an index reads it** (`index_order`): by raw code points,
+        // `ḥ`, `ʾ` and `ʿ` all came after Z.
+        entries.sort_by(|a, b| crate::domain::register::index_order(&a.lemma, &b.lemma));
 
         let index = entries
             .iter()
@@ -1166,13 +1169,21 @@ mod tests {
         }
     }
 
-    /// Le lexique est trié par lemme — c'est l'ordre de la page d'index.
+    /// Le lexique est trié par lemme — c'est l'ordre de la page d'index. Each
+    /// letter therefore appears once: a rail that repeats one is no index.
     #[test]
     fn lexicon_is_alphabetical() {
         let lexicon = EmbeddedLexicon::load().unwrap();
-        let lemmas: Vec<&str> = lexicon.entries().iter().map(|e| e.lemma.as_str()).collect();
-        let mut sorted = lemmas.clone();
+        let mut letters: Vec<char> = lexicon
+            .entries()
+            .iter()
+            .map(|e| crate::domain::register::index_letter(&e.lemma))
+            .collect();
+        letters.dedup();
+        let mut sorted = letters.clone();
         sorted.sort();
-        assert_eq!(lemmas, sorted);
+        sorted.dedup();
+        assert_eq!(letters, sorted);
+        assert!(letters.len() > 15, "trop peu de lettres : {letters:?}");
     }
 }

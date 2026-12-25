@@ -139,8 +139,8 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
         //
         // Le premier jet groupait les entrées voisines de même initiale. Ça
         // suppose que la liste soit triée *sur cette initiale* — et elle ne
-        // l'est pas : `ʾelohim` et `ʿolam` portent un diacritique qui les
-        // range après Z, alors que `initial` les rend sous E et O.
+        // l'était pas : `ʾelohim` et `ʿolam` portent un diacritique qui les
+        // rangeait après Z, alors que leur section est E ou O.
         //
         // Le rail affichait donc « … T Y Z A E I L A E I O » — les mêmes
         // lettres deux et trois fois, chacune ouvrant une section de deux
@@ -152,7 +152,7 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
             std::collections::BTreeMap::new();
         for entry in entries.iter().filter(|e| selected.guard(e)) {
             by_letter
-                .entry(initial(&entry.lemma))
+                .entry(crate::domain::register::index_letter(&entry.lemma))
                 .or_default()
                 .push(entry.clone());
         }
@@ -288,17 +288,4 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
                 .collect_view()
         }}
     }
-}
-
-/// L'initiale d'un lemme, diacritiques écartés.
-///
-/// Les lemmes translittérés portent des signes que l'hébreu demande et qu'un
-/// index ne connaît pas — `ʾelohim`, `ʿolam`. Les laisser produirait des
-/// sections d'une seule entrée, rangées après Z.
-fn initial(lemma: &str) -> char {
-    lemma
-        .chars()
-        .find(|c| c.is_ascii_alphabetic())
-        .map(|c| c.to_ascii_uppercase())
-        .unwrap_or('—')
 }
