@@ -64,6 +64,8 @@ mod link;
 mod marks;
 mod occurrences;
 pub mod open_in_app;
+#[cfg(any(test, feature = "hydrate"))]
+mod pace;
 mod portrait;
 mod principle;
 mod pronunciation_card;
