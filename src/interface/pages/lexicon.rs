@@ -267,7 +267,7 @@ fn ByLetter(entries: Vec<crate::api::SummaryDto>) -> impl IntoView {
                                                             {(occurrences > 0)
                                                                 .then(|| {
                                                                     view! {
-                                                                        <span class="tabular-figures min-w-7 text-end text-[0.78em] text-ink-soft/70">
+                                                                        <span class="tabular-figures min-w-7 text-end text-[length:var(--ont-ui-caption2-size)] text-ink-soft/70">
                                                                             {occurrences}
                                                                         </span>
                                                                     }

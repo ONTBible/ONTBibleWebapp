@@ -106,7 +106,7 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
         >
             <span class="flex-1">
                 <span
-                    class="block font-heading text-base leading-snug font-semibold"
+                    class="block font-heading text-[length:var(--ont-ui-headline-size)] leading-snug font-semibold"
                 >
                     {crate::interface::lang::t("Reprendre")}
                 </span>
@@ -116,7 +116,7 @@ pub fn ResumeCard(position: Position, book: Option<BookEntry>) -> impl IntoView 
                 // l'app, et elle vaut ici au mot près — *une opacité de la même
                 // encre garde le rapport voulu sur les quatre thèmes.*
                 <span
-                    class="tabular-figures block text-sm mt-1 opacity-85"
+                    class="tabular-figures block text-[length:var(--ont-ui-footnote-size)] mt-1 opacity-85"
                     class=("hebrew-latin", hebrew_name)
                 >
                     {place}

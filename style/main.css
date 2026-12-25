@@ -539,6 +539,42 @@
   }
 }
 
+/* ── iOS text size, the way iOS applies it ───────────────────────────────────
+ *
+ * `app.rs` raises the root font size by the ratio of the reader's iOS text
+ * size, on the webapp only, and sets `data-ios-text`. Alone, that ratio
+ * magnified everything written in `rem`: margins, round buttons, tab bar.
+ * Gloire saw it on his iPhone, 25 December 2026.
+ *
+ * iOS magnifies **text only**, and by points rather than by ratio: at the top
+ * ordinary step every style gains about six, 17 → 23 for the body and 34 → 40
+ * for the large title. `--ios-growth` is that gain, read back from the root:
+ * the body's 17 points at the current ratio, minus 17.
+ *
+ * The corpus takes the app's 19 points at the ratio, never below the 21 px
+ * Gloire chose for the default size.
+ *
+ * At the default size the attribute is absent and none of this applies.     */
+html[data-ios-text] {
+  --ios-growth: calc((1rem - 16px) * 17 / 16);
+  --spacing: 4px;
+  --tab-bar: 68px;
+  --text-base: max(21px, 1.1875rem);
+  --text-lg: calc(24px + var(--ios-growth));
+  --text-xl: calc(28px + var(--ios-growth));
+  --text-2xl: calc(34px + var(--ios-growth));
+  --text-3xl: calc(40px + var(--ios-growth));
+  --ont-ui-largeTitle-size: calc(34px + var(--ios-growth));
+  --ont-ui-title-size: calc(28px + var(--ios-growth));
+  --ont-ui-title2-size: calc(22px + var(--ios-growth));
+  --ont-ui-title3-size: calc(20px + var(--ios-growth));
+  --ont-ui-callout-size: calc(16px + var(--ios-growth));
+  --ont-ui-subheadline-size: calc(15px + var(--ios-growth));
+  --ont-ui-footnote-size: calc(13px + var(--ios-growth));
+  --ont-ui-caption-size: calc(12px + var(--ios-growth));
+  --ont-ui-caption2-size: calc(11px + var(--ios-growth));
+}
+
 /* La carte d'une liste groupée.
 
    Sur `parchemin`, `surface` et `background` ne diffèrent que de cinq valeurs

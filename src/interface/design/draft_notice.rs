@@ -31,7 +31,7 @@ pub fn DraftNotice(
             class="m-0 inline-flex items-center gap-2.5 rounded-full border border-emphasis/30 text-emphasis"
             class=("px-4", !brief)
             class=("py-1.5", !brief)
-            class=("text-sm", !brief)
+            class=("text-[length:var(--ont-ui-footnote-size)]", !brief)
             class=("px-2.5", brief)
             class=("py-0.5", brief)
             class=("text-[0.72em]", brief)
@@ -40,7 +40,7 @@ pub fn DraftNotice(
             // dirait « attention » ; ce texte ne demande aucune prudence, il
             // demande d'être lu pour ce qu'il est.
             <span aria-hidden="true" class="size-1.5 shrink-0 rounded-full bg-current"></span>
-            <span class="uppercase tracking-caps">
+            <span class="uppercase tracking-caps leading-snug">
                 {if brief { crate::interface::lang::t("Brouillon") } else { crate::interface::lang::t("Traduction en cours") }}
             </span>
         </p>

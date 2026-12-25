@@ -195,7 +195,7 @@ pub fn OpenInApp() -> impl IntoView {
                         aria-label=crate::interface::lang::t("Ouvrir dans l'application")
                     >
                         <div class="flex items-start gap-3">
-                            <p class="flex-1 text-[length:var(--ont-ui-headline-size)] font-semibold leading-snug label-ink">
+                            <p class="mb-0 flex-1 text-[length:var(--ont-ui-headline-size)] font-semibold leading-snug label-ink">
                                 {crate::interface::lang::t("Ouvrir dans l’application La Bible ONT ?")}
                             </p>
                             // Le refus se donne d'un geste, et il est le
@@ -213,7 +213,7 @@ pub fn OpenInApp() -> impl IntoView {
 
                         // **Le repli, et il n'est pas décoratif.** Sans lui, qui
                         // n'a pas l'app touche « Ouvrir » et n'obtient rien.
-                        <p class="mt-1 text-[length:var(--ont-ui-subheadline-size)] label-ink">
+                        <p class="mt-1 mb-0 text-[length:var(--ont-ui-subheadline-size)] label-ink">
                             {crate::interface::lang::t("Vous ne l’avez pas ? ")}
                             <crate::interface::design::Link href=crate::interface::lang::href("/fr/app")>
                                 {crate::interface::lang::t("L’installer")}
