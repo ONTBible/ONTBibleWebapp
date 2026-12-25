@@ -46,7 +46,7 @@ CIBLE="$(cd "$(dirname "$0")/.." && pwd)/public/fontes"
 # tranché » : elle est une des six, à demeure.
 COUPES=(
   # La voix du site — la géométrique de l'édition imprimée et du logo.
-  Jost-Regular Jost-Italic Jost-SemiBold
+  Jost-Regular Jost-Italic Jost-SemiBold JostONT-SemiBold
   # Les six familles de lecture offertes au lecteur.
   Literata-Regular Literata-Italic Literata-SemiBold
   EBGaramond-Regular EBGaramond-Italic EBGaramond-SemiBold
