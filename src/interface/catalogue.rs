@@ -2786,6 +2786,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "希伯来文本有系统地把邻族的神祇降为功能性的工具。太阳和月亮没有被点名——它们是两个光体。在别处都是混沌之神的水中巨龙，在这里只是众活物之一，没有争战。现代读者看不出这些拒绝：所以要标出来。",
     ]),
     // site
+    ("Le texte ne répond pas", [
+        "The text is not responding",
+        "El texto no responde",
+        "Der Text antwortet nicht",
+        "הטקסט אינו מגיב",
+        "本文が応答していません",
+        "文本没有响应",
+    ]),
+    // site
     ("Le texte nomme lui-même le geste", [
         "The text itself names the gesture",
         "El texto mismo nombra el gesto",

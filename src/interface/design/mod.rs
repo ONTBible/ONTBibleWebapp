@@ -103,6 +103,7 @@ mod torch;
 #[cfg(feature = "hydrate")]
 mod torch_gl;
 mod unit_list;
+mod unreadable;
 pub mod verse;
 mod verse_card;
 pub mod verse_selection;
@@ -165,6 +166,7 @@ pub use temple_controls::TempleControls;
 pub use timeline::{Milestone, Timeline, Title};
 pub use torch::Torch;
 pub use unit_list::{unit_name, UnitList};
+pub use unreadable::{Unreadable, UnreadablePage};
 pub use verse::Verse;
 pub use verse_card::VerseOfTheDayCard;
 pub use verse_selection::{

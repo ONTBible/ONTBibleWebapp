@@ -585,7 +585,15 @@ pub fn Passage() -> impl IntoView {
                         }
                             .into_any()
                     }
-                    _ => view! { <Absent /> }.into_any(),
+                    Ok(None) => view! { <Absent /> }.into_any(),
+                    Err(_) => {
+                        view! {
+                            <crate::interface::design::UnreadablePage fil=vec![
+                                crate::interface::tree::bible_breadcrumb(),
+                            ] />
+                        }
+                            .into_any()
+                    }
                 }
             })}
         </Suspense>

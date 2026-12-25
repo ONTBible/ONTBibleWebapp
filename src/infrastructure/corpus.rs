@@ -1,78 +1,124 @@
-//! Le corpus, embarqué à la compilation.
+//! Le corpus et le lexique : les noms dans le programme, le texte sur l'étagère.
 //!
-//! ## Pourquoi embarqué, et non lu sur le disque
+//! ## Une seule copie
 //!
 //! Le corpus vit dans `ONTBibleApp/dist/`, produit par le pipeline. La règle du
-//! projet est qu'il n'en existe **qu'une** copie : le dupliquer ici créerait
-//! une seconde source de vérité que personne ne penserait à mettre à jour.
+//! projet est qu'il n'en existe **qu'une** : `build.rs` le lit chez le voisin à
+//! la compilation, et rien n'est recopié dans ce dépôt. Rafraîchir le corpus
+//! demande de rejouer le pipeline **puis** de recompiler.
 //!
-//! `include_str!` ne duplique rien — il pointe le fichier voisin et en colle le
-//! contenu dans le binaire au moment de la compilation. Le serveur qui tourne
-//! n'a donc aucun dossier de données à côté de lui, et ne peut pas tomber parce
-//! qu'un déploiement l'aurait oublié.
+//! ## Ce que le programme porte, et ce qu'il va chercher — 25 décembre 2026
 //!
-//! Le prix est connu et assumé : rafraîchir le corpus demande de rejouer le
-//! pipeline **puis** de recompiler. Voir `build.rs`, qui dresse la liste des
-//! livres tout seul.
+//! Il portait tout, 8,6 Mo de texte, et chaque livre l'alourdissait : une Lambda
+//! a une limite dure de 250 Mo, et une visite touche une unité, pas soixante-dix
+//! livres. Il ne porte plus que ce que toutes les pages demandent — le plan, les
+//! noms des livres et de leurs unités, les noms du lexique.
 //!
-//! ## Pourquoi les livres sont analysés à la demande
-//!
-//! Trois livres pèsent 912 Ko ; soixante-dix en pèseront une vingtaine de méga.
-//! Les analyser au démarrage se paierait sur le **démarrage à froid** de la
-//! Lambda, qui est déjà de ~450 ms — et pour rien, puisqu'une visite touche un
-//! livre, pas soixante-dix.
-//!
-//! Chaque livre a donc son [`OnceLock`] : le premier lecteur paie l'analyse,
-//! les suivants lisent le résultat. Le sommaire et le lexique, eux, sont
-//! analysés au démarrage : ils sont petits, et toute page en a besoin.
+//! Le texte se lit à la demande (`infrastructure::shelves`), une unité ou une
+//! fiche à la fois, puis se garde en mémoire. `build.rs` le découpe et donne à
+//! chaque morceau l'empreinte de son contenu pour nom ; l'index embarqué porte
+//! ces noms, donc **ce programme lit toujours le texte avec lequel il a été
+//! compilé**, même pendant un déploiement et même après un retour en arrière.
 
 use std::collections::HashMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::Arc;
 
-use crate::application::ports::{Corpus, Lexicon};
+use crate::application::ports::{Corpus, FullEntry, Lexicon, TextUnavailable};
 use crate::domain::corpus::{
-    Block, Book, BookEntry, Chapter, Collection, Container, LexiconEntry, Occurrence,
-    Pronunciation, Section, Status, Subtitle,
+    Block, Book, BookEntry, Chapter, Collection, Container, LexiconSummary, Occurrence,
+    Pronunciation, Section, Status, Subtitle, Unit,
 };
 use crate::domain::text::{LevelThreeTarget, Node, ReferenceScope, ReferenceTarget, Verse};
-
-// `BOOKS: &[(&str, &str)]` — l'identifiant du livre et son JSON.
-include!(concat!(env!("OUT_DIR"), "/livres.rs"));
+use crate::infrastructure::shelves::{Reader, Shelves};
 
 const PLAN: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../ONTBibleApp/dist/corpus.json"
 ));
 
-const GLOSSARY: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../ONTBibleApp/dist/glossary.json"
-));
+/// The names, and the piece that holds the text of each — written by `build.rs`
+/// (`shelve_the_text`), which is the only one to know this shape.
+const INDEX: &str = include_str!(concat!(env!("OUT_DIR"), "/index.json"));
 
-/// Les fiches des **Shemot** — les noms propres hébreux.
+#[derive(serde::Deserialize)]
+struct Index {
+    books: Vec<BookNames>,
+    glossary: Vec<GlossaryNames>,
+    shemot: Vec<ShemNames>,
+    search: String,
+}
+
+#[derive(serde::Deserialize)]
+struct BookNames {
+    id: String,
+    title: String,
+    #[serde(default)]
+    short: Option<String>,
+    french: String,
+    hebrew: Option<String>,
+    intro: Option<UnitNames>,
+    chapters: Vec<UnitNames>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct UnitNames {
+    id: String,
+    n: u32,
+    title: String,
+    subtitle: Option<pipeline::Subtitle>,
+    status: pipeline::Status,
+    verse_count: u32,
+    piece: String,
+}
+
+#[derive(serde::Deserialize)]
+struct GlossaryNames {
+    lemma: String,
+    title: String,
+    tagged: bool,
+    forms: Vec<String>,
+    hebrew: Option<String>,
+    rendering: Option<String>,
+    count: u32,
+    piece: String,
+}
+
+/// Les **Shemot** — les noms propres hébreux.
 ///
-/// Un fichier à part du glossaire, et ce n'est pas un détail d'organisation :
-/// un Shem n'a ni forme fléchie, ni rendu français, ni hébreu à citer, puisque
+/// Un Shem n'a ni forme fléchie, ni rendu français, ni hébreu à citer, puisque
 /// c'est **le nom lui-même** qui est l'hébreu. Le pipeline les émet donc dans
-/// leur propre fichier, avec trois champs au lieu de treize.
-const SHEMOT: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../ONTBibleApp/dist/shemot.json"
-));
+/// leur propre fichier.
+#[derive(serde::Deserialize)]
+struct ShemNames {
+    lemma: String,
+    title: String,
+    piece: String,
+}
+
+/// What the shelf holds for a lexicon entry.
+#[derive(serde::Deserialize)]
+struct EntryText {
+    definition: Vec<pipeline::Block>,
+    occurrences: Vec<pipeline::Occurrence>,
+}
+
+fn index() -> Result<Index, serde_json::Error> {
+    serde_json::from_str(INDEX)
+}
+
+/// The piece that holds the search index.
+pub(super) fn search_piece() -> Result<String, serde_json::Error> {
+    index().map(|index| index.search)
+}
 
 /// La feuille de prononciation — `lexique/prononciation.md`, passée en blocs.
 ///
-/// **Analysée au démarrage**, contrairement aux occurrences : six kilo-octets,
-/// et la carte qui y mène est en tête du lexique. Un `OnceLock` de plus
-/// coûterait plus de lignes que l'analyse ne coûte de temps.
+/// **Elle reste dans le programme** : six kilo-octets, et la carte qui y mène
+/// est en tête du lexique.
 const PRONUNCIATION: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
     "/../ONTBibleApp/dist/prononciation.json"
-));
-
-const OCCURRENCES: &str = include_str!(concat!(
-    env!("CARGO_MANIFEST_DIR"),
-    "/../ONTBibleApp/dist/occurrences.json"
 ));
 
 /// La table des renommages de la réforme de la graphie (ONTBibleTranslation#195)
@@ -261,67 +307,41 @@ fn to_block(source: pipeline::Block) -> Block {
     }
 }
 
+fn to_subtitle(source: pipeline::Subtitle) -> Subtitle {
+    Subtitle {
+        french: source.french,
+        hebrew: source.hebrew,
+        reference: source.reference,
+    }
+}
+
+/// Le pipeline connaît un troisième statut, l'atelier — les unités en cours
+/// d'écriture, que `dist/` ne publie jamais.
+///
+/// **Replier, et non tomber.** Un `unreachable!()` rendrait 500 sur une page
+/// pour un cas que deux gardes déclarent impossible. La doctrine du dépôt est
+/// l'inverse (§8 bis) : tolérer en production, refuser à `cargo test` — ici,
+/// `no_workshop_unit_is_published`.
+///
+/// Named by no arm since 24 December 2026: ONTBibleApp renames « atelier » to
+/// « workshop » (#929), and this variant keeps its old name only until no client
+/// spells it. The price is the exhaustiveness of this one arm.
+fn to_status(source: pipeline::Status) -> Status {
+    match source {
+        pipeline::Status::Locked => Status::Complete,
+        pipeline::Status::Brouillon => Status::Draft,
+        _ => Status::Draft,
+    }
+}
+
 fn to_chapter(source: pipeline::Chapter) -> Chapter {
     Chapter {
         id: source.id,
         book: source.book_id,
         number: source.n,
         title: source.title,
-        subtitle: source.subtitle.map(|s| Subtitle {
-            french: s.french,
-            hebrew: s.hebrew,
-            reference: s.reference,
-        }),
-        // Deux états, et le contrat le dit maintenant en type plutôt qu'en
-        // chaîne. La comparaison à `"locked"` qu'il y avait ici tenait sur une
-        // orthographe : le jour où le pipeline aurait écrit `"Locked"`, tout le
-        // corpus serait passé en brouillon sans qu'aucun test ne bronche.
-        //
-        // **Une troisième variante existe en amont, et elle n'est pas encore
-        // nommable ici.** `pipeline::Status::Atelier` — les unités de
-        // `in-writing/` du vault, 183 contre 60 publiées — est fusionnée dans
-        // `device` depuis le 9 décembre 2026 (#412). Ce `match` cessera d'être
-        // exhaustif le jour où `device` atteindra `dev`, et **pas avant** :
-        // c'est `dev` que clonent `eprouver.yml`, `deployer.yml` et
-        // `veiller.yml`. L'écrire aujourd'hui ne rendrait pas le site robuste,
-        // ça le rendrait incompilable — une variante inconnue échoue aussi
-        // franchement qu'un `match` troué.
-        //
-        // ==Une branche posée avant la variante qu'elle attrape casse
-        // exactement ce qu'elle protège.== L'ordre n'est donc pas un détail de
-        // calendrier : c'est la seule façon dont les deux dépôts passent du
-        // vert au vert.
-        //
-        // Ce qu'il faudra écrire est d'un mot, et l'arbitrage est pris :
-        //
-        //     pipeline::Status::Atelier => Statut::Brouillon,
-        //
-        // **Replier, et non tomber.** Un `unreachable!()` rendrait 500 sur la
-        // page d'un livre entier — ce `match` tourne dans la Lambda, à la
-        // première visite d'un livre —, c'est-à-dire la panne la plus bruyante
-        // possible pour un cas que deux gardes déclarent impossible. La
-        // doctrine du dépôt est l'inverse, et elle est écrite au §8 bis :
-        // tolérer en production, refuser à `cargo test`. Ici, c'est
-        // `no_workshop_unit_is_embedded`.
-        status: match source.status {
-            pipeline::Status::Locked => Status::Complete,
-            pipeline::Status::Brouillon => Status::Draft,
-            // **Posée le 9 décembre 2026 au soir, après la promotion** —
-            // `device → dev`, `cafa2b6`. L'arbitrage était écrit ci-dessus
-            // depuis le matin et n'a pas bougé : replier, ne pas tomber.
-            //
-            // L'ordre a tenu : la variante est arrivée sur `dev` d'abord, et
-            // cette ligne ensuite. L'inverse aurait cassé la CI pendant toute
-            // la journée.
-            //
-            // Named by no arm since 24 December 2026: ONTBibleApp renames
-            // « atelier » to « workshop » (#929), and this variant keeps its
-            // old name only until no client spells it. The last arm is the
-            // workshop unit, whatever it is called — the price is the
-            // exhaustiveness of this one arm, and a fourth status would fold
-            // into a draft too, which is the arbitration written above.
-            _ => Status::Draft,
-        },
+        subtitle: source.subtitle.map(to_subtitle),
+        status: to_status(source.status),
         blocks: to_blocks(source.blocks),
         notes: source
             .footer
@@ -331,54 +351,48 @@ fn to_chapter(source: pipeline::Chapter) -> Chapter {
     }
 }
 
-fn to_book(source: pipeline::Book) -> Book {
-    Book {
+fn to_occurrence(source: pipeline::Occurrence) -> Occurrence {
+    Occurrence {
+        book: source.book_id,
+        chapter: source.chapter_id,
+        verse: source.verse,
+        shape: source.form,
+        excerpt: source.snippet,
+    }
+}
+
+// ───────────────────────────── les noms ───────────────────────────────────────
+
+/// The pieces of a book: unit id → the piece that holds its text.
+type Pieces = HashMap<String, String>;
+
+fn to_book(source: BookNames) -> (Book, Pieces) {
+    let mut pieces = Pieces::new();
+    let mut unit = |source: UnitNames| {
+        pieces.insert(source.id.clone(), source.piece);
+        Unit {
+            id: source.id,
+            number: source.n,
+            title: source.title,
+            subtitle: source.subtitle.map(to_subtitle),
+            status: to_status(source.status),
+            verse_count: source.verse_count,
+        }
+    };
+    let book = Book {
         id: source.id,
         title: source.title,
         short: source.short,
-        // `french` est un `String` dans le contrat, et non un `Option` : le
-        // pipeline en garantit un pour les soixante-dix slots. C'était un
-        // `Option` ici, par prudence — une prudence que le contrat rend
-        // inutile, puisqu'il l'affirme. `hebrew`, lui, manque réellement sur
-        // dix-huit livres.
         french: source.french,
         hebrew: source.hebrew.unwrap_or_default(),
-        intro: source.intro.map(to_chapter),
-        chapters: source.chapters.into_iter().map(to_chapter).collect(),
-    }
+        intro: source.intro.map(&mut unit),
+        chapters: source.chapters.into_iter().map(unit).collect(),
+    };
+    (book, pieces)
 }
 
-/// Une fiche de Shem, ramenée à la forme d'une entrée de lexique.
-///
-/// Les trois champs manquants restent vides, et le rendu les tolère déjà : le
-/// §8 bis note que `hebrew`, `rendering` et `forms` sont nuls sur plusieurs
-/// fiches du glossaire lui-même. Un Shem est simplement le cas où ils le sont
-/// toujours.
-///
-/// **Le lemme est la clé, et il est le même des deux côtés.** C'est ce qui
-/// permet à `/fr/lexique/{lemme}` de servir les deux sans que le lecteur ait à
-/// savoir lequel il consulte — et c'est ce que le corpus suppose déjà, puisque
-/// `Node::Shem` et `Node::Untranslatable` pointent la même route.
-fn entry_from_shem(source: pipeline::ShemEntry) -> LexiconEntry {
-    LexiconEntry {
-        // Le pipeline ne compte pas les noms propres, et l'app n'affiche rien
-        // quand le compte est nul. Zéro dit donc la même chose des deux côtés.
-        occurrences: 0,
-        lemma: source.lemma,
-        title: source.title,
-        hebrew: String::new(),
-        rendering: String::new(),
-        forms: Vec::new(),
-        // Un nom propre n'est pas un mot qu'on a renoncé à traduire : c'est un
-        // mot qui n'en demande pas. Il n'est donc d'aucun des deux segments.
-        marked: false,
-        is_name: true,
-        definition: to_blocks(source.definition),
-    }
-}
-
-fn entry(source: pipeline::GlossaryEntry) -> LexiconEntry {
-    LexiconEntry {
+fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
+    let summary = LexiconSummary {
         occurrences: source.count,
         lemma: source.lemma,
         title: source.title,
@@ -387,25 +401,35 @@ fn entry(source: pipeline::GlossaryEntry) -> LexiconEntry {
         forms: source.forms,
         marked: source.tagged,
         is_name: false,
-        definition: to_blocks(source.definition.unwrap_or_default()),
-    }
+    };
+    (summary, source.piece)
+}
+
+fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
+    let summary = LexiconSummary {
+        occurrences: 0,
+        lemma: source.lemma,
+        title: source.title,
+        hebrew: String::new(),
+        rendering: String::new(),
+        forms: Vec::new(),
+        marked: false,
+        is_name: true,
+    };
+    (summary, source.piece)
 }
 
 // ───────────────────────────── les réalisations ───────────────────────────────
 
-/// Le corpus embarqué.
-/// L'analyse d'un livre, faite à la première visite : `None` si son JSON ne se
-/// lit pas.
-type ParsedOnce = OnceLock<Option<Arc<Book>>>;
-
-pub struct EmbeddedCorpus {
+/// Le corpus : le plan et les noms sous la main, les unités sur l'étagère.
+pub struct ShelvedCorpus {
     table_of_contents: Vec<Collection>,
-    /// Le JSON de chaque livre, et son analyse une fois faite.
-    books: HashMap<&'static str, (&'static str, ParsedOnce)>,
+    books: HashMap<String, (Book, Pieces)>,
+    chapters: Reader<Chapter>,
 }
 
-impl EmbeddedCorpus {
-    pub fn load() -> Result<Self, serde_json::Error> {
+impl ShelvedCorpus {
+    pub fn load(shelves: Arc<dyn Shelves>) -> Result<Self, serde_json::Error> {
         let plan: pipeline::CorpusFile = serde_json::from_str(PLAN)?;
 
         let table_of_contents = plan
@@ -533,46 +557,55 @@ impl EmbeddedCorpus {
             )
             .collect();
 
-        let books = BOOKS
-            .iter()
-            .map(|(id, source)| (*id, (*source, OnceLock::new())))
+        let books = index()?
+            .books
+            .into_iter()
+            .map(|names| (names.id.clone(), to_book(names)))
             .collect();
 
         Ok(Self {
             table_of_contents,
             books,
+            chapters: Reader::new(shelves),
         })
     }
 }
 
-impl Corpus for EmbeddedCorpus {
+#[async_trait::async_trait]
+impl Corpus for ShelvedCorpus {
     fn table_of_contents(&self) -> &[Collection] {
         &self.table_of_contents
     }
 
-    fn book(&self, id: &str) -> Option<Arc<Book>> {
-        let (source, cache) = self.books.get(id)?;
-        // L'analyse peut échouer si le pipeline change de forme. Elle rend
-        // alors `None`, et la page répond « introuvable » — au lieu de tomber
-        // et d'emporter la requête. Le test `tout_le_corpus_s_analyse` interdit
-        // que ça arrive sans qu'on le sache.
-        cache
-            .get_or_init(|| {
-                serde_json::from_str::<pipeline::Book>(source)
-                    .ok()
-                    .map(|dto| Arc::new(to_book(dto)))
-            })
-            .clone()
+    fn book(&self, id: &str) -> Option<&Book> {
+        self.books.get(id).map(|(book, _)| book)
+    }
+
+    async fn chapter(
+        &self,
+        book: &str,
+        unit: &str,
+    ) -> Result<Option<Arc<Chapter>>, TextUnavailable> {
+        let Some(piece) = self
+            .books
+            .get(book)
+            .and_then(|(_, pieces)| pieces.get(unit))
+        else {
+            return Ok(None);
+        };
+        self.chapters
+            .read(piece, |bytes| serde_json::from_slice(bytes).map(to_chapter))
+            .await
+            .map(Some)
     }
 }
 
-/// Le lexique embarqué.
-pub struct EmbeddedLexicon {
-    entries: Vec<LexiconEntry>,
-    /// Le lemme vers son rang dans `entries` — une recherche de fiche est un
-    /// accès direct et non un parcours des 105 entrées.
-    index: HashMap<String, usize>,
-    occurrences: OnceLock<HashMap<String, Vec<Occurrence>>>,
+/// Le lexique : les noms sous la main, les définitions sur l'étagère.
+pub struct ShelvedLexicon {
+    entries: Vec<LexiconSummary>,
+    /// Le lemme vers son rang dans `entries` et le morceau qui porte son texte.
+    index: HashMap<String, (usize, String)>,
+    texts: Reader<(Vec<Block>, Vec<Occurrence>)>,
     /// `None` quand le pipeline ne l'émet pas encore.
     ///
     /// **Une absence et non une panne** : le site se compile contre le `dist/`
@@ -582,80 +615,47 @@ pub struct EmbeddedLexicon {
     pronunciation: Option<Pronunciation>,
 }
 
-impl EmbeddedLexicon {
-    pub fn load() -> Result<Self, serde_json::Error> {
-        let glossary: pipeline::GlossaryFile = serde_json::from_str(GLOSSARY)?;
-        let shemot: pipeline::ShemotFile = serde_json::from_str(SHEMOT)?;
+impl ShelvedLexicon {
+    pub fn load(shelves: Arc<dyn Shelves>) -> Result<Self, serde_json::Error> {
+        let index = index()?;
 
-        // ── Les deux fichiers font un seul lexique ───────────────────────────
-        //
-        // Le site publiait `shemot.json` pour les liseuses depuis l'audit (A10)
-        // et **ne le consultait pas lui-même**. Les 2 878 liens de Shem du
-        // corpus menaient donc tous à « Fiche introuvable » — mesuré : la page
-        // d'`eden` faisait 9 752 octets, exactement celle d'un lemme inventé.
-        //
-        // Le commentaire d'`Absent` disait pourtant qu'on ne pouvait pas y
-        // arriver, « les liens d'or venant du même pipeline que le lexique ».
-        // Vrai des intraduisibles, faux des Shemot — et c'est la phrase qui a
-        // fermé la question pendant dix jours.
-        // ── Une fiche peut sortir par les deux portes ───────────────────────
-        //
-        // Ce ne sont pas deux fichiers, mais **deux emplois** de la même fiche
-        // dans le corpus, et le pipeline les compte séparément :
+        // ── Deux fichiers du pipeline, un seul lexique ───────────────────────
         //
         //     glossary.json   les intraduisibles déclarés au §2.5, balisés `**gras**`
         //     shemot.json     les lemmes cibles d'un `[[link]]` du corpus
         //
-        // `moreh` est les deux : le §2.5 le déclare — « celui qui pointe du doigt
-        // la direction » — et *Bereshit* 12 écrit « jusqu'au chêne de [[Moreh]] ».
-        // Le concept et le lieu, ce que la fiche affirme elle-même : « ce n'est
-        // pas une collision de graphies : le lieu porte le nom du concept ».
-        //
-        // **Ce n'est donc pas un défaut à réparer, c'est un fait à fusionner.**
-        // Les deux entrées portent la même définition, au même octet — on n'en
-        // garde qu'une, et `chaque_lemme_n_a_qu_une_fiche` refuse le jour où
-        // elles différeraient, parce qu'alors ce serait deux fiches rivales pour
-        // une seule adresse.
-        //
-        // **Le glossaire l'emporte**, et ce n'est pas un choix : c'est celui du
-        // pipeline, `niveau_trois.rs::le_glossaire_passe_avant_les_shemot`. Son
-        // commentaire dit pourquoi l'ordre doit être fixé — « sans quoi la même
-        // entrée ouvrirait une fiche ou l'autre selon l'ordre de parcours d'un
-        // `HashSet`, qui n'est pas stable ». Trancher autrement ici ferait ouvrir
-        // au site une fiche que l'app n'ouvre pas, pour le même mot touché.
-        let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
-        let mut entries: Vec<LexiconEntry> = Vec::new();
-        for entry in glossary
-            .entries
+        // Ce sont **deux emplois** de la même fiche, et `moreh` est les deux : le
+        // §2.5 le déclare, et *Bereshit* 12 écrit « jusqu'au chêne de [[Moreh]] ».
+        // `build.rs` n'en garde qu'une, celle du glossaire — l'ordre du pipeline
+        // (`niveau_trois.rs::le_glossaire_passe_avant_les_shemot`), pour que le
+        // même mot ouvre la même fiche ici et dans l'app. Et
+        // `two_doors_of_a_lemma_lead_to_the_same_text` refuse le jour où les deux
+        // textes différeraient.
+        let mut entries: Vec<(LexiconSummary, String)> = index
+            .glossary
             .into_iter()
-            .map(entry)
-            .chain(shemot.entries.into_iter().map(entry_from_shem))
-        {
-            if seen.insert(entry.lemma.clone()) {
-                entries.push(entry);
-            }
-        }
+            .map(to_summary)
+            .chain(index.shemot.into_iter().map(to_shem_summary))
+            .collect();
         // L'ordre du pipeline suit le vault. Une page de lexique se lit par
         // ordre alphabétique du lemme — et c'est le lemme, pas le titre, qui
         // fait foi : c'est lui qui est dans l'adresse.
         //
         // **Read as an index reads it** (`index_order`): by raw code points,
         // `ḥ`, `ʾ` and `ʿ` all came after Z.
-        entries.sort_by(|a, b| crate::domain::register::index_order(&a.lemma, &b.lemma));
-
-        let index = entries
-            .iter()
-            .enumerate()
-            .map(|(rank, e)| (e.lemma.clone(), rank))
-            .collect();
+        entries.sort_by(|(a, _), (b, _)| crate::domain::register::index_order(&a.lemma, &b.lemma));
 
         Ok(Self {
-            entries,
-            index,
-            occurrences: OnceLock::new(),
+            index: entries
+                .iter()
+                .enumerate()
+                .map(|(rank, (e, piece))| (e.lemma.clone(), (rank, piece.clone())))
+                .collect(),
+            entries: entries.into_iter().map(|(summary, _)| summary).collect(),
+            texts: Reader::new(shelves),
             // Elle **se tait** si elle ne s'analyse pas, au lieu de faire
-            // échouer tout le lexique : cent cinq fiches ne valent pas d'être
-            // perdues pour une feuille d'appoint.
+            // échouer tout le lexique : des centaines de fiches ne valent pas
+            // d'être perdues pour une feuille d'appoint.
             pronunciation: serde_json::from_str::<pipeline::PrononciationFile>(PRONUNCIATION)
                 .ok()
                 .map(|dto| Pronunciation {
@@ -664,54 +664,106 @@ impl EmbeddedLexicon {
                 }),
         })
     }
+
+    /// Une fiche, sans son texte.
+    pub fn summary(&self, lemma: &str) -> Option<&LexiconSummary> {
+        self.index.get(lemma).map(|(rank, _)| &self.entries[*rank])
+    }
 }
 
-impl Lexicon for EmbeddedLexicon {
-    fn entries(&self) -> &[LexiconEntry] {
+#[async_trait::async_trait]
+impl Lexicon for ShelvedLexicon {
+    fn entries(&self) -> &[LexiconSummary] {
         &self.entries
     }
 
-    fn entry(&self, lemma: &str) -> Option<&LexiconEntry> {
-        self.index.get(lemma).map(|rank| &self.entries[*rank])
+    async fn entry(&self, lemma: &str) -> Result<Option<FullEntry>, TextUnavailable> {
+        let Some((rank, piece)) = self.index.get(lemma) else {
+            return Ok(None);
+        };
+        let text = self
+            .texts
+            .read(piece, |bytes| {
+                serde_json::from_slice(bytes).map(|text: EntryText| {
+                    (
+                        to_blocks(text.definition),
+                        text.occurrences.into_iter().map(to_occurrence).collect(),
+                    )
+                })
+            })
+            .await?;
+        let (definition, occurrences) = text.as_ref().clone();
+        Ok(Some(FullEntry {
+            entry: self.entries[*rank].clone().with_definition(definition),
+            occurrences,
+        }))
     }
 
     fn pronunciation(&self) -> Option<&Pronunciation> {
         self.pronunciation.as_ref()
     }
+}
 
-    fn occurrences(&self, lemma: &str) -> Vec<Occurrence> {
-        self.occurrences
-            .get_or_init(|| {
-                serde_json::from_str::<pipeline::OccurrencesFile>(OCCURRENCES)
-                    .map(|dto| {
-                        dto.by_lemma
-                            .into_iter()
-                            .map(|(lemma, list)| {
-                                let list = list
-                                    .into_iter()
-                                    .map(|o| Occurrence {
-                                        book: o.book_id,
-                                        chapter: o.chapter_id,
-                                        verse: o.verse,
-                                        shape: o.form,
-                                        excerpt: o.snippet,
-                                    })
-                                    .collect();
-                                (lemma, list)
-                            })
-                            .collect()
-                    })
-                    .unwrap_or_default()
+/// The corpus and the lexicon as this build made them, for the tests that walk
+/// through the whole text.
+#[cfg(test)]
+pub mod whole {
+    use super::*;
+    use crate::infrastructure::shelves::{open, wait};
+
+    pub fn corpus() -> ShelvedCorpus {
+        ShelvedCorpus::load(open().expect("l'étagère")).expect("le corpus s'ouvre")
+    }
+
+    pub fn lexicon() -> ShelvedLexicon {
+        ShelvedLexicon::load(open().expect("l'étagère")).expect("le lexique s'ouvre")
+    }
+
+    pub fn chapter(corpus: &ShelvedCorpus, book: &str, unit: &str) -> Arc<Chapter> {
+        wait(corpus.chapter(book, unit))
+            .unwrap_or_else(|error| panic!("{book}/{unit} : {error}"))
+            .unwrap_or_else(|| panic!("« {unit} » a disparu de « {book} »"))
+    }
+
+    /// Every unit of every book, read from the shelf.
+    pub fn chapters() -> Vec<Arc<Chapter>> {
+        let corpus = corpus();
+        corpus
+            .books
+            .values()
+            .flat_map(|(book, _)| book.units().map(|unit| (&book.id, &unit.id)))
+            .map(|(book, unit)| chapter(&corpus, book, unit))
+            .collect()
+    }
+
+    /// Every lexicon entry, read from the shelf.
+    pub fn full_entries() -> Vec<FullEntry> {
+        let lexicon = lexicon();
+        lexicon
+            .entries()
+            .iter()
+            .map(|e| {
+                wait(lexicon.entry(&e.lemma))
+                    .unwrap_or_else(|error| panic!("{} : {error}", e.lemma))
+                    .unwrap_or_else(|| panic!("« {} » n'a pas de fiche", e.lemma))
             })
-            .get(lemma)
-            .cloned()
-            .unwrap_or_default()
+            .collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::infrastructure::shelves::wait;
+
+    /// A file as the pipeline published it, before `build.rs` cut it.
+    fn published<T: serde::de::DeserializeOwned>(file: &str) -> T {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../ONTBibleApp/dist")
+            .join(file);
+        let source = std::fs::read(&path).unwrap_or_else(|e| panic!("{} : {e}", path.display()));
+        serde_json::from_slice(&source).unwrap_or_else(|e| panic!("{file} : {e}"))
+    }
 
     /// **La table du vault est cohérente avec le glossaire qu'on embarque.**
     ///
@@ -756,7 +808,7 @@ mod tests {
     #[test]
     fn the_embedded_renames_are_consistent() {
         let renames = spelling_renames().expect("la table des renommages se lit");
-        let lexicon = EmbeddedLexicon::load().expect("le lexique se charge");
+        let lexicon = whole::lexicon();
         let lemmas: Vec<String> = lexicon.entries().iter().map(|e| e.lemma.clone()).collect();
         let problems = crate::domain::corpus::rename_problems(&lemmas, &renames);
         assert!(
@@ -809,7 +861,7 @@ mod tests {
     /// ## Ce que cette garde demande à la place
     ///
     /// Que les deux portes mènent au **même texte**. Deux entrées identiques sont
-    /// un emploi double, que `load` fusionne ; deux entrées **différentes**
+    /// un emploi double, que `build.rs` fusionne ; deux entrées **différentes**
     /// seraient deux fiches rivales pour une seule adresse, et l'une deviendrait
     /// injoignable sans que rien ne dise laquelle.
     ///
@@ -820,30 +872,27 @@ mod tests {
     ///
     /// ## Elle relit les sources, pas le lexique fusionné
     ///
-    /// Après `load`, il n'y a plus de doublon à voir — c'est tout l'objet de
+    /// Après `build.rs`, il n'y a plus de doublon à voir — c'est tout l'objet de
     /// la fusion. Une garde posée sur le résultat mesurerait donc son propre
     /// effet, et passerait toujours.
     #[test]
     fn two_doors_of_a_lemma_lead_to_the_same_text() {
-        let glossary: pipeline::GlossaryFile =
-            serde_json::from_str(GLOSSARY).expect("le glossaire s'ouvre");
-        let shemot: pipeline::ShemotFile =
-            serde_json::from_str(SHEMOT).expect("les Shemot s'ouvrent");
+        let glossary: pipeline::GlossaryFile = published("glossary.json");
+        let shemot: pipeline::ShemotFile = published("shemot.json");
 
-        let by_lemma: std::collections::BTreeMap<String, LexiconEntry> = glossary
+        let by_lemma: std::collections::BTreeMap<String, Vec<Block>> = glossary
             .entries
             .into_iter()
-            .map(entry)
-            .map(|e| (e.lemma.clone(), e))
+            .map(|e| (e.lemma, to_blocks(e.definition.unwrap_or_default())))
             .collect();
 
         let mut shared_count = 0usize;
         let mut diverging: Vec<String> = Vec::new();
-        for shem in shemot.entries.into_iter().map(entry_from_shem) {
-            if let Some(other) = by_lemma.get(&shem.lemma) {
+        for shem in shemot.entries {
+            if let Some(definition) = by_lemma.get(&shem.lemma) {
                 shared_count += 1;
-                if other.definition != shem.definition {
-                    diverging.push(shem.lemma.clone());
+                if *definition != to_blocks(shem.definition) {
+                    diverging.push(shem.lemma);
                 }
             }
         }
@@ -886,13 +935,13 @@ mod tests {
     ///
     /// Celle-ci est la seconde garde, et elle ne mesure pas la même chose : la
     /// première dit *ce que l'amont a accepté de publier*, celle-ci dit **ce
-    /// que ce binaire-ci embarque**. Les deux dépôts n'ont ni le même arbre de
-    /// travail ni le même calendrier — `build.rs` colle le `dist/` qu'il
+    /// que ce site-ci met sur l'étagère**. Les deux dépôts n'ont ni le même arbre de
+    /// travail ni le même calendrier — `build.rs` découpe le `dist/` qu'il
     /// trouve à côté, et un `dist/` bâti à la main depuis une branche qui sert
     /// l'atelier n'a jamais croisé la garde d'amont.
     ///
-    /// ==Une garde d'amont dit ce qui a été publié, jamais ce qui a été
-    /// embarqué.==
+    /// ==Une garde d'amont dit ce qu'elle a publié, jamais ce que l'aval en a
+    /// pris.==
     ///
     /// Ce qu'elle refuse est précis, et c'est ce qui la rend nécessaire : le
     /// site montre les brouillons **avec** leur mention (§8 bis), donc une
@@ -985,28 +1034,34 @@ mod tests {
     }
 
     #[test]
-    fn no_workshop_unit_is_embedded() {
+    fn no_workshop_unit_is_published() {
+        let corpus = whole::corpus();
+        let shelves = crate::infrastructure::shelves::open().expect("l'étagère");
         let mut seen: std::collections::BTreeMap<String, usize> = Default::default();
-        for (id, source) in BOOKS {
-            let value: serde_json::Value = serde_json::from_str(source)
-                .unwrap_or_else(|error| panic!("le livre « {id} » ne s'analyse pas : {error}"));
-            let mut found = Vec::new();
-            statuses(&value, &mut found);
-            for status in &found {
-                *seen.entry(status.clone()).or_default() += 1;
-                assert_ne!(
-                    status.as_str(),
-                    "atelier",
-                    "le livre « {id} » embarque une unité d'atelier.\n\
-                     \n\
-                     Le corpus publié ne porte que `locked` et `brouillon`. Une\n\
-                     unité d'atelier ici veut dire que ce `dist/` n'a pas été\n\
-                     bâti par `scripts/corpus.sh`, qui refuse de les publier —\n\
-                     donc à la main, depuis une branche de l'app qui sert\n\
-                     l'atelier. Rebâtir `dist/` plutôt que desserrer cette\n\
-                     garde : le site sert les brouillons avec leur mention, il\n\
-                     servirait donc celle-ci."
-                );
+        for (book, pieces) in corpus.books.values() {
+            for (unit, piece) in pieces {
+                let bytes = wait(shelves.fetch(piece))
+                    .unwrap_or_else(|error| panic!("{}/{unit} : {error}", book.id));
+                let value: serde_json::Value = serde_json::from_slice(&bytes)
+                    .unwrap_or_else(|error| panic!("{}/{unit} : {error}", book.id));
+                let mut found = Vec::new();
+                statuses(&value, &mut found);
+                for status in found {
+                    assert!(
+                        status != "atelier" && status != "workshop",
+                        "« {}/{unit} » est une unité d'atelier.\n\
+                         \n\
+                         Le corpus publié ne porte que `locked` et `brouillon`. Une\n\
+                         unité d'atelier ici veut dire que ce `dist/` n'a pas été\n\
+                         bâti par `scripts/corpus.sh`, qui refuse de les publier —\n\
+                         donc à la main, depuis une branche de l'app qui sert\n\
+                         l'atelier. Rebâtir `dist/` plutôt que desserrer cette\n\
+                         garde : le site sert les brouillons avec leur mention, il\n\
+                         servirait donc celle-ci.",
+                        book.id
+                    );
+                    *seen.entry(status).or_default() += 1;
+                }
             }
         }
 
@@ -1016,34 +1071,38 @@ mod tests {
         // n'a pas regardé.
         assert!(
             !seen.is_empty(),
-            "aucun statut relevé dans les {} livre(s) embarqué(s) — la clé \
-             « status » a changé de nom, et cette garde ne mesure plus rien",
-            BOOKS.len()
+            "aucun statut relevé — la clé « status » a changé de nom, et cette \
+             garde ne mesure plus rien"
         );
-        println!("  statuts embarqués : {seen:?}");
+        println!("  statuts publiés : {seen:?}");
     }
 
+    /// Every piece the program names is on the shelf, and reads.
+    ///
+    /// The deployment pushes the shelf of the same build: what this test walks
+    /// is what production will find.
     #[test]
-    fn every_embedded_book_parses() {
-        for (id, source) in BOOKS {
-            // On analyse ici en direct plutôt que par `book()` : celui-ci
-            // avale l'erreur pour ne pas tomber en production, et un test qui
-            // dit « ça ne marche pas » sans dire pourquoi coûte une heure.
-            if let Err(error) = serde_json::from_str::<pipeline::Book>(source) {
-                panic!("le livre « {id} » ne s'analyse pas : {error}");
+    fn everything_the_index_names_can_be_read() {
+        assert!(!whole::chapters().is_empty());
+        assert!(!whole::full_entries().is_empty());
+        // The names in the index and the text on the shelf say the same thing.
+        let corpus = whole::corpus();
+        for (book, _) in corpus.books.values() {
+            for unit in book.units() {
+                let chapter = whole::chapter(&corpus, &book.id, &unit.id);
+                assert_eq!(
+                    (&chapter.id, &chapter.book, chapter.number, &chapter.title),
+                    (&unit.id, &book.id, unit.number, &unit.title)
+                );
+                assert_eq!(chapter.verse_count, unit.verse_count);
             }
-        }
-
-        let corpus = EmbeddedCorpus::load().expect("corpus.json");
-        for (id, _) in BOOKS {
-            assert!(corpus.book(id).is_some());
         }
     }
 
     /// Le sommaire porte les 70 livres, pas seulement les trois écrits.
     #[test]
     fn table_of_contents_carries_the_whole_plan() {
-        let corpus = EmbeddedCorpus::load().unwrap();
+        let corpus = whole::corpus();
         let total: usize = corpus
             .table_of_contents()
             .iter()
@@ -1058,12 +1117,11 @@ mod tests {
             .flat_map(|e| e.written_books())
             .map(|l| l.id.as_str())
             .collect();
-        // Ce que le sommaire dit d'écrit doit être ce qui est embarqué. Une
+        // Ce que le sommaire dit d'écrit doit être lisible. Une
         // divergence donnerait un lien de sommaire vers un livre absent.
-        let embedded: Vec<&str> = BOOKS.iter().map(|(id, _)| *id).collect();
         for id in &written {
             assert!(
-                embedded.contains(id),
+                corpus.book(id).is_some(),
                 "le sommaire annonce « {id} » comme écrit, mais aucun fichier ne l'accompagne"
             );
         }
@@ -1080,7 +1138,7 @@ mod tests {
     /// test rougit — et c'est le signal d'apprendre au navigateur à plier.
     #[test]
     fn the_register_comparison_agrees_with_the_pipeline_fold() {
-        let corpus = EmbeddedCorpus::load().unwrap();
+        let corpus = whole::corpus();
         let mut names: Vec<(&str, &str)> = Vec::new();
         for collection in corpus.table_of_contents() {
             names.push((&collection.title, &collection.french));
@@ -1123,42 +1181,36 @@ mod tests {
         );
     }
 
-    /// Le fichier d'occurrences s'analyse.
-    ///
-    /// `occurrences()` rend une liste vide quand il échoue — c'est le bon
-    /// comportement en production, où une fiche sans renvois vaut mieux qu'une
-    /// page en erreur. Mais « vide » et « illisible » se ressemblent trop pour
-    /// qu'un test s'en contente.
-    #[test]
-    fn occurrences_parse() {
-        serde_json::from_str::<pipeline::OccurrencesFile>(OCCURRENCES).expect("occurrences.json");
-    }
-
     /// Une fiche se trouve, et ses occurrences pointent des versets réels.
+    ///
+    /// Le lien d'une occurrence doit mener quelque part. C'est exactement le
+    /// défaut qu'on répare : un or qui promet une fiche et n'y mène pas.
+    ///
+    /// **Toutes** les occurrences de **toutes** les fiches : une seule référence
+    /// morte suffit à produire une page vide, et rien ne la signalerait.
     #[test]
-    fn entry_carries_its_occurrences() {
-        let lexicon = EmbeddedLexicon::load().expect("glossary.json");
-        let corpus = EmbeddedCorpus::load().unwrap();
+    fn every_occurrence_leads_to_a_verse() {
+        let chapters: HashMap<(String, String), Arc<Chapter>> = whole::chapters()
+            .into_iter()
+            .map(|c| ((c.book.clone(), c.id.clone()), c))
+            .collect();
+        let entries = whole::full_entries();
 
-        let elohim = lexicon.entry("ʾelohim").expect("la fiche « ʾelohim »");
-        assert!(!elohim.definition.is_empty());
+        let elohim = entries
+            .iter()
+            .find(|e| e.entry.lemma == "ʾelohim")
+            .expect("la fiche « ʾelohim »");
+        assert!(!elohim.entry.definition.is_empty());
+        assert!(
+            !elohim.occurrences.is_empty(),
+            "« elohim » paraît dans le corpus"
+        );
 
-        let occurrences = lexicon.occurrences("ʾelohim");
-        assert!(!occurrences.is_empty(), "« elohim » paraît dans le corpus");
-
-        // Le lien d'une occurrence doit mener quelque part. C'est exactement le
-        // défaut qu'on répare : un or qui promet une fiche et n'y mène pas.
-        //
-        // Toutes les occurrences, pas seulement la première : une seule
-        // référence morte suffit à produire une page vide, et rien ne la
-        // signalerait.
-        for occurrence in &occurrences {
-            let book = corpus
-                .book(&occurrence.book)
-                .unwrap_or_else(|| panic!("livre « {} » absent", occurrence.book));
-            let chapter = book
-                .chapter(&occurrence.chapter)
-                .unwrap_or_else(|| panic!("chapitre « {} » absent", occurrence.chapter));
+        for occurrence in entries.iter().flat_map(|e| &e.occurrences) {
+            let place = (occurrence.book.clone(), occurrence.chapter.clone());
+            let chapter = chapters
+                .get(&place)
+                .unwrap_or_else(|| panic!("l'occurrence cite {place:?}, absent du corpus"));
             if let Some(number) = occurrence.verse {
                 assert!(
                     chapter.verse(number).is_some(),
@@ -1173,7 +1225,7 @@ mod tests {
     /// letter therefore appears once: a rail that repeats one is no index.
     #[test]
     fn lexicon_is_alphabetical() {
-        let lexicon = EmbeddedLexicon::load().unwrap();
+        let lexicon = whole::lexicon();
         let mut letters: Vec<char> = lexicon
             .entries()
             .iter()

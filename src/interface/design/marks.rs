@@ -82,12 +82,11 @@ pub fn ProperName(children: Children) -> impl IntoView {
 mod tests {
     use std::collections::HashSet;
 
-    use crate::application::ports::Lexicon;
-    use crate::infrastructure::corpus::EmbeddedLexicon;
+    use crate::infrastructure::corpus::whole;
 
     #[test]
     fn every_lemma_cited_by_a_page_has_its_entry() {
-        let lexicon = EmbeddedLexicon::load().expect("le lexique s'ouvre");
+        let lexicon = whole::lexicon();
 
         let mut cited: HashSet<String> = HashSet::new();
         let pages = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/interface/pages");
@@ -111,7 +110,7 @@ mod tests {
 
         for lemma in &cited {
             assert!(
-                lexicon.entry(lemma).is_some(),
+                lexicon.summary(lemma).is_some(),
                 "une page pose <Terme lemme=\"{lemma}\"> — ce lemme n'a pas de fiche, \
                  donc l'or promet une explication qu'il ne tient pas"
             );
@@ -142,23 +141,22 @@ mod tests {
     /// ensemble.
     #[test]
     fn every_lexicon_entry_carries_a_definition() {
-        let lexicon = EmbeddedLexicon::load().expect("le lexique s'ouvre");
+        let entries = whole::full_entries();
 
         // **Un relevé vide passe aussi**, et c'est le piège qu'on se renvoie
         // depuis une semaine : sans ce contrôle, un lexique qui ne se chargerait
         // pas rendrait zéro fiche vide, donc un test vert sur une mesure qui n'a
         // pas eu lieu.
         assert!(
-            lexicon.entries().len() > 50,
+            entries.len() > 50,
             "seulement {} fiches lues — le relevé est cassé, pas le lexique",
-            lexicon.entries().len()
+            entries.len()
         );
 
-        let empty_entries: Vec<&str> = lexicon
-            .entries()
+        let empty_entries: Vec<&str> = entries
             .iter()
-            .filter(|e| e.definition.is_empty())
-            .map(|e| e.lemma.as_str())
+            .filter(|e| e.entry.definition.is_empty())
+            .map(|e| e.entry.lemma.as_str())
             .collect();
 
         assert!(

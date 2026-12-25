@@ -1732,7 +1732,26 @@ cacher donnerait un corpus plus petit qu'il n'est, et un lien partagé vers un
 chapitre en cours tomberait sur un 404 — ce qui se lit comme « ce texte
 n'existe pas » alors qu'il existe.
 
-### Le corpus est embarqué, pas lu
+### Le texte est sur S3 depuis le 25 décembre 2026, les noms dans le programme
+
+**Les trois paragraphes qui suivent disent l'état d'avant.** Le programme portait
+tout, 8,6 Mo, et chaque livre l'alourdissait ; une Lambda s'arrête à 250 Mo.
+Décidé par l'auteur : « autant anticiper plutôt que d'attendre de plus avoir le
+choix ».
+
+    build.rs ──► OUT_DIR/index.json    les noms, embarqués      ~60 Ko
+             └─► target/shelves/       le texte, un morceau par unité et par fiche
+                      └─► s3://…/shelves/   poussé avant le code, jamais effacé
+
+- `infrastructure::shelves` lit un morceau à la demande et le garde en mémoire ;
+  `ONT_SHELVES` choisit S3, son absence choisit `target/shelves/` (local, CI) ;
+- un morceau porte l'empreinte de son contenu : le programme lit toujours le
+  texte avec lequel il a été compilé, même après un retour en arrière ;
+- **illisible n'est pas introuvable** : 503 et « réessayez », jamais 404 ;
+- `ONT_SHELVES` et le droit de lecture sont posés par `infra/main.tf`, que la CI
+  n'applique pas. `deployer.yml` refuse de livrer sans eux.
+
+### Le corpus était embarqué, pas lu
 
 `build.rs` liste `dist/books/` et écrit un `include_str!` par livre. Deux
 raisons de ne pas lire le disque à l'exécution : `dist/` ne doit jamais être

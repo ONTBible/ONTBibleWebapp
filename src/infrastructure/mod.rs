@@ -12,3 +12,4 @@ pub mod clock;
 pub mod corpus;
 pub mod pool;
 pub mod search;
+pub mod shelves;

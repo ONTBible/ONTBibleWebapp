@@ -92,7 +92,7 @@ fn Absent() -> impl IntoView {
 #[cfg(all(test, feature = "ssr"))]
 mod tests {
     use crate::application::ports::Lexicon;
-    use crate::infrastructure::corpus::EmbeddedLexicon;
+    use crate::infrastructure::corpus::whole;
 
     /// ## La route statique ne doit masquer aucune fiche
     ///
@@ -107,9 +107,9 @@ mod tests {
     /// du site, et le vault n'a aucune raison de la connaître.
     #[test]
     fn no_entry_bears_the_sheet_name() {
-        let lexicon = EmbeddedLexicon::load().expect("le lexique s'ouvre");
+        let lexicon = whole::lexicon();
         assert!(
-            lexicon.entry("prononciation").is_none(),
+            lexicon.summary("prononciation").is_none(),
             "une fiche s'appelle « prononciation » : elle est masquée par la route de la feuille, qui passe avant celle des fiches dans `app.rs`. Renommer l'une des deux — la feuille est la moins coûteuse à déplacer."
         );
     }
@@ -122,7 +122,7 @@ mod tests {
     /// derrière une carte qui promet.
     #[test]
     fn published_sheet_is_not_empty() {
-        let lexicon = EmbeddedLexicon::load().expect("le lexique s'ouvre");
+        let lexicon = whole::lexicon();
         let Some(sheet) = lexicon.pronunciation() else {
             return;
         };

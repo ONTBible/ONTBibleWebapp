@@ -114,10 +114,9 @@ pub struct BookDto {
 
 /// Le sommaire d'un livre.
 ///
-/// Il ne porte **pas** le texte des chapitres. Un livre complet pèse plusieurs
-/// centaines de kilo-octets ; les envoyer pour dresser une liste de dix-neuf
-/// lignes se paierait sur chaque visite, et deux fois — une pour le rendu,
-/// une pour l'hydratation.
+/// Il ne porte **pas** le texte des chapitres : une liste de dix-neuf lignes ne
+/// demande que des noms, et les noms sont sous la main — rien n'est lu sur
+/// l'étagère pour cette page.
 #[server(prefix = "/api", endpoint = "book")]
 pub async fn book(id: String) -> Result<Option<BookDto>, ServerFnError> {
     let corpus = corpus()?;
@@ -127,11 +126,8 @@ pub async fn book(id: String) -> Result<Option<BookDto>, ServerFnError> {
     let gloss = crate::domain::corpus::book_entry(corpus.table_of_contents(), &id)
         .and_then(|entry| entry.gloss.clone());
 
-    // L'introduction d'abord : c'est sa place dans le livre.
     let units = book
-        .intro
-        .iter()
-        .chain(book.chapters.iter())
+        .units()
         .map(|c| UnitDto {
             id: c.id.clone(),
             title: c.title.clone(),
@@ -209,34 +205,25 @@ pub struct PassageDto {
 /// ce texte et sa mention, pas une page d'erreur.
 #[server(prefix = "/api", endpoint = "passage")]
 pub async fn passage(book: String, unit: String) -> Result<Option<PassageDto>, ServerFnError> {
-    let Some(found_book) = corpus()?.book(&book) else {
+    let corpus = corpus()?;
+    let Some(found_book) = corpus.book(&book) else {
         return Ok(None);
     };
-    let Some(chapter) = found_book.chapter(&unit) else {
+    let Some(chapter) = corpus.chapter(&book, &unit).await.map_err(unreadable)? else {
         return Ok(None);
     };
 
     // Les voisins se prennent dans l'ordre de lecture — introduction comprise,
     // puisqu'elle se lit avant le premier chapitre.
-    let order: Vec<&crate::domain::corpus::Chapter> = found_book
-        .intro
-        .iter()
-        .chain(found_book.chapters.iter())
-        .collect();
+    let order: Vec<&crate::domain::corpus::Unit> = found_book.units().collect();
     let rank = order.iter().position(|c| c.id == unit);
 
     let neighbor = |index: Option<usize>| {
-        index
-            .and_then(|i| order.get(i))
-            .map(|c: &&crate::domain::corpus::Chapter| NeighborDto {
-                path: crate::domain::paths::unit(
-                    crate::domain::reading::Tree::CANONICAL,
-                    &book,
-                    &c.id,
-                ),
-                title: c.title.clone(),
-                number: c.number,
-            })
+        index.and_then(|i| order.get(i)).map(|c| NeighborDto {
+            path: crate::domain::paths::unit(crate::domain::reading::Tree::CANONICAL, &book, &c.id),
+            title: c.title.clone(),
+            number: c.number,
+        })
     };
 
     Ok(Some(PassageDto {
@@ -244,12 +231,9 @@ pub async fn passage(book: String, unit: String) -> Result<Option<PassageDto>, S
         book_title: found_book.title.clone(),
         book_short: found_book.short.clone(),
         french_book: found_book.french.clone(),
-        book_gloss: crate::domain::corpus::book_entry(
-            corpus()?.table_of_contents(),
-            &found_book.id,
-        )
-        .and_then(|entry| entry.gloss.clone()),
-        chapter: chapter.clone(),
+        book_gloss: crate::domain::corpus::book_entry(corpus.table_of_contents(), &found_book.id)
+            .and_then(|entry| entry.gloss.clone()),
+        chapter: chapter.as_ref().clone(),
         previous: neighbor(rank.and_then(|r| r.checked_sub(1))),
         next: neighbor(rank.map(|r| r + 1)),
     }))
@@ -271,10 +255,7 @@ pub async fn verses(
     unit: String,
     numbers: Vec<u32>,
 ) -> Result<Vec<crate::domain::text::Verse>, ServerFnError> {
-    let Some(found_book) = corpus()?.book(&book) else {
-        return Ok(Vec::new());
-    };
-    let Some(chapter) = found_book.chapter(&unit) else {
+    let Some(chapter) = corpus()?.chapter(&book, &unit).await.map_err(unreadable)? else {
         return Ok(Vec::new());
     };
 
@@ -365,10 +346,10 @@ pub struct EntryDto {
 /// lecteur avec une définition et aucun moyen de la vérifier.
 #[server(prefix = "/api", endpoint = "entry")]
 pub async fn entry(lemma: String) -> Result<Option<EntryDto>, ServerFnError> {
-    let lexicon = glossary()?;
-    Ok(lexicon.entry(&lemma).map(|entry| EntryDto {
-        entry: entry.clone(),
-        occurrences: lexicon.occurrences(&lemma),
+    let found = glossary()?.entry(&lemma).await.map_err(unreadable)?;
+    Ok(found.map(|found| EntryDto {
+        entry: found.entry,
+        occurrences: found.occurrences,
     }))
 }
 
@@ -384,6 +365,17 @@ fn corpus() -> Result<std::sync::Arc<dyn crate::application::ports::Corpus>, Ser
 fn glossary() -> Result<std::sync::Arc<dyn crate::application::ports::Lexicon>, ServerFnError> {
     use_context::<std::sync::Arc<dyn crate::application::ports::Lexicon>>()
         .ok_or_else(|| ServerFnError::new("lexique absent du contexte"))
+}
+
+/// A text that could not be read, as the page learns it.
+///
+/// The cause goes to the log, where someone can act on it; the reader gets a
+/// sentence. Without that line, a shelf that stops answering would leave no
+/// trace anywhere but on the reader's screen.
+#[cfg(feature = "ssr")]
+fn unreadable(error: crate::application::ports::TextUnavailable) -> ServerFnError {
+    eprintln!("  {error}");
+    ServerFnError::new("texte momentanément illisible")
 }
 
 // ───────────────────────────── le compte ──────────────────────────────────────
@@ -980,18 +972,44 @@ pub async fn my_verses() -> Result<Vec<HighlightedVerse>, ServerFnError> {
         return Ok(Vec::new());
     };
 
+    // Les pierres tombales et les couleurs inconnues n'entrent pas : la
+    // première est une suppression venue d'un autre appareil, la seconde vient
+    // d'une version plus récente de l'app.
+    let highlights: Vec<_> = pulled
+        .highlights
+        .into_iter()
+        .filter(|marked| marked.visible())
+        .collect();
+
+    // The units those verses live in, **together** and not one after the other:
+    // forty marks over forty units would otherwise wait forty times.
+    let places: std::collections::HashSet<(String, String)> = highlights
+        .iter()
+        .map(|marked| (marked.book_id.clone(), marked.chapter_id.clone()))
+        .collect();
+    let mut reads = tokio::task::JoinSet::new();
+    for place in places {
+        let corpus = corpus.clone();
+        reads.spawn(async move {
+            let unit = corpus.chapter(&place.0, &place.1).await;
+            unit.map(|unit| (place, unit))
+        });
+    }
+    let mut units = std::collections::HashMap::new();
+    while let Some(read) = reads.join_next().await {
+        let (place, unit) = read
+            .map_err(|error| ServerFnError::new(error.to_string()))?
+            .map_err(unreadable)?;
+        units.insert(place, unit);
+    }
+
     let mut found: Vec<HighlightedVerse> = Vec::new();
-    for marked in pulled.highlights {
-        // Les pierres tombales et les couleurs inconnues n'entrent pas : la
-        // première est une suppression venue d'un autre appareil, la seconde
-        // vient d'une version plus récente de l'app.
-        if !marked.visible() {
-            continue;
-        }
+    for marked in highlights {
         let Some(book) = corpus.book(&marked.book_id) else {
             continue;
         };
-        let Some(unit) = book.chapter(&marked.chapter_id) else {
+        let place = (marked.book_id.clone(), marked.chapter_id.clone());
+        let Some(Some(unit)) = units.get(&place) else {
             continue;
         };
         // Un verset qui n'existe plus — unité renumérotée, passage réécrit — est
@@ -1254,7 +1272,7 @@ pub struct SearchHitDto {
 ///
 /// ## Pourquoi côté serveur
 ///
-/// L'index fait 698 Ko. L'app l'embarque parce qu'elle doit chercher hors
+/// L'index fait 1,2 Mo. L'app l'embarque parce qu'elle doit chercher hors
 /// ligne ; le site n'a pas cette contrainte, et l'envoyer au navigateur
 /// tripleraient le poids du premier chargement pour une fonctionnalité que la
 /// plupart des visites n'emploient pas.
@@ -1271,13 +1289,18 @@ pub async fn search(query: String, scope: String) -> Result<Vec<SearchHitDto>, S
 
     let corpus = corpus()?;
     let place = Scope::from_key(&scope);
+    let hits = use_context::<std::sync::Arc<dyn crate::application::ports::Search>>()
+        .ok_or_else(|| ServerFnError::new("recherche absente du contexte"))?
+        .search(&query, place)
+        .await
+        .map_err(unreadable)?;
 
     let mut output = Vec::new();
-    for t in crate::infrastructure::search::search(&query, place) {
+    for t in hits {
         let Some(book) = corpus.book(&t.book_id) else {
             continue;
         };
-        let Some(unit) = book.chapter(&t.unit_id) else {
+        let Some(unit) = book.unit(&t.unit_id) else {
             continue;
         };
         output.push(SearchHitDto {

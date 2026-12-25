@@ -337,7 +337,9 @@ fn MyVerses(#[prop(optional)] standalone: bool) -> impl IntoView {
                 }
             }>
                 {move || Suspend::new(async move {
-                    let all_verses = verses.await.unwrap_or_default();
+                    let Ok(all_verses) = verses.await else {
+                        return view! { <crate::interface::design::Unreadable /> }.into_any();
+                    };
 
                     // Les couleurs employées, avec leur compte, dans l'ordre de
                     // la palette et non d'apparition : un filtre dont les

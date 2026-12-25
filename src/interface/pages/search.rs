@@ -147,7 +147,9 @@ pub fn Search() -> impl IntoView {
                         }
                             .into_any();
                     }
-                    let list = findings.await.unwrap_or_default();
+                    let Ok(list) = findings.await else {
+                        return view! { <crate::interface::design::Unreadable /> }.into_any();
+                    };
                     if list.is_empty() {
                         return view! {
                             <p class="text-ink-soft">
