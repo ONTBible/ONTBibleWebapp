@@ -32,6 +32,7 @@ use axum::response::{IntoResponse, Response};
 
 use crate::application::ports::{Accounts, PasskeyError, Passkeys};
 use crate::domain::account::Provider;
+use crate::domain::lang::Lang;
 use crate::infrastructure::accounts::Pkce;
 
 /// Le cookie qui porte la session, une fois le compte ouvert.
@@ -271,12 +272,16 @@ pub fn read_cookie(headers: &axum::http::HeaderMap, name: &str) -> Option<String
 }
 
 /// `/fr/compte/aller/{fournisseur}` — on part chez le fournisseur.
-pub async fn start(Path(key): Path<String>) -> Response {
+pub async fn start(
+    Path(key): Path<String>,
+    Query(params): Query<std::collections::HashMap<String, String>>,
+) -> Response {
+    let lang = requested_lang(&params);
     let Some(provider) = Provider::from_key(&key) else {
-        return redirect(&account_page(Some("fournisseur")), None);
+        return redirect(&account_page(lang, Some("fournisseur")), None);
     };
     let Some(client) = client_id(provider) else {
-        return redirect(&account_page(Some("indisponible")), None);
+        return redirect(&account_page(lang, Some("indisponible")), None);
     };
 
     let pkce = Pkce::new();
@@ -310,7 +315,15 @@ pub async fn start(Path(key): Path<String>) -> Response {
     // retour. Il vaut pour les trois : là où PKCE protège déjà, il ne coûte
     // qu'un champ.
     let state = Pkce::new().verifier;
-    let start = format!("{}|{}|{}", provider.key(), pkce.verifier, state);
+    // The reader's language rides in the start cookie, fourth piece: the
+    // return address must stay byte-identical, so it cannot carry it.
+    let start = format!(
+        "{}|{}|{}|{}",
+        provider.key(),
+        pkce.verifier,
+        state,
+        lang.prefix()
+    );
 
     let mut url = format!(
         "{}?client_id={}&redirect_uri={}&response_type=code&state={}",
@@ -365,11 +378,17 @@ pub async fn callback(
         eprintln!("compte/retour a échoué — {what} · paramètres reçus : {keys:?}");
     }
 
+    // Back in the language the reader left from (25 December 2026): the
+    // return used to land on the French account page whatever the language.
+    let lang = read_cookie(&headers, START_COOKIE)
+        .map(|start| lang_of_start(&start))
+        .unwrap_or(Lang::French);
+
     // Un refus n'est pas une panne : le lecteur a pu changer d'avis sur l'écran
     // du fournisseur. On revient sans rien dire de plus.
     if params.contains_key("error") {
         return redirect(
-            &account_page(Some("refus")),
+            &account_page(lang, Some("refus")),
             Some(clearing_cookie(START_COOKIE)),
         );
     }
@@ -380,7 +399,7 @@ pub async fn callback(
         // voit rien.
         record("aucun code dans l'adresse", &params);
         return redirect(
-            &account_page(Some("reponse")),
+            &account_page(lang, Some("reponse")),
             Some(clearing_cookie(START_COOKIE)),
         );
     };
@@ -390,9 +409,9 @@ pub async fn callback(
     // session chez quelqu'un qui l'a simplement cliqué.
     let Some(start) = read_cookie(&headers, START_COOKIE) else {
         record("cookie d'aller absent", &params);
-        return redirect(&account_page(Some("expire")), None);
+        return redirect(&account_page(lang, Some("expire")), None);
     };
-    let mut pieces = start.splitn(3, '|');
+    let mut pieces = start.split('|');
     let (Some(key), Some(verifier), Some(expected_state)) =
         (pieces.next(), pieces.next(), pieces.next())
     else {
@@ -401,7 +420,7 @@ pub async fn callback(
         // en dix minutes ; on refuse plutôt que de retomber sur l'ancien
         // comportement, qui est précisément celui qu'on corrige.
         return redirect(
-            &account_page(Some("expire")),
+            &account_page(lang, Some("expire")),
             Some(clearing_cookie(START_COOKIE)),
         );
     };
@@ -415,14 +434,14 @@ pub async fn callback(
     if params.get("state").map(String::as_str) != Some(expected_state) {
         record("l'état ne concorde pas", &params);
         return redirect(
-            &account_page(Some("expire")),
+            &account_page(lang, Some("expire")),
             Some(clearing_cookie(START_COOKIE)),
         );
     }
     let Some(provider) = Provider::from_key(key) else {
         record("fournisseur inconnu dans le cookie", &params);
         return redirect(
-            &account_page(Some("fournisseur")),
+            &account_page(lang, Some("fournisseur")),
             Some(clearing_cookie(START_COOKIE)),
         );
     };
@@ -437,7 +456,7 @@ pub async fn callback(
             let Ok(serialized) = serde_json::to_string(&session) else {
                 record("session illisible à la sérialisation", &params);
                 return redirect(
-                    &account_page(Some("interne")),
+                    &account_page(lang, Some("interne")),
                     Some(clearing_cookie(START_COOKIE)),
                 );
             };
@@ -449,7 +468,7 @@ pub async fn callback(
             let mut response = (
                 StatusCode::FOUND,
                 [
-                    (header::LOCATION, account_page(None)),
+                    (header::LOCATION, account_page(lang, None)),
                     (header::SET_COOKIE, clearing_cookie(START_COOKIE)),
                     (header::SET_COOKIE, session_cookie),
                 ],
@@ -470,7 +489,7 @@ pub async fn callback(
                 crate::application::ports::AccountError::BrokenContract(_) => "interne",
             };
             redirect(
-                &account_page(Some(what)),
+                &account_page(lang, Some(what)),
                 Some(clearing_cookie(START_COOKIE)),
             )
         }
@@ -556,8 +575,9 @@ pub async fn passkey_sign_in(
 /// Le cookie est effacé, et rien n'est dit au backend : le jeton d'accès est
 /// **irrévocable** par construction — c'est pour ça qu'il ne vit qu'une heure.
 /// Prétendre le révoquer donnerait une fausse assurance.
-pub async fn sign_out() -> Response {
-    let mut response = redirect("/fr", Some(clearing_cookie(COOKIE_SESSION)));
+pub async fn sign_out(Query(params): Query<std::collections::HashMap<String, String>>) -> Response {
+    let home = crate::domain::lang::localize("/fr", requested_lang(&params));
+    let mut response = redirect(&home, Some(clearing_cookie(COOKIE_SESSION)));
     append_legacy_clearing(&mut response, COOKIE_SESSION);
     response
 }
@@ -574,12 +594,33 @@ fn append_legacy_clearing(response: &mut Response, name: &str) {
 /// le serveur renvoyait ensuite au canonique : deux sauts pour un retour de
 /// connexion. Composée ici, elle n'en fait plus qu'un — et elle suit l'arbre si
 /// son nom change, ce qu'une adresse écrite à la main ne fait pas.
-fn account_page(error: Option<&str>) -> String {
-    let page = crate::domain::paths::account(crate::domain::reading::Tree::CANONICAL);
+fn account_page(lang: Lang, error: Option<&str>) -> String {
+    let page = crate::domain::lang::localize(
+        &crate::domain::paths::account(crate::domain::reading::Tree::CANONICAL),
+        lang,
+    );
     match error {
         Some(what) => format!("{page}?erreur={what}"),
         None => page,
     }
+}
+
+/// The language a link asked for with `?lang=`, French otherwise.
+fn requested_lang(params: &std::collections::HashMap<String, String>) -> Lang {
+    params
+        .get("lang")
+        .and_then(|prefix| Lang::from_prefix(prefix))
+        .unwrap_or(Lang::French)
+}
+
+/// The language carried by a start cookie, French for a cookie from before
+/// it carried one.
+fn lang_of_start(start: &str) -> Lang {
+    start
+        .split('|')
+        .nth(3)
+        .and_then(Lang::from_prefix)
+        .unwrap_or(Lang::French)
 }
 
 fn redirect(target: &str, cookie: Option<String>) -> Response {
@@ -612,6 +653,23 @@ fn encode(value: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_reader_comes_back_in_the_language_they_left_from() {
+        let mut params = std::collections::HashMap::new();
+        assert_eq!(requested_lang(&params), Lang::French);
+        params.insert("lang".to_string(), "ja".to_string());
+        assert_eq!(requested_lang(&params), Lang::Japanese);
+        params.insert("lang".to_string(), "xx".to_string());
+        assert_eq!(requested_lang(&params), Lang::French);
+
+        assert_eq!(lang_of_start("google|verifier|state|en"), Lang::English);
+        // A cookie set before the language rode in it.
+        assert_eq!(lang_of_start("google|verifier|state"), Lang::French);
+
+        assert!(account_page(Lang::English, None).starts_with("/en/"));
+        assert!(account_page(Lang::French, Some("expire")).starts_with("/fr/"));
+    }
 
     /// Ce que la page propose est exactement ce que la route sait faire.
     ///
