@@ -59,7 +59,7 @@ pub fn Quote(
                 .map(|v| view! { <Verse verse=v /> })
                 .collect_view()}
 
-            <figcaption class="mt-6 text-sm uppercase tracking-caps text-ink-soft">
+            <figcaption class="reference mt-6 text-ink-soft">
                 <Link href=path>{cross_reference}</Link>
             </figcaption>
         </figure>

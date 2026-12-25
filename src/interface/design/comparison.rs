@@ -39,7 +39,7 @@ pub fn Comparison(
 ) -> impl IntoView {
     view! {
         <div>
-            <p class="mb-6 text-sm uppercase tracking-caps text-ink-soft">{cross_reference}</p>
+            <p class="reference mb-6 text-ink-soft">{cross_reference}</p>
 
             <div class="grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-[minmax(0,0.7fr)_minmax(0,1.3fr)]">
                 <figure class="m-0 rounded-card border border-hairline bg-surface/40 px-6 py-6">

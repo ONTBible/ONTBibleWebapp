@@ -1222,7 +1222,7 @@ fn Credits() -> impl IntoView {
             />
             <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Titres")} }.into_any())
-                value=Box::new(|| view! { "Jost — OFL" }.into_any())
+                value=Box::new(|| view! { "Jost, Jost ONT — OFL" }.into_any())
             />
             <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Hébreu")} }.into_any())
@@ -1897,7 +1897,7 @@ fn AppCredits() -> impl IntoView {
             />
             <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Titres")} }.into_any())
-                value=Box::new(|| view! { "Jost — OFL" }.into_any())
+                value=Box::new(|| view! { "Jost, Jost ONT — OFL" }.into_any())
             />
             <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Corps du texte")} }.into_any())
