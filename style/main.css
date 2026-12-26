@@ -3267,6 +3267,79 @@ html:is(.temple-walking, .temple.nav-away) .side-bar * {
   }
 }
 
+/* Held, the page scrolls by itself (`hold_to_scroll.rs`): under the menu's two
+ * strokes, on their side; on a wide screen, at the foot of the margin the
+ * navigation stands in. Only over the temple, and out of the way while it
+ * walks between two pages or while the menu covers the page. */
+.hold-to-scroll {
+  display: none;
+}
+html.temple .hold-to-scroll {
+  position: fixed;
+  z-index: 61;
+  top: calc(1rem + env(safe-area-inset-top) + 2.9rem + 0.6rem);
+  right: calc(1rem + env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border: 1px solid var(--color-hairline);
+  border-radius: 999px;
+  background: rgb(24 9 13 / 0.78);
+  color: var(--color-accent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.9s ease 0.25s,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+html.temple[data-nav-side="left"] .hold-to-scroll {
+  right: auto;
+  left: calc(1rem + env(safe-area-inset-left));
+}
+html.temple .hold-to-scroll:hover,
+html.temple .hold-to-scroll[aria-pressed="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+html.temple:is(.temple-walking, .menu-open) .hold-to-scroll {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+@media (width >= 1180px) {
+  /* Under the bar, centred: the bar stands in the middle of the margin, and
+   * its height is its entries', so the button is tied to it (`anchor-name`
+   * on `.side-bar-list`). Without anchor positioning, the foot of the
+   * margin. */
+  html.temple .hold-to-scroll {
+    top: auto;
+    bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    right: calc(1rem + 5rem - 1.45rem + env(safe-area-inset-right));
+  }
+  html.temple[data-nav-side="left"] .hold-to-scroll {
+    right: auto;
+    left: calc(1rem + 5rem - 1.45rem + env(safe-area-inset-left));
+  }
+  @supports (anchor-name: --a) {
+    .side-bar-list {
+      anchor-name: --side-bar;
+    }
+    html.temple .hold-to-scroll,
+    html.temple[data-nav-side="left"] .hold-to-scroll {
+      position-anchor: --side-bar;
+      top: calc(anchor(bottom) + 0.75rem);
+      bottom: auto;
+      left: calc(anchor(center) - 1.45rem);
+      right: auto;
+    }
+  }
+}
+
 /* No margin beside the text: two strokes in the corner, and the list over the
  * whole page. */
 @media (width < 1180px) {

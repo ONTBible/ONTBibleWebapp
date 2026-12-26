@@ -56,6 +56,7 @@ mod footer;
 mod grouped_list;
 mod header;
 mod hero;
+mod hold_to_scroll;
 mod image;
 mod language_menu;
 mod legal_page;
@@ -132,6 +133,7 @@ pub use grouped_list::{
 };
 pub use header::Header;
 pub use hero::Hero;
+pub use hold_to_scroll::HoldToScroll;
 pub use image::image;
 pub use language_menu::LanguageMenu;
 pub use legal_page::LegalPage;
