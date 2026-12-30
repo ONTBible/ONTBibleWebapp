@@ -1623,8 +1623,6 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
         })
         .collect();
 
-    list.sort_by(|a, b| {
-        (version_key(&b.version), b.date).cmp(&(version_key(&a.version), a.date))
-    });
+    list.sort_by(|a, b| (version_key(&b.version), b.date).cmp(&(version_key(&a.version), a.date)));
     Ok(list)
 }

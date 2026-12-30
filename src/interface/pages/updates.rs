@@ -97,13 +97,10 @@ fn part(
 }
 
 fn card(release: ReleaseDto, lang: Lang) -> impl IntoView {
-    let devices = release
-        .platforms
-        .iter()
-        .map(|platform| match platform {
-            Platform::Ios => t("iPhone et iPad"),
-            Platform::Macos => "Mac",
-        });
+    let devices = release.platforms.iter().map(|platform| match platform {
+        Platform::Ios => t("iPhone et iPad"),
+        Platform::Macos => "Mac",
+    });
     let details = release
         .date
         .map(|(year, month, day)| lang.long_date(year, month, day))
