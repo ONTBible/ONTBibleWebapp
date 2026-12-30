@@ -14595,3 +14595,28 @@ mots d'or qu'avant.
 | `ONTBibleTranslation` | la règle, et des marques à poser dans les textes publics quand la prochaine version de l'app sera en vente |
 | `ONTBibleApp` | #1175 : `**clé|mot**` nomme la fiche d'une forme que plusieurs revendiquent. #1180 : `**grec/psukhē|psukhē**` donne le lemme `grc-psukhe`, que l'app ouvre depuis #1177 |
 | `ONTBibleWebapp` | un mot d'or peut porter un lemme `grc-…` : il ouvre la fiche du lexique grec. Aucun n'est publié avant la 1.1.0 |
+
+## 30 décembre 2026 — les notes de fin quittent les textes en draft et en locked
+
+Décision de l'auteur : les notes de fin servent à écrire. Elles restent tant que
+le texte est en in-writing, et partent quand il passe en draft ou en locked.
+Trente-deux unités déjà publiées en portaient ; elles n'en portent plus.
+
+- **Ce qui part** : les « Décisions terminologiques » du pied, et les sections
+  « Notes… » qui suivent le dernier verset.
+- **Ce qui reste** : la ligne d'état, et ce qui relie le texte au corpus —
+  « Ancrages dans le corpus ONT », « Parallèles bibliques », et dans une ḥuqqah
+  « Ce que la ḥuqqāh engage dans le corpus ».
+- **Comment** : `scripts/end_notes.py` garde d'abord une copie complète dans une
+  archive privée, puis retire. Sans argument, il contrôle, et la CI le lance.
+
+L'introduction de *Tōlədōth ʾĀdām wə-Ḥawwāh* était lue tout entière comme un pied
+de page, parce qu'elle contient le mot « versions » : ses titres et ses tableaux
+sortaient en petit, sous « Décisions terminologiques ». Son filet est retiré, elle
+redevient le corps de la feuille.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | fait. Une unité qui passe en draft ou en locked passe d'abord par le script |
+| `ONTBibleApp` | rien d'obligatoire : un pied sans notes n'affiche déjà que l'état. Le mot « version » ne devrait compter pour un pied que suivi d'un numéro |
+| `ONTBibleWebapp` | rien |
