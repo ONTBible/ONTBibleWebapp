@@ -1236,6 +1236,7 @@ mod tests {
                 transliteration: "bə-tsalmō".into(),
                 hebrew: "בְּצַלְמוֹ".into(),
                 target: None,
+                trailing: Vec::new(),
             },
             text(" —"),
             Node::Break,
@@ -1495,6 +1496,7 @@ mod tests {
                 transliteration: "elohim".into(),
                 hebrew: "אֱלֹהִים".into(),
                 target: None,
+                trailing: Vec::new(),
             },
             Node::Text(" ".into()),
             Node::Gloss(vec![Node::Text("nom divin laissé intact".into())]),
@@ -1617,6 +1619,7 @@ mod tests {
                 transliteration: "shamayim".into(),
                 hebrew: "שָׁמַיִם".into(),
                 target: None,
+                trailing: Vec::new(),
             },
         ])];
         assert_eq!(
@@ -1645,6 +1648,7 @@ mod tests {
                 transliteration: "eloah".into(),
                 hebrew: "אֱלוֹהַּ".into(),
                 target: None,
+                trailing: Vec::new(),
             },
             Node::Text(" au pluriel".into()),
         ])];
