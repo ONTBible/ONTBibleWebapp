@@ -152,7 +152,8 @@ pub fn OpenInApp() -> impl IntoView {
                         // `headline` pour la question, `subheadline` pour le
                         // reste.
                         class="rise fixed inset-x-0 bottom-24 z-[45] mx-auto lg:bottom-4 \
-                               w-[min(22rem,calc(100vw-2rem))] \
+                               w-[min(22rem,calc(100vw-32px))] \
+                               max-h-[calc(100svh-136px-env(safe-area-inset-bottom))] overflow-y-auto \
                                rounded-2xl border border-hairline bar-background system-font p-4 \
                                shadow-2xl shadow-night/60 \
                                mb-[env(safe-area-inset-bottom)]"
@@ -220,7 +221,9 @@ pub fn OpenInApp() -> impl IntoView {
                             </crate::interface::design::Link>
                         </p>
 
-                        <div class="mt-4 flex items-center justify-between gap-3">
+                        // `flex-wrap`: at the largest text sizes the button goes under
+                        // the choice, which would otherwise break inside its words.
+                        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
                             <label class="flex items-center gap-2 text-[length:var(--ont-ui-subheadline-size)] label-ink">
                                 // ## La case est dessinée, pas accentuée
                                 //

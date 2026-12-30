@@ -4532,7 +4532,7 @@ html.temple .hero-content {
   --container-page: 53.125rem;
 }
 .app-screen .inner-block {
-  padding-inline: 1.25rem;
+  padding-inline: 20px;
 }
 
 /* ── Sous l'app : les libellés du système ────────────────────────────────────
@@ -4979,11 +4979,11 @@ html.temple .hero-content {
  * subtitle; the site had three. Scoped to the app's screens: the edition sets
  * its lists its own way. */
 .app-screen .list-card > li {
-  padding-inline-start: 1.25rem;
+  padding-inline-start: 20px;
 }
 
 .app-screen .section-header {
-  padding-inline-start: 1.25rem;
+  padding-inline-start: 20px;
 }
 
 /* ── Le pli d'un rayon de la barre latérale, comme sur le Mac ─────────────────
