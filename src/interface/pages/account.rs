@@ -1179,7 +1179,7 @@ fn CorpusSection() -> impl IntoView {
             <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Entrées de lexique")} }.into_any())
                 value=Box::new(|| {
-                    view! { <span class="tabular-figures">{env!("CORPUS_LEXIQUE")}</span> }
+                    view! { <span class="tabular-figures">{env!("CORPUS_FICHES")}</span> }
                         .into_any()
                 })
             />
@@ -1852,7 +1852,7 @@ fn AppCorpus() -> impl IntoView {
             <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Entrées de lexique")} }.into_any())
                 value=Box::new(|| {
-                    view! { <span class="tabular-figures">{env!("CORPUS_LEXIQUE")}</span> }
+                    view! { <span class="tabular-figures">{env!("CORPUS_FICHES")}</span> }
                         .into_any()
                 })
             />

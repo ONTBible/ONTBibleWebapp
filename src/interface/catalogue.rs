@@ -2911,7 +2911,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "5色のハイライトには、それぞれ**形**がつきました。丸、四角、三角、ひし形、六角形で、選択画面にもハイライトの一覧にも表示されます。色だけで伝える情報は、すべての人には伝わりません。",
         "五种高亮颜色现在各有一个**形状**——圆形、方形、三角形、菱形、六边形——显示在选择器和高亮列表中。只靠颜色传达的信息，并不能传达给每一个人。",
     ]),
-    // app
+    // site
     ("Les cinq sons que le français n'a pas", [
         "The five sounds French doesn't have",
         "Los cinco sonidos que el francés no tiene",
@@ -3667,12 +3667,12 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "パスキー",
         "通行密钥",
     ]),
-    // site
+    // app
     ("Personnes", [
         "People",
         "Personas",
         "Personen",
-        "אנשים",
+        "אישים",
         "人物",
         "人物",
     ]),
@@ -5045,6 +5045,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "在注解中",
     ]),
     // site
+    ("fiches grecques", [
+        "Greek entries",
+        "fichas griegas",
+        "griechische Einträge",
+        "ערכים יווניים",
+        "ギリシア語の項目",
+        "希腊语词条",
+    ]),
+    // site
+    ("fiches hébraïques", [
+        "Hebrew entries",
+        "fichas hebreas",
+        "hebräische Einträge",
+        "ערכים עבריים",
+        "ヘブライ語の項目",
+        "希伯来语词条",
+    ]),
+    // site
     ("gloire", [
         "glory",
         "gloria",
@@ -5270,6 +5288,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "一起阅读语料",
     ]),
     // site
+    ("livres", [
+        "books",
+        "libros",
+        "Bücher",
+        "ספרים",
+        "書",
+        "书卷",
+    ]),
+    // site
     ("malʾākh", [
         "malʾākh",
         "malʾākh",
@@ -5421,6 +5448,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הגדרה של מרווח בין שורות, ואחת שקובעת אם לחלק מילים בסוף שורה",
         "行間の設定と、単語をハイフンで区切るかどうかの設定",
         "行距设置，以及是否断词的设置",
+    ]),
+    // site
+    ("unités", [
+        "units",
+        "unidades",
+        "Einheiten",
+        "יחידות",
+        "区分",
+        "单元",
+    ]),
+    // site
+    ("versets", [
+        "verses",
+        "versículos",
+        "Verse",
+        "פסוקים",
+        "節",
+        "节经文",
     ]),
     // site
     ("vos notes ;", [

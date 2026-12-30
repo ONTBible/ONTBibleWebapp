@@ -2263,6 +2263,14 @@
     "ja": "5色のハイライトには、それぞれ**形**がつきました。丸、四角、三角、ひし形、六角形で、選択画面にもハイライトの一覧にも表示されます。色だけで伝える情報は、すべての人には伝わりません。",
     "zh-Hans": "五种高亮颜色现在各有一个**形状**——圆形、方形、三角形、菱形、六边形——显示在选择器和高亮列表中。只靠颜色传达的信息，并不能传达给每一个人。"
   },
+  "Les cinq sons que le français n'a pas": {
+    "en": "The five sounds French doesn't have",
+    "es": "Los cinco sonidos que el francés no tiene",
+    "de": "Die fünf Laute, die das Französische nicht hat",
+    "he": "חמשת הצלילים שאין בצרפתית",
+    "ja": "フランス語にない五つの音",
+    "zh-Hans": "法语没有的五个音"
+  },
   "Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.": {
     "en": "The five sounds French lacks, and how to read ḥokhmah, malʾakh or Chanokh without stumbling.",
     "es": "Los cinco sonidos que el francés no tiene, y cómo leer ḥokhmah, malʾakh o Chanokh sin equivocarse.",
@@ -2438,6 +2446,14 @@
     "he": "נוסח המסורה",
     "ja": "口語訳、1955年",
     "zh-Hans": "和合本，1919年"
+  },
+  "Maintenir pour défiler": {
+    "en": "Hold to scroll",
+    "es": "Mantén pulsado para desplazar",
+    "de": "Gedrückt halten zum Scrollen",
+    "he": "החזיקו לגלילה",
+    "ja": "長押しでスクロール",
+    "zh-Hans": "按住以滚动"
   },
   "Mais le voile posé sur le verset lui-même reste une teinte seule : cinq surlignages dans un même chapitre ne se séparent pas encore à la lecture. La catégorie n'est donc pas déclarée.": {
     "en": "But the tint laid over the verse itself is still color alone: five highlights in the same chapter cannot yet be told apart while reading. So the category is not declared.",
@@ -2774,14 +2790,6 @@
     "he": "מפתחות גישה",
     "ja": "パスキー",
     "zh-Hans": "通行密钥"
-  },
-  "Personnes": {
-    "en": "People",
-    "es": "Personas",
-    "de": "Personen",
-    "he": "אנשים",
-    "ja": "人物",
-    "zh-Hans": "人物"
   },
   "Philon d'Alexandrie lit la ==Tōřāh== avec les catégories de Platon et des stoïciens. Le grec n'est plus seulement dans le vocabulaire : il est dans la pensée. C'est le seuil que l'ONT tient pour disqualifiant — un texte d'auteur juif écrit en catégories hellénistiques ne dit plus le cosmos hébreu, et il n'entre pas au corpus.": {
     "en": "Philo of Alexandria reads the ==Tōřāh== with the categories of Plato and the Stoics. Greek is no longer only in the vocabulary: it is in the thought. This is the threshold the ONT holds to be disqualifying — a text by a Jewish author written in Hellenistic categories no longer speaks the Hebrew cosmos, and it does not enter the corpus.",
@@ -3719,6 +3727,22 @@
     "ja": "注解の中",
     "zh-Hans": "在注解中"
   },
+  "fiches grecques": {
+    "en": "Greek entries",
+    "es": "fichas griegas",
+    "de": "griechische Einträge",
+    "he": "ערכים יווניים",
+    "ja": "ギリシア語の項目",
+    "zh-Hans": "希腊语词条"
+  },
+  "fiches hébraïques": {
+    "en": "Hebrew entries",
+    "es": "fichas hebreas",
+    "de": "hebräische Einträge",
+    "he": "ערכים עבריים",
+    "ja": "ヘブライ語の項目",
+    "zh-Hans": "希伯来语词条"
+  },
   "gloire": {
     "en": "glory",
     "es": "gloria",
@@ -3903,6 +3927,14 @@
     "ja": "リモート通知をオンにしないかぎり、新しい公開は**何も送信せずに**お知らせします。アプリが、ダウンロードしたばかりの書物を、それまでに把握していた内容と比べ、自分で通知します。",
     "zh-Hans": "只要您不开启远程通知，新发布的内容会在**不发送任何数据**的情况下通知您：应用会把刚下载的语料与它此前所知的内容进行比较，然后自己提醒您；"
   },
+  "livres": {
+    "en": "books",
+    "es": "libros",
+    "de": "Bücher",
+    "he": "ספרים",
+    "ja": "書",
+    "zh-Hans": "书卷"
+  },
   "malʾākh": {
     "en": "malʾākh",
     "es": "malʾākh",
@@ -4038,6 +4070,22 @@
     "he": "הגדרה של מרווח בין שורות, ואחת שקובעת אם לחלק מילים בסוף שורה",
     "ja": "行間の設定と、単語をハイフンで区切るかどうかの設定",
     "zh-Hans": "行距设置，以及是否断词的设置"
+  },
+  "unités": {
+    "en": "units",
+    "es": "unidades",
+    "de": "Einheiten",
+    "he": "יחידות",
+    "ja": "区分",
+    "zh-Hans": "单元"
+  },
+  "versets": {
+    "en": "verses",
+    "es": "versículos",
+    "de": "Verse",
+    "he": "פסוקים",
+    "ja": "節",
+    "zh-Hans": "节经文"
   },
   "vos notes ;": {
     "en": "your notes;",
@@ -4222,13 +4270,5 @@
     "he": "ḥātāʾ",
     "ja": "ḥātāʾ（ʿハーターʾ）",
     "zh-Hans": "ḥātāʾ（海¯塔¯′）"
-  },
-  "Maintenir pour défiler": {
-    "en": "Hold to scroll",
-    "es": "Mantén pulsado para desplazar",
-    "de": "Gedrückt halten zum Scrollen",
-    "he": "החזיקו לגלילה",
-    "ja": "長押しでスクロール",
-    "zh-Hans": "按住以滚动"
   }
 }

@@ -256,6 +256,32 @@ fn shelve_the_text() {
     );
     let shemot = entries("shemot.json", &["lemma", "title"]);
 
+    // ── The figures of the home page: counted on what the site serves ──
+    //
+    // Not on the manifest, whose `glossaryEntries` leaves the names out. The
+    // Greek words are counted apart; until the vault has written them, there is
+    // no folder and the figure is zero, which the page does not show.
+    let greek = dist.join("lexiques").join("grc").join("index.json");
+    let greek_count = if greek.is_file() {
+        println!("cargo:rerun-if-changed={}", greek.display());
+        array(&read(greek), "entries").len()
+    } else {
+        println!("cargo:rerun-if-changed={}", dist.display());
+        0
+    };
+    println!(
+        "cargo:rustc-env=CORPUS_FICHES={}",
+        grouped(glossary.len() + shemot.len() + greek_count)
+    );
+    println!(
+        "cargo:rustc-env=CORPUS_FICHES_HEBRAIQUES={}",
+        grouped(glossary.len() + shemot.len())
+    );
+    println!(
+        "cargo:rustc-env=CORPUS_FICHES_GRECQUES={}",
+        grouped(greek_count)
+    );
+
     let index = json!({
         "books": books,
         "glossary": glossary,
@@ -274,6 +300,19 @@ fn shelve_the_text() {
         .and_then(|file| file.set_modified(UNIX_EPOCH + std::time::Duration::from_secs(1)))
         .expect("date de l'index");
     println!("cargo:rerun-if-changed={}", copy.display());
+}
+
+/// `4952` reads better as `4 952`, with a narrow no-break space.
+fn grouped(number: usize) -> String {
+    let digits = number.to_string();
+    let mut text = String::new();
+    for (rank, digit) in digits.chars().enumerate() {
+        if rank > 0 && (digits.len() - rank) % 3 == 0 {
+            text.push('\u{202f}');
+        }
+        text.push(digit);
+    }
+    text
 }
 
 /// Puts a unit on the shelf, and gives what the index keeps of it.
@@ -338,6 +377,7 @@ fn corpus_status() {
         ("booksWritten", "CORPUS_LIVRES_ECRITS"),
         ("chapters", "CORPUS_UNITES"),
         ("verses", "CORPUS_VERSETS"),
+        // Words only: « Le pourquoi » counts the untranslatables with it.
         ("glossaryEntries", "CORPUS_LEXIQUE"),
     ] {
         let value =

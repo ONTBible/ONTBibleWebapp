@@ -1,5 +1,7 @@
 use leptos::prelude::*;
 
+use crate::interface::lang::t;
+
 /// L'état du corpus, en chiffres.
 ///
 /// Ils viennent du `manifest.json` du pipeline, figés à la compilation par
@@ -13,25 +15,47 @@ use leptos::prelude::*;
 /// une promesse au lieu d'un manque.
 #[component]
 pub fn Stats() -> impl IntoView {
+    let greek = env!("CORPUS_FICHES_GRECQUES");
+    // Five figures make two rows: the text above, the two lexicons below.
+    let has_greek = greek != "0";
+    let third = if has_greek { "sm:col-span-2" } else { "" };
+    let versets = if has_greek {
+        "col-span-2 sm:col-span-2"
+    } else {
+        ""
+    };
+    let half = if has_greek { "sm:col-span-3" } else { "" };
+
     view! {
-        <dl class="stats grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline sm:grid-cols-4">
+        <dl
+            class="stats grid grid-cols-2 gap-px overflow-hidden rounded-card border border-hairline bg-hairline"
+            class=("sm:grid-cols-4", !has_greek)
+            class=("sm:grid-cols-6", has_greek)
+        >
             <Stat
                 // Une espace insécable fine autour de la barre : le nombre est
                 // une seule valeur, il ne se coupe pas en deux lignes.
-                value=format!("{} / {}", env!("CORPUS_LIVRES_ECRITS"), env!("CORPUS_LIVRES"))
-                label="livres"
+                value=format!("{} / {}", env!("CORPUS_LIVRES_ECRITS"), env!("CORPUS_LIVRES"))
+                label=t("livres")
+                span=third
             />
-            <Stat value=env!("CORPUS_UNITES") label="unités" />
-            <Stat value=env!("CORPUS_VERSETS") label="versets" />
-            <Stat value=env!("CORPUS_LEXIQUE") label="entrées de lexique" />
+            <Stat value=env!("CORPUS_UNITES") label=t("unités") span=third />
+            <Stat value=env!("CORPUS_VERSETS") label=t("versets") span=versets />
+            <Stat value=env!("CORPUS_FICHES_HEBRAIQUES") label=t("fiches hébraïques") span=half />
+            {has_greek
+                .then(|| view! { <Stat value=greek label=t("fiches grecques") span=half /> })}
         </dl>
     }
 }
 
 #[component]
-fn Stat(#[prop(into)] value: String, #[prop(into)] label: String) -> impl IntoView {
+fn Stat(
+    #[prop(into)] value: String,
+    #[prop(into)] label: String,
+    span: &'static str,
+) -> impl IntoView {
     view! {
-        <div class="bg-surface px-4 py-6 text-center">
+        <div class=format!("bg-surface px-4 py-6 text-center {span}")>
             <dd class="tabular-figures font-heading text-2xl whitespace-nowrap text-accent">{value}</dd>
             <dt class="mt-1 text-sm text-ink-soft">{label}</dt>
         </div>
