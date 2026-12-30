@@ -329,6 +329,50 @@ impl Mesh {
         self.tri(a, b, c, Finish::Shadow);
         self.tri(a, c, d, Finish::Shadow);
     }
+
+    /// A shell on the plane z = 0, rising to `height`: straight walls for its
+    /// lower `wall` part, then a dome — a mouse. The footprint is the rounded
+    /// rectangle of `slab`; `hump` draws the top towards -y, where a palm rests.
+    fn dome(
+        &mut self,
+        [hw, hh, r, n]: [f32; 4],
+        height: f32,
+        wall: f32,
+        hump: f32,
+        finish: Finish,
+    ) {
+        let rim = outline(hw, hh, r, n, 8);
+        let walls = height * wall;
+        let rise = height - walls;
+        // The profile, bottom to top: (scale, z, y shift, radial normal, z normal).
+        let mut rings = vec![(1.0, 0.0, 0.0, 1.0, 0.0), (1.0, walls, 0.0, 1.0, 0.0)];
+        let steps = 10;
+        for k in 1..=steps {
+            let phi = FRAC_PI_2 * k as f32 / steps as f32;
+            let (sin, cos) = phi.sin_cos();
+            // An ellipse's normal: its radius over each semi-axis.
+            let (nr, nz) = (cos / hw, sin / rise);
+            let l = (nr * nr + nz * nz).sqrt();
+            rings.push((cos, walls + rise * sin, -hump * sin, nr / l, nz / l));
+        }
+        let count = rim.len();
+        let at = |i: usize, j: usize| -> Vertex {
+            let (p, nm) = rim[i % count];
+            let (scale, z, shift, nr, nz) = rings[j];
+            (
+                [p[0] * scale, p[1] * scale + shift, z],
+                [nm[0] * nr, nm[1] * nr, nz],
+                [i as f32 / count as f32, j as f32 / (rings.len() - 1) as f32],
+            )
+        };
+        for j in 0..rings.len() - 1 {
+            for i in 0..count {
+                let (a, b, c, d) = (at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1));
+                self.tri(a, b, c, finish);
+                self.tri(a, c, d, finish);
+            }
+        }
+    }
 }
 
 /// The rim of a rounded rectangle, counter-clockwise seen from +z, with its
@@ -419,6 +463,7 @@ pub fn model(device: Device) -> Model {
         Device::IPad => ipad(),
         Device::MacBook => laptop(&MACBOOK),
         Device::Pc => laptop(&PC),
+        Device::Browser => browser(),
     };
     model.device = device;
     model.frame = framing(&model);
@@ -753,6 +798,81 @@ fn ipad() -> Model {
     }
 }
 
+/// A browser window on the home page, standing, and a mouse on the ground
+/// before it to the right: the app page's picture where no app can be
+/// installed. The window's chrome — tab, address — is in the picture
+/// (`scripts/device-screens.py`), so the glass is the whole front.
+fn browser() -> Model {
+    // The picture is 1600 × 1096: a 16:10 page under 96 px of chrome.
+    let screen = [316.0, 316.0 * 1096.0 / 1600.0];
+    let (hw, hh) = (screen[0] / 2.0 + 2.0, screen[1] / 2.0 + 2.0);
+    // Floating a little over its own shadow.
+    let lift = 14.0;
+    let mut m = Mesh::default();
+    m.shadow(hw * 0.86, [-26.0, 26.0], 0.0);
+    m.placed(Place::at(0.0, lift + hh, 0.0), |m| {
+        m.slab(&Slab {
+            hw,
+            hh,
+            r: 7.0,
+            n: 2.4,
+            z0: -3.0,
+            z1: 0.0,
+            edge: 1.2,
+            seg: 10,
+            steps: 3,
+            side: Finish::Frame,
+            front: Some(Finish::Rubber),
+            back: Some(Finish::Frame),
+        });
+        m.plate(
+            [0.0, 0.0],
+            [screen[0] / 2.0, screen[1] / 2.0],
+            (5.5, 2.4),
+            0.03,
+            Finish::Screen,
+        );
+    });
+
+    // The mouse: 62 × 112 × 36 mm, its buttons towards the window. Built
+    // lying in xy, then turned so that local +z is up and +y points away.
+    let (mx, mz) = (hw + 12.0, 84.0);
+    m.placed(Place::at(mx, 0.0, mz), |m| {
+        m.shadow(40.0, [-66.0, 66.0], 0.0);
+    });
+    let lay = Place::turn_x(-FRAC_PI_2).then(Place::at(mx, 0.05, mz));
+    m.placed(lay, |m| {
+        let (half_w, half_h, height) = (31.0, 56.0, 36.0);
+        m.dome([half_w, half_h, 26.0, 2.2], height, 0.2, 16.0, Finish::Back);
+        // The wheel, sunk halfway into the shell where its top is.
+        let (sin, top) = (0.89_f32, height * (0.2 + 0.8 * 0.89));
+        m.bar(
+            [0.0, half_h * 0.46 - 16.0 * sin, top - 0.6],
+            [2.6, 7.5, 3.4],
+            2.4,
+            Finish::Rubber,
+        );
+    });
+
+    Model {
+        device: Device::Browser,
+        body: m,
+        lid: None,
+        screen: Screen {
+            size: screen,
+            cutout: [0.0; 4],
+        },
+        palette: Palette {
+            frame: hex(0xD5D6D8),
+            frame_finish: [0.36, 1.0],
+            back: hex(0xE6E3DE),
+            back_finish: [0.38, 0.0],
+            key: [0.0; 3],
+        },
+        frame: ([0.0; 3], 1.0),
+    }
+}
+
 /// What tells one laptop from another.
 struct LaptopSpec {
     /// Width, depth, base thickness.
@@ -1026,12 +1146,13 @@ fn laptop(spec: &LaptopSpec) -> Model {
 mod tests {
     use super::*;
 
-    const ALL: [Device; 5] = [
+    const ALL: [Device; 6] = [
         Device::IPhone,
         Device::Pixel,
         Device::IPad,
         Device::MacBook,
         Device::Pc,
+        Device::Browser,
     ];
 
     fn meshes(m: &Model) -> Vec<&Mesh> {
@@ -1141,6 +1262,7 @@ mod tests {
             (Device::IPad, 1032.0 / 1376.0),
             (Device::MacBook, 1600.0 / 1039.0),
             (Device::Pc, 1600.0 / 1000.0),
+            (Device::Browser, 1600.0 / 1096.0),
         ] {
             let s = model(device).screen.size;
             let ratio = s[0] / s[1];

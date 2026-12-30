@@ -420,6 +420,7 @@ impl Renderer {
         let laptop = self.model.lid.is_some();
         let (rest_yaw, rest_pitch) = match self.model.device {
             Device::MacBook | Device::Pc => (-0.42, 0.36),
+            Device::Browser => (-0.34, 0.2),
             Device::IPad => (-0.26, 0.05),
             _ => (-0.3, 0.04),
         };
@@ -452,6 +453,7 @@ impl Renderer {
         let half_min = (fovy / 2.0).tan().min((fovy / 2.0).tan() * aspect);
         let fit = match self.model.device {
             Device::MacBook | Device::Pc => 0.74,
+            Device::Browser => 0.8,
             Device::IPad => 0.76,
             _ => 0.6,
         };

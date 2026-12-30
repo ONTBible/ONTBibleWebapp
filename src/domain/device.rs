@@ -17,6 +17,12 @@ pub enum Device {
     IPad,
     MacBook,
     Pc,
+    /// Not a device a visitor holds: a browser window on the home page, with
+    /// a mouse beside it — what the app page shows where no app can be
+    /// installed (Gloire, 25 December 2026: « à défaut d'avoir une
+    /// application qui est disponible sur Android dans le Play Store et
+    /// d'une application pour desktop Windows »). `detect` never returns it.
+    Browser,
 }
 
 impl Device {
@@ -46,10 +52,11 @@ impl Device {
             .split('&')
             .find_map(|pair| match pair {
                 "device=iphone" => Some(Device::IPhone),
-                "device=pixel" => Some(Device::Pixel),
+                "device=pixel" | "device=android" => Some(Device::Pixel),
                 "device=ipad" => Some(Device::IPad),
                 "device=macbook" => Some(Device::MacBook),
-                "device=pc" => Some(Device::Pc),
+                "device=pc" | "device=windows" => Some(Device::Pc),
+                "device=browser" => Some(Device::Browser),
                 _ => None,
             })
     }
@@ -62,6 +69,7 @@ impl Device {
             Device::IPad => 2,
             Device::MacBook => 3,
             Device::Pc => 4,
+            Device::Browser => 5,
         }
     }
 
@@ -78,22 +86,26 @@ impl Device {
             Device::IPad => "device-ipad.webp",
             Device::MacBook => "device-mac.webp",
             Device::Pc => "device-pc.webp",
+            Device::Browser => "device-browser.webp",
         }
     }
 
     /// The device to show where the app itself is offered: the visitor's own if
-    /// the app runs on it, an iPhone otherwise. A page that installs the app
-    /// must not picture it on a device that cannot have it.
+    /// the app runs on it, a browser window otherwise. A page that installs
+    /// the app must not picture it on a device that cannot have it — and an
+    /// iPhone shown to someone holding an Android phone pictures what they
+    /// cannot have. What they can have is the site, in their own browser.
     pub fn that_runs_the_app(self) -> Self {
         match self {
-            Device::IPhone | Device::IPad | Device::MacBook => self,
-            Device::Pixel | Device::Pc => Device::IPhone,
+            Device::IPhone | Device::IPad | Device::MacBook | Device::Browser => self,
+            Device::Pixel | Device::Pc => Device::Browser,
         }
     }
 
-    /// Whether it is a laptop: a lid that opens, a keyboard, a wider frame.
-    pub fn is_laptop(self) -> bool {
-        matches!(self, Device::MacBook | Device::Pc)
+    /// Whether its picture is wider than tall — a laptop, a browser window —
+    /// and so stands above the text rather than beside it.
+    pub fn is_wide(self) -> bool {
+        matches!(self, Device::MacBook | Device::Pc | Device::Browser)
     }
 }
 
@@ -130,14 +142,17 @@ mod tests {
     fn the_app_is_only_pictured_where_it_runs() {
         assert_eq!(Device::IPad.that_runs_the_app(), Device::IPad);
         assert_eq!(Device::MacBook.that_runs_the_app(), Device::MacBook);
-        assert_eq!(Device::Pixel.that_runs_the_app(), Device::IPhone);
-        assert_eq!(Device::Pc.that_runs_the_app(), Device::IPhone);
+        assert_eq!(Device::Pixel.that_runs_the_app(), Device::Browser);
+        assert_eq!(Device::Pc.that_runs_the_app(), Device::Browser);
+        assert_eq!(Device::Browser.that_runs_the_app(), Device::Browser);
     }
 
     #[test]
     fn a_query_names_a_device_and_nothing_else_does() {
         assert_eq!(Device::from_query("?device=pixel"), Some(Device::Pixel));
         assert_eq!(Device::from_query("v=1&device=pc"), Some(Device::Pc));
+        assert_eq!(Device::from_query("?device=android"), Some(Device::Pixel));
+        assert_eq!(Device::from_query("?device=windows"), Some(Device::Pc));
         assert_eq!(Device::from_query("?device=nokia"), None);
         assert_eq!(Device::from_query(""), None);
     }
@@ -150,6 +165,7 @@ mod tests {
             Device::IPad,
             Device::MacBook,
             Device::Pc,
+            Device::Browser,
         ] {
             let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("public/images")

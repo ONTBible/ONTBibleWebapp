@@ -11,8 +11,13 @@ passed here as a folder:
     pixel.png    1080×2424  the Android emulator, Pixel 9 profile, demo-mode status bar
     mac.png      2880×1800  ONTBibleApp scripts/captures-mac.sh --vm, the window alone
     webapp.png   2880×1800  the webapp at 1440×900, for the PC's browser
+    home.png     2880×1800  ontbible.com/fr at 1440×900, torch and scroll bar
+                            hidden, for the browser window the app page shows
+                            visitors whose device has no app (Android, Windows)
 
     uv run --with pillow python3 scripts/device-screens.py <folder>
+
+A picture missing from the folder is skipped: each screen is retaken alone.
 
 The iPhone's picture is `app-lecture.webp`, which the /fr/app page shows too:
 refreshing one refreshes both.
@@ -93,20 +98,51 @@ def screen(page: Image.Image, mac: bool, ratio: float, width: int = 1600) -> Ima
     return out
 
 
+def window(page: Image.Image, width: int = 1600) -> Image.Image:
+    """A browser window alone, as the app page floats it: its tab and its
+    address over the home page, and nothing of a system around it."""
+    top = 96
+    page = page.resize((width, round(page.height * width / page.width)), Image.LANCZOS)
+    out = Image.new("RGB", (width, top + page.height), NIGHT)
+    d = ImageDraw.Draw(out)
+    out.paste(page, (0, top))
+    d.rectangle([0, 0, width, top], fill=BAR)
+    d.rounded_rectangle([16, 8, 380, 44], radius=10, fill=(52, 42, 46))
+    d.text((40, 26), "La Bible ONT", fill=INK_SOFT, font=font(17), anchor="lm")
+    d.rounded_rectangle([16, 54, width - 16, 88], radius=17, fill=(28, 20, 23))
+    d.text((44, 71), "ontbible.com/fr", fill=INK_SOFT, font=font(17), anchor="lm")
+    d.line([0, top - 1, width, top - 1], fill=BAR_LINE, width=2)
+    return out
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     raw = pathlib.Path(sys.argv[1])
-    save(Image.open(raw / "iphone.png"), "app-lecture.webp", 880)
-    save(Image.open(raw / "ipad.png"), "device-ipad.webp", 1032)
-    save(Image.open(raw / "pixel.png"), "device-pixel.webp", 720)
-    # A 14-inch MacBook Pro is 3024×1964; the PC is a 16:10 laptop.
-    save(screen(Image.open(raw / "mac.png"), True, 3024 / 1964), "device-mac.webp", 1600)
-    webapp = Image.open(raw / "webapp.png").convert("RGB")
-    # Cut the scrollbar off the right edge.
-    webapp = webapp.crop((0, 0, webapp.width - 24, webapp.height))
-    save(screen(webapp, False, 16 / 10), "device-pc.webp", 1600)
 
+    def picture(name: str) -> Image.Image | None:
+        path = raw / name
+        if not path.exists():
+            print(f"  {name} absent — skipped")
+            return None
+        return Image.open(path)
+
+    if (img := picture("iphone.png")) is not None:
+        save(img, "app-lecture.webp", 880)
+    if (img := picture("ipad.png")) is not None:
+        save(img, "device-ipad.webp", 1032)
+    if (img := picture("pixel.png")) is not None:
+        save(img, "device-pixel.webp", 720)
+    # A 14-inch MacBook Pro is 3024×1964; the PC is a 16:10 laptop.
+    if (img := picture("mac.png")) is not None:
+        save(screen(img, True, 3024 / 1964), "device-mac.webp", 1600)
+    if (img := picture("webapp.png")) is not None:
+        webapp = img.convert("RGB")
+        # Cut the scrollbar off the right edge.
+        webapp = webapp.crop((0, 0, webapp.width - 24, webapp.height))
+        save(screen(webapp, False, 16 / 10), "device-pc.webp", 1600)
+    if (img := picture("home.png")) is not None:
+        save(window(img.convert("RGB")), "device-browser.webp", 1600)
 
 if __name__ == "__main__":
     main()

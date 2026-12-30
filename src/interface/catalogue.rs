@@ -2723,6 +2723,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "网站",
     ]),
     // site
+    ("Le site La Bible ONT dans une fenêtre de navigateur, une souris à côté.", [
+        "The ONT Bible website in a browser window, with a mouse beside it.",
+        "El sitio La Biblia ONT en una ventana de navegador, con un ratón al lado.",
+        "Die Website ONT-Bibel in einem Browserfenster, daneben eine Maus.",
+        "אתר התנ״ך ONT בחלון דפדפן, ועכבר לצידו.",
+        "ブラウザのウィンドウに開いたONT聖書のサイトと、その横のマウス。",
+        "浏览器窗口中的 ONT圣经网站，旁边有一只鼠标。",
+    ]),
+    // site
     ("Le site est rendu par le serveur : le texte entier arrive dans la page, sans JavaScript. Un lecteur d'écran, un navigateur en mode texte ou une connexion qui coupe trouvent le corpus.", [
         "The site is rendered by the server: the whole text arrives in the page, without JavaScript. A screen reader, a text-mode browser, or a connection that drops still finds the corpus.",
         "El sitio se renderiza en el servidor: el texto completo llega en la página, sin JavaScript. Un lector de pantalla, un navegador en modo texto o una conexión que se corta encuentran el corpus.",
