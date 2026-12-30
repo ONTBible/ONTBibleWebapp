@@ -14582,3 +14582,16 @@ déclarer la forme dans les `## Formes` de celle qui existe.
 | `ONTBibleTranslation` | rien à reprendre : le corpus public sort identique, octet pour octet |
 | `ONTBibleApp` | fusionné sur `device`, à promouvoir avec la suite |
 | `ONTBibleWebapp` | rien. Il n'appelle pas le contrôle dont la signature a changé |
+
+## 30 décembre 2026 — tout mot translittéré s'ouvre
+
+**Ce qui traverse** : Gloire a lu un *ha-Māshīaḥ* en italique, qui n'ouvrait
+rien, et a posé la règle : un mot écrit directement en translittération a sa
+fiche et s'ouvre (`CLAUDE.md` §2.5). Une unité peut donc porter bien plus de
+mots d'or qu'avant.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | la règle, et des marques à poser dans les textes publics quand la prochaine version de l'app sera en vente |
+| `ONTBibleApp` | #1175 : `**clé|mot**` nomme la fiche d'une forme que plusieurs revendiquent. #1180 : `**grec/psukhē|psukhē**` donne le lemme `grc-psukhe`, que l'app ouvre depuis #1177 |
+| `ONTBibleWebapp` | un mot d'or peut porter un lemme `grc-…` : il ouvre la fiche du lexique grec. Aucun n'est publié avant la 1.1.0 |
