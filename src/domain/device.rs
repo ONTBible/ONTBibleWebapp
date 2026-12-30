@@ -52,10 +52,10 @@ impl Device {
             .split('&')
             .find_map(|pair| match pair {
                 "device=iphone" => Some(Device::IPhone),
-                "device=pixel" => Some(Device::Pixel),
+                "device=pixel" | "device=android" => Some(Device::Pixel),
                 "device=ipad" => Some(Device::IPad),
                 "device=macbook" => Some(Device::MacBook),
-                "device=pc" => Some(Device::Pc),
+                "device=pc" | "device=windows" => Some(Device::Pc),
                 "device=browser" => Some(Device::Browser),
                 _ => None,
             })
@@ -151,6 +151,8 @@ mod tests {
     fn a_query_names_a_device_and_nothing_else_does() {
         assert_eq!(Device::from_query("?device=pixel"), Some(Device::Pixel));
         assert_eq!(Device::from_query("v=1&device=pc"), Some(Device::Pc));
+        assert_eq!(Device::from_query("?device=android"), Some(Device::Pixel));
+        assert_eq!(Device::from_query("?device=windows"), Some(Device::Pc));
         assert_eq!(Device::from_query("?device=nokia"), None);
         assert_eq!(Device::from_query(""), None);
     }
