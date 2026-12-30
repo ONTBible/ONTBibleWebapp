@@ -179,7 +179,10 @@ pub fn Entry() -> impl IntoView {
                                 hebrew_title=true
                                 lede=Some(Box::new(move || {
                                     view! {
-                                        <p class="mb-4 text-sm text-ink-soft">{origin}</p>
+                                        {origin
+                                            .map(|origin| {
+                                                view! { <p class="mb-4 text-sm text-ink-soft">{origin}</p> }
+                                            })}
                                         <OriginalScript entry=script />
                                         {(!rendering.is_empty())
                                             .then(|| {
@@ -249,7 +252,15 @@ pub fn Entry() -> impl IntoView {
 /// `None` for a Hebrew one: its own sentences, above, speak of what the
 /// translation leaves standing, which is not said of a Greek word.
 fn elsewhere_head(entry: &LexiconEntry) -> Option<(String, String)> {
-    if entry.languages.first().copied().unwrap_or_default() == SourceLanguage::Hebrew {
+    // Nothing to announce: the title says what it is, and no language is named.
+    if entry.languages.is_empty() {
+        let said = [entry.title.clone()];
+        return Some((
+            entry.title.clone(),
+            t_with("{0} dans le lexique de La Bible ONT.", &said),
+        ));
+    }
+    if entry.languages.first() == Some(&SourceLanguage::Hebrew) {
         return None;
     }
     let form = if entry.hebrew.is_empty() {
@@ -262,7 +273,7 @@ fn elsewhere_head(entry: &LexiconEntry) -> Option<(String, String)> {
     } else {
         format!("{} ({form})", entry.title)
     };
-    let origin = origin_label(entry);
+    let origin = origin_label(entry)?;
     let said = [named.clone(), origin.to_owned()];
     let description = if entry.is_name {
         t_with("{0}. {1} dans le lexique de La Bible ONT : qui le porte, ce que ce nom dit de lui, et où le texte l'écrit.", &said)

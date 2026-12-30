@@ -270,6 +270,7 @@ fn shelve_the_text() {
             "sourceSection",
             "nature",
             "language",
+            "greek",
         ],
     );
     let shemot = entries(

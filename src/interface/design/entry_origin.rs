@@ -12,14 +12,17 @@ use crate::interface::lang::t;
 /// Whole phrases, one per case, never « Mot » and « hébreu » put together: the
 /// agreement and the order change with the language of the interface. And
 /// words, never a colour alone.
-pub fn origin_label(entry: &LexiconEntry) -> &'static str {
+///
+/// `None` when the entry shows no original form: better to say nothing than
+/// « Mot hébreu » under a Latin word.
+pub fn origin_label(entry: &LexiconEntry) -> Option<&'static str> {
     if entry.is_name {
         name_label(&entry.languages)
     } else {
-        word_label(
-            entry.nature,
-            entry.languages.first().copied().unwrap_or_default(),
-        )
+        entry
+            .languages
+            .first()
+            .map(|&language| word_label(entry.nature, language))
     }
 }
 
@@ -39,15 +42,17 @@ fn word_label(nature: WordNature, language: SourceLanguage) -> &'static str {
     }
 }
 
-fn name_label(languages: &[SourceLanguage]) -> &'static str {
+fn name_label(languages: &[SourceLanguage]) -> Option<&'static str> {
     use SourceLanguage::{Aramaic, Greek, Hebrew};
-    match languages {
+    let label = match languages {
+        [] => return None,
         [Hebrew, Greek] => t("Nom en hébreu et en grec"),
         [Aramaic, Greek] => t("Nom en araméen et en grec"),
         [Aramaic] => t("Nom en araméen"),
         [Greek] => t("Nom en grec"),
         _ => t("Nom en hébreu"),
-    }
+    };
+    Some(label)
 }
 
 /// The word in its script: the Hebrew, and the Greek under it when the text
@@ -132,9 +137,13 @@ mod tests {
         use SourceLanguage::{Aramaic, Greek, Hebrew};
         let owner = Owner::new();
         owner.set();
-        assert_eq!(name_label(&[Aramaic, Greek]), "Nom en araméen et en grec");
-        assert_eq!(name_label(&[Greek]), "Nom en grec");
-        assert_eq!(name_label(&[Hebrew]), "Nom en hébreu");
+        assert_eq!(
+            name_label(&[Aramaic, Greek]),
+            Some("Nom en araméen et en grec")
+        );
+        assert_eq!(name_label(&[Greek]), Some("Nom en grec"));
+        assert_eq!(name_label(&[Hebrew]), Some("Nom en hébreu"));
+        assert_eq!(name_label(&[]), None);
         assert_eq!(word_label(WordNature::Verb, Greek), "Verbe grec");
     }
 }
