@@ -14556,8 +14556,8 @@ grec aussi complet que l'hébreu.
 
 | point | ce que ça engage |
 |---|---|
-| le lexique grec | le site le lit (site #502) ; le corpus des apps, bâti par le pipeline d'`app-store`, sort identique avec `lexique/grec/` seul |
-| `natures` et `theme` (app #1109, #1112, #1114 ; site #504 et #506) | un pipeline ancien imprime la ligne « Nature : … » telle quelle au bas des fiches : elle part donc dans une **seconde fusion**, quand le pipeline neuf aura atteint `app-store` |
+| le lexique grec | le site le lit (site #502) ; les apps installées téléchargent `ontbible.com/corpus/`, que le site bâtit avec le pipeline de `webapp`. Les versions `app-store` (1.0.10) et `beta-test` lisent sans erreur les fichiers publiés ; le grec n'est lu que par les apps bâties depuis `device` |
+| `natures` et `theme` (app #1109, #1112, #1114 ; site #504 et #506) | elle part dans une **seconde fusion**, à cause du poids : les noms publiés passeraient de 220 à 3 755 et `shemot.json` de 1,6 à environ 21 Mo, que la 1.0.10, qui ne lit pas les parts, retéléchargerait à chaque changement d'un nom. Elle attend que les lecteurs aient une version qui lit les parts, sur décision de l'auteur (mesures de la session iOS, 30 décembre) |
 | « Noms de YHWH » | le Nom s'écrit YHWH, jamais « l'Éternel », sauf quand on parle de ce mot-là |
 | les comptes | le site compte les fiches hébraïques et grecques à part (site #508) |
 
