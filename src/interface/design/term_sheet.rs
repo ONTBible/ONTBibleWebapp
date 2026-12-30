@@ -39,6 +39,7 @@
 use leptos::prelude::*;
 
 use crate::interface::design::sheet::Sheet;
+use crate::interface::design::{origin_label, OriginalScript};
 
 /// Le lemme dont la fiche est ouverte, s'il y en a une.
 ///
@@ -62,6 +63,39 @@ pub fn open_entry(lemma: &str) -> bool {
             true
         }
         None => false,
+    }
+}
+
+/// Le clic qui ouvre la fiche **par-dessus** la lecture, quand quelqu'un
+/// écoute — et qui laisse le lien naviguer sinon.
+///
+/// ## Trois gestes qu'il ne faut surtout pas prendre
+///
+/// `preventDefault` est appelé **en dernier**, et seulement si la feuille a
+/// bien pris la demande. Avant cela, on rend la main à chaque fois que le
+/// lecteur a demandé autre chose qu'un clic simple :
+///
+/// * un **clic du milieu** ou un bouton secondaire — `button != 0` ;
+/// * ⌘, Ctrl, Maj ou Alt enfoncés — « ouvrir dans un nouvel onglet », « dans
+///   une nouvelle fenêtre », « télécharger la cible ».
+///
+/// ==Un gestionnaire qui annule le défaut avant de savoir s'il peut faire le
+/// travail casse les gestes qu'il ne connaît pas.== Et il les casse en
+/// silence : le lecteur voit un lien qui ne fait rien, pas une
+/// fonctionnalité manquante.
+pub fn open_over(lemma: String) -> impl Fn(leptos::ev::MouseEvent) + 'static {
+    move |event| {
+        if event.button() != 0
+            || event.meta_key()
+            || event.ctrl_key()
+            || event.shift_key()
+            || event.alt_key()
+        {
+            return;
+        }
+        if open_entry(&lemma) {
+            event.prevent_default();
+        }
     }
 }
 
@@ -133,23 +167,19 @@ pub fn TermSheet() -> impl IntoView {
                         }
                     };
                     let e = f.entry;
+                    // The colour the reader has just touched, kept.
+                    let tint = if e.is_name { "text-shem" } else { "text-accent" };
                     let lemma = e.lemma.clone();
                     let path = crate::domain::paths::entry(
                         crate::interface::tree::current_tree(),
                         &lemma,
                     );
                     view! {
-                        <p class="flex items-baseline gap-3">
-                            <span class="hebrew-latin text-lg text-accent">{e.title.clone()}</span>
-                            <span
-                                aria-hidden="true"
-                                dir="rtl"
-                                lang="he"
-                                class="font-hebrew hebrew-interface text-ink-soft"
-                            >
-                                {e.hebrew.clone()}
-                            </span>
+                        <OriginalScript entry=e.clone() />
+                        <p>
+                            <span class=format!("hebrew-latin text-lg {tint}")>{crate::interface::design::verse::composer(&e.title)}</span>
                         </p>
+                        <p class="text-sm text-ink-soft">{origin_label(&e)}</p>
                         <p class="mt-2 text-ink">
                             {crate::interface::design::verse::composer(&e.rendering)}
                         </p>

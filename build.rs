@@ -252,9 +252,21 @@ fn shelve_the_text() {
             "rendering",
             "count",
             "sourceSection",
+            "nature",
+            "language",
         ],
     );
-    let shemot = entries("shemot.json", &["lemma", "title"]);
+    let shemot = entries(
+        "shemot.json",
+        &["lemma", "title", "hebrew", "language", "greek", "bodyCount"],
+    );
+    // Every address an entry answers to, to tell a kept promise from a dead link.
+    let cited: std::collections::BTreeSet<String> = glossary
+        .iter()
+        .chain(&shemot)
+        .filter_map(|entry| entry["lemma"].as_str().map(str::to_owned))
+        .collect();
+    let source_words = shelve_source_lexicons(&shelves, &dist, &read, &cited);
 
     // ── The figures of the home page: counted on what the site serves ──
     //
@@ -271,7 +283,7 @@ fn shelve_the_text() {
     };
     println!(
         "cargo:rustc-env=CORPUS_FICHES={}",
-        grouped(glossary.len() + shemot.len() + greek_count)
+        grouped(glossary.len() + shemot.len() + source_words.len())
     );
     println!(
         "cargo:rustc-env=CORPUS_FICHES_HEBRAIQUES={}",
@@ -286,6 +298,7 @@ fn shelve_the_text() {
         "books": books,
         "glossary": glossary,
         "shemot": shemot,
+        "source_words": source_words,
         "search": shelve(&shelves, &read(dist.join("search.json"))),
     })
     .to_string();
@@ -313,6 +326,120 @@ fn grouped(number: usize) -> String {
         text.push(digit);
     }
     text
+}
+
+/// The words of the other source languages: one folder a language, with an
+/// index and the parts that hold the definitions (ONTBibleApp#1063).
+///
+/// A `dist/` without that folder is a legitimate one: the lexicon then has no
+/// such word. An entry whose definition is missing is not: the build stops,
+/// rather than putting an empty page on line.
+fn shelve_source_lexicons(
+    shelves: &std::path::Path,
+    dist: &std::path::Path,
+    read: &impl Fn(PathBuf) -> serde_json::Value,
+    cited: &std::collections::BTreeSet<String>,
+) -> Vec<serde_json::Value> {
+    // The final slash matters: the pipeline looks for this very name in our sources
+    // before it lets that folder out (`emissions.rs`).
+    let folder = dist.join("lexiques/");
+    let Ok(languages) = fs::read_dir(&folder) else {
+        // Watched, to see the folder appear.
+        println!("cargo:rerun-if-changed={}", dist.display());
+        return Vec::new();
+    };
+    println!("cargo:rerun-if-changed={}", folder.display());
+    let mut languages: Vec<PathBuf> = languages
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| path.join("index.json").is_file())
+        .collect();
+    languages.sort();
+
+    let indexes: Vec<(PathBuf, serde_json::Value)> = languages
+        .into_iter()
+        .map(|language| {
+            let index = read(language.join("index.json"));
+            (language, index)
+        })
+        .collect();
+    let mut known = cited.clone();
+    for (_, index) in &indexes {
+        known.extend(
+            array(index, "entries")
+                .iter()
+                .filter_map(|entry| entry["key"].as_str().map(str::to_owned)),
+        );
+    }
+
+    let mut words = Vec::new();
+    for (language, index) in indexes {
+        let mut parts = std::collections::HashMap::new();
+        for entry in array(&index, "entries") {
+            let field = |name: &str| {
+                entry[name]
+                    .as_str()
+                    .unwrap_or_else(|| panic!("{} : fiche sans « {name} »", language.display()))
+            };
+            let (key, part) = (field("key"), field("part"));
+            let definition = &parts
+                .entry(part.to_owned())
+                .or_insert_with(|| read(language.join(format!("{part}.json"))))["definitions"][key];
+            assert!(
+                definition.is_array(),
+                "« {key} » n'a pas de texte dans « {part} »"
+            );
+            let mut definition = definition.clone();
+            unlink_missing_entries(&mut definition, &known);
+            let text = serde_json::json!({ "definition": definition, "occurrences": [] });
+
+            let mut names = only(
+                entry,
+                &[
+                    "key",
+                    "title",
+                    "greek",
+                    "language",
+                    "nature",
+                    "strong",
+                    "forms",
+                    "greekForms",
+                ],
+            );
+            names.insert("piece".into(), shelve(shelves, &text).into());
+            words.push(names.into());
+        }
+    }
+    words
+}
+
+/// A word of a source language may cite a name, or a gold word, whose entry is
+/// not written yet. It then reads as a name in the text does when it has no
+/// entry: accented, and not a link to a page that does not exist.
+fn unlink_missing_entries(
+    node: &mut serde_json::Value,
+    known: &std::collections::BTreeSet<String>,
+) {
+    if let serde_json::Value::Array(nodes) = node {
+        for node in nodes {
+            unlink_missing_entries(node, known);
+        }
+        return;
+    }
+    let missing = matches!(node["t"].as_str(), Some("shem" | "term"))
+        && node["lemma"]
+            .as_str()
+            .is_some_and(|lemma| !known.contains(lemma));
+    if missing {
+        *node = serde_json::json!({
+            "t": "accentuation",
+            "children": [{ "t": "text", "v": node["v"].clone() }],
+        });
+    } else if let serde_json::Value::Object(fields) = node {
+        for child in fields.values_mut() {
+            unlink_missing_entries(child, known);
+        }
+    }
 }
 
 /// Puts a unit on the shelf, and gives what the index keeps of it.

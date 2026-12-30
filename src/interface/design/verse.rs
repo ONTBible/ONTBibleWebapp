@@ -237,39 +237,6 @@ fn render_transliteration(word: &str, target: Option<&LevelThreeTarget>) -> AnyV
     .into_any()
 }
 
-/// Le clic qui ouvre la fiche **par-dessus** la lecture, quand quelqu'un
-/// écoute — et qui laisse le lien naviguer sinon.
-///
-/// ## Trois gestes qu'il ne faut surtout pas prendre
-///
-/// `preventDefault` est appelé **en dernier**, et seulement si la feuille a
-/// bien pris la demande. Avant cela, on rend la main à chaque fois que le
-/// lecteur a demandé autre chose qu'un clic simple :
-///
-/// * un **clic du milieu** ou un bouton secondaire — `button != 0` ;
-/// * ⌘, Ctrl, Maj ou Alt enfoncés — « ouvrir dans un nouvel onglet », « dans
-///   une nouvelle fenêtre », « télécharger la cible ».
-///
-/// ==Un gestionnaire qui annule le défaut avant de savoir s'il peut faire le
-/// travail casse les gestes qu'il ne connaît pas.== Et il les casse en
-/// silence : le lecteur voit un lien qui ne fait rien, pas une
-/// fonctionnalité manquante.
-fn open_over(lemma: String) -> impl Fn(leptos::ev::MouseEvent) + 'static {
-    move |event| {
-        if event.button() != 0
-            || event.meta_key()
-            || event.ctrl_key()
-            || event.shift_key()
-            || event.alt_key()
-        {
-            return;
-        }
-        if crate::interface::design::term_sheet::open_entry(&lemma) {
-            event.prevent_default();
-        }
-    }
-}
-
 fn render_one(node: &Node) -> AnyView {
     match node {
         Node::Text(t) => composer(t).into_any(),
@@ -278,7 +245,7 @@ fn render_one(node: &Node) -> AnyView {
             <a
                 href=crate::interface::lang::href(&crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma))
                 class="hebrew-latin hebrew-text text-accent decoration-accent/40"
-                on:click=open_over(lemma.clone())
+                on:click=crate::interface::design::term_sheet::open_over(lemma.clone())
             >
                 {word.clone()}
             </a>
@@ -293,7 +260,7 @@ fn render_one(node: &Node) -> AnyView {
             <a
                 href=crate::interface::lang::href(&crate::domain::paths::entry(crate::interface::tree::current_tree(), lemma))
                 class="hebrew-latin hebrew-text text-shem decoration-shem/40"
-                on:click=open_over(lemma.clone())
+                on:click=crate::interface::design::term_sheet::open_over(lemma.clone())
             >
                 {word.clone()}
             </a>

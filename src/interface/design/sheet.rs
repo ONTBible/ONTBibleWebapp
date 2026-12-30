@@ -94,6 +94,11 @@ pub fn Sheet(
     /// and the host decides what it shows.
     #[prop(optional)]
     on_location: Option<Callback<String>>,
+    /// **Called once the sheet's entries are out of the history**, however it was
+    /// closed. Until then the address bar shows an entry about to be taken
+    /// away: writing it there would be writing it in the sand.
+    #[prop(optional)]
+    on_closed: Option<Callback<()>>,
     /// **A screen laid over the whole card** — one pushed on the sheet's stack.
     ///
     /// A sibling of the scrolling body, not a child: it has its own bar and its
@@ -123,7 +128,7 @@ pub fn Sheet(
     // L'adresse et le retour ne servent qu'au navigateur, qui seul a un
     // historique ; le dire évite deux avertissements côté serveur.
     #[cfg(not(feature = "hydrate"))]
-    let _ = (&url, &return_path);
+    let _ = (&url, &return_path, &on_closed);
     // **Une référence au nœud, pas une requête dans le document.** Avec deux
     // feuilles dans la page — le compte et le terme —, `querySelector` rendait
     // la première du document, qui n'était pas forcément la sienne.
@@ -146,6 +151,8 @@ pub fn Sheet(
         use crate::interface::sheet_history;
 
         let closed_by_back_navigation = StoredValue::new(false);
+        // Our own `history.go` is on its way.
+        let unwinding = StoredValue::new(false);
         // Opened by Back or Forward into one of its addresses: the entry is
         // already there, and pushing another would double it.
         let opened_by_history = StoredValue::new(false);
@@ -195,6 +202,7 @@ pub fn Sheet(
                     // Un lien suivi depuis l'intérieur part au `popstate` qui
                     // suit (voir `destination`).
                     Some((depth, true)) => {
+                        unwinding.set_value(true);
                         sheet_history::go(-(depth as i32));
                         // **If the `popstate` never comes, go anyway.** Some
                         // tabs do not fire it — Gloire's, on 23 December 2026:
@@ -246,9 +254,14 @@ pub fn Sheet(
         // read a signal that no longer exists, and reading a disposed signal
         // panics: the WebAssembly dies, and every link of the site with it.
         let on_back = window_event_listener(ev::popstate, move |_| {
+            let mut closed = unwinding.try_update_value(std::mem::take) == Some(true);
             if open.try_get_untracked() == Some(true) {
                 closed_by_back_navigation.set_value(true);
                 open.set(false);
+                closed = true;
+            }
+            if let (true, Some(on_closed)) = (closed, on_closed) {
+                on_closed.run(());
             }
             // L'entrée de la feuille vient d'être retirée : la voie est libre
             // pour la page que le lien demandait.

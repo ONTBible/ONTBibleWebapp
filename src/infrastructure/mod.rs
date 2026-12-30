@@ -10,6 +10,7 @@
 pub mod accounts;
 pub mod clock;
 pub mod corpus;
+pub mod lexicon_catalog;
 pub mod pool;
 pub mod search;
 pub mod shelves;

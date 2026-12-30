@@ -166,6 +166,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "キャンセル",
         "取消",
     ]),
+    // app
+    ("Araméen", [
+        "Aramaic",
+        "Arameo",
+        "Aramäisch",
+        "ארמית",
+        "アラム語",
+        "亚兰文",
+    ]),
     // site
     ("Assistance", [
         "Support",
@@ -228,6 +237,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "אף צבע לא מוגדר בקוד כלבן או כשחור, ושום דבר בתצורה לא כופה את ערכת הנושא הבהירה: האפליקציה עוקבת אחרי המערכת. בנוסף, תצוגת הקריאה מציעה ארבע ערכות מראה — קלף, בהיר, כהה, Mystique.",
         "白や黒をハードコードした色はひとつもなく、設定で明るいテーマを強制する箇所もありません。アプリはシステムの設定に従います。さらにリーダーでは、羊皮紙、ライト、ダーク、Mystiqueの4つのスキンを選べます。",
         "没有任何颜色被硬编码为白色或黑色，配置中也没有任何地方强制使用浅色主题：应用跟随系统设置。阅读器另外提供四种外观——羊皮纸、浅色、深色、Mystique。",
+    ]),
+    // site
+    ("Aucune fiche pour « {0} ».", [
+        "No entry for “{0}”.",
+        "Ninguna ficha para «{0}».",
+        "Kein Eintrag für „{0}“.",
+        "אין ערך עבור ”{0}“.",
+        "「{0}」に当てはまる項目はありません。",
+        "没有与“{0}”相符的词条。",
+    ]),
+    // site
+    ("Aucune fiche sous ce filtre.", [
+        "No entry under this filter.",
+        "Ninguna ficha con este filtro.",
+        "Kein Eintrag unter diesem Filter.",
+        "אין ערכים במסנן הזה.",
+        "この絞り込みに当てはまる項目はありません。",
+        "此筛选条件下没有词条。",
     ]),
     // site
     ("Aucune influence extérieure", [
@@ -1436,6 +1463,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "未找到词条",
     ]),
     // site
+    ("Fiches précédentes", [
+        "Previous entries",
+        "Fichas anteriores",
+        "Vorherige Einträge",
+        "הערכים הקודמים",
+        "前の項目",
+        "前面的词条",
+    ]),
+    // site
+    ("Fiches suivantes", [
+        "Next entries",
+        "Fichas siguientes",
+        "Weitere Einträge",
+        "הערכים הבאים",
+        "次の項目",
+        "后面的词条",
+    ]),
+    // site
     ("Fil d'Ariane", [
         "Breadcrumb",
         "Ruta de navegación",
@@ -1443,6 +1488,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "פירורי לחם",
         "パンくずリスト",
         "面包屑导航",
+    ]),
+    // app
+    ("Filtre", [
+        "Filter",
+        "Filtro",
+        "Filter",
+        "סינון",
+        "絞り込み",
+        "筛选",
     ]),
     // site
     ("Filtrer par couleur", [
@@ -1461,6 +1515,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "גופן",
         "フォント",
         "字体",
+    ]),
+    // app
+    ("Formes", [
+        "Forms",
+        "Formas",
+        "Formen",
+        "צורות",
+        "語形",
+        "词形",
     ]),
     // site
     ("Fournis tels quels", [
@@ -1497,6 +1560,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בחינם. בלי פרסומות, בלי רכישות.",
         "無料。広告なし、課金なし。",
         "免费。无广告，无内购。",
+    ]),
+    // app
+    ("Grec", [
+        "Greek",
+        "Griego",
+        "Griechisch",
+        "יוונית",
+        "ギリシア語",
+        "希腊文",
     ]),
     // app
     ("Géométrique — la fonte de l'édition imprimée", [
@@ -1642,14 +1714,14 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "翻訳不能語",
         "不可译词",
     ]),
-    // site
-    ("Intraduisibles et noms propres hébreux", [
-        "Untranslatables and Hebrew proper names",
-        "Intraducibles y nombres propios hebreos",
-        "Unübersetzbares und hebräische Eigennamen",
-        "בלתי־מתורגמים ושמות פרטיים עבריים",
-        "翻訳不能語とヘブライ語の固有名詞",
-        "不可译词与希伯来专有名词",
+    // app
+    ("Intraduisibles", [
+        "Untranslatables",
+        "Intraducibles",
+        "Unübersetzbares",
+        "בלתי־מתורגמים",
+        "翻訳不能語",
+        "不可译词",
     ]),
     // site
     ("Introuvable", [
@@ -2263,7 +2335,7 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ノートパソコンのブラウザで開いているONT聖書のウェブアプリ。",
         "笔记本电脑浏览器中的 ONT圣经网页应用。",
     ]),
-    // site
+    // app
     ("Langue", [
         "Language",
         "Idioma",
@@ -2912,15 +2984,6 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "五种高亮颜色现在各有一个**形状**——圆形、方形、三角形、菱形、六边形——显示在选择器和高亮列表中。只靠颜色传达的信息，并不能传达给每一个人。",
     ]),
     // site
-    ("Les cinq sons que le français n'a pas", [
-        "The five sounds French doesn't have",
-        "Los cinco sonidos que el francés no tiene",
-        "Die fünf Laute, die das Französische nicht hat",
-        "חמשת הצלילים שאין בצרפתית",
-        "フランス語にない五つの音",
-        "法语没有的五个音",
-    ]),
-    // site
     ("Les cinq sons que le français n'a pas, et comment lire ḥokhmah, malʾakh ou Chanokh sans se tromper.", [
         "The five sounds French lacks, and how to read ḥokhmah, malʾakh or Chanokh without stumbling.",
         "Los cinco sonidos que el francés no tiene, y cómo leer ḥokhmah, malʾakh o Chanokh sin equivocarse.",
@@ -2984,15 +3047,6 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "金色的不可译词、带来光照的注释、转写和希伯来文——每一项都能一键关掉，如果你想要裸文本。",
     ]),
     // site
-    ("Les intraduisibles et les noms propres hébreux de La Bible ONT — les mots laissés debout, et pourquoi.", [
-        "The untranslatables and Hebrew proper names of ONT Bible — the words left standing, and why.",
-        "Los intraducibles y los nombres propios hebreos de La Biblia ONT — las palabras dejadas en pie, y por qué.",
-        "Das Unübersetzbare und die hebräischen Eigennamen der ONT-Bibel — die stehen gelassenen Wörter, und warum.",
-        "הבלתי־מתורגמים והשמות הפרטיים העבריים של התנ״ך ONT — המילים שהושארו עומדות, ולמה.",
-        "ONT聖書の翻訳不能語とヘブライ語の固有名詞——訳さずに残した語と、その理由。",
-        "ONT圣经中的不可译词与希伯来专有名词——原样保留的词语，以及缘由。",
-    ]),
-    // site
     ("Les limites", [
         "The limits",
         "Los límites",
@@ -3000,6 +3054,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הגבולות",
         "境界",
         "界限",
+    ]),
+    // site
+    ("Les mots et les noms propres de La Bible ONT, en hébreu, en araméen et en grec — ce qu'ils portent, et où le texte les emploie.", [
+        "The words and proper names of La Bible ONT, in Hebrew, Aramaic and Greek — what they carry, and where the text uses them.",
+        "Las palabras y los nombres propios de La Bible ONT, en hebreo, arameo y griego: lo que llevan en sí y dónde los emplea el texto.",
+        "Die Wörter und Eigennamen von La Bible ONT, auf Hebräisch, Aramäisch und Griechisch – was sie tragen und wo der Text sie verwendet.",
+        "המילים והשמות הפרטיים של La Bible ONT, בעברית, בארמית וביוונית — מה הם נושאים, והיכן הטקסט משתמש בהם.",
+        "La Bible ONTの語と固有名詞を、ヘブライ語・アラム語・ギリシア語で収録。それぞれの語が何を担い、本文のどこで使われているかを示します。",
+        "La Bible ONT 的词语与专有名词，涵盖希伯来语、亚兰语和希腊语——它们承载着什么，经文又在哪里使用它们。",
     ]),
     // site
     ("Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.", [
@@ -3036,6 +3099,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שש המשפחות מגיעות עם האתר, בשלושה חיתוכים כל אחת: הנטוי של התעתיק משורטט, לעולם אינו מוטה ביד. ג׳ורג׳יה באה מהמכשיר שלך.",
         "六つの書体ファミリーはサイトに同梱され、それぞれ三つのウェイトを持ちます。翻字のイタリックは描かれたもので、機械的に傾けたものではありません。Georgia はお使いの端末のものです。",
         "六个字体家族随网站一同提供，每个各有三种字重：转写所用的斜体是专门绘制的，从不由机器硬性倾斜。Georgia 来自您的设备。",
+    ]),
+    // app
+    ("Les sons que le français n'a pas", [
+        "The sounds to learn one by one",
+        "Los sonidos que hay que aprender uno por uno",
+        "Die Laute, die du üben musst",
+        "הצלילים שהדיבור שלנו איבד",
+        "カナでは書けない音",
+        "普通话里没有的音",
     ]),
     // site
     ("Les textes de la ==Bəřīth Ḥădāshāh== — ce que la tradition latine a nommé le Nouveau Testament — sont transmis en grec et citent l'Écriture dans sa version grecque. Le vocabulaire d'Alexandrie entre ainsi dans le texte sacré lui-même : ~ψυχή~, ~νόμος~, ~δικαιοσύνη~. Ce que les auteurs veulent dire reste hébreu. Les mots dont ils disposent, non.", [
@@ -3099,6 +3171,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מילון",
         "辞典",
         "词典",
+    ]),
+    // site
+    ("Lexique hébreu, araméen et grec", [
+        "Hebrew, Aramaic and Greek lexicon",
+        "Léxico hebreo, arameo y griego",
+        "Hebräisch-aramäisch-griechisches Lexikon",
+        "לקסיקון עברי, ארמי ויווני",
+        "ヘブライ語・アラム語・ギリシア語の語彙",
+        "希伯来语、亚兰语和希腊语词汇",
     ]),
     // site
     ("Lire", [
@@ -3225,6 +3306,69 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "עריכת הפרופיל",
         "プロフィールを編集します",
         "编辑您的个人资料",
+    ]),
+    // app
+    ("Mot araméen", [
+        "Aramaic word",
+        "Palabra aramea",
+        "Aramäisches Wort",
+        "מילה ארמית",
+        "アラム語の単語",
+        "亚兰文词语",
+    ]),
+    // app
+    ("Mot et verbe araméen", [
+        "Aramaic word and verb",
+        "Palabra y verbo arameos",
+        "Aramäisches Wort und Verb",
+        "מילה ופועל בארמית",
+        "アラム語の単語・動詞",
+        "亚兰文词语兼动词",
+    ]),
+    // app
+    ("Mot et verbe grec", [
+        "Greek word and verb",
+        "Palabra y verbo griegos",
+        "Griechisches Wort und Verb",
+        "מילה ופועל ביוונית",
+        "ギリシア語の単語・動詞",
+        "希腊文词语兼动词",
+    ]),
+    // app
+    ("Mot et verbe hébreu", [
+        "Hebrew word and verb",
+        "Palabra y verbo hebreos",
+        "Hebräisches Wort und Verb",
+        "מילה ופועל בעברית",
+        "ヘブライ語の単語・動詞",
+        "希伯来文词语兼动词",
+    ]),
+    // app
+    ("Mot grec", [
+        "Greek word",
+        "Palabra griega",
+        "Griechisches Wort",
+        "מילה יוונית",
+        "ギリシア語の単語",
+        "希腊文词语",
+    ]),
+    // app
+    ("Mot hébreu", [
+        "Hebrew word",
+        "Palabra hebrea",
+        "Hebräisches Wort",
+        "מילה עברית",
+        "ヘブライ語の単語",
+        "希伯来文词语",
+    ]),
+    // app
+    ("Mots", [
+        "Words",
+        "Palabras",
+        "Wörter",
+        "מילים",
+        "単語",
+        "词语",
     ]),
     // site
     ("Mouvement réduit", [
@@ -3353,13 +3497,49 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "用户名",
     ]),
     // app
-    ("Nom propre", [
-        "Proper Name",
-        "Nombre propio",
-        "Eigenname",
-        "שם פרטי",
-        "固有名詞",
-        "专有名词",
+    ("Nom en araméen", [
+        "Name in Aramaic",
+        "Nombre en arameo",
+        "Name auf Aramäisch",
+        "שם בארמית",
+        "アラム語表記の名",
+        "以亚兰文书写的名字",
+    ]),
+    // app
+    ("Nom en araméen et en grec", [
+        "Name in Aramaic and Greek",
+        "Nombre en arameo y en griego",
+        "Name auf Aramäisch und Griechisch",
+        "שם בארמית וביוונית",
+        "アラム語・ギリシア語表記の名",
+        "以亚兰文和希腊文书写的名字",
+    ]),
+    // app
+    ("Nom en grec", [
+        "Name in Greek",
+        "Nombre en griego",
+        "Name auf Griechisch",
+        "שם ביוונית",
+        "ギリシア語表記の名",
+        "以希腊文书写的名字",
+    ]),
+    // app
+    ("Nom en hébreu", [
+        "Name in Hebrew",
+        "Nombre en hebreo",
+        "Name auf Hebräisch",
+        "שם בעברית",
+        "ヘブライ語表記の名",
+        "以希伯来文书写的名字",
+    ]),
+    // app
+    ("Nom en hébreu et en grec", [
+        "Name in Hebrew and Greek",
+        "Nombre en hebreo y en griego",
+        "Name auf Hebräisch und Griechisch",
+        "שם בעברית וביוונית",
+        "ヘブライ語・ギリシア語表記の名",
+        "以希伯来文和希腊文书写的名字",
     ]),
     // site
     ("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohū wā-vohū|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux.", [
@@ -3938,6 +4118,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "在希伯来语料中搜索",
     ]),
     // site
+    ("Rechercher dans le lexique", [
+        "Search the lexicon",
+        "Buscar en el léxico",
+        "Im Lexikon suchen",
+        "חיפוש בלקסיקון",
+        "語彙を検索",
+        "在词汇中搜索",
+    ]),
+    // site
     ("Regardez ce que vous pouvez constater. Personne n'a jamais rencontré une essence. On rencontre des choses qui tiennent un rôle, ou qui ont cessé de le tenir. Un cœur est un cœur parce qu'il bat. Une eau est potable par ce qu'elle fait. Une monnaie vaut par ce qu'elle permet, une loi par ce qu'elle ordonne, un outil par ce qu'il accomplit. Retirez la fonction et il ne reste pas une substance nue : il reste un débris, et l'on change son nom.", [
         "Look at what you can observe. No one has ever met an essence. One meets things that hold a role, or that have stopped holding it. A heart is a heart because it beats. Water is drinkable by what it does. A currency is worth what it allows, a law what it orders, a tool what it accomplishes. Remove the function and what remains is not a bare substance: what remains is debris, and its name changes.",
         "Mire lo que puede constatar. Nadie se ha encontrado jamás con una esencia. Uno se encuentra con cosas que desempeñan un papel, o que han dejado de desempeñarlo. Un corazón es un corazón porque late. Un agua es potable por lo que hace. Una moneda vale por lo que permite, una ley por lo que ordena, una herramienta por lo que cumple. Retire la función y no queda una sustancia desnuda: queda un desecho, y se le cambia el nombre.",
@@ -4152,6 +4341,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "רק שני הגופנים האלה מציבים את הניקוד ואת הטעם זה לצד זה מתחת לאותה אות.",
         "同じ文字の下で母音記号とカンティレーション記号を並べて置けるのは、この2書体だけです。",
         "只有这两种字体能将同一字母下的元音符号与诵读符号并排放置。",
+    ]),
+    // app
+    ("Shemot", [
+        "Shemot",
+        "Shemot",
+        "Shemot",
+        "שמות",
+        "シェモート",
+        "谢莫特",
     ]),
     // site
     ("Shəʾōl", [
@@ -4424,6 +4622,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "本文件的每一次修改都可在代码仓库的公开历史中查看，并附有日期和原因。本页顶部的日期即最近一次修改的日期。",
     ]),
     // app
+    ("Toutes", [
+        "All",
+        "Todas",
+        "Alle",
+        "הכול",
+        "すべて",
+        "全部",
+    ]),
+    // app
     ("Traduction", [
         "Translation",
         "Traducción",
@@ -4575,6 +4782,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בעיה טכנית",
         "技術的な問題",
         "技术问题",
+    ]),
+    // app
+    ("Un terme, un mot français, de l'hébreu…", [
+        "A term, a French word, Hebrew…",
+        "Un término, una palabra francesa, hebreo…",
+        "Ein Begriff, ein französisches Wort, Hebräisch …",
+        "מונח, מילה בצרפתית, עברית…",
+        "用語、フランス語の単語、ヘブライ語…",
+        "术语、法语单词、希伯来文…",
     ]),
     // app
     ("Un énoncé permanent ne se publie pas « en attente » : il se contredirait lui-même.", [
@@ -4748,6 +4964,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "单元",
     ]),
     // app
+    ("Verbe araméen", [
+        "Aramaic verb",
+        "Verbo arameo",
+        "Aramäisches Verb",
+        "פועל ארמי",
+        "アラム語の動詞",
+        "亚兰文动词",
+    ]),
+    // app
+    ("Verbe grec", [
+        "Greek verb",
+        "Verbo griego",
+        "Griechisches Verb",
+        "פועל יווני",
+        "ギリシア語の動詞",
+        "希腊文动词",
+    ]),
+    // app
+    ("Verbe hébreu", [
+        "Hebrew verb",
+        "Verbo hebreo",
+        "Hebräisches Verb",
+        "פועל עברי",
+        "ヘブライ語の動詞",
+        "希伯来文动词",
+    ]),
+    // app
+    ("Verbes", [
+        "Verbs",
+        "Verbos",
+        "Verben",
+        "פעלים",
+        "動詞",
+        "动词",
+    ]),
+    // app
     ("Verset du jour", [
         "Verse of the Day",
         "Versículo del día",
@@ -4791,6 +5043,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "כוונו עם המצלמה",
         "カメラを向けてください",
         "用相机扫描",
+    ]),
+    // app
+    ("Vocabulaire fixé", [
+        "Fixed Vocabulary",
+        "Vocabulario fijo",
+        "Festes Vokabular",
+        "אוצר מילים קבוע",
+        "固定訳語",
+        "固定词汇",
     ]),
     // app
     ("Vocabulaire fixé — traduit dans le corps du texte", [
@@ -5520,6 +5781,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "{0} ספרים מתוך {1}. הספירה פומבית, והצינור עצמו מנהל אותה – המספרים האלה באים מהקורפוס, הם אינם מועתקים ביד.",
         "{1}書のうち{0}書。この数は公開されていて、パイプラインそのものが数えています — 数字はコーパスから来ており、手で写したものではありません。",
         "{1}卷中的{0}卷。这个数字是公开的，由流水线本身记录——这些数字来自语料，不是手抄的。",
+    ]),
+    // site
+    ("{0}. {1} dans le lexique de La Bible ONT : ce qu'il porte, les formes où il paraît, et ce qu'il devient en français.", [
+        "{0}. {1}, in the lexicon of La Bible ONT: what it carries, the forms it appears in, and what it becomes in French.",
+        "{0}. {1}, en el léxico de La Bible ONT: lo que lleva en sí, las formas en que aparece y en qué se convierte en francés.",
+        "{0}. {1}, im Lexikon von La Bible ONT: was es trägt, in welchen Formen es vorkommt und was im Französischen daraus wird.",
+        "{0}. {1}, בלקסיקון של La Bible ONT: מה הוא נושא, באילו צורות הוא מופיע, ומה נעשה ממנו בצרפתית.",
+        "{0}。{1}。La Bible ONTの語彙より、この語が何を担い、どの形で現れ、フランス語でどう訳されるかを示します。",
+        "{0}。{1}，收于 La Bible ONT 词汇：它承载着什么，以哪些词形出现，译成法语时又成为什么。",
+    ]),
+    // site
+    ("{0}. {1} dans le lexique de La Bible ONT : qui le porte, ce que ce nom dit de lui, et où le texte l'écrit.", [
+        "{0}. {1}, in the lexicon of La Bible ONT: who bears it, what the name says of its bearer, and where the text writes it.",
+        "{0}. {1}, en el léxico de La Bible ONT: quién lo lleva, qué dice de él ese nombre y dónde lo escribe el texto.",
+        "{0}. {1}, im Lexikon von La Bible ONT: wer ihn trägt, was der Name über ihn sagt und wo der Text ihn schreibt.",
+        "{0}. {1}, בלקסיקון של La Bible ONT: מי נושא אותו, מה השם אומר על נושאו, והיכן הטקסט כותב אותו.",
+        "{0}。{1}。La Bible ONTの語彙より、だれの名か、その名が担い手について何を語るか、本文のどこに書かれているかを示します。",
+        "{0}。{1}，收于 La Bible ONT 词汇：谁拥有这个名字，它诉说了什么，经文又在哪里写下它。",
     ]),
     // site
     ("{{Baraʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple.", [

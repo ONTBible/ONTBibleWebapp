@@ -46,7 +46,7 @@ pub fn PronunciationCard() -> impl IntoView {
                     {crate::interface::lang::t("Comment ça se prononce")}
                 </span>
                 <span class="mt-1 block font-heading text-[length:var(--ont-ui-footnote-size)] opacity-85">
-                    {crate::interface::lang::t("Les cinq sons que le français n'a pas")}
+                    {crate::interface::lang::t("Les sons que le français n'a pas")}
                 </span>
             </span>
             // L'onde de `waveform`, redessinée : cinq barres de hauteurs

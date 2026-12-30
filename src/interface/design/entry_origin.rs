@@ -1,0 +1,140 @@
+//! Where an entry comes from: the phrase that names its language, and the word
+//! in its own script.
+
+use leptos::prelude::*;
+
+use crate::domain::corpus::LexiconEntry;
+use crate::domain::lexicon::{GreekForm, SourceLanguage, WordNature};
+use crate::interface::lang::t;
+
+/// « Verbe grec », « Nom en araméen et en grec » — `FicheLanguageLabel`.
+///
+/// Whole phrases, one per case, never « Mot » and « hébreu » put together: the
+/// agreement and the order change with the language of the interface. And
+/// words, never a colour alone.
+pub fn origin_label(entry: &LexiconEntry) -> &'static str {
+    if entry.is_name {
+        name_label(&entry.languages)
+    } else {
+        word_label(
+            entry.nature,
+            entry.languages.first().copied().unwrap_or_default(),
+        )
+    }
+}
+
+fn word_label(nature: WordNature, language: SourceLanguage) -> &'static str {
+    use SourceLanguage::{Aramaic, Greek, Hebrew};
+    use WordNature::{Verb, Word, WordAndVerb};
+    match (nature, language) {
+        (Word, Hebrew) => t("Mot hébreu"),
+        (Verb, Hebrew) => t("Verbe hébreu"),
+        (WordAndVerb, Hebrew) => t("Mot et verbe hébreu"),
+        (Word, Aramaic) => t("Mot araméen"),
+        (Verb, Aramaic) => t("Verbe araméen"),
+        (WordAndVerb, Aramaic) => t("Mot et verbe araméen"),
+        (Word, Greek) => t("Mot grec"),
+        (Verb, Greek) => t("Verbe grec"),
+        (WordAndVerb, Greek) => t("Mot et verbe grec"),
+    }
+}
+
+fn name_label(languages: &[SourceLanguage]) -> &'static str {
+    use SourceLanguage::{Aramaic, Greek, Hebrew};
+    match languages {
+        [Hebrew, Greek] => t("Nom en hébreu et en grec"),
+        [Aramaic, Greek] => t("Nom en araméen et en grec"),
+        [Aramaic] => t("Nom en araméen"),
+        [Greek] => t("Nom en grec"),
+        _ => t("Nom en hébreu"),
+    }
+}
+
+/// The word in its script: the Hebrew, and the Greek under it when the text
+/// writes both.
+///
+/// A Greek word shows its lemma alone; a name shows each of its Greek names.
+/// The Strong number follows the form it numbers.
+#[component]
+pub fn OriginalScript(entry: LexiconEntry) -> impl IntoView {
+    let LexiconEntry {
+        hebrew,
+        mut greek,
+        is_name,
+        languages,
+        ..
+    } = entry;
+    if !is_name {
+        greek.truncate(1);
+    }
+    let language = languages.first().copied().unwrap_or_default();
+    let alone = hebrew.is_empty();
+
+    view! {
+        {(!hebrew.is_empty())
+            .then(|| {
+                view! {
+                    // Un `span` en ligne, et non un bloc en `dir="rtl"` :
+                    // celui-ci alignerait le mot à droite de l'écran, détaché
+                    // du titre qu'il double.
+                    <p class="mb-2">
+                        <span
+                            dir="rtl"
+                            lang=language.html_lang()
+                            class="font-hebrew text-3xl text-ink-strong"
+                        >
+                            {hebrew}
+                        </span>
+                    </p>
+                }
+            })}
+        {(!greek.is_empty())
+            .then(|| {
+                view! {
+                    <p class="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                        {greek
+                            .into_iter()
+                            .map(|GreekForm { form, strong }| {
+                                view! {
+                                    <span>
+                                        <span
+                                            lang="grc"
+                                            class="font-names text-ink-strong"
+                                            class=("text-3xl", alone)
+                                            class=("text-xl", !alone)
+                                        >
+                                            {form}
+                                        </span>
+                                        {strong
+                                            .map(|strong| {
+                                                view! {
+                                                    <span class="tabular-figures ms-2 text-sm text-ink-soft">
+                                                        {strong}
+                                                    </span>
+                                                }
+                                            })}
+                                    </span>
+                                }
+                            })
+                            .collect_view()}
+                    </p>
+                }
+            })}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_name_says_the_languages_the_text_writes_it_in() {
+        use SourceLanguage::{Aramaic, Greek, Hebrew};
+        let owner = Owner::new();
+        owner.set();
+        assert_eq!(name_label(&[Aramaic, Greek]), "Nom en araméen et en grec");
+        assert_eq!(name_label(&[Greek]), "Nom en grec");
+        assert_eq!(name_label(&[Hebrew]), "Nom en hébreu");
+        assert_eq!(word_label(WordNature::Verb, Greek), "Verbe grec");
+    }
+}

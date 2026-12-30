@@ -19,6 +19,7 @@
 
 use serde::{Deserialize, Serialize};
 
+use crate::domain::lexicon::{GreekForm, Scope, SourceLanguage, WordNature};
 use crate::domain::text::{Node, Verse};
 
 /// L'état d'un chapitre dans le vault.
@@ -418,8 +419,8 @@ pub struct LexiconEntry {
     /// ==Un compte qu'on a déjà ne se recalcule pas à partir de ce qu'il
     /// résume.==
     ///
-    /// Zéro pour un Shem : le pipeline ne compte pas les noms propres, et
-    /// l'app n'affiche rien quand le compte est nul.
+    /// Zéro quand le corpus ne l'emploie pas encore : la liste n'affiche alors
+    /// rien, comme l'app.
     pub occurrences: u32,
     #[serde(rename = "lemme")]
     pub lemma: String,
@@ -468,6 +469,13 @@ pub struct LexiconEntry {
     #[serde(default)]
     #[serde(rename = "est_un_nom")]
     pub is_name: bool,
+    /// Where it stands in its own script — see [`LexiconSummary::languages`].
+    #[serde(default)]
+    pub languages: Vec<SourceLanguage>,
+    #[serde(default)]
+    pub nature: WordNature,
+    #[serde(default)]
+    pub greek: Vec<GreekForm>,
     pub definition: Vec<Block>,
 }
 
@@ -490,9 +498,29 @@ pub struct LexiconSummary {
     /// — ont une fiche sans que rien ne fixe leur rendu (ONTBibleApp#967).
     pub fixed: bool,
     pub is_name: bool,
+    /// The languages the text writes it in. One for a word; a name may have two
+    /// — *Kefaʾ* is written in Aramaic and, as Πέτρος, in Greek.
+    pub languages: Vec<SourceLanguage>,
+    /// Meaningless on a name, which is neither a word nor a verb.
+    pub nature: WordNature,
+    /// Its Greek spellings: the lemma of a Greek word, or the names a bearer
+    /// has in Greek.
+    pub greek: Vec<GreekForm>,
 }
 
 impl LexiconSummary {
+    /// Whether the list shows it under a scope (`LexiconCatalog.belongs`).
+    pub fn belongs(&self, scope: Scope) -> bool {
+        match scope {
+            Scope::All => true,
+            Scope::Untranslatable => self.marked,
+            Scope::Fixed => self.fixed,
+            Scope::Shemot => self.is_name,
+            Scope::Verbs => !self.is_name && self.nature.is_verb(),
+            Scope::Words => !self.is_name && self.nature.is_word(),
+        }
+    }
+
     pub fn with_definition(self, definition: Vec<Block>) -> LexiconEntry {
         LexiconEntry {
             occurrences: self.occurrences,
@@ -504,6 +532,9 @@ impl LexiconSummary {
             marked: self.marked,
             fixed: self.fixed,
             is_name: self.is_name,
+            languages: self.languages,
+            nature: self.nature,
+            greek: self.greek,
             definition,
         }
     }

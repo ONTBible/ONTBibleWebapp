@@ -293,7 +293,7 @@ jobs:
           done
 
           for chemin in /fr /fr/why \
-                        /fr/bible /fr/lexicon /sitemap.xml /llms.txt \
+                        /fr/bible /fr/lexicon /sitemap.xml /sitemap-fr.xml /llms.txt \
                         /7162566e429a0cd82fba80f161e32026.txt \
                         /.well-known/apple-app-site-association \
                         /.well-known/assetlinks.json; do

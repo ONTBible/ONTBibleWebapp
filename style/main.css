@@ -4741,6 +4741,22 @@ html.temple .hero-content {
   display: none;
 }
 
+/* The letters of an index, on its right edge (`letter_rail.rs`).
+   Fifteen points a letter, as in the app, and less when the window is too low
+   to hold them all: the rail never runs past the screen, whatever the size of
+   the text. The letters are sized by their row, hence `em` and not `rem`. */
+.letter-rail {
+  --letter-step: min(0.9375rem, calc(64svh / 24));
+  height: calc(var(--letters) * var(--letter-step));
+  font-size: calc(var(--letter-step) * 0.74);
+  touch-action: none;
+}
+.letter-rail__held {
+  border-radius: 0.3em;
+  background: var(--color-accent);
+  color: var(--color-night);
+}
+
 /* ══ La typographie de l'app, engendrée ═══════════════════════════════════════
  *
  * Comparée le 10 décembre 2026 au simulateur, la webapp différait de l'app iOS
@@ -4946,6 +4962,23 @@ html.temple .hero-content {
  * c'est la liste qui sait, pas l'écran qui la porte.== */
 .list-without-chevron .chevron {
   display: none;
+}
+
+/* At accessibility sizes the original script goes under the name, as in the
+   app: side by side, neither fits. In `rem`, so it follows the text size: the
+   default list is 22 rem wide on a phone, 14 at the first of those sizes. */
+.list-without-chevron .list-card {
+  container-type: inline-size;
+}
+@container (width < 15rem) {
+  .list-without-chevron .hairline {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.25rem;
+  }
+  .list-without-chevron .row-title {
+    white-space: normal;
+  }
 }
 
 /* Le chevron dit « on peut toucher ». **Blanc plein et gras** chez l'app —

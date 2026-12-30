@@ -270,7 +270,7 @@ pub async fn verses(
 /// Le résumé d'une fiche, pour l'index du lexique.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SummaryDto {
-    /// Combien de fois le corpus emploie ce terme — zéro pour un nom propre.
+    /// Combien de fois le corpus emploie ce terme.
     pub occurrences: u32,
     #[serde(rename = "lemme")]
     pub lemma: String,
@@ -278,18 +278,17 @@ pub struct SummaryDto {
     pub title: String,
     #[serde(rename = "hebreu")]
     pub hebrew: String,
+    /// Its Greek, for a word or a name that only Greek writes.
+    #[serde(rename = "grec", default, skip_serializing_if = "Option::is_none")]
+    pub greek: Option<String>,
     #[serde(rename = "rendu")]
     pub rendering: String,
     /// Vrai quand le corpus **marque** ce mot — `**mot**`, rendu en or.
     ///
-    /// Elle voyage jusqu'à l'index parce que le lexique y offre les segments de
-    /// l'app : « Intraduisibles » sont les marqués.
+    /// Elle voyage jusqu'à la liste parce que la teinte en dépend, comme de
+    /// `is_name`.
     #[serde(rename = "marque")]
     pub marked: bool,
-    /// Vrai pour le segment « Vocabulaire fixé ». Un mot ni marqué ni fixé ne
-    /// paraît que dans « Tout ».
-    #[serde(rename = "fixe", default)]
-    pub fixed: bool,
     /// L'espèce de l'entrée — un nom propre, ou un intraduisible.
     ///
     /// Elle voyage jusqu'à l'index parce que **la teinte en dépend**, et que la
@@ -301,23 +300,48 @@ pub struct SummaryDto {
     pub is_name: bool,
 }
 
-/// L'index du lexique.
+/// How many rows a slice of the lexicon holds: a few screens, so that the next
+/// ones are there before the reader reaches the end.
+pub const LEXICON_SLICE: usize = 120;
+
+/// A few screens of the lexicon — `application::ports::LexiconSlice`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct LexiconSliceDto {
+    pub letters: Vec<char>,
+    pub start: usize,
+    pub total: usize,
+    pub rows: Vec<SummaryDto>,
+}
+
+/// La part de l'index que le lecteur regarde.
 #[server(prefix = "/api", endpoint = "lexicon")]
-pub async fn lexicon() -> Result<Vec<SummaryDto>, ServerFnError> {
-    Ok(glossary()?
-        .entries()
-        .iter()
-        .map(|e| SummaryDto {
-            occurrences: e.occurrences,
-            lemma: e.lemma.clone(),
-            title: e.title.clone(),
-            hebrew: e.hebrew.clone(),
-            rendering: e.rendering.clone(),
-            marked: e.marked,
-            fixed: e.fixed,
-            is_name: e.is_name,
-        })
-        .collect())
+pub async fn lexicon(
+    query: crate::domain::lexicon::LexiconQuery,
+) -> Result<LexiconSliceDto, ServerFnError> {
+    let slice = glossary()?.slice(&query, LEXICON_SLICE);
+    Ok(LexiconSliceDto {
+        letters: slice.letters,
+        start: slice.start,
+        total: slice.total,
+        rows: slice
+            .entries
+            .into_iter()
+            .map(|e| SummaryDto {
+                occurrences: e.occurrences,
+                greek: e
+                    .hebrew
+                    .is_empty()
+                    .then(|| e.greek.into_iter().next().map(|greek| greek.form))
+                    .flatten(),
+                lemma: e.lemma,
+                title: e.title,
+                hebrew: e.hebrew,
+                rendering: e.rendering,
+                marked: e.marked,
+                is_name: e.is_name,
+            })
+            .collect(),
+    })
 }
 
 /// La feuille de prononciation, qui ouvre le lexique.
