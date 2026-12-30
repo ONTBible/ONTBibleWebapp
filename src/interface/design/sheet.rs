@@ -356,7 +356,7 @@ pub fn Sheet(
         // profil mesuré.
         "relative flex h-[min(41rem,calc(100dvh-2rem))] w-[min(36.3125rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-[1.5625rem] bg-night shadow-2xl outline-none focus:outline-none focus-visible:outline-none max-lg:h-full max-lg:w-full max-lg:rounded-none max-lg:shadow-none"
     } else {
-        "glass relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-2rem))] overflow-y-auto rounded-sheet border border-hairline p-5"
+        "glass relative max-h-[85dvh] w-full max-w-[min(34rem,calc(100vw-32px))] overflow-y-auto rounded-sheet border border-hairline p-5"
     };
     let visible_title = title.clone();
     #[cfg(feature = "hydrate")]

@@ -584,9 +584,12 @@ pub fn ReadingSettings(preferences: RwSignal<Preferences>) -> impl IntoView {
                 //
                 // ==Une taille de contenu reprise sans sa boîte n'est pas une
                 // valeur portée, c'est une valeur déplacée.==
+                //
+                // Capped: iOS never grows a bar's buttons with the text, and
+                // past its disc « aA » broke in two lines.
                 <span
                     aria-hidden="true"
-                    class="font-heading leading-none text-base"
+                    class="whitespace-nowrap font-heading text-[length:min(var(--text-base),21px)] leading-none"
                 >
                     "aA"
                 </span>
