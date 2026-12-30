@@ -14486,3 +14486,36 @@ affichée au-dessus.
 | `ONTBibleApp` | fait — #1008 (issue #1007) et #1005, dans `device` ; le contrat est dans l'entrée précédente. Côté pipeline : une clé de table inconnue du livre, ou un chapitre absent du témoin, arrête le build. Les apps annoncent « Chapitre 12 · Apocalypse de Moïse » |
 | `ONTBibleWebapp` | rien aujourd'hui. Mais `bloc` est un champ neuf du contrat de `dist/sources/` : à lire le jour où le site affichera les témoins |
 | `ONTBibleTranslation` | vault #351, branche `grec-de-toledot`. ==Elle n'entre dans `lambda-corpus` que quand #1008 et #1005 sont à la fois sur `webapp` et dans la version des testeurs (`beta-test`)== — décision du Vault du 25 décembre. Les apps des testeurs téléchargent les sources du site (#963, #975) : sans #1008, elles montreraient le grec à l'envers et sans la phrase de transmission, alors que Gloire a voulu l'avertissement. `app-store` n'est pas attendue : l'app publiée ne télécharge pas les sources, et l'ancien pipeline ignore la table (mesuré : code 0, le livre 36 garde sa phrase seule). Ceux qui n'auront pas mis à jour l'app des testeurs restent un cas accepté. Voir l'entrée précédente pour le contrat des apps |
+
+## 25 décembre 2026 — le pipeline ne dépend plus de la forme Unicode des noms de fichiers, et le verset du jour du workshop couvre toutes ses unités
+
+Deux changements du pipeline, fusionnés dans `device`. ==Aucun ne change le corpus publié.==
+
+**Les noms de fichiers et de dossiers sont composés en NFC** (app #1026, issue #1013). Un vault copié par certains outils arrive avec des noms décomposés, en NFD : `ḥ` y devient un `h` suivi d'un point souscrit. Le pipeline ôtait alors ce point comme un accent, `Ḥam` et `Ham` tombaient sur la même clé, et il refusait le corpus. Il compose maintenant les noms dès leur lecture sur le disque.
+
+==Le texte des unités n'est jamais composé==, et c'est voulu : la composition réordonne les points de l'hébreu biblique, donc changerait les octets de ce qui est publié.
+
+**`daily.json` admet toutes les unités dans le paquet du workshop** (app #1052, issue #1051), sur décision de l'auteur. La liste n'y prenait que les unités verrouillées, comme dans le corpus publié. La fenêtre de longueur, de 110 à 300 caractères, vaut partout, et les ḥuqqōth n'y entrent pas.
+
+La liste devient bien plus longue : ==un lecteur ne la décode ni ne la parcourt sur le fil principal==. Le correctif d'iOS et celui d'Android (app #1053) sont en cours à l'heure où ceci s'écrit.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | ==aucun paquet du workshop n'est publié avant le signal d'iOS==, et un canal ne le reçoit qu'une fois le correctif de lancement dans la version de ses lecteurs |
+| `ONTBibleApp` | pipeline fait — #1026 et #1052. Restent les deux correctifs de lecture, iOS et Android |
+| `ONTBibleWebapp` | rien. Le corpus publié est identique, octet pour octet, avant et après #1026, et garde la règle « verrouillées seulement » pour le verset du jour |
+
+## 25 décembre 2026 — le texte du corpus sort du programme du site, vers S3
+
+Le programme du site portait tout le texte, 8,6 Mo, et chaque livre l'alourdissait. Il ne porte plus que les noms des livres, des unités et des fiches. Le texte se lit sur S3 quand une page en a besoin, puis reste en mémoire (site #478, issue #475).
+
+- **Un morceau par unité et par fiche**, nommé par l'empreinte de son contenu, dans `/shelves/`. Une correction est un fichier de plus, jamais un fichier changé : une version du site lit toujours le texte avec lequel elle a été compilée.
+- ==`/shelves/` n'est pas un format public.== Il est fermé au web et peut changer à chaque version. Ce que les apps et Pinkha lisent est `/corpus/`, et il n'a pas bougé.
+- **Un texte qui ne vient pas répond 503**, « réessayez », jamais « introuvable ».
+- Vérifié : 549 réponses comparées avant et après, toutes identiques.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | rien. Une correction arrive en ligne par le même chemin, au même moment |
+| `ONTBibleApp` | rien. Le contrat du pipeline et `dist/` sont lus comme avant |
+| `ONTBibleWebapp` | fait. Le droit de lecture et l'adresse sont posés par `infra/`, que la CI n'applique pas : `deployer.yml` refuse de livrer sans eux |

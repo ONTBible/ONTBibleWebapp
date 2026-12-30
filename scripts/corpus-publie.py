@@ -312,7 +312,7 @@ PORTEURS_DE_NOEUDS = ("books", "glossary.json", "shemot.json")
 # La garde de **forme**, elle, ne les lit pas : une part est un objet
 # `{lemme → corps}`, et la forme se relevant par clé, chaque lemme y
 # deviendrait une étiquette. Les corps sont ceux de `shemot.json`, déjà relevé.
-PORTEURS_EN_PARTS = ("shemot", "glossary")
+PORTEURS_EN_PARTS = ("shemot", "glossary", "lexiques")
 
 # Le schéma de la liseuse **en vente**, que ce script ne peut pas relever seul :
 # elle vit sur `app-store`, une branche que le dépôt voisin n'a pas forcément
@@ -482,7 +482,7 @@ def verifier_les_types_emis() -> None:
 #   champ facultatif que le corpus du jour ne porte plus d'un champ retiré, et
 #   un faux refus a déjà tenu la production figée du 16 au 18 septembre.
 FORME = RACINE / "scripts" / "forme-du-corpus.json"
-CHAMPS_DU_MANIFESTE = {"schema", "genere", "fichiers", "livres", "contrat", "shemot", "glossary"}
+CHAMPS_DU_MANIFESTE = {"schema", "genere", "fichiers", "livres", "contrat", "shemot", "glossary", "lexiques"}
 CHAMPS_D_UN_FICHIER_PUBLIE = {"chemin", "empreinte", "octets"}
 
 
@@ -511,6 +511,12 @@ def relever_la_forme() -> dict[str, set[str]]:
         for fichier in fichiers:
             if fichier.exists():
                 parcourir(json.loads(fichier.read_text()), racines[nom])
+    # L'index d'un lexique de langue n'a pas d'autre porteur, contrairement à
+    # celui des Shemot. Il prend son étiquette à lui : sous `entries`, ses champs
+    # se mêleraient à ceux du glossaire, et un ajout passerait sans rougir.
+    for index in sorted((SOURCE / "lexiques").glob("*/index.json")):
+        for entree in json.loads(index.read_text())["entries"]:
+            parcourir(entree, "lexiques:entries")
     return formes
 
 
@@ -584,10 +590,15 @@ def verifier_la_forme(contrat: int | None) -> None:
         raise Refus(
             "  La forme de /corpus/ a changé sans que son numéro monte :\n    "
             + "\n    ".join(ajouts)
-            + "\n  /corpus/ est un format public (Pinkha le lit). Un champ ajouté\n"
-            "  sous un numéro immobile est lu de travers par un client qui s'y fie.\n"
-            "  Monter `contrat` (pipeline) ou SCHEMA_DU_MANIFESTE (ici), puis\n"
-            "  ./scripts/corpus-publie.py --relever-la-forme, et prévenir Pinkha."
+            + "\n  /corpus/ est un format public (Pinkha le lit) : un champ neuf se décide.\n"
+            "\n"
+            "  Champ FACULTATIF, qu'un ancien lecteur peut ignorer : ne monter aucun\n"
+            f"  numéro, le déclarer dans {FORME.name}. Monter couperait les apps et\n"
+            "  les Pinkha déjà installés, qui refusent un numéro inconnu.\n"
+            "\n"
+            "  Nœud neuf, ou champ dont le sens change : monter `contrat` (pipeline)\n"
+            "  ou SCHEMA_DU_MANIFESTE (ici), une fois les lecteurs livrés, puis\n"
+            "  ./scripts/corpus-publie.py --relever-la-forme. Prévenir Pinkha."
         )
     # Ne dire « conforme » que de ce qu'on a comparé : un message qui rassure
     # là où il n'a pas regardé est le défaut que cette garde combat.
@@ -708,10 +719,10 @@ LANGUE = re.compile(r"^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 CLE_DE_PART = re.compile(r"^[A-Za-z0-9_-]+$")
 
 
-# Les deux couches découpées que le manifeste annonce par une carte à part.
+# Les couches découpées que le manifeste annonce par une carte à part.
 # `glossary/` n'a pas de racine française — le français reste
 # `fichiers.glossaire`, entier — seulement des dossiers de langue.
-DECOUPES = ("shemot", "glossary")
+DECOUPES = ("shemot", "glossary", "lexiques")
 
 
 def verifier_les_decoupes() -> None:
@@ -779,6 +790,15 @@ def publier_les_shemot() -> dict | None:
 def publier_le_glossaire() -> dict | None:
     langues = publier_les_langues("glossary")
     return {"languages": langues} if langues else None
+
+
+# ── Les lexiques des autres langues ───────────────────────────────────────────
+#
+# App #1063 : le grec d'abord, `lexiques/grc/index.json` et ses parts. Une carte
+# **par langue** — `lexiques: {"grc": {index, parts}}` — pour que la suivante
+# n'ajoute qu'une clé. Facultative et sans montée de numéro, comme `shemot`.
+def publier_les_lexiques() -> dict | None:
+    return publier_les_langues("lexiques") or None
 
 
 def main() -> None:
@@ -866,6 +886,9 @@ def main() -> None:
     glossaire = publier_le_glossaire()
     if glossaire is not None:
         manifeste["glossary"] = glossaire
+    lexiques = publier_les_lexiques()
+    if lexiques is not None:
+        manifeste["lexiques"] = lexiques
     # Le manifeste se compare à la forme qu'on a déclarée — c'est ce qui rend
     # `CHAMPS_DU_MANIFESTE` vrai et non seulement écrit.
     hors_forme = set(manifeste) - CHAMPS_DU_MANIFESTE
@@ -886,6 +909,8 @@ def main() -> None:
         langues = ", ".join(shemot.get("languages", {})) or "aucune"
         print(f"  fiches de Shem : {len(shemot['parts'])} parts ; langues : {langues}")
     print(f"  mots d'or traduits : {', '.join(glossaire['languages']) if glossaire else 'aucune langue'}")
+    for langue, lexique in (lexiques or {}).items():
+        print(f"  lexique {langue} : {len(lexique['parts'])} parts")
     print(f"  manifeste : {len(json.dumps(manifeste)) } octets")
     print(f"  → {SORTIE}")
 

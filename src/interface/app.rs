@@ -373,6 +373,8 @@ pub fn App() -> impl IntoView {
             <crate::interface::design::TempleControls />
             // The navigation, upright once the page is scrolled (`design/side_bar.rs`).
             <crate::interface::design::SideBar />
+            // Held, the page scrolls at « Entrer »'s pace (`design/hold_to_scroll.rs`).
+            <crate::interface::design::HoldToScroll />
             <crate::interface::design::TempleAir />
             <crate::interface::design::Torch />
             <DocumentLanguage />
