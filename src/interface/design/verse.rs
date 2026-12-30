@@ -378,7 +378,7 @@ fn render_one(node: &Node) -> AnyView {
                 // que le latin à taille égale : sans cette correction, les deux
                 // écritures ne s'accordent pas sur une même ligne.
                 <span dir="rtl" lang="he" class="font-hebrew text-[1.08em] not-italic">
-                    {hebrew.clone()}
+                    {composer(hebrew)}
                 </span>")"
             </span>
         }
@@ -387,9 +387,11 @@ fn render_one(node: &Node) -> AnyView {
         // De l'hébreu seul, sans translittération — un suffixe, une racine
         // citée dans une fiche. Même fonte et même correction d'échelle que
         // ci-dessus, mais sans les parenthèses : elles n'encadreraient rien.
+        // Composé lui aussi : une fiche peut y ranger deux formes et le
+        // français qui les relie, et son point-virgule passait à la ligne.
         Node::BareHebrew(hebrew) => view! {
             <span dir="rtl" lang="he" class="font-hebrew text-[1.08em] not-italic">
-                {hebrew.clone()}
+                {composer(hebrew)}
             </span>
         }
         .into_any(),
