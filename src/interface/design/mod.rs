@@ -47,7 +47,9 @@ pub mod door_gl;
 #[cfg(any(test, feature = "hydrate"))]
 mod door_scene;
 mod draft_notice;
+mod entry_origin;
 mod exergue;
+mod extent;
 mod feature_cards;
 mod fire_sound;
 #[cfg(feature = "hydrate")]
@@ -60,7 +62,9 @@ mod hold_to_scroll;
 mod image;
 mod language_menu;
 mod legal_page;
+mod letter_rail;
 mod levels_legend;
+mod lexicon_filter;
 mod link;
 mod marks;
 mod occurrences;
@@ -81,7 +85,6 @@ mod rich_text;
 #[cfg(any(test, feature = "hydrate"))]
 mod sanctuary_scene;
 mod section_title;
-mod segments;
 pub mod share_image;
 pub mod sheet;
 pub mod sheet_page;
@@ -124,7 +127,9 @@ pub use device_showcase::DeviceShowcase;
 pub use digits::Stats;
 pub use door::{traverse, Door, INSIDE};
 pub use draft_notice::DraftNotice;
+pub use entry_origin::{origin_label, OriginalScript};
 pub use exergue::Epigraph;
+pub use extent::extent;
 pub use feature_cards::{FeatureCard, FeatureCards};
 pub use fire_sound::FireSound;
 pub use footer::Footer;
@@ -137,7 +142,9 @@ pub use hold_to_scroll::HoldToScroll;
 pub use image::image;
 pub use language_menu::LanguageMenu;
 pub use legal_page::LegalPage;
+pub use letter_rail::LetterRail;
 pub use levels_legend::LevelsLegend;
+pub use lexicon_filter::LexiconFilter;
 pub use link::Link;
 pub use marks::{ProperName, Term};
 pub use occurrences::Occurrences;
@@ -155,7 +162,6 @@ pub use reading_settings::{
 pub use resume_card::ResumeCard;
 pub use rich_text::{rich, transcribed};
 pub use section_title::SectionTitle;
-pub use segments::{LetterRail, Segments};
 pub use share_image::ShareImage;
 #[cfg(feature = "hydrate")]
 pub use side_bar::close_menu;

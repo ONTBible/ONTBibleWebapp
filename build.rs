@@ -252,9 +252,15 @@ fn shelve_the_text() {
             "rendering",
             "count",
             "sourceSection",
+            "nature",
+            "language",
         ],
     );
-    let shemot = entries("shemot.json", &["lemma", "title"]);
+    let shemot = entries(
+        "shemot.json",
+        &["lemma", "title", "hebrew", "language", "greek", "bodyCount"],
+    );
+    let source_words = shelve_source_lexicons(&shelves, &dist, &read);
 
     // ── The figures of the home page: counted on what the site serves ──
     //
@@ -271,7 +277,7 @@ fn shelve_the_text() {
     };
     println!(
         "cargo:rustc-env=CORPUS_FICHES={}",
-        grouped(glossary.len() + shemot.len() + greek_count)
+        grouped(glossary.len() + shemot.len() + source_words.len())
     );
     println!(
         "cargo:rustc-env=CORPUS_FICHES_HEBRAIQUES={}",
@@ -286,6 +292,7 @@ fn shelve_the_text() {
         "books": books,
         "glossary": glossary,
         "shemot": shemot,
+        "source_words": source_words,
         "search": shelve(&shelves, &read(dist.join("search.json"))),
     })
     .to_string();
@@ -313,6 +320,72 @@ fn grouped(number: usize) -> String {
         text.push(digit);
     }
     text
+}
+
+/// The words of the other source languages: one folder a language, with an
+/// index and the parts that hold the definitions (ONTBibleApp#1063).
+///
+/// A `dist/` without that folder is a legitimate one: the lexicon then has no
+/// such word. An entry whose definition is missing is not: the build stops,
+/// rather than putting an empty page on line.
+fn shelve_source_lexicons(
+    shelves: &std::path::Path,
+    dist: &std::path::Path,
+    read: &impl Fn(PathBuf) -> serde_json::Value,
+) -> Vec<serde_json::Value> {
+    // The final slash matters: the pipeline looks for this very name in our sources
+    // before it lets that folder out (`emissions.rs`).
+    let folder = dist.join("lexiques/");
+    let Ok(languages) = fs::read_dir(&folder) else {
+        // Watched, to see the folder appear.
+        println!("cargo:rerun-if-changed={}", dist.display());
+        return Vec::new();
+    };
+    println!("cargo:rerun-if-changed={}", folder.display());
+    let mut languages: Vec<PathBuf> = languages
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| path.join("index.json").is_file())
+        .collect();
+    languages.sort();
+
+    let mut words = Vec::new();
+    for language in languages {
+        let mut parts = std::collections::HashMap::new();
+        for entry in array(&read(language.join("index.json")), "entries") {
+            let field = |name: &str| {
+                entry[name]
+                    .as_str()
+                    .unwrap_or_else(|| panic!("{} : fiche sans « {name} »", language.display()))
+            };
+            let (key, part) = (field("key"), field("part"));
+            let definition = &parts
+                .entry(part.to_owned())
+                .or_insert_with(|| read(language.join(format!("{part}.json"))))["definitions"][key];
+            assert!(
+                definition.is_array(),
+                "« {key} » n'a pas de texte dans « {part} »"
+            );
+            let text = serde_json::json!({ "definition": definition, "occurrences": [] });
+
+            let mut names = only(
+                entry,
+                &[
+                    "key",
+                    "title",
+                    "greek",
+                    "language",
+                    "nature",
+                    "strong",
+                    "forms",
+                    "greekForms",
+                ],
+            );
+            names.insert("piece".into(), shelve(shelves, &text).into());
+            words.push(names.into());
+        }
+    }
+    words
 }
 
 /// Puts a unit on the shelf, and gives what the index keeps of it.

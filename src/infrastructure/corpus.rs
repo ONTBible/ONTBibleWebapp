@@ -23,12 +23,14 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use crate::application::ports::{Corpus, FullEntry, Lexicon, TextUnavailable};
+use crate::application::ports::{Corpus, FullEntry, Lexicon, LexiconSlice, TextUnavailable};
 use crate::domain::corpus::{
     Block, Book, BookEntry, Chapter, Collection, Container, LexiconSummary, Occurrence,
     Pronunciation, Section, Status, Subtitle, Unit,
 };
+use crate::domain::lexicon::{GreekForm, LexiconQuery, SourceLanguage, WordNature};
 use crate::domain::text::{LevelThreeTarget, Node, ReferenceScope, ReferenceTarget, Verse};
+use crate::infrastructure::lexicon_catalog::{self, Catalog};
 use crate::infrastructure::shelves::{Reader, Shelves};
 
 const PLAN: &str = include_str!(concat!(
@@ -45,6 +47,9 @@ struct Index {
     books: Vec<BookNames>,
     glossary: Vec<GlossaryNames>,
     shemot: Vec<ShemNames>,
+    /// The words of the other source languages — Greek today. Empty when the
+    /// pipeline emits none.
+    source_words: Vec<SourceWordNames>,
     search: String,
 }
 
@@ -83,18 +88,43 @@ struct GlossaryNames {
     count: u32,
     #[serde(rename = "sourceSection")]
     source_section: Option<String>,
+    nature: Option<String>,
+    language: Option<String>,
     piece: String,
 }
 
 /// Les **Shemot** — les noms propres hébreux.
 ///
-/// Un Shem n'a ni forme fléchie, ni rendu français, ni hébreu à citer, puisque
-/// c'est **le nom lui-même** qui est l'hébreu. Le pipeline les émet donc dans
-/// leur propre fichier.
+/// Un Shem n'a ni forme fléchie, ni rendu français : le pipeline les émet donc
+/// dans leur propre fichier. Son écriture d'origine est hébraïque, araméenne,
+/// grecque, ou deux à la fois.
 #[derive(serde::Deserialize)]
 struct ShemNames {
     lemma: String,
     title: String,
+    hebrew: Option<String>,
+    language: Option<String>,
+    #[serde(default)]
+    greek: Vec<GreekForm>,
+    #[serde(default, rename = "bodyCount")]
+    body_count: u32,
+    piece: String,
+}
+
+/// A word of a source language, from the index of its lexicon.
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct SourceWordNames {
+    key: String,
+    title: String,
+    greek: String,
+    language: Option<String>,
+    nature: Option<String>,
+    strong: Option<String>,
+    #[serde(default)]
+    forms: Vec<String>,
+    #[serde(default)]
+    greek_forms: Vec<String>,
     piece: String,
 }
 
@@ -404,21 +434,57 @@ fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
         marked: source.tagged,
         fixed: !source.tagged && source.source_section.is_some(),
         is_name: false,
+        languages: vec![SourceLanguage::from_code(source.language.as_deref())],
+        nature: WordNature::from_code(source.nature.as_deref()),
+        greek: Vec::new(),
     };
     (summary, source.piece)
 }
 
 fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
+    let mut languages = vec![SourceLanguage::from_code(source.language.as_deref())];
+    if !source.greek.is_empty() && !languages.contains(&SourceLanguage::Greek) {
+        languages.push(SourceLanguage::Greek);
+    }
     let summary = LexiconSummary {
-        occurrences: 0,
+        occurrences: source.body_count,
         lemma: source.lemma,
         title: source.title,
-        hebrew: String::new(),
+        hebrew: source.hebrew.unwrap_or_default(),
         rendering: String::new(),
         forms: Vec::new(),
         marked: false,
         fixed: false,
         is_name: true,
+        languages,
+        nature: WordNature::default(),
+        greek: source.greek,
+    };
+    (summary, source.piece)
+}
+
+fn to_source_word_summary(source: SourceWordNames) -> (LexiconSummary, String) {
+    let inflected = source
+        .greek_forms
+        .into_iter()
+        .map(|form| GreekForm { form, strong: None });
+    let lemma = GreekForm {
+        form: source.greek,
+        strong: source.strong,
+    };
+    let summary = LexiconSummary {
+        occurrences: 0,
+        lemma: source.key,
+        title: source.title,
+        hebrew: String::new(),
+        rendering: String::new(),
+        forms: source.forms,
+        marked: false,
+        fixed: false,
+        is_name: false,
+        languages: vec![SourceLanguage::from_code(source.language.as_deref())],
+        nature: WordNature::from_code(source.nature.as_deref()),
+        greek: std::iter::once(lemma).chain(inflected).collect(),
     };
     (summary, source.piece)
 }
@@ -606,8 +672,8 @@ impl Corpus for ShelvedCorpus {
 
 /// Le lexique : les noms sous la main, les définitions sur l'étagère.
 pub struct ShelvedLexicon {
-    entries: Vec<LexiconSummary>,
-    /// Le lemme vers son rang dans `entries` et le morceau qui porte son texte.
+    catalog: Catalog,
+    /// Le lemme vers son rang dans le catalogue et le morceau qui porte son texte.
     index: HashMap<String, (usize, String)>,
     texts: Reader<(Vec<Block>, Vec<Occurrence>)>,
     /// `None` quand le pipeline ne l'émet pas encore.
@@ -640,14 +706,9 @@ impl ShelvedLexicon {
             .into_iter()
             .map(to_summary)
             .chain(index.shemot.into_iter().map(to_shem_summary))
+            .chain(index.source_words.into_iter().map(to_source_word_summary))
             .collect();
-        // L'ordre du pipeline suit le vault. Une page de lexique se lit par
-        // ordre alphabétique du lemme — et c'est le lemme, pas le titre, qui
-        // fait foi : c'est lui qui est dans l'adresse.
-        //
-        // **Read as an index reads it** (`index_order`): by raw code points,
-        // `ḥ`, `ʾ` and `ʿ` all came after Z.
-        entries.sort_by(|(a, _), (b, _)| crate::domain::register::index_order(&a.lemma, &b.lemma));
+        entries.sort_by_cached_key(|(summary, _)| lexicon_catalog::place(summary));
 
         Ok(Self {
             index: entries
@@ -655,7 +716,7 @@ impl ShelvedLexicon {
                 .enumerate()
                 .map(|(rank, (e, piece))| (e.lemma.clone(), (rank, piece.clone())))
                 .collect(),
-            entries: entries.into_iter().map(|(summary, _)| summary).collect(),
+            catalog: Catalog::of_sorted(entries.into_iter().map(|(summary, _)| summary).collect()),
             texts: Reader::new(shelves),
             // Elle **se tait** si elle ne s'analyse pas, au lieu de faire
             // échouer tout le lexique : des centaines de fiches ne valent pas
@@ -671,14 +732,20 @@ impl ShelvedLexicon {
 
     /// Une fiche, sans son texte.
     pub fn summary(&self, lemma: &str) -> Option<&LexiconSummary> {
-        self.index.get(lemma).map(|(rank, _)| &self.entries[*rank])
+        self.index
+            .get(lemma)
+            .map(|(rank, _)| &self.catalog.entries()[*rank])
     }
 }
 
 #[async_trait::async_trait]
 impl Lexicon for ShelvedLexicon {
     fn entries(&self) -> &[LexiconSummary] {
-        &self.entries
+        self.catalog.entries()
+    }
+
+    fn slice(&self, query: &LexiconQuery, length: usize) -> LexiconSlice {
+        self.catalog.slice(query, length)
     }
 
     async fn entry(&self, lemma: &str) -> Result<Option<FullEntry>, TextUnavailable> {
@@ -698,7 +765,9 @@ impl Lexicon for ShelvedLexicon {
             .await?;
         let (definition, occurrences) = text.as_ref().clone();
         Ok(Some(FullEntry {
-            entry: self.entries[*rank].clone().with_definition(definition),
+            entry: self.catalog.entries()[*rank]
+                .clone()
+                .with_definition(definition),
             occurrences,
         }))
     }
@@ -1252,7 +1321,7 @@ mod tests {
         let mut letters: Vec<char> = lexicon
             .entries()
             .iter()
-            .map(|e| crate::domain::register::index_letter(&e.lemma))
+            .map(|e| crate::domain::register::index_letter(&e.title))
             .collect();
         letters.dedup();
         let mut sorted = letters.clone();

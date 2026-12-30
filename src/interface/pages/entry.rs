@@ -2,9 +2,14 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_params_map;
 
 use crate::api::entry;
+use crate::domain::corpus::LexiconEntry;
+use crate::domain::lexicon::SourceLanguage;
 use crate::interface::design::verse::composer;
-use crate::interface::design::{provide_preferences, Blocks, Occurrences, ReadingPage};
+use crate::interface::design::{
+    origin_label, provide_preferences, Blocks, Occurrences, OriginalScript, ReadingPage,
+};
 use crate::interface::head::Head;
+use crate::interface::lang::t_with;
 
 /// `/fr/lexique/{lemme}` — la fiche d'un intraduisible.
 ///
@@ -89,7 +94,10 @@ pub fn Entry() -> impl IntoView {
                             1 => ", et l'unique verset où il paraît".to_string(),
                             n => format!(", et les {n} versets où il paraît"),
                         };
-                        let description = if distinct_rendering {
+                        let elsewhere = elsewhere_head(&e);
+                        let description = if let Some((_, description)) = &elsewhere {
+                            description.clone()
+                        } else if distinct_rendering {
                             format!(
                                 "{}{quoted_hebrew}{cited_rendering}. Un {} de La Bible ONT : ce qu'il porte{cited_occurrences}.",
                                 e.title,
@@ -111,7 +119,8 @@ pub fn Entry() -> impl IntoView {
                                 },
                             )
                         };
-                        let hebrew = e.hebrew.clone();
+                        let script = e.clone();
+                        let origin = origin_label(&e);
                         let rendering = e.rendering.clone();
                         let forms = e.forms.clone();
                         let title = e.title.clone();
@@ -126,7 +135,9 @@ pub fn Entry() -> impl IntoView {
                             // répond à ces trois questions sans qu'aucune ne
                             // figurât dans son titre.
                             <Head
-                                title=if distinct_rendering {
+                                title=if let Some((title, _)) = elsewhere {
+                                    title
+                                } else if distinct_rendering {
                                     format!("{} (hébreu) : {}", e.title, e.rendering)
                                 } else {
                                     // Un Shem n'est pas un intraduisible, et
@@ -155,56 +166,21 @@ pub fn Entry() -> impl IntoView {
                             <ReadingPage
                                 corpus=true
                                 fil=vec![(crate::domain::paths::lexicon(crate::interface::tree::current_tree()), "Lexique".to_string())]
-                                // Le rappel nomme l'**espèce**, et il était
-                                // écrit en dur. Les deux cent vingt fiches de
-                                // Shemot affichaient donc « Intraduisible »
-                                // pendant que leur propre titre, trois lignes
-                                // plus haut, annonçait « nom propre hébreu ».
-                                //
-                                // La page se contredisait elle-même, sur la
-                                // distinction qui fait tout le projet : l'or
-                                // promet un intraduisible, la teinte du Shem
-                                // promet un nom. Un lecteur qui vient vérifier
-                                // laquelle des deux il tient lisait les deux.
-                                //
-                                // `is_name` décidait déjà du titre et du
-                                // chapeau, vingt lignes plus haut. Il manquait
-                                // ici — c'est le troisième endroit où l'espèce
-                                // se lit, et le seul qui ne la lisait pas.
-                                //
-                                // Et un mot **traduit** n'est pas un
-                                // intraduisible : il n'a pas de rappel. S'il est
-                                // du vocabulaire fixé, le chapeau le dit, dans
-                                // les mots de l'app (`TermSheet`).
-                                kicker=match (e.is_name, e.marked) {
-                                    (true, _) => crate::interface::lang::t("Nom propre"),
-                                    (false, true) => crate::interface::lang::t("Intraduisible"),
-                                    (false, false) => "",
+                                // L'or promet un intraduisible : le rappel le
+                                // nomme. Un nom ou un mot traduit n'en a pas —
+                                // la phrase sous le titre dit ce qu'il est, et
+                                // dans quelle langue (`origin_label`).
+                                kicker=if e.marked {
+                                    crate::interface::lang::t("Intraduisible")
+                                } else {
+                                    ""
                                 }
                                 title=title
                                 hebrew_title=true
                                 lede=Some(Box::new(move || {
                                     view! {
-                                        {(!hebrew.is_empty())
-                                            .then(|| {
-                                                view! {
-                                                    // Un `span` en ligne, et non
-                                                    // un bloc en `dir="rtl"` :
-                                                    // celui-ci alignerait le mot
-                                                    // à droite de l'écran, où il
-                                                    // flotte seul, détaché du
-                                                    // titre qu'il double.
-                                                    <p class="mb-4">
-                                                        <span
-                                                            dir="rtl"
-                                                            lang="he"
-                                                            class="font-hebrew text-3xl text-ink-strong"
-                                                        >
-                                                            {hebrew}
-                                                        </span>
-                                                    </p>
-                                                }
-                                            })}
+                                        <p class="mb-4 text-sm text-ink-soft">{origin}</p>
+                                        <OriginalScript entry=script />
                                         {(!rendering.is_empty())
                                             .then(|| {
                                                 view! {
@@ -229,7 +205,7 @@ pub fn Entry() -> impl IntoView {
                                             .then(|| {
                                                 view! {
                                                     <p class="mt-4 text-sm text-ink-soft">
-                                                        "Formes : " {forms.join(", ")}
+                                                        {crate::interface::lang::t("Formes")} " : " {forms.join(", ")}
                                                     </p>
                                                 }
                                             })}
@@ -266,6 +242,34 @@ pub fn Entry() -> impl IntoView {
             })}
         </Suspense>
     }
+}
+
+/// The title and the description of an entry the text does not write in Hebrew.
+///
+/// `None` for a Hebrew one: its own sentences, above, speak of what the
+/// translation leaves standing, which is not said of a Greek word.
+fn elsewhere_head(entry: &LexiconEntry) -> Option<(String, String)> {
+    if entry.languages.first().copied().unwrap_or_default() == SourceLanguage::Hebrew {
+        return None;
+    }
+    let form = if entry.hebrew.is_empty() {
+        entry.greek.first().map_or("", |greek| &greek.form)
+    } else {
+        &entry.hebrew
+    };
+    let named = if form.is_empty() {
+        entry.title.clone()
+    } else {
+        format!("{} ({form})", entry.title)
+    };
+    let origin = origin_label(entry);
+    let said = [named.clone(), origin.to_owned()];
+    let description = if entry.is_name {
+        t_with("{0}. {1} dans le lexique de La Bible ONT : qui le porte, ce que ce nom dit de lui, et où le texte l'écrit.", &said)
+    } else {
+        t_with("{0}. {1} dans le lexique de La Bible ONT : ce qu'il porte, les formes où il paraît, et ce qu'il devient en français.", &said)
+    };
+    Some((format!("{named} — {origin}"), description))
 }
 
 /// La fiche qui n'existe pas.

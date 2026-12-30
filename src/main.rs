@@ -201,30 +201,29 @@ async fn main() {
             paths.push(paths::entry(Tree::CANONICAL, &entry.lemma));
         }
 
-        // Every page once per **published** language (`Lang::published`): a
-        // language enters the plan the day its interface is translated, not
-        // before — its pages answer meanwhile, under `noindex`.
-        use ontbible::domain::lang::{localize, Lang};
-        let paths: Vec<String> = Lang::ALL
-            .into_iter()
-            .filter(|lang| lang.published())
-            .flat_map(|lang| paths.iter().map(move |path| localize(path, lang)))
-            .collect();
-        let entries: String = paths
-            .iter()
-            // Each address on its host (`domain::hosts`), like the canonical.
-            // Both hosts sit under the one domain property of the Search
-            // Console, which accepts a sitemap that names its subdomains.
-            .map(|path| {
-                format!(
-                    "<url><loc>{}</loc></url>",
-                    ontbible::domain::hosts::absolute(path)
+        log!("plan de site : {} adresses par langue", paths.len());
+        paths
+    };
+    // One plan per published language, and `/sitemap.xml` to name them. Each is
+    // written when a robot asks for it: sixty thousand addresses at every start
+    // would be paid by the reader who woke the Lambda.
+    let plans = {
+        use ontbible::domain::sitemap;
+        const XML: [(axum::http::HeaderName, &str); 1] =
+            [(axum::http::header::CONTENT_TYPE, "application/xml")];
+        let plan = Arc::new(plan);
+        sitemap::published().fold(
+            Router::new().route(
+                "/sitemap.xml",
+                axum::routing::get(|| async { (XML, sitemap::index()) }),
+            ),
+            |router, lang| {
+                let plan = plan.clone();
+                router.route(
+                    &sitemap::path_of(lang),
+                    axum::routing::get(move || async move { (XML, sitemap::of(&plan, lang)) }),
                 )
-            })
-            .collect();
-        log!("plan de site : {} adresses", paths.len());
-        format!(
-            r#"<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{entries}</urlset>"#
+            },
         )
     };
 
@@ -371,15 +370,7 @@ async fn main() {
                 )
             }),
         )
-        .route(
-            "/sitemap.xml",
-            axum::routing::get(|| async move {
-                (
-                    [(axum::http::header::CONTENT_TYPE, "application/xml")],
-                    plan,
-                )
-            }),
-        )
+        .merge(plans)
         // La racine renvoie vers la langue. Une **redirection temporaire** et
         // non permanente : un 301 est mis en cache par le navigateur pour
         // toujours, et le jour où « / » devra choisir la langue du lecteur, on

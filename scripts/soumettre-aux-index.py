@@ -44,6 +44,7 @@ import json
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -99,19 +100,40 @@ def cle_servie(cle: str) -> bool:
 
 
 def adresses() -> list[str]:
-    plan = lire(SITEMAP).decode("utf-8")
-    trouvees = re.findall(r"<loc>([^<]+)</loc>", plan)
+    # `/sitemap.xml` nomme un plan par langue : c'est là que sont les pages.
+    lieux = re.compile(r"<loc>([^<]+)</loc>")
+    trouvees = [
+        adresse
+        for plan in lieux.findall(lire(SITEMAP).decode("utf-8"))
+        for adresse in lieux.findall(lire(plan).decode("utf-8"))
+    ]
     if not trouvees:
         sys.exit(f"✗ aucune adresse dans {SITEMAP} — le relevé est cassé")
     return trouvees
 
 
-def deposer(cle: str, liste: list[str]) -> int:
+# IndexNow refuse un dépôt plus long.
+LOT = 10_000
+
+
+def lots(liste: list[str]) -> list[tuple[str, list[str]]]:
+    """Un dépôt ne porte qu'un domaine, et dix mille adresses au plus."""
+    par_domaine: dict[str, list[str]] = {}
+    for url in liste:
+        par_domaine.setdefault(urllib.parse.urlsplit(url).netloc, []).append(url)
+    return [
+        (domaine, urls[debut : debut + LOT])
+        for domaine, urls in par_domaine.items()
+        for debut in range(0, len(urls), LOT)
+    ]
+
+
+def deposer(cle: str, domaine: str, liste: list[str]) -> int:
     charge = json.dumps(
         {
-            "host": SITE,
+            "host": domaine,
             "key": cle,
-            "keyLocation": f"https://{SITE}/{cle}.txt",
+            "keyLocation": f"https://{domaine}/{cle}.txt",
             "urlList": liste,
         }
     ).encode("utf-8")
@@ -137,7 +159,7 @@ def deposer(cle: str, liste: list[str]) -> int:
         422: "des adresses ne relèvent pas de ce domaine",
         429: "trop de requêtes — réessayer plus tard",
     }.get(code, "réponse inattendue")
-    print(f"\n  {POINT_DE_DEPOT} → {code} ({explication})")
+    print(f"\n  {domaine}, {len(liste)} adresses → {code} ({explication})")
     return 0 if code in (200, 202) else 1
 
 
@@ -167,7 +189,7 @@ def main() -> int:
         print(f"    … et {len(liste) - 3} autres")
         return 0
 
-    return deposer(cle, liste)
+    return max(deposer(cle, domaine, lot) for domaine, lot in lots(liste))
 
 
 if __name__ == "__main__":

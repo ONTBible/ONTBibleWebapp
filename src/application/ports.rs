@@ -10,6 +10,8 @@ use std::sync::Arc;
 #[cfg(feature = "ssr")]
 use crate::domain::corpus::{Book, Chapter, Collection, LexiconSummary, Pronunciation};
 use crate::domain::corpus::{LexiconEntry, Occurrence};
+#[cfg(feature = "ssr")]
+use crate::domain::lexicon::LexiconQuery;
 use crate::domain::pool::DailyVerse;
 #[cfg(feature = "ssr")]
 use crate::domain::search::{Scope, SearchHit};
@@ -78,8 +80,11 @@ pub trait Corpus: Send + Sync {
 #[cfg(feature = "ssr")]
 #[async_trait::async_trait]
 pub trait Lexicon: Send + Sync {
-    /// Toutes les fiches, dans l'ordre alphabétique du lemme, sans leur texte.
+    /// Toutes les fiches, dans l'ordre de la liste, sans leur texte.
     fn entries(&self) -> &[LexiconSummary];
+
+    /// The part of the list a reader is looking at, `length` entries at most.
+    fn slice(&self, query: &LexiconQuery, length: usize) -> LexiconSlice;
 
     /// Une fiche par son lemme, et où le terme paraît dans le corpus.
     async fn entry(&self, lemma: &str) -> Result<Option<FullEntry>, TextUnavailable>;
@@ -91,6 +96,19 @@ pub trait Lexicon: Send + Sync {
     /// elle parle de la façon de lire les mots que le lexique tient debout ;
     /// une page de lecture n'en a aucun besoin.
     fn pronunciation(&self) -> Option<&Pronunciation>;
+}
+
+/// A few screens of the lexicon, and what the rest of the list holds.
+#[cfg(feature = "ssr")]
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LexiconSlice {
+    /// Every letter the filtered list has, not only those of this slice.
+    pub letters: Vec<char>,
+    /// The rank of the first entry in the filtered list.
+    pub start: usize,
+    /// How many entries the filtered list has.
+    pub total: usize,
+    pub entries: Vec<LexiconSummary>,
 }
 
 /// A lexicon entry with everything its page shows.

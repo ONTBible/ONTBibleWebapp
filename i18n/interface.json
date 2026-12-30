@@ -167,6 +167,22 @@
     "ja": "白や黒をハードコードした色はひとつもなく、設定で明るいテーマを強制する箇所もありません。アプリはシステムの設定に従います。さらにリーダーでは、羊皮紙、ライト、ダーク、Mystiqueの4つのスキンを選べます。",
     "zh-Hans": "没有任何颜色被硬编码为白色或黑色，配置中也没有任何地方强制使用浅色主题：应用跟随系统设置。阅读器另外提供四种外观——羊皮纸、浅色、深色、Mystique。"
   },
+  "Aucune fiche pour « {0} ».": {
+    "en": "No entry for “{0}”.",
+    "es": "Ninguna ficha para «{0}».",
+    "de": "Kein Eintrag für „{0}“.",
+    "he": "אין ערך עבור ”{0}“.",
+    "ja": "「{0}」に当てはまる項目はありません。",
+    "zh-Hans": "没有与“{0}”相符的词条。"
+  },
+  "Aucune fiche sous ce filtre.": {
+    "en": "No entry under this filter.",
+    "es": "Ninguna ficha con este filtro.",
+    "de": "Kein Eintrag unter diesem Filter.",
+    "he": "אין ערכים במסנן הזה.",
+    "ja": "この絞り込みに当てはまる項目はありません。",
+    "zh-Hans": "此筛选条件下没有词条。"
+  },
   "Aucune influence extérieure": {
     "en": "No outside influence",
     "es": "Ninguna influencia exterior",
@@ -1079,6 +1095,22 @@
     "ja": "語の項目",
     "zh-Hans": "词条"
   },
+  "Fiches précédentes": {
+    "en": "Previous entries",
+    "es": "Fichas anteriores",
+    "de": "Vorherige Einträge",
+    "he": "הערכים הקודמים",
+    "ja": "前の項目",
+    "zh-Hans": "前面的词条"
+  },
+  "Fiches suivantes": {
+    "en": "Next entries",
+    "es": "Fichas siguientes",
+    "de": "Weitere Einträge",
+    "he": "הערכים הבאים",
+    "ja": "次の項目",
+    "zh-Hans": "后面的词条"
+  },
   "Fil d'Ariane": {
     "en": "Breadcrumb",
     "es": "Ruta de navegación",
@@ -1719,14 +1751,6 @@
     "ja": "ノートパソコンのブラウザで開いているONT聖書のウェブアプリ。",
     "zh-Hans": "笔记本电脑浏览器中的 ONT圣经网页应用。"
   },
-  "Langue": {
-    "en": "Language",
-    "es": "Idioma",
-    "de": "Sprache",
-    "he": "שפה",
-    "ja": "言語",
-    "zh-Hans": "语言"
-  },
   "Largeur de la barre latérale": {
     "en": "Sidebar width",
     "es": "Anchura de la barra lateral",
@@ -2343,6 +2367,14 @@
     "ja": "境界",
     "zh-Hans": "界限"
   },
+  "Les mots et les noms propres de La Bible ONT, en hébreu, en araméen et en grec — ce qu'ils portent, et où le texte les emploie.": {
+    "en": "The words and proper names of La Bible ONT, in Hebrew, Aramaic and Greek — what they carry, and where the text uses them.",
+    "es": "Las palabras y los nombres propios de La Bible ONT, en hebreo, arameo y griego: lo que llevan en sí y dónde los emplea el texto.",
+    "de": "Die Wörter und Eigennamen von La Bible ONT, auf Hebräisch, Aramäisch und Griechisch – was sie tragen und wo der Text sie verwendet.",
+    "he": "המילים והשמות הפרטיים של La Bible ONT, בעברית, בארמית וביוונית — מה הם נושאים, והיכן הטקסט משתמש בהם.",
+    "ja": "La Bible ONTの語と固有名詞を、ヘブライ語・アラム語・ギリシア語で収録。それぞれの語が何を担い、本文のどこで使われているかを示します。",
+    "zh-Hans": "La Bible ONT 的词语与专有名词，涵盖希伯来语、亚兰语和希腊语——它们承载着什么，经文又在哪里使用它们。"
+  },
   "Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.": {
     "en": "The app's four skins, identical. Mystique was born here, the site's aubergine night, and was carried over to the phone; the other three make the opposite journey.",
     "es": "Los cuatro aspectos de la aplicación, idénticos. Mystique nació aquí, la noche de berenjena del sitio, y se llevó al teléfono; los otros tres hacen el camino inverso.",
@@ -2414,6 +2446,14 @@
     "he": "החקות של התנ״ך ONT — הסדירויות של האונטולוגיה העברית, מנוסחות כהכרח.",
     "ja": "ONT聖書のフッコート——ヘブライ的存在論の規則性を、必然として言い表したもの。",
     "zh-Hans": "ONT圣经的 ḥuqqot——希伯来本体论的规律，以必然的形式陈述。"
+  },
+  "Lexique hébreu, araméen et grec": {
+    "en": "Hebrew, Aramaic and Greek lexicon",
+    "es": "Léxico hebreo, arameo y griego",
+    "de": "Hebräisch-aramäisch-griechisches Lexikon",
+    "he": "לקסיקון עברי, ארמי ויווני",
+    "ja": "ヘブライ語・アラム語・ギリシア語の語彙",
+    "zh-Hans": "希伯来语、亚兰语和希腊语词汇"
   },
   "Lire": {
     "en": "Read",
@@ -2982,6 +3022,14 @@
     "he": "חיפוש בקורפוס העברי",
     "ja": "ヘブライ語コーパスを検索",
     "zh-Hans": "在希伯来语料中搜索"
+  },
+  "Rechercher dans le lexique": {
+    "en": "Search the lexicon",
+    "es": "Buscar en el léxico",
+    "de": "Im Lexikon suchen",
+    "he": "חיפוש בלקסיקון",
+    "ja": "語彙を検索",
+    "zh-Hans": "在词汇中搜索"
   },
   "Regardez ce que vous pouvez constater. Personne n'a jamais rencontré une essence. On rencontre des choses qui tiennent un rôle, ou qui ont cessé de le tenir. Un cœur est un cœur parce qu'il bat. Une eau est potable par ce qu'elle fait. Une monnaie vaut par ce qu'elle permet, une loi par ce qu'elle ordonne, un outil par ce qu'il accomplit. Retirez la fonction et il ne reste pas une substance nue : il reste un débris, et l'on change son nom.": {
     "en": "Look at what you can observe. No one has ever met an essence. One meets things that hold a role, or that have stopped holding it. A heart is a heart because it beats. Water is drinkable by what it does. A currency is worth what it allows, a law what it orders, a tool what it accomplishes. Remove the function and what remains is not a bare substance: what remains is debris, and its name changes.",
@@ -4134,6 +4182,22 @@
     "he": "{0} ספרים מתוך {1}. הספירה פומבית, והצינור עצמו מנהל אותה – המספרים האלה באים מהקורפוס, הם אינם מועתקים ביד.",
     "ja": "{1}書のうち{0}書。この数は公開されていて、パイプラインそのものが数えています — 数字はコーパスから来ており、手で写したものではありません。",
     "zh-Hans": "{1}卷中的{0}卷。这个数字是公开的，由流水线本身记录——这些数字来自语料，不是手抄的。"
+  },
+  "{0}. {1} dans le lexique de La Bible ONT : ce qu'il porte, les formes où il paraît, et ce qu'il devient en français.": {
+    "en": "{0}. {1}, in the lexicon of La Bible ONT: what it carries, the forms it appears in, and what it becomes in French.",
+    "es": "{0}. {1}, en el léxico de La Bible ONT: lo que lleva en sí, las formas en que aparece y en qué se convierte en francés.",
+    "de": "{0}. {1}, im Lexikon von La Bible ONT: was es trägt, in welchen Formen es vorkommt und was im Französischen daraus wird.",
+    "he": "{0}. {1}, בלקסיקון של La Bible ONT: מה הוא נושא, באילו צורות הוא מופיע, ומה נעשה ממנו בצרפתית.",
+    "ja": "{0}。{1}。La Bible ONTの語彙より、この語が何を担い、どの形で現れ、フランス語でどう訳されるかを示します。",
+    "zh-Hans": "{0}。{1}，收于 La Bible ONT 词汇：它承载着什么，以哪些词形出现，译成法语时又成为什么。"
+  },
+  "{0}. {1} dans le lexique de La Bible ONT : qui le porte, ce que ce nom dit de lui, et où le texte l'écrit.": {
+    "en": "{0}. {1}, in the lexicon of La Bible ONT: who bears it, what the name says of its bearer, and where the text writes it.",
+    "es": "{0}. {1}, en el léxico de La Bible ONT: quién lo lleva, qué dice de él ese nombre y dónde lo escribe el texto.",
+    "de": "{0}. {1}, im Lexikon von La Bible ONT: wer ihn trägt, was der Name über ihn sagt und wo der Text ihn schreibt.",
+    "he": "{0}. {1}, בלקסיקון של La Bible ONT: מי נושא אותו, מה השם אומר על נושאו, והיכן הטקסט כותב אותו.",
+    "ja": "{0}。{1}。La Bible ONTの語彙より、だれの名か、その名が担い手について何を語るか、本文のどこに書かれているかを示します。",
+    "zh-Hans": "{0}。{1}，收于 La Bible ONT 词汇：谁拥有这个名字，它诉说了什么，经文又在哪里写下它。"
   },
   "{{Baraʾ|baraʾ}} n'est pas un acte d'artisan. C'est un acte de roi : inaugurer un espace, attribuer des rôles, mettre en fonction. Le cosmos ne sort pas d'une usine — il est inauguré comme on inaugure un Temple.": {
     "en": "{{Baraʾ|baraʾ}} is not a craftsman's act. It is a king's act: to inaugurate a space, assign roles, put into function. The cosmos does not come out of a factory — it is inaugurated the way a Temple is inaugurated.",

@@ -452,13 +452,6 @@ pub fn index_letter(word: &str) -> char {
         .map_or('—', |letter| letter.to_ascii_uppercase())
 }
 
-/// The order of an index: the fold first, so that signs a reader does not type
-/// never move a word, then the word itself so that two equal folds keep one
-/// order. It agrees with [`index_letter`]: a letter's words follow each other.
-pub fn index_order(a: &str, b: &str) -> std::cmp::Ordering {
-    fold(a).cmp(&fold(b)).then_with(|| a.cmp(b))
-}
-
 fn lookup(
     table: Option<&'static [(&'static str, &'static str)]>,
     language: BridgeLanguage,
@@ -501,12 +494,6 @@ mod tests {
         ] {
             assert_eq!(super::index_letter(word), letter, "{word}");
         }
-        let mut words = ["zeraʿ", "ḥesed", "ʿanah", "halakh", "ʾadam", "Məthūshāʾél"];
-        words.sort_by(|a, b| super::index_order(a, b));
-        assert_eq!(
-            words,
-            ["ʾadam", "ʿanah", "halakh", "ḥesed", "Məthūshāʾél", "zeraʿ"]
-        );
     }
 
     /// Un nom qui ne diffère de son pont que par un demi-anneau le redit :
