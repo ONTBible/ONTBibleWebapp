@@ -333,7 +333,14 @@ impl Mesh {
     /// A shell on the plane z = 0, rising to `height`: straight walls for its
     /// lower `wall` part, then a dome — a mouse. The footprint is the rounded
     /// rectangle of `slab`; `hump` draws the top towards -y, where a palm rests.
-    fn dome(&mut self, [hw, hh, r, n]: [f32; 4], height: f32, wall: f32, hump: f32, finish: Finish) {
+    fn dome(
+        &mut self,
+        [hw, hh, r, n]: [f32; 4],
+        height: f32,
+        wall: f32,
+        hump: f32,
+        finish: Finish,
+    ) {
         let rim = outline(hw, hh, r, n, 8);
         let walls = height * wall;
         let rise = height - walls;
@@ -836,13 +843,7 @@ fn browser() -> Model {
     let lay = Place::turn_x(-FRAC_PI_2).then(Place::at(mx, 0.05, mz));
     m.placed(lay, |m| {
         let (half_w, half_h, height) = (31.0, 56.0, 36.0);
-        m.dome(
-            [half_w, half_h, 26.0, 2.2],
-            height,
-            0.2,
-            16.0,
-            Finish::Back,
-        );
+        m.dome([half_w, half_h, 26.0, 2.2], height, 0.2, 16.0, Finish::Back);
         // The wheel, sunk halfway into the shell where its top is.
         let (sin, top) = (0.89_f32, height * (0.2 + 0.8 * 0.89));
         m.bar(

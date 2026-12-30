@@ -74,7 +74,9 @@ fn label(device: Device) -> &'static str {
         Device::IPad => t("L'application La Bible ONT sur un iPad, ouverte sur Genèse 3."),
         Device::MacBook => t("L'application La Bible ONT sur un MacBook, ouverte sur Genèse 3."),
         Device::Pc => t("La webapp La Bible ONT dans un navigateur, sur un ordinateur portable."),
-        Device::Browser => t("Le site La Bible ONT dans une fenêtre de navigateur, une souris à côté."),
+        Device::Browser => {
+            t("Le site La Bible ONT dans une fenêtre de navigateur, une souris à côté.")
+        }
     }
 }
 
