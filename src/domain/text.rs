@@ -136,6 +136,11 @@ pub enum Node {
         /// trompe ne rend pas le mot inerte, elle le rend cliquable **vers la
         /// mauvaise fiche**, ce que le lecteur ne peut pas voir.
         target: Option<LevelThreeTarget>,
+        /// Ce que la parenthèse porte après l'hébreu, séparateur compris : un
+        /// renvoi, la forme grecque, une seconde forme (ONTBibleApp#1129). Vide
+        /// le plus souvent.
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        trailing: Vec<Node>,
     },
     /// Un renvoi d'une **chuqqah** vers une autre — `((target|libellé))`.
     ///
@@ -242,6 +247,7 @@ mod tests {
                     transliteration: "elohim".into(),
                     hebrew: "אֱלֹהִים".into(),
                     target: None,
+                    trailing: Vec::new(),
                 },
                 Node::Text(" ".into()),
                 Node::Gloss(vec![Node::Text("nom divin laissé intact".into())]),

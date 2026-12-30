@@ -232,6 +232,25 @@ fn to_nodes(sources: Vec<pipeline::Inline>) -> Vec<Node> {
     sources.into_iter().map(to_node).collect()
 }
 
+fn to_hebrew(
+    transliteration: String,
+    hebrew: String,
+    cible: Option<pipeline::CibleDuNiveauTrois>,
+    trailing: Vec<Node>,
+) -> Node {
+    Node::Hebrew {
+        transliteration,
+        hebrew,
+        // Le `match` est exhaustif : une troisième destination ajoutée au
+        // pipeline casserait la compilation du site au lieu de s'y perdre.
+        target: cible.map(|c| match c {
+            pipeline::CibleDuNiveauTrois::Term { lemma } => LevelThreeTarget::Term(lemma),
+            pipeline::CibleDuNiveauTrois::Shem { lemma } => LevelThreeTarget::Shem(lemma),
+        }),
+        trailing,
+    }
+}
+
 fn to_node(source: pipeline::Inline) -> Node {
     match source {
         pipeline::Inline::Text { v } => Node::Text(v),
@@ -243,20 +262,24 @@ fn to_node(source: pipeline::Inline) -> Node {
         pipeline::Inline::Accentuation { children } => Node::Emphasis(to_nodes(children)),
         pipeline::Inline::Gloss { children } => Node::Gloss(to_nodes(children)),
         pipeline::Inline::Em { children } => Node::Em(to_nodes(children)),
+        #[cfg(pipeline_trailing)]
         pipeline::Inline::Translit {
             translit,
             hebrew,
             cible,
-        } => Node::Hebrew {
-            transliteration: translit,
+            trailing,
+        } => to_hebrew(
+            translit,
             hebrew,
-            // Le `match` est exhaustif : une troisième destination ajoutée au
-            // pipeline casserait la compilation du site au lieu de s'y perdre.
-            target: cible.map(|c| match c {
-                pipeline::CibleDuNiveauTrois::Term { lemma } => LevelThreeTarget::Term(lemma),
-                pipeline::CibleDuNiveauTrois::Shem { lemma } => LevelThreeTarget::Shem(lemma),
-            }),
-        },
+            cible,
+            to_nodes(trailing.unwrap_or_default()),
+        ),
+        #[cfg(not(pipeline_trailing))]
+        pipeline::Inline::Translit {
+            translit,
+            hebrew,
+            cible,
+        } => to_hebrew(translit, hebrew, cible, Vec::new()),
         pipeline::Inline::Renvoi { v, cible } => Node::CrossReference {
             label: v,
             target: cible,

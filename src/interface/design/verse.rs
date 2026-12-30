@@ -370,6 +370,7 @@ fn render_one(node: &Node) -> AnyView {
             transliteration,
             hebrew,
             target,
+            trailing,
         } => view! {
             <span class="text-[0.86em] text-ink-soft">
                 "("{render_transliteration(transliteration, target.as_ref())}
@@ -379,7 +380,7 @@ fn render_one(node: &Node) -> AnyView {
                 // écritures ne s'accordent pas sur une même ligne.
                 <span dir="rtl" lang="he" class="font-hebrew text-[1.08em] not-italic">
                     {composer(hebrew)}
-                </span>")"
+                </span>{render(trailing)}")"
             </span>
         }
         .into_any(),
@@ -465,7 +466,9 @@ fn renders_an_anchor(node: &Node) -> bool {
     match node {
         Node::Untranslatable { .. } | Node::Shem { .. } | Node::Link { .. } => true,
         Node::Reference { target, .. } => target.is_some(),
-        Node::Hebrew { target, .. } => target.is_some(),
+        Node::Hebrew {
+            target, trailing, ..
+        } => target.is_some() || trailing.iter().any(renders_an_anchor),
         Node::Emphasis(children) | Node::Gloss(children) | Node::Em(children) => {
             children.iter().any(renders_an_anchor)
         }

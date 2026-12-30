@@ -30,12 +30,14 @@ pub fn bereshit_1_1() -> Verse {
                 transliteration: "elohim".into(),
                 hebrew: "אֱלֹהִים".into(),
                 target: None,
+                trailing: Vec::new(),
             },
             Node::Text(" commença à orchestrer ".into()),
             Node::Hebrew {
                 transliteration: "bara".into(),
                 hebrew: "בָּרָא".into(),
                 target: None,
+                trailing: Vec::new(),
             },
             Node::Text(" ".into()),
             Node::Gloss(vec![Node::Text(
@@ -52,6 +54,7 @@ pub fn bereshit_1_1() -> Verse {
                 transliteration: "hashamayim ve'ha'aretz".into(),
                 hebrew: "הַשָּׁמַיִם וְהָאָרֶץ".into(),
                 target: None,
+                trailing: Vec::new(),
             },
             Node::Text(" ".into()),
             Node::Gloss(vec![Node::Text(

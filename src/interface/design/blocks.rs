@@ -644,6 +644,7 @@ mod tests {
                     transliteration: "elohim".into(),
                     hebrew: "אֱלֹהִים".into(),
                     target: None,
+                    trailing: Vec::new(),
                 },
                 Node::Text(" ".into()),
                 Node::Gloss(vec![Node::Text("nom divin laissé intact".into())]),
