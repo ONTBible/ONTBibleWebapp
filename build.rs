@@ -24,24 +24,8 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-/// The pipeline gains `trailing` on a transliteration (ONTBibleApp#1129), and
-/// the site must build before and after its `webapp` branch carries it: its
-/// `match` names every field. To be removed, with the `cfg` of `corpus.rs`,
-/// once it does.
-fn pipeline_shape() {
-    let schema =
-        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../ONTBibleApp/pipeline/src/schema.rs");
-    println!("cargo:rerun-if-changed={}", schema.display());
-    println!("cargo:rustc-check-cfg=cfg(pipeline_trailing)");
-    let source = fs::read_to_string(&schema).expect("le schéma du pipeline");
-    if source.contains("trailing: Option<Vec<Inline>>") {
-        println!("cargo:rustc-cfg=pipeline_trailing");
-    }
-}
-
 fn main() {
     println!("cargo:rustc-env=ANNEE_DE_COMPILATION={}", year());
-    pipeline_shape();
     corpus_status();
     shelve_the_text();
     image_fingerprints();
