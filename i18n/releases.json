@@ -1,4 +1,20 @@
 {
+  "Au plus grand texte, les écrans ne se chevauchent plus et les mots ne se coupent plus.": {
+    "en": "At the largest text size, screens no longer overlap and words are no longer split.",
+    "es": "Con el texto al máximo, las pantallas ya no se solapan y las palabras ya no se cortan.",
+    "de": "Bei größter Schrift überlappen sich die Ansichten nicht mehr, und Wörter werden nicht mehr getrennt.",
+    "he": "בגודל הטקסט הגדול ביותר, המסכים כבר לא חופפים והמילים כבר לא נחתכות.",
+    "ja": "最大の文字サイズでも、画面が重ならず、語が途中で切れません。",
+    "zh-Hans": "在最大字号下，界面不再重叠，词语不再被拆开。"
+  },
+  "Ce qui est nouveau": {
+    "en": "What is new",
+    "es": "Lo nuevo",
+    "de": "Was neu ist",
+    "he": "מה חדש",
+    "ja": "新しい内容",
+    "zh-Hans": "有哪些新内容"
+  },
   "Chaque son a sa tuile, sur une vraie page de lecture.": {
     "en": "Each sound has its own tile, on a real reading page.",
     "es": "Cada sonido tiene su propia tarjeta, en una verdadera página de lectura.",
@@ -135,6 +151,14 @@
     "ja": "より確実にアプリに届くようになりました。",
     "zh-Hans": "现在能更可靠地送达应用。"
   },
+  "Fiches et ḥuqqot récentes sont marquées un mois, et un écran « Nouveautés » suit la mise à jour, avec un lien vers l’historique.": {
+    "en": "Recent entries and ḥuqqot are marked for a month, and a “What's New” screen follows the update, with a link to the history.",
+    "es": "Las fichas y ḥuqqot recientes quedan marcadas durante un mes, y tras la actualización aparece una pantalla «Novedades», con un enlace al historial.",
+    "de": "Neue Einträge und Ḥuqqot sind einen Monat lang gekennzeichnet, und nach dem Update erscheint der Bildschirm „Neuigkeiten“ mit einem Link zum Versionsverlauf.",
+    "he": "ערכים וחקות חדשים מסומנים במשך חודש, ואחרי העדכון מופיע מסך „מה חדש“ עם קישור להיסטוריה.",
+    "ja": "新しい項目とフッコートには1か月間印が付き、更新後には履歴へのリンクを備えた「新機能」画面が表示されます。",
+    "zh-Hans": "新的词条和胡科特会标记一个月，更新后出现“新功能”页面，并附历史记录链接。"
+  },
   "Grands caractères": {
     "en": "Large text",
     "es": "Texto grande",
@@ -174,6 +198,14 @@
     "he": "אפשר להבחין ביניהם גם בלי צבע.",
     "ja": "色に頼らなくても見分けられます。",
     "zh-Hans": "不依靠颜色也能区分。"
+  },
+  "Ils se suivent : Bible, Ḥuqqot, Récents, Lexique. Un onglet de lecture fermé par erreur se rattrape avec « Annuler », sur iPhone et iPad.": {
+    "en": "They now run: Bible, Ḥuqqot, Recents, Lexicon. A reading tab closed by mistake comes back with “Undo”, on iPhone and iPad.",
+    "es": "Van en este orden: Biblia, Ḥuqqot, Recientes, Léxico. Una pestaña de lectura cerrada por error se recupera con «Deshacer», en iPhone y iPad.",
+    "de": "Sie folgen so: Bibel, Ḥuqqot, Zuletzt, Lexikon. Ein versehentlich geschlossener Lese-Tab lässt sich auf iPhone und iPad mit „Widerrufen“ zurückholen.",
+    "he": "הסדר שלהן: תנ״ך, חקות, אחרונים, מילון. לשונית קריאה שנסגרה בטעות חוזרת בלחיצה על „ביטול“, ב־iPhone וב־iPad.",
+    "ja": "並び順は、聖書、フッコート、最近、辞典です。iPhoneとiPadでは、誤って閉じた読書タブを「取り消す」で戻せます。",
+    "zh-Hans": "顺序为：圣经、胡科特、最近、词典。在 iPhone 和 iPad 上，误关的阅读标签页可用“撤销”找回。"
   },
   "Ils sont tous nommés, rangés dans leurs ensembles.": {
     "en": "They are all named, arranged in their collections.",
@@ -223,6 +255,14 @@
     "ja": "項目全体を1枚の画像に",
     "zh-Hans": "一张截图保存整个词条"
   },
+  "La page entière": {
+    "en": "The whole page",
+    "es": "La página entera",
+    "de": "Die ganze Seite",
+    "he": "העמוד כולו",
+    "ja": "ページ全体",
+    "zh-Hans": "整页"
+  },
   "La page est resserrée, au lieu de s’étirer d’un bord à l’autre.": {
     "en": "The page is narrower, instead of stretching from edge to edge.",
     "es": "La página es más estrecha, en vez de extenderse de borde a borde.",
@@ -262,6 +302,14 @@
     "he": "המילון",
     "ja": "辞典",
     "zh-Hans": "词典"
+  },
+  "Le Lexique grec et ses filtres": {
+    "en": "The Greek Lexicon and its filters",
+    "es": "El Léxico griego y sus filtros",
+    "de": "Das griechische Lexikon und seine Filter",
+    "he": "המילון היווני ומסנניו",
+    "ja": "ギリシア語辞典と絞り込み",
+    "zh-Hans": "希腊语词典及其筛选"
   },
   "Le Lexique parle grec": {
     "en": "The Lexicon speaks Greek",
@@ -375,6 +423,14 @@
     "ja": "辞典の項目、金色の語、発音のページは、翻訳がある場合は表示言語に従います。",
     "zh-Hans": "词典词条、金色词语和发音页面在有译文时使用界面语言。"
   },
+  "Les mots s’ouvrent": {
+    "en": "Words now open",
+    "es": "Las palabras se abren",
+    "de": "Wörter lassen sich öffnen",
+    "he": "המילים נפתחות",
+    "ja": "語が開けます",
+    "zh-Hans": "词语可以点开"
+  },
   "Les noms propres": {
     "en": "Proper names",
     "es": "Los nombres propios",
@@ -390,6 +446,14 @@
     "he": "התראות",
     "ja": "通知",
     "zh-Hans": "通知"
+  },
+  "Les onglets": {
+    "en": "The tabs",
+    "es": "Las pestañas",
+    "de": "Die Tabs",
+    "he": "הלשוניות",
+    "ja": "タブ",
+    "zh-Hans": "标签页"
   },
   "Les parutions": {
     "en": "New releases",
@@ -535,6 +599,14 @@
     "ja": "プロフィールとハイライト",
     "zh-Hans": "个人资料和标记"
   },
+  "Près de cinq mille mots du Nouveau Testament ont leur fiche ; on trie par langue, par sorte de mot et par thème.": {
+    "en": "Nearly five thousand words of the New Testament have their own entry; sort by language, kind of word and theme.",
+    "es": "Casi cinco mil palabras del Nuevo Testamento tienen su ficha; se ordenan por idioma, clase de palabra y tema.",
+    "de": "Fast fünftausend Wörter des Neuen Testaments haben ihren eigenen Eintrag; sortiert wird nach Sprache, Wortart und Thema.",
+    "he": "כמעט חמשת אלפים מילים מהברית החדשה קיבלו ערך משלהן; אפשר למיין לפי שפה, סוג מילה ונושא.",
+    "ja": "新約聖書のおよそ5000語にそれぞれの項目があり、言語・語の種類・テーマで並べ替えられます。",
+    "zh-Hans": "新约中近五千个词有了各自的词条；可按语言、词类和主题排序。"
+  },
   "Près de cinq mille mots du Nouveau Testament ont leur fiche.": {
     "en": "Nearly five thousand words of the New Testament have their own entry.",
     "es": "Casi cinco mil palabras del Nuevo Testamento tienen su ficha.",
@@ -574,6 +646,14 @@
     "he": "בלי הביאורים, השורות כבר לא נשברות באמצע משפט.",
     "ja": "注解を非表示にしても、文の途中で改行されなくなりました。",
     "zh-Hans": "关闭注释后，行不再在句子中间断开。"
+  },
+  "Sans les gloses, on ne va à la ligne qu’entre deux phrases.": {
+    "en": "Without the glosses, lines break only between sentences.",
+    "es": "Sin las glosas, solo se salta de línea entre dos frases.",
+    "de": "Ohne die Glossen wird nur zwischen zwei Sätzen eine neue Zeile begonnen.",
+    "he": "בלי הביאורים, שורה חדשה מתחילה רק בין משפטים.",
+    "ja": "注解を非表示にすると、改行は文と文の間だけになります。",
+    "zh-Hans": "关闭注释后，只在句子之间换行。"
   },
   "Sept langues d’interface": {
     "en": "Seven interface languages",
@@ -630,6 +710,14 @@
     "he": "ב־iPhone וב־iPad, צילום מסך יכול לכלול את הערך כולו, גם את מה שמחוץ למסך.",
     "ja": "iPhoneとiPadでは、画面に収まらない部分も含めて項目全体をスクリーンショットにできます。",
     "zh-Hans": "在 iPhone 和 iPad 上，截屏可以包含整个词条，连超出屏幕的部分也在内。"
+  },
+  "Sur iPhone et iPad, une capture d’écran peut prendre toute une fiche ou toute une ḥuqqah.": {
+    "en": "On iPhone and iPad, a screenshot can take a whole entry or a whole ḥuqqah.",
+    "es": "En iPhone y iPad, una captura de pantalla puede recoger una ficha entera o una ḥuqqah entera.",
+    "de": "Auf iPhone und iPad kann ein Bildschirmfoto einen ganzen Eintrag oder eine ganze Ḥuqqah erfassen.",
+    "he": "ב־iPhone וב־iPad, צילום מסך יכול לכלול ערך שלם או חוקה שלמה.",
+    "ja": "iPhoneとiPadでは、項目やフッカー全体をスクリーンショットにできます。",
+    "zh-Hans": "在 iPhone 和 iPad 上，截屏可以包含整个词条或整篇胡科特。"
   },
   "Surlignages": {
     "en": "Highlights",
@@ -711,6 +799,14 @@
     "ja": "索引から目的の語へ直接移動できます。",
     "zh-Hans": "按字母索引直达某个词。"
   },
+  "Un mot doré d’une ḥuqqah ou un mot grec cité dans le texte mène à sa fiche.": {
+    "en": "A golden word in a ḥuqqah, or a Greek word cited in the text, leads to its entry.",
+    "es": "Una palabra dorada de una ḥuqqah o una palabra griega citada en el texto lleva a su ficha.",
+    "de": "Ein goldenes Wort in einer Ḥuqqah oder ein im Text zitiertes griechisches Wort führt zu seinem Eintrag.",
+    "he": "מילה מוזהבת בחוקה, או מילה יוונית המצוטטת בטקסט, מובילה לערך שלה.",
+    "ja": "フッカーの金色の語や、本文に引用されたギリシア語から、その項目へ移動できます。",
+    "zh-Hans": "胡科特中的金色词语或正文引用的希腊词，都可通向其词条。"
+  },
   "Un profil": {
     "en": "A profile",
     "es": "Un perfil",
@@ -775,6 +871,14 @@
     "ja": "より柔軟な検索",
     "zh-Hans": "更宽容的搜索"
   },
+  "Une réponse perdue ne vous déconnecte plus ; si la session est vraiment finie, l’app le dit.": {
+    "en": "A lost response no longer signs you out; if the session has truly ended, the app says so.",
+    "es": "Una respuesta perdida ya no cierra su sesión; si la sesión ha terminado de verdad, la aplicación lo dice.",
+    "de": "Eine verlorene Antwort meldet Sie nicht mehr ab; ist die Sitzung wirklich beendet, sagt es die App.",
+    "he": "תשובה שאבדה כבר לא מנתקת אתכם; אם ההתחברות באמת הסתיימה, האפליקציה אומרת זאת.",
+    "ja": "応答が失われてもサインアウトされません。セッションが本当に終了した場合は、アプリが知らせます。",
+    "zh-Hans": "响应丢失不再使您退出登录；若会话确实已结束，应用会告知。"
+  },
   "Une transcription n’est plus coupée en fin de ligne.": {
     "en": "A transliteration is no longer split at the end of a line.",
     "es": "Una transliteración ya no se corta al final de la línea.",
@@ -806,6 +910,14 @@
     "he": "כל הסימונים שלכם מרוכזים במקום אחד.",
     "ja": "ハイライトが一か所にまとまります。",
     "zh-Hans": "您的标记集中在一处。"
+  },
+  "Votre compte": {
+    "en": "Your account",
+    "es": "Su cuenta",
+    "de": "Ihr Konto",
+    "he": "החשבון שלכם",
+    "ja": "アカウント",
+    "zh-Hans": "您的账户"
   },
   "Votre nom d’usage": {
     "en": "Your username",
