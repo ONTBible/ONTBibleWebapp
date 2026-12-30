@@ -14547,3 +14547,21 @@ Le codex écrit certaines lettres hors du gabarit ordinaire : le ע et le ד de 
 | `ONTBibleTranslation` | fait. `eprouver-les-sources.py` refuse une autre valeur |
 | `ONTBibleApp` | l'import est fait ; restent le pipeline puis l'affichage (app #1093), sans urgence, après le lexique grec |
 | `ONTBibleWebapp` | rien. Le site n'affiche pas les témoins |
+
+## 30 décembre 2026 — le lexique grec arrive, et les fiches disent leur nature
+
+**Ce qui traverse** : les 4 952 mots du Nouveau Testament ont chacun leur fiche,
+dans `lexique/grec/<clé>.md`. Décision de l'auteur du 25 décembre : un lexique
+grec aussi complet que l'hébreu.
+
+| point | ce que ça engage |
+|---|---|
+| le lexique grec | le site le lit (site #502) ; le corpus des apps, bâti par le pipeline d'`app-store`, sort identique avec `lexique/grec/` seul |
+| `natures` et `theme` (app #1109, #1112, #1114 ; site #504 et #506) | un pipeline ancien imprime la ligne « Nature : … » telle quelle au bas des fiches : elle part donc dans une **seconde fusion**, quand le pipeline neuf aura atteint `app-store` |
+| « Noms de YHWH » | le Nom s'écrit YHWH, jamais « l'Éternel », sauf quand on parle de ce mot-là |
+| les comptes | le site compte les fiches hébraïques et grecques à part (site #508) |
+
+Les fiches grecques traduites attendent sur `traductions-essai`, sous
+`traductions/<langue>/lexique/grec/` ; le pipeline ne les lit pas encore
+(app #1125). Les tables mot → fiche (`sources/fiches-grecques/`) viendront avec
+les fiches « une par personne ».
