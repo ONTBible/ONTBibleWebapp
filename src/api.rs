@@ -1533,3 +1533,98 @@ pub async fn save_my_profile(
         .await
         .is_ok())
 }
+
+// ─────────────────────────── les mises à jour ────────────────────────────────
+
+/// One thing a version brought, in the reader's language when translated.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HighlightDto {
+    pub title: String,
+    pub text: String,
+    /// The words are French, because no translation exists yet.
+    pub french: bool,
+}
+
+/// One version of the app, as the updates page shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReleaseDto {
+    pub channel: crate::domain::release::Channel,
+    pub version: String,
+    pub date: Option<(u16, u8, u8)>,
+    pub platforms: Vec<crate::domain::release::Platform>,
+    pub highlights: Vec<HighlightDto>,
+    /// A beta delivery whose version is now on the App Store.
+    pub released: bool,
+}
+
+/// The app's versions, newest first. `column` is the translation to read:
+/// `None` for French.
+///
+/// A version written in advance for the App Store is left out until Apple has
+/// it on sale.
+#[server(prefix = "/api", endpoint = "releases")]
+pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, ServerFnError> {
+    use crate::domain::release::{standing, version_key, Delivery, Standing};
+    use crate::infrastructure::releases::{store_version, RELEASES};
+
+    let deliveries: Vec<Delivery<'static>> = RELEASES
+        .iter()
+        .map(|r| Delivery {
+            channel: r.channel,
+            version: r.version,
+            date: r.date,
+        })
+        .collect();
+    let store = if deliveries.is_empty() {
+        None
+    } else {
+        store_version().await
+    };
+
+    let mut list: Vec<ReleaseDto> = RELEASES
+        .iter()
+        .zip(&deliveries)
+        .filter_map(|(release, delivery)| {
+            let (date, released) = match standing(*delivery, &deliveries, store.as_ref()) {
+                Standing::Released(date) => (date, true),
+                Standing::TestedThenReleased(date) => (Some(date), true),
+                Standing::InTesting(date) => (Some(date), false),
+                Standing::NotYetOnSale => return None,
+            };
+            let highlights = release
+                .highlights
+                .iter()
+                .map(|h| {
+                    let title = column.and_then(|c| h.titles.get(c).copied().flatten());
+                    let text = column.and_then(|c| h.texts.get(c).copied().flatten());
+                    // Both or neither: a card never mixes two languages.
+                    match title.zip(text) {
+                        Some((title, text)) => HighlightDto {
+                            title: title.to_string(),
+                            text: text.to_string(),
+                            french: false,
+                        },
+                        None => HighlightDto {
+                            title: h.title.to_string(),
+                            text: h.text.to_string(),
+                            french: true,
+                        },
+                    }
+                })
+                .collect();
+            Some(ReleaseDto {
+                channel: release.channel,
+                version: release.version.to_string(),
+                date,
+                platforms: release.platforms.to_vec(),
+                highlights,
+                released,
+            })
+        })
+        .collect();
+
+    list.sort_by(|a, b| {
+        (version_key(&b.version), b.date).cmp(&(version_key(&a.version), a.date))
+    });
+    Ok(list)
+}

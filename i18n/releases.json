@@ -1,0 +1,842 @@
+{
+  "Chaque son a sa tuile, sur une vraie page de lecture.": {
+    "en": "Each sound has its own tile, on a real reading page.",
+    "es": "Cada sonido tiene su propia tarjeta, en una verdadera página de lectura.",
+    "de": "Jeder Laut hat seine eigene Kachel, auf einer richtigen Leseseite.",
+    "he": "לכל צליל אריח משלו, בעמוד קריאה של ממש.",
+    "ja": "音ごとのタイルが、本格的な読書ページに並びます。",
+    "zh-Hans": "每个音都有自己的卡片，置于真正的阅读页面上。"
+  },
+  "Choisir un verset": {
+    "en": "Choosing a verse",
+    "es": "Elegir un versículo",
+    "de": "Einen Vers auswählen",
+    "he": "בחירת פסוק",
+    "ja": "節の選択",
+    "zh-Hans": "选择经节"
+  },
+  "Choisissez un @ à vous, vérifié pendant que vous l’écrivez.": {
+    "en": "Choose an @ of your own, checked as you type.",
+    "es": "Elija una @ propia, comprobada mientras la escribe.",
+    "de": "Wählen Sie ein eigenes @, das schon beim Tippen geprüft wird.",
+    "he": "בחרו @ משלכם, שנבדק תוך כדי הקלדה.",
+    "ja": "自分だけの@名を選べます。入力中に確認されます。",
+    "zh-Hans": "选择专属于您的 @ 名称，输入时即时校验。"
+  },
+  "Comptes liés": {
+    "en": "Linked accounts",
+    "es": "Cuentas vinculadas",
+    "de": "Verknüpfte Konten",
+    "he": "חשבונות מקושרים",
+    "ja": "連携アカウント",
+    "zh-Hans": "已关联的账户"
+  },
+  "Corrections": {
+    "en": "Fixes",
+    "es": "Correcciones",
+    "de": "Korrekturen",
+    "he": "תיקונים",
+    "ja": "修正",
+    "zh-Hans": "修正"
+  },
+  "Corrections du corpus": {
+    "en": "Corpus corrections",
+    "es": "Correcciones del corpus",
+    "de": "Korrekturen am Korpus",
+    "he": "תיקונים בקורפוס",
+    "ja": "本文の訂正",
+    "zh-Hans": "语料修订"
+  },
+  "Dans votre langue": {
+    "en": "In your language",
+    "es": "En su idioma",
+    "de": "In Ihrer Sprache",
+    "he": "בשפתכם",
+    "ja": "お使いの言語で",
+    "zh-Hans": "用您的语言"
+  },
+  "Depuis le widget, il mène à sa place dans le texte.": {
+    "en": "From the widget, it leads to its place in the text.",
+    "es": "Desde el widget, lleva a su lugar en el texto.",
+    "de": "Vom Widget aus führt er zu seiner Stelle im Text.",
+    "he": "מהווידג׳ט הוא מוביל אל מקומו בטקסט.",
+    "ja": "ウィジェットから本文の該当箇所へ移動します。",
+    "zh-Hans": "从小组件点入即可到达它在正文中的位置。"
+  },
+  "Des cartes qui s’empilent, et une page de lecture en plein écran.": {
+    "en": "Stacking cards, and a full-screen reading page.",
+    "es": "Tarjetas que se apilan y una página de lectura a pantalla completa.",
+    "de": "Karten, die sich stapeln, und eine Leseseite im Vollbild.",
+    "he": "כרטיסים הנערמים זה על זה ועמוד קריאה במסך מלא.",
+    "ja": "重なるカードと、全画面の読書ページ。",
+    "zh-Hans": "层叠的卡片和全屏阅读页面。"
+  },
+  "Des fiches qui expliquent": {
+    "en": "Entries that explain",
+    "es": "Fichas que explican",
+    "de": "Einträge, die erklären",
+    "he": "ערכים שמסבירים",
+    "ja": "説明する項目",
+    "zh-Hans": "会解释的词条"
+  },
+  "Des filtres pour le Lexique": {
+    "en": "Filters for the Lexicon",
+    "es": "Filtros para el Léxico",
+    "de": "Filter für das Lexikon",
+    "he": "מסננים למילון",
+    "ja": "辞典の絞り込み",
+    "zh-Hans": "词典筛选"
+  },
+  "Des groupes dans Récents": {
+    "en": "Groups in Recents",
+    "es": "Grupos en Recientes",
+    "de": "Gruppen in „Zuletzt“",
+    "he": "קבוצות ב„אחרונים“",
+    "ja": "「最近」にグループ",
+    "zh-Hans": "“最近”中的分组"
+  },
+  "Des messages clairs": {
+    "en": "Clear messages",
+    "es": "Mensajes claros",
+    "de": "Klare Meldungen",
+    "he": "הודעות ברורות",
+    "ja": "わかりやすいメッセージ",
+    "zh-Hans": "清晰的提示"
+  },
+  "Des mises à jour plus sûres": {
+    "en": "Safer updates",
+    "es": "Actualizaciones más seguras",
+    "de": "Sicherere Aktualisierungen",
+    "he": "עדכונים בטוחים יותר",
+    "ja": "より安全な更新",
+    "zh-Hans": "更可靠的更新"
+  },
+  "Des raccourcis": {
+    "en": "Shortcuts",
+    "es": "Atajos",
+    "de": "Schnellaktionen",
+    "he": "קיצורי דרך",
+    "ja": "ショートカット",
+    "zh-Hans": "快捷操作"
+  },
+  "D’un appareil à l’autre": {
+    "en": "From one device to another",
+    "es": "De un dispositivo a otro",
+    "de": "Von Gerät zu Gerät",
+    "he": "ממכשיר למכשיר",
+    "ja": "端末をまたいで",
+    "zh-Hans": "跨设备同步"
+  },
+  "Elles arrivent plus sûrement dans l’app.": {
+    "en": "They now reach the app more reliably.",
+    "es": "Ahora llegan a la aplicación de forma más segura.",
+    "de": "Sie kommen zuverlässiger in der App an.",
+    "he": "הם מגיעים לאפליקציה בצורה אמינה יותר.",
+    "ja": "より確実にアプリに届くようになりました。",
+    "zh-Hans": "现在能更可靠地送达应用。"
+  },
+  "Grands caractères": {
+    "en": "Large text",
+    "es": "Texto grande",
+    "de": "Große Schrift",
+    "he": "טקסט גדול",
+    "ja": "大きな文字",
+    "zh-Hans": "大字体"
+  },
+  "Hors ligne": {
+    "en": "Offline",
+    "es": "Sin conexión",
+    "de": "Offline",
+    "he": "במצב לא מקוון",
+    "ja": "オフライン",
+    "zh-Hans": "离线"
+  },
+  "Il passe d’un appareil à l’autre avec votre compte.": {
+    "en": "It moves from one device to another with your account.",
+    "es": "Pasa de un dispositivo a otro con su cuenta.",
+    "de": "Es wandert mit Ihrem Konto von Gerät zu Gerät.",
+    "he": "הוא עובר ממכשיר למכשיר יחד עם החשבון.",
+    "ja": "アカウントとともに端末間で引き継がれます。",
+    "zh-Hans": "它随您的账户在设备间同步。"
+  },
+  "Ils montent vers votre compte sans qu’on le demande.": {
+    "en": "They are sent to your account without your having to ask.",
+    "es": "Suben a su cuenta sin que haya que pedirlo.",
+    "de": "Sie werden ohne Zutun in Ihr Konto übertragen.",
+    "he": "הם נשמרים בחשבון בלי שתצטרכו לבקש.",
+    "ja": "操作しなくてもアカウントに保存されます。",
+    "zh-Hans": "无需手动操作即可上传到您的账户。"
+  },
+  "Ils se distinguent aussi sans la couleur.": {
+    "en": "They can now be told apart without colour too.",
+    "es": "Ahora se distinguen también sin el color.",
+    "de": "Sie lassen sich auch ohne Farbe unterscheiden.",
+    "he": "אפשר להבחין ביניהם גם בלי צבע.",
+    "ja": "色に頼らなくても見分けられます。",
+    "zh-Hans": "不依靠颜色也能区分。"
+  },
+  "Ils sont tous nommés, rangés dans leurs ensembles.": {
+    "en": "They are all named, arranged in their collections.",
+    "es": "Todos están nombrados y ordenados en sus conjuntos.",
+    "de": "Alle sind benannt und in ihre Sammlungen eingeordnet.",
+    "he": "כולם מופיעים בשמם, מסודרים לפי חטיבותיהם.",
+    "ja": "すべての書名が、区分ごとに整理されています。",
+    "zh-Hans": "全部列出名称，并按集合归类。"
+  },
+  "Japonais et chinois": {
+    "en": "Japanese and Chinese",
+    "es": "Japonés y chino",
+    "de": "Japanisch und Chinesisch",
+    "he": "יפנית וסינית",
+    "ja": "日本語と中国語",
+    "zh-Hans": "日语和中文"
+  },
+  "La Bible ONT arrive sur Mac": {
+    "en": "La Bible ONT comes to Mac",
+    "es": "La Bible ONT llega a Mac",
+    "de": "La Bible ONT kommt auf den Mac",
+    "he": "La Bible ONT מגיעה ל־Mac",
+    "ja": "La Bible ONTがMacに登場",
+    "zh-Hans": "La Bible ONT 登陆 Mac"
+  },
+  "La Bible ONT arrive sur l’App Store : le texte à trois niveaux, le Lexique et vos surlignages.": {
+    "en": "La Bible ONT arrives on the App Store: the three-level text, the Lexicon and your highlights.",
+    "es": "La Bible ONT llega al App Store: el texto en tres niveles, el Léxico y sus resaltados.",
+    "de": "La Bible ONT erscheint im App Store: der Text auf drei Ebenen, das Lexikon und Ihre Markierungen.",
+    "he": "La Bible ONT מגיעה ל־App Store: הטקסט בשלוש רמות, המילון והסימונים שלכם.",
+    "ja": "La Bible ONTがApp Storeに登場。3層の本文、辞典、ハイライトを備えています。",
+    "zh-Hans": "La Bible ONT 上架 App Store：三层经文、词典和您的标记。"
+  },
+  "La barre se range sur le côté, avec les livres déjà écrits.": {
+    "en": "The bar sits on the side, with the books already written.",
+    "es": "La barra se coloca al lado, con los libros ya escritos.",
+    "de": "Die Leiste liegt an der Seite, mit den bereits geschriebenen Büchern.",
+    "he": "הסרגל נמצא בצד, עם הספרים שכבר נכתבו.",
+    "ja": "バーは横に配置され、執筆済みの書が並びます。",
+    "zh-Hans": "工具栏移到侧边，列出已经写成的书卷。"
+  },
+  "La fiche entière en une capture": {
+    "en": "The whole entry in one screenshot",
+    "es": "La ficha entera en una captura",
+    "de": "Der ganze Eintrag in einem Bildschirmfoto",
+    "he": "כל הערך בצילום מסך אחד",
+    "ja": "項目全体を1枚の画像に",
+    "zh-Hans": "一张截图保存整个词条"
+  },
+  "La page est resserrée, au lieu de s’étirer d’un bord à l’autre.": {
+    "en": "The page is narrower, instead of stretching from edge to edge.",
+    "es": "La página es más estrecha, en vez de extenderse de borde a borde.",
+    "de": "Die Seite ist schmaler gesetzt, statt von Rand zu Rand zu laufen.",
+    "he": "העמוד צר יותר, במקום להימתח מקצה לקצה.",
+    "ja": "画面の端から端まで広げず、読みやすい幅に整えました。",
+    "zh-Hans": "页面收窄，不再从一边铺到另一边。"
+  },
+  "La page ne se recompose plus au moment où l’on sélectionne un verset.": {
+    "en": "The page no longer reflows when you select a verse.",
+    "es": "La página ya no se recompone al seleccionar un versículo.",
+    "de": "Die Seite wird beim Auswählen eines Verses nicht mehr neu umbrochen.",
+    "he": "העמוד כבר לא מסתדר מחדש כשבוחרים פסוק.",
+    "ja": "節を選択してもページが組み直されなくなりました。",
+    "zh-Hans": "选择经节时页面不再重新排版。"
+  },
+  "La première version": {
+    "en": "The first version",
+    "es": "La primera versión",
+    "de": "Die erste Version",
+    "he": "הגרסה הראשונה",
+    "ja": "最初のバージョン",
+    "zh-Hans": "首个版本"
+  },
+  "La prononciation, repensée": {
+    "en": "Pronunciation, rethought",
+    "es": "La pronunciación, replanteada",
+    "de": "Die Aussprache, neu gedacht",
+    "he": "ההגייה, בעיצוב חדש",
+    "ja": "発音ページを一新",
+    "zh-Hans": "发音页面焕新"
+  },
+  "Le Lexique": {
+    "en": "The Lexicon",
+    "es": "El Léxico",
+    "de": "Das Lexikon",
+    "he": "המילון",
+    "ja": "辞典",
+    "zh-Hans": "词典"
+  },
+  "Le Lexique parle grec": {
+    "en": "The Lexicon speaks Greek",
+    "es": "El Léxico habla griego",
+    "de": "Das Lexikon spricht Griechisch",
+    "he": "המילון מדבר יוונית",
+    "ja": "辞典がギリシア語に対応",
+    "zh-Hans": "词典收录希腊语"
+  },
+  "Le corpus et les langues sources s’installent entièrement ou pas du tout.": {
+    "en": "The corpus and the source languages install completely or not at all.",
+    "es": "El corpus y las lenguas originales se instalan por completo o no se instalan.",
+    "de": "Korpus und Ursprachen werden ganz oder gar nicht installiert.",
+    "he": "הקורפוס ושפות המקור מותקנים במלואם או בכלל לא.",
+    "ja": "本文と原語データは、完全にインストールされるか、まったくされないかのどちらかです。",
+    "zh-Hans": "语料库和原文语言要么完整安装，要么完全不安装。"
+  },
+  "Le corpus se met à jour tout seul.": {
+    "en": "The corpus updates itself.",
+    "es": "El corpus se actualiza solo.",
+    "de": "Der Korpus aktualisiert sich von selbst.",
+    "he": "הקורפוס מתעדכן מעצמו.",
+    "ja": "本文は自動で更新されます。",
+    "zh-Hans": "语料库自动更新。"
+  },
+  "Le corpus suit les corrections du chantier, et l’affichage des trois niveaux est corrigé.": {
+    "en": "The corpus follows the latest corrections, and the display of the three levels is fixed.",
+    "es": "El corpus recoge las correcciones de la obra en curso, y se ha corregido la presentación de los tres niveles.",
+    "de": "Der Korpus übernimmt die laufenden Korrekturen, und die Darstellung der drei Ebenen ist berichtigt.",
+    "he": "הקורפוס כולל את התיקונים האחרונים, ותצוגת שלוש הרמות תוקנה.",
+    "ja": "本文に最新の訂正を反映し、3層の表示を修正しました。",
+    "zh-Hans": "语料库纳入最新修订，三层内容的显示已修复。"
+  },
+  "Le même corpus, la même lecture à trois niveaux, hors ligne.": {
+    "en": "The same corpus, the same three-level reading, offline.",
+    "es": "El mismo corpus, la misma lectura en tres niveles, sin conexión.",
+    "de": "Derselbe Korpus, dasselbe Lesen auf drei Ebenen, offline.",
+    "he": "אותו קורפוס, אותה קריאה בשלוש רמות, גם ללא רשת.",
+    "ja": "同じ本文、同じ3層の読み方を、オフラインで。",
+    "zh-Hans": "同样的语料、同样的三层阅读，离线可用。"
+  },
+  "Le nom fourni par Apple n’écrase plus celui que vous avez choisi.": {
+    "en": "The name supplied by Apple no longer overwrites the one you chose.",
+    "es": "El nombre que da Apple ya no sustituye al que usted eligió.",
+    "de": "Der von Apple gelieferte Name überschreibt nicht mehr den, den Sie gewählt haben.",
+    "he": "השם שמספקת Apple כבר לא מחליף את השם שבחרתם.",
+    "ja": "Appleから提供される名前が、ご自身で選んだ名前を上書きしなくなりました。",
+    "zh-Hans": "Apple 提供的姓名不再覆盖您自己选择的名字。"
+  },
+  "Le retour et le titre sont dans la barre de la fenêtre, et les pages se succèdent avec du mouvement.": {
+    "en": "Back and the title sit in the window bar, and pages now move as they follow one another.",
+    "es": "El botón de volver y el título están en la barra de la ventana, y las páginas se suceden con movimiento.",
+    "de": "Zurück und Titel stehen in der Fensterleiste, und die Seiten wechseln mit Bewegung.",
+    "he": "כפתור החזרה והכותרת נמצאים בסרגל החלון, והדפים מתחלפים בתנועה.",
+    "ja": "戻るボタンとタイトルはウインドウのバーに置かれ、ページは動きを伴って切り替わります。",
+    "zh-Hans": "返回按钮和标题位于窗口栏中，页面切换带有动画。"
+  },
+  "Le texte ne grandit plus deux fois quand on agrandit la police du système.": {
+    "en": "Text is no longer enlarged twice when you increase the system font.",
+    "es": "El texto ya no se agranda dos veces al aumentar la letra del sistema.",
+    "de": "Der Text wird nicht mehr doppelt vergrößert, wenn man die Systemschrift vergrößert.",
+    "he": "הטקסט כבר לא מוגדל פעמיים כשמגדילים את גופן המערכת.",
+    "ja": "システムの文字を大きくしても、本文が二重に拡大されなくなりました。",
+    "zh-Hans": "调大系统字体时，文字不再被放大两次。"
+  },
+  "Le texte suit ses paragraphes, et l’on choisit la police de l’hébreu.": {
+    "en": "The text follows its paragraphs, and you choose the Hebrew typeface.",
+    "es": "El texto sigue sus párrafos, y se elige la tipografía del hebreo.",
+    "de": "Der Text folgt seinen Absätzen, und man wählt die Schrift für das Hebräische.",
+    "he": "הטקסט מסודר לפי פסקאותיו, ואפשר לבחור את הגופן העברי.",
+    "ja": "本文は段落に沿って表示され、ヘブライ語の書体を選べます。",
+    "zh-Hans": "正文按段落排版，并可选择希伯来文字体。"
+  },
+  "Le verset du jour": {
+    "en": "The verse of the day",
+    "es": "El versículo del día",
+    "de": "Der Vers des Tages",
+    "he": "פסוק היום",
+    "ja": "今日の聖句",
+    "zh-Hans": "每日经文"
+  },
+  "Le verset d’origine": {
+    "en": "The original verse",
+    "es": "El versículo original",
+    "de": "Der Originalvers",
+    "he": "הפסוק במקור",
+    "ja": "原文の節",
+    "zh-Hans": "原文经节"
+  },
+  "Les Shemot ont leur fiche.": {
+    "en": "The Shemot have their entries.",
+    "es": "Los Shemot tienen su ficha.",
+    "de": "Die Shemot haben ihre Einträge.",
+    "he": "לשמות יש ערכים משלהם.",
+    "ja": "シェモートにそれぞれの項目ができました。",
+    "zh-Hans": "谢莫特有了各自的词条。"
+  },
+  "Les cartes de mots s’agrandissent et se suivent d’un seul mouvement.": {
+    "en": "Word cards enlarge and follow one another in a single motion.",
+    "es": "Las tarjetas de palabras se amplían y se suceden en un solo movimiento.",
+    "de": "Die Wortkarten vergrößern sich und folgen in einer einzigen Bewegung aufeinander.",
+    "he": "כרטיסי המילים מתרחבים ומתחלפים בתנועה אחת.",
+    "ja": "単語カードは拡大し、ひと続きの動きで切り替わります。",
+    "zh-Hans": "单词卡片放大，并以一个连贯动作依次切换。"
+  },
+  "Les fiches du Lexique, les mots dorés et la page de prononciation suivent la langue de l’interface, quand la traduction existe.": {
+    "en": "Lexicon entries, the golden words and the pronunciation page follow the interface language, when a translation exists.",
+    "es": "Las fichas del Léxico, las palabras doradas y la página de pronunciación siguen el idioma de la interfaz, cuando existe la traducción.",
+    "de": "Die Lexikoneinträge, die goldenen Wörter und die Ausspracheseite folgen der Oberflächensprache, wenn es eine Übersetzung gibt.",
+    "he": "ערכי המילון, המילים המוזהבות ועמוד ההגייה מוצגים בשפת הממשק, כשקיים תרגום.",
+    "ja": "辞典の項目、金色の語、発音のページは、翻訳がある場合は表示言語に従います。",
+    "zh-Hans": "词典词条、金色词语和发音页面在有译文时使用界面语言。"
+  },
+  "Les noms propres": {
+    "en": "Proper names",
+    "es": "Los nombres propios",
+    "de": "Eigennamen",
+    "he": "שמות פרטיים",
+    "ja": "固有名詞",
+    "zh-Hans": "专有名词"
+  },
+  "Les notifications": {
+    "en": "Notifications",
+    "es": "Las notificaciones",
+    "de": "Mitteilungen",
+    "he": "התראות",
+    "ja": "通知",
+    "zh-Hans": "通知"
+  },
+  "Les parutions": {
+    "en": "New releases",
+    "es": "Las publicaciones",
+    "de": "Neuerscheinungen",
+    "he": "פרסומים חדשים",
+    "ja": "新着",
+    "zh-Hans": "新内容发布"
+  },
+  "Les renvois bibliques s’ouvrent": {
+    "en": "Bible references now open",
+    "es": "Las referencias bíblicas se abren",
+    "de": "Bibelverweise lassen sich öffnen",
+    "he": "ההפניות המקראיות נפתחות",
+    "ja": "聖書の参照箇所が開けます",
+    "zh-Hans": "经文引用可以打开"
+  },
+  "Les soixante-dix livres": {
+    "en": "The seventy books",
+    "es": "Los setenta libros",
+    "de": "Die siebzig Bücher",
+    "he": "שבעים הספרים",
+    "ja": "70の書",
+    "zh-Hans": "七十卷书"
+  },
+  "Les surlignages et la position de lecture suivent votre compte.": {
+    "en": "Highlights and reading position follow your account.",
+    "es": "Los resaltados y la posición de lectura siguen a su cuenta.",
+    "de": "Markierungen und Leseposition folgen Ihrem Konto.",
+    "he": "הסימונים ומקום הקריאה הולכים עם החשבון.",
+    "ja": "ハイライトと読書位置はアカウントに引き継がれます。",
+    "zh-Hans": "标记和阅读位置随账户同步。"
+  },
+  "Leur hébreu s’affiche dans le Lexique, et leurs passages suivent l’ordre du texte.": {
+    "en": "Their Hebrew appears in the Lexicon, and their passages follow the order of the text.",
+    "es": "Su hebreo aparece en el Léxico, y sus pasajes siguen el orden del texto.",
+    "de": "Ihr Hebräisch erscheint im Lexikon, und ihre Stellen folgen der Reihenfolge des Textes.",
+    "he": "העברית שלהם מוצגת במילון, והמקומות שבהם הם מופיעים מסודרים לפי סדר הטקסט.",
+    "ja": "辞典にヘブライ語が表示され、登場箇所は本文の順に並びます。",
+    "zh-Hans": "词典显示其希伯来文，出现的段落按文本顺序排列。"
+  },
+  "Lire": {
+    "en": "Reading",
+    "es": "Leer",
+    "de": "Lesen",
+    "he": "קריאה",
+    "ja": "読む",
+    "zh-Hans": "阅读"
+  },
+  "Lisible par tous": {
+    "en": "Readable by everyone",
+    "es": "Legible para todos",
+    "de": "Für alle lesbar",
+    "he": "קריא לכולם",
+    "ja": "だれでも読める",
+    "zh-Hans": "人人可读"
+  },
+  "L’app demande l’autorisation au lancement et les montre aussi quand elle est ouverte.": {
+    "en": "The app asks for permission at launch and also shows them while it is open.",
+    "es": "La aplicación pide permiso al iniciarse y las muestra también cuando está abierta.",
+    "de": "Die App fragt beim Start um Erlaubnis und zeigt sie auch an, wenn sie geöffnet ist.",
+    "he": "האפליקציה מבקשת הרשאה בהפעלה ומציגה אותן גם כשהיא פתוחה.",
+    "ja": "起動時に許可を求め、アプリを開いている間も通知を表示します。",
+    "zh-Hans": "应用启动时请求权限，打开时也会显示通知。"
+  },
+  "L’app et le widget suivent la liste du corpus le plus récent.": {
+    "en": "The app and the widget follow the list from the latest corpus.",
+    "es": "La aplicación y el widget siguen la lista del corpus más reciente.",
+    "de": "App und Widget folgen der Liste des neuesten Korpus.",
+    "he": "האפליקציה והווידג׳ט משתמשים ברשימה של הקורפוס העדכני ביותר.",
+    "ja": "アプリとウィジェットは最新の本文のリストに従います。",
+    "zh-Hans": "应用和小组件使用最新语料库的列表。"
+  },
+  "L’app ne se ferme plus quand on touche une notification.": {
+    "en": "The app no longer closes when you tap a notification.",
+    "es": "La aplicación ya no se cierra al tocar una notificación.",
+    "de": "Die App wird nicht mehr beendet, wenn man eine Mitteilung antippt.",
+    "he": "האפליקציה כבר לא נסגרת כשנוגעים בהתראה.",
+    "ja": "通知をタップしてもアプリが終了しなくなりました。",
+    "zh-Hans": "点按通知后应用不再闪退。"
+  },
+  "L’app parle votre langue. Le texte de l’ONT, lui, reste en français.": {
+    "en": "The app speaks your language. The ONT text itself stays in French.",
+    "es": "La aplicación habla su idioma. El texto de la ONT sigue en francés.",
+    "de": "Die App spricht Ihre Sprache. Der Text der ONT bleibt Französisch.",
+    "he": "האפליקציה מדברת בשפתכם. הטקסט של ה־ONT נשאר בצרפתית.",
+    "ja": "アプリはお使いの言語で表示されます。ONTの本文はフランス語のままです。",
+    "zh-Hans": "应用使用您的语言。ONT 正文仍为法语。"
+  },
+  "L’app respecte ce réglage du système.": {
+    "en": "The app honours this system setting.",
+    "es": "La aplicación respeta este ajuste del sistema.",
+    "de": "Die App beachtet diese Systemeinstellung.",
+    "he": "האפליקציה מכבדת את הגדרת המערכת הזו.",
+    "ja": "アプリはこのシステム設定に従います。",
+    "zh-Hans": "应用遵循这一系统设置。"
+  },
+  "L’index et le tri ne tiennent plus compte des signes ʾ, ʿ et ə, comme la recherche.": {
+    "en": "The index and sorting now ignore the signs ʾ, ʿ and ə, as search does.",
+    "es": "El índice y el orden ya no tienen en cuenta los signos ʾ, ʿ y ə, como la búsqueda.",
+    "de": "Index und Sortierung ignorieren jetzt wie die Suche die Zeichen ʾ, ʿ und ə.",
+    "he": "המפתח והמיון מתעלמים מעתה מהסימנים ʾ, ʿ ו־ə, כמו החיפוש.",
+    "ja": "索引と並べ替えは、検索と同じく記号ʾ・ʿ・əを無視します。",
+    "zh-Hans": "索引和排序与搜索一样，不再区分符号 ʾ、ʿ 和 ə。"
+  },
+  "L’onglet Ḥuqqot vide ne blanchit plus la fenêtre.": {
+    "en": "The empty Ḥuqqot tab no longer turns the window white.",
+    "es": "La pestaña Ḥuqqot vacía ya no deja la ventana en blanco.",
+    "de": "Der leere Tab Ḥuqqot färbt das Fenster nicht mehr weiß.",
+    "he": "לשונית חקות הריקה כבר לא מלבינה את החלון.",
+    "ja": "空のフッコートのタブでウインドウが白くならなくなりました。",
+    "zh-Hans": "空白的胡科特标签页不再让窗口变白。"
+  },
+  "Partager": {
+    "en": "Sharing",
+    "es": "Compartir",
+    "de": "Teilen",
+    "he": "שיתוף",
+    "ja": "共有",
+    "zh-Hans": "分享"
+  },
+  "Perdre le réseau ne déconnecte plus de votre compte.": {
+    "en": "Losing the network no longer signs you out of your account.",
+    "es": "Perder la red ya no cierra la sesión de su cuenta.",
+    "de": "Ein Netzausfall meldet Sie nicht mehr von Ihrem Konto ab.",
+    "he": "איבוד הרשת כבר לא מנתק אתכם מהחשבון.",
+    "ja": "通信が切れてもアカウントからサインアウトしなくなりました。",
+    "zh-Hans": "断网不再使您退出账户。"
+  },
+  "Portrait, nom d’usage, nom et présentation pour votre compte.": {
+    "en": "Portrait, username, name and introduction for your account.",
+    "es": "Retrato, nombre de usuario, nombre y presentación para su cuenta.",
+    "de": "Porträt, Benutzername, Name und Vorstellung für Ihr Konto.",
+    "he": "תמונה, שם משתמש, שם והצגה עצמית לחשבון.",
+    "ja": "アカウントに写真、ユーザー名、名前、自己紹介を設定できます。",
+    "zh-Hans": "为账户设置头像、用户名、姓名和简介。"
+  },
+  "Profil et surlignages": {
+    "en": "Profile and highlights",
+    "es": "Perfil y resaltados",
+    "de": "Profil und Markierungen",
+    "he": "פרופיל וסימונים",
+    "ja": "プロフィールとハイライト",
+    "zh-Hans": "个人资料和标记"
+  },
+  "Près de cinq mille mots du Nouveau Testament ont leur fiche.": {
+    "en": "Nearly five thousand words of the New Testament have their own entry.",
+    "es": "Casi cinco mil palabras del Nuevo Testamento tienen su ficha.",
+    "de": "Fast fünftausend Wörter des Neuen Testaments haben ihren eigenen Eintrag.",
+    "he": "כמעט חמשת אלפים מילים מהברית החדשה קיבלו ערך משלהן.",
+    "ja": "新約聖書のおよそ5000語に、それぞれの項目があります。",
+    "zh-Hans": "新约中近五千个词有了各自的词条。"
+  },
+  "Quand quelque chose échoue, l’app dit ce qui s’est passé.": {
+    "en": "When something fails, the app says what happened.",
+    "es": "Cuando algo falla, la aplicación dice qué ha pasado.",
+    "de": "Wenn etwas fehlschlägt, sagt die App, was passiert ist.",
+    "he": "כשמשהו נכשל, האפליקציה אומרת מה קרה.",
+    "ja": "失敗したときは、何が起きたかをアプリが伝えます。",
+    "zh-Hans": "出现问题时，应用会说明发生了什么。"
+  },
+  "Récents en groupes": {
+    "en": "Recents in groups",
+    "es": "Recientes en grupos",
+    "de": "„Zuletzt“ in Gruppen",
+    "he": "„אחרונים“ בקבוצות",
+    "ja": "「最近」をグループ化",
+    "zh-Hans": "“最近”分组"
+  },
+  "Réduire les animations": {
+    "en": "Reduce Motion",
+    "es": "Reducir movimiento",
+    "de": "Bewegung reduzieren",
+    "he": "הפחתת תנועה",
+    "ja": "視差効果を減らす",
+    "zh-Hans": "减弱动态效果"
+  },
+  "Sans les gloses, les lignes ne se coupent plus au milieu d’une phrase.": {
+    "en": "Without the glosses, lines no longer break in the middle of a sentence.",
+    "es": "Sin las glosas, las líneas ya no se cortan en medio de una frase.",
+    "de": "Ohne die Glossen brechen die Zeilen nicht mehr mitten im Satz um.",
+    "he": "בלי הביאורים, השורות כבר לא נשברות באמצע משפט.",
+    "ja": "注解を非表示にしても、文の途中で改行されなくなりました。",
+    "zh-Hans": "关闭注释后，行不再在句子中间断开。"
+  },
+  "Sept langues d’interface": {
+    "en": "Seven interface languages",
+    "es": "Siete idiomas de interfaz",
+    "de": "Sieben Oberflächensprachen",
+    "he": "שבע שפות ממשק",
+    "ja": "7つの表示言語",
+    "zh-Hans": "七种界面语言"
+  },
+  "Sur Mac": {
+    "en": "On Mac",
+    "es": "En Mac",
+    "de": "Auf dem Mac",
+    "he": "ב־Mac",
+    "ja": "Macで",
+    "zh-Hans": "在 Mac 上"
+  },
+  "Sur iPad": {
+    "en": "On iPad",
+    "es": "En iPad",
+    "de": "Auf dem iPad",
+    "he": "ב־iPad",
+    "ja": "iPadで",
+    "zh-Hans": "在 iPad 上"
+  },
+  "Sur iPhone et iPad, rangez vos onglets en groupes et déplacez-les comme dans Safari.": {
+    "en": "On iPhone and iPad, sort your tabs into groups and move them as in Safari.",
+    "es": "En iPhone y iPad, ordene sus pestañas en grupos y muévalas como en Safari.",
+    "de": "Ordnen Sie auf iPhone und iPad Ihre Tabs in Gruppen und verschieben Sie sie wie in Safari.",
+    "he": "ב־iPhone וב־iPad, סדרו לשוניות בקבוצות והזיזו אותן כמו ב־Safari.",
+    "ja": "iPhoneとiPadでは、タブをグループに整理し、Safariのように移動できます。",
+    "zh-Hans": "在 iPhone 和 iPad 上，可将标签页分组，并像在 Safari 中一样移动。"
+  },
+  "Sur iPhone et iPad, rangez vos onglets en groupes, et rouvrez à sa place celui que vous avez fermé par erreur.": {
+    "en": "On iPhone and iPad, sort your tabs into groups, and reopen in its place the one you closed by mistake.",
+    "es": "En iPhone y iPad, ordene sus pestañas en grupos y vuelva a abrir en su sitio la que cerró por error.",
+    "de": "Ordnen Sie auf iPhone und iPad Ihre Tabs in Gruppen und öffnen Sie einen versehentlich geschlossenen an seinem Platz wieder.",
+    "he": "ב־iPhone וב־iPad, סדרו את הלשוניות בקבוצות ופתחו מחדש במקומה לשונית שסגרתם בטעות.",
+    "ja": "iPhoneとiPadでは、タブをグループに整理し、誤って閉じたタブを元の位置で開き直せます。",
+    "zh-Hans": "在 iPhone 和 iPad 上，可将标签页分组，并在原位置重新打开误关的标签页。"
+  },
+  "Sur iPhone et iPad, un appui long sur l’icône propose le verset du jour, la reprise de lecture et la Bible.": {
+    "en": "On iPhone and iPad, a long press on the icon offers the verse of the day, resume reading and the Bible.",
+    "es": "En iPhone y iPad, mantener pulsado el icono ofrece el versículo del día, reanudar la lectura y la Biblia.",
+    "de": "Auf iPhone und iPad bietet langes Drücken auf das Symbol den Vers des Tages, Weiterlesen und die Bibel an.",
+    "he": "ב־iPhone וב־iPad, לחיצה ארוכה על הסמל מציעה את פסוק היום, המשך קריאה והתנ״ך.",
+    "ja": "iPhoneとiPadでは、アイコンの長押しで今日の聖句、続きを読む、聖書を選べます。",
+    "zh-Hans": "在 iPhone 和 iPad 上，长按图标可选择每日经文、继续阅读和圣经。"
+  },
+  "Sur iPhone et iPad, une capture d’écran peut prendre toute la fiche, même ce qui dépasse de l’écran.": {
+    "en": "On iPhone and iPad, a screenshot can take the whole entry, even what lies beyond the screen.",
+    "es": "En iPhone y iPad, una captura de pantalla puede recoger toda la ficha, incluso lo que queda fuera de la pantalla.",
+    "de": "Auf iPhone und iPad kann ein Bildschirmfoto den ganzen Eintrag erfassen, auch das, was über den Bildschirm hinausgeht.",
+    "he": "ב־iPhone וב־iPad, צילום מסך יכול לכלול את הערך כולו, גם את מה שמחוץ למסך.",
+    "ja": "iPhoneとiPadでは、画面に収まらない部分も含めて項目全体をスクリーンショットにできます。",
+    "zh-Hans": "在 iPhone 和 iPad 上，截屏可以包含整个词条，连超出屏幕的部分也在内。"
+  },
+  "Surlignages": {
+    "en": "Highlights",
+    "es": "Resaltados",
+    "de": "Markierungen",
+    "he": "סימונים",
+    "ja": "ハイライト",
+    "zh-Hans": "标记"
+  },
+  "Toucher un mot doré dit ce qu’il voulait dire.": {
+    "en": "Tapping a golden word tells you what it meant.",
+    "es": "Al tocar una palabra dorada se explica lo que quería decir.",
+    "de": "Ein Tippen auf ein goldenes Wort sagt, was es bedeutete.",
+    "he": "נגיעה במילה מוזהבת מסבירה מה הייתה משמעותה.",
+    "ja": "金色の語をタップすると、その意味がわかります。",
+    "zh-Hans": "点按金色词语即可了解其原意。"
+  },
+  "Toucher une notification": {
+    "en": "Tapping a notification",
+    "es": "Tocar una notificación",
+    "de": "Eine Mitteilung antippen",
+    "he": "נגיעה בהתראה",
+    "ja": "通知のタップ",
+    "zh-Hans": "点按通知"
+  },
+  "Touchez une référence citée dans le texte : elle mène au verset, et le retour vous rend votre lecture.": {
+    "en": "Tap a reference cited in the text: it leads to the verse, and Back returns you to your reading.",
+    "es": "Toque una referencia citada en el texto: lleva al versículo, y al volver recupera su lectura.",
+    "de": "Tippen Sie auf eine im Text genannte Stelle: Sie führt zum Vers, und „Zurück“ bringt Sie wieder zu Ihrer Lektüre.",
+    "he": "געו בהפניה שבטקסט: היא מובילה לפסוק, והחזרה מחזירה אתכם למקום הקריאה.",
+    "ja": "本文中の参照をタップするとその節へ移動し、戻ると読んでいた場所に戻ります。",
+    "zh-Hans": "点按正文中引用的出处即可跳到该经节，返回后回到原来的阅读位置。"
+  },
+  "Toujours à jour": {
+    "en": "Always up to date",
+    "es": "Siempre al día",
+    "de": "Immer auf dem neuesten Stand",
+    "he": "תמיד מעודכן",
+    "ja": "いつでも最新",
+    "zh-Hans": "始终最新"
+  },
+  "Triez par langue, par sorte de mot ou par thème, et retrouvez les fiches du dernier mois.": {
+    "en": "Sort by language, kind of word or theme, and find the entries of the past month.",
+    "es": "Ordene por idioma, clase de palabra o tema, y encuentre las fichas del último mes.",
+    "de": "Sortieren Sie nach Sprache, Wortart oder Thema und finden Sie die Einträge des letzten Monats.",
+    "he": "מיינו לפי שפה, סוג מילה או נושא, ומצאו את הערכים של החודש האחרון.",
+    "ja": "言語・語の種類・テーマで並べ替え、直近1か月の項目を見つけられます。",
+    "zh-Hans": "按语言、词类或主题排序，并查找最近一个月的词条。"
+  },
+  "Un @ à vous, vérifié pendant que vous l’écrivez, qui vous identifie sur l’iPhone, le Mac et le site.": {
+    "en": "An @ of your own, checked as you type, that identifies you on iPhone, Mac and the website.",
+    "es": "Una @ propia, comprobada mientras la escribe, que le identifica en iPhone, Mac y el sitio web.",
+    "de": "Ein eigenes @, schon beim Tippen geprüft, das Sie auf iPhone, Mac und der Website ausweist.",
+    "he": "@ משלכם, שנבדק תוך כדי הקלדה ומזהה אתכם ב־iPhone, ב־Mac ובאתר.",
+    "ja": "入力中に確認される自分だけの@名。iPhone、Mac、サイトであなたを示します。",
+    "zh-Hans": "专属于您的 @ 名称，输入时即时校验，在 iPhone、Mac 和网站上代表您。"
+  },
+  "Un aperçu montre ce que vous allez envoyer.": {
+    "en": "A preview shows what you are about to send.",
+    "es": "Una vista previa muestra lo que va a enviar.",
+    "de": "Eine Vorschau zeigt, was Sie senden werden.",
+    "he": "תצוגה מקדימה מראה מה אתם עומדים לשלוח.",
+    "ja": "送る内容をプレビューで確認できます。",
+    "zh-Hans": "预览会显示您即将发送的内容。"
+  },
+  "Un appui long ouvre l’hébreu, mot par mot, avec sa translittération.": {
+    "en": "A long press opens the Hebrew, word by word, with its transliteration.",
+    "es": "Una pulsación larga abre el hebreo, palabra por palabra, con su transliteración.",
+    "de": "Langes Drücken öffnet das Hebräische, Wort für Wort, mit Umschrift.",
+    "he": "לחיצה ארוכה פותחת את העברית, מילה אחר מילה, עם תעתיק.",
+    "ja": "長押しすると、ヘブライ語が翻字とともに一語ずつ表示されます。",
+    "zh-Hans": "长按可逐词查看希伯来原文及其转写。"
+  },
+  "Un index alphabétique pour aller droit à un mot.": {
+    "en": "An alphabetical index to go straight to a word.",
+    "es": "Un índice alfabético para ir directamente a una palabra.",
+    "de": "Ein alphabetisches Register, um direkt zu einem Wort zu gelangen.",
+    "he": "מפתח אלפביתי להגעה ישירה למילה.",
+    "ja": "索引から目的の語へ直接移動できます。",
+    "zh-Hans": "按字母索引直达某个词。"
+  },
+  "Un profil": {
+    "en": "A profile",
+    "es": "Un perfil",
+    "de": "Ein Profil",
+    "he": "פרופיל",
+    "ja": "プロフィール",
+    "zh-Hans": "个人资料"
+  },
+  "Un profil qui vous suit": {
+    "en": "A profile that follows you",
+    "es": "Un perfil que le acompaña",
+    "de": "Ein Profil, das Sie begleitet",
+    "he": "פרופיל שהולך איתכם",
+    "ja": "どこでも同じプロフィール",
+    "zh-Hans": "随身的个人资料"
+  },
+  "Un verset que l’ONT ne porte pas encore peut s’ouvrir dans la Bible de votre choix.": {
+    "en": "A verse the ONT does not carry yet can open in the Bible of your choice.",
+    "es": "Un versículo que la ONT aún no contiene puede abrirse en la Biblia que usted elija.",
+    "de": "Ein Vers, den die ONT noch nicht enthält, lässt sich in der Bibel Ihrer Wahl öffnen.",
+    "he": "פסוק שעדיין אינו ב־ONT יכול להיפתח במהדורה לבחירתכם.",
+    "ja": "ONTにまだ収録されていない節は、お好みの聖書で開けます。",
+    "zh-Hans": "ONT 尚未收录的经节，可在您选择的圣经版本中打开。"
+  },
+  "Un écran montre par quels comptes vous pouvez vous connecter.": {
+    "en": "A screen shows which accounts you can sign in with.",
+    "es": "Una pantalla muestra con qué cuentas puede iniciar sesión.",
+    "de": "Ein Bildschirm zeigt, mit welchen Konten Sie sich anmelden können.",
+    "he": "מסך אחד מראה באילו חשבונות אפשר להתחבר.",
+    "ja": "どのアカウントでサインインできるかを示す画面があります。",
+    "zh-Hans": "一个页面列出您可以用哪些账户登录。"
+  },
+  "Une autre Bible": {
+    "en": "Another Bible",
+    "es": "Otra Biblia",
+    "de": "Eine andere Bibel",
+    "he": "תנ״ך אחר",
+    "ja": "ほかの聖書",
+    "zh-Hans": "另一版本的圣经"
+  },
+  "Une lecture en paragraphes": {
+    "en": "Reading in paragraphs",
+    "es": "Lectura en párrafos",
+    "de": "Lesen in Absätzen",
+    "he": "קריאה בפסקאות",
+    "ja": "段落で読む",
+    "zh-Hans": "分段阅读"
+  },
+  "Une notification quand un livre ou un chapitre paraît.": {
+    "en": "A notification when a book or a chapter is published.",
+    "es": "Una notificación cuando se publica un libro o un capítulo.",
+    "de": "Eine Mitteilung, wenn ein Buch oder ein Kapitel erscheint.",
+    "he": "התראה כשמתפרסם ספר או פרק.",
+    "ja": "書や章が公開されると通知が届きます。",
+    "zh-Hans": "有书卷或章节发布时发送通知。"
+  },
+  "Une recherche plus souple": {
+    "en": "A more forgiving search",
+    "es": "Una búsqueda más flexible",
+    "de": "Eine nachsichtigere Suche",
+    "he": "חיפוש גמיש יותר",
+    "ja": "より柔軟な検索",
+    "zh-Hans": "更宽容的搜索"
+  },
+  "Une transcription n’est plus coupée en fin de ligne.": {
+    "en": "A transliteration is no longer split at the end of a line.",
+    "es": "Una transliteración ya no se corta al final de la línea.",
+    "de": "Eine Umschrift wird am Zeilenende nicht mehr getrennt.",
+    "he": "תעתיק כבר לא נחתך בסוף שורה.",
+    "ja": "翻字が行末で分割されなくなりました。",
+    "zh-Hans": "转写不再在行末被拆开。"
+  },
+  "VoiceOver lit la page section par section, et le texte suit la taille choisie dans les réglages du système.": {
+    "en": "VoiceOver reads the page section by section, and the text follows the size chosen in the system settings.",
+    "es": "VoiceOver lee la página sección por sección, y el texto sigue el tamaño elegido en los ajustes del sistema.",
+    "de": "VoiceOver liest die Seite Abschnitt für Abschnitt vor, und der Text folgt der in den Systemeinstellungen gewählten Größe.",
+    "he": "VoiceOver מקריא את העמוד קטע אחר קטע, והטקסט מתאים לגודל שנבחר בהגדרות המערכת.",
+    "ja": "VoiceOverはページを区切りごとに読み上げ、文字はシステム設定で選んだサイズに従います。",
+    "zh-Hans": "旁白按段落朗读页面，文字遵循系统设置中选择的大小。"
+  },
+  "Vos marques": {
+    "en": "Your marks",
+    "es": "Sus marcas",
+    "de": "Ihre Markierungen",
+    "he": "הסימונים שלכם",
+    "ja": "あなたの印",
+    "zh-Hans": "您的标记"
+  },
+  "Vos surlignages sont rassemblés en un seul endroit.": {
+    "en": "Your highlights are gathered in one place.",
+    "es": "Sus resaltados se reúnen en un solo lugar.",
+    "de": "Ihre Markierungen sind an einem Ort gesammelt.",
+    "he": "כל הסימונים שלכם מרוכזים במקום אחד.",
+    "ja": "ハイライトが一か所にまとまります。",
+    "zh-Hans": "您的标记集中在一处。"
+  },
+  "Votre nom d’usage": {
+    "en": "Your username",
+    "es": "Su nombre de usuario",
+    "de": "Ihr Benutzername",
+    "he": "שם המשתמש שלכם",
+    "ja": "ユーザー名",
+    "zh-Hans": "您的用户名"
+  },
+  "Votre profil": {
+    "en": "Your profile",
+    "es": "Su perfil",
+    "de": "Ihr Profil",
+    "he": "הפרופיל שלכם",
+    "ja": "プロフィール",
+    "zh-Hans": "您的个人资料"
+  },
+  "Écrivez l’hébreu à votre façon : « ch » ou « h », avec ou sans apostrophe ni tiret.": {
+    "en": "Type Hebrew your way: “ch” or “h”, with or without apostrophe or hyphen.",
+    "es": "Escriba el hebreo a su manera: «ch» o «h», con o sin apóstrofo y guion.",
+    "de": "Schreiben Sie Hebräisch, wie Sie mögen: „ch“ oder „h“, mit oder ohne Apostroph und Bindestrich.",
+    "he": "הקלידו עברית בתעתיק כרצונכם: „ch“ או „h“, עם או בלי גרש ומקף.",
+    "ja": "ヘブライ語は好きな表記で入力できます。「ch」でも「h」でも、アポストロフィやハイフンの有無も問いません。",
+    "zh-Hans": "按您的习惯输入希伯来语：“ch”或“h”，带不带撇号和连字符都可以。"
+  },
+  "Ḥuqqot": {
+    "en": "Ḥuqqot",
+    "es": "Ḥuqqot",
+    "de": "Ḥuqqot",
+    "he": "חקות",
+    "ja": "フッコート",
+    "zh-Hans": "胡科特"
+  }
+}

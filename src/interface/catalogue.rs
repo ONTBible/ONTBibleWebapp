@@ -896,6 +896,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。",
     ]),
     // site
+    ("Chez les bêta-testeurs", [
+        "With beta testers",
+        "Para los probadores de la beta",
+        "Bei den Betatestern",
+        "אצל בודקי הבטא",
+        "ベータテスター向け",
+        "测试版",
+    ]),
+    // site
     ("Cinq refus. Ils disent le projet aussi précisément que ce qu'il affirme.", [
         "Five refusals. They say what the project is as precisely as what it affirms.",
         "Cinco rechazos. Dicen el proyecto con tanta precisión como lo que afirma.",
@@ -1344,6 +1353,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ב־==בראשית== 1:4, תרגום השבעים מתרגם את {{tōv|tov}} (<<טוֹב>>) ב־~kalon~ – \"יפה\". מפסק דין של בדיקה עוברים לשיפוט אסתטי, ואחר כך, דרך הלטינית, לשיפוט מוסרי. {{Tōv|tov}} (<<טוֹב>>) אינו אומר לא יופי ולא מידה טובה: הוא אומר שהדבר ממלא את תפקידו.",
         "==Bə-řéʾshīth==（ベ˘＝レーʾシーㇲ゚） 1:4で、七十人訳は{{tōv|tov}}（トーヴ）を~kalon~ — 「美しい」 — と訳します。点検の判定から美的な判断へ、そしてラテン語を経て道徳的な判断へと移ります。{{Tōv|tov}}（トーヴ）は美も徳も言っていません。そのものが機能を果たしている、と言っているのです。",
         "在 ==Bə-řéʾshīth==（伯-嘞′席¯思） 1:4，七十士译本把 {{tōv|tov}}（托¯弗） 译成 ~kalon~——“美”。从一个验收的判定，变成一个审美的判断，再经由拉丁语变成一个道德的判断。{{Tōv|tov}}（托¯弗） 说的既不是美，也不是德：它说的是这东西完成了它的功能。",
+    ]),
+    // site
+    ("En test : pas encore sur l'App Store.", [
+        "In testing: not on the App Store yet.",
+        "En pruebas: todavía no está en el App Store.",
+        "In der Testphase: noch nicht im App Store.",
+        "בבדיקה: עדיין לא ב־App Store.",
+        "テスト中：App Storeではまだ公開されていません。",
+        "测试中：尚未在 App Store 上架。",
     ]),
     // site
     ("En utilisant le site `ontbible.com` ou l'application La Bible ONT, vous acceptez ce qui suit.", [
@@ -1974,6 +1992,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ההתייוונות, או איך היוונית נכנסה",
         "ヘレニズム化、あるいはギリシア語はどう入ってきたか",
         "希腊化，或希腊语是怎样进来的",
+    ]),
+    // site
+    ("L'historique des mises à jour arrive bientôt.", [
+        "The update history is coming soon.",
+        "El historial de actualizaciones llegará pronto.",
+        "Der Versionsverlauf folgt in Kürze.",
+        "היסטוריית העדכונים תגיע בקרוב.",
+        "アップデート履歴は近日公開します。",
+        "更新记录即将上线。",
     ]),
     // site
     ("L'hébreu distingue trois verbes là où le français n'en a qu'un, et la distinction est ontologique, pas stylistique.", [
@@ -3011,6 +3038,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "本站的两处差距及其数据",
     ]),
     // site
+    ("Les envois aux personnes qui essaient l'application avant sa sortie.", [
+        "What was sent to the people who try the app before its release.",
+        "Los envíos a las personas que prueban la aplicación antes de su publicación.",
+        "Was an die Menschen ging, die die App vor der Veröffentlichung ausprobieren.",
+        "מה שנשלח לאנשים שמנסים את האפליקציה לפני שחרורה.",
+        "公開前にアプリを試す方々へ配信した内容です。",
+        "发给在正式发布前试用应用的人的版本。",
+    ]),
+    // site
     ("Les espacements se mettent à l'échelle avec le curseur du système, pas seulement les lettres : vingt-et-un emplacements du code lient leur mesure au corps du texte. Sans ça, un texte agrandi se tasse dans une boîte restée petite.", [
         "Spacing scales with the system slider, not just the letters: twenty-one places in the code tie their measurement to the body text. Without that, enlarged text crowds into a box that stayed small.",
         "Los espaciados se escalan con el control deslizante del sistema, no solo las letras: veintiún lugares del código vinculan su medida al cuerpo del texto. Sin eso, un texto agrandado se apretuja en una caja que se quedó pequeña.",
@@ -3056,6 +3092,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "界限",
     ]),
     // site
+    ("Les mises à jour de l'application", [
+        "App updates",
+        "Actualizaciones de la aplicación",
+        "Updates der App",
+        "עדכוני האפליקציה",
+        "アプリのアップデート",
+        "应用更新",
+    ]),
+    // site
     ("Les mots et les noms propres de La Bible ONT, en hébreu, en araméen et en grec — ce qu'ils portent, et où le texte les emploie.", [
         "The words and proper names of La Bible ONT, in Hebrew, Aramaic and Greek — what they carry, and where the text uses them.",
         "Las palabras y los nombres propios de La Bible ONT, en hebreo, arameo y griego: lo que llevan en sí y dónde los emplea el texto.",
@@ -3063,6 +3108,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המילים והשמות הפרטיים של La Bible ONT, בעברית, בארמית וביוונית — מה הם נושאים, והיכן הטקסט משתמש בהם.",
         "La Bible ONTの語と固有名詞を、ヘブライ語・アラム語・ギリシア語で収録。それぞれの語が何を担い、本文のどこで使われているかを示します。",
         "La Bible ONT 的词语与专有名词，涵盖希伯来语、亚兰语和希腊语——它们承载着什么，经文又在哪里使用它们。",
+    ]),
+    // site
+    ("Les nouveautés de chaque version de l'application, sur l'App Store et chez les bêta-testeurs.", [
+        "What each version of the app brought, on the App Store and to beta testers.",
+        "Las novedades de cada versión de la aplicación, en el App Store y para los probadores de la beta.",
+        "Die Neuerungen jeder Version der App, im App Store und bei den Betatestern.",
+        "החידושים בכל גרסה של האפליקציה, ב־App Store ואצל בודקי הבטא.",
+        "App Storeとベータテスター向けの、アプリ各バージョンの新機能。",
+        "应用各版本的新内容，包括 App Store 版本和测试版。",
     ]),
     // site
     ("Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.", [
@@ -3135,6 +3189,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המעברים בין הדפים",
         "ページ間の移動",
         "页面之间的过渡",
+    ]),
+    // site
+    ("Les versions que tout le monde peut installer.", [
+        "The versions anyone can install.",
+        "Las versiones que cualquiera puede instalar.",
+        "Die Versionen, die alle installieren können.",
+        "הגרסאות שכל אחד יכול להתקין.",
+        "誰でもインストールできるバージョンです。",
+        "所有人都可以安装的版本。",
     ]),
     // site
     ("Les {0} intraduisibles, avec leur champ complet", [
@@ -3297,6 +3360,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "תפריט בצד שמאל",
         "メニューを左へ",
         "菜单移到左侧",
+    ]),
+    // site
+    ("Mises à jour", [
+        "Updates",
+        "Actualizaciones",
+        "Updates",
+        "עדכונים",
+        "アップデート",
+        "更新",
     ]),
     // app
     ("Modifie votre profil", [
@@ -4460,6 +4532,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "它的名字是希腊化。首先得拆掉人们对它的想象：这不是强加在一个抗拒的民族身上的文化入侵。这是一种采纳。亚历山大之后，希腊语不是占领者的语言——而是成功者的语言。人们学它，为了做生意，为了打官司，为了被人读。全世界都想进去，而 ==Yəhūdāh==（耶胡¯达¯°）——犹太——的一部分人抢在最前头。",
     ]),
     // site
+    ("Sortie depuis sur l'App Store.", [
+        "Since released on the App Store.",
+        "Publicada después en el App Store.",
+        "Inzwischen im App Store erschienen.",
+        "מאז שוחררה ב־App Store.",
+        "その後App Storeで公開されました。",
+        "此后已在 App Store 上架。",
+    ]),
+    // site
     ("Sous Ptolémée II, la ==Tōřāh== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende.", [
         "Under Ptolemy II, the ==Tōřāh== is translated into Greek in Alexandria. The rest will follow in the next century. It is neither a betrayal nor a negligence: it is a necessity. An entire people no longer understands the text that constitutes it, and it had to hear it.",
         "Bajo Ptolomeo II, la ==Tōřāh== se traduce al griego en Alejandría. El resto seguirá en el siglo siguiente. No es ni una traición ni una negligencia: es una necesidad. Un pueblo entero ya no comprende el texto que lo constituye, y era necesario que lo oyera.",
@@ -4494,6 +4575,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "בכל מסך",
         "すべての画面で",
         "在每块屏幕上",
+    ]),
+    // site
+    ("Sur l'App Store", [
+        "On the App Store",
+        "En el App Store",
+        "Im App Store",
+        "ב־App Store",
+        "App Storeで公開中",
+        "App Store 版本",
     ]),
     // site
     ("Sur l'écran d'accueil, en widget, et en notification si vous la voulez. Le même verset que ce site, le même jour.", [
@@ -5036,6 +5126,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "经文连排",
     ]),
     // site
+    ("Version {0}", [
+        "Version {0}",
+        "Versión {0}",
+        "Version {0}",
+        "גרסה {0}",
+        "バージョン {0}",
+        "版本 {0}",
+    ]),
+    // site
     ("Visez avec l'appareil photo", [
         "Aim with the camera",
         "Apunta con la cámara",
@@ -5331,6 +5430,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הערכה, יוקרה; \"כל הכבוד\"",
         "栄光",
         "荣耀",
+    ]),
+    // site
+    ("iPhone et iPad", [
+        "iPhone and iPad",
+        "iPhone y iPad",
+        "iPhone und iPad",
+        "iPhone ו־iPad",
+        "iPhone と iPad",
+        "iPhone 和 iPad",
     ]),
     // site
     ("justice", [

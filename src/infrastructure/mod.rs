@@ -12,5 +12,6 @@ pub mod clock;
 pub mod corpus;
 pub mod lexicon_catalog;
 pub mod pool;
+pub mod releases;
 pub mod search;
 pub mod shelves;

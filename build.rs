@@ -48,6 +48,7 @@ fn main() {
     bridge_table();
     spelling_renames();
     latin_fold_table();
+    release_history();
 }
 
 /// L'empreinte de chaque image, en code.
@@ -757,4 +758,116 @@ fn latin_fold_table() {
     );
     let output = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR")).join("latin_fold.rs");
     std::fs::write(output, source).expect("écrire latin_fold.rs");
+}
+
+/// The app's update history (#524): `app/AppStore/updates.json`, with the
+/// site's translations from `i18n/releases.json`.
+///
+/// The file is optional — it reaches the site when the app's `webapp` branch
+/// carries it. A file that is there and wrong stops the build: an entry read
+/// wrongly could announce as released a version still in testing.
+fn release_history() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("../ONTBibleApp/app/AppStore");
+    let source = folder.join("updates.json");
+    let translations = root.join("i18n/releases.json");
+    println!("cargo:rerun-if-changed={}", folder.display());
+    println!("cargo:rerun-if-changed={}", source.display());
+    println!("cargo:rerun-if-changed={}", translations.display());
+
+    let entries: Vec<serde_json::Value> = match std::fs::read_to_string(&source) {
+        Ok(text) => serde_json::from_str(&text)
+            .unwrap_or_else(|e| panic!("updates.json : une liste JSON est attendue ({e})")),
+        Err(_) => Vec::new(),
+    };
+    let known: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(&translations).expect("i18n/releases.json introuvable"),
+    )
+    .expect("i18n/releases.json illisible");
+
+    let columns = |french: &str| -> String {
+        let items: Vec<String> = ["en", "es", "de", "he", "ja", "zh-Hans"]
+            .iter()
+            .map(|lang| match known[french][lang].as_str() {
+                Some(text) => format!("Some({text:?})"),
+                None => "None".to_string(),
+            })
+            .collect();
+        format!("[{}]", items.join(", "))
+    };
+
+    let mut code = String::from("pub static RELEASES: &[Release] = &[\n");
+    for (rank, entry) in entries.iter().enumerate() {
+        let here = format!("updates.json, entrée {}", rank + 1);
+        let text = |value: &serde_json::Value, field: &str| -> String {
+            value[field]
+                .as_str()
+                .filter(|s| !s.trim().is_empty())
+                .unwrap_or_else(|| panic!("{here} : « {field} » manque"))
+                .to_string()
+        };
+        let channel = match text(entry, "channel").as_str() {
+            "app-store" => "Channel::AppStore",
+            "beta" => "Channel::Beta",
+            other => panic!("{here} : canal inconnu « {other} »"),
+        };
+        let version = text(entry, "version");
+        assert!(
+            version.split('.').all(|part| part.parse::<u32>().is_ok()),
+            "{here} : version illisible « {version} »"
+        );
+        let date = match entry["date"].as_str() {
+            Some(date) => {
+                let parts: Vec<u32> = date.split('-').filter_map(|p| p.parse().ok()).collect();
+                assert!(
+                    date.len() == 10
+                        && parts.len() == 3
+                        && (1..=12).contains(&parts[1])
+                        && (1..=31).contains(&parts[2]),
+                    "{here} : date « {date} », attendue « AAAA-MM-JJ »"
+                );
+                format!("Some(({}, {}, {}))", parts[0], parts[1], parts[2])
+            }
+            None => {
+                assert!(
+                    channel == "Channel::AppStore",
+                    "{here} : un envoi aux testeurs porte une date"
+                );
+                "None".to_string()
+            }
+        };
+        let platforms: Vec<&str> = entry["platforms"]
+            .as_array()
+            .unwrap_or_else(|| panic!("{here} : « platforms » manque"))
+            .iter()
+            .map(|p| match p.as_str() {
+                Some("ios") => "Platform::Ios",
+                Some("macos") => "Platform::Macos",
+                _ => panic!("{here} : plateforme inconnue {p}"),
+            })
+            .collect();
+        let highlights: Vec<String> = entry["highlights"]
+            .as_array()
+            .filter(|list| !list.is_empty())
+            .unwrap_or_else(|| panic!("{here} : au moins une nouveauté est attendue"))
+            .iter()
+            .map(|h| {
+                let (title, body) = (text(h, "title"), text(h, "text"));
+                format!(
+                    "Highlight {{ title: {title:?}, text: {body:?}, titles: {}, texts: {} }}",
+                    columns(&title),
+                    columns(&body)
+                )
+            })
+            .collect();
+        code.push_str(&format!(
+            "    Release {{ channel: {channel}, version: {version:?}, date: {date}, platforms: &[{}], highlights: &[{}] }},\n",
+            platforms.join(", "),
+            highlights.join(", ")
+        ));
+    }
+    code.push_str("];\n");
+
+    let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
+    std::fs::write(out.join("releases.rs"), code).expect("écriture de releases.rs");
 }

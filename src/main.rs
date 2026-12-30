@@ -1125,6 +1125,7 @@ mod redirect_tests {
         for fixed in [
             "/fr",
             "/fr/app",
+            "/fr/updates",
             "/fr/why",
             "/fr/what-ont-is-not",
             "/fr/privacy",
