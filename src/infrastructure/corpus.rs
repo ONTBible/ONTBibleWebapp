@@ -838,6 +838,42 @@ mod tests {
         serde_json::from_slice(&source).unwrap_or_else(|e| panic!("{file} : {e}"))
     }
 
+    /// A word of a source language cites names that may not have their entry yet
+    /// (ONTBibleApp#1063). None of them may be a link to a missing page.
+    #[test]
+    fn a_source_word_only_links_to_entries_that_exist() {
+        fn cited(value: &serde_json::Value, found: &mut Vec<String>) {
+            if let Some(object) = value.as_object() {
+                for (kind, inner) in object {
+                    if kind == "Shem" || kind == "Intraduisible" {
+                        found.extend(inner["lemma"].as_str().map(str::to_owned));
+                    }
+                    cited(inner, found);
+                }
+            } else if let Some(array) = value.as_array() {
+                array.iter().for_each(|inner| cited(inner, found));
+            }
+        }
+
+        let entries = super::whole::full_entries();
+        let known: std::collections::HashSet<&str> =
+            entries.iter().map(|e| e.entry.lemma.as_str()).collect();
+        for entry in entries.iter().filter(|e| e.entry.lemma.starts_with("grc-")) {
+            let mut found = Vec::new();
+            cited(
+                &serde_json::to_value(&entry.entry.definition).expect("une définition"),
+                &mut found,
+            );
+            for lemma in found {
+                assert!(
+                    known.contains(lemma.as_str()),
+                    "{} cite « {lemma} », qui n'a pas de fiche",
+                    entry.entry.lemma
+                );
+            }
+        }
+    }
+
     /// **La table du vault est cohérente avec le glossaire qu'on embarque.**
     ///
     /// Au démarrage, une paire fautive est seulement écartée — le site doit

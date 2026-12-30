@@ -260,7 +260,13 @@ fn shelve_the_text() {
         "shemot.json",
         &["lemma", "title", "hebrew", "language", "greek", "bodyCount"],
     );
-    let source_words = shelve_source_lexicons(&shelves, &dist, &read);
+    // Every address an entry answers to, to tell a kept promise from a dead link.
+    let cited: std::collections::BTreeSet<String> = glossary
+        .iter()
+        .chain(&shemot)
+        .filter_map(|entry| entry["lemma"].as_str().map(str::to_owned))
+        .collect();
+    let source_words = shelve_source_lexicons(&shelves, &dist, &read, &cited);
 
     // ── The figures of the home page: counted on what the site serves ──
     //
@@ -332,6 +338,7 @@ fn shelve_source_lexicons(
     shelves: &std::path::Path,
     dist: &std::path::Path,
     read: &impl Fn(PathBuf) -> serde_json::Value,
+    cited: &std::collections::BTreeSet<String>,
 ) -> Vec<serde_json::Value> {
     // The final slash matters: the pipeline looks for this very name in our sources
     // before it lets that folder out (`emissions.rs`).
@@ -349,10 +356,26 @@ fn shelve_source_lexicons(
         .collect();
     languages.sort();
 
+    let indexes: Vec<(PathBuf, serde_json::Value)> = languages
+        .into_iter()
+        .map(|language| {
+            let index = read(language.join("index.json"));
+            (language, index)
+        })
+        .collect();
+    let mut known = cited.clone();
+    for (_, index) in &indexes {
+        known.extend(
+            array(index, "entries")
+                .iter()
+                .filter_map(|entry| entry["key"].as_str().map(str::to_owned)),
+        );
+    }
+
     let mut words = Vec::new();
-    for language in languages {
+    for (language, index) in indexes {
         let mut parts = std::collections::HashMap::new();
-        for entry in array(&read(language.join("index.json")), "entries") {
+        for entry in array(&index, "entries") {
             let field = |name: &str| {
                 entry[name]
                     .as_str()
@@ -366,6 +389,8 @@ fn shelve_source_lexicons(
                 definition.is_array(),
                 "« {key} » n'a pas de texte dans « {part} »"
             );
+            let mut definition = definition.clone();
+            unlink_missing_entries(&mut definition, &known);
             let text = serde_json::json!({ "definition": definition, "occurrences": [] });
 
             let mut names = only(
@@ -386,6 +411,35 @@ fn shelve_source_lexicons(
         }
     }
     words
+}
+
+/// A word of a source language may cite a name, or a gold word, whose entry is
+/// not written yet. It then reads as a name in the text does when it has no
+/// entry: accented, and not a link to a page that does not exist.
+fn unlink_missing_entries(
+    node: &mut serde_json::Value,
+    known: &std::collections::BTreeSet<String>,
+) {
+    if let serde_json::Value::Array(nodes) = node {
+        for node in nodes {
+            unlink_missing_entries(node, known);
+        }
+        return;
+    }
+    let missing = matches!(node["t"].as_str(), Some("shem" | "term"))
+        && node["lemma"]
+            .as_str()
+            .is_some_and(|lemma| !known.contains(lemma));
+    if missing {
+        *node = serde_json::json!({
+            "t": "accentuation",
+            "children": [{ "t": "text", "v": node["v"].clone() }],
+        });
+    } else if let serde_json::Value::Object(fields) = node {
+        for child in fields.values_mut() {
+            unlink_missing_entries(child, known);
+        }
+    }
 }
 
 /// Puts a unit on the shelf, and gives what the index keeps of it.
