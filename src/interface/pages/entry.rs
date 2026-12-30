@@ -123,7 +123,7 @@ pub fn Entry() -> impl IntoView {
                         let origin = origin_label(&e);
                         let rendering = e.rendering.clone();
                         let forms = e.forms.clone();
-                        let title = e.title.clone();
+                        let title = composer(&e.title);
                         let fixed = e.fixed;
 
                         view! {

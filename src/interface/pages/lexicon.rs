@@ -11,6 +11,7 @@ use crate::api::{lexicon, LexiconSliceDto, SummaryDto};
 use crate::domain::lexicon::{LanguageChoice, LexiconQuery, Scope, Start};
 use crate::domain::register::index_letter;
 use crate::interface::design::term_sheet::{open_over, provide_open_term, TermSheet};
+use crate::interface::design::verse::composer;
 use crate::interface::design::{
     extent, provide_preferences, transcribed, Group, LetterRail, LexiconFilter, PronunciationCard,
     ReadingPage, Row, SectionHeader, Unreadable,
@@ -557,6 +558,8 @@ fn EntryRow(entry: SummaryDto) -> impl IntoView {
         (false, false) => "hebrew-latin text-ink",
     };
     let repeats_title = rendering == title;
+    // A title may carry French quotes (« avec ») that must not wrap alone.
+    let (title, rendering) = (composer(&title), composer(&rendering));
 
     view! {
         <Row

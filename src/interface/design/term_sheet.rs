@@ -177,7 +177,7 @@ pub fn TermSheet() -> impl IntoView {
                     view! {
                         <OriginalScript entry=e.clone() />
                         <p>
-                            <span class=format!("hebrew-latin text-lg {tint}")>{e.title.clone()}</span>
+                            <span class=format!("hebrew-latin text-lg {tint}")>{crate::interface::design::verse::composer(&e.title)}</span>
                         </p>
                         <p class="text-sm text-ink-soft">{origin_label(&e)}</p>
                         <p class="mt-2 text-ink">
