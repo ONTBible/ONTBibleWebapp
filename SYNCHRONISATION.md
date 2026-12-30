@@ -14565,3 +14565,20 @@ Les fiches grecques traduites attendent sur `traductions-essai`, sous
 `traductions/<langue>/lexique/grec/` ; le pipeline ne les lit pas encore
 (app #1125). Les tables mot → fiche (`sources/fiches-grecques/`) viendront avec
 les fiches « une par personne ».
+
+## 30 décembre 2026 — un mot doré sans fiche dans une ḥuqqah fait échouer la construction
+
+Les ḥuqqot passent maintenant par les mêmes étapes que les chapitres et les
+fiches (app #1173) : une forme fléchie mène à la fiche qui la déclare, et une
+translittération entre parenthèses s'ouvre quand sa fiche existe. Avant, ces
+mots étaient dorés et n'ouvraient rien, et aucun contrôle ne le voyait.
+
+==Qui écrit une ḥuqqah doit le savoir== : un `**mot**` ou un `[[nom]]` dont la
+fiche n'existe pas arrête la construction du corpus. Il faut écrire la fiche, ou
+déclarer la forme dans les `## Formes` de celle qui existe.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | rien à reprendre : le corpus public sort identique, octet pour octet |
+| `ONTBibleApp` | fusionné sur `device`, à promouvoir avec la suite |
+| `ONTBibleWebapp` | rien. Il n'appelle pas le contrôle dont la signature a changé |
