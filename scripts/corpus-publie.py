@@ -83,7 +83,10 @@ def empreinte(octets: bytes) -> str:
 
 
 def publier(nom: str, chemin: pathlib.Path, dossier: str = "") -> dict:
-    octets = chemin.read_bytes()
+    return publier_les_octets(nom, chemin.read_bytes(), dossier)
+
+
+def publier_les_octets(nom: str, octets: bytes, dossier: str = "") -> dict:
     marque = empreinte(octets)
     relatif = f"{dossier}{nom}.{marque}.json"
     cible = SORTIE / relatif
@@ -698,6 +701,63 @@ def verifier_l_accord_des_liseuses() -> None:
         )
 
 
+# ── Le fichier unique des noms, pour les apps d'avant les parts ───────────────
+#
+# `fichiers.shemot` porte chaque fiche entière. Les apps qui connaissent les
+# parts ne le lisent plus ; la 1.0.10, si. Avec toutes les fiches de personnes
+# il passe de 1,6 à 20 Mo (mesuré le 30 décembre 2026). Il ne garde donc que les
+# noms cités dans les livres ou le glossaire, et ceux déjà servis : aucun ne
+# doit disparaître d'une app qui l'affiche. Les parts gardent tout.
+NOMS_SERVIS = RACINE / "scripts" / "noms-servis.json"
+# Le double de ce que pèse le fichier filtré au 30 décembre 2026.
+PLAFOND_DES_NOMS = 8 * 1024 * 1024
+
+
+def choisir_les_noms() -> bytes:
+    """Les octets de `fichiers.shemot`. Ceux du pipeline si rien n'est écarté."""
+    octets = (SOURCE / "shemot.json").read_bytes()
+    corps = json.loads(octets)
+
+    cites: set[str] = set()
+
+    def relever(x) -> None:
+        if isinstance(x, dict):
+            if x.get("t") == "shem":
+                cites.add(x.get("lemma"))
+            for y in x.values():
+                relever(y)
+        elif isinstance(x, list):
+            for y in x:
+                relever(y)
+
+    for fichier in [*sorted((SOURCE / "books").glob("*.json")), SOURCE / "glossary.json"]:
+        relever(json.loads(fichier.read_text()))
+
+    servis = set(json.loads(NOMS_SERVIS.read_text()))
+    disparus = sorted(servis - {e["lemma"] for e in corps["entries"]})
+    if disparus:
+        raise Refus(
+            f"  Des noms déjà servis ne sont plus dans le corpus : {', '.join(disparus)}.\n"
+            "  Les apps installées les perdraient. S'ils ont été renommés ou\n"
+            f"  retirés exprès, mettre à jour {NOMS_SERVIS.name}."
+        )
+
+    gardes = [e for e in corps["entries"] if e["lemma"] in cites or e["lemma"] in servis]
+    total = len(corps["entries"])
+    if len(gardes) != total:
+        corps["entries"] = gardes
+        octets = json.dumps(corps, ensure_ascii=False, separators=(",", ":")).encode()
+
+    if len(octets) > PLAFOND_DES_NOMS:
+        raise Refus(
+            f"  shemot.json pèserait {len(octets)} octets ({len(gardes)} noms), au-delà\n"
+            f"  de {PLAFOND_DES_NOMS}. La 1.0.10 le télécharge en entier."
+        )
+
+    print(f"  noms : {len(gardes)} sur {total} dans shemot.json, tous dans les parts")
+    return octets
+
+
 # ── Les fiches de Shem en parts, puis par langue ──────────────────────────────
 #
 # Avec les fiches de personnes, `shemot.json` passe 16 Mo. Le pipeline émet donc
@@ -852,13 +912,17 @@ def main() -> None:
     verifier_la_forme(contrat)
     verifier_l_accord_des_liseuses()
     verifier_les_decoupes()
+    noms = choisir_les_noms()
 
     if SORTIE.exists():
         shutil.rmtree(SORTIE)
     SORTIE.mkdir(parents=True)
 
     fichiers = {
-        nom: publier(nom, SOURCE / source) for nom, source in FICHIERS.items()
+        nom: publier_les_octets(nom, noms)
+        if nom == "shemot"
+        else publier(nom, SOURCE / source)
+        for nom, source in FICHIERS.items()
     }
 
     livres = {
