@@ -5515,6 +5515,11 @@ body {
     grid-template-columns: minmax(0, 1fr);
   }
 
+  /* Une case qui s'étendait sur plusieurs colonnes en ferait réapparaître. */
+  .stats > * {
+    grid-column: auto;
+  }
+
   /* Seules, elles débordent encore à 2 × : « 2 033 » à 2,5 × est plus large
      que sa carte, et un nombre coupé entre deux chiffres ne se lit plus. Sa
      taille est donc bornée par la colonne (`cqi`), dans ce cas seulement. */
