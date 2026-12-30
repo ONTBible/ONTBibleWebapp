@@ -3146,6 +3146,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "去安装",
     ]),
     // site
+    ("Maintenir pour défiler", [
+        "Hold to scroll",
+        "Mantén pulsado para desplazar",
+        "Gedrückt halten zum Scrollen",
+        "החזיקו לגלילה",
+        "長押しでスクロール",
+        "按住以滚动",
+    ]),
+    // site
     ("Mais le voile posé sur le verset lui-même reste une teinte seule : cinq surlignages dans un même chapitre ne se séparent pas encore à la lecture. La catégorie n'est donc pas déclarée.", [
         "But the tint laid over the verse itself is still color alone: five highlights in the same chapter cannot yet be told apart while reading. So the category is not declared.",
         "Pero el velo sobre el propio versículo sigue siendo solo un tono: cinco resaltados en un mismo capítulo todavía no se distinguen al leer. Por eso la categoría no está declarada.",
