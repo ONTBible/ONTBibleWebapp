@@ -25,16 +25,23 @@ pub fn DeviceModel(
     let live = RwSignal::new(false);
 
     #[cfg(feature = "hydrate")]
-    Effect::new(move |_| {
-        if let Some(canvas) = canvas.get() {
-            let mut refined = in_this_browser();
-            if app_only {
-                refined = refined.that_runs_the_app();
+    {
+        let renderer = StoredValue::new_local(None);
+        Effect::new(move |_| {
+            if let Some(canvas) = canvas.get() {
+                let mut refined = in_this_browser();
+                if app_only {
+                    refined = refined.that_runs_the_app();
+                }
+                device.set(refined);
+                renderer.set_value(super::device_gl::install(canvas, refined, live));
             }
-            device.set(refined);
-            super::device_gl::install(canvas, refined, live);
-        }
-    });
+        });
+        // The canvas leaves the page with its component: so does its renderer.
+        on_cleanup(move || {
+            renderer.try_update_value(Option::take);
+        });
+    }
 
     #[cfg(not(feature = "hydrate"))]
     let _ = app_only;

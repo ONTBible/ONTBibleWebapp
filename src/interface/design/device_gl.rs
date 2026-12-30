@@ -9,6 +9,10 @@
 //! The device turns slowly, follows the pointer a little, and can be spun by
 //! hand; a laptop opens its lid as the section scrolls in. Under « reduce
 //! motion » it rests, open, and moves only when dragged.
+//!
+//! It draws only what would change the picture: nothing out of sight, and
+//! under « reduce motion » nothing once it has come back to rest. A drag, a
+//! resize or coming into sight wakes the loop.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -17,8 +21,9 @@ use leptos::prelude::*;
 use wasm_bindgen::prelude::*;
 use wasm_bindgen::JsCast;
 use web_sys::{
-    HtmlCanvasElement, HtmlImageElement, PointerEvent, WebGl2RenderingContext as Gl, WebGlProgram,
-    WebGlTexture, WebGlUniformLocation, WebGlVertexArrayObject,
+    HtmlCanvasElement, HtmlImageElement, IntersectionObserver, IntersectionObserverInit,
+    PointerEvent, ResizeObserver, WebGl2RenderingContext as Gl, WebGlProgram, WebGlTexture,
+    WebGlUniformLocation, WebGlVertexArrayObject,
 };
 
 use super::device_scene::{self as scene, lid_turn, Model, Place};
@@ -182,8 +187,16 @@ void main() {
 }
 "#;
 
-/// The animation frame callback, which requests itself again.
-type FrameLoop = Rc<RefCell<Option<Closure<dyn FnMut(f64)>>>>;
+/// Below this, in radians, a turn left over from a drag no longer shows.
+const AT_REST: f32 = 1e-3;
+
+/// What tells the loop there is something to draw again.
+struct Watch {
+    size: ResizeObserver,
+    sight: IntersectionObserver,
+    /// Held for as long as the observers may call it.
+    _changed: Closure<dyn Fn()>,
+}
 
 struct Part {
     vao: WebGlVertexArrayObject,
@@ -203,7 +216,22 @@ struct Motion {
     pointer: (f32, f32),
 }
 
-struct Renderer {
+impl Motion {
+    /// Brings what is left of a drag back to exactly nothing, once it is too
+    /// small to show: the last frame drawn is then the resting one.
+    fn settle(&mut self) {
+        let left = [self.spin, self.spin_speed, self.tilt];
+        if !self.dragging && left.iter().all(|v| v.abs() <= AT_REST) {
+            (self.spin, self.spin_speed, self.tilt) = (0.0, 0.0, 0.0);
+        }
+    }
+
+    fn at_rest(&self) -> bool {
+        !self.dragging && [self.spin, self.spin_speed, self.tilt] == [0.0; 3]
+    }
+}
+
+pub struct Renderer {
     canvas: HtmlCanvasElement,
     gl: Gl,
     program: WebGlProgram,
@@ -216,44 +244,38 @@ struct Renderer {
     motion: Rc<RefCell<Motion>>,
     still: bool,
     started: f64,
+    /// The animation frame callback, and the frame asked for and not yet drawn.
+    frame: RefCell<Option<Closure<dyn FnMut(f64)>>>,
+    pending: Cell<Option<i32>>,
+    watch: RefCell<Option<Watch>>,
+    /// Turns true once the first frame with its screen is on the page, which
+    /// lets the flat picture fade out.
+    live: RwSignal<bool>,
 }
 
-/// Mounts the device on `canvas`; `live` turns true once the first frame
-/// with its screen is on the page, which lets the flat picture fade out.
-pub fn install(canvas: HtmlCanvasElement, device: Device, live: RwSignal<bool>) {
-    let Some(renderer) = Renderer::new(canvas, device) else {
-        return;
-    };
-    let renderer = Rc::new(renderer);
+/// Mounts the device on `canvas`. The handle returned is the only strong one:
+/// dropping it stops the loop and the observers.
+pub fn install(
+    canvas: HtmlCanvasElement,
+    device: Device,
+    live: RwSignal<bool>,
+) -> Option<Rc<Renderer>> {
+    let renderer = Rc::new(Renderer::new(canvas, device, live)?);
     renderer.listen();
+    renderer.watch();
 
-    let frame: FrameLoop = Rc::new(RefCell::new(None));
-    let again = frame.clone();
-    let shown = Cell::new(false);
-    *frame.borrow_mut() = Some(Closure::new(move |now: f64| {
-        if !renderer.canvas.is_connected() {
-            again.borrow_mut().take();
-            return;
-        }
-        if renderer.draw(now) && renderer.loaded.get() && !shown.get() {
-            shown.set(true);
-            let _ = live.try_set(true);
-        }
-        if let Some(next) = again.borrow().as_ref() {
-            let _ =
-                web_sys::window().map(|w| w.request_animation_frame(next.as_ref().unchecked_ref()));
+    let weak = Rc::downgrade(&renderer);
+    *renderer.frame.borrow_mut() = Some(Closure::new(move |now: f64| {
+        if let Some(renderer) = weak.upgrade() {
+            renderer.tick(now);
         }
     }));
-    if let Some(window) = web_sys::window() {
-        let first = frame.borrow();
-        if let Some(first) = first.as_ref() {
-            let _ = window.request_animation_frame(first.as_ref().unchecked_ref());
-        }
-    }
+    renderer.wake();
+    Some(renderer)
 }
 
 impl Renderer {
-    fn new(canvas: HtmlCanvasElement, device: Device) -> Option<Self> {
+    fn new(canvas: HtmlCanvasElement, device: Device, live: RwSignal<bool>) -> Option<Self> {
         let options = js_sys::Object::new();
         for (key, value) in [
             ("antialias", true),
@@ -296,11 +318,73 @@ impl Renderer {
             motion: Rc::default(),
             still,
             started,
+            frame: RefCell::default(),
+            pending: Cell::new(None),
+            watch: RefCell::default(),
+            live,
         })
     }
 
+    /// Asks for one frame, unless one is already on its way.
+    fn wake(&self) {
+        if self.pending.get().is_some() {
+            return;
+        }
+        if let (Some(window), Some(frame)) = (web_sys::window(), self.frame.borrow().as_ref()) {
+            let id = window.request_animation_frame(frame.as_ref().unchecked_ref());
+            self.pending.set(id.ok());
+        }
+    }
+
+    fn tick(&self, now: f64) {
+        self.pending.set(None);
+        // Out of sight, the loop ends here: the observers wake it.
+        if !self.draw(now) {
+            return;
+        }
+        if self.loaded.get() && self.live.try_get_untracked() == Some(false) {
+            let _ = self.live.try_set(true);
+        }
+        if self.restless() {
+            self.wake();
+        }
+    }
+
+    /// Whether the next frame would differ from this one.
+    fn restless(&self) -> bool {
+        !self.still || !self.loaded.get() || !self.motion.borrow().at_rest()
+    }
+
+    /// Wakes the loop when the canvas comes into sight or changes size.
+    fn watch(self: &Rc<Self>) {
+        let weak = Rc::downgrade(self);
+        let changed = Closure::<dyn Fn()>::new(move || {
+            if let Some(renderer) = weak.upgrade() {
+                renderer.wake();
+            }
+        });
+        let call = changed.as_ref().unchecked_ref();
+        // The margin `draw` allows itself around the window.
+        let options = IntersectionObserverInit::new();
+        options.set_root_margin("40px");
+        let (Ok(size), Ok(sight)) = (
+            ResizeObserver::new(call),
+            IntersectionObserver::new_with_options(call, &options),
+        ) else {
+            return;
+        };
+        size.observe(&self.canvas);
+        sight.observe(&self.canvas);
+        *self.watch.borrow_mut() = Some(Watch {
+            size,
+            sight,
+            _changed: changed,
+        });
+    }
+
     /// Drag to spin; the pointer anywhere leans the device a little.
-    fn listen(&self) {
+    fn listen(self: &Rc<Self>) {
+        let renderer = Rc::downgrade(self);
         let canvas = self.canvas.clone();
         let motion = self.motion.clone();
         let target = canvas.clone();
@@ -310,6 +394,9 @@ impl Renderer {
             m.last = (e.client_x() as f32, e.client_y() as f32);
             m.spin_speed = 0.0;
             let _ = target.set_pointer_capture(e.pointer_id());
+            if let Some(renderer) = renderer.upgrade() {
+                renderer.wake();
+            }
         });
         let motion = self.motion.clone();
         let moved = Closure::<dyn Fn(PointerEvent)>::new(move |e: PointerEvent| {
@@ -414,6 +501,7 @@ impl Renderer {
                     m.tilt *= 1.0 - 2.2 * dt;
                 }
             }
+            m.settle();
             let pointer = if self.still { (0.0, 0.0) } else { m.pointer };
             (m.spin, m.tilt, pointer)
         };
@@ -536,6 +624,19 @@ impl Renderer {
             .uniform_matrix4fv_with_f32_array(self.at("uModel").as_ref(), false, model);
         self.gl.bind_vertex_array(Some(&part.vao));
         self.gl.draw_arrays(Gl::TRIANGLES, 0, part.count);
+    }
+}
+
+impl Drop for Renderer {
+    fn drop(&mut self) {
+        if let Some(watch) = self.watch.get_mut().take() {
+            watch.size.disconnect();
+            watch.sight.disconnect();
+        }
+        // A frame still asked for would call a callback that is gone.
+        if let (Some(window), Some(id)) = (web_sys::window(), self.pending.take()) {
+            let _ = window.cancel_animation_frame(id);
+        }
     }
 }
 
