@@ -915,17 +915,106 @@ impl Preferences {
 
 /// Applique les réglages à un arbre de nœuds.
 ///
-/// Trois passes, et l'ordre compte :
+/// Quatre passes, et l'ordre compte :
 ///
 /// 1. **retirer** les nœuds éteints, en descendant dans les enfants ;
 /// 2. **fondre** les fragments de texte devenus voisins — c'est ce qui met les
 ///    blancs orphelins côte à côte, où on peut les voir ;
-/// 3. **resserrer** les blancs.
+/// 3. **rejoindre** les phrases qu'un retour coupe, quand les gloses sont
+///    éteintes ([`join_interrupted_sentences`]) ;
+/// 4. **resserrer** les blancs.
 ///
-/// Sans la deuxième, la troisième ne verrait rien : chaque espace serait seul
+/// Sans la deuxième, les suivantes ne verraient rien : chaque espace serait seul
 /// dans son fragment, et parfaitement légitime.
 pub fn prepare(nodes: &[Node], preferences: Preferences) -> Vec<Node> {
-    tighten(merge(retirer(without_edge_breaks(nodes), preferences)))
+    let kept = merge(retirer(without_edge_breaks(nodes), preferences));
+    // Only in an annotated text: one without a single note has its line breaks
+    // for their own sake, and keeps them.
+    let annotated = nodes
+        .iter()
+        .any(|node| matches!(node, Node::Gloss(_) | Node::Hebrew { .. }));
+    let kept = if annotated && !preferences.glosses {
+        merge(join_interrupted_sentences(kept))
+    } else {
+        kept
+    };
+    tighten(kept)
+}
+
+/// **Without the glosses, a line ends only between two sentences** (Gloire,
+/// 30 December 2026 — the app's `joiningInterruptedSentences`,
+/// ONTBibleApp#1101).
+///
+/// A line of the vault is a line on screen. With the glosses, those breaks air
+/// a dense text; without them they cut Bereshit 1:27 in three. A finished
+/// sentence keeps its breaks, speech opens on a new line, Hebrew holds its own;
+/// everywhere else the sentence goes on, and the break becomes a space.
+fn join_interrupted_sentences(nodes: Vec<Node>) -> Vec<Node> {
+    let in_gap = |node: &Node| match node {
+        Node::Break => true,
+        Node::Text(text) => text.trim().is_empty(),
+        _ => false,
+    };
+    let mut output: Vec<Node> = Vec::with_capacity(nodes.len());
+    let mut rest = nodes.as_slice();
+    while let Some(node) = rest.first() {
+        let length = rest.iter().take_while(|node| in_gap(node)).count();
+        let (gap, after) = rest.split_at(length);
+        if !gap.contains(&Node::Break) {
+            output.push(node.clone());
+            rest = &rest[1..];
+            continue;
+        }
+        let before = output.last().and_then(edge_text);
+        match standing_break(before, after.first().and_then(edge_text)) {
+            StandingBreak::All => output.extend_from_slice(gap),
+            StandingBreak::One => output.push(Node::Break),
+            StandingBreak::None => output.push(Node::Text(" ".into())),
+        }
+        rest = after;
+    }
+    output
+}
+
+/// What remains of a run of line breaks.
+enum StandingBreak {
+    All,
+    One,
+    None,
+}
+
+fn standing_break(before: Option<String>, after: Option<String>) -> StandingBreak {
+    let last = before.and_then(|text| {
+        text.chars()
+            .rev()
+            .find(|c| !c.is_whitespace() && !"»”’)]\"".contains(*c))
+    });
+    let first = after.and_then(|text| text.chars().find(|c| !c.is_whitespace()));
+    match (last, first) {
+        (Some(last), Some(_)) if ".!?…".contains(last) => StandingBreak::All,
+        (Some(_), Some('«' | '“')) => StandingBreak::One,
+        (Some(_), Some(_)) => StandingBreak::None,
+        _ => StandingBreak::All,
+    }
+}
+
+/// The text a node shows beside a line break; nothing for Hebrew, which holds
+/// its line.
+fn edge_text(node: &Node) -> Option<String> {
+    match node {
+        Node::Text(text) => Some(text.clone()),
+        Node::Untranslatable { word, .. }
+        | Node::Shem { word, .. }
+        | Node::CrossReference { label: word, .. }
+        | Node::Reference { label: word, .. } => Some(word.clone()),
+        Node::Hebrew {
+            transliteration, ..
+        } => Some(transliteration.clone()),
+        Node::Emphasis(children) | Node::Em(children) | Node::Link { children, .. } => {
+            Some(children.iter().filter_map(edge_text).collect())
+        }
+        Node::Gloss(_) | Node::BareHebrew(_) | Node::Break => None,
+    }
 }
 
 /// Les nœuds d'un verset, sans les sauts de ligne qui le bordent.
@@ -1117,6 +1206,117 @@ fn tighten_text(text: &str, first: bool, last: bool) -> String {
 
 #[cfg(test)]
 mod tests {
+
+    /// What a reader without glosses sees, a line break shown as `/`.
+    fn without_glosses(nodes: &[Node]) -> String {
+        let bare = Preferences::bare();
+        prepare(nodes, bare)
+            .iter()
+            .map(|node| match node {
+                Node::Break => "/".to_owned(),
+                other => edge_text(other).unwrap_or_default(),
+            })
+            .collect()
+    }
+
+    fn text(text: &str) -> Node {
+        Node::Text(text.into())
+    }
+
+    fn note() -> Node {
+        Node::Gloss(vec![text("note")])
+    }
+
+    /// Bereshit 1:27, shortened.
+    #[test]
+    fn a_cut_sentence_reads_in_one_go() {
+        let nodes = [
+            text("comme son représentant fonctionnel "),
+            Node::Hebrew {
+                transliteration: "bə-tsalmō".into(),
+                hebrew: "בְּצַלְמוֹ".into(),
+                target: None,
+            },
+            text(" —"),
+            Node::Break,
+            text("comme représentant il l'orchestra —"),
+            Node::Break,
+            text("mâle et femelle "),
+            note(),
+            text(" il les orchestra."),
+        ];
+        assert_eq!(
+            without_glosses(&nodes),
+            "comme son représentant fonctionnel — comme représentant il l'orchestra — \
+             mâle et femelle il les orchestra."
+        );
+        let with_glosses = prepare(&nodes, Preferences::default());
+        let breaks = |nodes: &[Node]| nodes.iter().filter(|n| **n == Node::Break).count();
+        assert_eq!(breaks(&with_glosses), 2, "the vault's lines stay");
+    }
+
+    #[test]
+    fn the_ends_of_sentences_and_speech_stay_on_their_line() {
+        for (before, breaks, after, expected) in [
+            (
+                "ʾĔlohīm formula :",
+                1,
+                "« Faisons »",
+                "ʾĔlohīm formula :/« Faisons »",
+            ),
+            (
+                "Lèmèkh dit :",
+                2,
+                "« Entendez »",
+                "Lèmèkh dit :/« Entendez »",
+            ),
+            (
+                "la Lumière. »",
+                1,
+                "Et la Lumière",
+                "la Lumière. »/Et la Lumière",
+            ),
+            (
+                "Où es-tu ?",
+                1,
+                "Et il répondit",
+                "Où es-tu ?/Et il répondit",
+            ),
+            ("L'un.", 2, "L'autre", "L'un.//L'autre"),
+            (
+                "mangeras pas —",
+                2,
+                "frappé soit",
+                "mangeras pas — frappé soit",
+            ),
+        ] {
+            let mut nodes = vec![text(before)];
+            nodes.extend(std::iter::repeat_n(Node::Break, breaks));
+            nodes.extend([text(after), note()]);
+            assert_eq!(without_glosses(&nodes), expected);
+        }
+    }
+
+    /// Written in lines, without a note: the lines are the text's own.
+    #[test]
+    fn a_text_without_notes_keeps_its_lines() {
+        let nodes = [text("un vers,"), Node::Break, text("puis l'autre")];
+        assert_eq!(without_glosses(&nodes), "un vers,/puis l'autre");
+        let hebrew = [
+            Node::BareHebrew("אוֹר".into()),
+            Node::Break,
+            text("la lumière"),
+            note(),
+        ];
+        let shown = prepare(
+            &hebrew,
+            Preferences {
+                level_3: true,
+                ..Preferences::bare()
+            },
+        );
+        assert!(shown.contains(&Node::Break), "Hebrew holds its line");
+    }
 
     /// Un niveau 3 éteint ne laisse pas « () » derrière lui.
     #[test]
