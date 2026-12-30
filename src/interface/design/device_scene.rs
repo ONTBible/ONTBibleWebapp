@@ -829,7 +829,7 @@ fn browser() -> Model {
 
     // The mouse: 62 × 112 × 36 mm, its buttons towards the window. Built
     // lying in xy, then turned so that local +z is up and +y points away.
-    let (mx, mz) = (hw + 30.0, 78.0);
+    let (mx, mz) = (hw + 12.0, 84.0);
     m.placed(Place::at(mx, 0.0, mz), |m| {
         m.shadow(40.0, [-66.0, 66.0], 0.0);
     });
@@ -839,16 +839,16 @@ fn browser() -> Model {
         m.dome(
             [half_w, half_h, 26.0, 2.2],
             height,
-            0.28,
-            14.0,
+            0.2,
+            16.0,
             Finish::Back,
         );
         // The wheel, sunk halfway into the shell where its top is.
-        let (sin, top) = (0.89_f32, height * (0.28 + 0.72 * 0.89));
+        let (sin, top) = (0.89_f32, height * (0.2 + 0.8 * 0.89));
         m.bar(
-            [0.0, half_h * 0.46 - 14.0 * sin, top - 1.2],
-            [2.0, 6.5, 3.2],
-            2.0,
+            [0.0, half_h * 0.46 - 16.0 * sin, top - 0.6],
+            [2.6, 7.5, 3.4],
+            2.4,
             Finish::Rubber,
         );
     });
