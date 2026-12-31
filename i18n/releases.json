@@ -591,6 +591,14 @@
     "ja": "アダムとエバの生涯",
     "zh-Hans": "亚当夏娃生平"
   },
+  "La Vie d'Adam et Ève suit le grec, le Livre des Géants suit l'araméen de Qumrân, et l'Apocalypse d'Abraham suit le slavon. Le français reprend les tournures de la Bible hébraïque, et l'explication entre crochets dit d'où elles viennent. Les trois livres sont en brouillon : la relecture continue.": {
+    "en": "The Life of Adam and Eve follows the Greek, the Book of Giants follows the Aramaic of Qumran, and the Apocalypse of Abraham follows the Church Slavonic. The French takes up the turns of phrase of the Hebrew Bible, and the bracketed explanation says where they come from. The three books are drafts: rereading continues.",
+    "es": "La Vida de Adán y Eva sigue el griego, el Libro de los Gigantes sigue el arameo de Qumrán, y el Apocalipsis de Abraham sigue el eslavo eclesiástico. El francés retoma los giros de la Biblia hebrea, y la explicación entre corchetes dice de dónde vienen. Los tres libros están en borrador: la revisión continúa.",
+    "de": "Das Leben Adams und Evas folgt dem Griechischen, das Buch der Giganten dem Aramäischen von Qumran und die Apokalypse Abrahams dem Kirchenslawischen. Das Französische nimmt die Wendungen der hebräischen Bibel auf, und die Erklärung in eckigen Klammern sagt, woher sie stammen. Die drei Bücher sind Entwürfe: Die Durchsicht geht weiter.",
+    "he": "חיי אדם וחוה הולך אחר היוונית, ספר הענקים אחר הארמית של קומראן, וחזון אברהם אחר הסלאבית הכנסייתית. הצרפתית שבה אל צורות הביטוי של המקרא העברי, וההסבר שבסוגריים מרובעים אומר מניין הן באות. שלושת הספרים בגדר טיוטה: הקריאה החוזרת נמשכת.",
+    "ja": "『アダムとエバの生涯』はギリシア語に、『巨人の書』はクムランのアラム語に、『アブラハムの黙示録』は教会スラヴ語に従います。フランス語はヘブライ語聖書の言い回しを引き継ぎ、角括弧の説明がその由来を示します。3つの書は草稿で、見直しは続いています。",
+    "zh-Hans": "《亚当夏娃生平》依希腊文，《巨人书》依库姆兰亚兰语，《亚伯拉罕启示录》依教会斯拉夫文。法文沿用希伯来圣经的表达方式，方括号内的解释说明其来源。三卷书仍为初稿，校读仍在继续。"
+  },
   "La barre se range sur le côté, avec les livres déjà écrits.": {
     "en": "The bar sits on the side, with the books already written.",
     "es": "La barra se coloca al lado, con los libros ya escritos.",
@@ -1622,6 +1630,14 @@
     "he": "מיינו לפי שפה, סוג מילה או נושא, ומצאו את הערכים של החודש האחרון.",
     "ja": "言語・語の種類・テーマで並べ替え、直近1か月の項目を見つけられます。",
     "zh-Hans": "按语言、词类或主题排序，并查找最近一个月的词条。"
+  },
+  "Trois livres récrits, au plus près de leurs témoins": {
+    "en": "Three books rewritten, closer to their witnesses",
+    "es": "Tres libros reescritos, más cerca de sus testigos",
+    "de": "Drei Bücher neu geschrieben, näher an ihren Textzeugen",
+    "he": "שלושה ספרים נכתבו מחדש, קרוב יותר לעדי הנוסח שלהם",
+    "ja": "3つの書を、本文の証言により近く書き直し",
+    "zh-Hans": "三卷书重写，更贴近各自的文本见证"
   },
   "Trois visiteurs à l'entrée de la tente, puis ʾAvřāhām qui plaide pour Sodome : cinquante, quarante-cinq, jusqu'à dix.": {
     "en": "Three visitors at the entrance of the tent, then ʾAvřāhām pleading for Sodom: fifty, forty-five, down to ten.",
