@@ -122,6 +122,7 @@ mod tests {
             forms: Vec::new(),
             marked: false,
             fixed: false,
+            divine: false,
             is_name: false,
             languages: vec![SourceLanguage::Hebrew],
             nature: WordNature::Word,

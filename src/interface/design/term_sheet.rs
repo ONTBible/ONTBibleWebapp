@@ -168,7 +168,11 @@ pub fn TermSheet() -> impl IntoView {
                     };
                     let e = f.entry;
                     // The colour the reader has just touched, kept.
-                    let tint = if e.is_name { "text-shem" } else { "text-accent" };
+                    let tint = if e.is_name && !e.divine {
+                        "text-shem"
+                    } else {
+                        "text-accent"
+                    };
                     let lemma = e.lemma.clone();
                     let path = crate::domain::paths::entry(
                         crate::interface::tree::current_tree(),

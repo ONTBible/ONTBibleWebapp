@@ -451,6 +451,10 @@ pub struct LexiconEntry {
     /// pas.
     #[serde(rename = "marque")]
     pub marked: bool,
+    /// A name of YHWH: gold whether or not the text tags it (Gloire, 31
+    /// December 2026), and its page says so.
+    #[serde(default)]
+    pub divine: bool,
     /// Vrai quand la table de traduction du vault (§3) **fixe** son rendu — voir
     /// [`LexiconSummary::fixed`].
     #[serde(rename = "fixe", default)]
@@ -492,6 +496,8 @@ pub struct LexiconSummary {
     pub rendering: String,
     pub forms: Vec<String>,
     pub marked: bool,
+    /// A name of YHWH — [`LexiconEntry::divine`].
+    pub divine: bool,
     /// Vrai quand la table de traduction du vault (§3) **fixe** son rendu.
     ///
     /// Pas « tout ce qui n'est pas marqué » : les mots courants — *bayit*, *yom*
@@ -530,6 +536,7 @@ impl LexiconSummary {
             rendering: self.rendering,
             forms: self.forms,
             marked: self.marked,
+            divine: self.divine,
             fixed: self.fixed,
             is_name: self.is_name,
             languages: self.languages,
