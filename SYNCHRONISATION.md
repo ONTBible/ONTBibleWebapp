@@ -14777,6 +14777,25 @@ aussi celles du corpus public, depuis le début. Le vault tient
 | `ONTBibleApp` | rien |
 | `ONTBibleWebapp` | lire le fichier, et traduire les phrases neuves |
 
+## 31 décembre 2026 — chaque pluriel a sa fiche
+
+**Ce qui traverse** : Gloire veut une fiche pour chaque pluriel hébreu, même
+courte. **nāshīm** n'ouvre plus la fiche de **ʾishshāh** : il ouvre la sienne, et
+les deux se renvoient l'une à l'autre (`CLAUDE.md` §2.5 ter). Soixante et une
+fiches s'ajoutent.
+
+- Un pluriel n'a pas de numéro de Strong à lui. Sa section `## Source` écrit
+  `— · נָשִׁים`, puis « Pluriel de 802 · *ʾishshāh*. » : cette forme est stable.
+- L'ancienne adresse `keruvim` renvoyait à `keruv`. Elle porte maintenant sa propre
+  fiche : la redirection sort de `context/renommages-de-la-graphie.json`.
+- Un pluriel n'est plus listé au §2.5. Le pipeline doit donc savoir ouvrir une
+  fiche qu'aucune puce ne déclare.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | fait. Un pluriel neuf suit la même forme |
+| `ONTBibleApp` | #1200 : dans « Verset d'origine », un mot au pluriel pourra ouvrir la fiche du pluriel |
+| `ONTBibleWebapp` | rien : la branche `webapp` ouvre déjà ces fiches, 0 lien mort |
 ## 31 décembre 2026 — trois livres récrits dans la méthode ONT, et repassés en draft
 
 **Ce qui traverse** : *Tōlədōth ʾĀdām wə-Ḥawwāh* (n° 36), *Sefar Gibbaraya*
@@ -14829,7 +14848,10 @@ personne. Les tables `sources/fiches-grecques/` font de même pour le grec.
 
 La version 1.1.0 est en vente sur iPhone et iPad ; le Mac lit encore avec la
 1.0.10. Le corpus a donc été lu avec le vrai décodeur de la 1.0.10 : tout se
-lit, et aucun mot touchable n'est sans fiche.
+lit. Sur les fichiers en ligne, tout s'ouvre dans les livres et dans les fiches
+de mots. ==Dans les fiches de noms, 1 734 noms ne s'ouvrent pas== : le site
+n'envoie à cette version que les noms cités dans les livres et le glossaire (419
+sur 3 755), et leurs fiches en citent d'autres. La 1.1.0 n'est pas touchée.
 
 | forme | avec la 1.0.10 |
 |---|---|
@@ -14837,11 +14859,11 @@ lit, et aucun mot touchable n'est sans fiche.
 | un mot doré qui nomme sa fiche (`clé`, barre, `mot`) | se lit |
 | un mot grec doré, vers `lexique/grec/` | ==ne s'ouvre pas== : la 1.0.10 ne connaît pas le lexique grec. À garder hors du corpus publié tant que des lecteurs l'emploient |
 
-`shemot.json` passe de 1,5 à 20 Mo (1,5 Mo compressés). La 1.0.10 le lit d'un
-bloc, au premier nom touché.
+==Une mesure sur `dist/` ne dit pas ce qu'un lecteur reçoit== : le site choisit ce
+qu'il publie. Elle se refait sur les fichiers en ligne.
 
 | dépôt | ce que ça engage |
 |---|---|
 | `ONTBibleTranslation` | une fiche de nom neuve déclare sa nature ; `scripts/verifier-les-personnes.py` est dans la CI |
 | `ONTBibleApp` | rien |
-| `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus |
+| `ONTBibleWebapp` | dans le fichier de noms de la 1.0.10, rendre en texte simple un nom dont la fiche n'est pas envoyée ; traduire la phrase neuve des mises à jour du corpus |
