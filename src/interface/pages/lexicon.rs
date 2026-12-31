@@ -553,8 +553,9 @@ fn EntryRow(entry: SummaryDto) -> impl IntoView {
     // un intraduisible, la teinte du Shem un nom propre. Un mot traduit, hébreu
     // ou grec, reste en encre — comme dans l'app.
     let tint = match (is_name, marked) {
-        (true, _) => "hebrew-latin text-shem",
-        (false, true) => "hebrew-latin text-accent",
+        // Marked comes first: a name of YHWH is a name, and gold all the same.
+        (_, true) => "hebrew-latin text-accent",
+        (true, false) => "hebrew-latin text-shem",
         (false, false) => "hebrew-latin text-ink",
     };
     let repeats_title = rendering == title;

@@ -103,6 +103,9 @@ struct GlossaryNames {
 /// grecque, ou deux à la fois.
 #[derive(serde::Deserialize)]
 struct ShemNames {
+    /// What the name designates (« personne », « lieu », « nom divin »…).
+    #[serde(default)]
+    natures: Vec<String>,
     lemma: String,
     title: String,
     hebrew: Option<String>,
@@ -459,6 +462,9 @@ fn shown_languages(code: Option<&str>, hebrew: &str, greek: &[GreekForm]) -> Vec
     languages
 }
 
+/// The nature the pipeline gives a name of YHWH.
+const DIVINE_NAME: &str = "nom divin";
+
 fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
     let hebrew = source.hebrew.unwrap_or_default();
     let languages = shown_languages(source.language.as_deref(), &hebrew, &source.greek);
@@ -469,7 +475,9 @@ fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
         hebrew,
         rendering: source.rendering.unwrap_or_default(),
         forms: source.forms,
-        marked: source.tagged,
+        // A name of YHWH is gold whether or not the text tags it
+        // (Gloire, 31 December 2026).
+        marked: source.tagged || source.nature.as_deref() == Some(DIVINE_NAME),
         fixed: !source.tagged && source.source_section.is_some(),
         is_name: false,
         languages,
@@ -489,7 +497,7 @@ fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
         hebrew,
         rendering: String::new(),
         forms: Vec::new(),
-        marked: false,
+        marked: source.natures.iter().any(|nature| nature == DIVINE_NAME),
         fixed: false,
         is_name: true,
         languages,
@@ -1385,6 +1393,29 @@ mod tests {
         assert!(fixed(false, "3.1".into()));
         assert!(!fixed(false, serde_json::Value::Null));
         assert!(!fixed(true, "3.2".into()));
+    }
+
+    #[test]
+    fn a_name_of_yhwh_is_gold_even_untagged() {
+        let word = serde_json::json!({
+            "lemma": "yah", "title": "Yāh", "tagged": false, "forms": [],
+            "count": 0, "nature": "nom divin", "piece": "x",
+        });
+        let marked = |natures: serde_json::Value| {
+            let name = serde_json::json!({
+                "lemma": "yah", "title": "Yāh", "natures": natures, "piece": "x",
+            });
+            to_shem_summary(serde_json::from_value(name).expect("un nom"))
+                .0
+                .marked
+        };
+        assert!(
+            to_summary(serde_json::from_value(word).expect("une fiche"))
+                .0
+                .marked
+        );
+        assert!(marked(serde_json::json!(["nom divin"])));
+        assert!(!marked(serde_json::json!(["personne"])));
     }
 
     #[test]

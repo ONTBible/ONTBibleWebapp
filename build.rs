@@ -260,7 +260,15 @@ fn shelve_the_text() {
     );
     let shemot = entries(
         "shemot.json",
-        &["lemma", "title", "hebrew", "language", "greek", "bodyCount"],
+        &[
+            "lemma",
+            "title",
+            "hebrew",
+            "language",
+            "greek",
+            "bodyCount",
+            "natures",
+        ],
     );
     // Every address an entry answers to, to tell a kept promise from a dead link.
     let cited: std::collections::BTreeSet<String> = glossary
