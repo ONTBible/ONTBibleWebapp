@@ -147,20 +147,20 @@
   --ont-type-corpus-style: normal;
   --ont-type-corpus-scale: 1.00;
   --ont-type-corpus-color: var(--ont-ink);
-  --ont-type-display-family: var(--font-heading);
+  --ont-type-display-family: var(--font-body);
   --ont-type-display-weight: 600;
   --ont-type-display-style: normal;
-  --ont-type-display-scale: 1.70;
+  --ont-type-display-scale: 1.53;
   --ont-type-display-color: var(--ont-inkStrong);
   --ont-type-gloss-family: var(--font-body);
   --ont-type-gloss-weight: 400;
   --ont-type-gloss-style: normal;
   --ont-type-gloss-scale: 0.86;
   --ont-type-gloss-color: var(--ont-inkSoft);
-  --ont-type-heading-family: var(--font-heading);
+  --ont-type-heading-family: var(--font-body);
   --ont-type-heading-weight: 600;
   --ont-type-heading-style: normal;
-  --ont-type-heading-scale: 1.25;
+  --ont-type-heading-scale: 1.12;
   --ont-type-heading-color: var(--ont-brandInk);
   --ont-type-hebrew-family: var(--font-hebrew);
   --ont-type-hebrew-weight: 400;
@@ -179,12 +179,12 @@
   --ont-type-cross-ref-color: var(--ont-cross-ref);
   --ont-type-shem-family: var(--font-body);
   --ont-type-shem-weight: 400;
-  --ont-type-shem-style: normal;
+  --ont-type-shem-style: italic;
   --ont-type-shem-scale: 1.00;
   --ont-type-shem-color: var(--ont-shem);
   --ont-type-term-family: var(--font-body);
   --ont-type-term-weight: 400;
-  --ont-type-term-style: normal;
+  --ont-type-term-style: italic;
   --ont-type-term-scale: 1.00;
   --ont-type-term-color: var(--ont-accent);
   --ont-type-translit-family: var(--font-body);
@@ -224,7 +224,7 @@
 
   --ont-radius-highlight: 6px;
   --ont-radius-block: 18px;
-  --ont-radius-hero: 16px;
+  --ont-radius-hero: 26px;
   --ont-radius-card: 22px;
   --ont-radius-sheet: 34px;
   --ont-radius-barreDActions: 26px;
