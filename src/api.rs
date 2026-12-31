@@ -1533,3 +1533,123 @@ pub async fn save_my_profile(
         .await
         .is_ok())
 }
+
+// ─────────────────────────── les mises à jour ────────────────────────────────
+
+/// One thing a version brought, in the reader's language when translated.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HighlightDto {
+    pub title: String,
+    pub text: String,
+}
+
+/// One version of the app, as the updates page shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ReleaseDto {
+    pub channel: crate::domain::release::Channel,
+    pub version: String,
+    pub date: Option<(u16, u8, u8)>,
+    pub platforms: Vec<crate::domain::release::Platform>,
+    pub highlights: Vec<HighlightDto>,
+    /// A beta delivery whose version is now on the App Store.
+    pub released: bool,
+}
+
+/// The app's versions, newest first. `column` is the translation to read:
+/// `None` for French.
+///
+/// A version written in advance for the App Store is left out until Apple has
+/// it on sale.
+#[server(prefix = "/api", endpoint = "releases")]
+pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, ServerFnError> {
+    use crate::domain::release::{standing, version_key, Delivery, Standing};
+    use crate::infrastructure::releases::{ready, store_version, RELEASES};
+
+    let deliveries: Vec<Delivery<'static>> = RELEASES
+        .iter()
+        .map(|r| Delivery {
+            channel: r.channel,
+            version: r.version,
+            date: r.date,
+        })
+        .collect();
+    let store = if deliveries.is_empty() {
+        None
+    } else {
+        store_version().await
+    };
+
+    let mut list: Vec<ReleaseDto> = RELEASES
+        .iter()
+        .zip(&deliveries)
+        .filter_map(|(release, delivery)| {
+            let (date, released) = match standing(*delivery, &deliveries, store.as_ref()) {
+                Standing::Released(date) => (date, true),
+                Standing::TestedThenReleased(date) => (Some(date), true),
+                Standing::InTesting(date) => (Some(date), false),
+                Standing::NotYetOnSale => return None,
+            };
+            // Checked after the standing, which reads every delivery.
+            if !ready(release.highlights) {
+                return None;
+            }
+            let highlights = in_language(release.highlights, column);
+            Some(ReleaseDto {
+                channel: release.channel,
+                version: release.version.to_string(),
+                date,
+                platforms: release.platforms.to_vec(),
+                highlights,
+                released,
+            })
+        })
+        .collect();
+
+    list.sort_by(|a, b| (version_key(&b.version), b.date).cmp(&(version_key(&a.version), a.date)));
+    Ok(list)
+}
+
+/// The highlights in the reader's language; no column means French.
+#[cfg(feature = "ssr")]
+fn in_language(
+    highlights: &[crate::infrastructure::releases::Highlight],
+    column: Option<usize>,
+) -> Vec<HighlightDto> {
+    let pick = |french: &str, others: &[Option<&str>; 6]| -> String {
+        column
+            .and_then(|c| others.get(c).copied().flatten())
+            .unwrap_or(french)
+            .to_string()
+    };
+    highlights
+        .iter()
+        .map(|h| HighlightDto {
+            title: pick(h.title, &h.titles),
+            text: pick(h.text, &h.texts),
+        })
+        .collect()
+}
+
+/// One day of changes to the public corpus, as the updates page shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CorpusUpdateDto {
+    pub date: (u16, u8, u8),
+    pub highlights: Vec<HighlightDto>,
+}
+
+/// What changed in the public corpus, newest first.
+#[server(prefix = "/api", endpoint = "corpus-updates")]
+pub async fn corpus_history(column: Option<usize>) -> Result<Vec<CorpusUpdateDto>, ServerFnError> {
+    use crate::infrastructure::releases::{ready, CORPUS_UPDATES};
+
+    let mut list: Vec<CorpusUpdateDto> = CORPUS_UPDATES
+        .iter()
+        .filter(|day| ready(day.highlights))
+        .map(|day| CorpusUpdateDto {
+            date: day.date,
+            highlights: in_language(day.highlights, column),
+        })
+        .collect();
+    list.sort_by_key(|day| std::cmp::Reverse(day.date));
+    Ok(list)
+}

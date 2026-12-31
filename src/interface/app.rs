@@ -11,7 +11,7 @@ use crate::interface::lang::LangSegment;
 use crate::interface::pages::{
     Accessibility, Account, Administration, Application, Book, Chuqqot, Entry, Highlights, Home,
     Lexicon, Negations, Part, Passage, Privacy, Profile, Pronunciation, Qahal, Read, Search,
-    Settings, Support, Terms, Why,
+    Settings, Support, Terms, Updates, Why,
 };
 
 /// L'enveloppe HTML rendue par le serveur.
@@ -409,6 +409,12 @@ pub fn App() -> impl IntoView {
                     <Route path=LangSegment view=Home ssr=SsrMode::Async />
                     <Route path=(LangSegment, StaticSegment("why")) view=Why />
                     <Route path=(LangSegment, StaticSegment("app")) view=Application />
+                    // The app's « Nouveautés » screen links here (#524).
+                    <Route
+                        path=(LangSegment, StaticSegment("updates"))
+                        view=Updates
+                        ssr=SsrMode::Async
+                    />
                     <Route
                         path=(LangSegment, StaticSegment("what-ont-is-not"))
                         view=Negations

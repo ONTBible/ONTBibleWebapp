@@ -76,8 +76,8 @@ pub fn classify(
             "Digit1" => Some(Resume),
             "Digit2" => Some(Qahal),
             "Digit3" => Some(Bible),
-            "Digit4" => Some(Lexicon),
-            "Digit5" => Some(Chuqqot),
+            "Digit4" => Some(Chuqqot),
+            "Digit5" => Some(Lexicon),
             "KeyK" => Some(Search),
             _ if key == "," => Some(Account),
             _ => None,
@@ -192,8 +192,8 @@ mod tests {
         assert_eq!(cmd("Digit1", "&"), Some(Resume));
         assert_eq!(cmd("Digit2", "é"), Some(Qahal));
         assert_eq!(cmd("Digit3", "\""), Some(Bible));
-        assert_eq!(cmd("Digit4", "'"), Some(Lexicon));
-        assert_eq!(cmd("Digit5", "("), Some(Chuqqot));
+        assert_eq!(cmd("Digit4", "'"), Some(Chuqqot));
+        assert_eq!(cmd("Digit5", "("), Some(Lexicon));
         assert_eq!(
             cmd("KeyM", ","),
             Some(Account),
@@ -280,8 +280,8 @@ mod app_contract {
             ("Reprendre", "\"1\", modifiers: .command"),
             ("Qahal", "\"2\", modifiers: .command"),
             ("Bible", "\"3\", modifiers: .command"),
-            ("Lexique", "\"4\", modifiers: .command"),
-            ("Ḥuqqot", "\"5\", modifiers: .command"),
+            ("Ḥuqqot", "\"4\", modifiers: .command"),
+            ("Lexique", "\"5\", modifiers: .command"),
             ("Le compte", "\",\", modifiers: .command"),
             ("Gloses", "\"2\", modifiers: [.command, .option]"),
             (

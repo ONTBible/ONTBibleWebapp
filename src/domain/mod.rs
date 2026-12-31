@@ -24,6 +24,7 @@ pub mod pool;
 pub mod profile;
 pub mod reading;
 pub mod register;
+pub mod release;
 pub mod rich_text;
 pub mod search;
 pub mod selection;

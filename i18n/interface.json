@@ -199,6 +199,14 @@
     "ja": "今日",
     "zh-Hans": "今天"
   },
+  "Avant le 13 août 2026, ces textes étaient dans le corpus, pas encore sur le site.": {
+    "en": "Before 13 August 2026, these texts were in the corpus, not yet on the website.",
+    "es": "Antes del 13 de agosto de 2026, estos textos estaban en el corpus, todavía no en el sitio.",
+    "de": "Vor dem 13. August 2026 standen diese Texte im Korpus, noch nicht auf der Website.",
+    "he": "לפני 13 באוגוסט 2026 הטקסטים האלה היו בקורפוס, עדיין לא באתר.",
+    "ja": "2026年8月13日より前、これらの本文は公開データにはありましたが、まだサイトにはありませんでした。",
+    "zh-Hans": "2026 年 8 月 13 日之前，这些经文已在语料中，但尚未上线网站。"
+  },
   "Brouillon": {
     "en": "Draft",
     "es": "Borrador",
@@ -511,6 +519,14 @@
     "ja": "聖書のどこにマーカーを引くかは、あなたの宗教的信条を明かしうる情報です。GDPR（EU一般データ保護規則）第9条はこの情報をセンシティブデータに分類しており、アプリはそれを踏まえて設計されています：",
     "zh-Hans": "您在圣经中划的重点，可能透露您的宗教信仰。GDPR（《通用数据保护条例》）第9条将此类信息列为敏感数据，本应用正是据此设计的："
   },
+  "Ce qui a changé dans le corpus public : livres parus, texte corrigé, fiches du lexique.": {
+    "en": "What changed in the public corpus: books published, text corrected, lexicon entries.",
+    "es": "Lo que ha cambiado en el corpus público: libros publicados, texto corregido, fichas del léxico.",
+    "de": "Was sich im öffentlichen Korpus geändert hat: erschienene Bücher, korrigierter Text, Lexikoneinträge.",
+    "he": "מה השתנה בקורפוס הציבורי: ספרים שהתפרסמו, תיקוני טקסט וערכי מילון.",
+    "ja": "公開されている本文の変更点：公開された書、本文の訂正、辞典の項目。",
+    "zh-Hans": "公开语料的变化：新发布的书卷、经文订正、词典词条。"
+  },
   "Ce qui avait changé, c'était le cadre. Et le cadre n'est pas ce qu'on lit — c'est ce avec quoi on lit.": {
     "en": "What had changed was the frame. And the frame is not what you read — it is what you read with.",
     "es": "Lo que había cambiado era el marco. Y el marco no es lo que se lee — es aquello con lo que se lee.",
@@ -518,6 +534,14 @@
     "he": "מה שהשתנה היה המסגרת. והמסגרת אינה מה שקוראים – היא מה שקוראים בעזרתו.",
     "ja": "変わったのは枠組みでした。そして枠組みとは、読むものではありません — それを通して読むものです。",
     "zh-Hans": "变了的是框架。而框架不是我们读的东西——是我们用来读的东西。"
+  },
+  "Ce qui change dans l'application et dans le texte : sur l'App Store, dans le corpus public et chez les bêta-testeurs.": {
+    "en": "What changes in the app and in the text: on the App Store, in the public corpus and for beta testers.",
+    "es": "Lo que cambia en la app y en el texto: en el App Store, en el corpus público y para los probadores beta.",
+    "de": "Was sich in App und Text ändert: im App Store, im öffentlichen Korpus und bei den Betatestern.",
+    "he": "מה משתנה באפליקציה ובטקסט: ב־App Store, בקורפוס הציבורי ואצל בודקי הבטא.",
+    "ja": "アプリと本文の変更点。App Store、公開本文、ベータテスター向けに分けて掲載します。",
+    "zh-Hans": "应用与经文的变化：分为 App Store、公开语料和测试版用户三部分。"
   },
   "Ce qui distingue l'humain n'est pas une substance immatérielle logée en lui. C'est une charge : il est le vice-roi du cosmos, et il en répond.": {
     "en": "What sets the human apart is not an immaterial substance lodged within. It is a charge: he is the viceroy of the cosmos, and he answers for it.",
@@ -734,6 +758,14 @@
     "he": "חיפוש מילה בהתנ״ך ONT — בטקסט, בביאורים או בעברית. התוצאות מובילות לפסוק.",
     "ja": "ONT聖書の中で語を検索 — 本文、注解、またはヘブライ語で。結果は該当の節へ導きます。",
     "zh-Hans": "在 ONT圣经 中查找词语——在正文、注解或希伯来文中。结果直达经节。"
+  },
+  "Chez les bêta-testeurs": {
+    "en": "With beta testers",
+    "es": "Para los probadores de la beta",
+    "de": "Bei den Betatestern",
+    "he": "אצל בודקי הבטא",
+    "ja": "ベータテスター向け",
+    "zh-Hans": "测试版"
   },
   "Cinq refus. Ils disent le projet aussi précisément que ce qu'il affirme.": {
     "en": "Five refusals. They say what the project is as precisely as what it affirms.",
@@ -1022,6 +1054,14 @@
     "he": "ב־==בראשית== 1:4, תרגום השבעים מתרגם את {{tōv|tov}} (<<טוֹב>>) ב־~kalon~ – \"יפה\". מפסק דין של בדיקה עוברים לשיפוט אסתטי, ואחר כך, דרך הלטינית, לשיפוט מוסרי. {{Tōv|tov}} (<<טוֹב>>) אינו אומר לא יופי ולא מידה טובה: הוא אומר שהדבר ממלא את תפקידו.",
     "ja": "==Bə-řéʾshīth==（ベ˘＝レーʾシーㇲ゚） 1:4で、七十人訳は{{tōv|tov}}（トーヴ）を~kalon~ — 「美しい」 — と訳します。点検の判定から美的な判断へ、そしてラテン語を経て道徳的な判断へと移ります。{{Tōv|tov}}（トーヴ）は美も徳も言っていません。そのものが機能を果たしている、と言っているのです。",
     "zh-Hans": "在 ==Bə-řéʾshīth==（伯-嘞′席¯思） 1:4，七十士译本把 {{tōv|tov}}（托¯弗） 译成 ~kalon~——“美”。从一个验收的判定，变成一个审美的判断，再经由拉丁语变成一个道德的判断。{{Tōv|tov}}（托¯弗） 说的既不是美，也不是德：它说的是这东西完成了它的功能。"
+  },
+  "En test : pas encore sur l'App Store.": {
+    "en": "In testing: not on the App Store yet.",
+    "es": "En pruebas: todavía no está en el App Store.",
+    "de": "In der Testphase: noch nicht im App Store.",
+    "he": "בבדיקה: עדיין לא ב־App Store.",
+    "ja": "テスト中：App Storeではまだ公開されていません。",
+    "zh-Hans": "测试中：尚未在 App Store 上架。"
   },
   "En utilisant le site `ontbible.com` ou l'application La Bible ONT, vous acceptez ce qui suit.": {
     "en": "By using the `ontbible.com` site or the ONT Bible app, you accept the following.",
@@ -1470,6 +1510,14 @@
     "he": "ההתייוונות, או איך היוונית נכנסה",
     "ja": "ヘレニズム化、あるいはギリシア語はどう入ってきたか",
     "zh-Hans": "希腊化，或希腊语是怎样进来的"
+  },
+  "L'historique des mises à jour arrive bientôt.": {
+    "en": "The update history is coming soon.",
+    "es": "El historial de actualizaciones llegará pronto.",
+    "de": "Der Versionsverlauf folgt in Kürze.",
+    "he": "היסטוריית העדכונים תגיע בקרוב.",
+    "ja": "アップデート履歴は近日公開します。",
+    "zh-Hans": "更新记录即将上线。"
   },
   "L'hébreu distingue trois verbes là où le français n'en a qu'un, et la distinction est ontologique, pas stylistique.": {
     "en": "Hebrew distinguishes three verbs where English has only one, and the distinction is ontological, not stylistic.",
@@ -2191,6 +2239,14 @@
     "ja": "翻訳の本文はフランス語のままです。ほかの言語ではまだ存在しません。",
     "zh-Hans": "译文正文仍为法语：它还没有其他语言的版本。"
   },
+  "Le texte et le lexique": {
+    "en": "The text and the lexicon",
+    "es": "El texto y el léxico",
+    "de": "Text und Lexikon",
+    "he": "הטקסט והמילון",
+    "ja": "本文と辞典",
+    "zh-Hans": "经文与词典"
+  },
   "Le texte hébreu réduit systématiquement les divinités voisines à des instruments fonctionnels. Le soleil et la lune ne sont pas nommés — ce sont deux luminaires. Les dragons des eaux, divinités du chaos partout ailleurs, sont ici des vivants parmi d'autres, sans combat. Un lecteur moderne ne peut pas voir ces refus : ils sont signalés.": {
     "en": "The Hebrew text systematically reduces the neighboring deities to functional instruments. The sun and the moon are not named — they are two lights. The sea dragons, deities of chaos everywhere else, are here living creatures among others, without combat. A modern reader cannot see these refusals: they are flagged.",
     "es": "El texto hebreo reduce sistemáticamente las divinidades vecinas a instrumentos funcionales. El sol y la luna no son nombrados — son dos lumbreras. Los dragones de las aguas, divinidades del caos en todas partes, son aquí vivientes entre otros, sin combate. Un lector moderno no puede ver estos rechazos: se señalan.",
@@ -2319,6 +2375,14 @@
     "ja": "サイトの2つの不足と、その数値",
     "zh-Hans": "本站的两处差距及其数据"
   },
+  "Les envois aux personnes qui essaient l'application avant sa sortie.": {
+    "en": "What was sent to the people who try the app before its release.",
+    "es": "Los envíos a las personas que prueban la aplicación antes de su publicación.",
+    "de": "Was an die Menschen ging, die die App vor der Veröffentlichung ausprobieren.",
+    "he": "מה שנשלח לאנשים שמנסים את האפליקציה לפני שחרורה.",
+    "ja": "公開前にアプリを試す方々へ配信した内容です。",
+    "zh-Hans": "发给在正式发布前试用应用的人的版本。"
+  },
   "Les espacements se mettent à l'échelle avec le curseur du système, pas seulement les lettres : vingt-et-un emplacements du code lient leur mesure au corps du texte. Sans ça, un texte agrandi se tasse dans une boîte restée petite.": {
     "en": "Spacing scales with the system slider, not just the letters: twenty-one places in the code tie their measurement to the body text. Without that, enlarged text crowds into a box that stayed small.",
     "es": "Los espaciados se escalan con el control deslizante del sistema, no solo las letras: veintiún lugares del código vinculan su medida al cuerpo del texto. Sin eso, un texto agrandado se apretuja en una caja que se quedó pequeña.",
@@ -2366,6 +2430,14 @@
     "he": "הגבולות",
     "ja": "境界",
     "zh-Hans": "界限"
+  },
+  "Les mises à jour de l'application et du texte": {
+    "en": "App and text updates",
+    "es": "Novedades de la app y del texto",
+    "de": "Updates zu App und Text",
+    "he": "עדכוני האפליקציה והטקסט",
+    "ja": "アプリと本文の更新情報",
+    "zh-Hans": "应用与经文更新"
   },
   "Les mots et les noms propres de La Bible ONT, en hébreu, en araméen et en grec — ce qu'ils portent, et où le texte les emploie.": {
     "en": "The words and proper names of La Bible ONT, in Hebrew, Aramaic and Greek — what they carry, and where the text uses them.",
@@ -2430,6 +2502,14 @@
     "he": "המעברים בין הדפים",
     "ja": "ページ間の移動",
     "zh-Hans": "页面之间的过渡"
+  },
+  "Les versions que tout le monde peut installer.": {
+    "en": "The versions anyone can install.",
+    "es": "Las versiones que cualquiera puede instalar.",
+    "de": "Die Versionen, die alle installieren können.",
+    "he": "הגרסאות שכל אחד יכול להתקין.",
+    "ja": "誰でもインストールできるバージョンです。",
+    "zh-Hans": "所有人都可以安装的版本。"
   },
   "Les {0} intraduisibles, avec leur champ complet": {
     "en": "The {0} untranslatables, each with its full field",
@@ -2542,6 +2622,14 @@
     "he": "תפריט בצד שמאל",
     "ja": "メニューを左へ",
     "zh-Hans": "菜单移到左侧"
+  },
+  "Mises à jour": {
+    "en": "Updates",
+    "es": "Actualizaciones",
+    "de": "Updates",
+    "he": "עדכונים",
+    "ja": "アップデート",
+    "zh-Hans": "更新"
   },
   "Mouvement réduit": {
     "en": "Reduced Motion",
@@ -3207,6 +3295,14 @@
     "ja": "その名はヘレニズム化です。そしてまず、それについての思い込みを解いておかなければなりません。これは、抵抗する民に押しつけられた文化の侵略ではありません。採用です。アレクサンドロスの後、ギリシア語は占領者の言語ではありません — 成功者の言語です。商売のため、弁論のため、読まれるために、人はそれを学びます。世界中がそこに入りたがり、==Yəhūdāh==（イェ˘フーダー） — ユダヤ — の一部は、真っ先にそうしました。",
     "zh-Hans": "它的名字是希腊化。首先得拆掉人们对它的想象：这不是强加在一个抗拒的民族身上的文化入侵。这是一种采纳。亚历山大之后，希腊语不是占领者的语言——而是成功者的语言。人们学它，为了做生意，为了打官司，为了被人读。全世界都想进去，而 ==Yəhūdāh==（耶胡¯达¯°）——犹太——的一部分人抢在最前头。"
   },
+  "Sortie depuis sur l'App Store.": {
+    "en": "Since released on the App Store.",
+    "es": "Publicada después en el App Store.",
+    "de": "Inzwischen im App Store erschienen.",
+    "he": "מאז שוחררה ב־App Store.",
+    "ja": "その後App Storeで公開されました。",
+    "zh-Hans": "此后已在 App Store 上架。"
+  },
   "Sous Ptolémée II, la ==Tōřāh== est traduite en grec à Alexandrie. Le reste suivra au siècle suivant. Ce n'est ni une trahison ni une négligence : c'est une nécessité. Un peuple entier ne comprend plus le texte qui le constitue, et il fallait qu'il l'entende.": {
     "en": "Under Ptolemy II, the ==Tōřāh== is translated into Greek in Alexandria. The rest will follow in the next century. It is neither a betrayal nor a negligence: it is a necessity. An entire people no longer understands the text that constitutes it, and it had to hear it.",
     "es": "Bajo Ptolomeo II, la ==Tōřāh== se traduce al griego en Alejandría. El resto seguirá en el siglo siguiente. No es ni una traición ni una negligencia: es una necesidad. Un pueblo entero ya no comprende el texto que lo constituye, y era necesario que lo oyera.",
@@ -3230,6 +3326,14 @@
     "he": "בכל מסך",
     "ja": "すべての画面で",
     "zh-Hans": "在每块屏幕上"
+  },
+  "Sur l'App Store": {
+    "en": "On the App Store",
+    "es": "En el App Store",
+    "de": "Im App Store",
+    "he": "ב־App Store",
+    "ja": "App Storeで公開中",
+    "zh-Hans": "App Store 版本"
   },
   "Sur l'écran d'accueil, en widget, et en notification si vous la voulez. Le même verset que ce site, le même jour.": {
     "en": "On the home screen, as a widget, and as a notification if you want one. The same verse as this site, on the same day.",
@@ -3567,6 +3671,14 @@
     "ja": "選択した節",
     "zh-Hans": "已选经节"
   },
+  "Version {0}": {
+    "en": "Version {0}",
+    "es": "Versión {0}",
+    "de": "Version {0}",
+    "he": "גרסה {0}",
+    "ja": "バージョン {0}",
+    "zh-Hans": "版本 {0}"
+  },
   "Visez avec l'appareil photo": {
     "en": "Aim with the camera",
     "es": "Apunta con la cámara",
@@ -3798,6 +3910,14 @@
     "he": "הערכה, יוקרה; \"כל הכבוד\"",
     "ja": "栄光",
     "zh-Hans": "荣耀"
+  },
+  "iPhone et iPad": {
+    "en": "iPhone and iPad",
+    "es": "iPhone y iPad",
+    "de": "iPhone und iPad",
+    "he": "iPhone ו־iPad",
+    "ja": "iPhone と iPad",
+    "zh-Hans": "iPhone 和 iPad"
   },
   "justice": {
     "en": "righteousness",
