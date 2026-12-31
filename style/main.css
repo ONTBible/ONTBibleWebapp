@@ -3477,7 +3477,7 @@ html.temple:is(.temple-walking, .menu-open) .hold-to-scroll {
     --rank: 8;
   }
 
-  /* Search, account, the side: another kind of thing than a page. */
+  /* The side: another kind of thing than a page. */
   .side-bar-list > .side-bar-tool {
     min-height: 2.9rem;
     font-size: 1.15rem;
@@ -3499,32 +3499,15 @@ html.temple:is(.temple-walking, .menu-open) .hold-to-scroll {
   }
 }
 
-/* A phone has them from the start, in place of the row and of the account,
- * which the list holds. The search moves away from the side they take. Only
- * under this site's header: the reader has its own navigation. And without a
- * script nothing would open the list: the row stays. */
+/* A phone has them from the start, in place of the row. Only under this site's
+ * header: the reader has its own navigation. And without a script nothing
+ * would open the list: the row stays. */
 @media (width < 640px) and (scripting: enabled) {
   html:has(.site-header) .side-bar {
     visibility: visible;
   }
-  .header-row,
-  .site-header .header-account {
+  .header-row {
     display: none;
-  }
-  .site-header .header-search {
-    display: grid;
-    place-items: center;
-    top: 1rem;
-    right: auto;
-    left: 1rem;
-    width: 2.9rem;
-    height: 2.9rem;
-    padding: 0;
-    background: rgb(24 9 13 / 0.6);
-  }
-  html[data-nav-side="left"] .site-header .header-search {
-    right: 1rem;
-    left: auto;
   }
 }
 
@@ -3543,8 +3526,7 @@ html.temple:is(.temple-walking, .menu-open) .hold-to-scroll {
     right: auto;
     left: calc(1rem + env(safe-area-inset-left));
   }
-  .side-bar-open,
-  .side-bar-tool.side-bar-more {
+  .side-bar-open {
     display: none;
   }
   .side-bar-list {
