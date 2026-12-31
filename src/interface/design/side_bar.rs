@@ -22,8 +22,6 @@
 
 use leptos::prelude::*;
 
-use leptos_router::components::A;
-
 use super::header::NavLinks;
 
 #[cfg(feature = "hydrate")]
@@ -68,7 +66,6 @@ pub fn SideBar() -> impl IntoView {
     let path = leptos_router::hooks::use_location().pathname;
     let place = Signal::derive(move || Place::of(&path.get(), past_the_door.get()));
 
-    let tree = crate::interface::tree::current_tree();
     let cross = move |_| {
         #[cfg(feature = "hydrate")]
         browser::cross(bar, left);
@@ -92,30 +89,6 @@ pub fn SideBar() -> impl IntoView {
                     {crate::interface::lang::t("Accueil")}
                 </a>
                 <NavLinks class=ENTRY place=place />
-                // What the header holds in its two corners, out of reach once
-                // the list covers it or the page is scrolled.
-                <A
-                    href=crate::interface::lang::href(&crate::domain::paths::search(tree))
-                    attr:class="side-bar-entry side-bar-more side-bar-tool lamp-text"
-                >
-                    <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor"
-                        stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                        <circle cx="11" cy="11" r="6.5" />
-                        <path d="M16 16l4.500 4.500" />
-                    </svg>
-                    {crate::interface::lang::t("Chercher")}
-                </A>
-                <A
-                    href=crate::interface::lang::href(&crate::domain::paths::account(tree))
-                    attr:class="side-bar-entry side-bar-more side-bar-tool lamp-text"
-                >
-                    <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor"
-                        stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
-                        <circle cx="12" cy="8" r="3.500" />
-                        <path d="M5 20c0-3.600 3.100-6 7-6s7 2.400 7 6" />
-                    </svg>
-                    {crate::interface::lang::t("Compte")}
-                </A>
                 <button type="button" class="side-bar-entry side-bar-tool side-bar-cross lamp-text" on:click=cross>
                     <svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor"
                         stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
