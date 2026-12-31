@@ -2352,9 +2352,27 @@ impl Renderer {
         sway[0] += (target[0] - sway[0]) * k;
         sway[1] += (target[1] - sway[1]) * k;
         self.sway.set(sway);
-        if moved {
-            for element in &self.page.borrow().leaning {
-                let style = element.style();
+        // A few degrees move the far end of a tall block by hundreds of points:
+        // past a screen and a half the text slants across the page, as
+        // `/updates` did (31 December 2026). The height is read each frame,
+        // for a block grows when its text arrives.
+        let tallest = web_sys::window()
+            .and_then(|w| w.inner_height().ok())
+            .and_then(|h| h.as_f64())
+            .unwrap_or(0.0)
+            * 1.5;
+        for element in &self.page.borrow().leaning {
+            let style = element.style();
+            if f64::from(element.offset_height()) > tallest {
+                if !style
+                    .get_property_value("--tilt-x")
+                    .unwrap_or_default()
+                    .is_empty()
+                {
+                    let _ = style.remove_property("--tilt-x");
+                    let _ = style.remove_property("--tilt-y");
+                }
+            } else if moved {
                 let _ = style.set_property("--tilt-x", &format!("{:.4}", sway[0]));
                 let _ = style.set_property("--tilt-y", &format!("{:.4}", sway[1]));
             }
