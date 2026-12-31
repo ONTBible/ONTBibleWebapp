@@ -90,6 +90,9 @@ struct GlossaryNames {
     source_section: Option<String>,
     nature: Option<String>,
     language: Option<String>,
+    /// Le grec d'un mot dont la source en déclare (ONTBibleApp#1147).
+    #[serde(default)]
+    greek: Vec<GreekForm>,
     piece: String,
 }
 
@@ -262,7 +265,6 @@ fn to_node(source: pipeline::Inline) -> Node {
         pipeline::Inline::Accentuation { children } => Node::Emphasis(to_nodes(children)),
         pipeline::Inline::Gloss { children } => Node::Gloss(to_nodes(children)),
         pipeline::Inline::Em { children } => Node::Em(to_nodes(children)),
-        #[cfg(pipeline_trailing)]
         pipeline::Inline::Translit {
             translit,
             hebrew,
@@ -274,12 +276,6 @@ fn to_node(source: pipeline::Inline) -> Node {
             cible,
             to_nodes(trailing.unwrap_or_default()),
         ),
-        #[cfg(not(pipeline_trailing))]
-        pipeline::Inline::Translit {
-            translit,
-            hebrew,
-            cible,
-        } => to_hebrew(translit, hebrew, cible, Vec::new()),
         pipeline::Inline::Renvoi { v, cible } => Node::CrossReference {
             label: v,
             target: cible,
@@ -446,34 +442,51 @@ fn to_book(source: BookNames) -> (Book, Pieces) {
     (book, pieces)
 }
 
+/// The languages an entry announces: only those whose script it shows.
+///
+/// Hebrew is what a card gets when it declares nothing, so Hebrew without a
+/// Hebrew form says nothing — « L'aveugle de naissance » is not a Hebrew name,
+/// and a Latin word is not a Hebrew word (ONTBibleApp#1147).
+fn shown_languages(code: Option<&str>, hebrew: &str, greek: &[GreekForm]) -> Vec<SourceLanguage> {
+    let declared = SourceLanguage::from_code(code);
+    let mut languages = Vec::new();
+    if declared != SourceLanguage::Hebrew || !hebrew.is_empty() {
+        languages.push(declared);
+    }
+    if !greek.is_empty() && !languages.contains(&SourceLanguage::Greek) {
+        languages.push(SourceLanguage::Greek);
+    }
+    languages
+}
+
 fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
+    let hebrew = source.hebrew.unwrap_or_default();
+    let languages = shown_languages(source.language.as_deref(), &hebrew, &source.greek);
     let summary = LexiconSummary {
         occurrences: source.count,
         lemma: source.lemma,
         title: source.title,
-        hebrew: source.hebrew.unwrap_or_default(),
+        hebrew,
         rendering: source.rendering.unwrap_or_default(),
         forms: source.forms,
         marked: source.tagged,
         fixed: !source.tagged && source.source_section.is_some(),
         is_name: false,
-        languages: vec![SourceLanguage::from_code(source.language.as_deref())],
+        languages,
         nature: WordNature::from_code(source.nature.as_deref()),
-        greek: Vec::new(),
+        greek: source.greek,
     };
     (summary, source.piece)
 }
 
 fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
-    let mut languages = vec![SourceLanguage::from_code(source.language.as_deref())];
-    if !source.greek.is_empty() && !languages.contains(&SourceLanguage::Greek) {
-        languages.push(SourceLanguage::Greek);
-    }
+    let hebrew = source.hebrew.unwrap_or_default();
+    let languages = shown_languages(source.language.as_deref(), &hebrew, &source.greek);
     let summary = LexiconSummary {
         occurrences: source.body_count,
         lemma: source.lemma,
         title: source.title,
-        hebrew: source.hebrew.unwrap_or_default(),
+        hebrew,
         rendering: String::new(),
         forms: Vec::new(),
         marked: false,

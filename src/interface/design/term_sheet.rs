@@ -179,7 +179,8 @@ pub fn TermSheet() -> impl IntoView {
                         <p>
                             <span class=format!("hebrew-latin text-lg {tint}")>{crate::interface::design::verse::composer(&e.title)}</span>
                         </p>
-                        <p class="text-sm text-ink-soft">{origin_label(&e)}</p>
+                        {origin_label(&e)
+                            .map(|origin| view! { <p class="text-sm text-ink-soft">{origin}</p> })}
                         <p class="mt-2 text-ink">
                             {crate::interface::design::verse::composer(&e.rendering)}
                         </p>

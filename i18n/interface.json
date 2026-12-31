@@ -4287,6 +4287,14 @@
     "ja": "読んでいる位置",
     "zh-Hans": "您的阅读位置。"
   },
+  "{0} dans le lexique de La Bible ONT.": {
+    "en": "{0} in the lexicon of the ONT Bible.",
+    "es": "{0} en el léxico de la Biblia ONT.",
+    "de": "{0} im Lexikon der ONT-Bibel.",
+    "he": "{0} בלקסיקון של התנ״ך ONT.",
+    "ja": "ONT聖書の語彙集における{0}。",
+    "zh-Hans": "ONT 圣经词汇表中的{0}。"
+  },
   "{0} des {1} livres attendent leur restitution. Le sommaire dit lesquels se lisent aujourd'hui.": {
     "en": "{0} of the {1} books await their restoration. The contents say which can be read today.",
     "es": "{0} de los {1} libros esperan su restitución. El índice dice cuáles se pueden leer hoy.",

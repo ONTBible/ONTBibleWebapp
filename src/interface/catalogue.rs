@@ -5900,6 +5900,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "您的阅读位置。",
     ]),
     // site
+    ("{0} dans le lexique de La Bible ONT.", [
+        "{0} in the lexicon of the ONT Bible.",
+        "{0} en el léxico de la Biblia ONT.",
+        "{0} im Lexikon der ONT-Bibel.",
+        "{0} בלקסיקון של התנ״ך ONT.",
+        "ONT聖書の語彙集における{0}。",
+        "ONT 圣经词汇表中的{0}。",
+    ]),
+    // site
     ("{0} des {1} livres attendent leur restitution. Le sommaire dit lesquels se lisent aujourd'hui.", [
         "{0} of the {1} books await their restoration. The contents say which can be read today.",
         "{0} de los {1} libros esperan su restitución. El índice dice cuáles se pueden leer hoy.",
