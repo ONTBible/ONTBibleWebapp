@@ -14689,3 +14689,22 @@ sont publics, **en draft**, jusqu'à sa relecture.
 | `ONTBibleTranslation` | verrouiller chaque livre après la relecture de l'auteur |
 | `ONTBibleApp` | rien : les deux arbres sont déjà lus |
 | `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus |
+
+## 31 décembre 2026 — les textes du vault passent sous `corpus/`, et les ḥuqqot suivent
+
+Décisions de l'auteur des 10, 24 et 30 décembre. Seuls les dossiers changent,
+aucun texte :
+
+    locked/              →  corpus/locked/
+    brouillons/          →  corpus/drafts/
+    in-writing/          →  corpus/in-writing/
+    huqqot/brouillons/   →  huqqot/drafts/
+
+Le corpus construit avant et après, par les pipelines d'`app-store` et de
+`device`, ne diffère que par le champ `source` des unités à valider :
+`brouillons/…` y devient `drafts/…`.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | `app-store` lit ces noms depuis le 31 décembre, et la CI du vault juge avec son pipeline. Une branche ouverte avant le déplacement y porte ses nouveaux textes, sinon le pipeline refuse de construire et nomme les fichiers |
+| `ONTBibleApp` | rien de plus : #926 et #928 lisent les deux rangements |
