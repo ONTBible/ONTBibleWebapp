@@ -6,7 +6,8 @@ use crate::domain::corpus::LexiconEntry;
 use crate::domain::lexicon::SourceLanguage;
 use crate::interface::design::verse::composer;
 use crate::interface::design::{
-    origin_label, provide_preferences, Blocks, Occurrences, OriginalScript, ReadingPage,
+    localize_headings, origin_label, provide_preferences, Blocks, Occurrences, OriginalScript,
+    ReadingPage,
 };
 use crate::interface::head::Head;
 use crate::interface::lang::t_with;
@@ -219,7 +220,7 @@ pub fn Entry() -> impl IntoView {
                                 // `entry-definition` : sur téléphone, un tableau de
                                 // fiche se lit rangée par rangée (voir la feuille).
                                 <div class="entry-definition">
-                                    <Blocks blocks=e.definition all_levels=true />
+                                    <Blocks blocks=localize_headings(e.definition) all_levels=true />
                                 </div>
                                 {(!f.occurrences.is_empty())
                                     .then(|| view! { <Occurrences occurrences=f.occurrences /> })}

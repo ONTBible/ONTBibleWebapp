@@ -197,7 +197,7 @@ pub fn TermSheet() -> impl IntoView {
                                 }
                             })}
                         <div class="hebrew-interface mt-4 text-sm text-ink-soft">
-                            <crate::interface::design::Blocks blocks=e.definition.clone() all_levels=true />
+                            <crate::interface::design::Blocks blocks=crate::interface::design::localize_headings(e.definition.clone()) all_levels=true />
                         </div>
                         // **La page entière reste à un geste.** Une feuille
                         // répond court ; elle ne doit pas faire croire qu'elle

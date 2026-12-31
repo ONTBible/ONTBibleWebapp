@@ -49,6 +49,7 @@ pub mod door_gl;
 #[cfg(any(test, feature = "hydrate"))]
 mod door_scene;
 mod draft_notice;
+mod entry_headings;
 mod entry_origin;
 mod exergue;
 mod extent;
@@ -129,6 +130,7 @@ pub use device_showcase::DeviceShowcase;
 pub use digits::Stats;
 pub use door::{traverse, Door, INSIDE};
 pub use draft_notice::DraftNotice;
+pub use entry_headings::localize_headings;
 pub use entry_origin::{origin_label, OriginalScript};
 pub use exergue::Epigraph;
 pub use extent::extent;

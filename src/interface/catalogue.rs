@@ -616,6 +616,24 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ヘブライ語の意味の広がりが読み手に運んでいたもので、フランス語では失われるもの。暗黙のものを明らかにするだけで、何も作り出しません。",
         "希伯来语义场为其读者所承载、而法语丢失的内容。注解把隐含的说明白，不作任何杜撰。",
     ]),
+    // app
+    ("Ce que le corpus en fait", [
+        "What the corpus makes of it",
+        "Lo que el corpus hace de ello",
+        "Was das Korpus daraus macht",
+        "מה הקורפוס עושה בזה",
+        "本文全体での用い方",
+        "语料中的用法",
+    ]),
+    // app
+    ("Ce que le mot dit", [
+        "What the word says",
+        "Lo que dice la palabra",
+        "Was das Wort sagt",
+        "מה המילה אומרת",
+        "この語が語ること",
+        "这个词说了什么",
+    ]),
     // site
     ("Ce que le mot « ontologie » attrape", [
         "What the word “ontology” catches",
@@ -625,6 +643,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "「存在論」という言葉がとらえるもの",
         "“本体论”这个词抓住的是什么",
     ]),
+    // app
+    ("Ce que le pluriel dit", [
+        "What the plural says",
+        "Lo que dice el plural",
+        "Was der Plural sagt",
+        "מה צורת הרבים אומרת",
+        "複数形が語ること",
+        "复数说了什么",
+    ]),
     // site
     ("Ce que le site et l'app collectent, et ce qu'ils ne collectent pas. Aucun traceur sur le site ; sur l'app, le strict nécessaire à la synchronisation.", [
         "What the site and the app collect, and what they do not. No trackers on the site; in the app, the bare minimum needed for sync.",
@@ -633,6 +660,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מה האתר והאפליקציה אוספים, ומה הם אינם אוספים. אין מעקב באתר; באפליקציה — רק ההכרחי לסנכרון.",
         "サイトとアプリが収集するもの、収集しないもの。サイトにトラッカーはなく、アプリでは同期に必要な最小限だけです。",
         "网站和应用收集什么，不收集什么。网站没有任何追踪器；应用只收集同步所必需的数据。",
+    ]),
+    // app
+    ("Ce que le texte en fait", [
+        "What the text makes of it",
+        "Lo que el texto hace de ello",
+        "Was der Text daraus macht",
+        "מה הטקסט עושה בזה",
+        "本文での用い方",
+        "经文中的用法",
     ]),
     // site
     ("Ce que vous avez marqué", [
@@ -1183,6 +1219,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "そこから帰結が出てきます。そしてそれが、このプロジェクト全体の存在理由です。ONTを他の翻訳から分けているのは、解釈の違いではありません。二人の読む人が、一つの文のすべての語、その文法、その文脈について一致していながら、同じものを読んでいないことがありえます — 「ある」という言葉の下に、同じ現実を置いていないからです。食い違いは解釈より一階下にあります。だから普通の議論は決してそこに届かないのです。",
         "由此得出一个结论，它就是这整个项目存在的理由。ONT 和其他译本的分别，不是解释上的分歧。两位读者可以在一句话的每个词、它的语法和语境上都意见一致，却没有读到同一样东西——因为他们在“存在”这个词底下放的不是同一个实在。分歧在解释的下一层，所以平常的讨论永远碰不到它。",
     ]),
+    // app
+    ("D'où nous le savons", [
+        "How we know",
+        "Cómo lo sabemos",
+        "Woher wir das wissen",
+        "מניין אנו יודעים זאת",
+        "典拠",
+        "依据",
+    ]),
     // site
     ("Dans Chrome, le menu ⋮ propose **« Installer l'application »** — ou **« Ajouter à l'écran d'accueil »** selon la version. Firefox et Samsung Internet ont la même entrée.", [
         "In Chrome, the ⋮ menu offers **“Install app”** — or **“Add to Home screen”** depending on the version. Firefox and Samsung Internet have the same entry.",
@@ -1380,6 +1425,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ב־==בראשית== 1:4, תרגום השבעים מתרגם את {{tōv|tov}} (<<טוֹב>>) ב־~kalon~ – \"יפה\". מפסק דין של בדיקה עוברים לשיפוט אסתטי, ואחר כך, דרך הלטינית, לשיפוט מוסרי. {{Tōv|tov}} (<<טוֹב>>) אינו אומר לא יופי ולא מידה טובה: הוא אומר שהדבר ממלא את תפקידו.",
         "==Bə-řéʾshīth==（ベ˘＝レーʾシーㇲ゚） 1:4で、七十人訳は{{tōv|tov}}（トーヴ）を~kalon~ — 「美しい」 — と訳します。点検の判定から美的な判断へ、そしてラテン語を経て道徳的な判断へと移ります。{{Tōv|tov}}（トーヴ）は美も徳も言っていません。そのものが機能を果たしている、と言っているのです。",
         "在 ==Bə-řéʾshīth==（伯-嘞′席¯思） 1:4，七十士译本把 {{tōv|tov}}（托¯弗） 译成 ~kalon~——“美”。从一个验收的判定，变成一个审美的判断，再经由拉丁语变成一个道德的判断。{{Tōv|tov}}（托¯弗） 说的既不是美，也不是德：它说的是这东西完成了它的功能。",
+    ]),
+    // app
+    ("En grec", [
+        "In Greek",
+        "En griego",
+        "Auf Griechisch",
+        "ביוונית",
+        "ギリシア語で",
+        "希腊语",
     ]),
     // site
     ("En test : pas encore sur l'App Store.", [
@@ -2380,6 +2434,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "翻字とヘブライ語、つねに両方。信じるのではなく、確かめられるように。",
         "音译与希伯来原文，总是两者并列。让人可以核对，而不必轻信。",
     ]),
+    // app
+    ("La ville", [
+        "The city",
+        "La ciudad",
+        "Die Stadt",
+        "העיר",
+        "町",
+        "城",
+    ]),
     // site
     ("La webapp La Bible ONT dans un navigateur, sur un ordinateur portable.", [
         "The ONT Bible webapp in a browser, on a laptop.",
@@ -2415,6 +2478,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "רוחב הסרגל הצדדי",
         "サイドバーの幅",
         "侧边栏宽度",
+    ]),
+    // app
+    ("Le %@", [
+        "The %@",
+        "El %@",
+        "Der %@",
+        "ה־%@",
+        "%@",
+        "%@",
     ]),
     // site
     ("Le **texte de la traduction** est autre chose. Il est consultable publiquement, mais aucune licence ne l'ouvre à la redistribution ou à la modification : il reste la propriété de son auteur. Citez-le librement, avec son renvoi ; pour un autre usage, écrivez.", [
@@ -2686,6 +2758,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "リンクが古いか、その箇所がまだ翻訳されていないのかもしれません。",
         "链接也许已经过时，或者这段经文尚未译出。",
     ]),
+    // app
+    ("Le livre qui porte son nom", [
+        "The book that bears the name",
+        "El libro que lleva su nombre",
+        "Das Buch, das diesen Namen trägt",
+        "הספר הנושא את השם",
+        "この名を持つ書",
+        "以此为名的书卷",
+    ]),
     // site
     ("Le monde hébreu antique ne demande pas de quoi une chose est faite. Il demande quel rôle elle tient, quel nom elle porte, quelle place elle occupe dans un ordre. Une chose existe quand elle a une fonction assignée. Tant qu'elle n'en a pas, elle est là — et elle n'existe pas.", [
         "The ancient Hebrew world does not ask what a thing is made of. It asks what role it holds, what name it bears, what place it occupies in an order. A thing exists when it has an assigned function. As long as it has none, it is there — and it does not exist.",
@@ -2740,6 +2821,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "同じ基準が、何を訳すかも含めてすべてを決めます。ONTは正典の聖書にとどまりません。キリスト教の正典は後代の構築物 — 4世紀以降 — で、本文の書き手たちが一度も知らなかったものだからです。このプロジェクトは、第二神殿時代の学識あるユダヤ人の書庫を扱っています。",
         "同一个标准决定一切，包括翻译什么。ONT 不局限于正典圣经，因为基督教的正典是一个很晚的建构——四世纪及以后——文本的作者们从来不知道。这个项目处理的是第二圣殿时期一位有学识的犹太人的书库。",
     ]),
+    // app
+    ("Le même nom", [
+        "The same name",
+        "El mismo nombre",
+        "Derselbe Name",
+        "אותו השם",
+        "同じ名前",
+        "同名",
+    ]),
     // site
     ("Le même verset, deux mondes", [
         "The same verse, two worlds",
@@ -2766,6 +2856,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מבנה הקורפוס משתנה: כתובת מאתמול יכולה לציין חלק ששמו שונה. התוכן מראה את החלקים של היום.",
         "コーパスの構成は組み替えられています。以前のアドレスが、名前の変わった部分を指していることがあります。目次に現在の部分があります。",
         "语料的结构正在调整：旧的地址可能指向已更名的部分。目录列出了现在的各部分。",
+    ]),
+    // app
+    ("Le pluriel", [
+        "The plural",
+        "El plural",
+        "Der Plural",
+        "צורת הרבים",
+        "複数形",
+        "复数",
     ]),
     // site
     ("Le pourquoi", [
@@ -2838,6 +2937,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "השרת כותב יומנים טכניים — כתובת IP, הדף המבוקש, קוד התגובה — שספק האירוח שומר לזמן מוגבל. זה המינימום הדרוש כדי ששרת יפעל וכדי לזהות שימוש לרעה.",
         "サーバーは技術的なログ（IPアドレス、要求されたページ、応答コード）を記録し、ホスティング事業者が一定期間保存します。これはサーバーを動かし、不正利用を見つけるために必要な最小限のものです。",
         "服务器会写入技术日志——IP 地址、请求的页面、响应代码——由托管服务商在有限时间内保存。这是服务器运行和发现滥用所需的最低限度。",
+    ]),
+    // app
+    ("Le singulier", [
+        "The singular",
+        "El singular",
+        "Der Singular",
+        "צורת היחיד",
+        "単数形",
+        "单数",
     ]),
     // site
     ("Le site", [
@@ -3946,6 +4054,33 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "ウェブアプリを開く",
         "打开网页应用",
     ]),
+    // app
+    ("Où c'est", [
+        "Where it is",
+        "Dónde se encuentra",
+        "Wo es liegt",
+        "היכן זה נמצא",
+        "場所",
+        "位置",
+    ]),
+    // app
+    ("Où cela se trouve", [
+        "Where it is",
+        "Dónde se encuentra",
+        "Wo es liegt",
+        "היכן זה נמצא",
+        "場所",
+        "位置",
+    ]),
+    // app
+    ("Où elle se trouve", [
+        "Where it is",
+        "Dónde se encuentra",
+        "Wo es liegt",
+        "היכן זה נמצא",
+        "場所",
+        "位置",
+    ]),
     // site
     ("Où en est la restitution", [
         "Where the restitution stands",
@@ -3954,6 +4089,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "היכן עומד השחזור",
         "復元の現在地",
         "复原进行到哪里",
+    ]),
+    // app
+    ("Où il se trouve", [
+        "Where it is",
+        "Dónde se encuentra",
+        "Wo es liegt",
+        "היכן זה נמצא",
+        "場所",
+        "位置",
     ]),
     // site
     ("Page introuvable", [
@@ -4134,6 +4278,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הגיית עברית בתעתיק",
         "翻字されたヘブライ語の発音",
         "音译希伯来文的读法",
+    ]),
+    // app
+    ("Prononciation", [
+        "Pronunciation",
+        "Pronunciación",
+        "Aussprache",
+        "הגייה",
+        "発音",
+        "发音",
     ]),
     // app
     ("Prénom", [
@@ -5304,6 +5457,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "זו התשובה ל\"למה\". אין זה עוד תרגום, ואין זה תרגיל בהיסטוריה. זה שחזור: להחזיר את המסגרת למקומה, ולתת לכתוב לומר את מה שהוא אמר תמיד.",
         "これが「なぜ」です。もう一つの翻訳ではなく、歴史の練習でもありません。復元です。枠組みをまっすぐに戻し、本文がいつも言ってきたことを言わせることです。",
         "这就是“为什么”。它不是又一个译本，也不是一次历史练习。它是一个复原：把框架扶正，让文本说出它一直在说的话。",
+    ]),
+    // app
+    ("Voir aussi", [
+        "See also",
+        "Véase también",
+        "Siehe auch",
+        "ראו גם",
+        "関連項目",
+        "另见",
     ]),
     // site
     ("Vos données", [
