@@ -173,15 +173,15 @@ fn corpus_part(days: Vec<CorpusUpdateDto>, lang: Lang) -> Option<impl IntoView> 
     })
 }
 
-/// French text gets its spacing, and is marked as French in the other languages.
-fn composed(highlights: Vec<HighlightDto>, lang: Lang) -> Vec<(String, String, bool)> {
+/// French text gets its spacing.
+fn composed(highlights: Vec<HighlightDto>, lang: Lang) -> Vec<(String, String)> {
     highlights
         .into_iter()
         .map(|h| {
-            if h.french {
-                (composer(&h.title), composer(&h.text), lang != Lang::French)
+            if lang == Lang::French {
+                (composer(&h.title), composer(&h.text))
             } else {
-                (h.title, h.text, false)
+                (h.title, h.text)
             }
         })
         .collect()

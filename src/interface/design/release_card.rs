@@ -17,8 +17,8 @@ pub fn ReleaseCard(
     status: Option<&'static str>,
     /// A version still in testing: its status is framed and reads first.
     waiting: bool,
-    /// Title, text, and whether they are still in French.
-    highlights: Vec<(String, String, bool)>,
+    /// Title and text, in the page's language.
+    highlights: Vec<(String, String)>,
 ) -> impl IntoView {
     view! {
         <article class="mt-10 border-t border-hairline/50 pt-6">
@@ -38,9 +38,9 @@ pub fn ReleaseCard(
             <ul class="list-none ps-0">
                 {highlights
                     .into_iter()
-                    .map(|(title, text, french)| {
+                    .map(|(title, text)| {
                         view! {
-                            <li class="mb-5" lang=french.then_some("fr") dir=french.then_some("ltr")>
+                            <li class="mb-5">
                                 <span class="block font-semibold text-ink-strong">{title}</span>
                                 <span class="block">{text}</span>
                             </li>

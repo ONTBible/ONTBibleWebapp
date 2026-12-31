@@ -1541,8 +1541,6 @@ pub async fn save_my_profile(
 pub struct HighlightDto {
     pub title: String,
     pub text: String,
-    /// The words are French, because no translation exists yet.
-    pub french: bool,
 }
 
 /// One version of the app, as the updates page shows it.
@@ -1565,7 +1563,7 @@ pub struct ReleaseDto {
 #[server(prefix = "/api", endpoint = "releases")]
 pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, ServerFnError> {
     use crate::domain::release::{standing, version_key, Delivery, Standing};
-    use crate::infrastructure::releases::{store_version, RELEASES};
+    use crate::infrastructure::releases::{ready, store_version, RELEASES};
 
     let deliveries: Vec<Delivery<'static>> = RELEASES
         .iter()
@@ -1591,6 +1589,10 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
                 Standing::InTesting(date) => (Some(date), false),
                 Standing::NotYetOnSale => return None,
             };
+            // Checked after the standing, which reads every delivery.
+            if !ready(release.highlights) {
+                return None;
+            }
             let highlights = in_language(release.highlights, column);
             Some(ReleaseDto {
                 channel: release.channel,
@@ -1607,30 +1609,23 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
     Ok(list)
 }
 
-/// The highlights in the reader's language, French where no translation exists.
+/// The highlights in the reader's language; no column means French.
 #[cfg(feature = "ssr")]
 fn in_language(
     highlights: &[crate::infrastructure::releases::Highlight],
     column: Option<usize>,
 ) -> Vec<HighlightDto> {
+    let pick = |french: &str, others: &[Option<&str>; 6]| -> String {
+        column
+            .and_then(|c| others.get(c).copied().flatten())
+            .unwrap_or(french)
+            .to_string()
+    };
     highlights
         .iter()
-        .map(|h| {
-            let title = column.and_then(|c| h.titles.get(c).copied().flatten());
-            let text = column.and_then(|c| h.texts.get(c).copied().flatten());
-            // Both or neither: a card never mixes two languages.
-            match title.zip(text) {
-                Some((title, text)) => HighlightDto {
-                    title: title.to_string(),
-                    text: text.to_string(),
-                    french: false,
-                },
-                None => HighlightDto {
-                    title: h.title.to_string(),
-                    text: h.text.to_string(),
-                    french: true,
-                },
-            }
+        .map(|h| HighlightDto {
+            title: pick(h.title, &h.titles),
+            text: pick(h.text, &h.texts),
         })
         .collect()
 }
@@ -1645,10 +1640,11 @@ pub struct CorpusUpdateDto {
 /// What changed in the public corpus, newest first.
 #[server(prefix = "/api", endpoint = "corpus-updates")]
 pub async fn corpus_history(column: Option<usize>) -> Result<Vec<CorpusUpdateDto>, ServerFnError> {
-    use crate::infrastructure::releases::CORPUS_UPDATES;
+    use crate::infrastructure::releases::{ready, CORPUS_UPDATES};
 
     let mut list: Vec<CorpusUpdateDto> = CORPUS_UPDATES
         .iter()
+        .filter(|day| ready(day.highlights))
         .map(|day| CorpusUpdateDto {
             date: day.date,
             highlights: in_language(day.highlights, column),

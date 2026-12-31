@@ -912,6 +912,14 @@ fn history_highlights(entry: &serde_json::Value, here: &str, known: &serde_json:
         .iter()
         .map(|h| {
             let (title, body) = (text(h, "title"), text(h, "text"));
+            for sentence in [&title, &body] {
+                let missing = ["en", "es", "de", "he", "ja", "zh-Hans"]
+                    .iter()
+                    .any(|lang| known[sentence.as_str()][lang].as_str().is_none());
+                if missing {
+                    println!("cargo:warning={here} : attend sa traduction : {sentence}");
+                }
+            }
             format!(
                 "Highlight {{ title: {title:?}, text: {body:?}, titles: {}, texts: {} }}",
                 columns(&title),

@@ -14,6 +14,19 @@ pub struct Highlight {
     pub texts: [Option<&'static str>; 6],
 }
 
+impl Highlight {
+    /// Title and text exist in all six languages besides French.
+    pub fn translated(&self) -> bool {
+        self.titles.iter().chain(&self.texts).all(Option::is_some)
+    }
+}
+
+/// An entry is shown only when the page can show it in every language: until
+/// then it waits, in French too (Gloire, 31 December 2026).
+pub fn ready(highlights: &[Highlight]) -> bool {
+    highlights.iter().all(Highlight::translated)
+}
+
 pub struct Release {
     pub channel: Channel,
     pub version: &'static str,
@@ -93,6 +106,21 @@ fn day(instant: &str) -> Option<Date> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_entry_waits_for_its_six_languages() {
+        let complete = Highlight {
+            title: "Titre",
+            text: "Texte",
+            titles: [Some("x"); 6],
+            texts: [Some("x"); 6],
+        };
+        let mut texts = [Some("x"); 6];
+        texts[3] = None;
+        let partial = Highlight { texts, ..complete };
+        assert!(ready(&[]) && complete.translated());
+        assert!(!partial.translated());
+    }
 
     /// The answer Apple gave on 31 December 2026, cut to the fields read.
     #[test]
