@@ -713,6 +713,24 @@ NOMS_SERVIS = RACINE / "scripts" / "noms-servis.json"
 PLAFOND_DES_NOMS = 8 * 1024 * 1024
 
 
+def unlink_dropped_names(node, kept: set[str]):
+    """Un nom dont la fiche n'est pas dans le fichier redevient du texte.
+
+    La 1.0.10 n'a que ce fichier : toucher un tel nom y ouvrait « Fiche
+    introuvable ». Il reste lisible, il cesse seulement de se toucher.
+    """
+    if isinstance(node, list):
+        return [unlink_dropped_names(child, kept) for child in node]
+    if not isinstance(node, dict):
+        return node
+    if node.get("t") == "shem" and node.get("lemma") not in kept:
+        return {"t": "text", "v": node["v"]}
+    target = node.get("cible")
+    if isinstance(target, dict) and target.get("t") == "shem" and target.get("lemma") not in kept:
+        node = {key: value for key, value in node.items() if key != "cible"}
+    return {key: unlink_dropped_names(value, kept) for key, value in node.items()}
+
+
 def choisir_les_noms() -> bytes:
     """Les octets de `fichiers.shemot`. Ceux du pipeline si rien n'est écarté."""
     octets = (SOURCE / "shemot.json").read_bytes()
@@ -745,7 +763,7 @@ def choisir_les_noms() -> bytes:
     gardes = [e for e in corps["entries"] if e["lemma"] in cites or e["lemma"] in servis]
     total = len(corps["entries"])
     if len(gardes) != total:
-        corps["entries"] = gardes
+        corps["entries"] = unlink_dropped_names(gardes, {e["lemma"] for e in gardes})
         octets = json.dumps(corps, ensure_ascii=False, separators=(",", ":")).encode()
 
     if len(octets) > PLAFOND_DES_NOMS:
