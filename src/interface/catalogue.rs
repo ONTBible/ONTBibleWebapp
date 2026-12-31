@@ -3596,6 +3596,42 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "用户名",
     ]),
     // app
+    ("Nom de YHWH", [
+        "Name of YHWH",
+        "Nombre de YHWH",
+        "Name von YHWH",
+        "משמות יהוה",
+        "YHWHの名",
+        "YHWH 之名",
+    ]),
+    // app
+    ("Nom de YHWH en araméen", [
+        "Name of YHWH in Aramaic",
+        "Nombre de YHWH en arameo",
+        "Name von YHWH auf Aramäisch",
+        "משמות יהוה, בארמית",
+        "アラム語表記のYHWHの名",
+        "以亚兰文书写的 YHWH 之名",
+    ]),
+    // app
+    ("Nom de YHWH en grec", [
+        "Name of YHWH in Greek",
+        "Nombre de YHWH en griego",
+        "Name von YHWH auf Griechisch",
+        "משמות יהוה, ביוונית",
+        "ギリシア語表記のYHWHの名",
+        "以希腊文书写的 YHWH 之名",
+    ]),
+    // app
+    ("Nom de YHWH en hébreu", [
+        "Name of YHWH in Hebrew",
+        "Nombre de YHWH en hebreo",
+        "Name von YHWH auf Hebräisch",
+        "משמות יהוה, בעברית",
+        "ヘブライ語表記のYHWHの名",
+        "以希伯来文书写的 YHWH 之名",
+    ]),
+    // app
     ("Nom en araméen", [
         "Name in Aramaic",
         "Nombre en arameo",

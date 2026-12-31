@@ -337,7 +337,8 @@ pub async fn lexicon(
                 title: e.title,
                 hebrew: e.hebrew,
                 rendering: e.rendering,
-                marked: e.marked,
+                // The list only uses this for the colour.
+                marked: e.marked || e.divine,
                 is_name: e.is_name,
             })
             .collect(),

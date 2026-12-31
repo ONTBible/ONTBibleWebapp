@@ -168,7 +168,7 @@ pub fn TermSheet() -> impl IntoView {
                     };
                     let e = f.entry;
                     // The colour the reader has just touched, kept.
-                    let tint = if e.is_name && !e.marked {
+                    let tint = if e.is_name && !e.divine {
                         "text-shem"
                     } else {
                         "text-accent"

@@ -475,9 +475,8 @@ fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
         hebrew,
         rendering: source.rendering.unwrap_or_default(),
         forms: source.forms,
-        // A name of YHWH is gold whether or not the text tags it
-        // (Gloire, 31 December 2026).
-        marked: source.tagged || source.nature.as_deref() == Some(DIVINE_NAME),
+        marked: source.tagged,
+        divine: source.nature.as_deref() == Some(DIVINE_NAME),
         fixed: !source.tagged && source.source_section.is_some(),
         is_name: false,
         languages,
@@ -497,7 +496,8 @@ fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
         hebrew,
         rendering: String::new(),
         forms: Vec::new(),
-        marked: source.natures.iter().any(|nature| nature == DIVINE_NAME),
+        marked: false,
+        divine: source.natures.iter().any(|nature| nature == DIVINE_NAME),
         fixed: false,
         is_name: true,
         languages,
@@ -524,6 +524,7 @@ fn to_source_word_summary(source: SourceWordNames) -> (LexiconSummary, String) {
         rendering: String::new(),
         forms: source.forms,
         marked: false,
+        divine: false,
         fixed: false,
         is_name: false,
         languages: vec![SourceLanguage::from_code(source.language.as_deref())],
@@ -1396,26 +1397,26 @@ mod tests {
     }
 
     #[test]
-    fn a_name_of_yhwh_is_gold_even_untagged() {
+    fn a_name_of_yhwh_is_known_even_untagged() {
         let word = serde_json::json!({
             "lemma": "yah", "title": "Yāh", "tagged": false, "forms": [],
             "count": 0, "nature": "nom divin", "piece": "x",
         });
-        let marked = |natures: serde_json::Value| {
+        let divine = |natures: serde_json::Value| {
             let name = serde_json::json!({
                 "lemma": "yah", "title": "Yāh", "natures": natures, "piece": "x",
             });
             to_shem_summary(serde_json::from_value(name).expect("un nom"))
                 .0
-                .marked
+                .divine
         };
         assert!(
             to_summary(serde_json::from_value(word).expect("une fiche"))
                 .0
-                .marked
+                .divine
         );
-        assert!(marked(serde_json::json!(["nom divin"])));
-        assert!(!marked(serde_json::json!(["personne"])));
+        assert!(divine(serde_json::json!(["nom divin"])));
+        assert!(!divine(serde_json::json!(["personne"])));
     }
 
     #[test]

@@ -16,7 +16,9 @@ use crate::interface::lang::t;
 /// `None` when the entry shows no original form: better to say nothing than
 /// « Mot hébreu » under a Latin word.
 pub fn origin_label(entry: &LexiconEntry) -> Option<&'static str> {
-    if entry.is_name {
+    if entry.divine {
+        Some(divine_label(entry.languages.first().copied()))
+    } else if entry.is_name {
         name_label(&entry.languages)
     } else {
         entry
@@ -39,6 +41,16 @@ fn word_label(nature: WordNature, language: SourceLanguage) -> &'static str {
         (Word, Greek) => t("Mot grec"),
         (Verb, Greek) => t("Verbe grec"),
         (WordAndVerb, Greek) => t("Mot et verbe grec"),
+    }
+}
+
+/// A name of YHWH says so, with its language when the entry shows a form.
+fn divine_label(language: Option<SourceLanguage>) -> &'static str {
+    match language {
+        None => t("Nom de YHWH"),
+        Some(SourceLanguage::Hebrew) => t("Nom de YHWH en hébreu"),
+        Some(SourceLanguage::Aramaic) => t("Nom de YHWH en araméen"),
+        Some(SourceLanguage::Greek) => t("Nom de YHWH en grec"),
     }
 }
 
@@ -145,5 +157,7 @@ mod tests {
         assert_eq!(name_label(&[Hebrew]), Some("Nom en hébreu"));
         assert_eq!(name_label(&[]), None);
         assert_eq!(word_label(WordNature::Verb, Greek), "Verbe grec");
+        assert_eq!(divine_label(Some(Hebrew)), "Nom de YHWH en hébreu");
+        assert_eq!(divine_label(None), "Nom de YHWH");
     }
 }
