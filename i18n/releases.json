@@ -831,6 +831,14 @@
     "ja": "巨人の書を10の単元に",
     "zh-Hans": "《巨人书》分为十个单元"
   },
+  "Le Livre des Géants s'ouvre sur l'araméen de Qumrân, la Vie d'Adam et Ève sur le latin à côté du grec, et l'Apocalypse d'Abraham sur ses deux manuscrits slavons. Huit noms de ce livre montrent leur écriture slavonne.": {
+    "en": "The Book of Giants opens on the Aramaic of Qumran, the Life of Adam and Eve on the Latin beside the Greek, and the Apocalypse of Abraham on its two Church Slavonic manuscripts. Eight names from that book show their Slavonic spelling.",
+    "es": "El Libro de los Gigantes se abre sobre el arameo de Qumrán, la Vida de Adán y Eva sobre el latín junto al griego, y el Apocalipsis de Abraham sobre sus dos manuscritos en eslavo eclesiástico. Ocho nombres de ese libro muestran su escritura eslava.",
+    "de": "Das Buch der Giganten öffnet sich mit dem Aramäisch von Qumran, das Leben Adams und Evas mit dem Latein neben dem Griechischen und die Apokalypse Abrahams mit ihren zwei kirchenslawischen Handschriften. Acht Namen dieses Buches zeigen ihre slawische Schreibung.",
+    "he": "ספר הענקים נפתח אל הארמית של קומראן, חיי אדם וחוה אל הלטינית לצד היוונית, וחזון אברהם אל שני כתבי היד שלו בסלאבית כנסייתית. שמונה שמות מספר זה מוצגים בכתיבם הסלאבי.",
+    "ja": "『巨人の書』はクムランのアラム語を、『アダムとエバの生涯』はギリシア語に並べてラテン語を、『アブラハムの黙示録』は二つの教会スラヴ語写本を表示します。同書の八つの名前にはスラヴ語の表記が示されます。",
+    "zh-Hans": "《巨人书》可对照库姆兰的亚兰文，《亚当夏娃生平》在希腊文旁增加了拉丁文，《亚伯拉罕启示录》可对照两部教会斯拉夫语抄本。该书中的八个名字显示其斯拉夫文写法。"
+  },
   "Le Sefar Gibbarayaʾ, reconstruit à partir des fragments araméens de Qumrân, rejoint le corpus.": {
     "en": "The Sefar Gibbarayaʾ, reconstructed from the Aramaic fragments of Qumran, joins the corpus.",
     "es": "El Sefar Gibbarayaʾ, reconstruido a partir de los fragmentos arameos de Qumrán, se une al corpus.",
@@ -943,6 +951,14 @@
     "ja": "戻るボタンとタイトルはウインドウのバーに置かれ、ページは動きを伴って切り替わります。",
     "zh-Hans": "返回按钮和标题位于窗口栏中，页面切换带有动画。"
   },
+  "Le texte d'origine en face": {
+    "en": "The original text alongside",
+    "es": "El texto original al lado",
+    "de": "Der Originaltext gegenüber",
+    "he": "טקסט המקור לצד התרגום",
+    "ja": "原文を対照表示",
+    "zh-Hans": "原文对照"
+  },
   "Le texte ne grandit plus deux fois quand on agrandit la police du système.": {
     "en": "Text is no longer enlarged twice when you increase the system font.",
     "es": "El texto ya no se agranda dos veces al aumentar la letra del sistema.",
@@ -982,6 +998,14 @@
     "he": "הטקסט כותב nāshīm ו־ʾănāshīm כשהעברית מדברת על כמה נשים או כמה גברים.",
     "ja": "ヘブライ語が複数の女性や男性を指すところは、nāshīm、ʾănāshīmと記します。",
     "zh-Hans": "希伯来文指多名女子或男子时，经文写作 nāshīm 和 ʾănāshīm。"
+  },
+  "Le texte écrit nāshīm et ʾănāshīm quand l'hébreu parle de plusieurs femmes ou de plusieurs hommes. Soixante et un pluriels ont maintenant leur fiche, qui renvoie au singulier.": {
+    "en": "The text writes nāshīm and ʾănāshīm when the Hebrew speaks of several women or several men. Sixty-one plurals now have their own entry, which points to the singular.",
+    "es": "El texto escribe nāshīm y ʾănāshīm cuando el hebreo habla de varias mujeres o de varios hombres. Sesenta y un plurales tienen ahora su ficha, que remite al singular.",
+    "de": "Der Text schreibt nāshīm und ʾănāshīm, wenn das Hebräische von mehreren Frauen oder mehreren Männern spricht. Einundsechzig Pluralformen haben jetzt ihren eigenen Eintrag, der auf den Singular verweist.",
+    "he": "הטקסט כותב nāshīm ו-ʾănāshīm כאשר העברית מדברת על כמה נשים או כמה אנשים. לשישים ואחת צורות רבים יש עכשיו ערך, המפנה אל צורת היחיד.",
+    "ja": "ヘブライ語が複数の女性や男性を指すところでは、本文は nāshīm、ʾănāshīm と記します。61の複数形に専用の項目ができ、単数形へ案内します。",
+    "zh-Hans": "当希伯来文指多位女子或多位男子时，经文写作 nāshīm 和 ʾănāshīm。现在有61个复数形式拥有自己的条目，并指向其单数。"
   },
   "Le verbe qu'on rend d'habitude par « pécher » dit d'abord qu'on rate sa cible. Le texte garde l'hébreu, et la fiche l'explique.": {
     "en": "The verb usually rendered “to sin” first says that one misses the mark. The text keeps the Hebrew, and the entry explains it.",
@@ -1398,6 +1422,14 @@
     "he": "איבוד הרשת כבר לא מנתק אתכם מהחשבון.",
     "ja": "通信が切れてもアカウントからサインアウトしなくなりました。",
     "zh-Hans": "断网不再使您退出账户。"
+  },
+  "Plus de 3 000 personnes de la Bible ont leur fiche, chacune la sienne : deux hommes qui portent le même nom ne se confondent plus. Dans les textes et dans les fiches, un nom s'ouvre sur la bonne personne.": {
+    "en": "More than 3,000 people of the Bible have their own entry, one each: two men who bear the same name are no longer confused. In the texts and in the entries, a name opens on the right person.",
+    "es": "Más de 3000 personas de la Biblia tienen su ficha, cada una la suya: dos hombres que llevan el mismo nombre ya no se confunden. En los textos y en las fichas, un nombre se abre en la persona correcta.",
+    "de": "Mehr als 3 000 Personen der Bibel haben ihren eigenen Eintrag: Zwei Männer mit demselben Namen werden nicht mehr verwechselt. In den Texten und in den Einträgen öffnet ein Name die richtige Person.",
+    "he": "ליותר מ-3,000 אנשים בתנ״ך יש ערך, לכל אחד הערך שלו: שני אנשים הנושאים אותו שם אינם מתבלבלים עוד. בטקסטים ובערכים, שם נפתח אל האדם הנכון.",
+    "ja": "聖書の3,000人以上の人物に、それぞれ専用の項目があります。同じ名を持つ二人が混同されることはもうありません。本文でも項目でも、名前を開くと正しい人物が表示されます。",
+    "zh-Hans": "圣经中的3000多个人物都有各自的条目：同名的两个人不再混淆。在经文和条目中，点开名字就是正确的那个人。"
   },
   "Plus vif": {
     "en": "Snappier",
@@ -1870,6 +1902,14 @@
     "he": "דף שמתחיל מאפס ומלמד לקרוא עברית בקול, צליל אחר צליל.",
     "ja": "ゼロから始めて、ヘブライ語の音読を一音ずつ学べるページです。",
     "zh-Hans": "一页从零开始，逐音教您朗读希伯来语。"
+  },
+  "Une fiche pour chaque personne": {
+    "en": "An entry for every person",
+    "es": "Una ficha para cada persona",
+    "de": "Ein Eintrag für jede Person",
+    "he": "ערך לכל אדם",
+    "ja": "一人ひとりに専用の項目",
+    "zh-Hans": "每个人物都有自己的条目"
   },
   "Une grande taille verticale arrive avec iOS 27.": {
     "en": "A tall large size arrives with iOS 27.",
