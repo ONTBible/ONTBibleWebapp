@@ -98,6 +98,7 @@ fn searchable(entry: &LexiconSummary) -> String {
         .into_iter()
         .chain(&entry.forms)
         .chain(entry.greek.iter().map(|greek| &greek.form))
+        .chain(&entry.slavonic)
         .filter(|field| !field.is_empty())
         .map(|field| ont::search::fold_recherche(field))
         .collect::<Vec<_>>()
@@ -127,6 +128,7 @@ mod tests {
             languages: vec![SourceLanguage::Hebrew],
             nature: WordNature::Word,
             greek: Vec::new(),
+            slavonic: Vec::new(),
         }
     }
 
@@ -137,6 +139,7 @@ mod tests {
                 form: form.into(),
                 strong: None,
             }],
+            slavonic: Vec::new(),
             ..word(lemma, title)
         }
     }
@@ -158,6 +161,7 @@ mod tests {
                 form: "Πέτρος".into(),
                 strong: Some("G4074".into()),
             }],
+            slavonic: Vec::new(),
             ..word("kefa", "Kefaʾ")
         };
         let halakh = LexiconSummary {

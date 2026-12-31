@@ -14689,3 +14689,19 @@ sont publics, **en draft**, jusqu'à sa relecture.
 | `ONTBibleTranslation` | verrouiller chaque livre après la relecture de l'auteur |
 | `ONTBibleApp` | rien : les deux arbres sont déjà lus |
 | `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus |
+
+## 31 décembre 2026 — le site montre le slavon
+
+- Les fiches des Shemot montrent leurs formes slavonnes (`sourceForms`), dans la
+  police Monomakh, avec « Nom en slavon » et le filtre « Slavon » (#548,
+  ONTBibleApp#1215).
+- `scripts/forme-du-corpus.json` déclare `sourceForms` : une ligne
+  `— · <slavon>` en `## Source` ne fait plus refuser la publication.
+- Les textes slavons des témoins ne sont pas montrés : le site n'affiche aucun
+  texte en langue source.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | les lignes slavonnes peuvent aller sur `lambda-corpus` une fois ceci en ligne |
+| `ONTBibleApp` | rien |
+| `ONTBibleWebapp` | la page des conditions cite les polices : y ajouter Monomakh (vitrine) |

@@ -281,6 +281,9 @@ pub struct SummaryDto {
     /// Its Greek, for a word or a name that only Greek writes.
     #[serde(rename = "grec", default, skip_serializing_if = "Option::is_none")]
     pub greek: Option<String>,
+    /// Its Slavonic, for a name that neither Hebrew nor Greek writes.
+    #[serde(rename = "slavon", default, skip_serializing_if = "Option::is_none")]
+    pub slavonic: Option<String>,
     #[serde(rename = "rendu")]
     pub rendering: String,
     /// Vrai quand le corpus **marque** ce mot — `**mot**`, rendu en or.
@@ -332,6 +335,9 @@ pub async fn lexicon(
                     .hebrew
                     .is_empty()
                     .then(|| e.greek.into_iter().next().map(|greek| greek.form))
+                    .flatten(),
+                slavonic: (e.hebrew.is_empty())
+                    .then(|| e.slavonic.into_iter().next())
                     .flatten(),
                 lemma: e.lemma,
                 title: e.title,

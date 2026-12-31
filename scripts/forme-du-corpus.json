@@ -71,6 +71,7 @@
    "nature",
    "natures",
    "rendering",
+   "sourceForms",
    "sourceSection",
    "strong",
    "tagged",
@@ -197,6 +198,10 @@
   "shemot": [
    "entries",
    "schema"
+  ],
+  "sourceForms": [
+   "form",
+   "language"
   ],
   "subtitle": [
    "french",

@@ -3461,6 +3461,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "希伯来文词语",
     ]),
     // app
+    ("Mot slavon", [
+        "Church Slavonic word",
+        "Palabra eslava eclesiástica",
+        "Kirchenslawisches Wort",
+        "מילה בסלאבית כנסייתית",
+        "教会スラヴ語の単語",
+        "教会斯拉夫文词语",
+    ]),
+    // app
     ("Mots", [
         "Words",
         "Palabras",
@@ -3632,6 +3641,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "以希伯来文书写的 YHWH 之名",
     ]),
     // app
+    ("Nom de YHWH en slavon", [
+        "Name of YHWH in Church Slavonic",
+        "Nombre de YHWH en eslavo eclesiástico",
+        "Name von YHWH auf Kirchenslawisch",
+        "משמות יהוה, בסלאבית כנסייתית",
+        "教会スラヴ語表記のYHWHの名",
+        "以教会斯拉夫文书写的 YHWH 之名",
+    ]),
+    // app
     ("Nom en araméen", [
         "Name in Aramaic",
         "Nombre en arameo",
@@ -3675,6 +3693,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "שם בעברית וביוונית",
         "ヘブライ語・ギリシア語表記の名",
         "以希伯来文和希腊文书写的名字",
+    ]),
+    // app
+    ("Nom en slavon", [
+        "Name in Church Slavonic",
+        "Nombre en eslavo eclesiástico",
+        "Name auf Kirchenslawisch",
+        "שם בסלאבית כנסייתית",
+        "教会スラヴ語表記の名",
+        "以教会斯拉夫文书写的名字",
     ]),
     // site
     ("Nommer n'est pas étiqueter une chose déjà là. C'est {{qāřāʾ|qaraʾ}}, l'acte souverain par excellence : faire entrer dans l'existence fonctionnelle. Ce qui était {{tohū wā-vohū|tohu-wa-vohu}} au verset 2 entre dans son existence accomplie au verset 10, et rien n'a été fabriqué entre les deux.", [
@@ -4548,6 +4575,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "לדווח על טעות, לשאול שאלה, לבקש מחיקת נתונים — לאן לכתוב ולמה לצפות.",
         "誤りの報告、質問、データ削除の依頼。どこに連絡し、何を期待できるかをまとめています。",
         "报告错误、提出问题、要求删除个人数据——写信到哪里，可以期待什么。",
+    ]),
+    // app
+    ("Slavon", [
+        "Church Slavonic",
+        "Eslavo eclesiástico",
+        "Kirchenslawisch",
+        "סלאבית כנסייתית",
+        "教会スラヴ語",
+        "教会斯拉夫文",
     ]),
     // app
     ("Slots rédigés", [

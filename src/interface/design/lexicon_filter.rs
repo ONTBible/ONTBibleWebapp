@@ -32,6 +32,7 @@ fn language_label(choice: LanguageChoice) -> &'static str {
         LanguageChoice::Only(SourceLanguage::Hebrew) => t("Hébreu"),
         LanguageChoice::Only(SourceLanguage::Aramaic) => t("Araméen"),
         LanguageChoice::Only(SourceLanguage::Greek) => t("Grec"),
+        LanguageChoice::Only(SourceLanguage::Slavonic) => t("Slavon"),
     }
 }
 

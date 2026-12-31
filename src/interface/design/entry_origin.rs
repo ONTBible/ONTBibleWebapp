@@ -29,7 +29,7 @@ pub fn origin_label(entry: &LexiconEntry) -> Option<&'static str> {
 }
 
 fn word_label(nature: WordNature, language: SourceLanguage) -> &'static str {
-    use SourceLanguage::{Aramaic, Greek, Hebrew};
+    use SourceLanguage::{Aramaic, Greek, Hebrew, Slavonic};
     use WordNature::{Verb, Word, WordAndVerb};
     match (nature, language) {
         (Word, Hebrew) => t("Mot hébreu"),
@@ -41,6 +41,8 @@ fn word_label(nature: WordNature, language: SourceLanguage) -> &'static str {
         (Word, Greek) => t("Mot grec"),
         (Verb, Greek) => t("Verbe grec"),
         (WordAndVerb, Greek) => t("Mot et verbe grec"),
+        // No Slavonic verb: only names reach us through it.
+        (_, Slavonic) => t("Mot slavon"),
     }
 }
 
@@ -51,17 +53,19 @@ fn divine_label(language: Option<SourceLanguage>) -> &'static str {
         Some(SourceLanguage::Hebrew) => t("Nom de YHWH en hébreu"),
         Some(SourceLanguage::Aramaic) => t("Nom de YHWH en araméen"),
         Some(SourceLanguage::Greek) => t("Nom de YHWH en grec"),
+        Some(SourceLanguage::Slavonic) => t("Nom de YHWH en slavon"),
     }
 }
 
 fn name_label(languages: &[SourceLanguage]) -> Option<&'static str> {
-    use SourceLanguage::{Aramaic, Greek, Hebrew};
+    use SourceLanguage::{Aramaic, Greek, Hebrew, Slavonic};
     let label = match languages {
         [] => return None,
         [Hebrew, Greek] => t("Nom en hébreu et en grec"),
         [Aramaic, Greek] => t("Nom en araméen et en grec"),
         [Aramaic] => t("Nom en araméen"),
         [Greek] => t("Nom en grec"),
+        [Slavonic] => t("Nom en slavon"),
         _ => t("Nom en hébreu"),
     };
     Some(label)
@@ -77,6 +81,7 @@ pub fn OriginalScript(entry: LexiconEntry) -> impl IntoView {
     let LexiconEntry {
         hebrew,
         mut greek,
+        slavonic,
         is_name,
         languages,
         ..
@@ -85,7 +90,8 @@ pub fn OriginalScript(entry: LexiconEntry) -> impl IntoView {
         greek.truncate(1);
     }
     let language = languages.first().copied().unwrap_or_default();
-    let alone = hebrew.is_empty();
+    let alone = hebrew.is_empty() && greek.is_empty();
+    let alone_greek = hebrew.is_empty();
 
     view! {
         {(!hebrew.is_empty())
@@ -117,8 +123,8 @@ pub fn OriginalScript(entry: LexiconEntry) -> impl IntoView {
                                         <span
                                             lang="grc"
                                             class="font-names text-ink-strong"
-                                            class=("text-3xl", alone)
-                                            class=("text-xl", !alone)
+                                            class=("text-3xl", alone_greek)
+                                            class=("text-xl", !alone_greek)
                                         >
                                             {form}
                                         </span>
@@ -137,6 +143,29 @@ pub fn OriginalScript(entry: LexiconEntry) -> impl IntoView {
                     </p>
                 }
             })}
+    {
+        (!slavonic.is_empty()).then(|| {
+            view! {
+                <p class="mb-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+                    {slavonic
+                        .into_iter()
+                        .map(|form| {
+                            view! {
+                                <span
+                                    lang="cu"
+                                    class="font-slavonic text-ink-strong"
+                                    class=("text-3xl", alone)
+                                    class=("text-xl", !alone)
+                                >
+                                    {form}
+                                </span>
+                            }
+                        })
+                        .collect_view()}
+                </p>
+            }
+        })
+    }
     }
 }
 
@@ -155,6 +184,10 @@ mod tests {
         );
         assert_eq!(name_label(&[Greek]), Some("Nom en grec"));
         assert_eq!(name_label(&[Hebrew]), Some("Nom en hébreu"));
+        assert_eq!(
+            name_label(&[SourceLanguage::Slavonic]),
+            Some("Nom en slavon")
+        );
         assert_eq!(name_label(&[]), None);
         assert_eq!(word_label(WordNature::Verb, Greek), "Verbe grec");
         assert_eq!(divine_label(Some(Hebrew)), "Nom de YHWH en hébreu");
