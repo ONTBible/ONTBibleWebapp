@@ -1991,6 +1991,14 @@
     "ja": "翻字が行末で分割されなくなりました。",
     "zh-Hans": "转写不再在行末被拆开。"
   },
+  "Vingt et un noms et titres de YHWH ont leur fiche : Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay… Chacune montre le verset où il est donné, et dit ce qui reste discuté.": {
+    "en": "Twenty-one names and titles of YHWH have their own entry: Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay… Each shows the verse where it is given, and says what is still debated.",
+    "es": "Veintiún nombres y títulos de YHWH tienen su ficha: Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay… Cada una muestra el versículo donde se da y dice lo que sigue en discusión.",
+    "de": "Einundzwanzig Namen und Titel YHWHs haben ihren eigenen Eintrag: Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay… Jeder zeigt den Vers, in dem er genannt wird, und sagt, was umstritten bleibt.",
+    "he": "לעשרים ואחד שמות ותארים של YHWH יש ערך: Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay… כל ערך מציג את הפסוק שבו ניתן השם, ומציין מה עדיין שנוי במחלוקת.",
+    "ja": "YHWH の21の名と称号に専用の項目ができました：Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay…。それぞれに、その名が示される節と、なお議論のある点が記されています。",
+    "zh-Hans": "YHWH 的21个名字和称号有了自己的条目：Shadday, ʿÈlyōn, YHWH Tsəvāʾōth, ʾÉl Ḥay……每个条目都列出赐予该名的经节，并说明仍有争议之处。"
+  },
   "VoiceOver lit la page section par section, et le texte suit la taille choisie dans les réglages du système.": {
     "en": "VoiceOver reads the page section by section, and the text follows the size chosen in the system settings.",
     "es": "VoiceOver lee la página sección por sección, y el texto sigue el tamaño elegido en los ajustes del sistema.",
