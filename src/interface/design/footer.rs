@@ -49,7 +49,9 @@ pub fn Footer(
         <Show when=move || !under_app.get()>
         <footer class=move || {
             format!(
-                "{} {} border-t border-hairline px-6 py-12 text-sm text-ink-soft",
+                // The sound and transition buttons float over the bottom of a
+                // phone: the last lines need room above them.
+                "{} {} border-t border-hairline px-6 pt-12 pb-[calc(7rem+env(safe-area-inset-bottom))] text-sm text-ink-soft lg:pb-12",
                 class.unwrap_or_default(),
                 "site-footer",
             )
@@ -91,50 +93,47 @@ pub fn Footer(
                     </span>
                 </A>
 
-                // Le corpus d'abord, les mentions ensuite. Deux rangs et non
-                // un seul : « Lire » et « Confidentialité » ne sont pas de même
-                // nature, et les aligner ferait de la liseuse une mention
-                // légale de plus.
-                //
-                // « L'app » est de ce rang-ci et pas du second : c'est une façon
-                // de lire le corpus, pas une mention. Le pied ne la portait pas
-                // du tout — or c'est le seul chemin d'installation du site, et
-                // un lecteur arrivé en bas de page l'y cherche.
-                <nav
-                    aria-label=crate::interface::lang::t("Le corpus et l'application")
-                    class="flex flex-wrap justify-center gap-x-6 gap-y-2 uppercase tracking-caps text-ink"
-                >
-                    <a href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Lire")}</a>
-                    <a href=crate::interface::lang::href(&crate::domain::paths::lexicon(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Lexique")}</a>
-                    <a href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Rechercher")}</a>
-                    <a href=crate::interface::lang::href("/fr/app") class=LINK>{crate::interface::lang::t("L'app")}</a>
-                </nav>
+                // Deux colonnes titrées, et non des rangées qui se coupent où
+                // la largeur le décide : sur un téléphone « L'app » restait
+                // seule sur sa ligne (31 décembre 2026). Le corpus et ce qui
+                // le fait vivre à gauche, le reste du site à droite — le
+                // compte n'est pas une façon de lire, et rien ne doit laisser
+                // croire qu'il faut s'inscrire.
+                <div class="grid w-full max-w-md grid-cols-2 gap-x-6">
+                    <nav
+                        aria-label=crate::interface::lang::t("Le corpus et l'application")
+                        class="flex flex-col items-start"
+                    >
+                        <p class=HEADING>{crate::interface::lang::t("Le corpus")}</p>
+                        <a href=crate::interface::lang::href(&crate::domain::paths::bible(crate::interface::tree::current_tree())) class=ENTRY>{crate::interface::lang::t("Lire")}</a>
+                        <a href=crate::interface::lang::href(&crate::domain::paths::lexicon(crate::interface::tree::current_tree())) class=ENTRY>{crate::interface::lang::t("Lexique")}</a>
+                        <a href=crate::interface::lang::href(&crate::domain::paths::search(crate::interface::tree::current_tree())) class=ENTRY>{crate::interface::lang::t("Rechercher")}</a>
+                        <a href=crate::interface::lang::href("/fr/app") class=ENTRY>{crate::interface::lang::t("L'app")}</a>
+                        <a href=crate::interface::lang::href("/fr/updates") class=ENTRY>{crate::interface::lang::t("Mises à jour")}</a>
+                    </nav>
 
-                <nav
-                    aria-label=crate::interface::lang::t("Mentions et code source")
-                    class="flex flex-wrap justify-center gap-x-6 gap-y-2"
-                >
-                    // Le compte est dans le second rang, avec les mentions, et
-                    // pas dans le premier avec Lire et Lexique : il ne sert pas
-                    // à lire. C'est un réglage, pas une façon d'entrer dans le
-                    // corpus — le mettre en tête laisserait croire qu'il faut
-                    // s'inscrire pour lire.
-                    <a href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree())) class=LINK>{crate::interface::lang::t("Votre compte")}</a>
-                    <a href=crate::interface::lang::href("/fr/accessibility") class=LINK>{crate::interface::lang::t("Accessibilité")}</a>
-                    <a href=crate::interface::lang::href("/fr/support") class=LINK>{crate::interface::lang::t("Assistance")}</a>
-                    <a href=crate::interface::lang::href("/fr/privacy") class=LINK>{crate::interface::lang::t("Confidentialité")}</a>
-                    <a href=crate::interface::lang::href("/fr/terms") class=LINK>{crate::interface::lang::t("Conditions")}</a>
-                    <a href="https://github.com/ONTBible" rel="noopener" class=LINK>
-                        "GitHub"
-                    </a>
-                </nav>
+                    <nav
+                        aria-label=crate::interface::lang::t("Mentions et code source")
+                        class="flex flex-col items-start"
+                    >
+                        <p class=HEADING>{crate::interface::lang::t("Le site")}</p>
+                        <a href=crate::interface::lang::href(&crate::domain::paths::account(crate::interface::tree::current_tree())) class=ENTRY>{crate::interface::lang::t("Votre compte")}</a>
+                        <a href=crate::interface::lang::href("/fr/accessibility") class=ENTRY>{crate::interface::lang::t("Accessibilité")}</a>
+                        <a href=crate::interface::lang::href("/fr/support") class=ENTRY>{crate::interface::lang::t("Assistance")}</a>
+                        <a href=crate::interface::lang::href("/fr/privacy") class=ENTRY>{crate::interface::lang::t("Confidentialité")}</a>
+                        <a href=crate::interface::lang::href("/fr/terms") class=ENTRY>{crate::interface::lang::t("Conditions")}</a>
+                        <a href="https://github.com/ONTBible" rel="noopener" class=ENTRY>
+                            "GitHub"
+                        </a>
+                    </nav>
+                </div>
 
                 // The seven languages, each named in itself — the reader who
                 // lands on a page in the wrong one has to recognise their own
                 // (24 December 2026, at Gloire's request).
                 <nav
                     aria-label=crate::interface::lang::t("Langue")
-                    class="flex flex-wrap justify-center gap-x-5 gap-y-2"
+                    class="flex w-full max-w-md flex-wrap justify-center gap-x-5 gap-y-3 border-t border-hairline pt-8"
                 >
                     {crate::domain::lang::Lang::ALL
                         .into_iter()
@@ -189,6 +188,11 @@ pub fn Footer(
         </Show>
     }
 }
+
+const HEADING: &str = "mb-2 uppercase tracking-caps text-accent";
+
+/// A link of a column: its own line, tall enough for a thumb.
+const ENTRY: &str = "py-2 text-ink no-underline hover:underline hover:underline-offset-4";
 
 const LINK: &str = "no-underline transition-colors hover:text-ink hover:underline \
                     hover:underline-offset-4";
