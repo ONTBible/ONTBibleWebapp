@@ -29,7 +29,7 @@ pub fn Terms() -> impl IntoView {
             <p>{rich(t("Le **texte de la traduction** est autre chose. Il est consultable publiquement, mais aucune licence ne l'ouvre à la redistribution ou à la modification : il reste la propriété de son auteur. Citez-le librement, avec son renvoi ; pour un autre usage, écrivez."))}</p>
 
             <h2>{t("Les fontes")}</h2>
-            <p>{rich(t("Les caractères employés — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, et pour l'hébreu Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef — sont diffusés sous [SIL Open Font License](https://openfontlicense.org). Leur texte de licence accompagne les fichiers, comme cette licence l'exige."))}</p>
+            <p>{rich(t("Les caractères employés — EB Garamond, Jost, Literata, Spectral, Source Serif, Newsreader, et pour l'hébreu Ezra SIL, Cardo, Frank Ruhl Libre, David Libre, Libertinus Serif, Bellefair, Noto Sans Hebrew, Arimo, Alef, et pour le slavon Monomakh — sont diffusés sous [SIL Open Font License](https://openfontlicense.org). Leur texte de licence accompagne les fichiers, comme cette licence l'exige."))}</p>
 
             <h2>{t("Comptes et services tiers")}</h2>
             <p>{t("La connexion passe par Apple, Google ou GitHub. Vous pouvez révoquer l'autorisation à tout moment depuis les réglages du fournisseur concerné. La Bible ONT n'est affiliée à aucun d'eux.")}</p>
