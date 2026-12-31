@@ -79,7 +79,7 @@ HORS_ARBRE = [
     "/fr",
     "/fr/why",
     "/fr/what-ont-is-not",
-    "/fr/app",
+    "/fr/app", "/fr/updates",
     "/fr/accessibility",
     "/fr/support",
     "/fr/privacy",

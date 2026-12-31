@@ -35,6 +35,7 @@ pub const PAGES: &[&str] = &[
     "/fr/why",
     "/fr/what-ont-is-not",
     "/fr/app",
+    "/fr/updates",
     "/fr/accessibility",
     "/fr/support",
     "/fr/privacy",

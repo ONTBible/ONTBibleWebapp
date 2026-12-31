@@ -38,6 +38,8 @@ mod device_gl;
 pub mod device_model;
 mod device_scene;
 mod device_showcase;
+mod release_card;
+pub use release_card::ReleaseCard;
 #[cfg(any(test, feature = "hydrate"))]
 mod devir_scene;
 mod digits;

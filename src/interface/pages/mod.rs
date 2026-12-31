@@ -33,6 +33,7 @@ mod reason;
 pub mod search;
 mod settings;
 mod terms;
+mod updates;
 
 pub use accessibility::Accessibility;
 pub use account::{
@@ -58,3 +59,4 @@ pub use reason::Why;
 pub use search::Search;
 pub use settings::Settings;
 pub use terms::Terms;
+pub use updates::Updates;
