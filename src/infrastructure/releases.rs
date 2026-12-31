@@ -1,4 +1,5 @@
-//! The versions of the app: the file the app writes, and what Apple has on sale.
+//! The two histories of the updates page: the app's versions, with what Apple
+//! has on sale, and the days the public corpus changed.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -13,6 +14,19 @@ pub struct Highlight {
     pub texts: [Option<&'static str>; 6],
 }
 
+impl Highlight {
+    /// Title and text exist in all six languages besides French.
+    pub fn translated(&self) -> bool {
+        self.titles.iter().chain(&self.texts).all(Option::is_some)
+    }
+}
+
+/// An entry is shown only when the page can show it in every language: until
+/// then it waits, in French too (Gloire, 31 December 2026).
+pub fn ready(highlights: &[Highlight]) -> bool {
+    highlights.iter().all(Highlight::translated)
+}
+
 pub struct Release {
     pub channel: Channel,
     pub version: &'static str,
@@ -21,8 +35,16 @@ pub struct Release {
     pub highlights: &'static [Highlight],
 }
 
+/// One day of changes to the public corpus.
+pub struct CorpusUpdate {
+    pub date: Date,
+    pub highlights: &'static [Highlight],
+}
+
 // `RELEASES`, written by `build.rs` from `app/AppStore/updates.json`.
 include!(concat!(env!("OUT_DIR"), "/releases.rs"));
+// `CORPUS_UPDATES`, from the vault's `context/mises-a-jour-du-corpus.json`.
+include!(concat!(env!("OUT_DIR"), "/corpus_updates.rs"));
 
 /// The public lookup of the app's App Store record. One record covers iPhone,
 /// iPad and Mac.
@@ -84,6 +106,21 @@ fn day(instant: &str) -> Option<Date> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_entry_waits_for_its_six_languages() {
+        let complete = Highlight {
+            title: "Titre",
+            text: "Texte",
+            titles: [Some("x"); 6],
+            texts: [Some("x"); 6],
+        };
+        let mut texts = [Some("x"); 6];
+        texts[3] = None;
+        let partial = Highlight { texts, ..complete };
+        assert!(ready(&[]) && complete.translated());
+        assert!(!partial.translated());
+    }
 
     /// The answer Apple gave on 31 December 2026, cut to the fields read.
     #[test]

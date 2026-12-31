@@ -1,4 +1,68 @@
 {
+  "204 fiches de personnes et de lieux arrivent. Toucher un nom dit ce qu'il veut dire, et qui le porte.": {
+    "en": "204 entries on people and places arrive. Tapping a name tells what it means and who bears it.",
+    "es": "Llegan 204 fichas de personas y lugares. Al tocar un nombre se ve qué quiere decir y quién lo lleva.",
+    "de": "204 Einträge zu Personen und Orten kommen hinzu. Ein Tippen auf einen Namen sagt, was er bedeutet und wer ihn trägt.",
+    "he": "נוספו 204 ערכים של אנשים ומקומות. נגיעה בשם מגלה את משמעותו ומי נושא אותו.",
+    "ja": "人名と地名の204項目が加わりました。名前をタップすると、意味と誰の名かがわかります。",
+    "zh-Hans": "新增 204 个人物和地点词条。点按名字即可了解其含义和持有者。"
+  },
+  "Abram devient ʾAvřāhām, Saraï devient Sāřāh, et le signe de la bəřīth s'inscrit dans la chair.": {
+    "en": "Abram becomes ʾAvřāhām, Sarai becomes Sāřāh, and the sign of the bəřīth is marked in the flesh.",
+    "es": "Abram pasa a ser ʾAvřāhām, Saray pasa a ser Sāřāh, y la señal de la bəřīth se inscribe en la carne.",
+    "de": "Abram wird zu ʾAvřāhām, Sarai zu Sāřāh, und das Zeichen der bəřīth wird ins Fleisch geschrieben.",
+    "he": "אברם נעשה ʾAvřāhām, שרי נעשית Sāřāh, ואות ה־bəřīth נחתם בבשר.",
+    "ja": "アブラムはʾAvřāhāmに、サライはSāřāhになり、bəřīthのしるしが体に刻まれます。",
+    "zh-Hans": "亚伯兰改名 ʾAvřāhām，撒莱改名 Sāřāh，bəřīth 的记号刻在身上。"
+  },
+  "Aller à un verset": {
+    "en": "Going to a verse",
+    "es": "Ir a un versículo",
+    "de": "Zu einem Vers springen",
+    "he": "מעבר לפסוק",
+    "ja": "節へ移動",
+    "zh-Hans": "跳到经节"
+  },
+  "Apocalypse d'Abraham 1 et 2": {
+    "en": "Apocalypse of Abraham 1 and 2",
+    "es": "Apocalipsis de Abraham 1 y 2",
+    "de": "Apokalypse Abrahams 1 und 2",
+    "he": "חזון אברהם א–ב",
+    "ja": "アブラハムの黙示録1・2",
+    "zh-Hans": "《亚伯拉罕启示录》1 和 2"
+  },
+  "Apocalypse d'Abraham 1 à 3, réécrites": {
+    "en": "Apocalypse of Abraham 1 to 3, rewritten",
+    "es": "Apocalipsis de Abraham 1 a 3, reescritas",
+    "de": "Apokalypse Abrahams 1 bis 3, neu geschrieben",
+    "he": "חזון אברהם א–ג, נכתבו מחדש",
+    "ja": "アブラハムの黙示録1〜3を書き直し",
+    "zh-Hans": "《亚伯拉罕启示录》1 至 3 重写"
+  },
+  "Apocalypse d'Abraham 3": {
+    "en": "Apocalypse of Abraham 3",
+    "es": "Apocalipsis de Abraham 3",
+    "de": "Apokalypse Abrahams 3",
+    "he": "חזון אברהם ג",
+    "ja": "アブラハムの黙示録3",
+    "zh-Hans": "《亚伯拉罕启示录》3"
+  },
+  "Au doigt": {
+    "en": "At your fingertips",
+    "es": "Al tacto",
+    "de": "Unter dem Finger",
+    "he": "בקצות האצבעות",
+    "ja": "指先で",
+    "zh-Hans": "指尖触感"
+  },
+  "Au lancement, un trait de lumière révèle la montagne.": {
+    "en": "At launch, a stroke of light reveals the mountain.",
+    "es": "Al iniciar, un trazo de luz revela la montaña.",
+    "de": "Beim Start enthüllt ein Lichtstrich den Berg.",
+    "he": "בהפעלה, פס אור חושף את ההר.",
+    "ja": "起動すると、一筋の光が山を浮かび上がらせます。",
+    "zh-Hans": "启动时，一道光显现出山的轮廓。"
+  },
   "Au plus grand texte, les écrans ne se chevauchent plus et les mots ne se coupent plus.": {
     "en": "At the largest text size, screens no longer overlap and words are no longer split.",
     "es": "Con el texto al máximo, las pantallas ya no se solapan y las palabras ya no se cortan.",
@@ -7,6 +71,22 @@
     "ja": "最大の文字サイズでも、画面が重ならず、語が途中で切れません。",
     "zh-Hans": "在最大字号下，界面不再重叠，词语不再被拆开。"
   },
+  "Bereshit au complet": {
+    "en": "Bereshit, complete",
+    "es": "Bereshit completo",
+    "de": "Bereshit vollständig",
+    "he": "בראשית במלואו",
+    "ja": "ベレシートが完全版に",
+    "zh-Hans": "Bereshit 完整呈现"
+  },
+  "Ce que vous avez marqué suit le compte qui l’a réclamé.": {
+    "en": "What you have marked follows the account that claimed it.",
+    "es": "Lo que usted ha marcado sigue a la cuenta que lo reclamó.",
+    "de": "Was Sie markiert haben, folgt dem Konto, das es übernommen hat.",
+    "he": "מה שסימנתם הולך עם החשבון שקלט אותו.",
+    "ja": "付けた印は、それを引き継いだアカウントに紐づきます。",
+    "zh-Hans": "您的标记跟随认领它们的账户。"
+  },
   "Ce qui est nouveau": {
     "en": "What is new",
     "es": "Lo nuevo",
@@ -14,6 +94,14 @@
     "he": "מה חדש",
     "ja": "新しい内容",
     "zh-Hans": "有哪些新内容"
+  },
+  "Celle de YHWH est complétée, et ʾĂdonāy YHWH reçoit la sienne.": {
+    "en": "The YHWH entry is expanded, and ʾĂdonāy YHWH gets its own.",
+    "es": "La de YHWH se completa, y ʾĂdonāy YHWH recibe la suya.",
+    "de": "Der Eintrag zu YHWH wurde ergänzt, und ʾĂdonāy YHWH erhält einen eigenen.",
+    "he": "הערך YHWH הושלם, ו־ʾĂdonāy YHWH מקבל ערך משלו.",
+    "ja": "YHWHの項目を補い、ʾĂdonāy YHWHにも項目を設けました。",
+    "zh-Hans": "YHWH 词条已补充，ʾĂdonāy YHWH 也有了自己的词条。"
   },
   "Chaque son a sa tuile, sur une vraie page de lecture.": {
     "en": "Each sound has its own tile, on a real reading page.",
@@ -39,6 +127,14 @@
     "ja": "自分だけの@名を選べます。入力中に確認されます。",
     "zh-Hans": "选择专属于您的 @ 名称，输入时即时校验。"
   },
+  "Comment se prononçait le Nom ?": {
+    "en": "How was the Name pronounced?",
+    "es": "¿Cómo se pronunciaba el Nombre?",
+    "de": "Wie wurde der Name ausgesprochen?",
+    "he": "איך נהגה השם?",
+    "ja": "御名はどう発音されたのか",
+    "zh-Hans": "圣名如何发音？"
+  },
   "Comptes liés": {
     "en": "Linked accounts",
     "es": "Cuentas vinculadas",
@@ -46,6 +142,14 @@
     "he": "חשבונות מקושרים",
     "ja": "連携アカウント",
     "zh-Hans": "已关联的账户"
+  },
+  "Copier": {
+    "en": "Copying",
+    "es": "Copiar",
+    "de": "Kopieren",
+    "he": "העתקה",
+    "ja": "コピー",
+    "zh-Hans": "拷贝"
   },
   "Corrections": {
     "en": "Fixes",
@@ -63,6 +167,22 @@
     "ja": "本文の訂正",
     "zh-Hans": "语料修订"
   },
+  "Dans l'Apocalypse d'Abraham, les longues explications entre crochets sont coupées en plusieurs plus brèves, placées près du mot.": {
+    "en": "In the Apocalypse of Abraham, long bracketed explanations are split into several shorter ones, placed next to the word.",
+    "es": "En el Apocalipsis de Abraham, las largas explicaciones entre corchetes se dividen en varias más breves, junto a la palabra.",
+    "de": "In der Apokalypse Abrahams sind lange Erklärungen in eckigen Klammern in mehrere kürzere geteilt, die beim jeweiligen Wort stehen.",
+    "he": "בחזון אברהם, ההסברים הארוכים שבסוגריים מרובעים פוצלו לכמה קצרים יותר, ליד המילה.",
+    "ja": "アブラハムの黙示録では、角括弧の長い説明を短く分け、該当する語の近くに置きました。",
+    "zh-Hans": "《亚伯拉罕启示录》中方括号内的长解释拆为数条短解释，紧随相应词语。"
+  },
+  "Dans le verset d’origine, toucher un nom propre mène à sa fiche.": {
+    "en": "In the original verse, tapping a proper name leads to its entry.",
+    "es": "En el versículo original, tocar un nombre propio lleva a su ficha.",
+    "de": "Im Originalvers führt ein Tippen auf einen Eigennamen zu seinem Eintrag.",
+    "he": "בפסוק במקור, נגיעה בשם פרטי מובילה לערך שלו.",
+    "ja": "原文の節で固有名詞をタップすると、その項目へ移動します。",
+    "zh-Hans": "在原文经节中点按专有名词，即可进入其词条。"
+  },
   "Dans votre langue": {
     "en": "In your language",
     "es": "En su idioma",
@@ -70,6 +190,14 @@
     "he": "בשפתכם",
     "ja": "お使いの言語で",
     "zh-Hans": "用您的语言"
+  },
+  "Depuis le sommaire, par le nombre de versets d’un chapitre.": {
+    "en": "From the contents, through a chapter’s verse count.",
+    "es": "Desde el índice, por el número de versículos de un capítulo.",
+    "de": "Aus der Übersicht, über die Verszahl eines Kapitels.",
+    "he": "מתוכן העניינים, דרך מספר הפסוקים של הפרק.",
+    "ja": "目次の章の節数から移動できます。",
+    "zh-Hans": "从目录中点按章节的经节数即可。"
   },
   "Depuis le widget, il mène à sa place dans le texte.": {
     "en": "From the widget, it leads to its place in the text.",
@@ -79,6 +207,14 @@
     "ja": "ウィジェットから本文の該当箇所へ移動します。",
     "zh-Hans": "从小组件点入即可到达它在正文中的位置。"
   },
+  "Depuis le widget, il s’ouvre à sa place.": {
+    "en": "From the widget, it opens at its place.",
+    "es": "Desde el widget, se abre en su lugar.",
+    "de": "Vom Widget aus öffnet er sich an seiner Stelle.",
+    "he": "מהווידג׳ט הוא נפתח במקומו.",
+    "ja": "ウィジェットから該当箇所が開きます。",
+    "zh-Hans": "从小组件打开后直达原位置。"
+  },
   "Des cartes qui s’empilent, et une page de lecture en plein écran.": {
     "en": "Stacking cards, and a full-screen reading page.",
     "es": "Tarjetas que se apilan y una página de lectura a pantalla completa.",
@@ -86,6 +222,22 @@
     "he": "כרטיסים הנערמים זה על זה ועמוד קריאה במסך מלא.",
     "ja": "重なるカードと、全画面の読書ページ。",
     "zh-Hans": "层叠的卡片和全屏阅读页面。"
+  },
+  "Des explications plus courtes": {
+    "en": "Shorter explanations",
+    "es": "Explicaciones más breves",
+    "de": "Kürzere Erklärungen",
+    "he": "הסברים קצרים יותר",
+    "ja": "説明を短く",
+    "zh-Hans": "解释更简短"
+  },
+  "Des fiches plus faciles à lire": {
+    "en": "Entries that are easier to read",
+    "es": "Fichas más fáciles de leer",
+    "de": "Leichter lesbare Einträge",
+    "he": "ערכים קלים יותר לקריאה",
+    "ja": "読みやすくなった項目",
+    "zh-Hans": "更易阅读的词条"
   },
   "Des fiches qui expliquent": {
     "en": "Entries that explain",
@@ -102,6 +254,14 @@
     "he": "מסננים למילון",
     "ja": "辞典の絞り込み",
     "zh-Hans": "词典筛选"
+  },
+  "Des fins de texte plus claires": {
+    "en": "Clearer endings",
+    "es": "Finales de texto más claros",
+    "de": "Klarere Textenden",
+    "he": "סופי טקסט ברורים יותר",
+    "ja": "本文の終わりがすっきり",
+    "zh-Hans": "经文结尾更清晰"
   },
   "Des groupes dans Récents": {
     "en": "Groups in Recents",
@@ -127,6 +287,22 @@
     "ja": "より安全な更新",
     "zh-Hans": "更可靠的更新"
   },
+  "Des mots de l'hébreu que le français oubliait sont revenus. Quand l'hébreu répète un verbe, le français le répète aussi.": {
+    "en": "Hebrew words the French had dropped are back. When the Hebrew repeats a verb, the French repeats it too.",
+    "es": "Han vuelto palabras del hebreo que el francés olvidaba. Cuando el hebreo repite un verbo, el francés también lo repite.",
+    "de": "Hebräische Wörter, die das Französische ausgelassen hatte, sind zurück. Wo das Hebräische ein Verb wiederholt, wiederholt es auch das Französische.",
+    "he": "מילים מהעברית שהצרפתית השמיטה חזרו. כשהעברית חוזרת על פועל, גם הצרפתית חוזרת עליו.",
+    "ja": "フランス語訳で抜け落ちていたヘブライ語の語が戻りました。ヘブライ語が動詞を繰り返すところは、訳文も繰り返します。",
+    "zh-Hans": "法语译文遗漏的希伯来词语已补回。希伯来文重复动词处，法语也照样重复。"
+  },
+  "Des paragraphes pour respirer": {
+    "en": "Paragraphs to breathe",
+    "es": "Párrafos para respirar",
+    "de": "Absätze zum Atmen",
+    "he": "פסקאות לנשימה",
+    "ja": "ゆとりのある段落",
+    "zh-Hans": "分段更透气"
+  },
   "Des raccourcis": {
     "en": "Shortcuts",
     "es": "Atajos",
@@ -134,6 +310,22 @@
     "he": "קיצורי דרך",
     "ja": "ショートカット",
     "zh-Hans": "快捷操作"
+  },
+  "Deux mots de plus restent en hébreu : le sommeil qui tombe sur quelqu'un, et le geste de reconnaître.": {
+    "en": "Two more words stay in Hebrew: the sleep that falls upon someone, and the act of recognising.",
+    "es": "Dos palabras más quedan en hebreo: el sueño que cae sobre alguien y el gesto de reconocer.",
+    "de": "Zwei weitere Wörter bleiben hebräisch: der Schlaf, der über jemanden fällt, und das Wiedererkennen.",
+    "he": "עוד שתי מילים נשארות בעברית: השינה הנופלת על אדם, ומעשה ההכרה.",
+    "ja": "さらに2語をヘブライ語のままにしました。人に臨む深い眠りと、見分けるという行為です。",
+    "zh-Hans": "又有两个词保留希伯来语：降临在人身上的沉睡，以及辨认之举。"
+  },
+  "Deux noms": {
+    "en": "Two names",
+    "es": "Dos nombres",
+    "de": "Zwei Namen",
+    "he": "שני שמות",
+    "ja": "二つの名前",
+    "zh-Hans": "两个名称"
   },
   "D’un appareil à l’autre": {
     "en": "From one device to another",
@@ -151,6 +343,22 @@
     "ja": "より確実にアプリに届くようになりました。",
     "zh-Hans": "现在能更可靠地送达应用。"
   },
+  "Elles ont leur onglet.": {
+    "en": "They have their own tab.",
+    "es": "Tienen su propia pestaña.",
+    "de": "Sie haben ihren eigenen Tab.",
+    "he": "יש להן לשונית משלהן.",
+    "ja": "専用のタブができました。",
+    "zh-Hans": "它们有了自己的标签页。"
+  },
+  "Elles sont coupées en paragraphes courts, avec des titres.": {
+    "en": "They are split into short paragraphs, with headings.",
+    "es": "Están divididas en párrafos cortos, con títulos.",
+    "de": "Sie sind in kurze Absätze mit Überschriften gegliedert.",
+    "he": "הם מחולקים לפסקאות קצרות עם כותרות.",
+    "ja": "見出し付きの短い段落に分けました。",
+    "zh-Hans": "分成带小标题的短段落。"
+  },
   "Fiches et ḥuqqot récentes sont marquées un mois, et un écran « Nouveautés » suit la mise à jour, avec un lien vers l’historique.": {
     "en": "Recent entries and ḥuqqot are marked for a month, and a “What's New” screen follows the update, with a link to the history.",
     "es": "Las fichas y ḥuqqot recientes quedan marcadas durante un mes, y tras la actualización aparece una pantalla «Novedades», con un enlace al historial.",
@@ -158,6 +366,54 @@
     "he": "ערכים וחקות חדשים מסומנים במשך חודש, ואחרי העדכון מופיע מסך „מה חדש“ עם קישור להיסטוריה.",
     "ja": "新しい項目とフッコートには1か月間印が付き、更新後には履歴へのリンクを備えた「新機能」画面が表示されます。",
     "zh-Hans": "新的词条和胡科特会标记一个月，更新后出现“新功能”页面，并附历史记录链接。"
+  },
+  "Genèse 1 à 16": {
+    "en": "Genesis 1 to 16",
+    "es": "Génesis 1 a 16",
+    "de": "Genesis 1 bis 16",
+    "he": "בראשית א–טז",
+    "ja": "創世記1〜16章",
+    "zh-Hans": "创世记 1 至 16 章"
+  },
+  "Genèse 1 à 19, le texte revu": {
+    "en": "Genesis 1 to 19, the text revised",
+    "es": "Génesis 1 a 19, el texto revisado",
+    "de": "Genesis 1 bis 19, der Text überarbeitet",
+    "he": "בראשית א–יט, הטקסט תוקן",
+    "ja": "創世記1〜19章の本文を改訂",
+    "zh-Hans": "创世记 1 至 19 章经文修订"
+  },
+  "Genèse 17": {
+    "en": "Genesis 17",
+    "es": "Génesis 17",
+    "de": "Genesis 17",
+    "he": "בראשית יז",
+    "ja": "創世記17章",
+    "zh-Hans": "创世记 17 章"
+  },
+  "Genèse 18": {
+    "en": "Genesis 18",
+    "es": "Génesis 18",
+    "de": "Genesis 18",
+    "he": "בראשית יח",
+    "ja": "創世記18章",
+    "zh-Hans": "创世记 18 章"
+  },
+  "Genèse 19": {
+    "en": "Genesis 19",
+    "es": "Génesis 19",
+    "de": "Genesis 19",
+    "he": "בראשית יט",
+    "ja": "創世記19章",
+    "zh-Hans": "创世记 19 章"
+  },
+  "Genèse 7 numérotée d'un trait": {
+    "en": "Genesis 7 numbered straight through",
+    "es": "Génesis 7 numerado de corrido",
+    "de": "Genesis 7 durchgehend nummeriert",
+    "he": "בראשית ז במספור רצוף",
+    "ja": "創世記7章を通し番号に",
+    "zh-Hans": "创世记第 7 章连续编号"
   },
   "Grands caractères": {
     "en": "Large text",
@@ -175,6 +431,14 @@
     "ja": "オフライン",
     "zh-Hans": "离线"
   },
+  "Il mène à son passage.": {
+    "en": "It leads to its passage.",
+    "es": "Lleva a su pasaje.",
+    "de": "Er führt zu seiner Stelle.",
+    "he": "הוא מוביל אל המקום בטקסט.",
+    "ja": "本文の該当箇所へ移動します。",
+    "zh-Hans": "可直达它所在的段落。"
+  },
   "Il passe d’un appareil à l’autre avec votre compte.": {
     "en": "It moves from one device to another with your account.",
     "es": "Pasa de un dispositivo a otro con su cuenta.",
@@ -182,6 +446,30 @@
     "he": "הוא עובר ממכשיר למכשיר יחד עם החשבון.",
     "ja": "アカウントとともに端末間で引き継がれます。",
     "zh-Hans": "它随您的账户在设备间同步。"
+  },
+  "Il se lit maintenant par étapes, avec sa feuille d'introduction.": {
+    "en": "It can now be read in stages, with its introduction.",
+    "es": "Ahora se lee por etapas, con su hoja de introducción.",
+    "de": "Es lässt sich jetzt in Etappen lesen, mit eigenem Einführungsblatt.",
+    "he": "כעת אפשר לקרוא אותו בשלבים, עם דף מבוא.",
+    "ja": "序文ページを備え、段階的に読めるようになりました。",
+    "zh-Hans": "现在可分段阅读，并配有导言页。"
+  },
+  "Il se préremplit avec ce que donne votre compte, et votre portrait est dans la barre.": {
+    "en": "It is prefilled with what your account provides, and your portrait is in the bar.",
+    "es": "Se rellena con lo que aporta su cuenta, y su retrato aparece en la barra.",
+    "de": "Es wird mit den Angaben Ihres Kontos vorausgefüllt, und Ihr Porträt steht in der Leiste.",
+    "he": "הוא מתמלא מראש מפרטי החשבון, ותמונת הפרופיל מופיעה בסרגל.",
+    "ja": "アカウントの情報があらかじめ入力され、プロフィール写真がバーに表示されます。",
+    "zh-Hans": "会用账户信息预先填好，头像显示在栏中。"
+  },
+  "Il se préremplit avec ce que donne votre compte.": {
+    "en": "It is prefilled with what your account provides.",
+    "es": "Se rellena de antemano con lo que aporta su cuenta.",
+    "de": "Es wird mit den Angaben Ihres Kontos vorausgefüllt.",
+    "he": "הוא מתמלא מראש במה שהחשבון שלכם מספק.",
+    "ja": "アカウントの情報があらかじめ入力されます。",
+    "zh-Hans": "会用账户提供的信息预先填好。"
   },
   "Ils montent vers votre compte sans qu’on le demande.": {
     "en": "They are sent to your account without your having to ask.",
@@ -215,6 +503,30 @@
     "ja": "すべての書名が、区分ごとに整理されています。",
     "zh-Hans": "全部列出名称，并按集合归类。"
   },
+  "Introduction à Hénoch": {
+    "en": "Introduction to Enoch",
+    "es": "Introducción a Henoc",
+    "de": "Einführung in Henoch",
+    "he": "מבוא לחנוך",
+    "ja": "エノク書の序文",
+    "zh-Hans": "以诺书导言"
+  },
+  "Introduction à l'Apocalypse d'Abraham": {
+    "en": "Introduction to the Apocalypse of Abraham",
+    "es": "Introducción al Apocalipsis de Abraham",
+    "de": "Einführung in die Apokalypse Abrahams",
+    "he": "מבוא לחזון אברהם",
+    "ja": "アブラハムの黙示録の序文",
+    "zh-Hans": "《亚伯拉罕启示录》导言"
+  },
+  "Introduction à la Genèse": {
+    "en": "Introduction to Genesis",
+    "es": "Introducción al Génesis",
+    "de": "Einführung in die Genesis",
+    "he": "מבוא לבראשית",
+    "ja": "創世記の序文",
+    "zh-Hans": "创世记导言"
+  },
   "Japonais et chinois": {
     "en": "Japanese and Chinese",
     "es": "Japonés y chino",
@@ -222,6 +534,30 @@
     "he": "יפנית וסינית",
     "ja": "日本語と中国語",
     "zh-Hans": "日语和中文"
+  },
+  "L'atelier de Tèřaḥ, le père d'ʾAvřāhām, où l'on fabrique des dieux.": {
+    "en": "The workshop of Tèřaḥ, father of ʾAvřāhām, where gods are made.",
+    "es": "El taller de Tèřaḥ, el padre de ʾAvřāhām, donde se fabrican dioses.",
+    "de": "Die Werkstatt Tèřaḥs, des Vaters ʾAvřāhāms, in der Götter hergestellt werden.",
+    "he": "בית המלאכה של Tèřaḥ, אבי ʾAvřāhām, שבו מייצרים אלים.",
+    "ja": "ʾAvřāhāmの父Tèřaḥの工房。そこでは神々が作られます。",
+    "zh-Hans": "ʾAvřāhām 之父 Tèřaḥ 的作坊，在那里制造神像。"
+  },
+  "L'expression « l'Être façonné du sol » disparaît. Le texte garde le mot hébreu, qui désigne à la fois l'homme du Jardin et l'espèce humaine.": {
+    "en": "The phrase “the Being shaped from the soil” is gone. The text keeps the Hebrew word, which names both the man of the Garden and humankind.",
+    "es": "Desaparece la expresión «el Ser moldeado del suelo». El texto conserva la palabra hebrea, que designa a la vez al hombre del Jardín y a la especie humana.",
+    "de": "Der Ausdruck „das aus dem Boden geformte Wesen“ entfällt. Der Text behält das hebräische Wort, das zugleich den Menschen im Garten und die Menschheit bezeichnet.",
+    "he": "הביטוי „היצור שעוצב מן האדמה“ הוסר. הטקסט שומר על המילה העברית, המציינת גם את האדם שבגן וגם את המין האנושי.",
+    "ja": "「土から形づくられた存在」という表現はなくなりました。本文はヘブライ語を残します。園の人と人類の両方を指す語です。",
+    "zh-Hans": "“由土塑造的存在”这一说法已删去。经文保留希伯来词，它既指园中之人，也指人类。"
+  },
+  "L'hébreu se lit comme il est vocalisé": {
+    "en": "Hebrew reads as it is vocalised",
+    "es": "El hebreo se lee como está vocalizado",
+    "de": "Das Hebräische liest sich, wie es vokalisiert ist",
+    "he": "העברית נקראת כפי שהיא מנוקדת",
+    "ja": "ヘブライ語を母音記号どおりに",
+    "zh-Hans": "希伯来语按标音读出"
   },
   "La Bible ONT arrive sur Mac": {
     "en": "La Bible ONT comes to Mac",
@@ -239,6 +575,22 @@
     "ja": "La Bible ONTがApp Storeに登場。3層の本文、辞典、ハイライトを備えています。",
     "zh-Hans": "La Bible ONT 上架 App Store：三层经文、词典和您的标记。"
   },
+  "La Bible ONT s’ouvre sur Mac.": {
+    "en": "La Bible ONT opens on Mac.",
+    "es": "La Bible ONT se abre en Mac.",
+    "de": "La Bible ONT läuft auf dem Mac.",
+    "he": "La Bible ONT נפתחת ב־Mac.",
+    "ja": "La Bible ONTがMacで開けます。",
+    "zh-Hans": "La Bible ONT 可在 Mac 上打开。"
+  },
+  "La Vie d'Adam et Ève": {
+    "en": "The Life of Adam and Eve",
+    "es": "La Vida de Adán y Eva",
+    "de": "Das Leben Adams und Evas",
+    "he": "חיי אדם וחוה",
+    "ja": "アダムとエバの生涯",
+    "zh-Hans": "亚当夏娃生平"
+  },
   "La barre se range sur le côté, avec les livres déjà écrits.": {
     "en": "The bar sits on the side, with the books already written.",
     "es": "La barra se coloca al lado, con los libros ya escritos.",
@@ -247,6 +599,54 @@
     "ja": "バーは横に配置され、執筆済みの書が並びます。",
     "zh-Hans": "工具栏移到侧边，列出已经写成的书卷。"
   },
+  "La feuille d'introduction de Bə-řéʾshīth présente le livre, ses dates et le plan de ses dix-neuf unités.": {
+    "en": "The introduction to Bə-řéʾshīth presents the book, its dates and the plan of its nineteen units.",
+    "es": "La hoja de introducción de Bə-řéʾshīth presenta el libro, sus fechas y el plan de sus diecinueve unidades.",
+    "de": "Das Einführungsblatt zu Bə-řéʾshīth stellt das Buch, seine Datierung und den Aufbau seiner neunzehn Einheiten vor.",
+    "he": "דף המבוא של Bə-řéʾshīth מציג את הספר, את תאריכיו ואת מבנה תשע־עשרה היחידות שלו.",
+    "ja": "Bə-řéʾshīthの序文ページで、書物、年代、19の単元の構成を紹介します。",
+    "zh-Hans": "Bə-řéʾshīth 的导言页介绍本书、年代及十九个单元的结构。"
+  },
+  "La feuille d'introduction du Ḥănōkh présente le livre.": {
+    "en": "The introduction to Ḥănōkh presents the book.",
+    "es": "La hoja de introducción del Ḥănōkh presenta el libro.",
+    "de": "Das Einführungsblatt zum Ḥănōkh stellt das Buch vor.",
+    "he": "דף המבוא של Ḥănōkh מציג את הספר.",
+    "ja": "Ḥănōkhの序文ページで本書を紹介します。",
+    "zh-Hans": "Ḥănōkh 的导言页介绍本书。"
+  },
+  "La feuille d'introduction du Ḥăzōn ʾAvřāhām ouvre un nouveau livre.": {
+    "en": "The introduction to Ḥăzōn ʾAvřāhām opens a new book.",
+    "es": "La hoja de introducción del Ḥăzōn ʾAvřāhām abre un libro nuevo.",
+    "de": "Das Einführungsblatt zum Ḥăzōn ʾAvřāhām eröffnet ein neues Buch.",
+    "he": "דף המבוא של Ḥăzōn ʾAvřāhām פותח ספר חדש.",
+    "ja": "Ḥăzōn ʾAvřāhāmの序文ページで新しい書が始まります。",
+    "zh-Hans": "Ḥăzōn ʾAvřāhām 的导言页开启一卷新书。"
+  },
+  "La feuille de prononciation reste lisible quand le texte grandit.": {
+    "en": "The pronunciation sheet stays readable when text gets larger.",
+    "es": "La hoja de pronunciación sigue siendo legible al agrandar el texto.",
+    "de": "Das Aussprache-Blatt bleibt lesbar, wenn der Text größer wird.",
+    "he": "דף ההגייה נשאר קריא כשהטקסט גדל.",
+    "ja": "文字を大きくしても、発音シートは読みやすいままです。",
+    "zh-Hans": "放大文字时，发音表依然清晰可读。"
+  },
+  "La fiche de YHWH expose une hypothèse et les objections qu'on lui fait. Le texte, lui, garde les quatre lettres.": {
+    "en": "The YHWH entry sets out a hypothesis and the objections to it. The text itself keeps the four letters.",
+    "es": "La ficha de YHWH expone una hipótesis y las objeciones que se le hacen. El texto conserva las cuatro letras.",
+    "de": "Der Eintrag zu YHWH stellt eine Hypothese und die Einwände dagegen vor. Der Text selbst behält die vier Buchstaben.",
+    "he": "הערך YHWH מציג השערה ואת הטענות נגדה. הטקסט עצמו שומר על ארבע האותיות.",
+    "ja": "YHWHの項目で一つの仮説とそれへの反論を紹介します。本文は四文字のままです。",
+    "zh-Hans": "YHWH 词条介绍一种假说及其反对意见。经文仍保留四个字母。"
+  },
+  "La fiche du Nom": {
+    "en": "The entry for the Name",
+    "es": "La ficha del Nombre",
+    "de": "Der Eintrag zum Namen",
+    "he": "הערך של השם",
+    "ja": "御名の項目",
+    "zh-Hans": "圣名词条"
+  },
   "La fiche entière en une capture": {
     "en": "The whole entry in one screenshot",
     "es": "La ficha entera en una captura",
@@ -254,6 +654,38 @@
     "he": "כל הערך בצילום מסך אחד",
     "ja": "項目全体を1枚の画像に",
     "zh-Hans": "一张截图保存整个词条"
+  },
+  "La glose et les menus suivent le thème choisi.": {
+    "en": "Glosses and menus follow the chosen theme.",
+    "es": "La glosa y los menús siguen el tema elegido.",
+    "de": "Glossen und Menüs folgen dem gewählten Thema.",
+    "he": "הביאורים והתפריטים מתאימים לערכת הנושא שנבחרה.",
+    "ja": "注解とメニューは選んだテーマに従います。",
+    "zh-Hans": "注释和菜单跟随所选主题。"
+  },
+  "La liseuse sur Mac": {
+    "en": "The reader on Mac",
+    "es": "El lector en Mac",
+    "de": "Die Leseansicht auf dem Mac",
+    "he": "הקורא ב־Mac",
+    "ja": "Macのリーダー",
+    "zh-Hans": "Mac 上的阅读器"
+  },
+  "La moitié qui ne s’affichait pas est là.": {
+    "en": "The half that did not display is now there.",
+    "es": "La mitad que no aparecía ya está.",
+    "de": "Die Hälfte, die nicht angezeigt wurde, ist jetzt da.",
+    "he": "המחצית שלא הוצגה כעת נמצאת.",
+    "ja": "表示されていなかった半分が読めるようになりました。",
+    "zh-Hans": "原先没有显示的那一半现在有了。"
+  },
+  "La nuit de Sodome, et Lōt qu'on tire par la main hors de la ville.": {
+    "en": "The night of Sodom, and Lōt pulled by the hand out of the city.",
+    "es": "La noche de Sodoma, y Lōt sacado de la ciudad de la mano.",
+    "de": "Die Nacht von Sodom, und Lōt, den man an der Hand aus der Stadt zieht.",
+    "he": "ליל סדום, ו־Lōt שמושכים אותו בידו אל מחוץ לעיר.",
+    "ja": "ソドムの夜、そして手を引かれて町の外へ連れ出されるLōt。",
+    "zh-Hans": "所多玛之夜，Lōt 被人拉着手带出城外。"
   },
   "La page entière": {
     "en": "The whole page",
@@ -279,6 +711,22 @@
     "ja": "節を選択してもページが組み直されなくなりました。",
     "zh-Hans": "选择经节时页面不再重新排版。"
   },
+  "La page se tourne d’un geste, et les longs chapitres s’affichent en entier.": {
+    "en": "Pages turn with a swipe, and long chapters display in full.",
+    "es": "La página se pasa con un gesto, y los capítulos largos se muestran enteros.",
+    "de": "Geblättert wird mit einer Geste, und lange Kapitel werden vollständig angezeigt.",
+    "he": "מדפדפים בתנועה אחת, ופרקים ארוכים מוצגים במלואם.",
+    "ja": "ジェスチャーでページをめくれ、長い章も全体が表示されます。",
+    "zh-Hans": "一个手势即可翻页，长章节完整显示。"
+  },
+  "La photo a son menu, et une adresse que vous déclarez sert à retrouver votre portrait.": {
+    "en": "The photo has its own menu, and an address you declare is used to find your portrait.",
+    "es": "La foto tiene su menú, y una dirección que usted declare sirve para recuperar su retrato.",
+    "de": "Das Foto hat sein eigenes Menü, und eine von Ihnen angegebene Adresse dient dazu, Ihr Porträt wiederzufinden.",
+    "he": "לתמונה יש תפריט משלה, וכתובת שתציינו משמשת לאיתור תמונת הפרופיל שלכם.",
+    "ja": "写真に専用のメニューができ、ご自身で指定したアドレスからプロフィール写真を取得できます。",
+    "zh-Hans": "照片有了自己的菜单，您填写的地址可用于找回头像。"
+  },
   "La première version": {
     "en": "The first version",
     "es": "La primera versión",
@@ -294,6 +742,22 @@
     "he": "ההגייה, בעיצוב חדש",
     "ja": "発音ページを一新",
     "zh-Hans": "发音页面焕新"
+  },
+  "La servante qui appartient à une maison, comme Hāgāř.": {
+    "en": "The maidservant who belongs to a household, like Hāgāř.",
+    "es": "La sierva que pertenece a una casa, como Hāgāř.",
+    "de": "Die Magd, die zu einem Haus gehört, wie Hāgāř.",
+    "he": "השפחה השייכת לבית, כמו Hāgāř.",
+    "ja": "Hāgāřのように、家に属する女奴隷のことです。",
+    "zh-Hans": "属于某个家庭的婢女，如 Hāgāř。"
+  },
+  "La voix, la sortie de la maison du père, et le feu.": {
+    "en": "The voice, the departure from the father's house, and the fire.",
+    "es": "La voz, la salida de la casa del padre y el fuego.",
+    "de": "Die Stimme, der Auszug aus dem Haus des Vaters und das Feuer.",
+    "he": "הקול, היציאה מבית האב והאש.",
+    "ja": "声、父の家からの旅立ち、そして火。",
+    "zh-Hans": "那声音、离开父家，以及火。"
   },
   "Le Lexique": {
     "en": "The Lexicon",
@@ -319,6 +783,38 @@
     "ja": "辞典がギリシア語に対応",
     "zh-Hans": "词典收录希腊语"
   },
+  "Le Livre des Géants": {
+    "en": "The Book of Giants",
+    "es": "El Libro de los Gigantes",
+    "de": "Das Buch der Giganten",
+    "he": "ספר הענקים",
+    "ja": "巨人の書",
+    "zh-Hans": "《巨人书》"
+  },
+  "Le Livre des Géants en dix unités": {
+    "en": "The Book of Giants in ten units",
+    "es": "El Libro de los Gigantes en diez unidades",
+    "de": "Das Buch der Giganten in zehn Einheiten",
+    "he": "ספר הענקים בעשר יחידות",
+    "ja": "巨人の書を10の単元に",
+    "zh-Hans": "《巨人书》分为十个单元"
+  },
+  "Le Sefar Gibbarayaʾ, reconstruit à partir des fragments araméens de Qumrân, rejoint le corpus.": {
+    "en": "The Sefar Gibbarayaʾ, reconstructed from the Aramaic fragments of Qumran, joins the corpus.",
+    "es": "El Sefar Gibbarayaʾ, reconstruido a partir de los fragmentos arameos de Qumrán, se une al corpus.",
+    "de": "Der Sefar Gibbarayaʾ, aus den aramäischen Fragmenten von Qumran rekonstruiert, kommt in den Korpus.",
+    "he": "ה־Sefar Gibbarayaʾ, ששוחזר מקטעי קומראן בארמית, מצטרף לקורפוס.",
+    "ja": "クムランのアラム語断片から復元したSefar Gibbarayaʾが加わりました。",
+    "zh-Hans": "据库姆兰亚兰语残篇重构的 Sefar Gibbarayaʾ 收入语料。"
+  },
+  "Le corpus entier a été relu. Le verset se serre sur ce que l'hébreu écrit, et l'explication passe entre crochets, avec ce qui l'appuie.": {
+    "en": "The whole corpus has been reread. The verse keeps to what the Hebrew writes, and the explanation moves into brackets, with its support.",
+    "es": "Se ha releído todo el corpus. El versículo se ciñe a lo que escribe el hebreo, y la explicación pasa entre corchetes, con lo que la sostiene.",
+    "de": "Der gesamte Korpus wurde neu gelesen. Der Vers hält sich an das, was das Hebräische schreibt, und die Erklärung steht mit ihren Belegen in eckigen Klammern.",
+    "he": "כל הקורפוס נקרא מחדש. הפסוק נצמד לכתוב בעברית, וההסבר עובר לסוגריים מרובעים יחד עם מה שתומך בו.",
+    "ja": "本文全体を見直しました。節はヘブライ語の記述に忠実にし、説明は根拠とともに角括弧に移しました。",
+    "zh-Hans": "全部语料已重新校读。经节紧贴希伯来原文，解释连同依据移入方括号。"
+  },
   "Le corpus et les langues sources s’installent entièrement ou pas du tout.": {
     "en": "The corpus and the source languages install completely or not at all.",
     "es": "El corpus y las lenguas originales se instalan por completo o no se instalan.",
@@ -343,6 +839,38 @@
     "ja": "本文に最新の訂正を反映し、3層の表示を修正しました。",
     "zh-Hans": "语料库纳入最新修订，三层内容的显示已修复。"
   },
+  "Le lexique passe à 371 fiches.": {
+    "en": "The lexicon reaches 371 entries.",
+    "es": "El léxico llega a 371 fichas.",
+    "de": "Das Lexikon wächst auf 371 Einträge.",
+    "he": "המילון מגיע ל־371 ערכים.",
+    "ja": "辞典は371項目になりました。",
+    "zh-Hans": "词典增至 371 个词条。"
+  },
+  "Le lév n'est pas seulement le cœur qui ressent : c'est aussi là qu'on décide. La bəřīth n'est pas un contrat entre égaux.": {
+    "en": "The lév is not only the heart that feels: it is also where one decides. The bəřīth is not a contract between equals.",
+    "es": "El lév no es solo el corazón que siente: es también donde se decide. La bəřīth no es un contrato entre iguales.",
+    "de": "Der lév ist nicht nur das Herz, das fühlt: Dort wird auch entschieden. Die bəřīth ist kein Vertrag unter Gleichen.",
+    "he": "ה־lév איננו רק הלב המרגיש: בו גם מחליטים. ה־bəřīth איננה חוזה בין שווים.",
+    "ja": "lévは感じる心であるだけでなく、決断する場でもあります。bəřīthは対等な者どうしの契約ではありません。",
+    "zh-Hans": "lév 不只是感受之心，也是作决定之处。bəřīth 并非平等双方之间的契约。"
+  },
+  "Le mot dit plus que la paix : l'état d'une chose à qui rien ne manque.": {
+    "en": "The word says more than peace: the state of a thing that lacks nothing.",
+    "es": "La palabra dice más que la paz: el estado de algo a lo que nada le falta.",
+    "de": "Das Wort sagt mehr als Frieden: den Zustand einer Sache, der nichts fehlt.",
+    "he": "המילה אומרת יותר מהיעדר מלחמה: מצב של דבר שאינו חסר כלום.",
+    "ja": "平和以上の意味を持つ語です。何一つ欠けていない状態を指します。",
+    "zh-Hans": "这个词不止是和平：它指一无所缺的状态。"
+  },
+  "Le mot qu'on rend d'habitude par « éternel » ou « pour toujours » n'est plus traduit. Le texte garde ʿōlām, un temps dont on ne voit pas le bout.": {
+    "en": "The word usually rendered “eternal” or “for ever” is no longer translated. The text keeps ʿōlām, a time whose end is out of sight.",
+    "es": "La palabra que suele traducirse por «eterno» o «para siempre» ya no se traduce. El texto conserva ʿōlām, un tiempo cuyo final no se ve.",
+    "de": "Das meist mit „ewig“ oder „für immer“ wiedergegebene Wort wird nicht mehr übersetzt. Der Text behält ʿōlām, eine Zeit, deren Ende man nicht sieht.",
+    "he": "המילה שנהוג לתרגמה „נצחי“ או „לעד“ כבר לא מתורגמת. הטקסט שומר על ʿōlām, זמן שאין רואים את קצו.",
+    "ja": "ふつう「永遠」や「とこしえに」と訳される語は、訳さなくなりました。本文はʿōlāmを残します。果ての見えない時のことです。",
+    "zh-Hans": "通常译作“永恒”或“永远”的词不再翻译。经文保留 ʿōlām：一段望不到尽头的时间。"
+  },
   "Le même corpus, la même lecture à trois niveaux, hors ligne.": {
     "en": "The same corpus, the same three-level reading, offline.",
     "es": "El mismo corpus, la misma lectura en tres niveles, sin conexión.",
@@ -358,6 +886,22 @@
     "he": "השם שמספקת Apple כבר לא מחליף את השם שבחרתם.",
     "ja": "Appleから提供される名前が、ご自身で選んだ名前を上書きしなくなりました。",
     "zh-Hans": "Apple 提供的姓名不再覆盖您自己选择的名字。"
+  },
+  "Le nom qu'on retrouve dans Mīkhāʾél, Yishmāʿéʾl ou Béth-ʾÉl a sa fiche.": {
+    "en": "The name found in Mīkhāʾél, Yishmāʿéʾl or Béth-ʾÉl has its entry.",
+    "es": "El nombre que se halla en Mīkhāʾél, Yishmāʿéʾl o Béth-ʾÉl tiene su ficha.",
+    "de": "Der Name, der in Mīkhāʾél, Yishmāʿéʾl oder Béth-ʾÉl steckt, hat seinen Eintrag.",
+    "he": "לשם המופיע ב־Mīkhāʾél,‏ Yishmāʿéʾl או Béth-ʾÉl יש ערך.",
+    "ja": "Mīkhāʾél、Yishmāʿéʾl、Béth-ʾÉlに含まれる名に項目ができました。",
+    "zh-Hans": "Mīkhāʾél、Yishmāʿéʾl 或 Béth-ʾÉl 中所含的这个名有了词条。"
+  },
+  "Le premier envoi aux testeurs": {
+    "en": "The first delivery to testers",
+    "es": "El primer envío a los probadores",
+    "de": "Die erste Lieferung an die Tester",
+    "he": "המשלוח הראשון לבודקים",
+    "ja": "テスターへの最初の配信",
+    "zh-Hans": "首次发给测试者"
   },
   "Le retour et le titre sont dans la barre de la fenêtre, et les pages se succèdent avec du mouvement.": {
     "en": "Back and the title sit in the window bar, and pages now move as they follow one another.",
@@ -375,6 +919,14 @@
     "ja": "システムの文字を大きくしても、本文が二重に拡大されなくなりました。",
     "zh-Hans": "调大系统字体时，文字不再被放大两次。"
   },
+  "Le texte se lit en paragraphes. Dans la Genèse, ils suivent d'abord les blancs laissés par le scribe hébreu.": {
+    "en": "The text reads in paragraphs. In Genesis, they follow first of all the spaces left by the Hebrew scribe.",
+    "es": "El texto se lee en párrafos. En el Génesis, siguen ante todo los espacios dejados por el escriba hebreo.",
+    "de": "Der Text liest sich in Absätzen. In der Genesis folgen sie zuerst den Zwischenräumen, die der hebräische Schreiber gelassen hat.",
+    "he": "הטקסט נקרא בפסקאות. בבראשית הן עוקבות קודם כול אחר הרווחים שהשאיר הסופר העברי.",
+    "ja": "本文は段落で読めます。創世記では、まずヘブライ語の写字生が残した空白に従います。",
+    "zh-Hans": "经文分段阅读。在创世记中，段落首先依照希伯来抄经者留下的空白。"
+  },
   "Le texte suit ses paragraphes, et l’on choisit la police de l’hébreu.": {
     "en": "The text follows its paragraphs, and you choose the Hebrew typeface.",
     "es": "El texto sigue sus párrafos, y se elige la tipografía del hebreo.",
@@ -382,6 +934,38 @@
     "he": "הטקסט מסודר לפי פסקאותיו, ואפשר לבחור את הגופן העברי.",
     "ja": "本文は段落に沿って表示され、ヘブライ語の書体を選べます。",
     "zh-Hans": "正文按段落排版，并可选择希伯来文字体。"
+  },
+  "Le texte à trois niveaux, le Lexique, les surlignages, et un corpus qui se met à jour par le réseau.": {
+    "en": "The three-level text, the Lexicon, highlights, and a corpus that updates over the network.",
+    "es": "El texto en tres niveles, el Léxico, los resaltados y un corpus que se actualiza por la red.",
+    "de": "Der Text auf drei Ebenen, das Lexikon, Markierungen und ein Korpus, der sich über das Netz aktualisiert.",
+    "he": "הטקסט בשלוש רמות, המילון, הסימונים וקורפוס שמתעדכן דרך הרשת.",
+    "ja": "3層の本文、辞典、ハイライト、そしてネットワーク経由で更新される本文。",
+    "zh-Hans": "三层经文、词典、标记，以及联网更新的语料库。"
+  },
+  "Le texte écrit nāshīm et ʾănāshīm quand l'hébreu parle de plusieurs femmes ou de plusieurs hommes.": {
+    "en": "The text writes nāshīm and ʾănāshīm when the Hebrew speaks of several women or several men.",
+    "es": "El texto escribe nāshīm y ʾănāshīm cuando el hebreo habla de varias mujeres o de varios hombres.",
+    "de": "Der Text schreibt nāshīm und ʾănāshīm, wenn das Hebräische von mehreren Frauen oder mehreren Männern spricht.",
+    "he": "הטקסט כותב nāshīm ו־ʾănāshīm כשהעברית מדברת על כמה נשים או כמה גברים.",
+    "ja": "ヘブライ語が複数の女性や男性を指すところは、nāshīm、ʾănāshīmと記します。",
+    "zh-Hans": "希伯来文指多名女子或男子时，经文写作 nāshīm 和 ʾănāshīm。"
+  },
+  "Le verbe qu'on rend d'habitude par « pécher » dit d'abord qu'on rate sa cible. Le texte garde l'hébreu, et la fiche l'explique.": {
+    "en": "The verb usually rendered “to sin” first says that one misses the mark. The text keeps the Hebrew, and the entry explains it.",
+    "es": "El verbo que suele traducirse por «pecar» dice ante todo que se yerra el blanco. El texto conserva el hebreo y la ficha lo explica.",
+    "de": "Das meist mit „sündigen“ wiedergegebene Verb sagt zuerst, dass man das Ziel verfehlt. Der Text behält das Hebräische, und der Eintrag erklärt es.",
+    "he": "הפועל שנהוג לתרגמו „לחטוא“ אומר קודם כול להחטיא את המטרה. הטקסט שומר על העברית, והערך מסביר.",
+    "ja": "ふつう「罪を犯す」と訳される動詞は、もともと的を外すことを言います。本文はヘブライ語を残し、項目で説明します。",
+    "zh-Hans": "通常译作“犯罪”的动词，本义是射偏目标。经文保留希伯来语，词条加以解释。"
+  },
+  "Le verset du Qahal": {
+    "en": "The Qahal verse",
+    "es": "El versículo del Qahal",
+    "de": "Der Vers des Qahal",
+    "he": "הפסוק של הקהל",
+    "ja": "カハルの聖句",
+    "zh-Hans": "Qahal 经文"
   },
   "Le verset du jour": {
     "en": "The verse of the day",
@@ -399,6 +983,14 @@
     "ja": "原文の節",
     "zh-Hans": "原文经节"
   },
+  "Le voyant et le berger": {
+    "en": "The seer and the shepherd",
+    "es": "El vidente y el pastor",
+    "de": "Der Seher und der Hirte",
+    "he": "הרואה והרועה",
+    "ja": "先見者と羊飼い",
+    "zh-Hans": "先见与牧者"
+  },
   "Les Shemot ont leur fiche.": {
     "en": "The Shemot have their entries.",
     "es": "Los Shemot tienen su ficha.",
@@ -415,6 +1007,22 @@
     "ja": "単語カードは拡大し、ひと続きの動きで切り替わります。",
     "zh-Hans": "单词卡片放大，并以一个连贯动作依次切换。"
   },
+  "Les cieux, la terre et le sol": {
+    "en": "Heavens, earth and soil",
+    "es": "Los cielos, la tierra y el suelo",
+    "de": "Himmel, Erde und Boden",
+    "he": "השמים, הארץ והאדמה",
+    "ja": "天と地と土",
+    "zh-Hans": "天、地与土"
+  },
+  "Les fiches disent d'où elles savent": {
+    "en": "Entries say how they know",
+    "es": "Las fichas dicen de dónde saben",
+    "de": "Die Einträge nennen ihre Quellen",
+    "he": "הערכים מציינים את מקורותיהם",
+    "ja": "項目に出典を明記",
+    "zh-Hans": "词条注明依据"
+  },
   "Les fiches du Lexique, les mots dorés et la page de prononciation suivent la langue de l’interface, quand la traduction existe.": {
     "en": "Lexicon entries, the golden words and the pronunciation page follow the interface language, when a translation exists.",
     "es": "Las fichas del Léxico, las palabras doradas y la página de pronunciación siguen el idioma de la interfaz, cuando existe la traducción.",
@@ -422,6 +1030,46 @@
     "he": "ערכי המילון, המילים המוזהבות ועמוד ההגייה מוצגים בשפת הממשק, כשקיים תרגום.",
     "ja": "辞典の項目、金色の語、発音のページは、翻訳がある場合は表示言語に従います。",
     "zh-Hans": "词典词条、金色词语和发音页面在有译文时使用界面语言。"
+  },
+  "Les idoles de l'Apocalypse d'Abraham": {
+    "en": "The idols of the Apocalypse of Abraham",
+    "es": "Los ídolos del Apocalipsis de Abraham",
+    "de": "Die Götzen der Apokalypse Abrahams",
+    "he": "האלילים בחזון אברהם",
+    "ja": "アブラハムの黙示録の偶像",
+    "zh-Hans": "《亚伯拉罕启示录》中的偶像"
+  },
+  "Les mots du Nouveau Testament grec ont leur fiche : 4 952 en tout.": {
+    "en": "The words of the Greek New Testament have their entries: 4,952 in all.",
+    "es": "Las palabras del Nuevo Testamento griego tienen su ficha: 4952 en total.",
+    "de": "Die Wörter des griechischen Neuen Testaments haben ihre Einträge: insgesamt 4952.",
+    "he": "למילים של הברית החדשה היוונית יש ערכים: 4,952 בסך הכול.",
+    "ja": "ギリシア語新約聖書の語に項目ができました。全部で4952項目です。",
+    "zh-Hans": "希腊文新约的词语都有了词条，共 4952 条。"
+  },
+  "Les mots hébreux du corpus ont leur fiche. Chacune part d'une scène de l'époque, puis explique le mot.": {
+    "en": "The Hebrew words of the corpus have their entries. Each starts from a scene of the period, then explains the word.",
+    "es": "Las palabras hebreas del corpus tienen su ficha. Cada una parte de una escena de la época y luego explica la palabra.",
+    "de": "Die hebräischen Wörter des Korpus haben ihre Einträge. Jeder beginnt mit einer Szene aus jener Zeit und erklärt dann das Wort.",
+    "he": "למילים העבריות שבקורפוס יש ערכים. כל ערך פותח בסצנה מן התקופה ואז מסביר את המילה.",
+    "ja": "本文のヘブライ語に項目ができました。どれも当時の一場面から始めて、語を説明します。",
+    "zh-Hans": "语料中的希伯来词有了词条。每条从当时的一个场景讲起，再解释这个词。"
+  },
+  "Les mots hébreux écrits en lettres latines montrent maintenant les voyelles longues et brèves, le r roulé et le th.": {
+    "en": "Hebrew words written in Latin letters now show long and short vowels, the rolled r and the th.",
+    "es": "Las palabras hebreas en letras latinas muestran ahora las vocales largas y breves, la r vibrante y la th.",
+    "de": "Hebräische Wörter in lateinischer Schrift zeigen jetzt lange und kurze Vokale, das gerollte r und das th.",
+    "he": "מילים עבריות בתעתיק לטיני מציגות כעת תנועות ארוכות וקצרות, את ה־r המתגלגלת ואת ה־th.",
+    "ja": "ローマ字表記のヘブライ語で、長母音と短母音、巻き舌のr、thが示されるようになりました。",
+    "zh-Hans": "用拉丁字母书写的希伯来词现在标出长短元音、颤音 r 和 th。"
+  },
+  "Les mots marqués restent lisibles sur un verset surligné.": {
+    "en": "Marked words stay readable on a highlighted verse.",
+    "es": "Las palabras marcadas siguen siendo legibles en un versículo resaltado.",
+    "de": "Ausgezeichnete Wörter bleiben auf einem markierten Vers lesbar.",
+    "he": "מילים מסומנות נשארות קריאות גם על פסוק מודגש.",
+    "ja": "ハイライトした節でも、色付きの語は読みやすいままです。",
+    "zh-Hans": "在已标记的经节上，着色词语依然清晰可读。"
   },
   "Les mots s’ouvrent": {
     "en": "Words now open",
@@ -439,6 +1087,30 @@
     "ja": "固有名詞",
     "zh-Hans": "专有名词"
   },
+  "Les noms propres s'ouvrent": {
+    "en": "Proper names now open",
+    "es": "Los nombres propios se abren",
+    "de": "Eigennamen lassen sich öffnen",
+    "he": "השמות הפרטיים נפתחים",
+    "ja": "固有名詞が開けます",
+    "zh-Hans": "专有名词可以点开"
+  },
+  "Les noms s’ouvrent": {
+    "en": "Names now open",
+    "es": "Los nombres se abren",
+    "de": "Namen lassen sich öffnen",
+    "he": "השמות נפתחים",
+    "ja": "名前が開けます",
+    "zh-Hans": "名字可以点开"
+  },
+  "Les notes de travail ne suivent plus le dernier verset.": {
+    "en": "Working notes no longer follow the last verse.",
+    "es": "Las notas de trabajo ya no siguen al último versículo.",
+    "de": "Arbeitsnotizen folgen nicht mehr auf den letzten Vers.",
+    "he": "הערות העבודה כבר לא מופיעות אחרי הפסוק האחרון.",
+    "ja": "最後の節のあとに作業メモが続かなくなりました。",
+    "zh-Hans": "工作笔记不再跟在最后一节之后。"
+  },
   "Les notifications": {
     "en": "Notifications",
     "es": "Las notificaciones",
@@ -455,6 +1127,14 @@
     "ja": "タブ",
     "zh-Hans": "标签页"
   },
+  "Les paroles à la ligne": {
+    "en": "Speech on a new line",
+    "es": "Las palabras en línea aparte",
+    "de": "Wörtliche Rede in neuer Zeile",
+    "he": "דיבור בשורה חדשה",
+    "ja": "せりふは改行して",
+    "zh-Hans": "对话另起一行"
+  },
   "Les parutions": {
     "en": "New releases",
     "es": "Las publicaciones",
@@ -463,6 +1143,22 @@
     "ja": "新着",
     "zh-Hans": "新内容发布"
   },
+  "Les pluriels hébreux": {
+    "en": "Hebrew plurals",
+    "es": "Los plurales hebreos",
+    "de": "Die hebräischen Plurale",
+    "he": "צורות הרבים בעברית",
+    "ja": "ヘブライ語の複数形",
+    "zh-Hans": "希伯来语复数"
+  },
+  "Les premières fiches": {
+    "en": "The first entries",
+    "es": "Las primeras fichas",
+    "de": "Die ersten Einträge",
+    "he": "הערכים הראשונים",
+    "ja": "最初の項目",
+    "zh-Hans": "首批词条"
+  },
   "Les renvois bibliques s’ouvrent": {
     "en": "Bible references now open",
     "es": "Las referencias bíblicas se abren",
@@ -470,6 +1166,22 @@
     "he": "ההפניות המקראיות נפתחות",
     "ja": "聖書の参照箇所が開けます",
     "zh-Hans": "经文引用可以打开"
+  },
+  "Les seize premières unités de Bə-řéʾshīth (Genèse) entrent dans le corpus, de l'ordre du cosmos à la fuite de Hāgāř.": {
+    "en": "The first sixteen units of Bə-řéʾshīth (Genesis) enter the corpus, from the ordering of the cosmos to the flight of Hāgāř.",
+    "es": "Las dieciséis primeras unidades de Bə-řéʾshīth (Génesis) entran en el corpus, desde el orden del cosmos hasta la huida de Hāgāř.",
+    "de": "Die ersten sechzehn Einheiten von Bə-řéʾshīth (Genesis) kommen in den Korpus, von der Ordnung des Kosmos bis zur Flucht Hāgāřs.",
+    "he": "שש־עשרה היחידות הראשונות של Bə-řéʾshīth (בראשית) נכנסות לקורפוס, מסדר הקוסמוס ועד בריחתה של Hāgāř.",
+    "ja": "Bə-řéʾshīth（創世記）の最初の16単元が収録されました。宇宙の秩序づけからHāgāřの逃亡までです。",
+    "zh-Hans": "Bə-řéʾshīth（创世记）前十六个单元收入语料，从宇宙秩序到 Hāgāř 出逃。"
+  },
+  "Les six capacités d'Ésaïe 11": {
+    "en": "The six capacities of Isaiah 11",
+    "es": "Las seis capacidades de Isaías 11",
+    "de": "Die sechs Fähigkeiten aus Jesaja 11",
+    "he": "שש היכולות בישעיהו יא",
+    "ja": "イザヤ書11章の六つの力",
+    "zh-Hans": "以赛亚书 11 章的六种能力"
   },
   "Les soixante-dix livres": {
     "en": "The seventy books",
@@ -486,6 +1198,30 @@
     "he": "הסימונים ומקום הקריאה הולכים עם החשבון.",
     "ja": "ハイライトと読書位置はアカウントに引き継がれます。",
     "zh-Hans": "标记和阅读位置随账户同步。"
+  },
+  "Les thèmes": {
+    "en": "Themes",
+    "es": "Los temas",
+    "de": "Themen",
+    "he": "ערכות הנושא",
+    "ja": "テーマ",
+    "zh-Hans": "主题"
+  },
+  "Les trois unités ont été reprises à partir des témoins du livre. Le récit a changé par endroits, par exemple la chute de l'idole Merumath, que personne n'a renversée.": {
+    "en": "The three units have been redone from the book's witnesses. The story has changed in places, for instance the fall of the idol Merumath, which nobody knocked over.",
+    "es": "Las tres unidades se han rehecho a partir de los testimonios del libro. El relato ha cambiado en algunos puntos, por ejemplo la caída del ídolo Merumath, que nadie derribó.",
+    "de": "Die drei Einheiten wurden anhand der Textzeugen des Buches neu gefasst. Die Erzählung hat sich stellenweise geändert, etwa beim Sturz des Götzen Merumath, den niemand umgestoßen hat.",
+    "he": "שלוש היחידות נערכו מחדש על פי עדי הנוסח של הספר. הסיפור השתנה במקומות מסוימים, למשל נפילת האליל Merumath, שאיש לא הפיל.",
+    "ja": "3つの単元を本書の本文証言に基づいて改めました。物語が一部変わっています。たとえば偶像Merumathは、誰かが倒したのではなく自ら落ちます。",
+    "zh-Hans": "这三个单元已依据本书的文本见证重写。叙事有几处改动，例如偶像 Merumath 的倒下并无人推倒。"
+  },
+  "Les Ḥuqqot": {
+    "en": "The Ḥuqqot",
+    "es": "Las Ḥuqqot",
+    "de": "Die Ḥuqqot",
+    "he": "החקות",
+    "ja": "フッコート",
+    "zh-Hans": "胡科特"
   },
   "Leur hébreu s’affiche dans le Lexique, et leurs passages suivent l’ordre du texte.": {
     "en": "Their Hebrew appears in the Lexicon, and their passages follow the order of the text.",
@@ -551,6 +1287,14 @@
     "ja": "アプリはこのシステム設定に従います。",
     "zh-Hans": "应用遵循这一系统设置。"
   },
+  "L’app répond par des vibrations, qui se règlent une par une.": {
+    "en": "The app responds with haptics, each of which can be set individually.",
+    "es": "La aplicación responde con vibraciones, que se ajustan una por una.",
+    "de": "Die App antwortet mit Vibrationen, die sich einzeln einstellen lassen.",
+    "he": "האפליקציה מגיבה ברטט, וכל אחד מהם ניתן לכוונון בנפרד.",
+    "ja": "アプリが振動で応え、それぞれ個別に設定できます。",
+    "zh-Hans": "应用以震动回应，每一种都可单独设置。"
+  },
   "L’index et le tri ne tiennent plus compte des signes ʾ, ʿ et ə, comme la recherche.": {
     "en": "The index and sorting now ignore the signs ʾ, ʿ and ə, as search does.",
     "es": "El índice y el orden ya no tienen en cuenta los signos ʾ, ʿ y ə, como la búsqueda.",
@@ -566,6 +1310,22 @@
     "he": "לשונית חקות הריקה כבר לא מלבינה את החלון.",
     "ja": "空のフッコートのタブでウインドウが白くならなくなりました。",
     "zh-Hans": "空白的胡科特标签页不再让窗口变白。"
+  },
+  "L’ouverture": {
+    "en": "The opening",
+    "es": "La apertura",
+    "de": "Der Start",
+    "he": "הפתיחה",
+    "ja": "起動画面",
+    "zh-Hans": "启动画面"
+  },
+  "Merumath, Barisat, Nahon, Zucheus et Joavon ont leur fiche, ainsi que deux lieux du récit.": {
+    "en": "Merumath, Barisat, Nahon, Zucheus and Joavon have their entries, as do two places in the story.",
+    "es": "Merumath, Barisat, Nahon, Zucheus y Joavon tienen su ficha, así como dos lugares del relato.",
+    "de": "Merumath, Barisat, Nahon, Zucheus und Joavon haben ihre Einträge, ebenso zwei Orte der Erzählung.",
+    "he": "ל־Merumath,‏ Barisat,‏ Nahon,‏ Zucheus ו־Joavon יש ערכים, וכן לשני מקומות בסיפור.",
+    "ja": "Merumath、Barisat、Nahon、Zucheus、Joavonと、物語の2つの地名に項目ができました。",
+    "zh-Hans": "Merumath、Barisat、Nahon、Zucheus、Joavon 以及故事中的两处地点有了词条。"
   },
   "Partager": {
     "en": "Sharing",
@@ -583,6 +1343,14 @@
     "ja": "通信が切れてもアカウントからサインアウトしなくなりました。",
     "zh-Hans": "断网不再使您退出账户。"
   },
+  "Plus vif": {
+    "en": "Snappier",
+    "es": "Más ágil",
+    "de": "Flinker",
+    "he": "זריז יותר",
+    "ja": "より軽快に",
+    "zh-Hans": "更敏捷"
+  },
   "Portrait, nom d’usage, nom et présentation pour votre compte.": {
     "en": "Portrait, username, name and introduction for your account.",
     "es": "Retrato, nombre de usuario, nombre y presentación para su cuenta.",
@@ -598,6 +1366,14 @@
     "he": "פרופיל וסימונים",
     "ja": "プロフィールとハイライト",
     "zh-Hans": "个人资料和标记"
+  },
+  "Prononcer l'hébreu": {
+    "en": "Pronouncing Hebrew",
+    "es": "Pronunciar el hebreo",
+    "de": "Hebräisch aussprechen",
+    "he": "הגיית העברית",
+    "ja": "ヘブライ語の発音",
+    "zh-Hans": "希伯来语发音"
   },
   "Près de cinq mille mots du Nouveau Testament ont leur fiche ; on trie par langue, par sorte de mot et par thème.": {
     "en": "Nearly five thousand words of the New Testament have their own entry; sort by language, kind of word and theme.",
@@ -615,6 +1391,22 @@
     "ja": "新約聖書のおよそ5000語に、それぞれの項目があります。",
     "zh-Hans": "新约中近五千个词有了各自的词条。"
   },
+  "Près de soixante-dix fiches de plus, dont mèlèkh, gāvah et qūm.": {
+    "en": "Nearly seventy more entries, including mèlèkh, gāvah and qūm.",
+    "es": "Casi setenta fichas más, entre ellas mèlèkh, gāvah y qūm.",
+    "de": "Fast siebzig neue Einträge, darunter mèlèkh, gāvah und qūm.",
+    "he": "כמעט שבעים ערכים נוספים, ביניהם mèlèkh,‏ gāvah ו־qūm.",
+    "ja": "mèlèkh、gāvah、qūmなど、約70項目を追加しました。",
+    "zh-Hans": "新增近七十个词条，包括 mèlèkh、gāvah 和 qūm。"
+  },
+  "Quand quelqu'un parle, sa parole commence à la ligne.": {
+    "en": "When someone speaks, their words begin on a new line.",
+    "es": "Cuando alguien habla, sus palabras empiezan en una línea nueva.",
+    "de": "Wenn jemand spricht, beginnt die Rede in einer neuen Zeile.",
+    "he": "כשמישהו מדבר, דבריו מתחילים בשורה חדשה.",
+    "ja": "誰かが話すとき、その言葉は行を改めて始まります。",
+    "zh-Hans": "有人说话时，话语另起一行。"
+  },
   "Quand quelque chose échoue, l’app dit ce qui s’est passé.": {
     "en": "When something fails, the app says what happened.",
     "es": "Cuando algo falla, la aplicación dice qué ha pasado.",
@@ -622,6 +1414,22 @@
     "he": "כשמשהו נכשל, האפליקציה אומרת מה קרה.",
     "ja": "失敗したときは、何が起きたかをアプリが伝えます。",
     "zh-Hans": "出现问题时，应用会说明发生了什么。"
+  },
+  "Quatre mots de plus en hébreu": {
+    "en": "Four more words kept in Hebrew",
+    "es": "Cuatro palabras más en hebreo",
+    "de": "Vier weitere Wörter auf Hebräisch",
+    "he": "עוד ארבע מילים בעברית",
+    "ja": "ヘブライ語のままの語を4つ追加",
+    "zh-Hans": "又有四个词保留希伯来语"
+  },
+  "Retrouver le début": {
+    "en": "Back to the top",
+    "es": "Volver al principio",
+    "de": "Zurück zum Anfang",
+    "he": "חזרה להתחלה",
+    "ja": "先頭に戻る",
+    "zh-Hans": "回到开头"
   },
   "Récents en groupes": {
     "en": "Recents in groups",
@@ -655,6 +1463,14 @@
     "ja": "注解を非表示にすると、改行は文と文の間だけになります。",
     "zh-Hans": "关闭注释后，只在句子之间换行。"
   },
+  "Sections et livres disent aussi ce que leur nom veut dire.": {
+    "en": "Sections and books also say what their name means.",
+    "es": "Las secciones y los libros dicen también lo que significa su nombre.",
+    "de": "Abschnitte und Bücher sagen auch, was ihr Name bedeutet.",
+    "he": "גם החטיבות והספרים מציגים את משמעות שמם.",
+    "ja": "区分と書は、名前の意味も表示します。",
+    "zh-Hans": "分类和书卷也会说明其名称的含义。"
+  },
   "Sept langues d’interface": {
     "en": "Seven interface languages",
     "es": "Siete idiomas de interfaz",
@@ -662,6 +1478,14 @@
     "he": "שבע שפות ממשק",
     "ja": "7つの表示言語",
     "zh-Hans": "七种界面语言"
+  },
+  "Ses versets vont de 1 à 46, sans repartir à 1 au milieu.": {
+    "en": "Its verses run from 1 to 46, without starting again at 1 in the middle.",
+    "es": "Sus versículos van del 1 al 46, sin volver al 1 por el medio.",
+    "de": "Die Verse laufen von 1 bis 46, ohne in der Mitte wieder bei 1 zu beginnen.",
+    "he": "הפסוקים רצים מ־1 עד 46, בלי להתחיל שוב מ־1 באמצע.",
+    "ja": "節番号は途中で1に戻らず、1から46まで続きます。",
+    "zh-Hans": "经节从 1 编到 46，中间不再重新从 1 开始。"
   },
   "Sur Mac": {
     "en": "On Mac",
@@ -727,6 +1551,22 @@
     "ja": "ハイライト",
     "zh-Hans": "标记"
   },
+  "Sélectionner un verset répond bien plus vite.": {
+    "en": "Selecting a verse responds much faster.",
+    "es": "Seleccionar un versículo responde mucho más rápido.",
+    "de": "Das Auswählen eines Verses reagiert deutlich schneller.",
+    "he": "בחירת פסוק מגיבה הרבה יותר מהר.",
+    "ja": "節の選択がずっと速くなりました。",
+    "zh-Hans": "选择经节的响应快了很多。"
+  },
+  "Toucher l’onglet où l’on est déjà ramène à son début.": {
+    "en": "Tapping the tab you are already on takes you back to its start.",
+    "es": "Tocar la pestaña en la que ya está le lleva a su principio.",
+    "de": "Ein Tippen auf den bereits geöffneten Tab führt an seinen Anfang zurück.",
+    "he": "נגיעה בלשונית שבה כבר נמצאים מחזירה לתחילתה.",
+    "ja": "表示中のタブをもう一度タップすると、先頭に戻ります。",
+    "zh-Hans": "点按当前所在的标签页即可回到开头。"
+  },
   "Toucher un mot doré dit ce qu’il voulait dire.": {
     "en": "Tapping a golden word tells you what it meant.",
     "es": "Al tocar una palabra dorada se explica lo que quería decir.",
@@ -734,6 +1574,14 @@
     "he": "נגיעה במילה מוזהבת מסבירה מה הייתה משמעותה.",
     "ja": "金色の語をタップすると、その意味がわかります。",
     "zh-Hans": "点按金色词语即可了解其原意。"
+  },
+  "Toucher un mot laissé en hébreu ouvre une explication écrite pour le lecteur. ʾĔlohīm et YHWH ont les premières.": {
+    "en": "Tapping a word left in Hebrew opens an explanation written for the reader. ʾĔlohīm and YHWH have the first ones.",
+    "es": "Al tocar una palabra dejada en hebreo se abre una explicación escrita para el lector. ʾĔlohīm y YHWH tienen las primeras.",
+    "de": "Ein Tippen auf ein hebräisch belassenes Wort öffnet eine Erklärung für die Leserschaft. ʾĔlohīm und YHWH haben die ersten.",
+    "he": "נגיעה במילה שנשארה בעברית פותחת הסבר שנכתב לקורא. הראשונים הם ʾĔlohīm ו־YHWH.",
+    "ja": "ヘブライ語のまま残した語をタップすると、読者向けの解説が開きます。最初はʾĔlohīmとYHWHです。",
+    "zh-Hans": "点按保留为希伯来语的词，即打开面向读者的解释。首批是 ʾĔlohīm 和 YHWH。"
   },
   "Toucher une notification": {
     "en": "Tapping a notification",
@@ -759,6 +1607,14 @@
     "ja": "いつでも最新",
     "zh-Hans": "始终最新"
   },
+  "Tous les mots hébreux écrits en lettres latines suivent les mêmes règles, jusqu'aux titres des livres.": {
+    "en": "All Hebrew words written in Latin letters follow the same rules, down to the book titles.",
+    "es": "Todas las palabras hebreas en letras latinas siguen las mismas reglas, hasta los títulos de los libros.",
+    "de": "Alle hebräischen Wörter in lateinischer Schrift folgen denselben Regeln, bis hin zu den Buchtiteln.",
+    "he": "כל המילים העבריות בתעתיק לטיני כתובות לפי אותם כללים, כולל שמות הספרים.",
+    "ja": "ローマ字表記のヘブライ語は、書名に至るまで同じ規則に従います。",
+    "zh-Hans": "所有用拉丁字母书写的希伯来词，包括书名，都遵循同一规则。"
+  },
   "Triez par langue, par sorte de mot ou par thème, et retrouvez les fiches du dernier mois.": {
     "en": "Sort by language, kind of word or theme, and find the entries of the past month.",
     "es": "Ordene por idioma, clase de palabra o tema, y encuentre las fichas del último mes.",
@@ -766,6 +1622,22 @@
     "he": "מיינו לפי שפה, סוג מילה או נושא, ומצאו את הערכים של החודש האחרון.",
     "ja": "言語・語の種類・テーマで並べ替え、直近1か月の項目を見つけられます。",
     "zh-Hans": "按语言、词类或主题排序，并查找最近一个月的词条。"
+  },
+  "Trois visiteurs à l'entrée de la tente, puis ʾAvřāhām qui plaide pour Sodome : cinquante, quarante-cinq, jusqu'à dix.": {
+    "en": "Three visitors at the entrance of the tent, then ʾAvřāhām pleading for Sodom: fifty, forty-five, down to ten.",
+    "es": "Tres visitantes a la entrada de la tienda, y luego ʾAvřāhām intercediendo por Sodoma: cincuenta, cuarenta y cinco, hasta diez.",
+    "de": "Drei Besucher am Zelteingang, dann ʾAvřāhām, der für Sodom eintritt: fünfzig, fünfundvierzig, bis zehn.",
+    "he": "שלושה אורחים בפתח האוהל, ואחר כך ʾAvřāhām מתחנן על סדום: חמישים, ארבעים וחמישה, עד עשרה.",
+    "ja": "天幕の入口の三人の客、そしてソドムのために嘆願するʾAvřāhām。50人、45人、ついに10人まで。",
+    "zh-Hans": "帐篷门口的三位来客，随后 ʾAvřāhām 为所多玛求情：五十、四十五，直到十个。"
+  },
+  "Tōlədōth ʾĀdām wə-Ḥawwāh paraît en entier : une feuille d'introduction et dix unités.": {
+    "en": "Tōlədōth ʾĀdām wə-Ḥawwāh is published in full: an introduction and ten units.",
+    "es": "Tōlədōth ʾĀdām wə-Ḥawwāh se publica entero: una hoja de introducción y diez unidades.",
+    "de": "Tōlədōth ʾĀdām wə-Ḥawwāh erscheint vollständig: ein Einführungsblatt und zehn Einheiten.",
+    "he": "Tōlədōth ʾĀdām wə-Ḥawwāh מתפרסם במלואו: דף מבוא ועשר יחידות.",
+    "ja": "Tōlədōth ʾĀdām wə-Ḥawwāhを全編公開しました。序文ページと10の単元です。",
+    "zh-Hans": "Tōlədōth ʾĀdām wə-Ḥawwāh 全文发布：一页导言和十个单元。"
   },
   "Un @ à vous, vérifié pendant que vous l’écrivez, qui vous identifie sur l’iPhone, le Mac et le site.": {
     "en": "An @ of your own, checked as you type, that identifies you on iPhone, Mac and the website.",
@@ -799,6 +1671,38 @@
     "ja": "索引から目的の語へ直接移動できます。",
     "zh-Hans": "按字母索引直达某个词。"
   },
+  "Un lexique de 106 fiches": {
+    "en": "A lexicon of 106 entries",
+    "es": "Un léxico de 106 fichas",
+    "de": "Ein Lexikon mit 106 Einträgen",
+    "he": "מילון של 106 ערכים",
+    "ja": "106項目の辞典",
+    "zh-Hans": "106 个词条的词典"
+  },
+  "Un lexique de 439 fiches": {
+    "en": "A lexicon of 439 entries",
+    "es": "Un léxico de 439 fichas",
+    "de": "Ein Lexikon mit 439 Einträgen",
+    "he": "מילון של 439 ערכים",
+    "ja": "439項目の辞典",
+    "zh-Hans": "439 个词条的词典"
+  },
+  "Un lexique grec": {
+    "en": "A Greek lexicon",
+    "es": "Un léxico griego",
+    "de": "Ein griechisches Lexikon",
+    "he": "מילון יווני",
+    "ja": "ギリシア語辞典",
+    "zh-Hans": "希腊语词典"
+  },
+  "Un mot doré d’une ḥuqqah mène à sa fiche.": {
+    "en": "A golden word in a ḥuqqah leads to its entry.",
+    "es": "Una palabra dorada de una ḥuqqah lleva a su ficha.",
+    "de": "Ein goldenes Wort in einer Ḥuqqah führt zu seinem Eintrag.",
+    "he": "מילה מוזהבת בחוקה מובילה לערך שלה.",
+    "ja": "フッカーの金色の語から、その項目へ移動できます。",
+    "zh-Hans": "胡科特中的金色词语可通向其词条。"
+  },
   "Un mot doré d’une ḥuqqah ou un mot grec cité dans le texte mène à sa fiche.": {
     "en": "A golden word in a ḥuqqah, or a Greek word cited in the text, leads to its entry.",
     "es": "Una palabra dorada de una ḥuqqah o una palabra griega citada en el texto lleva a su ficha.",
@@ -806,6 +1710,14 @@
     "he": "מילה מוזהבת בחוקה, או מילה יוונית המצוטטת בטקסט, מובילה לערך שלה.",
     "ja": "フッカーの金色の語や、本文に引用されたギリシア語から、その項目へ移動できます。",
     "zh-Hans": "胡科特中的金色词语或正文引用的希腊词，都可通向其词条。"
+  },
+  "Un plus grand widget": {
+    "en": "A bigger widget",
+    "es": "Un widget más grande",
+    "de": "Ein größeres Widget",
+    "he": "ווידג׳ט גדול יותר",
+    "ja": "より大きなウィジェット",
+    "zh-Hans": "更大的小组件"
   },
   "Un profil": {
     "en": "A profile",
@@ -822,6 +1734,22 @@
     "he": "פרופיל שהולך איתכם",
     "ja": "どこでも同じプロフィール",
     "zh-Hans": "随身的个人资料"
+  },
+  "Un texte plus près de l'hébreu": {
+    "en": "A text closer to the Hebrew",
+    "es": "Un texto más cercano al hebreo",
+    "de": "Ein Text näher am Hebräischen",
+    "he": "טקסט קרוב יותר לעברית",
+    "ja": "よりヘブライ語に忠実な本文",
+    "zh-Hans": "更贴近希伯来原文"
+  },
+  "Un verset copié emporte son lien.": {
+    "en": "A copied verse carries its link.",
+    "es": "Un versículo copiado lleva consigo su enlace.",
+    "de": "Ein kopierter Vers bringt seinen Link mit.",
+    "he": "פסוק שהועתק מגיע עם הקישור שלו.",
+    "ja": "コピーした節にはリンクが付きます。",
+    "zh-Hans": "拷贝的经节附带链接。"
   },
   "Un verset que l’ONT ne porte pas encore peut s’ouvrir dans la Bible de votre choix.": {
     "en": "A verse the ONT does not carry yet can open in the Bible of your choice.",
@@ -847,6 +1775,38 @@
     "ja": "ほかの聖書",
     "zh-Hans": "另一版本的圣经"
   },
+  "Une barre latérale, des raccourcis pour les options de lecture, et les pages se tournent à deux doigts.": {
+    "en": "A sidebar, shortcuts for the reading options, and pages turn with two fingers.",
+    "es": "Una barra lateral, atajos para las opciones de lectura, y las páginas se pasan con dos dedos.",
+    "de": "Eine Seitenleiste, Kurzbefehle für die Leseoptionen, und geblättert wird mit zwei Fingern.",
+    "he": "סרגל צד, קיצורים לאפשרויות הקריאה, ודפדוף בשתי אצבעות.",
+    "ja": "サイドバー、読書設定のショートカット、そして2本指でのページめくり。",
+    "zh-Hans": "侧边栏、阅读选项快捷键，以及双指翻页。"
+  },
+  "Une cinquantaine de fiches de plus": {
+    "en": "Some fifty more entries",
+    "es": "Una cincuentena de fichas más",
+    "de": "Rund fünfzig neue Einträge",
+    "he": "כחמישים ערכים נוספים",
+    "ja": "約50項目を追加",
+    "zh-Hans": "新增约五十个词条"
+  },
+  "Une feuille part de zéro et apprend à lire l'hébreu à voix haute, son par son.": {
+    "en": "A sheet starts from zero and teaches how to read Hebrew aloud, sound by sound.",
+    "es": "Una hoja parte de cero y enseña a leer el hebreo en voz alta, sonido a sonido.",
+    "de": "Ein Blatt beginnt bei null und lehrt, Hebräisch laut zu lesen, Laut für Laut.",
+    "he": "דף שמתחיל מאפס ומלמד לקרוא עברית בקול, צליל אחר צליל.",
+    "ja": "ゼロから始めて、ヘブライ語の音読を一音ずつ学べるページです。",
+    "zh-Hans": "一页从零开始，逐音教您朗读希伯来语。"
+  },
+  "Une grande taille verticale arrive avec iOS 27.": {
+    "en": "A tall large size arrives with iOS 27.",
+    "es": "Un tamaño grande vertical llega con iOS 27.",
+    "de": "Mit iOS 27 kommt eine große Hochformat-Größe.",
+    "he": "גודל גדול לאורך מגיע עם iOS 27.",
+    "ja": "iOS 27で縦長の大きなサイズが加わります。",
+    "zh-Hans": "iOS 27 带来竖向大尺寸。"
+  },
   "Une lecture en paragraphes": {
     "en": "Reading in paragraphs",
     "es": "Lectura en párrafos",
@@ -871,6 +1831,14 @@
     "ja": "より柔軟な検索",
     "zh-Hans": "更宽容的搜索"
   },
+  "Une rubrique nomme les sources de ce qui ne se lit pas dans le verset lui-même. Ce qu'aucune source ne soutenait a été retiré ou dit incertain.": {
+    "en": "A section names the sources for what cannot be read in the verse itself. What no source supported has been removed or marked uncertain.",
+    "es": "Un apartado nombra las fuentes de lo que no se lee en el propio versículo. Lo que ninguna fuente sostenía se ha retirado o se declara incierto.",
+    "de": "Ein Abschnitt nennt die Quellen für das, was nicht im Vers selbst steht. Was keine Quelle stützte, wurde entfernt oder als unsicher gekennzeichnet.",
+    "he": "מדור מפרט את המקורות למה שאינו נקרא בפסוק עצמו. מה שלא נתמך בשום מקור הוסר או סומן כלא ודאי.",
+    "ja": "節そのものからは読み取れない事柄の出典を示す欄ができました。裏づけのない記述は削除するか、不確かと記しました。",
+    "zh-Hans": "新增栏目列出经节本身读不出的内容的出处。无任何依据的内容已删除或注明存疑。"
+  },
   "Une réponse perdue ne vous déconnecte plus ; si la session est vraiment finie, l’app le dit.": {
     "en": "A lost response no longer signs you out; if the session has truly ended, the app says so.",
     "es": "Una respuesta perdida ya no cierra su sesión; si la sesión ha terminado de verdad, la aplicación lo dice.",
@@ -878,6 +1846,14 @@
     "he": "תשובה שאבדה כבר לא מנתקת אתכם; אם ההתחברות באמת הסתיימה, האפליקציה אומרת זאת.",
     "ja": "応答が失われてもサインアウトされません。セッションが本当に終了した場合は、アプリが知らせます。",
     "zh-Hans": "响应丢失不再使您退出登录；若会话确实已结束，应用会告知。"
+  },
+  "Une seule façon d'écrire l'hébreu": {
+    "en": "One way of writing Hebrew",
+    "es": "Una sola forma de escribir el hebreo",
+    "de": "Eine einzige Schreibweise für das Hebräische",
+    "he": "דרך אחת לכתוב עברית",
+    "ja": "ヘブライ語の表記を統一",
+    "zh-Hans": "希伯来语写法统一"
   },
   "Une transcription n’est plus coupée en fin de ligne.": {
     "en": "A transliteration is no longer split at the end of a line.",
@@ -894,6 +1870,14 @@
     "he": "VoiceOver מקריא את העמוד קטע אחר קטע, והטקסט מתאים לגודל שנבחר בהגדרות המערכת.",
     "ja": "VoiceOverはページを区切りごとに読み上げ、文字はシステム設定で選んだサイズに従います。",
     "zh-Hans": "旁白按段落朗读页面，文字遵循系统设置中选择的大小。"
+  },
+  "VoiceOver lit section par section, et le texte suit la taille du système.": {
+    "en": "VoiceOver reads section by section, and text follows the system size.",
+    "es": "VoiceOver lee sección por sección, y el texto sigue el tamaño del sistema.",
+    "de": "VoiceOver liest Abschnitt für Abschnitt, und der Text folgt der Systemgröße.",
+    "he": "VoiceOver מקריא קטע אחר קטע, והטקסט מתאים לגודל המערכת.",
+    "ja": "VoiceOverは区切りごとに読み上げ、文字はシステムのサイズに従います。",
+    "zh-Hans": "旁白按段落朗读，文字遵循系统大小。"
   },
   "Vos marques": {
     "en": "Your marks",
@@ -935,6 +1919,54 @@
     "ja": "プロフィール",
     "zh-Hans": "您的个人资料"
   },
+  "lév, dāvaq et bəřīth restent en hébreu": {
+    "en": "lév, dāvaq and bəřīth stay in Hebrew",
+    "es": "lév, dāvaq y bəřīth quedan en hebreo",
+    "de": "lév, dāvaq und bəřīth bleiben hebräisch",
+    "he": "lév,‏ dāvaq ו־bəřīth נשארים בעברית",
+    "ja": "lév、dāvaq、bəřīthはヘブライ語のまま",
+    "zh-Hans": "lév、dāvaq 和 bəřīth 保留希伯来语"
+  },
+  "sař, shéd, tsiyyī et sāʿīř ont leur fiche.": {
+    "en": "sař, shéd, tsiyyī and sāʿīř have their entries.",
+    "es": "sař, shéd, tsiyyī y sāʿīř tienen su ficha.",
+    "de": "sař, shéd, tsiyyī und sāʿīř haben ihre Einträge.",
+    "he": "ל־sař,‏ shéd,‏ tsiyyī ו־sāʿīř יש ערכים.",
+    "ja": "sař、shéd、tsiyyī、sāʿīřに項目ができました。",
+    "zh-Hans": "sař、shéd、tsiyyī 和 sāʿīř 有了词条。"
+  },
+  "shifḥāh a sa fiche": {
+    "en": "shifḥāh has its entry",
+    "es": "shifḥāh tiene su ficha",
+    "de": "shifḥāh hat ihren Eintrag",
+    "he": "ל־shifḥāh יש ערך",
+    "ja": "shifḥāhの項目",
+    "zh-Hans": "shifḥāh 有了词条"
+  },
+  "shālōm n'est plus traduit": {
+    "en": "shālōm is no longer translated",
+    "es": "shālōm ya no se traduce",
+    "de": "shālōm wird nicht mehr übersetzt",
+    "he": "shālōm כבר לא מתורגם",
+    "ja": "shālōmは訳さずに",
+    "zh-Hans": "shālōm 不再翻译"
+  },
+  "shāmayim, ʾèřèts et ʾădāmāh ne sont plus traduits. L'ʾādām et l'ʾădāmāh dont il est tiré se voient maintenant côte à côte.": {
+    "en": "shāmayim, ʾèřèts and ʾădāmāh are no longer translated. The ʾādām and the ʾădāmāh from which it is drawn can now be seen side by side.",
+    "es": "shāmayim, ʾèřèts y ʾădāmāh ya no se traducen. El ʾādām y la ʾădāmāh de la que es sacado se ven ahora uno junto a otra.",
+    "de": "shāmayim, ʾèřèts und ʾădāmāh werden nicht mehr übersetzt. Der ʾādām und die ʾădāmāh, aus der er genommen ist, stehen nun sichtbar nebeneinander.",
+    "he": "shāmayim,‏ ʾèřèts ו־ʾădāmāh כבר לא מתורגמים. ה־ʾādām וה־ʾădāmāh שממנה לוקח נראים כעת זה לצד זו.",
+    "ja": "shāmayim、ʾèřèts、ʾădāmāhは訳さなくなりました。ʾādāmと、その出どころであるʾădāmāhが並んで見えます。",
+    "zh-Hans": "shāmayim、ʾèřèts 和 ʾădāmāh 不再翻译。ʾādām 与它所出的 ʾădāmāh 如今并列可见。"
+  },
+  "tařdémāh et nākhař": {
+    "en": "tařdémāh and nākhař",
+    "es": "tařdémāh y nākhař",
+    "de": "tařdémāh und nākhař",
+    "he": "tařdémāh ו־nākhař",
+    "ja": "tařdémāhとnākhař",
+    "zh-Hans": "tařdémāh 与 nākhař"
+  },
   "Écrivez l’hébreu à votre façon : « ch » ou « h », avec ou sans apostrophe ni tiret.": {
     "en": "Type Hebrew your way: “ch” or “h”, with or without apostrophe or hyphen.",
     "es": "Escriba el hebreo a su manera: «ch» o «h», con o sin apóstrofo y guion.",
@@ -943,6 +1975,38 @@
     "ja": "ヘブライ語は好きな表記で入力できます。「ch」でも「h」でも、アポストロフィやハイフンの有無も問いません。",
     "zh-Hans": "按您的习惯输入希伯来语：“ch”或“h”，带不带撇号和连字符都可以。"
   },
+  "řoʾèh et řoʿèh étaient réunis dans une seule fiche. Ce sont deux mots, et chacun a la sienne.": {
+    "en": "řoʾèh and řoʿèh shared a single entry. They are two words, and each now has its own.",
+    "es": "řoʾèh y řoʿèh estaban reunidas en una sola ficha. Son dos palabras, y cada una tiene la suya.",
+    "de": "řoʾèh und řoʿèh standen in einem einzigen Eintrag. Es sind zwei Wörter, und jedes hat nun seinen eigenen.",
+    "he": "řoʾèh ו־řoʿèh היו בערך אחד. אלה שתי מילים, ולכל אחת ערך משלה.",
+    "ja": "řoʾèhとřoʿèhは一つの項目にまとめられていました。別の語なので、それぞれに項目を設けました。",
+    "zh-Hans": "řoʾèh 和 řoʿèh 原本合为一个词条。它们是两个词，现各有词条。"
+  },
+  "ʾÉl reste en hébreu": {
+    "en": "ʾÉl stays in Hebrew",
+    "es": "ʾÉl queda en hebreo",
+    "de": "ʾÉl bleibt hebräisch",
+    "he": "ʾÉl נשאר בעברית",
+    "ja": "ʾÉlはヘブライ語のまま",
+    "zh-Hans": "ʾÉl 保留希伯来语"
+  },
+  "ʾĀdām garde son nom hébreu": {
+    "en": "ʾĀdām keeps its Hebrew name",
+    "es": "ʾĀdām conserva su nombre hebreo",
+    "de": "ʾĀdām behält seinen hebräischen Namen",
+    "he": "ʾĀdām שומר על שמו העברי",
+    "ja": "ʾĀdāmはヘブライ語の名のまま",
+    "zh-Hans": "ʾĀdām 保留希伯来名"
+  },
+  "ʿōlām reste en hébreu": {
+    "en": "ʿōlām stays in Hebrew",
+    "es": "ʿōlām queda en hebreo",
+    "de": "ʿōlām bleibt hebräisch",
+    "he": "ʿōlām נשאר בעברית",
+    "ja": "ʿōlāmはヘブライ語のまま",
+    "zh-Hans": "ʿōlām 保留希伯来语"
+  },
   "Ḥuqqot": {
     "en": "Ḥuqqot",
     "es": "Ḥuqqot",
@@ -950,5 +2014,21 @@
     "he": "חקות",
     "ja": "フッコート",
     "zh-Hans": "胡科特"
+  },
+  "ḥokhmāh, bīnāh, ʿétsāh, gəvūřāh, daʿath et yiřʾāh restent en hébreu : aucun mot français ne dit tout ce qu'elles portent.": {
+    "en": "ḥokhmāh, bīnāh, ʿétsāh, gəvūřāh, daʿath and yiřʾāh stay in Hebrew: no French word says all they carry.",
+    "es": "ḥokhmāh, bīnāh, ʿétsāh, gəvūřāh, daʿath y yiřʾāh quedan en hebreo: ninguna palabra francesa dice todo lo que encierran.",
+    "de": "ḥokhmāh, bīnāh, ʿétsāh, gəvūřāh, daʿath und yiřʾāh bleiben hebräisch: Kein französisches Wort sagt alles, was sie tragen.",
+    "he": "ḥokhmāh,‏ bīnāh,‏ ʿétsāh,‏ gəvūřāh,‏ daʿath ו־yiřʾāh נשארים בעברית: אין מילה צרפתית האומרת את כל מה שהם נושאים.",
+    "ja": "ḥokhmāh、bīnāh、ʿétsāh、gəvūřāh、daʿath、yiřʾāhはヘブライ語のままです。その含みをすべて言えるフランス語はありません。",
+    "zh-Hans": "ḥokhmāh、bīnāh、ʿétsāh、gəvūřāh、daʿath 和 yiřʾāh 保留希伯来语：没有一个法语词能道尽其含义。"
+  },
+  "ḥātāʾ n'est plus traduit": {
+    "en": "ḥātāʾ is no longer translated",
+    "es": "ḥātāʾ ya no se traduce",
+    "de": "ḥātāʾ wird nicht mehr übersetzt",
+    "he": "ḥātāʾ כבר לא מתורגם",
+    "ja": "ḥātāʾは訳さずに",
+    "zh-Hans": "ḥātāʾ 不再翻译"
   }
 }

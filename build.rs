@@ -785,16 +785,7 @@ fn release_history() {
     )
     .expect("i18n/releases.json illisible");
 
-    let columns = |french: &str| -> String {
-        let items: Vec<String> = ["en", "es", "de", "he", "ja", "zh-Hans"]
-            .iter()
-            .map(|lang| match known[french][lang].as_str() {
-                Some(text) => format!("Some({text:?})"),
-                None => "None".to_string(),
-            })
-            .collect();
-        format!("[{}]", items.join(", "))
-    };
+    corpus_history(&known);
 
     let mut code = String::from("pub static RELEASES: &[Release] = &[\n");
     for (rank, entry) in entries.iter().enumerate() {
@@ -816,25 +807,16 @@ fn release_history() {
             version.split('.').all(|part| part.parse::<u32>().is_ok()),
             "{here} : version illisible « {version} »"
         );
-        let date = match entry["date"].as_str() {
-            Some(date) => {
-                let parts: Vec<u32> = date.split('-').filter_map(|p| p.parse().ok()).collect();
-                assert!(
-                    date.len() == 10
-                        && parts.len() == 3
-                        && (1..=12).contains(&parts[1])
-                        && (1..=31).contains(&parts[2]),
-                    "{here} : date « {date} », attendue « AAAA-MM-JJ »"
-                );
-                format!("Some(({}, {}, {}))", parts[0], parts[1], parts[2])
-            }
-            None => {
-                assert!(
-                    channel == "Channel::AppStore",
-                    "{here} : un envoi aux testeurs porte une date"
-                );
-                "None".to_string()
-            }
+        let date = if entry["date"].is_null() {
+            assert!(
+                channel == "Channel::AppStore",
+                "{here} : un envoi aux testeurs porte une date"
+            );
+            "None".to_string()
+        } else {
+            let date = history_date(&entry["date"])
+                .unwrap_or_else(|| panic!("{here} : date « AAAA-MM-JJ » attendue"));
+            format!("Some({date})")
         };
         let platforms: Vec<&str> = entry["platforms"]
             .as_array()
@@ -846,28 +828,104 @@ fn release_history() {
                 _ => panic!("{here} : plateforme inconnue {p}"),
             })
             .collect();
-        let highlights: Vec<String> = entry["highlights"]
-            .as_array()
-            .filter(|list| !list.is_empty())
-            .unwrap_or_else(|| panic!("{here} : au moins une nouveauté est attendue"))
-            .iter()
-            .map(|h| {
-                let (title, body) = (text(h, "title"), text(h, "text"));
-                format!(
-                    "Highlight {{ title: {title:?}, text: {body:?}, titles: {}, texts: {} }}",
-                    columns(&title),
-                    columns(&body)
-                )
-            })
-            .collect();
         code.push_str(&format!(
             "    Release {{ channel: {channel}, version: {version:?}, date: {date}, platforms: &[{}], highlights: &[{}] }},\n",
             platforms.join(", "),
-            highlights.join(", ")
+            history_highlights(entry, &here, &known)
         ));
     }
     code.push_str("];\n");
 
     let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
     std::fs::write(out.join("releases.rs"), code).expect("écriture de releases.rs");
+}
+
+/// What changed in the public corpus (#527):
+/// `context/mises-a-jour-du-corpus.json` in the **public** vault, read on the
+/// branch the site is built from — what is there has been published.
+///
+/// Optional and strict, like `updates.json`.
+fn corpus_history(known: &serde_json::Value) {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let folder = root.join("../ONTBibleTranslation/context");
+    let source = folder.join("mises-a-jour-du-corpus.json");
+    println!("cargo:rerun-if-changed={}", folder.display());
+    println!("cargo:rerun-if-changed={}", source.display());
+
+    let entries: Vec<serde_json::Value> = match std::fs::read_to_string(&source) {
+        Ok(text) => serde_json::from_str(&text).unwrap_or_else(|e| {
+            panic!("mises-a-jour-du-corpus.json : une liste JSON est attendue ({e})")
+        }),
+        Err(_) => Vec::new(),
+    };
+
+    let mut code = String::from("pub static CORPUS_UPDATES: &[CorpusUpdate] = &[\n");
+    for (rank, entry) in entries.iter().enumerate() {
+        let here = format!("mises-a-jour-du-corpus.json, entrée {}", rank + 1);
+        let date = history_date(&entry["date"])
+            .unwrap_or_else(|| panic!("{here} : date « AAAA-MM-JJ » attendue"));
+        code.push_str(&format!(
+            "    CorpusUpdate {{ date: {date}, highlights: &[{}] }},\n",
+            history_highlights(entry, &here, known)
+        ));
+    }
+    code.push_str("];\n");
+
+    let out = PathBuf::from(std::env::var("OUT_DIR").expect("OUT_DIR"));
+    std::fs::write(out.join("corpus_updates.rs"), code).expect("écriture de corpus_updates.rs");
+}
+
+/// `AAAA-MM-JJ` as the Rust tuple the tables hold.
+fn history_date(value: &serde_json::Value) -> Option<String> {
+    let date = value.as_str()?;
+    let parts: Vec<u32> = date.split('-').filter_map(|p| p.parse().ok()).collect();
+    let well_formed = date.len() == 10
+        && parts.len() == 3
+        && (1..=12).contains(&parts[1])
+        && (1..=31).contains(&parts[2]);
+    well_formed.then(|| format!("({}, {}, {})", parts[0], parts[1], parts[2]))
+}
+
+/// The highlights of one entry, each with the translations the site has.
+fn history_highlights(entry: &serde_json::Value, here: &str, known: &serde_json::Value) -> String {
+    let columns = |french: &str| -> String {
+        let items: Vec<String> = ["en", "es", "de", "he", "ja", "zh-Hans"]
+            .iter()
+            .map(|lang| match known[french][lang].as_str() {
+                Some(text) => format!("Some({text:?})"),
+                None => "None".to_string(),
+            })
+            .collect();
+        format!("[{}]", items.join(", "))
+    };
+    let text = |value: &serde_json::Value, field: &str| -> String {
+        value[field]
+            .as_str()
+            .filter(|s| !s.trim().is_empty())
+            .unwrap_or_else(|| panic!("{here} : « {field} » manque"))
+            .to_string()
+    };
+    entry["highlights"]
+        .as_array()
+        .filter(|list| !list.is_empty())
+        .unwrap_or_else(|| panic!("{here} : au moins une nouveauté est attendue"))
+        .iter()
+        .map(|h| {
+            let (title, body) = (text(h, "title"), text(h, "text"));
+            for sentence in [&title, &body] {
+                let missing = ["en", "es", "de", "he", "ja", "zh-Hans"]
+                    .iter()
+                    .any(|lang| known[sentence.as_str()][lang].as_str().is_none());
+                if missing {
+                    println!("cargo:warning={here} : attend sa traduction : {sentence}");
+                }
+            }
+            format!(
+                "Highlight {{ title: {title:?}, text: {body:?}, titles: {}, texts: {} }}",
+                columns(&title),
+                columns(&body)
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
 }
