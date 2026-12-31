@@ -1560,6 +1560,8 @@ pub struct ReleaseDto {
     pub highlights: Vec<HighlightDto>,
     /// A beta delivery whose version is now on the App Store.
     pub released: bool,
+    /// A beta delivery released for iPhone and iPad, not yet for the Mac.
+    pub mac_pending: bool,
 }
 
 /// The app's versions, newest first. `column` is the translation to read:
@@ -1578,6 +1580,7 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
             channel: r.channel,
             version: r.version,
             date: r.date,
+            platforms: r.platforms,
         })
         .collect();
     let store = if deliveries.is_empty() {
@@ -1590,9 +1593,14 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
         .iter()
         .zip(&deliveries)
         .filter_map(|(release, delivery)| {
+            let mut mac_pending = false;
             let (date, released) = match standing(*delivery, &deliveries, store.as_ref()) {
                 Standing::Released(date) => (date, true),
                 Standing::TestedThenReleased(date) => (Some(date), true),
+                Standing::TestedThenReleasedExceptMac(date) => {
+                    mac_pending = true;
+                    (Some(date), true)
+                }
                 Standing::InTesting(date) => (Some(date), false),
                 Standing::NotYetOnSale => return None,
             };
@@ -1608,6 +1616,7 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
                 platforms: release.platforms.to_vec(),
                 highlights,
                 released,
+                mac_pending,
             })
         })
         .collect();

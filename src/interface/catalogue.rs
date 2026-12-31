@@ -4631,6 +4631,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "它的名字是希腊化。首先得拆掉人们对它的想象：这不是强加在一个抗拒的民族身上的文化入侵。这是一种采纳。亚历山大之后，希腊语不是占领者的语言——而是成功者的语言。人们学它，为了做生意，为了打官司，为了被人读。全世界都想进去，而 ==Yəhūdāh==（耶胡¯达¯°）——犹太——的一部分人抢在最前头。",
     ]),
     // site
+    ("Sortie depuis sur iPhone et iPad. Sur Mac, pas encore.", [
+        "Since released on iPhone and iPad. Not yet on Mac.",
+        "Publicada después en iPhone y iPad. Todavía no en el Mac.",
+        "Inzwischen für iPhone und iPad erschienen. Für den Mac noch nicht.",
+        "יצאה מאז ל-iPhone ול-iPad. ל-Mac עדיין לא.",
+        "その後 iPhone と iPad で公開されました。Mac 版はまだです。",
+        "之后已在 iPhone 和 iPad 上发布，Mac 版尚未发布。",
+    ]),
+    // site
     ("Sortie depuis sur l'App Store.", [
         "Since released on the App Store.",
         "Publicada después en el App Store.",
