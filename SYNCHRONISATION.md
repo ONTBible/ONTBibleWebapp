@@ -14620,3 +14620,25 @@ redevient le corps de la feuille.
 | `ONTBibleTranslation` | fait. Une unité qui passe en draft ou en locked passe d'abord par le script |
 | `ONTBibleApp` | rien d'obligatoire : un pied sans notes n'affiche déjà que l'état. Le mot « version » ne devrait compter pour un pied que suivi d'un numéro |
 | `ONTBibleWebapp` | rien |
+
+## 31 décembre 2026 — le site montre l'historique des versions de l'app
+
+**Ce qui traverse** : un nouveau fichier de l'app, `app/AppStore/updates.json`
+(ONTBibleApp#1201), que la page `ontbible.com/<langue>/updates` lit
+(ONTBibleWebapp#525). Le site le prend sur la branche `webapp` de l'app, à la
+compilation. Tant qu'il n'y est pas, la page dit que l'historique arrive.
+
+- **La forme** : une liste JSON. `channel` vaut `app-store` ou `beta` ;
+  `version` ; `date` en AAAA-MM-JJ ; `platforms` vaut `ios` ou `macos` ;
+  `highlights` porte `title` et `text`, en français, sans Markdown.
+- **La date** peut manquer, pour `app-store` seulement : le site montre alors
+  la version quand Apple la donne.
+- **Un fichier présent et mal formé arrête la construction du site.**
+- **Une phrase neuve** s'affiche en français tant que le site ne l'a pas
+  traduite, dans `i18n/releases.json`.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | rien |
+| `ONTBibleApp` | tenir le fichier à chaque version, dans cette forme, et le porter jusqu'à la branche `webapp` |
+| `ONTBibleWebapp` | traduire les phrases neuves |
