@@ -103,6 +103,14 @@
     "ja": "YHWHの項目を補い、ʾĂdonāy YHWHにも項目を設けました。",
     "zh-Hans": "YHWH 词条已补充，ʾĂdonāy YHWH 也有了自己的词条。"
   },
+  "Chaque fiche dit dans quelle langue le nom est écrit.": {
+    "en": "Each entry says which language the name is written in.",
+    "es": "Cada ficha dice en qué lengua está escrito el nombre.",
+    "de": "Jeder Eintrag sagt, in welcher Sprache der Name geschrieben ist.",
+    "he": "כל ערך אומר באיזו שפה כתוב השם.",
+    "ja": "各項目に、その名が何語で書かれているかが示されます。",
+    "zh-Hans": "每个词条注明该名以何种语言书写。"
+  },
   "Chaque son a sa tuile, sur une vraie page de lecture.": {
     "en": "Each sound has its own tile, on a real reading page.",
     "es": "Cada sonido tiene su propia tarjeta, en una verdadera página de lectura.",
@@ -479,6 +487,14 @@
     "ja": "操作しなくてもアカウントに保存されます。",
     "zh-Hans": "无需手动操作即可上传到您的账户。"
   },
+  "Ils restent lisibles quand on change de thème.": {
+    "en": "They stay readable when you change theme.",
+    "es": "Siguen siendo legibles al cambiar de tema.",
+    "de": "Sie bleiben lesbar, wenn man das Thema wechselt.",
+    "he": "הם נשארים קריאים כשמחליפים ערכת נושא.",
+    "ja": "テーマを変えても読みやすいままです。",
+    "zh-Hans": "切换主题后依然清晰可读。"
+  },
   "Ils se distinguent aussi sans la couleur.": {
     "en": "They can now be told apart without colour too.",
     "es": "Ahora se distinguen también sin el color.",
@@ -582,6 +598,14 @@
     "he": "La Bible ONT נפתחת ב־Mac.",
     "ja": "La Bible ONTがMacで開けます。",
     "zh-Hans": "La Bible ONT 可在 Mac 上打开。"
+  },
+  "La Bible imprimée, en trois dimensions": {
+    "en": "The printed Bible, in three dimensions",
+    "es": "La Biblia impresa, en tres dimensiones",
+    "de": "Die gedruckte Bibel in drei Dimensionen",
+    "he": "המהדורה המודפסת, בשלושה ממדים",
+    "ja": "印刷版の聖書を3Dで",
+    "zh-Hans": "纸质版圣经，三维呈现"
   },
   "La Vie d'Adam et Ève": {
     "en": "The Life of Adam and Eve",
@@ -1047,6 +1071,14 @@
     "ja": "アブラハムの黙示録の偶像",
     "zh-Hans": "《亚伯拉罕启示录》中的偶像"
   },
+  "Les menus sur Mac": {
+    "en": "Menus on Mac",
+    "es": "Los menús en Mac",
+    "de": "Die Menüs auf dem Mac",
+    "he": "התפריטים ב־Mac",
+    "ja": "Macのメニュー",
+    "zh-Hans": "Mac 上的菜单"
+  },
   "Les mots du Nouveau Testament grec ont leur fiche : 4 952 en tout.": {
     "en": "The words of the Greek New Testament have their entries: 4,952 in all.",
     "es": "Las palabras del Nuevo Testamento griego tienen su ficha: 4952 en total.",
@@ -1086,6 +1118,14 @@
     "he": "המילים נפתחות",
     "ja": "語が開けます",
     "zh-Hans": "词语可以点开"
+  },
+  "Les noms de YHWH": {
+    "en": "The names of YHWH",
+    "es": "Los nombres de YHWH",
+    "de": "Die Namen von YHWH",
+    "he": "שמות יהוה",
+    "ja": "YHWHの名",
+    "zh-Hans": "YHWH 之名"
   },
   "Les noms propres": {
     "en": "Proper names",
@@ -1206,6 +1246,14 @@
     "he": "הסימונים ומקום הקריאה הולכים עם החשבון.",
     "ja": "ハイライトと読書位置はアカウントに引き継がれます。",
     "zh-Hans": "标记和阅读位置随账户同步。"
+  },
+  "Les textes d’origine": {
+    "en": "The source texts",
+    "es": "Los textos originales",
+    "de": "Die Ursprungstexte",
+    "he": "טקסטי המקור",
+    "ja": "原典",
+    "zh-Hans": "原文"
   },
   "Les thèmes": {
     "en": "Themes",
@@ -1775,6 +1823,14 @@
     "ja": "ONTにまだ収録されていない節は、お好みの聖書で開けます。",
     "zh-Hans": "ONT 尚未收录的经节，可在您选择的圣经版本中打开。"
   },
+  "Un écran crédite les éditions hébraïques et grecques que l’app affiche.": {
+    "en": "A screen credits the Hebrew and Greek editions the app displays.",
+    "es": "Una pantalla acredita las ediciones hebreas y griegas que muestra la app.",
+    "de": "Ein Bildschirm nennt die hebräischen und griechischen Ausgaben, die die App anzeigt.",
+    "he": "מסך אחד מציין את המהדורות העבריות והיווניות שהאפליקציה מציגה.",
+    "ja": "アプリが表示するヘブライ語とギリシア語の版を、専用の画面で明記しています。",
+    "zh-Hans": "专门一屏标明应用所显示的希伯来文与希腊文版本的出处。"
+  },
   "Un écran montre par quels comptes vous pouvez vous connecter.": {
     "en": "A screen shows which accounts you can sign in with.",
     "es": "Una pantalla muestra con qué cuentas puede iniciar sesión.",
@@ -1830,6 +1886,22 @@
     "he": "קריאה בפסקאות",
     "ja": "段落で読む",
     "zh-Hans": "分段阅读"
+  },
+  "Une maquette du livre à venir : on la tourne du doigt, on l’approche en écartant deux doigts.": {
+    "en": "A model of the book to come: turn it with your finger, bring it closer by spreading two fingers.",
+    "es": "Una maqueta del libro que viene: se gira con el dedo y se acerca separando dos dedos.",
+    "de": "Ein Modell des kommenden Buches: Man dreht es mit dem Finger und holt es näher, indem man zwei Finger spreizt.",
+    "he": "דגם של הספר העתיד לצאת: מסובבים אותו באצבע ומקרבים אותו בפתיחת שתי אצבעות.",
+    "ja": "これから出る本の模型です。指で回し、2本の指を広げて近づけます。",
+    "zh-Hans": "即将问世之书的模型：用手指旋转，张开两指拉近。"
+  },
+  "Une maquette du livre à venir, que l’on tourne du doigt.": {
+    "en": "A model of the book to come, which you turn with your finger.",
+    "es": "Una maqueta del libro que viene, que se gira con el dedo.",
+    "de": "Ein Modell des kommenden Buches, das man mit dem Finger dreht.",
+    "he": "דגם של הספר העתיד לצאת, שמסובבים באצבע.",
+    "ja": "これから出る本の模型を、指で回せます。",
+    "zh-Hans": "即将问世之书的模型，可用手指旋转。"
   },
   "Une notification quand un livre ou un chapitre paraît.": {
     "en": "A notification when a book or a chapter is published.",
