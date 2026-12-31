@@ -1,16 +1,16 @@
 use leptos::prelude::*;
 
-/// One version in the update history.
+/// One version, or one day of the corpus, in the update history.
 ///
 /// The channel is said in words, never by colour alone: the reader this site is
 /// made for must not have to tell two shades apart to know whether a version is
 /// out.
 #[component]
 pub fn ReleaseCard(
-    /// « Version 1.1.0 ».
+    /// « Version 1.1.0 », or a date.
     #[prop(into)]
     heading: String,
-    /// The date and the devices.
+    /// The date and the devices; empty, the line is left out.
     #[prop(into)]
     details: String,
     /// What the version's standing says, if anything.
@@ -23,7 +23,8 @@ pub fn ReleaseCard(
     view! {
         <article class="mt-10 border-t border-hairline/50 pt-6">
             <h3 class="mb-1">{heading}</h3>
-            <p class="mb-4 text-sm text-ink-soft">{details}</p>
+            {(!details.is_empty())
+                .then(|| view! { <p class="mb-4 text-sm text-ink-soft">{details}</p> })}
             {status
                 .map(|status| {
                     view! {

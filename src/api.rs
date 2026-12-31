@@ -1591,27 +1591,7 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
                 Standing::InTesting(date) => (Some(date), false),
                 Standing::NotYetOnSale => return None,
             };
-            let highlights = release
-                .highlights
-                .iter()
-                .map(|h| {
-                    let title = column.and_then(|c| h.titles.get(c).copied().flatten());
-                    let text = column.and_then(|c| h.texts.get(c).copied().flatten());
-                    // Both or neither: a card never mixes two languages.
-                    match title.zip(text) {
-                        Some((title, text)) => HighlightDto {
-                            title: title.to_string(),
-                            text: text.to_string(),
-                            french: false,
-                        },
-                        None => HighlightDto {
-                            title: h.title.to_string(),
-                            text: h.text.to_string(),
-                            french: true,
-                        },
-                    }
-                })
-                .collect();
+            let highlights = in_language(release.highlights, column);
             Some(ReleaseDto {
                 channel: release.channel,
                 version: release.version.to_string(),
@@ -1624,5 +1604,56 @@ pub async fn release_history(column: Option<usize>) -> Result<Vec<ReleaseDto>, S
         .collect();
 
     list.sort_by(|a, b| (version_key(&b.version), b.date).cmp(&(version_key(&a.version), a.date)));
+    Ok(list)
+}
+
+/// The highlights in the reader's language, French where no translation exists.
+#[cfg(feature = "ssr")]
+fn in_language(
+    highlights: &[crate::infrastructure::releases::Highlight],
+    column: Option<usize>,
+) -> Vec<HighlightDto> {
+    highlights
+        .iter()
+        .map(|h| {
+            let title = column.and_then(|c| h.titles.get(c).copied().flatten());
+            let text = column.and_then(|c| h.texts.get(c).copied().flatten());
+            // Both or neither: a card never mixes two languages.
+            match title.zip(text) {
+                Some((title, text)) => HighlightDto {
+                    title: title.to_string(),
+                    text: text.to_string(),
+                    french: false,
+                },
+                None => HighlightDto {
+                    title: h.title.to_string(),
+                    text: h.text.to_string(),
+                    french: true,
+                },
+            }
+        })
+        .collect()
+}
+
+/// One day of changes to the public corpus, as the updates page shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct CorpusUpdateDto {
+    pub date: (u16, u8, u8),
+    pub highlights: Vec<HighlightDto>,
+}
+
+/// What changed in the public corpus, newest first.
+#[server(prefix = "/api", endpoint = "corpus-updates")]
+pub async fn corpus_history(column: Option<usize>) -> Result<Vec<CorpusUpdateDto>, ServerFnError> {
+    use crate::infrastructure::releases::CORPUS_UPDATES;
+
+    let mut list: Vec<CorpusUpdateDto> = CORPUS_UPDATES
+        .iter()
+        .map(|day| CorpusUpdateDto {
+            date: day.date,
+            highlights: in_language(day.highlights, column),
+        })
+        .collect();
+    list.sort_by_key(|day| std::cmp::Reverse(day.date));
     Ok(list)
 }

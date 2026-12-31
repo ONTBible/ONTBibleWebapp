@@ -1,4 +1,5 @@
-//! The versions of the app: the file the app writes, and what Apple has on sale.
+//! The two histories of the updates page: the app's versions, with what Apple
+//! has on sale, and the days the public corpus changed.
 
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
@@ -21,8 +22,16 @@ pub struct Release {
     pub highlights: &'static [Highlight],
 }
 
+/// One day of changes to the public corpus.
+pub struct CorpusUpdate {
+    pub date: Date,
+    pub highlights: &'static [Highlight],
+}
+
 // `RELEASES`, written by `build.rs` from `app/AppStore/updates.json`.
 include!(concat!(env!("OUT_DIR"), "/releases.rs"));
+// `CORPUS_UPDATES`, from the vault's `context/mises-a-jour-du-corpus.json`.
+include!(concat!(env!("OUT_DIR"), "/corpus_updates.rs"));
 
 /// The public lookup of the app's App Store record. One record covers iPhone,
 /// iPad and Mac.

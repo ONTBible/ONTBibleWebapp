@@ -274,6 +274,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "今日",
         "今天",
     ]),
+    // site
+    ("Avant le 13 août 2026, ces textes étaient dans le corpus, pas encore sur le site.", [
+        "Before 13 August 2026, these texts were in the corpus, not yet on the website.",
+        "Antes del 13 de agosto de 2026, estos textos estaban en el corpus, todavía no en el sitio.",
+        "Vor dem 13. August 2026 standen diese Texte im Korpus, noch nicht auf der Website.",
+        "לפני 13 באוגוסט 2026 הטקסטים האלה היו בקורפוס, עדיין לא באתר.",
+        "2026年8月13日より前、これらの本文は公開データにはありましたが、まだサイトにはありませんでした。",
+        "2026 年 8 月 13 日之前，这些经文已在语料中，但尚未上线网站。",
+    ]),
     // app
     ("Bible", [
         "Bible",
@@ -644,6 +653,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "您在圣经中划的重点，可能透露您的宗教信仰。GDPR（《通用数据保护条例》）第9条将此类信息列为敏感数据，本应用正是据此设计的：",
     ]),
     // site
+    ("Ce qui a changé dans le corpus public : livres parus, texte corrigé, fiches du lexique.", [
+        "What changed in the public corpus: books published, text corrected, lexicon entries.",
+        "Lo que ha cambiado en el corpus público: libros publicados, texto corregido, fichas del léxico.",
+        "Was sich im öffentlichen Korpus geändert hat: erschienene Bücher, korrigierter Text, Lexikoneinträge.",
+        "מה השתנה בקורפוס הציבורי: ספרים שהתפרסמו, תיקוני טקסט וערכי מילון.",
+        "公開されている本文の変更点：公開された書、本文の訂正、辞典の項目。",
+        "公开语料的变化：新发布的书卷、经文订正、词典词条。",
+    ]),
+    // site
     ("Ce qui avait changé, c'était le cadre. Et le cadre n'est pas ce qu'on lit — c'est ce avec quoi on lit.", [
         "What had changed was the frame. And the frame is not what you read — it is what you read with.",
         "Lo que había cambiado era el marco. Y el marco no es lo que se lee — es aquello con lo que se lee.",
@@ -651,6 +669,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "מה שהשתנה היה המסגרת. והמסגרת אינה מה שקוראים – היא מה שקוראים בעזרתו.",
         "変わったのは枠組みでした。そして枠組みとは、読むものではありません — それを通して読むものです。",
         "变了的是框架。而框架不是我们读的东西——是我们用来读的东西。",
+    ]),
+    // site
+    ("Ce qui change dans l'application et dans le texte : sur l'App Store, dans le corpus public et chez les bêta-testeurs.", [
+        "What changes in the app and in the text: on the App Store, in the public corpus and for beta testers.",
+        "Lo que cambia en la app y en el texto: en el App Store, en el corpus público y para los probadores beta.",
+        "Was sich in App und Text ändert: im App Store, im öffentlichen Korpus und bei den Betatestern.",
+        "מה משתנה באפליקציה ובטקסט: ב־App Store, בקורפוס הציבורי ואצל בודקי הבטא.",
+        "アプリと本文の変更点。App Store、公開本文、ベータテスター向けに分けて掲載します。",
+        "应用与经文的变化：分为 App Store、公开语料和测试版用户三部分。",
     ]),
     // site
     ("Ce qui distingue l'humain n'est pas une substance immatérielle logée en lui. C'est une charge : il est le vice-roi du cosmos, et il en répond.", [
@@ -2894,6 +2921,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "译文正文仍为法语：它还没有其他语言的版本。",
     ]),
     // site
+    ("Le texte et le lexique", [
+        "The text and the lexicon",
+        "El texto y el léxico",
+        "Text und Lexikon",
+        "הטקסט והמילון",
+        "本文と辞典",
+        "经文与词典",
+    ]),
+    // site
     ("Le texte hébreu réduit systématiquement les divinités voisines à des instruments fonctionnels. Le soleil et la lune ne sont pas nommés — ce sont deux luminaires. Les dragons des eaux, divinités du chaos partout ailleurs, sont ici des vivants parmi d'autres, sans combat. Un lecteur moderne ne peut pas voir ces refus : ils sont signalés.", [
         "The Hebrew text systematically reduces the neighboring deities to functional instruments. The sun and the moon are not named — they are two lights. The sea dragons, deities of chaos everywhere else, are here living creatures among others, without combat. A modern reader cannot see these refusals: they are flagged.",
         "El texto hebreo reduce sistemáticamente las divinidades vecinas a instrumentos funcionales. El sol y la luna no son nombrados — son dos lumbreras. Los dragones de las aguas, divinidades del caos en todas partes, son aquí vivientes entre otros, sin combate. Un lector moderno no puede ver estos rechazos: se señalan.",
@@ -3092,13 +3128,13 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "界限",
     ]),
     // site
-    ("Les mises à jour de l'application", [
-        "App updates",
-        "Actualizaciones de la aplicación",
-        "Updates der App",
-        "עדכוני האפליקציה",
-        "アプリのアップデート",
-        "应用更新",
+    ("Les mises à jour de l'application et du texte", [
+        "App and text updates",
+        "Novedades de la app y del texto",
+        "Updates zu App und Text",
+        "עדכוני האפליקציה והטקסט",
+        "アプリと本文の更新情報",
+        "应用与经文更新",
     ]),
     // site
     ("Les mots et les noms propres de La Bible ONT, en hébreu, en araméen et en grec — ce qu'ils portent, et où le texte les emploie.", [
@@ -3108,15 +3144,6 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "המילים והשמות הפרטיים של La Bible ONT, בעברית, בארמית וביוונית — מה הם נושאים, והיכן הטקסט משתמש בהם.",
         "La Bible ONTの語と固有名詞を、ヘブライ語・アラム語・ギリシア語で収録。それぞれの語が何を担い、本文のどこで使われているかを示します。",
         "La Bible ONT 的词语与专有名词，涵盖希伯来语、亚兰语和希腊语——它们承载着什么，经文又在哪里使用它们。",
-    ]),
-    // site
-    ("Les nouveautés de chaque version de l'application, sur l'App Store et chez les bêta-testeurs.", [
-        "What each version of the app brought, on the App Store and to beta testers.",
-        "Las novedades de cada versión de la aplicación, en el App Store y para los probadores de la beta.",
-        "Die Neuerungen jeder Version der App, im App Store und bei den Betatestern.",
-        "החידושים בכל גרסה של האפליקציה, ב־App Store ואצל בודקי הבטא.",
-        "App Storeとベータテスター向けの、アプリ各バージョンの新機能。",
-        "应用各版本的新内容，包括 App Store 版本和测试版。",
     ]),
     // site
     ("Les quatre peaux de l'application, à l'identique. Mystique est née ici — c'est la nuit d'aubergine du site — et elle a été portée sur le téléphone ; les trois autres font le chemin inverse.", [
