@@ -112,6 +112,8 @@ struct ShemNames {
     language: Option<String>,
     #[serde(default)]
     greek: Vec<GreekForm>,
+    #[serde(default, rename = "sourceForms")]
+    source_forms: Vec<pipeline::SourceForm>,
     #[serde(default, rename = "bodyCount")]
     body_count: u32,
     piece: String,
@@ -450,7 +452,12 @@ fn to_book(source: BookNames) -> (Book, Pieces) {
 /// Hebrew is what a card gets when it declares nothing, so Hebrew without a
 /// Hebrew form says nothing — « L'aveugle de naissance » is not a Hebrew name,
 /// and a Latin word is not a Hebrew word (ONTBibleApp#1147).
-fn shown_languages(code: Option<&str>, hebrew: &str, greek: &[GreekForm]) -> Vec<SourceLanguage> {
+fn shown_languages(
+    code: Option<&str>,
+    hebrew: &str,
+    greek: &[GreekForm],
+    slavonic: &[String],
+) -> Vec<SourceLanguage> {
     let declared = SourceLanguage::from_code(code);
     let mut languages = Vec::new();
     if declared != SourceLanguage::Hebrew || !hebrew.is_empty() {
@@ -458,6 +465,9 @@ fn shown_languages(code: Option<&str>, hebrew: &str, greek: &[GreekForm]) -> Vec
     }
     if !greek.is_empty() && !languages.contains(&SourceLanguage::Greek) {
         languages.push(SourceLanguage::Greek);
+    }
+    if !slavonic.is_empty() && !languages.contains(&SourceLanguage::Slavonic) {
+        languages.push(SourceLanguage::Slavonic);
     }
     languages
 }
@@ -467,7 +477,7 @@ const DIVINE_NAME: &str = "nom divin";
 
 fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
     let hebrew = source.hebrew.unwrap_or_default();
-    let languages = shown_languages(source.language.as_deref(), &hebrew, &source.greek);
+    let languages = shown_languages(source.language.as_deref(), &hebrew, &source.greek, &[]);
     let summary = LexiconSummary {
         occurrences: source.count,
         lemma: source.lemma,
@@ -482,13 +492,25 @@ fn to_summary(source: GlossaryNames) -> (LexiconSummary, String) {
         languages,
         nature: WordNature::from_code(source.nature.as_deref()),
         greek: source.greek,
+        slavonic: Vec::new(),
     };
     (summary, source.piece)
 }
 
 fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
     let hebrew = source.hebrew.unwrap_or_default();
-    let languages = shown_languages(source.language.as_deref(), &hebrew, &source.greek);
+    let slavonic: Vec<String> = source
+        .source_forms
+        .into_iter()
+        .filter(|form| SourceLanguage::from_code(Some(&form.language)) == SourceLanguage::Slavonic)
+        .map(|form| form.form)
+        .collect();
+    let languages = shown_languages(
+        source.language.as_deref(),
+        &hebrew,
+        &source.greek,
+        &slavonic,
+    );
     let summary = LexiconSummary {
         occurrences: source.body_count,
         lemma: source.lemma,
@@ -503,6 +525,7 @@ fn to_shem_summary(source: ShemNames) -> (LexiconSummary, String) {
         languages,
         nature: WordNature::default(),
         greek: source.greek,
+        slavonic,
     };
     (summary, source.piece)
 }
@@ -530,6 +553,7 @@ fn to_source_word_summary(source: SourceWordNames) -> (LexiconSummary, String) {
         languages: vec![SourceLanguage::from_code(source.language.as_deref())],
         nature: WordNature::from_code(source.nature.as_deref()),
         greek: std::iter::once(lemma).chain(inflected).collect(),
+        slavonic: Vec::new(),
     };
     (summary, source.piece)
 }

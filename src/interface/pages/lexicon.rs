@@ -544,6 +544,7 @@ fn EntryRow(entry: SummaryDto) -> impl IntoView {
         title,
         hebrew,
         greek,
+        slavonic,
         rendering,
         marked,
         is_name,
@@ -584,6 +585,14 @@ fn EntryRow(entry: SummaryDto) -> impl IntoView {
                                 view! {
                                     <span aria-hidden="true" lang="grc" class="font-names text-[1.05em]">
                                         {greek}
+                                    </span>
+                                }
+                                    .into_any()
+                            }
+                            None if slavonic.is_some() => {
+                                view! {
+                                    <span aria-hidden="true" lang="cu" class="font-slavonic text-[1.05em]">
+                                        {slavonic}
                                     </span>
                                 }
                                     .into_any()
@@ -667,6 +676,7 @@ mod tests {
             title: title.into(),
             hebrew: String::new(),
             greek: None,
+            slavonic: None,
             rendering: String::new(),
             marked: false,
             is_name: false,

@@ -480,6 +480,8 @@ pub struct LexiconEntry {
     pub nature: WordNature,
     #[serde(default)]
     pub greek: Vec<GreekForm>,
+    #[serde(default)]
+    pub slavonic: Vec<String>,
     pub definition: Vec<Block>,
 }
 
@@ -512,6 +514,8 @@ pub struct LexiconSummary {
     /// Its Greek spellings: the lemma of a Greek word, or the names a bearer
     /// has in Greek.
     pub greek: Vec<GreekForm>,
+    /// A name's Slavonic spellings — `ꙁухе` for *Zucheus*.
+    pub slavonic: Vec<String>,
 }
 
 impl LexiconSummary {
@@ -542,6 +546,7 @@ impl LexiconSummary {
             languages: self.languages,
             nature: self.nature,
             greek: self.greek,
+            slavonic: self.slavonic,
             definition,
         }
     }

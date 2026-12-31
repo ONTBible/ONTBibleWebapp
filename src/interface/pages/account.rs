@@ -1898,6 +1898,10 @@ fn AppCredits() -> impl IntoView {
                 })
             />
             <Row
+                title=Box::new(|| view! { {crate::interface::lang::t("Slavon")} }.into_any())
+                value=Box::new(|| view! { "Monomakh — SIL Open Font License" }.into_any())
+            />
+            <Row
                 title=Box::new(|| view! { {crate::interface::lang::t("Titres")} }.into_any())
                 value=Box::new(|| view! { "Jost, Jost ONT — OFL" }.into_any())
             />

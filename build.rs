@@ -268,6 +268,7 @@ fn shelve_the_text() {
             "greek",
             "bodyCount",
             "natures",
+            "sourceForms",
         ],
     );
     // Every address an entry answers to, to tell a kept promise from a dead link.

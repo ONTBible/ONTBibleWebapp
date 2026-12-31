@@ -14,6 +14,8 @@ pub enum SourceLanguage {
     Hebrew,
     Aramaic,
     Greek,
+    /// Old Church Slavonic, the only witness of some names (ONTBibleApp#1215).
+    Slavonic,
 }
 
 impl SourceLanguage {
@@ -23,6 +25,7 @@ impl SourceLanguage {
         match code {
             Some("arc") => Self::Aramaic,
             Some("grc") => Self::Greek,
+            Some("cu") => Self::Slavonic,
             _ => Self::Hebrew,
         }
     }
@@ -33,6 +36,7 @@ impl SourceLanguage {
             Self::Hebrew => "he",
             Self::Aramaic => "arc",
             Self::Greek => "grc",
+            Self::Slavonic => "cu",
         }
     }
 }
@@ -124,11 +128,12 @@ pub enum LanguageChoice {
 }
 
 impl LanguageChoice {
-    pub const ALL: [LanguageChoice; 4] = [
+    pub const ALL: [LanguageChoice; 5] = [
         Self::Any,
         Self::Only(SourceLanguage::Hebrew),
         Self::Only(SourceLanguage::Aramaic),
         Self::Only(SourceLanguage::Greek),
+        Self::Only(SourceLanguage::Slavonic),
     ];
 
     /// How the address writes it — `?language=greek`.
@@ -138,6 +143,7 @@ impl LanguageChoice {
             Self::Only(SourceLanguage::Hebrew) => "hebrew",
             Self::Only(SourceLanguage::Aramaic) => "aramaic",
             Self::Only(SourceLanguage::Greek) => "greek",
+            Self::Only(SourceLanguage::Slavonic) => "slavonic",
         }
     }
 

@@ -256,6 +256,7 @@
   --font-hebrew-latin: "Literata", "Iowan Old Style", Georgia, serif;
   --font-body: "Literata", "Iowan Old Style", Georgia, serif;
   --font-hebrew: "Ezra SIL", serif;
+  --font-slavonic: "ONT Slavonic", "Literata", serif;
 
   /* ── Échelle typographique ───────────────────────────────────────────────
 
@@ -1461,6 +1462,18 @@ select,
   font-display: swap;
   src: url("/fontes/EzraSIL.woff2") format("woff2");
   unicode-range: U+0590-05FF, U+FB1D-FB4F, U+200F, U+2066-2069;
+}
+
+/* Church Slavonic — Monomakh draws `ꙁ`, `ꙑ`, the titlo and the superscript
+ * letters no other embedded face has (ONTBibleApp#1215). Cut to the Cyrillic
+ * blocks, fetched only when a Slavonic form is on screen. */
+@font-face {
+  font-family: "ONT Slavonic";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fontes/Monomakh-Regular.woff2") format("woff2");
+  unicode-range: U+0300-036F, U+0400-052F, U+1C80-1C8F, U+2DE0-2DFF, U+A640-A69F;
 }
 
 /* ── The eight other Hebrew faces — ONTBibleApp#796 ─────────────────────────
