@@ -14867,3 +14867,17 @@ qu'il publie. Elle se refait sur les fichiers en ligne.
 | `ONTBibleTranslation` | une fiche de nom neuve déclare sa nature ; `scripts/verifier-les-personnes.py` est dans la CI |
 | `ONTBibleApp` | rien |
 | `ONTBibleWebapp` | dans le fichier de noms de la 1.0.10, rendre en texte simple un nom dont la fiche n'est pas envoyée ; traduire la phrase neuve des mises à jour du corpus |
+
+---
+
+## 31 décembre 2026 — les titres récurrents d'une fiche suivent la langue
+
+- Sur les fiches du Lexique, les 18 titres qui reviennent et « Le Shém » se
+  lisent dans la langue de l'interface ; le reste de la fiche reste en français
+  (ONTBibleApp#1255).
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | rien : le corpus garde ses titres en français. Un titre récurrent récrit retombe en français tant que les deux listes ne l'ont pas |
+| `ONTBibleApp` | `EntryHeading.swift` et `entry_headings.rs` tiennent la même liste |
+| `ONTBibleWebapp` | rien de plus |
