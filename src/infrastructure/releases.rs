@@ -80,7 +80,13 @@ async fn ask_apple() -> Option<StoreVersion> {
         .timeout(Duration::from_secs(2))
         .build()
         .ok()?;
-    let body = client.get(LOOKUP).send().await.ok()?.bytes().await.ok()?;
+    // Apple's edge keeps the bare address up to ten hours: an address that
+    // changes every hour gets a release the hour it happens.
+    let hour = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| since.as_secs() / 3600);
+    let address = format!("{LOOKUP}&hour={hour}");
+    let body = client.get(address).send().await.ok()?.bytes().await.ok()?;
     read_lookup(&body)
 }
 

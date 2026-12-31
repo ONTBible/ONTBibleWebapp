@@ -126,6 +126,10 @@ fn card(release: ReleaseDto, lang: Lang) -> impl IntoView {
 
     let (status, waiting) = match (release.channel, release.released) {
         (Channel::Beta, false) => (Some(t("En test : pas encore sur l'App Store.")), true),
+        (Channel::Beta, true) if release.mac_pending => (
+            Some(t("Sortie depuis sur iPhone et iPad. Sur Mac, pas encore.")),
+            false,
+        ),
         (Channel::Beta, true) => (Some(t("Sortie depuis sur l'App Store.")), false),
         (Channel::AppStore, _) => (None, false),
     };

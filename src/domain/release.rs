@@ -36,6 +36,7 @@ pub struct Delivery<'a> {
     pub channel: Channel,
     pub version: &'a str,
     pub date: Option<Date>,
+    pub platforms: &'a [Platform],
 }
 
 /// An entry as the page may show it.
@@ -46,6 +47,9 @@ pub enum Standing {
     Released(Option<Date>),
     /// Sent to beta testers, and on the App Store since.
     TestedThenReleased(Date),
+    /// Sent to beta testers, on the App Store since for iPhone and iPad, with
+    /// the Mac still to come.
+    TestedThenReleasedExceptMac(Date),
     /// With the testers only.
     InTesting(Date),
     /// Written in advance: the page does not show it.
@@ -66,6 +70,17 @@ pub fn version_key(version: &str) -> Vec<u32> {
 
 fn store_has_reached(store: Option<&StoreVersion>, version: &str) -> bool {
     store.is_some_and(|s| version_key(&s.version) >= version_key(version))
+}
+
+/// Apple's public record says nothing of the Mac: the app's file does, by
+/// leaving `macos` out of the version's App Store entry until it is out there.
+fn mac_still_to_come(entry: Delivery<'_>, all: &[Delivery<'_>]) -> bool {
+    entry.platforms.contains(&Platform::Macos)
+        && all.iter().any(|other| {
+            other.channel == Channel::AppStore
+                && version_key(other.version) == version_key(entry.version)
+                && !other.platforms.contains(&Platform::Macos)
+        })
 }
 
 /// Where an entry stands. `store` is `None` when Apple did not answer: nothing
@@ -94,10 +109,12 @@ pub fn standing(
                         && other.date.is_some()
                         && version_key(other.version) == version_key(entry.version)
                 });
-            if released {
-                Standing::TestedThenReleased(sent)
-            } else {
+            if !released {
                 Standing::InTesting(sent)
+            } else if mac_still_to_come(entry, all) {
+                Standing::TestedThenReleasedExceptMac(sent)
+            } else {
+                Standing::TestedThenReleased(sent)
             }
         }
     }
@@ -112,6 +129,7 @@ mod tests {
             channel,
             version,
             date,
+            platforms: &[Platform::Ios, Platform::Macos],
         }
     }
 
@@ -177,6 +195,19 @@ mod tests {
         assert_eq!(
             standing(beta, &[beta], Some(&on_sale("1.1.0"))),
             Standing::TestedThenReleased((2026, 12, 1))
+        );
+    }
+
+    #[test]
+    fn a_beta_for_the_mac_waits_for_the_mac() {
+        let beta = delivery(Channel::Beta, "1.1.0", Some((2026, 12, 31)));
+        let store = Delivery {
+            platforms: &[Platform::Ios],
+            ..delivery(Channel::AppStore, "1.1.0", None)
+        };
+        assert_eq!(
+            standing(beta, &[beta, store], Some(&on_sale("1.1.0"))),
+            Standing::TestedThenReleasedExceptMac((2026, 12, 31))
         );
     }
 }
