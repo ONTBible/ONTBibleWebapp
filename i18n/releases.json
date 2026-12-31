@@ -1695,6 +1695,14 @@
     "ja": "ギリシア語辞典",
     "zh-Hans": "希腊语词典"
   },
+  "Un mot doré d’une ḥuqqah mène à sa fiche.": {
+    "en": "A golden word in a ḥuqqah leads to its entry.",
+    "es": "Una palabra dorada de una ḥuqqah lleva a su ficha.",
+    "de": "Ein goldenes Wort in einer Ḥuqqah führt zu seinem Eintrag.",
+    "he": "מילה מוזהבת בחוקה מובילה לערך שלה.",
+    "ja": "フッカーの金色の語から、その項目へ移動できます。",
+    "zh-Hans": "胡科特中的金色词语可通向其词条。"
+  },
   "Un mot doré d’une ḥuqqah ou un mot grec cité dans le texte mène à sa fiche.": {
     "en": "A golden word in a ḥuqqah, or a Greek word cited in the text, leads to its entry.",
     "es": "Una palabra dorada de una ḥuqqah o una palabra griega citada en el texto lleva a su ficha.",
