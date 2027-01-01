@@ -14912,3 +14912,24 @@ qu'il publie. Elle se refait sur les fichiers en ligne.
 | `ONTBibleTranslation` | rien de plus |
 | `ONTBibleApp` | rien : la 1.0.10 et la 1.1.0 lisent ces fiches |
 | `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus |
+
+## 1er janvier 2027 — le nom de Dieu prend sa majuscule dans les noms qui le portent
+
+**Ce qui traverse** : *Řāfāʾél* s'écrit *ŘāfāʾÉl*, *Yəshaʿyāhū* *YəshaʿYāhū*,
+*ʾÉliyyāhū* *ʾÉliYYāhū*. Décision de Gloire, au sélecteur ; la règle est au §2.10
+de `CLAUDE.md`. 300 noms, 15 000 emplois, titres de livres compris, et les tables
+de translittération du texte hébreu avec eux.
+
+- ==Aucun identifiant ne bouge== : fichiers, clés, adresses. Seule la casse du
+  texte affiché change, vérifié champ par champ sur deux constructions.
+- La liste vient du sens des noms, pas de leur finale. Les exceptions et les noms
+  discutés sont dans `scripts/theophoric-exceptions.json`.
+- Dans les occurrences, l'extrait de **ʾÉl** se cale parfois sur le *ʾÉl* d'un nom
+  voisin (*MəḥūyāʾÉl*) : le pipeline cherche la forme sans regarder où le mot
+  commence. 25 extraits glissent de quelques mots, aucun lien n'est touché.
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | les noms discutés attendent Gloire ; l'atelier et les autres langues suivent |
+| `ONTBibleApp` | les noms écrits en dur et les épreuves ; l'extrait d'occurrence, à caler sur un mot entier |
+| `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus ; les noms écrits en dur |
