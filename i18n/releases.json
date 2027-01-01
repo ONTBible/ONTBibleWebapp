@@ -119,6 +119,14 @@
     "ja": "各項目に、その名が何語で書かれているかが示されます。",
     "zh-Hans": "每个词条注明该名以何种语言书写。"
   },
+  "Chaque groupe se rouvre là où vous l’aviez laissé. Les lectures se trient par dernière ouverture.": {
+    "en": "Each group reopens where you left it. Readings are sorted by when they were last opened.",
+    "es": "Cada grupo se vuelve a abrir donde lo dejó. Las lecturas se ordenan por última apertura.",
+    "de": "Jede Gruppe öffnet sich dort, wo Sie sie verlassen haben. Die Lektüren sind nach dem letzten Öffnen sortiert.",
+    "he": "כל קבוצה נפתחת מחדש במקום שבו השארתם אותה. הקריאות ממוינות לפי מועד הפתיחה האחרון.",
+    "ja": "各グループは前回閉じた場所から再び開きます。読みかけは最後に開いた順に並びます。",
+    "zh-Hans": "每个组都会在您离开的位置重新打开。在读内容按最后打开时间排序。"
+  },
   "Chaque son a sa tuile, sur une vraie page de lecture.": {
     "en": "Each sound has its own tile, on a real reading page.",
     "es": "Cada sonido tiene su propia tarjeta, en una verdadera página de lectura.",
@@ -351,6 +359,14 @@
     "ja": "端末をまたいで",
     "zh-Hans": "跨设备同步"
   },
+  "D’un groupe à l’autre": {
+    "en": "From one group to another",
+    "es": "De un grupo a otro",
+    "de": "Von einer Gruppe zur anderen",
+    "he": "מקבוצה לקבוצה",
+    "ja": "グループを行き来する",
+    "zh-Hans": "在各组之间切换"
+  },
   "Elles arrivent plus sûrement dans l’app.": {
     "en": "They now reach the app more reliably.",
     "es": "Ahora llegan a la aplicación de forma más segura.",
@@ -431,6 +447,14 @@
     "ja": "創世記7章を通し番号に",
     "zh-Hans": "创世记第 7 章连续编号"
   },
+  "Glissez la page, ou la pastille en bas de l’écran. Tirez après le dernier groupe pour en créer un. Dans la liste des groupes, balayez une ligne pour renommer ou supprimer.": {
+    "en": "Swipe the page, or the pill at the bottom of the screen. Pull past the last group to create one. In the list of groups, swipe a row to rename or delete.",
+    "es": "Deslice la página o la pastilla de la parte inferior de la pantalla. Tire más allá del último grupo para crear uno. En la lista de grupos, deslice una fila para renombrar o eliminar.",
+    "de": "Wischen Sie über die Seite oder über die Pille unten am Bildschirm. Ziehen Sie über die letzte Gruppe hinaus, um eine neue anzulegen. Wischen Sie in der Gruppenliste über eine Zeile, um umzubenennen oder zu löschen.",
+    "he": "החליקו את העמוד, או את הלחצן המוארך בתחתית המסך. משכו אחרי הקבוצה האחרונה כדי ליצור חדשה. ברשימת הקבוצות, החליקו שורה כדי לשנות שם או למחוק.",
+    "ja": "ページ、または画面下のピル型ボタンをスワイプします。最後のグループの先まで引くと、新しいグループを作れます。グループ一覧では、行をスワイプして名称変更や削除ができます。",
+    "zh-Hans": "滑动页面，或屏幕底部的胶囊按钮。在最后一组之后继续拖动即可新建一组。在组列表中，滑动某一行可重命名或删除。"
+  },
   "Grands caractères": {
     "en": "Large text",
     "es": "Texto grande",
@@ -495,6 +519,14 @@
     "ja": "操作しなくてもアカウントに保存されます。",
     "zh-Hans": "无需手动操作即可上传到您的账户。"
   },
+  "Ils portent le nom du livre, mettent le mot en évidence, et s’ouvrent au verset quand on les touche.": {
+    "en": "They carry the name of the book, highlight the word, and open at the verse when you touch them.",
+    "es": "Llevan el nombre del libro, destacan la palabra y se abren en el versículo al tocarlos.",
+    "de": "Sie tragen den Namen des Buches, heben das Wort hervor und öffnen sich beim Antippen beim Vers.",
+    "he": "הם נושאים את שם הספר, מדגישים את המילה, ובנגיעה נפתחים בפסוק.",
+    "ja": "書名が付き、該当の語が強調され、タップするとその節が開きます。",
+    "zh-Hans": "它们标有书名，突出显示该词，点按即可打开到相应经节。"
+  },
   "Ils restent lisibles quand on change de thème.": {
     "en": "They stay readable when you change theme.",
     "es": "Siguen siendo legibles al cambiar de tema.",
@@ -510,6 +542,14 @@
     "he": "אפשר להבחין ביניהם גם בלי צבע.",
     "ja": "色に頼らなくても見分けられます。",
     "zh-Hans": "不依靠颜色也能区分。"
+  },
+  "Ils se lisent en deux colonnes.": {
+    "en": "They read in two columns.",
+    "es": "Se leen en dos columnas.",
+    "de": "Sie lassen sich in zwei Spalten lesen.",
+    "he": "הן נקראות בשני טורים.",
+    "ja": "2列で読めます。",
+    "zh-Hans": "以两栏显示。"
   },
   "Ils se suivent : Bible, Ḥuqqot, Récents, Lexique. Un onglet de lecture fermé par erreur se rattrape avec « Annuler », sur iPhone et iPad.": {
     "en": "They now run: Bible, Ḥuqqot, Recents, Lexicon. A reading tab closed by mistake comes back with “Undo”, on iPhone and iPad.",
@@ -1079,6 +1119,14 @@
     "ja": "シェモートにそれぞれの項目ができました。",
     "zh-Hans": "谢莫特有了各自的词条。"
   },
+  "Les boutons répondent": {
+    "en": "Buttons respond",
+    "es": "Los botones responden",
+    "de": "Die Tasten reagieren",
+    "he": "הכפתורים מגיבים",
+    "ja": "ボタンがすぐ反応",
+    "zh-Hans": "按钮即时响应"
+  },
   "Les cartes de mots s’agrandissent et se suivent d’un seul mouvement.": {
     "en": "Word cards enlarge and follow one another in a single motion.",
     "es": "Las tarjetas de palabras se amplían y se suceden en un solo movimiento.",
@@ -1239,6 +1287,14 @@
     "ja": "新着",
     "zh-Hans": "新内容发布"
   },
+  "Les passages d’une fiche": {
+    "en": "The passages in an entry",
+    "es": "Los pasajes de una ficha",
+    "de": "Die Stellen eines Eintrags",
+    "he": "הקטעים שבערך",
+    "ja": "項目内の箇所",
+    "zh-Hans": "条目中的经文"
+  },
   "Les pluriels hébreux": {
     "en": "Hebrew plurals",
     "es": "Los plurales hebreos",
@@ -1294,6 +1350,22 @@
     "he": "הסימונים ומקום הקריאה הולכים עם החשבון.",
     "ja": "ハイライトと読書位置はアカウントに引き継がれます。",
     "zh-Hans": "标记和阅读位置随账户同步。"
+  },
+  "Les sélecteurs répondent de nouveau à la souris.": {
+    "en": "The pickers respond to the mouse again.",
+    "es": "Los selectores vuelven a responder al ratón.",
+    "de": "Die Umschalter reagieren wieder auf die Maus.",
+    "he": "הבוררים מגיבים שוב לעכבר.",
+    "ja": "切り替えボタンがマウス操作に再び反応します。",
+    "zh-Hans": "切换器重新响应鼠标操作。"
+  },
+  "Les tableaux des ḥuqqot": {
+    "en": "The tables of the ḥuqqot",
+    "es": "Las tablas de las ḥuqqot",
+    "de": "Die Tabellen der Ḥuqqot",
+    "he": "הטבלאות של החקות",
+    "ja": "フッコートの表",
+    "zh-Hans": "胡科特中的表格"
   },
   "Les textes d’origine": {
     "en": "The source texts",
@@ -1543,6 +1615,22 @@
     "ja": "先頭に戻る",
     "zh-Hans": "回到开头"
   },
+  "Retrouver sa place": {
+    "en": "Finding your place again",
+    "es": "Recuperar su sitio",
+    "de": "Die eigene Stelle wiederfinden",
+    "he": "לחזור למקום שבו הייתם",
+    "ja": "読んでいた場所に戻る",
+    "zh-Hans": "找回阅读位置"
+  },
+  "Récents devient « Lectures »": {
+    "en": "Recents becomes “Readings”",
+    "es": "Recientes pasa a ser «Lecturas»",
+    "de": "Aus „Zuletzt“ wird „Lektüren“",
+    "he": "„אחרונים” נקרא עכשיו „קריאות”",
+    "ja": "「最近」は「読みかけ」になりました",
+    "zh-Hans": "“最近”改名为“在读”"
+  },
   "Récents en groupes": {
     "en": "Recents in groups",
     "es": "Recientes en grupos",
@@ -1615,6 +1703,14 @@
     "ja": "iPadで",
     "zh-Hans": "在 iPad 上"
   },
+  "Sur iPhone et iPad, ils cèdent sous le doigt dès le contact. Dites-nous si l’un d’eux répond mal, ou si une liste cesse de défiler.": {
+    "en": "On iPhone and iPad, they give under your finger as soon as you touch them. Tell us if one of them responds badly, or if a list stops scrolling.",
+    "es": "En iPhone y iPad, ceden bajo el dedo desde el primer contacto. Díganos si alguno responde mal, o si una lista deja de desplazarse.",
+    "de": "Auf iPhone und iPad geben sie schon bei der ersten Berührung nach. Sagen Sie uns, wenn eine Taste schlecht reagiert oder eine Liste nicht mehr scrollt.",
+    "he": "ב-iPhone וב-iPad הם נכנעים תחת האצבע מיד עם המגע. ספרו לנו אם אחד מהם מגיב לא טוב, או אם רשימה מפסיקה להיגלל.",
+    "ja": "iPhone と iPad では、触れた瞬間に指の下で沈みます。反応の悪いボタンや、スクロールしなくなる一覧があればお知らせください。",
+    "zh-Hans": "在 iPhone 和 iPad 上，手指一触即有按下的反馈。如果某个按钮反应异常，或某个列表无法滚动，请告诉我们。"
+  },
   "Sur iPhone et iPad, rangez vos onglets en groupes et déplacez-les comme dans Safari.": {
     "en": "On iPhone and iPad, sort your tabs into groups and move them as in Safari.",
     "es": "En iPhone y iPad, ordene sus pestañas en grupos y muévalas como en Safari.",
@@ -1654,6 +1750,14 @@
     "he": "ב־iPhone וב־iPad, צילום מסך יכול לכלול ערך שלם או חוקה שלמה.",
     "ja": "iPhoneとiPadでは、項目やフッカー全体をスクリーンショットにできます。",
     "zh-Hans": "在 iPhone 和 iPad 上，截屏可以包含整个词条或整篇胡科特。"
+  },
+  "Sur iPhone et iPad. Chaque carte montre la page où vous en étiez, et un sélecteur sépare le Corpus des Ḥuqqot.": {
+    "en": "On iPhone and iPad. Each card shows the page you had reached, and a picker separates the Corpus from the Ḥuqqot.",
+    "es": "En iPhone y iPad. Cada tarjeta muestra la página en la que estaba, y un selector separa el Corpus de las Ḥuqqot.",
+    "de": "Auf iPhone und iPad. Jede Karte zeigt die Seite, auf der Sie waren, und ein Umschalter trennt das Korpus von den Ḥuqqot.",
+    "he": "ב-iPhone וב-iPad. כל כרטיס מציג את העמוד שבו עצרתם, ובורר מפריד בין הקורפוס לחקות.",
+    "ja": "iPhone と iPad で。各カードには読んでいたページが表示され、切り替えでコーパスとフッコートを分けて表示できます。",
+    "zh-Hans": "适用于 iPhone 和 iPad。每张卡片显示您读到的页面，切换器将语料与胡科特分开。"
   },
   "Surlignages": {
     "en": "Highlights",
