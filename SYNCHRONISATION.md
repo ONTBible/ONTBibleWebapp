@@ -14930,6 +14930,6 @@ de translittération du texte hébreu avec eux.
 
 | dépôt | ce que ça engage |
 |---|---|
-| `ONTBibleTranslation` | les noms discutés attendent Gloire ; l'atelier et les autres langues suivent |
+| `ONTBibleTranslation` | les noms discutés gardent leur casse, et leur fiche donne les sens proposés ; *BəthūʾÉl* et *NəmūʾÉl* ont la majuscule ; l'atelier et les autres langues suivent |
 | `ONTBibleApp` | les noms écrits en dur et les épreuves ; l'extrait d'occurrence, à caler sur un mot entier |
 | `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus ; les noms écrits en dur |
