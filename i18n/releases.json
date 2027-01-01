@@ -71,6 +71,14 @@
     "ja": "最大の文字サイズでも、画面が重ならず、語が途中で切れません。",
     "zh-Hans": "在最大字号下，界面不再重叠，词语不再被拆开。"
   },
+  "Beaucoup de noms hébreux portent celui de Dieu : ʾÉl, ou une forme courte de YHWH. Il prend maintenant sa majuscule, partout : ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū.": {
+    "en": "Many Hebrew names carry the name of God: ʾÉl, or a short form of YHWH. It now takes its capital letter, everywhere: ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū.",
+    "es": "Muchos nombres hebreos llevan el de Dios: ʾÉl, o una forma corta de YHWH. Ahora lleva su mayúscula en todas partes: ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū.",
+    "de": "Viele hebräische Namen tragen den Namen Gottes: ʾÉl oder eine Kurzform von YHWH. Er wird jetzt überall großgeschrieben: ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū.",
+    "he": "שמות עבריים רבים נושאים את שם האלוהים: ʾÉl, או צורה קצרה של YHWH. מעתה הוא נכתב באות גדולה בכל מקום: ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū.",
+    "ja": "多くのヘブライ語の名前には神の名が含まれています。ʾÉl、または YHWH の短い形です。今後はどこでも大文字で示されます：ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū。",
+    "zh-Hans": "许多希伯来人名都带有神的名：ʾÉl，或 YHWH 的简称。如今它在各处都以大写字母标出：ŘāfāʾÉl, YisřāʾÉl, YəshaʿYāhū, ʾÉliYYāhū。"
+  },
   "Bereshit au complet": {
     "en": "Bereshit, complete",
     "es": "Bereshit completo",
@@ -919,6 +927,14 @@
     "ja": "同じ本文、同じ3層の読み方を、オフラインで。",
     "zh-Hans": "同样的语料、同样的三层阅读，离线可用。"
   },
+  "Le nom de Dieu se voit dans les noms": {
+    "en": "The name of God shows in the names",
+    "es": "El nombre de Dios se ve en los nombres",
+    "de": "Der Name Gottes wird in den Namen sichtbar",
+    "he": "שם האלוהים נראה בתוך השמות",
+    "ja": "名前の中に見える神の名",
+    "zh-Hans": "人名中显出神的名"
+  },
   "Le nom fourni par Apple n’écrase plus celui que vous avez choisi.": {
     "en": "The name supplied by Apple no longer overwrites the one you chose.",
     "es": "El nombre que da Apple ya no sustituye al que usted eligió.",
@@ -926,6 +942,14 @@
     "he": "השם שמספקת Apple כבר לא מחליף את השם שבחרתם.",
     "ja": "Appleから提供される名前が、ご自身で選んだ名前を上書きしなくなりました。",
     "zh-Hans": "Apple 提供的姓名不再覆盖您自己选择的名字。"
+  },
+  "Le nom qu'on retrouve dans MīkhāʾÉl, YishmāʿÉʾl ou Béth-ʾÉl a sa fiche.": {
+    "en": "The name found in MīkhāʾÉl, YishmāʿÉʾl or Béth-ʾÉl has its entry.",
+    "es": "El nombre que se halla en MīkhāʾÉl, YishmāʿÉʾl o Béth-ʾÉl tiene su ficha.",
+    "de": "Der Name, der in MīkhāʾÉl, YishmāʿÉʾl oder Béth-ʾÉl steckt, hat seinen Eintrag.",
+    "he": "לשם המופיע ב־MīkhāʾÉl,‏ YishmāʿÉʾl או Béth-ʾÉl יש ערך.",
+    "ja": "MīkhāʾÉl、YishmāʿÉʾl、Béth-ʾÉlに含まれる名に項目ができました。",
+    "zh-Hans": "MīkhāʾÉl、YishmāʿÉʾl 或 Béth-ʾÉl 中所含的这个名有了词条。"
   },
   "Le nom qu'on retrouve dans Mīkhāʾél, Yishmāʿéʾl ou Béth-ʾÉl a sa fiche.": {
     "en": "The name found in Mīkhāʾél, Yishmāʿéʾl or Béth-ʾÉl has its entry.",
