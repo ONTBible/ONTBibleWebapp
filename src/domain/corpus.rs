@@ -572,6 +572,9 @@ pub struct Occurrence {
     /// Le contexte, tel que le pipeline le coupe.
     #[serde(rename = "extrait")]
     pub excerpt: String,
+    /// In a gloss and not in the body of the verse.
+    #[serde(rename = "glose", default)]
+    pub in_gloss: bool,
 }
 
 #[cfg(test)]

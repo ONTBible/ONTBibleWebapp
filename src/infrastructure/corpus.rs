@@ -414,6 +414,7 @@ fn to_occurrence(source: pipeline::Occurrence) -> Occurrence {
         verse: source.verse,
         shape: source.form,
         excerpt: source.snippet,
+        in_gloss: source.level == pipeline::TermLevel::Gloss,
     }
 }
 
