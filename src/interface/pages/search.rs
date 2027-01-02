@@ -4,7 +4,7 @@ use leptos::prelude::*;
 use leptos_router::hooks::use_query_map;
 
 use crate::domain::search::{Scope, MINIMUM};
-use crate::interface::design::{Link, ReadingPage};
+use crate::interface::design::{PassageRow, ReadingPage};
 use crate::interface::head::Head;
 
 /// La page de recherche.
@@ -173,7 +173,7 @@ pub fn Search() -> impl IntoView {
                         <ul class="m-0 list-none p-0">
                             {list
                                 .into_iter()
-                                .map(|t| view! { <SearchHitRow t /> })
+                                .map(|t| view! { <PassageRow hit=t /> })
                                 .collect_view()}
                         </ul>
                     }
@@ -181,95 +181,5 @@ pub fn Search() -> impl IntoView {
                 })}
             </Suspense>
         </ReadingPage>
-    }
-}
-
-/// Un résultat.
-///
-/// L'extrait passe par `composer` : il vient du corpus, donc il porte les
-/// espaces ordinaires devant les ponctuations doubles que le français veut
-/// insécables. C'est la règle du §8 bis, et elle vaut pour toute chaîne du
-/// corpus posée dans une page.
-#[component]
-fn SearchHitRow(t: crate::api::SearchHitDto) -> impl IntoView {
-    // Un renvoi sans numéro pour un titre de section : « Bereshit 1:0 »
-    // désignerait un verset qui n'existe pas.
-    let cross_reference = {
-        let register = crate::interface::design::register();
-        let (recorded, ont, short, french, verse) = (
-            t.unit_title.clone(),
-            t.book_title.clone(),
-            t.book_short.clone(),
-            t.french_book.clone(),
-            t.verse,
-        );
-        move || {
-            let unit = register
-                .get()
-                .unit_title(&recorded, &ont, short.as_deref(), &french);
-            if verse == 0 {
-                unit
-            } else {
-                format!("{unit} : {verse}")
-            }
-        }
-    };
-    // The ONT name is a transliteration (Literata italic); the French bridge
-    // stays upright.
-    let hebrew_name = {
-        let register = crate::interface::design::register();
-        let (recorded, ont, short, french) = (
-            t.unit_title.clone(),
-            t.book_title.clone(),
-            t.book_short.clone(),
-            t.french_book.clone(),
-        );
-        move || {
-            register
-                .get()
-                .unit_title_is_ont(&recorded, &ont, short.as_deref(), &french)
-        }
-    };
-    let path = if t.verse == 0 {
-        crate::domain::paths::unit(
-            crate::interface::tree::current_tree(),
-            &t.book_id,
-            &t.unit_id,
-        )
-    } else {
-        crate::domain::paths::unit_path_with_verses(
-            crate::interface::tree::current_tree(),
-            &t.book_id,
-            &t.unit_id,
-            &t.verse.to_string(),
-        )
-    };
-
-    view! {
-        <li class="mb-6 border-s border-hairline ps-4">
-            <div class="flex items-baseline justify-between gap-4">
-                <Link href=path>
-                    <span
-                        class="tabular-figures text-sm text-ink-soft"
-                        class=("hebrew-latin", hebrew_name)
-                    >
-                        {cross_reference}
-                    </span>
-                </Link>
-                // La glose est dite, pas montrée autrement : sans ce mot, on ne
-                // comprend pas pourquoi le texte affiché ne contient pas ce
-                // qu'on a tapé.
-                {t
-                    .in_gloss
-                    .then(|| {
-                        view! {
-                            <span class="shrink-0 text-sm text-ink-soft/70">{crate::interface::lang::t("dans une glose")}</span>
-                        }
-                    })}
-            </div>
-            <p class="mt-1 mb-0">
-                {crate::interface::design::verse::composer(&t.excerpt)}
-            </p>
-        </li>
     }
 }

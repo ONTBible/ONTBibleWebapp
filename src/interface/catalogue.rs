@@ -1822,6 +1822,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "翻訳不能語",
         "不可译词",
     ]),
+    // app
+    ("Introduction", [
+        "Introduction",
+        "Introducción",
+        "Einleitung",
+        "מבוא",
+        "序文",
+        "导言",
+    ]),
     // site
     ("Introuvable", [
         "Not found",
@@ -5666,15 +5675,6 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "评论一段经文",
     ]),
     // site
-    ("dans une glose", [
-        "in a gloss",
-        "en una glosa",
-        "in einer Glosse",
-        "בביאור",
-        "注解の中",
-        "在注解中",
-    ]),
-    // site
     ("fiches grecques", [
         "Greek entries",
         "fichas griegas",
@@ -5700,6 +5700,15 @@ pub(crate) static ENTRIES: &[(&str, [&str; 6])] = &[
         "הערכה, יוקרה; \"כל הכבוד\"",
         "栄光",
         "荣耀",
+    ]),
+    // app
+    ("glose", [
+        "gloss",
+        "glosa",
+        "Glosse",
+        "ביאור",
+        "注解",
+        "注释",
     ]),
     // site
     ("iPhone et iPad", [

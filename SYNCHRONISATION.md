@@ -14933,3 +14933,16 @@ de translittération du texte hébreu avec eux.
 | `ONTBibleTranslation` | les noms discutés gardent leur casse, et leur fiche donne les sens proposés ; *BəthūʾÉl* et *NəmūʾÉl* ont la majuscule ; l'atelier et les autres langues suivent |
 | `ONTBibleApp` | les noms écrits en dur et les épreuves ; l'extrait d'occurrence, à caler sur un mot entier |
 | `ONTBibleWebapp` | traduire la phrase neuve des mises à jour du corpus ; les noms écrits en dur |
+
+---
+
+## 2 janvier 2027 — les passages du site suivent la rangée de l'app
+
+- Recherche et fiches partagent une rangée : livre nommé, adresse, « glose »,
+  mot en évidence, un verset une fois par niveau (ONTBibleApp#1333).
+
+| dépôt | ce que ça engage |
+|---|---|
+| `ONTBibleTranslation` | rien |
+| `ONTBibleApp` | la case « le site » de #1333 peut être cochée |
+| `ONTBibleWebapp` | rien de plus |

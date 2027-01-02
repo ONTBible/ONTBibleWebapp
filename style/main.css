@@ -4678,6 +4678,20 @@ html.temple .hero-content {
   content: "\00A0»";
 }
 
+/* **Le mot trouvé dans un passage** — recherche et fiches, comme
+ * `ONTPassageRow` : sur fond sombre on marque par l'encre dorée, un aplat y
+ * ferait un trou clair ; sur fond clair l'or surligne. */
+.passage-match {
+  background: transparent;
+  color: var(--color-accent);
+  font-weight: 700;
+}
+:root[data-theme="parchemin"] .passage-match,
+:root[data-theme="clair"] .passage-match {
+  background: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  color: inherit;
+}
+
 /* ── L'hébreu translittéré, partout ─────────────────────────────────────────
  * Décision de Gloire du 16 décembre 2026, « vraiment PARTOUT, j'insiste » :
  * tout mot hébreu écrit en lettres latines — intraduisible, Shem,

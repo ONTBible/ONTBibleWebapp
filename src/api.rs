@@ -371,7 +371,7 @@ pub async fn pronunciation() -> Result<Option<crate::domain::corpus::Pronunciati
 pub struct EntryDto {
     #[serde(rename = "entree")]
     pub entry: crate::domain::corpus::LexiconEntry,
-    pub occurrences: Vec<crate::domain::corpus::Occurrence>,
+    pub occurrences: Vec<SearchHitDto>,
 }
 
 /// Une fiche du lexique.
@@ -382,9 +382,24 @@ pub struct EntryDto {
 #[server(prefix = "/api", endpoint = "entry")]
 pub async fn entry(lemma: String) -> Result<Option<EntryDto>, ServerFnError> {
     let found = glossary()?.entry(&lemma).await.map_err(unreadable)?;
+    let corpus = corpus()?;
     Ok(found.map(|found| EntryDto {
         entry: found.entry,
-        occurrences: found.occurrences,
+        occurrences: found
+            .occurrences
+            .into_iter()
+            .filter_map(|occurrence| {
+                named_passage(
+                    corpus.as_ref(),
+                    occurrence.book,
+                    occurrence.chapter,
+                    occurrence.verse.unwrap_or(0),
+                    occurrence.excerpt,
+                    occurrence.in_gloss,
+                    occurrence.shape,
+                )
+            })
+            .collect(),
     }))
 }
 
@@ -1277,7 +1292,7 @@ fn percent_decode(value: &str) -> String {
 }
 
 /// Une trouvaille, telle que la page l'affiche.
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SearchHitDto {
     #[serde(rename = "livre_id")]
     pub book_id: String,
@@ -1301,6 +1316,42 @@ pub struct SearchHitDto {
     /// Vrai quand la trouvaille est dans une glose et non dans le corps.
     #[serde(rename = "dans_une_glose")]
     pub in_gloss: bool,
+    #[serde(rename = "livre_glose", default)]
+    pub book_gloss: Option<String>,
+    /// What the excerpt highlights: the query, or the form an entry found.
+    #[serde(rename = "mot", default)]
+    pub matched: String,
+}
+
+/// A passage with its book named — the one shape search results and an entry's
+/// passages share (ONTBibleApp#1333). A passage whose book or unit is gone is
+/// left out rather than shown under its identifiers.
+#[cfg(feature = "ssr")]
+fn named_passage(
+    corpus: &dyn crate::application::ports::Corpus,
+    book_id: String,
+    unit_id: String,
+    verse: u32,
+    excerpt: String,
+    in_gloss: bool,
+    matched: String,
+) -> Option<SearchHitDto> {
+    let book = corpus.book(&book_id)?;
+    let unit = book.unit(&unit_id)?;
+    Some(SearchHitDto {
+        book_title: book.title.clone(),
+        book_short: book.short.clone(),
+        french_book: book.french.clone(),
+        book_gloss: crate::domain::corpus::book_entry(corpus.table_of_contents(), &book.id)
+            .and_then(|entry| entry.gloss.clone()),
+        unit_title: unit.title.clone(),
+        book_id,
+        unit_id,
+        verse,
+        excerpt,
+        in_gloss,
+        matched,
+    })
 }
 
 /// Cherche dans le corpus.
@@ -1330,27 +1381,20 @@ pub async fn search(query: String, scope: String) -> Result<Vec<SearchHitDto>, S
         .await
         .map_err(unreadable)?;
 
-    let mut output = Vec::new();
-    for t in hits {
-        let Some(book) = corpus.book(&t.book_id) else {
-            continue;
-        };
-        let Some(unit) = book.unit(&t.unit_id) else {
-            continue;
-        };
-        output.push(SearchHitDto {
-            book_title: book.title.clone(),
-            book_short: book.short.clone(),
-            french_book: book.french.clone(),
-            unit_title: unit.title.clone(),
-            book_id: t.book_id,
-            unit_id: t.unit_id,
-            verse: t.verse,
-            excerpt: t.excerpt,
-            in_gloss: t.level == Level::Gloss,
-        });
-    }
-    Ok(output)
+    Ok(hits
+        .into_iter()
+        .filter_map(|t| {
+            named_passage(
+                corpus.as_ref(),
+                t.book_id,
+                t.unit_id,
+                t.verse,
+                t.excerpt,
+                t.level == Level::Gloss,
+                query.clone(),
+            )
+        })
+        .collect())
 }
 
 /// Tire la moisson du backend, et **dit pourquoi** quand elle ne vient pas.

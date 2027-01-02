@@ -415,28 +415,59 @@ include!(concat!(env!("OUT_DIR"), "/latin_fold.rs"));
 
 pub(crate) fn fold(text: &str) -> String {
     text.split_whitespace()
-        .map(|word| {
-            word.chars()
-                // Les demi-anneaux tombent, comme dans `ont::search::fold`
-                // (ONTBibleApp#677) : « ʿAmos » redit son pont « Amos ».
-                .filter(|c| !matches!(c, '\u{02BE}' | '\u{02BF}'))
-                .map(|c| match c {
-                    '\u{2019}' | '\u{02BC}' => '\'',
-                    // The vault's spelling of 21 December 2026 (vault #285):
-                    // « Řūth » must redo its bridge « Ruth ». Diacritics fold
-                    // as the search folds them; the schwa has no decomposition
-                    // and folds to the vowel it is read as.
-                    'ə' => 'e',
-                    'Ə' => 'E',
-                    other => LATIN_FOLD
-                        .binary_search_by_key(&other, |&(accented, _)| accented)
-                        .map_or(other, |i| LATIN_FOLD[i].1),
-                })
-                .flat_map(char::to_lowercase)
-                .collect::<String>()
-        })
+        .map(|word| word.chars().flat_map(fold_char).collect::<String>())
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+/// One character as the comparison reads it: nothing for a half-ring.
+fn fold_char(c: char) -> impl Iterator<Item = char> {
+    let folded = match c {
+        // Les demi-anneaux tombent, comme dans `ont::search::fold`
+        // (ONTBibleApp#677) : « ʿAmos » redit son pont « Amos ».
+        '\u{02BE}' | '\u{02BF}' => None,
+        '\u{2019}' | '\u{02BC}' => Some('\''),
+        // The vault's spelling of 21 December 2026 (vault #285): « Řūth » must
+        // redo its bridge « Ruth ». Diacritics fold as the search folds them;
+        // the schwa has no decomposition and folds to the vowel it is read as.
+        'ə' => Some('e'),
+        'Ə' => Some('E'),
+        other => Some(
+            LATIN_FOLD
+                .binary_search_by_key(&other, |&(accented, _)| accented)
+                .map_or(other, |i| LATIN_FOLD[i].1),
+        ),
+    };
+    folded.into_iter().flat_map(char::to_lowercase)
+}
+
+/// **Where a word stands in a passage**, as bytes of the passage itself, read
+/// on the fold: « malakhi » finds *Malʾakhi*. A half-ring opening the word is
+/// taken with it. Under two characters, nothing is highlighted. The rule of the
+/// app's passage rows (ONTBibleApp#1333).
+pub fn match_range(text: &str, needle: &str) -> Option<std::ops::Range<usize>> {
+    let needle: Vec<char> = fold(needle).chars().collect();
+    if needle.len() < 2 {
+        return None;
+    }
+    // Each folded character keeps the place it came from.
+    let folded: Vec<(char, usize, usize)> = text
+        .char_indices()
+        .flat_map(|(start, c)| {
+            let end = start + c.len_utf8();
+            let c = if c.is_whitespace() { ' ' } else { c };
+            fold_char(c).map(move |f| (f, start, end))
+        })
+        .collect();
+    let found = folded
+        .windows(needle.len())
+        .find(|window| window.iter().map(|(c, _, _)| c).eq(needle.iter()))?;
+    let mut start = found[0].1;
+    let end = found[found.len() - 1].2;
+    if let Some(ring @ ('\u{02BE}' | '\u{02BF}')) = text[..start].chars().next_back() {
+        start -= ring.len_utf8();
+    }
+    Some(start..end)
 }
 
 /// **The letter a word is filed under in an index**, read on its fold: `ʿĀdāh`
@@ -480,6 +511,17 @@ fn with_capital_initial(text: &str) -> String {
 mod tests {
     /// The cases the app settled (ONTBibleApp#1022), and the ones production
     /// showed misfiled on 25 December 2026.
+    #[test]
+    fn a_match_takes_the_half_ring_that_opens_the_word() {
+        let found = |text: &str, needle: &str| {
+            super::match_range(text, needle).map(|range| text[range].to_string())
+        };
+        assert_eq!(found("le ʿĀdāh vint", "adah"), Some("ʿĀdāh".into()));
+        assert_eq!(found("un Malʾakhi.", "malakhi"), Some("Malʾakhi".into()));
+        assert_eq!(found("un mot", "autre"), None);
+        assert_eq!(found("un mot", "m"), None);
+    }
+
     #[test]
     fn an_index_reads_the_folded_word() {
         for (word, letter) in [
