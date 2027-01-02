@@ -24,7 +24,8 @@ fn within_book(book_id: &str, unit_id: &str, verse: u32) -> String {
     if verse == 0 {
         name.to_string()
     } else {
-        format!("{name} : {verse}")
+        // A no-break space: the colon never starts a line.
+        format!("{name}\u{a0}: {verse}")
     }
 }
 
@@ -149,10 +150,10 @@ mod tests {
 
     #[test]
     fn an_address_never_shows_an_identifier() {
-        assert_eq!(within_book("bereshit", "bereshit-4", 25), "4 : 25");
+        assert_eq!(within_book("bereshit", "bereshit-4", 25), "4\u{a0}: 25");
         assert_eq!(
             within_book("igeret-al-ha-adam", "igeret-al-ha-adam-17", 45),
-            "17 : 45"
+            "17\u{a0}: 45"
         );
         assert_eq!(
             within_book("bereshit", "bereshit-0-intro", 0),
