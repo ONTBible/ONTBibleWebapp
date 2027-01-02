@@ -127,6 +127,14 @@
     "ja": "本文が名を記さない人々",
     "zh-Hans": "经文未记名字的人"
   },
+  "Chaque carte montre la page où vous en étiez, et un sélecteur sépare le Corpus des Ḥuqqot.": {
+    "en": "Each card shows the page you had reached, and a picker separates the Corpus from the Ḥuqqot.",
+    "es": "Cada tarjeta muestra la página en la que estaba, y un selector separa el Corpus de las Ḥuqqot.",
+    "de": "Jede Karte zeigt die Seite, auf der Sie waren, und ein Umschalter trennt das Korpus von den Ḥuqqot.",
+    "he": "כל כרטיס מציג את העמוד שבו עצרתם, ובורר מפריד בין הקורפוס לחקות.",
+    "ja": "各カードには読んでいたページが表示され、切り替えでコーパスとフッコートを分けて表示できます。",
+    "zh-Hans": "每张卡片显示您读到的页面，切换器将语料与胡科特分开。"
+  },
   "Chaque fiche dit dans quelle langue le nom est écrit.": {
     "en": "Each entry says which language the name is written in.",
     "es": "Cada ficha dice en qué lengua está escrito el nombre.",
@@ -254,6 +262,14 @@
     "he": "מהווידג׳ט הוא נפתח במקומו.",
     "ja": "ウィジェットから該当箇所が開きます。",
     "zh-Hans": "从小组件打开后直达原位置。"
+  },
+  "Des boutons qui répondent": {
+    "en": "Buttons that respond",
+    "es": "Botones que responden",
+    "de": "Tasten, die reagieren",
+    "he": "כפתורים שמגיבים",
+    "ja": "すぐ反応するボタン",
+    "zh-Hans": "即时响应的按钮"
   },
   "Des cartes qui s’empilent, et une page de lecture en plein écran.": {
     "en": "Stacking cards, and a full-screen reading page.",
@@ -463,6 +479,14 @@
     "ja": "創世記7章を通し番号に",
     "zh-Hans": "创世记第 7 章连续编号"
   },
+  "Glissez la page pour changer de groupe, et tirez après le dernier pour en créer un. Chacun se rouvre là où vous l’aviez laissé.": {
+    "en": "Swipe the page to change group, and pull past the last one to create one. Each reopens where you left it.",
+    "es": "Deslice la página para cambiar de grupo y tire más allá del último para crear uno. Cada uno se vuelve a abrir donde lo dejó.",
+    "de": "Wischen Sie über die Seite, um die Gruppe zu wechseln, und ziehen Sie über die letzte hinaus, um eine neue anzulegen. Jede öffnet sich dort, wo Sie sie verlassen haben.",
+    "he": "החליקו את העמוד כדי לעבור קבוצה, ומשכו אחרי האחרונה כדי ליצור חדשה. כל קבוצה נפתחת מחדש במקום שבו השארתם אותה.",
+    "ja": "ページをスワイプしてグループを切り替え、最後のグループの先まで引くと新しく作れます。どのグループも、前回閉じた場所から再び開きます。",
+    "zh-Hans": "滑动页面即可切换组，在最后一组之后继续拖动可新建一组。每个组都会在您离开的位置重新打开。"
+  },
   "Glissez la page, ou la pastille en bas de l’écran. Tirez après le dernier groupe pour en créer un. Dans la liste des groupes, balayez une ligne pour renommer ou supprimer.": {
     "en": "Swipe the page, or the pill at the bottom of the screen. Pull past the last group to create one. In the list of groups, swipe a row to rename or delete.",
     "es": "Deslice la página o la pastilla de la parte inferior de la pantalla. Tire más allá del último grupo para crear uno. En la lista de grupos, deslice una fila para renombrar o eliminar.",
@@ -527,6 +551,14 @@
     "ja": "アカウントの情報があらかじめ入力されます。",
     "zh-Hans": "会用账户提供的信息预先填好。"
   },
+  "Ils cèdent sous le doigt dès que vous les touchez.": {
+    "en": "They give under your finger as soon as you touch them.",
+    "es": "Ceden bajo el dedo en cuanto los toca.",
+    "de": "Sie geben nach, sobald Sie sie berühren.",
+    "he": "הם נכנעים תחת האצבע מיד כשנוגעים בהם.",
+    "ja": "触れた瞬間に指の下で沈みます。",
+    "zh-Hans": "手指一触即有按下的反馈。"
+  },
   "Ils montent vers votre compte sans qu’on le demande.": {
     "en": "They are sent to your account without your having to ask.",
     "es": "Suben a su cuenta sin que haya que pedirlo.",
@@ -534,6 +566,14 @@
     "he": "הם נשמרים בחשבון בלי שתצטרכו לבקש.",
     "ja": "操作しなくてもアカウントに保存されます。",
     "zh-Hans": "无需手动操作即可上传到您的账户。"
+  },
+  "Ils portent le nom du livre et s’ouvrent au bon verset.": {
+    "en": "They carry the name of the book and open at the right verse.",
+    "es": "Llevan el nombre del libro y se abren en el versículo correcto.",
+    "de": "Sie tragen den Namen des Buches und öffnen sich beim richtigen Vers.",
+    "he": "הם נושאים את שם הספר ונפתחים בפסוק הנכון.",
+    "ja": "書名が付き、該当の節が開きます。",
+    "zh-Hans": "它们标有书名，并打开到正确的经节。"
   },
   "Ils portent le nom du livre, mettent le mot en évidence, et s’ouvrent au verset quand on les touche.": {
     "en": "They carry the name of the book, highlight the word, and open at the verse when you touch them.",
